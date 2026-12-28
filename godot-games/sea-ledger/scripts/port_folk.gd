@@ -41,13 +41,25 @@ var kin := "portugal"
 var low := false
 var want := 0
 var stroll_want := 0
-## 낮은 사양은 기존 10명 한도를 넘기지 않고, 부두 입구의 일꾼·대화·낚시를 먼저 보인다.
+var active_budget := 10
+var _active_wait := 0.0
+var _active_slots := {}
+const EXTRA_JOBS := [["sweep", -39, 9, 45], ["carry", -60, 6, 90], ["hammer", 43, 5, 180], ["talk", -34, -3, 65], ["talk", -32.4, -2.3, -115], ["saw", 55, 5, 180], ["walk", 57, 1, 90], ["sweep", 58, -5, -90]]
+## 낮은 사양은 동시에 움직이는 기존 10명 한도를 지키고, 부두 입구의 일꾼·대화·낚시를 먼저 보인다.
 ## jobs 원래 인덱스를 유지하여 차림/직업 씨앗은 바뀌지 않는다.
-const LOW_ORDER := [0, 1, 2, 3, 8, 9, 4, 5, 11, 13, 6, 7, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
-static func crowd_target(lots: int, low_quality: bool) -> int:
+const LOW_ORDER := [0, 1, 2, 3, 8, 9, 4, 5, 11, 13, 14, 24, 25, 26, 6, 7, 10, 12, 15, 16, 17, 18, 19, 20, 21, 22, 23, 27, 28, 29, 30, 31]
+static func crowd_target(lots: int, low_quality: bool, level := 1) -> int:
+	# 활성 필지와 발전도에 맞춰 전체 주민을 늘려도 동시에 움직이는 수는 기존 한도를 지킨다.
 	if lots <= 0: return 10 if low_quality else 24
-	if low_quality: return 9 if lots < 18 else 10
-	return 20 if lots < 18 else (22 if lots < 24 else 24)
+	var lv := clampi(level, 1, 5)
+	if low_quality: return mini(14, (11 if lots < 18 else 12) + floori(float(lv - 1) / 2.0))
+	return mini(32, (22 if lots < 18 else (24 if lots < 24 else 26)) + 2 * (lv - 1))
+
+static func job_at(i: int) -> Array:
+	return jobs[i] if i < jobs.size() else EXTRA_JOBS[i - jobs.size()]
+
+static func active_limit(low_quality: bool, tier: int) -> int:
+	return 10 if low_quality or tier >= 3 else 24
 var folk: Array = []
 var on := false
 var rng := RandomNumberGenerator.new()
@@ -60,9 +72,11 @@ func setup(p: String, country: String, region: String, low_: bool, tier := 0) ->
 	kin = country if Human.NATION.has(country) else str(KIN.get(country, ZONE.get(region, "portugal")))
 	# 기존 항구 배치의 실제 활성 필지를 기준으로 인구 밀도를 다르게 한다(실제 역사 인구 추정치 아님).
 	var city = load("res://scripts/port_city.gd")
-	var lots: Array = city.plots(p, clampi(GameState.harbor_level(p), 1, 5))
-	stroll_want = mini(jobs.size(), crowd_target(lots.size(), low))
-	want = 6 if low else (10 if tier >= 3 else stroll_want)
+	var level := clampi(GameState.harbor_level(p), 1, 5)
+	var lots: Array = city.plots(p, level)
+	stroll_want = mini(jobs.size() + EXTRA_JOBS.size(), crowd_target(lots.size(), low, level))
+	active_budget = active_limit(low, tier)
+	want = mini(stroll_want, 8) if low else (10 if tier >= 3 else stroll_want)
 	rng.seed = hash(p + "folk")
 	_stuff(country, region)
 
@@ -363,20 +377,27 @@ func look(i: int, job: String) -> Dictionary:
 
 func _add(i: int) -> void:
 	var job_index: int = LOW_ORDER[i] if low else i
-	var j: Array = jobs[job_index]
+	var j: Array = job_at(job_index)
 	var m = Human.new()
 	add_child(m)
 	m.build(look(job_index, j[0]))
 	m.position = Vector3(j[1], 0, j[2])
 	m.rotation_degrees.y = j[3]
 	m.scale *= 1.12   # 건물·노점이 실물보다 커서 조금 키운다
-	var f := {"m": m, "job": str(j[0]), "home": m.position, "yaw": deg_to_rad(j[3]), "t": rng.randf_range(0.0, 3.0), "step": 0, "goal": m.position, "v": 0.0}
+	var f := {"m": m, "slot": job_index, "job": str(j[0]), "home": m.position, "yaw": deg_to_rad(j[3]), "t": rng.randf_range(0.0, 3.0), "step": 0, "goal": m.position, "v": 0.0}
 	folk.append(f)
 	if f.job in ["talk", "sell"]:   # 마주 선 이가 말 상대
 		for o in folk:
-			if o != f and o.job in ["talk", "sell"] and o.m.position.distance_to(m.position) < 3.0:
-				f.pal = o
-				o.pal = f
+			if int(o.slot) != job_index and not o.has("pal_slot") and o.job in ["talk", "sell"] and o.m.position.distance_to(m.position) < 3.0:
+				f.pal_slot = o.slot
+				f.pal_m = o.m
+				o.pal_slot = job_index
+				o.pal_m = m
+				o.talk_turn = true
+				f.talk_turn = false
+				o.t = 0.0
+				f.t = 0.0
+				break
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
@@ -384,6 +405,7 @@ func _add(i: int) -> void:
 		"guard": m.play("idle", 0.0)
 		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
 	m.alive(Callable(), true)
+	_active_wait = 0.0
 	if m.anim.current_animation != "": m.anim.seek(rng.randf() * m.anim.current_animation_length, true)
 	match f.job:   # 일감
 		"hammer": _box(m.position + m.basis.z * 0.62, Vector3(1.0, 0.72, 0.6), f.yaw)
@@ -425,6 +447,23 @@ func _box(at: Vector3, d: Vector3, yaw: float, up := 0.0) -> MeshInstance3D:
 	return b
 
 
+# 멀리 있는 모델은 그대로 보이더라도 뼈·손·줄 계산은 가까운 주민만 한다.
+# 걷거나 카메라가 움직여도 기존 모바일 10/PC 24 동시 동작 한도를 넘지 않는다.
+func _refresh_active(cam: Camera3D) -> void:
+	var candidates: Array = []
+	for f in folk:
+		var distance: float = f.m.global_position.distance_to(cam.global_position)
+		if walking and distance >= (30.0 if low else 62.0): continue
+		var score := distance - (2.0 if _active_slots.has(f.slot) else 0.0)
+		candidates.append([score, f.slot])
+	candidates.sort_custom(func(a, b): return float(a[0]) < float(b[0]) or (is_equal_approx(float(a[0]), float(b[0])) and int(a[1]) < int(b[1])))
+	_active_slots.clear()
+	for i in mini(active_budget, candidates.size()): _active_slots[candidates[i][1]] = true
+	for f in folk:
+		var pm := Node.PROCESS_MODE_INHERIT if _active_slots.has(f.slot) else Node.PROCESS_MODE_DISABLED
+		if f.m.process_mode != pm: f.m.process_mode = pm
+
+
 func _process(d: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
@@ -432,28 +471,30 @@ func _process(d: float) -> void:
 	if far == on:
 		on = not far
 		visible = on
-		for f in folk: f.m.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		_active_wait = 0.0
+		if not on:
+			_active_slots.clear()
+			for f in folk: f.m.process_mode = Node.PROCESS_MODE_DISABLED
 	if not on: return
 	wait -= d
-	if folk.size() < want and (wait <= 0.0 or folk.size() < 6):   # 나중 사람은 하나씩 천천히 나타난다(한꺼번에 만들면 끊긴다)
+	if folk.size() < want and (wait <= 0.0 or folk.size() < 6):
 		_add(folk.size())
 		wait = 0.45
+	_active_wait -= d
+	if _active_wait <= 0.0:
+		_refresh_active(cam)
+		_active_wait = 0.28
 	for f in folk:
-		if walking:   # 거리를 걸을 때는 멀리 있는 이는 멈춰 둔다
-			var near: bool = f.m.global_position.distance_to(cam.global_position) < (28.0 if low else 60.0)
-			var pm := Node.PROCESS_MODE_INHERIT if near else Node.PROCESS_MODE_DISABLED
-			if f.m.process_mode != pm: f.m.process_mode = pm
-			if not near: continue
-		_live(f, minf(d, 0.1))
+		if _active_slots.has(f.slot): _live(f, minf(d, 0.1))
 
 
-## 항구를 걸으면 활성 필지 규모에 따라 사람을 늘린다(전화기 최대 10명, 컴퓨터 최대 24명)
+## 항구 방문·산책 중 발전도에 맞는 주민. 동시 애니메이션 예산은 별도로 유지한다.
 var walking := false
 var wait := 0.0
 func stroll(on_: bool) -> void:
 	walking = on_
 	if on_: want = maxi(want, stroll_want)
-	else: for f in folk: f.m.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	_active_wait = 0.0
 
 
 func _go(f: Dictionary, d: float, top := 1.25) -> bool:   # 부드럽게 출발하고 멈춘다. 닿으면 true
@@ -465,14 +506,24 @@ func _go(f: Dictionary, d: float, top := 1.25) -> bool:   # 부드럽게 출발�
 		f.v = 0.0
 		return true
 	for o in folk:   # 앞사람을 비켜 간다
-		if o == f: continue
+		if o.slot == f.slot: continue
 		var gap: Vector3 = m.position - o.m.position
 		if gap.length() < 1.3 and gap.dot(to) < 0.0: to += gap.cross(Vector3.UP).normalized() * dist * 0.9
 	var yaw := atan2(to.x, to.z)
 	m.rotation.y = lerp_angle(m.rotation.y, yaw, 1.0 - exp(-d * 4.5))
 	var face := maxf(0.0, cos(wrapf(yaw - m.rotation.y, -PI, PI)))
 	f.v = move_toward(f.v, minf(top, 0.35 + dist * 0.9) * face, d * 1.6)
-	m.position += Vector3(sin(m.rotation.y), 0, cos(m.rotation.y)) * f.v * d
+	var next: Vector3 = m.position + Vector3(sin(m.rotation.y), 0, cos(m.rotation.y)) * f.v * d
+	# 느리게 비키더라도 다음 발걸음으로 옆 주민 안을 통과하지 않는다.
+	for o in folk:
+		if o.slot == f.slot: continue
+		var gap: float = m.position.distance_to(o.m.position)
+		var next_gap: float = next.distance_to(o.m.position)
+		if next_gap < 0.82 and next_gap < gap:
+			f.v = 0.0
+			m.move(0.0)
+			return false
+	m.position = next
 	m.move(f.v)
 	return false
 
@@ -484,17 +535,27 @@ func _turn(f: Dictionary, yaw: float, d: float) -> void:
 func _live(f: Dictionary, d: float) -> void:
 	var m = f.m
 	f.t -= d
-	if f.has("pal"): m.body.friend = f.pal.m
+	if f.has("pal_m"): m.body.friend = f.pal_m
 	match f.job:
-		"talk", "sell":   # 말하고, 듣고, 팔짱 끼고. 번갈아 가며
-			if f.t <= 0.0:
-				m.play(["talk", "talk", "idle_b", "idle_fold"][rng.randi() % 4], 0.8)
+		"talk", "sell":   # 한 사람이 먼저 말하고 상대가 듣는다. 가까운 두 사람만 번갈아 동작한다.
+			var paired: bool = f.has("pal_slot") and _active_slots.has(f.pal_slot)
+			if paired:
+				if int(f.slot) < int(f.pal_slot) and f.t <= 0.0:
+					var speak: bool = f.get("talk_turn", true)
+					m.play("talk" if speak else "idle_b", 0.65)
+					f.pal_m.play("idle_b" if speak else "talk", 0.65)
+					f.talk_turn = not speak
+					f.t = rng.randf_range(3.5, 6.0)
+			elif f.t <= 0.0:
+				m.play(["talk", "idle_b", "idle_fold"][rng.randi() % 3], 0.8)
 				f.t = rng.randf_range(4.0, 9.0)
 		"walk":
 			if f.step == 0:
 				if f.t <= 0.0:
 					var x := rng.randf_range(-72.0, 62.0)
-					if absf(x - m.position.x) < 14.0: x = m.position.x + (24.0 if m.position.x < 0 else -24.0)
+					if int(f.slot) >= jobs.size():
+						x = f.home.x + (-3.0 if m.position.x > f.home.x else 3.0)
+					elif absf(x - m.position.x) < 14.0: x = m.position.x + (24.0 if m.position.x < 0 else -24.0)
 					f.goal = Vector3(x, 0, f.home.z + rng.randf_range(-0.8, 0.8))
 					f.step = 1
 			elif _go(f, d):
@@ -505,7 +566,7 @@ func _live(f: Dictionary, d: float) -> void:
 			if f.step == 0: _turn(f, f.yaw, d)
 		"carry":   # 쌓인 짐 → 배 쪽 → 빈손으로 돌아옴
 			var a: Vector3 = f.home
-			var b: Vector3 = f.home + Vector3(17, 0, 3.0)
+			var b: Vector3 = f.home + (Vector3(7, 0, 1.0) if int(f.slot) >= jobs.size() else Vector3(17, 0, 3.0))
 			match int(f.step):
 				0:
 					f.goal = a

@@ -41,15 +41,20 @@ func _ready() -> void:
 	info.size = Vector2(hull.position.x - 30, size.y * 0.4)
 	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(110, 52 if sm else 54))
 	x.position = Vector2(size.x - 124, 8)
-	x.pressed.connect(func():
-		closed.emit()
-		queue_free())
+	x.pressed.connect(go_back)
 	add_child(x)
 	var auto_b := UISkin.button(L.t("CB_AUTO"), "ink", Vector2(130 if sm else 160, 52 if sm else 54))
 	auto_b.pressed.connect(_best)
 	add_child(auto_b)
 	auto_b.position = Vector2(size.x - 124 - (auto_b.get_combined_minimum_size().x if sm else auto_b.custom_minimum_size.x) - 8, 8)
 	_refresh()
+
+
+func go_back() -> void:
+	if is_queued_for_deletion(): return
+	hide()
+	queue_free()
+	closed.emit()
 
 
 func _lab(s: String, z: int, c: Color, head: bool) -> Label:

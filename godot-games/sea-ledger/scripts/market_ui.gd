@@ -132,8 +132,8 @@ var fr: Control
 var sub_view: Control   # 우편함·발전 나무·화첩
 var items: Array = []                # 이번 화면의 카드들 [{head, body, buttons, art}]
 var picked := {}                     # 탭 → 고른 카드 이름
-const CAT_OF := {"goods": "trade", "quest": "story", "people": "story", "explore": "quest", "life": "life", "yard": "ship", "port": "port", "talk": "port", "book": "book"}
-const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "TAB_YARD"]], "port": [["port", "TAB_PORT"], ["talk", "TAB_TALK"]], "book": [["book", "CAT_BOOK"], ["tree", "SUB_TREE"], ["album", "SUB_ALBUM"]]}
+const CAT_OF := {"goods": "trade", "quest": "story", "people": "story", "explore": "quest", "life": "life", "yard": "ship", "refit": "ship", "fleet": "ship", "ships": "ship", "port": "port", "facilities": "port", "visits": "port", "talk": "port", "book": "book"}
+const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "SUB_YARD_MAINT"], ["refit", "SUB_REFIT"], ["fleet", "SUB_FLEET"], ["ships", "SUB_SHIPS"]], "port": [["port", "TAB_PORT"], ["facilities", "SUB_FACILITIES"], ["visits", "SUB_VISITS"], ["talk", "TAB_TALK"]], "book": [["book", "CAT_BOOK"], ["tree", "SUB_TREE"], ["album", "SUB_ALBUM"]]}
 
 func _frame_up(col: Control, panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -165,6 +165,10 @@ func _go_tab(t: String) -> void:
 		_open_tree()
 		return
 	tab = t
+	if t in ["refit", "fleet", "ships", "facilities", "visits"]:
+		page[t] = 0
+		picked.erase(t)
+		page.erase("go")
 	msg.text = ""
 	refresh()
 	scroll.scroll_vertical = 0
@@ -223,9 +227,12 @@ func _side_fill(it: Dictionary) -> void:
 		fr.info.add_child(b)
 	for bt in it.buttons:
 		if bt.get_parent(): bt.get_parent().remove_child(bt)
-		bt.custom_minimum_size = Vector2(0, 44 if nar else 58)
+		bt.custom_minimum_size = Vector2(0, (52 if tab in ["yard", "refit", "fleet", "ships", "port", "facilities", "visits"] else 44) if nar else 58)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bt.add_theme_font_size_override("font_size", 15 if nar else 19)
+		if nar and tab in ["yard", "refit", "fleet", "ships", "port", "facilities", "visits"]:
+			bt.clip_text = true
+			bt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if nar:   # 전화기: 두 개씩 나란히
 			var ln: Node = fr.acts.get_child(fr.acts.get_child_count() - 1) if fr.acts.get_child_count() > 0 else null
 			if ln == null or ln.is_queued_for_deletion() or ln.get_child_count() >= 2:
@@ -307,19 +314,29 @@ func _entry(it: Dictionary, strip: Color) -> void:
 	for x in it.buttons: hold.add_child(x)
 	list.add_child(b)
 
-func open(pid: String) -> void:
+func open(pid: String, voyage_arrival := false) -> void:
 	var changed_port := port_id != pid
 	port_id = pid
 	msg.text = ""
-	if changed_port:
+	_arrival_walk_pending = voyage_arrival
+	if changed_port or voyage_arrival:
 		sel_gid = ""
 		qty = 1
 		tab = "goods"
+	if voyage_arrival:
+		# A completed voyage is a new visit even on the same day or a return to this port.
+		# Hide the old book before it can become visible beneath arrival dialogue.
+		picked.clear()
+		page.clear()
+		_swipe = Vector2.INF
+		if fr: fr.show_pop(false)
+		dim.visible = false
+		panel_box.visible = false
 	refresh()
 	_story_queue.call_deferred()
 	_hail.call_deferred()
 	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
-	if changed_port:
+	if changed_port or voyage_arrival:
 		scroll.scroll_vertical = 0
 
 func _hail() -> void:   # 이야기나 마을 수업이 펼쳐진 때는 말을 걸지 않는다
@@ -435,7 +452,7 @@ func _narrow() -> bool:
 
 func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0), facts := []) -> void:
 	if fr:
-		if art == null: art = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "port": "port", "talk": "talk"}.get(tab, "quest"))
+		if art == null: art = UISkin.icon({"goods": "trade", "quest": "quest", "people": "crew", "explore": "find", "life": "food", "yard": "ship", "refit": "ship", "fleet": "ship", "ships": "ship", "port": "port", "facilities": "port", "visits": "port", "talk": "talk"}.get(tab, "quest"))
 		var it := {"head": head, "body": body, "buttons": buttons, "art": art, "facts": facts}
 		items.append(it)
 		_entry(it, strip)
@@ -514,12 +531,12 @@ func _refit_cards() -> void:
 		if id == on or id == "basic":
 			continue
 		var b: Array = RF.gun_block(id)
-		_card(L.t("RG_" + id.to_upper()) + "  +%d%%" % roundi(float(c.mult) * 100.0), L.t("RF_GUN_DESC", {"w": roundi(float(c.weight) * 100.0), "now": L.t("RG_" + on.to_upper())}) + "\n" + L.t("RG_" + id.to_upper() + "_FEEL"), [_btn(L.t("RF_FIT", {"n": _commas(maxi(0, RF.gun_net(id)))}) if b.is_empty() else L.t(b[0], b[1]), "gold" if b.is_empty() else "paper", b.is_empty(), func(): return RF.buy_gun(id), 170)], UISkin.icon("swords"), Color(0.46, 0.24, 0.16))
+		_card(L.t("RG_" + id.to_upper()) + "  +%d%%" % roundi(float(c.mult) * 100.0), L.t("RF_GUN_DESC", {"w": roundi(float(c.weight) * 100.0), "now": L.t("RG_" + on.to_upper())}) + "\n" + L.t("RG_" + id.to_upper() + "_FEEL") + ("" if b.is_empty() else "\n" + L.t(b[0], b[1])), [_btn(L.t("RF_FIT", {"n": _commas(maxi(0, RF.gun_net(id)))}) if b.is_empty() else L.t(b[0], b[1]), "gold" if b.is_empty() else "paper", b.is_empty(), func(): return RF.buy_gun(id), 170)], UISkin.icon("swords"), Color(0.46, 0.24, 0.16))
 	var pls: Array = Combat.load_data().get("Plating", [])
 	var lv := int(RF.st().plating)
 	if lv < pls.size():
 		var pb: Array = RF.plate_block()
-		_card(L.t("RP_%d" % (lv + 1)) + "  " + L.t("RF_HULL", {"n": roundi(float(pls[lv].hull) * 100.0)}), L.t("RF_PLATE_DESC", {"w": roundi(float(pls[lv].weight) * 100.0), "s": "%+d" % roundi(float(pls[lv].speed) * 100.0), "lv": lv}), [_btn(L.t("RF_FIT", {"n": _commas(int(pls[lv].price))}) if pb.is_empty() else L.t(pb[0], pb[1]), "gold" if pb.is_empty() else "paper", pb.is_empty(), func(): return RF.buy_plate(), 170)], UISkin.icon("ship"), Color(0.30, 0.34, 0.40))
+		_card(L.t("RP_%d" % (lv + 1)) + "  " + L.t("RF_HULL", {"n": roundi(float(pls[lv].hull) * 100.0)}), L.t("RF_PLATE_DESC", {"w": roundi(float(pls[lv].weight) * 100.0), "s": "%+d" % roundi(float(pls[lv].speed) * 100.0), "lv": lv}) + ("" if pb.is_empty() else "\n" + L.t(pb[0], pb[1])), [_btn(L.t("RF_FIT", {"n": _commas(int(pls[lv].price))}) if pb.is_empty() else L.t(pb[0], pb[1]), "gold" if pb.is_empty() else "paper", pb.is_empty(), func(): return RF.buy_plate(), 170)], UISkin.icon("ship"), Color(0.30, 0.34, 0.40))
 
 
 ## 선단: 기함 밖 배·호위함·진형
@@ -560,14 +577,77 @@ func _yard_tab() -> void:
 	_card(L.t("NB_DRILL"), L.t("NB_DRILL_HELP"), [_btn(L.t("NB_DRILL_GO"), "gold", GS.hull > 0, func():
 		_drill_go()
 		return ["", {}])], UISkin.icon("swords"), Color(0.70, 0.20, 0.14))
-	if yard:
-		_refit_cards()
-	_fleet_cards(yard)
-	if yard:
-		var h := _label(L.t("SHIPYARD_TITLE", {"port": GS.port_name(port_id)}) + " · " + L.t("SHIPYARD_NOTE"), 16, INK_SOFT)
-		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		list.add_child(h)
-		_ship_rows()
+	# 큰 배 탭에서 한 번 더 찾지 않게 직접 이어지는 도크 업무만 분리한다.
+	_card(L.t("SUB_REFIT"), L.t("FAC_REFIT_HELP") if yard else L.t("SHIP_NO_YARD"), [_nav_btn("refit", "SUB_REFIT")], UISkin.icon("ship"))
+	_card(L.t("SUB_FLEET"), L.t("FAC_FLEET_HELP"), [_nav_btn("fleet", "SUB_FLEET")], UISkin.icon("ship"))
+	_card(L.t("SUB_SHIPS"), L.t("SHIPYARD_NOTE") if yard else L.t("SHIP_NO_YARD"), [_nav_btn("ships", "SUB_SHIPS")], UISkin.icon("ship"))
+
+
+func _nav_btn(to: String, key: String) -> Button:
+	var b := UISkin.button(L.t(key), "gold", Vector2(110, 58))
+	b.pressed.connect(func(): _go_tab(to))
+	return b
+
+
+func _nearest_facility(ok: Callable) -> String:
+	var gs = GameState
+	var ports: Dictionary = gs.data.get("Ports", {})
+	var best := INF
+	var target := ""
+	for pid in ports:
+		var dest := str(pid)
+		if dest == port_id or not ok.call(dest) or not gs.Saga.is_open(dest, gs.year()) or gs.knowledge(dest) not in ["visited", "known"]: continue
+		if not SeaRoutes.has_native_route(port_id, dest): continue
+		var km := SeaRoutes.length_km(port_id, dest, ports)
+		if km > 0.0 and km < best:
+			best = km
+			target = dest
+	return target
+
+
+func _facility_route(ok: Callable) -> Dictionary:
+	var dst := _nearest_facility(ok)
+	if dst == "": return {"body": L.t("FAC_NO_KNOWN"), "buttons": []}
+	var b := UISkin.button(L.t("FAC_MAP_GO"), "ink", Vector2(110, 58))
+	b.pressed.connect(func(): _guide_route.call_deferred(dst))
+	return {"body": L.t("FAC_KNOWN_NEAR", {"port": GameState.port_name(dst)}), "buttons": [b]}
+
+
+func _has_yard(pid: String) -> bool:
+	return bool(GameState.port(pid).get("shipyard", false))
+
+
+func _refit_tab() -> void:
+	var RF = GameState.Refit
+	var cur: Dictionary = RF.st()
+	var body := L.t("FAC_REFIT_NOW", {"gun": L.t("RG_" + str(cur.cannon).to_upper()), "lv": int(cur.plating), "max": Combat.load_data().get("Plating", []).size()})
+	var yard := _has_yard(port_id)
+	if not yard:
+		var next := _facility_route(_has_yard)
+		_card(L.t("SUB_REFIT"), body + "\n" + L.t("SHIP_NO_YARD") + "\n" + str(next.body), next.buttons, UISkin.icon("ship"))
+		return
+	_card(L.t("SUB_REFIT"), body + "\n" + L.t("FAC_REFIT_HELP"), [], UISkin.icon("ship"))
+	_refit_cards()
+	if int(cur.plating) >= Combat.load_data().get("Plating", []).size():
+		_card(L.t("FAC_PLATING"), L.t("RF_MAX"), [], UISkin.icon("ship"))
+
+
+func _fleet_tab() -> void:
+	_fleet_cards(_has_yard(port_id))
+	_card(L.t("SUB_SHIPS"), L.t("FAC_FLEET_BUY"), [_nav_btn("ships", "SUB_SHIPS")], UISkin.icon("ship"))
+
+
+func _ships_tab() -> void:
+	if not _has_yard(port_id):
+		var next := _facility_route(_has_yard)
+		_card(L.t("SUB_SHIPS"), L.t("SHIP_NO_YARD") + "\n" + str(next.body), next.buttons, UISkin.icon("ship"))
+		return
+	var h := _label(L.t("SHIPYARD_TITLE", {"port": GameState.port_name(port_id)}) + " · " + L.t("SHIPYARD_NOTE"), 16, INK_SOFT)
+	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(h)
+	_ship_rows()
+	if items.is_empty(): _card(L.t("SUB_SHIPS"), L.t("FAC_NO_SHIPS"), [], UISkin.icon("ship"))
+
 
 # 항구 탭: 시설마다 카드 하나(있는 시설만)
 # Read the existing authoritative harbor level and current configured start port
@@ -578,6 +658,45 @@ func _wardrobe_port_state() -> Dictionary:
 
 func _port_tab() -> void:
 	var GS = GameState
+	_card(L.t("SUB_FACILITIES"), L.t("FAC_ADMIN_HELP"), [_nav_btn("facilities", "SUB_FACILITIES")], UISkin.icon("port"))
+	_card(L.t("SUB_VISITS"), L.t("FAC_VISIT_HELP"), [_nav_btn("visits", "SUB_VISITS")], UISkin.icon("port"))
+	# 투자
+	var lv: int = GS.harbor_level(port_id)
+	var hi: Dictionary = GS.data.get("HarborInvest", {})
+	var nx: int = GS.harbor_next_at(port_id)
+	var inv_btns: Array = []
+	for amt in hi.get("OPTIONS", []):
+		var a := int(amt)
+		inv_btns.append(_btn(_commas(a), "gold", GS.coins >= a, func(): return GS.invest(a), 96))
+	_card(L.t("CARD_INVEST") + " · " + L.t("HARBOR_LV_%d" % lv), L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), inv_btns)
+	# 치안
+	var ov: float = GS.order_current(port_id)
+	var po: Dictionary = GS.data.get("PortOrder", {})
+	_card(L.t("CARD_ORDER") + " · %d %s" % [int(floor(ov + 0.5)), GS.order_label(ov)], L.t("CARD_ORDER_DESC", {"cost": int(po.get("PATROL_COST", 0)), "gain": int(po.get("PATROL_GAIN", 0)), "cd": int(po.get("PATROL_COOLDOWN", 0))}),
+		[_btn(L.t("CARD_PATROL"), "gold", ov < 100.0, func(): return GS.order_patrol())])
+	if GS.Race.live: _world_cards()
+
+
+func _visits_tab() -> void:
+	var GS = GameState
+	# 실제 거리를 걷거나 기존 방을 연다. 왕궁·관청에는 별도 방을 만들지 않는다.
+	_card(L.t("SUB_FACILITIES"), L.t("FAC_ADMIN_HELP") + "\n" + L.t("FAC_MENU_ONLY"), [_nav_btn("facilities", "SUB_FACILITIES")], UISkin.icon("port"))
+	if is_instance_valid(walk):
+		var b := UISkin.button(L.t("FAC_RETURN_STREET"), "gold", Vector2(110, 58))
+		b.pressed.connect(_walk_back)
+		_card(L.t("PW_HEAD"), L.t("PW_HELP"), [b], UISkin.icon("find"))
+	else:
+		_card(L.t("PW_HEAD"), L.t("PW_HELP"), [_btn(L.t("PW_START"), "gold", true, func():
+			open_walk()
+			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
+	_fest_card()
+	if port_id == GameState.start_port(GameState.nation_id) or not (GameState.saga.get("homes", {}) as Dictionary).get(port_id, {}).is_empty():
+		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():
+			open_room("home")
+			return ["", {}])], UISkin.icon("port"))
+	_card(L.t("RM_TAVERN", {"port": GameState.port_name(port_id)}), L.t("RM_GO_TAVERN"), [_btn(L.t("RM_ENTER"), "gold", true, func():
+		open_room("tavern")
+		return ["", {}])], UISkin.icon("food"))
 	if quay_offer.is_valid() and quay_open.is_valid() and bool(quay_offer.call()):
 		var Pilot=load("res://scripts/lisbon_quay_pilot.gd")
 		var walk:=UISkin.button(Pilot.label("visit",L.lang),"gold",Vector2(110,58))
@@ -595,20 +714,33 @@ func _port_tab() -> void:
 					wardrobe_router.open_location(location, L.lang, wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()), port_id, false, true, true, _wardrobe_port_state()))
 			_card(wardrobe_router.label(location, L.lang), wardrobe_router.label("preview", L.lang), [b])
 			b.custom_minimum_size.y = maxf(44.0, b.custom_minimum_size.y)
-	# 투자
-	var lv: int = GS.harbor_level(port_id)
-	var hi: Dictionary = GS.data.get("HarborInvest", {})
-	var nx: int = GS.harbor_next_at(port_id)
-	var inv_btns: Array = []
-	for amt in hi.get("OPTIONS", []):
-		var a := int(amt)
-		inv_btns.append(_btn(_commas(a), "gold", GS.coins >= a, func(): return GS.invest(a), 96))
-	_card(L.t("CARD_INVEST") + " · " + L.t("HARBOR_LV_%d" % lv), L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), inv_btns)
-	# 치안
-	var ov: float = GS.order_current(port_id)
-	var po: Dictionary = GS.data.get("PortOrder", {})
-	_card(L.t("CARD_ORDER") + " · %d %s" % [int(floor(ov + 0.5)), GS.order_label(ov)], L.t("CARD_ORDER_DESC", {"cost": int(po.get("PATROL_COST", 0)), "gain": int(po.get("PATROL_GAIN", 0)), "cd": int(po.get("PATROL_COOLDOWN", 0))}),
-		[_btn(L.t("CARD_PATROL"), "gold", ov < 100.0, func(): return GS.order_patrol())])
+
+
+func _facilities_tab() -> void:
+	var GS = GameState
+	# 왕궁·항만청은 기존 업무 화면. 실제 내부 장면인 것처럼 표시하지 않는다.
+	if GS.has_palace(port_id):
+		var nt: Dictionary = GS.next_title()
+		var why: Array = GS.audience_block(port_id)
+		var nm := L.t("PALACE_" + port_id if GS.data.get("Palace", {}).has(port_id) else "PALACE_GENERIC")
+		var body := L.t("AUD_MAX") if nt.is_empty() else L.t("CARD_AUD_DESC", {"name": GS.title_name(GS.title), "fame": int(nt.fame), "coins": _commas(int(nt.coins))})
+		if not nt.is_empty() and not why.is_empty(): body += "\n" + L.t(why[0], why[1])
+		_card(nm + ("" if GS.title == 0 else " · " + GS.title_name(GS.title - 1)), body + "\n" + L.t("FAC_MENU_ONLY"),
+			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", why.is_empty(), func(): return GS.audience())], UISkin.icon("flag"))
+	else:
+		var next := _facility_route(GS.has_palace)
+		var stage := "" if port_id in ["busan", "nagasaki"] else "\n" + L.t("FAC_PALACE_LV")
+		_card(L.t("FAC_PALACE"), L.t("AUD_NO_PALACE") + stage + "\n" + str(next.body), next.buttons, UISkin.icon("flag"))
+	if GS.has_harbormaster(port_id):
+		var nl: Dictionary = GS.next_license()
+		var why: Array = GS.license_block(port_id)
+		var body := L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("CARD_LICENSE_DESC", {"name": GS.license_name(GS.license), "fame": int(nl.fame), "fee": _commas(int(nl.fee)), "cls": GS.license + 2})
+		if not nl.is_empty() and not why.is_empty(): body += "\n" + L.t(why[0], why[1])
+		_card(L.t("CARD_LICENSE") + ("" if GS.license == 0 else " · " + GS.license_name(GS.license - 1)), body,
+			[] if nl.is_empty() else [_btn(L.t("CARD_LICENSE_GET"), "gold", why.is_empty(), func(): return GS.buy_license())], UISkin.icon("port"))
+	else:
+		var next := _facility_route(GS.has_harbormaster)
+		_card(L.t("CARD_LICENSE"), L.t("LIC_NO_OFFICE") + "\n" + str(next.body), next.buttons, UISkin.icon("port"))
 	# 서재(지식 보고, 원판 ReportKnowledge port_report)
 	if GS.has_scholar(port_id):
 		var kr: Array = GS.knowledge_ready()
@@ -616,8 +748,15 @@ func _port_tab() -> void:
 			[_btn(L.t("KN_BTN"), "gold", true, _report_knowledge_scene)], UISkin.icon("book"))
 		# 학회: 이 항구 학자와 논문 공동 발표(원판 JointPresent)
 		if GS.Race.live: _academy_card()
+		else: _card(L.t("AC_HEAD"), L.t("FAC_PROLOGUE"), [], UISkin.icon("book"))
+	else:
+		var next := _facility_route(GS.has_scholar)
+		var need: Variant = Knowledge.data().get("scholar", {}).get(port_id)
+		var stage := "" if need == null else "\n" + L.t("FAC_SCHOLAR_LV", {"n": int(need)})
+		_card(L.t("KN_CARD"), L.t("KN_NO_SCHOLAR") + stage + "\n" + str(next.body), next.buttons, UISkin.icon("book"))
+		_card(L.t("AC_HEAD"), L.t("AC_NEED_LIB") if GS.Race.live else L.t("FAC_PROLOGUE"), [], UISkin.icon("book"))
 	# 박람회(원판 Expo): 찾은 것들을 내놓고 심사를 받는다
-	if GS.Race.live and (GS.harbor_level(port_id) >= 2 or not GS.discovered.is_empty()):
+	if GS.Race.live:
 		var AX = GS.Academy
 		var eb: Array = []
 		for fm in AX.FORMS:
@@ -626,7 +765,7 @@ func _port_tab() -> void:
 			eb.append(_btn(L.t("EX2_F_" + fk.to_upper(), {"s": qt.score, "fee": qt.fee}), "gold" if fk == "specimen" else "ink", AX.expo_block(port_id, fk).is_empty(), func(): return AX.expo(fk), 200))
 		var why: Array = AX.expo_block(port_id)
 		_card(L.t("EX2_HEAD"), L.t("EX2_HELP") + ("\n" + L.t(why[0], why[1]) if not why.is_empty() else ""), eb, UISkin.icon("flag"))
-	if GS.Race.live: _world_cards()
+	else: _card(L.t("EX2_HEAD"), L.t("FAC_PROLOGUE"), [], UISkin.icon("flag"))
 	# 길드 허가증
 	var q: Dictionary = GS.permit_quest(port_id)
 	if not q.is_empty():
@@ -637,16 +776,64 @@ func _port_tab() -> void:
 			var g := str(q.goodId)
 			_card(L.t("PQ_TITLE", {"port": GS.port_name(port_id)}), L.t("PQ_STORY", {"port": GS.port_name(port_id), "good": GS.good_name(g)}) + "\n" + L.t("PQ_GOAL", {"good": GS.good_name(g), "have": int(GS.permit_q.get(port_id, 0)), "need": int(q.amount), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}),
 				[_btn(L.t("PQ_CLAIM"), "gold", true, func(): return GS.permit_claim())] if ready else [_btn(L.t("PQ_DELIVER"), "gold", int(GS.cargo.get(g, 0)) > 0, func(): return GS.permit_turn_in())])
-	# 항만청 면허
-	if GS.has_harbormaster(port_id):
-		var nl: Dictionary = GS.next_license()
-		_card(L.t("CARD_LICENSE") + ("" if GS.license == 0 else " · " + GS.license_name(GS.license - 1)), L.t("LIC_BTN_MAX") if nl.is_empty() else L.t("CARD_LICENSE_DESC", {"name": GS.license_name(GS.license), "fame": int(nl.fame), "fee": _commas(int(nl.fee)), "cls": GS.license + 2}),
-			[] if nl.is_empty() else [_btn(L.t("CARD_LICENSE_GET"), "gold", true, func(): return GS.buy_license())])
-	# 왕궁 알현
-	if GS.has_palace(port_id):
-		var nt: Dictionary = GS.next_title()
-		_card(L.t("PALACE_" + port_id) + ("" if GS.title == 0 else " · " + GS.title_name(GS.title - 1)), L.t("AUD_MAX") if nt.is_empty() else L.t("CARD_AUD_DESC", {"name": GS.title_name(GS.title), "fame": int(nt.fame), "coins": _commas(int(nt.coins))}),
-			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
+	else: _card(L.t("PQ_BTN"), L.t("PQ_NONE"), [], UISkin.icon("port"))
+	_public_building_cards()
+	_civic_directory()
+
+
+func _focus_facility(head: String) -> void:
+	tab = "facilities"
+	picked[tab] = head
+	refresh()
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
+
+func _public_building_cards() -> void:
+	var GS = GameState
+	var A = GS.Academy
+	for q in A.BIG:
+		var bid := str(q[0])
+		var has: bool = A.built(port_id, bid) if GS.Race.live else (GS.saga.get("academy", {}).get("built", {}).get(port_id, {}) as Dictionary).has(bid)
+		var why: Array = A.big_block(port_id, q) if GS.Race.live else (["BG_HAS", {}] if has else ["FAC_PROLOGUE", {}])
+		var bts: Array = []
+		if not has and GS.Race.live:
+			bts.append(_btn(L.t("BG_BUILD", {"n": _commas(int(q[1]))}), "gold", why.is_empty(), func(): return A.build(bid), 170))
+		elif has and GS.Race.live and bid == "museum":
+			var b := UISkin.button(L.t("EX2_HEAD"), "ink", Vector2(110, 58))
+			b.pressed.connect(_focus_facility.bind(L.t("EX2_HEAD")))
+			bts.append(b)
+		elif has and GS.Race.live and bid == "hall" and GS.has_scholar(port_id):
+			var b := UISkin.button(L.t("AC_HEAD"), "ink", Vector2(110, 58))
+			b.pressed.connect(_focus_facility.bind(L.t("AC_HEAD")))
+			bts.append(b)
+		elif has:
+			bts.append(_btn(L.t("GT_TITLE"), "ink", true, func():
+				_open_tree()
+				return ["", {}], 170))
+		_card(L.t("BG_" + bid.to_upper()), L.t("BG_T_" + bid.to_upper()) + ("" if why.is_empty() else "\n" + L.t(why[0], why[1])) + "\n" + L.t("FAC_NO_INTERIOR"),
+			bts, UISkin.icon("book"), Color(0.62, 0.48, 0.16) if has else Color(0, 0, 0, 0))
+
+
+func _civic_directory() -> void:
+	var GS = GameState
+	if not GS.Race.live:
+		_card(L.t("FAC_CIVIC"), L.t("FAC_PROLOGUE"), [], UISkin.icon("port"))
+		return
+	var R = GS.Race
+	var d: Dictionary = R.buildings(port_id)
+	var lines := PackedStringArray()
+	# 일반 공공시설 13종만 이 목록에 표시. 문화권 건물 전체는 기존 발전 나무에서 본다.
+	for bid in d.up:
+		if str(bid).begins_with("public_"): lines.append(L.t("FAC_CIVIC_" + str(bid)) + " · " + L.t("FAC_CIVIC_READY"))
+	for row in d.next:
+		var bid := str(row[0])
+		if not bid.begins_with("public_"): continue
+		var b: Dictionary = R.data().buildings[bid]
+		lines.append(L.t("FAC_CIVIC_" + bid) + " · " + L.t("BG_LEVEL", {"n": int(b.min)}) if row[1] == "level" else L.t("FAC_CIVIC_" + bid) + " · " + L.t("FAC_CIVIC_TECH", {"tech": R.tech_name(str(b.tech))}))
+	var body := L.t("FAC_CIVIC_EMPTY") if lines.is_empty() else "\n".join(lines)
+	_card(L.t("FAC_CIVIC"), body + "\n" + L.t("FAC_NO_INTERIOR"),
+		[_btn(L.t("GT_TITLE"), "ink", true, func(): _open_tree(); return ["", {}], 170)], UISkin.icon("port"))
+
 
 ## 원래 보고를 딱 한 번 호출한다. 저장된 새 지식과 정확한 응답을 연출에 넘긴다.
 func _report_knowledge_scene() -> Array:
@@ -662,13 +849,42 @@ func _report_knowledge_scene() -> Array:
 	add_child(view)
 	view.closed.connect(func(): view.queue_free())
 	view.research_requested.connect(func(): _open_tree())
+	view.quest_requested.connect(_scholar_quest)
+	view.academy_requested.connect(_scholar_academy)
 	view.open(fresh, outcome, port_id)
 	return outcome
+
+## 학자의 안내는 기존 의뢰·학회 화면을 펼칠 뿐, 수락·완수·논문 발표는 플레이어가 원래 단추로 한다.
+func _scholar_quest(qid: String) -> void:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or GameState.port_id != port_id or GameState.quest_visible(q) != "": return
+	scholar_jump = qid
+	recipe_jump = ""
+	q_only = "all"
+	tab = "quest"
+	page["quest"] = 0
+	picked["quest"] = ("★ " if q.get("strand") == "main" else "") + Quests.text(q, "name")
+	refresh()
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
+
+func _scholar_academy() -> void:
+	if GameState.port_id != port_id or not GameState.has_scholar(port_id) or not GameState.Race.live: return
+	if has_method("_focus_facility"):
+		call("_focus_facility", L.t("AC_HEAD"))
+		return
+	tab = "facilities" if CAT_OF.has("facilities") else "port"
+	page[tab] = 0
+	picked[tab] = L.t("AC_HEAD")
+	refresh()
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
 const QKIND := {"focus": [], "all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
 	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "home", "home_facility", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
 var q_only := "focus"
+var scholar_jump := ""
 func _quest_fight(q: Dictionary) -> void:
 	var nv = get_tree().current_scene.map_ui.naval
 	visible = false
@@ -701,6 +917,12 @@ func _quest_tab() -> void:
 		else:
 			board.erase(chosen[0])
 			board.push_front(chosen[0])
+	if scholar_jump != "":
+		var chosen := board.filter(func(e): return str(e.q.id) == scholar_jump)
+		if chosen.is_empty(): scholar_jump = ""
+		else:
+			board.erase(chosen[0])
+			board.push_front(chosen[0])
 	var shown := 0
 	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
 	if focus.is_empty(): focus = board.slice(0, 12)
@@ -717,6 +939,7 @@ func _quest_tab() -> void:
 		if n == 0 and f != q_only: continue
 		var fb0 := _btn("%s %d" % [L.t("QF_" + f.to_upper()), n], "ink" if f == q_only else "paper", true, func():
 			q_only = f
+			scholar_jump = ""
 			page["quest"] = 0
 			picked.erase("quest")
 			return ["", {}], 60)
@@ -987,6 +1210,7 @@ func _chips(items: Array) -> void:
 		vl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key: String = it[0]
+		pc.tooltip_text = L.t("CI_" + key.to_upper())
 		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
 		chips.add_child(pc)
 	var n: int = GameState.Post.fresh_count()   # 우편함: 새 편지가 있으면 금빛
@@ -1005,10 +1229,26 @@ func _chips(items: Array) -> void:
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
+func _personal_items() -> Control:
+	var v: Control = load("res://scripts/personal_items.gd").new()
+	sub_view = v
+	add_child(v)
+	v.captain_look.connect(func(): captain_look.emit())
+	v.closed.connect(func():
+		if sub_view == v: sub_view = null
+		refresh.call_deferred())
+	return v
+
 var was_coins := -1
-## 위쪽 칸을 누르면: 돈 = 빚과 벌이 길, 화물 = 내 화물칸, 선체·선원·보급 = 배 정비, 날짜 = 기한과 잔치
+## 위쪽 칸: 선원은 동료 배치, 보급은 선장·동료의 소지 기록, 선체는 배 정비.
 func chip_info(k: String) -> void:
 	Sfx.play("confirm", -4.0)
+	if k == "crew":
+		_board()
+		return
+	if k == "food":
+		_personal_items()
+		return
 	var GS = GameState
 	if k == "crate" and tab != "goods" and GS.cargo_used() > 0:
 		_go_tab("goods")
@@ -1056,20 +1296,45 @@ func _side(it: Dictionary) -> void:
 	_side_fill(it)
 	if _narrow(): fr.show_pop(true)
 
-func open_post() -> void:
+func open_post(focus := {}) -> void:
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return
 	var p: Control = load("res://scripts/post_ui.gd").new()
+	p.focus = focus
 	sub_view = p
 	add_child(p)
 	p.closed.connect(func():
 		p.queue_free()
-		refresh())
+		refresh()
+		if _arrival_walk_pending: _step_out.call_deferred())
 	p.scene.connect(func(sp):
+		var read: Dictionary = p.sel
 		p.queue_free()
-		_play(sp, open_post))
-	p.go_quests.connect(func():
+		_play(sp, open_post.bind(read)))
+	p.go_route.connect(func(pid):
 		p.queue_free()
+		_guide_route.call_deferred(pid))
+	p.go_quests.connect(func(qid):
+		p.queue_free()
+		# Explicit mail-to-board choice takes precedence over the optional arrival walk.
+		_arrival_walk_pending = false
+		dim.visible = true
+		panel_box.visible = true
 		tab = "quest"
-		refresh())
+		recipe_jump = qid    # 기존 의뢰판의 정확한 ID 우선 표시
+		q_only = "all"
+		page["quest"] = 0
+		picked["quest"] = Quests.text(Quests.by_id(qid), "name")
+		refresh()
+		if _narrow() and fr: fr.show_pop.call_deferred(true))
+
+## 기존 도착 이야기의 마지막 단계에서만 열며 실제 편지를 한 번 추적한다.
+func _focus_arrival_mail() -> bool:
+	var mail: Dictionary = GameState.Post.tracked_mail(port_id)
+	if mail.is_empty(): return false
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return false
+	GameState.Post.clear_mail_track(port_id)
+	open_post(mail)
+	return true
 
 func refresh() -> void:
 	if port_id == "":
@@ -1268,8 +1533,23 @@ func _refresh_body() -> void:
 	if tab == "yard":
 		_yard_tab()
 		return
+	if tab == "refit":
+		_refit_tab()
+		return
+	if tab == "fleet":
+		_fleet_tab()
+		return
+	if tab == "ships":
+		_ships_tab()
+		return
 	if tab == "port":
 		_port_tab()
+		return
+	if tab == "facilities":
+		_facilities_tab()
+		return
+	if tab == "visits":
+		_visits_tab()
 		return
 	if tab == "explore":
 		_explore_tab()
@@ -2013,13 +2293,13 @@ func _play(spec: Dictionary, after := Callable()) -> void:
 	scene_node = sc
 	add_child(sc)
 	var stage: bool = str(spec.get("cine", "port")) != ""   # 3D 무대가 보이게 창을 잠시 치운다
-	dim.visible = not stage
-	panel_box.visible = not stage
+	dim.visible = not stage and not _arrival_walk_pending
+	panel_box.visible = not stage and not _arrival_walk_pending
 	sc.play(spec)
 	sc.closed.connect(func(_i):
 		scene_node = null
-		dim.visible = true
-		panel_box.visible = true
+		dim.visible = not _arrival_walk_pending
+		panel_box.visible = not _arrival_walk_pending
 		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
 		refresh()
 		if not add.is_empty():
@@ -2044,7 +2324,9 @@ func _story_queue() -> void:
 		_play(StoryScene.of_debt(id), _story_queue)
 		return
 	if GameState.Post.prologue_done() and str(GameState.saga.family) == "":   # 서막이 끝나면: 어린 시절 한 장면에서 집안을 고르고 본편이 열린다
-		_play(load("res://scripts/opening_ui.gd").family_spec(), refresh)
+		_play(load("res://scripts/opening_ui.gd").family_spec(), func():
+			refresh()
+			if _arrival_walk_pending: _step_out())
 		return
 	var Lead = load("res://scripts/lead.gd")   # 동료가 다음 할 일을 말로 이끈다
 	var ld: String = Lead.due()
@@ -2071,14 +2353,20 @@ func _story_queue() -> void:
 		return
 	_step_out()
 
-## 항구에 처음 발을 디디면 걷기로 시작한다(설정에서 끌 수 있다)
+## 정상 항해를 마치면 반드시 실제 부두에 내린다. 일반 정박은 기존 걷기 설정을 따른다.
 var _stepped := ""
+var _arrival_walk_pending := false
 func _step_out() -> void:
-	if _stepped == "%s|%d" % [port_id, GameState.day] or is_instance_valid(walk) or not bool(L._load_settings().get("walk", true)): return
+	if not _arrival_walk_pending and (_stepped == "%s|%d" % [port_id, GameState.day] or not bool(L._load_settings().get("walk", true))): return
+	if is_instance_valid(walk):
+		_arrival_walk_pending = false
+		return
 	var m := get_tree().current_scene
 	if m == null or str(m.get("shot_path")) != "" or GameState.no_save: return
+	if _arrival_walk_pending and _focus_arrival_mail(): return
 	_stepped = "%s|%d" % [port_id, GameState.day]
 	open_walk()
+	if is_instance_valid(walk): _arrival_walk_pending = false
 
 
 func _quest_choice(q: Dictionary) -> void:
@@ -2217,21 +2505,11 @@ func _talk_tab() -> void:
 		rt.text = "“" + TG.hear(str(_said.text), t) + "”"
 		v.add_child(rt)
 		list.add_child(pc)
-	if not is_instance_valid(walk):
-		_card(L.t("PW_HEAD"), L.t("PW_HELP"), [_btn(L.t("PW_START"), "gold", true, func():
-			open_walk()
-			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
+	# 넓은 광장 탭은 말 배우기·놀이 중심. 실제 방과 거리는 방문 책갈피에 있다.
+	_card(L.t("SUB_VISITS"), L.t("FAC_VISIT_HELP"), [_nav_btn("visits", "SUB_VISITS")], UISkin.icon("port"))
 	_card(L.t("GF_HEAD"), L.t("GF_AUTO"), [_btn(L.t("GF_OPEN"), "gold", true, func():
 		get_tree().current_scene.open_graphics()
 		return ["", {}])], UISkin.icon("star"))
-	_fest_card()
-	if port_id == GameState.start_port(GameState.nation_id):
-		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():
-			open_room("home")
-			return ["", {}])], UISkin.icon("port"))
-	_card(L.t("RM_TAVERN", {"port": GameState.port_name(port_id)}), L.t("RM_GO_TAVERN"), [_btn(L.t("RM_ENTER"), "gold", true, func():
-		open_room("tavern")
-		return ["", {}])], UISkin.icon("food"))
 	var left: int = TG.talks_left(port_id)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -2271,8 +2549,11 @@ func _talk_tab() -> void:
 
 func _board() -> Control:
 	var b: Control = load("res://scripts/crew_board.gd").new()
+	sub_view = b
 	add_child(b)
-	b.closed.connect(func(): refresh.call_deferred())
+	b.closed.connect(func():
+		if sub_view == b: sub_view = null
+		refresh.call_deferred())
 	return b
 
 func _puppy() -> Control:
@@ -2312,6 +2593,7 @@ func _end_walk() -> void:
 
 ## 안드로이드 뒤로 가기: 방 → 거리, 시설 → 거리, 메뉴 → 배
 func go_back() -> bool:
+	if is_instance_valid(room) and room.has_method("close_conversation") and room.close_conversation(): return true
 	if is_instance_valid(sub_view) and sub_view.is_visible_in_tree():
 		if not sub_view.is_queued_for_deletion():
 			if sub_view.has_method("go_back"): sub_view.call("go_back")
@@ -2360,8 +2642,8 @@ func open_village() -> Control:
 	village_node.closed.connect(func():
 		village_node.queue_free()
 		village_node = null
-		dim.visible = true
-		panel_box.visible = true
+		dim.visible = not _arrival_walk_pending
+		panel_box.visible = not _arrival_walk_pending
 		refresh()
 		_story_queue.call_deferred())
 	return village_node
@@ -2370,6 +2652,8 @@ var village_node: Control
 ## 들어가는 방(내 집·주점). 방 안의 일은 이미 있는 화면을 열고, 닫으면 방으로 돌아온다
 var room: Control
 func open_room(kind: String) -> Control:
+	if is_instance_valid(room): return room
+	if port_id != GameState.port_id or kind not in ["home", "tavern"]: return null
 	room = load("res://scripts/room_view.gd").new()
 	dim.visible = false
 	panel_box.visible = false
@@ -2399,6 +2683,7 @@ func _room_act(what: String) -> void:
 		var q := Quests.by_id(qid)
 		if q.is_empty() or qid != "q_tavern_%s_recipe" % port_id or str(q.get("portId", "")) != port_id or GameState.quest_visible(q) != "": return
 		recipe_jump = qid
+		scholar_jump = ""
 		q_only = "focus"
 		page["quest"] = 0
 		picked["quest"] = Quests.text(q, "name")
@@ -2718,14 +3003,7 @@ func _world_cards() -> void:
 		var id := int(a.wid)
 		var body := (str(e.text).replace("{r}", W.reg_name(str(a.reg))) + "\n" if L.lang == "ko" else "") + L.t("WL_LEFT", {"n": int(a.end) - GameState.day}) + " · " + L.t("WL_GOODS_UP" if float(e.mult) > 1.0 else "WL_GOODS_DOWN", {"l": ", ".join((e.goods as Array).map(func(g): return GameState.good_name(str(g))))})
 		_card(W.title(e, str(a.reg)), body, [_btn(L.t("WL_AID", {"n": W.AID}), "gold", GameState.coins >= W.AID, func(): return W.aid(id), 170)] if W.can_aid(a) else [], UISkin.icon("flag"), Color(0.70, 0.20, 0.14) if a.bad else Color(0.62, 0.48, 0.16))
-	var A = GameState.Academy
-	if GameState.harbor_level(port_id) < 2: return
-	for q in A.BIG:
-		var bid := str(q[0])
-		var why: Array = A.big_block(port_id, q)
-		var has: bool = A.built(port_id, bid)
-		_card(L.t("BG_" + bid.to_upper()), L.t("BG_T_" + bid.to_upper()) + ("" if why.is_empty() else "\n" + L.t(why[0], why[1])),
-			[] if has else [_btn(L.t("BG_BUILD", {"n": _commas(int(q[1]))}), "gold", why.is_empty(), func(): return A.build(bid), 170)], UISkin.icon("book"), Color(0.62, 0.48, 0.16) if has else Color(0, 0, 0, 0))
+
 
 ## 고장 축제: 열리는 날이면 함께 춤추고, 아니면 다음 축제 날을 알려 준다
 func _fest_card() -> void:
@@ -2754,8 +3032,17 @@ func _academy_card() -> void:
 	var AC = GameState.Academy
 	var ab: Array = []
 	var who: Array = AC.scholars(port_id)
+	var locks := PackedStringArray()
+	var offered: Array = []
 	for sc in who:
 		for dc in sc.disc:
-			var dsc: String = dc
-			if ab.size() < 3 and AC.understood(dsc) > 0: ab.append(_btn(L.t("AC_JOINT", {"d": AC.disc_name(dsc)}), "ink", AC.block(port_id, dsc).is_empty(), func(): return AC.present(dsc), 200))
-	_card(L.t("AC_HEAD"), "\n".join(who.map(func(q9): return L.t("AC_SCHOLAR", {"name": q9.name, "d": ", ".join((q9.disc as Array).map(func(d9): return AC.disc_name(d9)))}) + ("\n“%s”" % q9.line if L.lang == "ko" and str(q9.line) != "" else ""))) + "\n" + L.t("AC_HELP") + "\n" + L.t("AC_PAPERS", {"n": (AC.st().papers as Array).size()}), ab, UISkin.icon("book"))
+			if not offered.has(str(dc)): offered.append(str(dc))
+	# 이미 아는 학문을 먼저 두어 기존 발표 가능한 선택지를 숨기지 않는다.
+	var order: Array = offered.filter(func(dc): return AC.understood(str(dc)) > 0)
+	order.append_array(offered.filter(func(dc): return AC.understood(str(dc)) <= 0))
+	for dc in order.slice(0, 3):
+		var dsc := str(dc)
+		var why: Array = AC.block(port_id, dsc)
+		if not why.is_empty(): locks.append(AC.disc_name(dsc) + " · " + L.t(why[0], why[1]))
+		ab.append(_btn(L.t("AC_JOINT", {"d": AC.disc_name(dsc)}), "ink", why.is_empty(), func(): return AC.present(dsc), 200))
+	_card(L.t("AC_HEAD"), "\n".join(who.map(func(q9): return L.t("AC_SCHOLAR", {"name": q9.name, "d": ", ".join((q9.disc as Array).map(func(d9): return AC.disc_name(d9)))}) + ("\n“%s”" % q9.line if L.lang == "ko" and str(q9.line) != "" else ""))) + "\n" + L.t("AC_HELP") + ("" if locks.is_empty() else "\n" + "\n".join(locks)) + "\n" + L.t("AC_PAPERS", {"n": (AC.st().papers as Array).size()}), ab, UISkin.icon("book"))

@@ -504,6 +504,23 @@ KRP_FIND_SCHOLAR,이 항구의 학자는 {disc} 전공이 아니에요. 다른 �
 KRP_PAPER_READY,이 항구 학자와 {disc} 공동 논문을 발표할 수 있어요. 항구 서재의 학회에서 시작하세요.,A joint paper in {disc} is available here. Start it in the port academy.,この港で{disc}の共同論文を発表できます。書斎の学会から始めましょう。,本港可发表{disc}共同论文。请在港口书斋的学会开始。
 KRP_TECH_OPEN,관련 기술 후보: {tech} · 연구 단계가 올라야 기술 도입을 시도해요.,Related technology: {tech} · It requires a research-level increase.,関連技術候補：{tech}・研究段階の上昇が必要です。,相关技术候选：{tech} · 需要提升研究等级。
 KRP_TECH_BLOCK,관련 기술 후보: {tech} · 앞선 기술과 연구 단계가 더 필요해요.,Related technology: {tech} · Prerequisite technologies and a research-level increase are needed.,関連技術候補：{tech}・前提技術と研究段階がさらに必要です。,相关技术候选：{tech} · 还需前置技术和研究等级。
+KRQ_BOT,{name} 기록의 특징을 다른 식물 표본과 대조해 봅시다. 이름을 안다고 쓰임까지 확인된 것은 아니지요.,Let us compare the features recorded for {name} with other plants. A name does not establish a use.,{name}の記録をほかの植物標本と照らし合わせましょう。名前が分かっても用途まで確かとは限りません。,让我们将{name}的记录与其他植物标本比对。知道名称并不等于确认用途。
+KRQ_ZOO,{name}에 관한 관찰은 귀중하군요. 생김새와 관찰한 장소를 함께 기록해 다른 동물과 비교합시다.,The observations of {name} are valuable. Record its appearance and location together for comparison.,{name}についての観察は貴重ですね。姿と観察場所を併せて記録し、ほかの動物と比較しましょう。,关于{name}的观察很有价值。把外形和观察地点一并记录，与其他动物进行比较。
+KRQ_MIN,{name}을(를) 다른 광물 표본의 성질과 견주어 보지요. 빛깔이나 이름만으로 단정하지 맙시다.,Let us compare the properties of {name} with other mineral specimens. Colour or name alone is not enough.,{name}をほかの鉱物標本の性質と比べましょう。色や名前だけで断定してはいけません。,让我们将{name}与其他矿物标本的性质比较。不要仅凭颜色或名称下结论。
+KRQ_SITE,{name}의 기록은 잘 보관해 두시오. 어디서 발견됐는지와 직접 확인한 특징을 나누어 적어야 비교할 수 있소.,"Keep the record of {name} safe. Note its provenance separately from observed features, so we can compare it properly.",{name}の記録を大切に。発見場所と直接確かめた特徴を分けて記録すると比較できます。,请妥善保管{name}的记录。把发现地点与直接确认的特征分开记下，才能比较。
+KRQ_NAV,{name} 기록을 다른 관측과 차근차근 대조합시다. 그 차이가 다음 항해와 연구의 실마리가 될 수 있소.,Compare the record of {name} with other observations. The differences may guide another voyage or study.,{name}の記録をほかの観測と照らし合わせましょう。その違いが次の航海や研究の手がかりになります。,将{name}的记录与其他观测仔细比对。差异也许能为下次航行和研究提供线索。
+KRQ_MYTH,{name}은(는) 흥미로운 기록이군요. 전해 들은 것과 직접 확인한 사실을 구분해 두면 다음 조사에서 도움이 되겠소.,The record of {name} is intriguing. Separate what was heard from what was observed for the next investigation.,{name}は興味深い記録ですね。伝聞と直接確かめた事実を分けておくと、次の調査に役立ちます。,{name}的记录很有意思。把传闻与亲自确认的事实分开，有助于下一次调查。
+KRQ_TEST,{name} 기록에서 관찰과 해석을 나누어 보지요. 같은 결과를 다시 확인할 수 있을지 다음 연구에서 살펴봅시다.,Let us distinguish observation from interpretation in {name}. Further study should examine whether the result can be confirmed.,{name}の記録では観察と解釈を分けましょう。次の研究で同じ結果を確かめられるか調べます。,让我们在{name}的记录中区分观察与解释。后续研究应检查结果能否得到确认。
+KRQ_RARE,좀처럼 접하기 어려운 기록이군요. 출처를 잊지 않도록 잘 보관합시다.,A rare record indeed. Keep its provenance carefully.,なかなか出会えない記録ですね。出典を忘れないよう大切にしましょう。,这确实是难得的记录。请仔细保留其出处。
+KRQ_OFFER_HEAD,학자가 잇는 의뢰,Scholar’s suggested commission,学者からの紹介,学者推荐的委托
+KRQ_NO_OFFER,이 기록과 연결된 열린 의뢰는 없군요. 아래 연구 단서를 따라 다음 발견을 찾아봅시다.,No open commission is connected to this record. Follow the research leads below for the next discovery.,この記録につながる公開中の依頼はありません。下の研究の手がかりから次の発見へ進みましょう。,当前没有与此记录相连的开放委托。请循下方研究线索寻找下一项发现。
+KRQ_READY,“{name}” 의뢰의 조건을 채웠소. 의뢰판에서 결과를 확인하시오.,The requirements of “{name}” are met. Check the result on the commission board.,「{name}」の条件を満たしています。依頼板で結果を確かめましょう。,“{name}”的条件已经满足。请到委托板确认结果。
+KRQ_OFFER,“{name}”이라는 의뢰가 관련 있소. 기록을 들고 차근차근 이어가 보시오.,The commission “{name}” is related. Take your record and follow it step by step.,「{name}」という関連する依頼があります。記録を持って順に進めましょう。,“{name}”是相关委托。带上记录，按步骤继续吧。
+KRQ_PREREQ,“{next}”으로 이어지려면 먼저 “{name}”을(를) 마쳐야 하오.,"To continue to “{next}”, first finish “{name}”.",「{next}」へ進むには、まず「{name}」を終える必要があります。,要继续“{next}”，须先完成“{name}”。
+KRQ_PROGRESS,진행 {have}/{need},Progress {have}/{need},進捗 {have}/{need},进度 {have}/{need}
+KRQ_STORY,의뢰의 사연,Story behind the commission,依頼のいきさつ,委托缘由
+KRQ_OPEN_QUEST,의뢰 이어가기,See quest,依頼を見る,查看委托
+KRQ_OPEN_ACADEMY,학회 연구,Academy,学会研究,学会研究
 TAB_EXPLORE,탐험,Explore,探検,探险
 EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
 EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%
@@ -1654,6 +1671,47 @@ CAT_SHIP,배,Ships,船,船只
 CAT_PORT,항구,Harbor,港,港口
 CAT_BOOK,책장,Bookshelf,本棚,书架
 SUB_TRADE,사고팔기,Buy & Sell,売買,买卖货物
+SUB_YARD_MAINT,정비,Service,整備,整备
+SUB_REFIT,개조,Refit,改装,改装
+SUB_FLEET,선단,Fleet,船団,船队
+SUB_SHIPS,선박 구입,Buy ships,船の購入,购船
+SUB_FACILITIES,시설 업무,Services,施設業務,设施事务
+SUB_VISITS,방문,Visits,訪問,造访
+FAC_REFIT_HELP,현재 배의 대포와 선체 보강을 비교하고 장착한다.,Compare and fit cannon and hull upgrades for the current ship.,現在の船の大砲と船体補強を比較して装着する。,比较并安装当前船只的火炮与船体加固。
+FAC_REFIT_NOW,장착 대포: {gun} · 선체 보강 {lv}/{max},Fitted cannon: {gun} · hull bracing {lv}/{max},装着砲：{gun}・船体補強 {lv}/{max},已装火炮：{gun} · 船体加固 {lv}/{max}
+FAC_PLATING,선체 보강,Hull bracing,船体補強,船体加固
+FAC_FLEET_HELP,동료 선박과 호위함의 상태·진형을 확인한다.,"Manage your companion ships, escorts and formation.",僚船・護衛船と陣形を管理する。,管理僚船、护卫船与编队。
+FAC_FLEET_BUY,기함 외 새 배는 선박 구입에서 선단에 들일 수 있다.,Add extra vessels to the fleet from Buy ships.,追加の船は船の購入から船団に加えられる。,可在购船中将额外船只加入船队。
+FAC_NO_SHIPS,현재 등급·지역에 맞는 판매 선박이 없다.,No ships for sale in the current class and region.,現在の等級・地域に合う販売船がない。,当前等级与地区暂无出售船只。
+FAC_ADMIN_HELP,왕궁 알현 · 항만청 면허 · 학자 보고 · 길드 · 공공시설 건설,Audience · licenses · scholar reports · guild · public construction,謁見・免許・学者への報告・ギルド・公共施設建設,觐见、执照、学者报告、行会、公共设施建设
+FAC_VISIT_HELP,항구 거리와 실제 주점·집·축제에 직접 들어간다.,"Enter the port streets, tavern, home or festival.",港の通り・酒場・家・祭りに入る。,进入港口街道、酒馆、家宅或节庆。
+FAC_MENU_ONLY,이 업무는 메뉴에서 진행한다. 전용 내부 장면은 아직 없다.,This service runs through the menu. No dedicated interior yet.,この業務はメニューで行う。専用の内部場面はまだない。,此事务通过菜单办理，尚无专用室内场景。
+FAC_NO_INTERIOR,효과·상태는 실제로 반영되지만 전용 내부 방문은 아직 없다.,Effects and status are implemented; no dedicated interior visit yet.,効果と状態は実装済み。専用の内部訪問はまだない。,效果和状态已实现，尚无专用室内访问。
+FAC_PALACE,왕궁·총독 관저,Palace or residence,王宮・総督官邸,王宫或总督府
+FAC_PALACE_LV,이 항구는 발전도 5단계에 관저가 열린다.,A residence opens here at harbor level 5.,この港では発展度5で官邸が開く。,本港发展度达5级时开放官邸。
+FAC_SCHOLAR_LV,이 항구의 서재는 발전도 {n}단계에 열린다.,The local study opens at harbor level {n}.,この港の書斎は発展度{n}で開く。,本港书斋于发展度{n}级开放。
+FAC_KNOWN_NEAR,알고 있는 가까운 항구: {port} (해도에서 항로 확인),Nearest known port: {port} (check route on chart),近くの既知の港：{port}（海図で航路を確認）,最近的已知港口：{port}（在海图查看航线）
+FAC_NO_KNOWN,현재 알고 있는 실제 항로 중 연결 시설을 찾지 못했다.,No matching facility on a known charted route yet.,既知の実航路に対応施設はまだ見つからない。,已知实际航线中尚未找到相应设施。
+FAC_MAP_GO,해도에서 보기,View on chart,海図で見る,海图查看
+FAC_RETURN_STREET,거리로 돌아가기,Back to street,通りに戻る,返回街道
+FAC_PROLOGUE,서막을 마치면 나라 연구와 공공시설 기능이 열린다.,National research and public facilities open after the prologue.,序章を終えると国家研究と公共施設が開く。,完成序章后开放国家研究与公共设施。
+FAC_CIVIC,일반 공공시설 현황,Civic facilities,一般公共施設,一般公共设施
+FAC_CIVIC_READY,조건 충족,Conditions met,条件達成,条件已满足
+FAC_CIVIC_TECH,기술 필요: {tech},Needs {tech},技術が必要：{tech},需要技术：{tech}
+FAC_CIVIC_EMPTY,현재 발전도·기술에 맞는 일반 공공시설이 아직 없다.,No civic facilities match the current level and technology yet.,現在の発展度・技術に合う一般公共施設はまだない。,当前发展度与技术尚无相应一般公共设施。
+FAC_CIVIC_public_49,우물·급수 시설,Wells and waterworks,井戸・給水設備,水井与供水设施
+FAC_CIVIC_public_50,공중목욕탕,Public baths,公衆浴場,公共浴场
+FAC_CIVIC_public_51,하수·배수로,Drains and sewers,排水路・下水道,下水与排水渠
+FAC_CIVIC_public_52,병원·검역소,Hospital and quarantine,病院・検疫所,医院与检疫所
+FAC_CIVIC_public_53,시청·관청,Town hall and offices,市庁・官庁,市政厅与官署
+FAC_CIVIC_public_54,재판소·감옥,Court and prison,裁判所・牢獄,法院与监狱
+FAC_CIVIC_public_55,소방대·물탱크,Fire watch and cistern,消防隊・貯水槽,消防队与蓄水池
+FAC_CIVIC_public_56,구빈원·고아원,Poorhouse and orphanage,救貧院・孤児院,济贫院与孤儿院
+FAC_CIVIC_public_57,학교·서원·마드라사,School and academy,学校・書院・マドラサ,学校、书院与马德拉萨
+FAC_CIVIC_public_58,도서관·박물관,Library and museum,図書館・博物館,图书馆与博物馆
+FAC_CIVIC_public_59,등대·부표,Lighthouse and buoys,灯台・浮標,灯塔与浮标
+FAC_CIVIC_public_60,시장 광장,Market square,市場広場,市场广场
+FAC_CIVIC_public_61,묘지·성지,Cemetery and sacred site,墓地・聖地,墓地与圣地
 SUB_MAIL,우편함,Mailbox,郵便箱,信箱
 SUB_ALBUM,대륙 화첩,Continent Album,大陸画帖,大陆画册
 SUB_RACE,나라와 기술,Nations & Crafts,国と技術,各国技术
@@ -1894,6 +1952,15 @@ RM_SAVE,일기 쓰기,Write diary,日記をつける,写日记
 RM_SAVED,오늘 일을 적어 두었다,Today is safely written down,今日のことを書き留めた,今天的事已经记下
 RM_CARDS,카드놀이,Card games,札遊び,打牌
 RM_KEEPER,주인장,Innkeeper,店主,掌柜
+RMK_HELLO,어서 오시오. {port} 주점에 잘 오셨소. 잠깐 쉬다 가시겠소?,Welcome to our inn in {port}. Will you rest awhile?,ようこそ、{port}の酒場へ。少し休んでいかれますか。,欢迎来到{port}的酒馆。要歇一歇吗？
+RMK_ASK,이 항구에서 알아둘 만한 소식이 있나요?,Is there anything worth knowing about this port?,この港で知っておくと良いことはありますか。,这座港口有什么值得留意的消息吗？
+RMK_NEWS_NONE,장터와 부둣가에 들러 보시오. 거기서 요즘 소식을 들을 수 있소.,Try the market and the quay. You'll hear what is happening there.,市場と波止場へ行ってみるといい。最近の話が聞けるでしょう。,去市场和码头看看吧。那里能听到近来的消息。
+RMK_NEWS_WANT,요즘 이곳 상인들은 {good}을(를) 찾고 있소. 장터 가격도 잘 살펴보시오.,Merchants here are looking for {good}. Check the market prices too.,この港の商人は今、{good}を求めています。市場の値段もよく見ておくといい。,这里的商人正在寻找{good}。也别忘了看看市场价格。
+RMK_NEWS_MAKE,{good}이(가) 우리 고장 자랑이오. 교역소에서도 살펴보시게.,Our town is proud of its {good}. Look for it at the market.,この土地の自慢は{good}です。交易所でも見てみてください。,{good}是本地的骄傲。也去交易所看看吧。
+RMK_SCHOLAR,발견한 것이 있다면 이곳 서재의 학자에게 기록을 보여 주시오. 상차림도 준비되어 있소.,"If you've made discoveries, show your records to the scholar in the library. We have food ready too.",発見があるなら書斎の学者に記録を見せるといい。料理も用意してありますよ。,若有新发现，就把记录给书斋的学者看看。饭菜也备好了。
+RMK_NO_SCHOLAR,이 항구엔 아직 서재의 학자가 없소. 큰 항구를 찾으시오. 먼저 따뜻한 음식은 어떻소?,There is no scholar at our library yet. Try a larger port. How about a warm meal first?,この港にはまだ学者がいません。大きな港で探すといい。まず温かい料理はいかがですか。,本港还没有学者。可以去更大的港口寻找。要不要先吃点热菜？
+RMK_CAPTAIN,선장,Captain,船長,船长
+RMK_LOCAL_TALK,항구 이야기 · 말 배우기,Local talk · Language,港の話・言葉を学ぶ,港口闲谈 · 学习语言
 RM_CREW,선원들,Sailors,船乗りたち,水手们
 RM_BOARD,소식 널,Notice board,掲示板,告示板
 RM_GO_HOME,아버지가 남긴 집. 편지와 화첩이 여기 있다,The house your father left. Letters and album wait here,父が残した家。手紙と画帖がある,父亲留下的房子。信件和画册都在这里
@@ -2047,6 +2114,13 @@ FT_NET,그물,Net,網,渔网
 FT_SPEAR,작살,Harpoon,銛,鱼叉
 FT_NET_HINT,그물: 작은 물고기 떼에 넓게 던져,Net: cast wide over small fish,網は小魚の群れに広く投げる,渔网 撒向小鱼群
 FT_SPEAR_HINT,작살: 큰 물고기가 헤엄치는 앞쪽을 노려,Harpoon: aim ahead of a big fish,銛は大きな魚の進む先を狙う,鱼叉 瞄准大鱼前方
+FT_FP_AIM,물 위를 눌러 조준 · 발사 버튼,Tap water to aim · Fire button,水面をタップして照準・発射ボタン,点击水面瞄准·发射按钮
+FT_FP_AIM_MOUSE,마우스 조준 · Space 발사 · Q 그물,Mouse aim · Space fire · Q net,マウス照準・Space発射・Q網,鼠标瞄准·空格发射·Q渔网
+FT_FP_AIM_PAD,스틱 조준 · A 발사 · Y 그물,Stick aim · A fire · Y net,スティック照準・A発射・Y網,摇杆瞄准·A发射·Y渔网
+FT_FP_FIRE,발사,Fire,発射,发射
+FT_FP_FLY,작살이 날아가는 중,Harpoon in flight,銛が飛んでいる,鱼叉飞行中
+FT_FP_HOOKED,작살이 걸렸다!,Hooked!,掛かった！,刺中了！
+FT_FP_FIGHT,줄다리기 · 힘 맞추기,Tug of war · Balance tension,綱引き・張力を合わせる,拉锯·控制张力
 FT_SMALL,작은 고기는 그물로 잡아야 해,Small fish need a net,小魚は網で獲ろう,小鱼要用网捕
 FT_GRAZE,스쳐 꽂혔다,A grazing hit,かすって刺さった,擦中了
 RACE_WAKE,세상이 움직이기 시작했다. 나라마다 새 기술을 다툰다. 발전 나무에서 볼 수 있다,The world stirs. Nations race for new arts. See the growth tree,世界が動き出した。国々が新しい技を競う。発展の樹で見られる,世界开始运转 各国争夺新技艺 可在发展树查看
@@ -2240,8 +2314,8 @@ CI_COIN,"내 돈","My money","所持金","我的钱"
 CI_CRATE,"내 화물칸","My hold","積荷","我的货舱"
 CI_DAY,"날짜와 기한","Date and deadlines","日付と期限","日期与期限"
 CI_HULL,"배 상태","Ship condition","船の状態","船况"
-CI_CREW,"배 상태","Ship condition","船の状態","船况"
-CI_FOOD,"배 상태","Ship condition","船の状態","船况"
+CI_CREW,"동료 배치","Crew stations","仲間の配置","伙伴岗位"
+CI_FOOD,"선장·동료 소지품","Captain & crew items","船長と仲間の持ち物","船长与伙伴物品"
 CI_DEBT,"빚","Debt","借金","债务"
 CI_NOTRADE,"여기서 남는 장사가 안 보여. 가까운 항구로 가 보자.","No good trade here. Try a nearby port.","ここでは儲からない。近くの港へ行こう。","这里没有赚头，去附近的港口看看。"
 CI_SHIP,"선체가 낮으면 싸움에서 위험하고, 보급이 떨어지면 멀리 못 가.","A weak hull is risky in battle; without supplies you cannot sail far.","船体が低いと戦いで危険、補給がないと遠くへ行けない。","船体低战斗危险，补给不足走不远。"
@@ -2286,3 +2360,28 @@ FV_END_EDGE,투척 판정 절반 {n}회,Half catch from cast: {n},投網判定�
 FV_END_TENSION,초록 유지 부족 {n}회,Low green time: {n},緑維持不足 {n}回,绿色区维持不足 {n}次
 FT_SWAP_BUSY,회수를 마친 뒤 도구를 바꿔!,Finish hauling before switching!,回収後に道具を替えよう！,收网后再换工具！
 FT_AIM_WATER,물 위를 눌러 던져!,Tap the water to cast!,水面を押して投げよう！,点击水面投掷！
+PI_TITLE,선장·동료 소지품,Captain & crew items,船長と仲間の持ち物,船长与伙伴物品
+PI_SUPPLIES,선박 보급 {n}/{max},Ship supplies {n}/{max},船の補給 {n}/{max},船舶补给 {n}/{max}
+PI_NO_OWNED,개인 장비 보유 기록 없음,No personal equipment ownership recorded,個人装備の所持記録なし,没有个人装备持有记录
+PI_COMPANION_NOTE,동료별 장비 보유 및 교체는 아직 지원되지 않습니다.,Companion item ownership and changing gear are not available yet.,仲間ごとの装備所持・変更はまだ利用できません。,暂不支持伙伴装备持有及更换。
+PI_APPEARANCE,저장된 외형 설정 (소유 아이템 아님),Saved appearance (not owned items),保存済み外観（所持品ではない）,已保存外观（非持有物品）
+PI_NO_LOOK,표시할 수 있는 저장된 외형 설정이 없습니다.,No saved appearance can be shown here.,表示できる保存済み外観がありません。,没有可在此显示的已保存外观。
+PO_NEXT,다음에 할 일,Next step,次にすること,下一步
+PO_GO_ROUTE,{port} 항로 열기,Open route to {port},{port}への航路を開く,打开前往{port}的航线
+PO_ROUTE_HELP,해도에서 목적지를 선택합니다. 실제 입항하면 이 편지를 다시 펼칩니다.,Select the destination on the chart. This letter reopens when you actually arrive.,海図で目的地を選びます。実際に入港するとこの手紙を開き直します。,在海图选择目的地。实际抵港时重新打开此信。
+PO_ROUTE_UNKNOWN,아직 해도에 알려지지 않은 항구입니다.,This port is not known on your chart yet.,まだ海図に知られていない港です。,该港口尚未在海图中获知。
+PO_ROUTE_CLOSED,현재 입항할 수 없는 항구입니다.,This port is closed to you for now.,現在は入港できない港です。,目前无法进入该港。
+PO_OUTCOME,답장 결과 · 완료,Reply outcome · Complete,返事の結果・完了,回复结果 · 完成
+PO_PICKED,선택한 답장: {choice},Your reply: {choice},選んだ返事：{choice},你的回复：{choice}
+PO_SPENT,사용한 자원·시간: {cost},Resources/time spent: {cost},消費した資源・時間：{cost},消耗的资源与时间：{cost}
+PO_SPENT_NONE,소모된 자원이나 시간 없음,No resources or time spent,資源・時間の消費なし,未消耗资源或时间
+PO_BOND_GAIN,항구 친분 +{n},Port bond +{n},港の親交 +{n},港口情谊 +{n}
+PO_FOLLOWUP,이 답장으로 이어지는 편지가 올 수 있어요. 다음 입항 때 우편을 확인하세요.,A follow-up letter can now arrive. Check your mail on later arrivals.,この返事に続く手紙が届くことがあります。次の入港から郵便を確認してください。,此回复可能引出后续信件。之后抵港时请查阅邮件。
+PO_BACK_MAIL,편지로 돌아가기,Back to the letter,手紙に戻る,返回信件
+PO_REPLAY,이야기 다시 보기,Read the scene again,場面をもう一度見る,重看故事场景
+PO_GOALS,목표와 진행,Goal and progress,目標と進み具合,目标与进度
+PO_CHAPTER_READY,목표 달성! 이야기를 맺으면 결말을 볼 수 있어요.,Goals met! Close this chapter to see its ending.,目標達成！章を結んで結末を見ましょう。,目标达成！结束本章即可观看结局。
+PO_CHAPTER_PENDING,위 목표를 달성하면 이 장의 결말이 열립니다.,Complete the goals above to unlock this chapter's ending.,上の目標を達成するとこの章の結末が開きます。,完成以上目标即可解锁本章结局。
+PO_DECIDE,어떤 방법으로 돕겠어요? 하나를 고르세요.,How will you help? Choose one.,どの方法で助けますか？一つ選んでください。,你会如何帮助？请选择一种。
+PO_COST,소요: {cost},Cost: {cost},所要：{cost},耗费：{cost}
+PO_QUEST_LOCKED,아직 맡을 조건을 충족하지 못했습니다.,The conditions for this request are not met yet.,まだ依頼を受ける条件を満たしていません。,尚未满足接受委托的条件。

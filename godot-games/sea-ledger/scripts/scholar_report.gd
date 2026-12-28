@@ -4,8 +4,11 @@ extends Control
 
 signal closed
 signal research_requested
+signal quest_requested(qid: String)
+signal academy_requested
 const Explore = preload("res://scripts/explore.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
+const Quests = preload("res://scripts/quests.gd")
 const INK := Color(0.20, 0.13, 0.07)
 const NAVY := Color(0.12, 0.19, 0.27)
 const GOLD := Color(0.78, 0.57, 0.26)
@@ -23,12 +26,15 @@ var name_label: Label
 var page_label: Label
 var phase: Label
 var report_body: VBoxContainer
+var follow_actions: HBoxContainer
 var detail: ScrollContainer
 var seal: PanelContainer
 var previous: Button
 var following: Button
 var dismiss: Button
 var research: Button
+var quest_action: Button
+var academy_action: Button
 
 func open(new_ids: Array, messages: Array, port: String) -> void:
 	cards = new_ids.duplicate()
@@ -113,11 +119,18 @@ func open(new_ids: Array, messages: Array, port: String) -> void:
 	detail = ScrollContainer.new()
 	detail.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	paper.add_child(detail)
+	var right_col := VBoxContainer.new()
+	right_col.add_theme_constant_override("separation", 6)
+	paper.add_child(right_col)
+	right_col.add_child(detail)
 	report_body = VBoxContainer.new()
 	report_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	report_body.add_theme_constant_override("separation", 7 if nar else 10)
 	detail.add_child(report_body)
+	# 다음 행동은 읽기 영역을 스크롤하더라도 가려지지 않게 오른쪽 판 아래에 고정한다.
+	follow_actions = HBoxContainer.new()
+	follow_actions.add_theme_constant_override("separation", 6)
+	right_col.add_child(follow_actions)
 
 	seal = PanelContainer.new()
 	seal.add_theme_stylebox_override("panel", _surface(Color(0.40, 0.17, 0.12), GOLD, 5 if nar else 10))
@@ -200,6 +213,12 @@ func _show_card() -> void:
 	for c in report_body.get_children():
 		report_body.remove_child(c)
 		c.queue_free()
+	for c in follow_actions.get_children():
+		follow_actions.remove_child(c)
+		c.queue_free()
+	quest_action = null
+	academy_action = null
+	follow_actions.visible = false
 	var id := str(cards[at])
 	var n := Knowledge.node(id)
 	var d := str(n.get("disc", ""))
@@ -210,7 +229,7 @@ func _show_card() -> void:
 	name_label.tooltip_text = display
 	page_label.text = L.t("KRP_PAGE", {"n": at + 1, "all": cards.size()})
 	_heading(L.t("KRP_REACTION"))
-	_paragraph(L.t("KRP_SCHOLAR", {"name": display, "disc": disc}))
+	_paragraph(_reaction(id, display, disc))
 	_paragraph(GameState.card_desc(id))
 	if n.get("fx") != null and L.lang == "ko": _paragraph(str(n.fx))
 	var origin: Dictionary = GameState.card_origins.get(id, {})
@@ -218,6 +237,7 @@ func _show_card() -> void:
 		var where := GameState.port_name(str(origin.get("portId", ""))) if str(origin.get("portId", "")) != "" else ""
 		_heading(L.t("KRP_EVIDENCE"))
 		_paragraph(where + (" · " + Explore.why(id, origin) if Explore.why(id, origin) != "" else ""))
+	_quest_section(id)
 	_heading(L.t("KRP_NEXT_STUDY"))
 	var lines := _next_studies(id)
 	if lines.is_empty(): _paragraph(L.t("KRP_NO_NEXT"))
@@ -228,9 +248,122 @@ func _show_card() -> void:
 	for m in results:
 		if m[0] not in ["KN_HEAD", "KN_REPORTED", "KN_REWARD"]:
 			_paragraph(L.t(m[0], m[1]))
+	follow_actions.visible = follow_actions.get_child_count() > 0
 	detail.scroll_vertical = 0
 	previous.disabled = not revealed or at <= 0
 	following.disabled = not revealed or at + 1 >= cards.size()
+
+## 발견물의 실제 분야·희귀도에서만 소견을 고른다. 전승을 사실로 단정하거나 약효를 보장하지 않는다.
+func _reaction(id: String, display: String, disc: String) -> String:
+	var field := str(GameState.card_def(id).get("field", ""))
+	var key := str({
+		"Botany": "KRQ_BOT", "Zoology": "KRQ_ZOO", "Mineral": "KRQ_MIN",
+		"Relic": "KRQ_SITE", "Site": "KRQ_SITE", "Architecture": "KRQ_SITE",
+		"Geography": "KRQ_NAV", "Navigation": "KRQ_NAV", "Weather": "KRQ_NAV", "Astronomy": "KRQ_NAV",
+		"Myth": "KRQ_MYTH", "Mystery": "KRQ_MYTH", "Lost": "KRQ_MYTH",
+		"Medicine": "KRQ_TEST", "Chemistry": "KRQ_TEST", "Physics": "KRQ_TEST"
+	}.get(field, "KRP_SCHOLAR"))
+	var say := L.t(key, {"name": display, "disc": disc})
+	var rarity := str(Knowledge.data().get("rarity", {}).get(id, GameState.card_def(id).get("rarity", "Common")))
+	if rarity in ["Rare", "Epic", "Legendary"]: say += "\n" + L.t("KRQ_RARE")
+	return say
+
+
+## 현재 기록을 실제 조건으로 쓰는 의뢰가 먼저. 기존 의뢰를 새로 만들거나 수락/보상을 처리하지 않는다.
+func _quest_offer(id: String) -> Dictionary:
+	var GS = GameState
+	var child := {}
+	for n in Knowledge.data().nodes:
+		if (n.needs as Array).has(id): child[str(n.id)] = true
+	var field := str(GS.card_def(id).get("field", ""))
+	var disc := str(Knowledge.node(id).get("disc", ""))
+	var best := {}
+	var best_score := -1
+	for q in Quests.all():
+		var k := str(q.kind)
+		var card := str(q.get("cardId", ""))
+		var clue: Variant = q.get("discoveryClue")
+		var score := 0
+		if k in ["understand_card", "discover_card"] and card == id:
+			score = 100
+		elif clue is Dictionary and str(clue.get("cardId", "")) == id:
+			score = 90
+		elif k in ["understand_card", "discover_card"] and child.has(card):
+			score = 80
+		elif k == "field" and field != "" and str(q.get("fieldId", "")) == field:
+			score = 40
+		elif k == "understand" and (q.get("disc") == null or str(q.get("disc")) == disc) and (str(q.get("nation", "")) == GS.nation_id or str(q.get("portId", "")) == pid or GS.quests_active.has(str(q.id)) or q.get("strand") == "person"):
+			score = 25
+		if score == 0: continue
+		var offer: Dictionary = q
+		var later := ""
+		var why: String = GS.quest_visible(q)
+		if why != "":
+			# 실제로 선행 의뢰를 끝내야 하는 연작이면 열린 선행편만 안내한다.
+			if why != "Q_NEED_AFTER" or score < 80: continue
+			var after = q.get("after")
+			if after == null: after = q.get("storyAfter")
+			if after == null: continue
+			offer = Quests.by_id(str(after))
+			if offer.is_empty() or GS.quest_visible(offer) != "": continue
+			later = Quests.text(q, "name")
+			score -= 20
+		var port = offer.get("portId")
+		if port != null and not GS.Saga.is_open(str(port), GS.year()): continue
+		var offered_card = offer.get("cardId")
+		if str(offer.kind) == "discover_card" and offer.get("exploreSite") != null and offered_card != null:
+			if not GS.discovered.has(str(offered_card)) and not GS.card_block(str(offered_card)).is_empty(): continue
+			if offer.get("linked") == true and GS.discovered.has(str(offered_card)):
+				var origin: Dictionary = GS.card_origins.get(str(offered_card), {})
+				if str(origin.get("siteId", "")) != str(offer.exploreSite) or str(origin.get("portId", "")) != str(offer.get("portId", "")): continue
+		var prog: int = GS.quest_progress(offer)
+		var ready := prog >= int(offer.amount)
+		if ready: score += 12
+		if port == null or str(port) == pid: score += 5
+		if GS.quests_active.has(str(offer.id)): score += 3
+		if score > best_score:
+			best_score = score
+			best = {"q": offer, "later": later, "ready": ready, "prog": prog}
+	return best
+
+
+func _quest_section(id: String) -> void:
+	_heading(L.t("KRQ_OFFER_HEAD"))
+	var got := _quest_offer(id)
+	if got.is_empty():
+		_paragraph(L.t("KRQ_NO_OFFER"))
+		return
+	var q: Dictionary = got.q
+	var title := Quests.text(q, "name")
+	if str(got.later) != "":
+		_paragraph(L.t("KRQ_PREREQ", {"name": title, "next": str(got.later)}))
+	else:
+		_paragraph(L.t("KRQ_READY" if bool(got.ready) else "KRQ_OFFER", {"name": title}))
+	_paragraph(Quests.text(q, "summary"))
+	var hook := Quests.text(q, "hook")
+	var cut := hook.find("\n관련 백과:")
+	if cut >= 0: hook = hook.substr(0, cut)
+	if hook != "":
+		_heading(L.t("KRQ_STORY"))
+		_paragraph(hook)
+	if int(q.amount) > 1: _paragraph(L.t("KRQ_PROGRESS", {"have": mini(int(got.prog), int(q.amount)), "need": int(q.amount)}))
+	if q.get("portId") != null: _paragraph(GameState.port_name(str(q.portId)))
+	quest_action = _inline_action(L.t("KRQ_OPEN_QUEST"), func():
+		if not revealed or leaving: return
+		leaving = true
+		quest_requested.emit(str(q.id))
+		queue_free())
+
+
+func _inline_action(text: String, task: Callable) -> Button:
+	var b := UISkin.button(text, "gold", Vector2(0, _touch_height()))
+	b.add_theme_font_size_override("font_size", 20 if nar else 19)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.disabled = not revealed
+	b.pressed.connect(task)
+	follow_actions.add_child(b)
+	return b
+
 
 func _next_studies(id: String) -> Array:
 	var out: Array = []
@@ -267,6 +400,11 @@ func _local_research(d: String, disc: String) -> void:
 		return
 	var why: Array = AC.block(pid, d)
 	_paragraph(L.t("KRP_PAPER_READY", {"disc": disc}) if why.is_empty() else L.t(why[0], why[1]))
+	academy_action = _inline_action(L.t("KRQ_OPEN_ACADEMY"), func():
+		if not revealed or leaving: return
+		leaving = true
+		academy_requested.emit()
+		queue_free())
 	# 학회 _use와 같은 갈래의 실제 기술 후보. 논문 단계 상승/선행 기술을 충족해야 하며 지금 해금은 아니다.
 	var R = GameState.Race
 	var nation: String = R.nation_of(pid)
@@ -298,6 +436,8 @@ func _reveal(sound: bool) -> void:
 	previous.disabled = at <= 0
 	following.disabled = at + 1 >= cards.size()
 	research.disabled = false
+	if is_instance_valid(quest_action): quest_action.disabled = false
+	if is_instance_valid(academy_action): academy_action.disabled = false
 	dismiss.text = L.t("QS_GO")
 	if sound: Sfx.play("win", -5.0)
 

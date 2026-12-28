@@ -225,6 +225,42 @@ static func letter(id: String) -> Dictionary:
 		if l.id == id: return l
 	return {}
 
+## 선택한 편지의 목적지를 저장한다. 실제 항해/보급/도착은 기존 해도가 처리한다.
+static func travel_block(box: Dictionary) -> String:
+	var pid := str(box.get("port", ""))
+	if pid == "" or not GameState.data.get("Ports", {}).has(pid): return "PO_ROUTE_UNKNOWN"
+	if GameState.knowledge(pid) not in ["visited", "known"]: return "PO_ROUTE_UNKNOWN"
+	if not GameState.Saga.is_open(pid, GameState.year()): return "PO_ROUTE_CLOSED"
+	return ""
+
+static func track_mail(box: Dictionary) -> bool:
+	if int(box.get("st", 2)) >= 2 or str(box.get("k", "")) not in ["n", "q", "w"] or travel_block(box) != "": return false
+	st()["route_mail"] = {"k": str(box.k), "id": str(box.id), "port": str(box.port)}
+	GameState.save_game()
+	return true
+
+static func tracked_mail(pid: String) -> Dictionary:
+	var target: Dictionary = st().get("route_mail", {}) if st().get("route_mail", {}) is Dictionary else {}
+	if str(target.get("port", "")) != pid: return {}
+	for b in st().box:
+		if str(b.get("k")) != str(target.get("k")) or str(b.get("id")) != str(target.get("id")) or str(b.get("port")) != pid: continue
+		if int(b.get("st", 2)) >= 2: return {}
+		if str(b.k) == "q" and GameState.quests_done.has(str(b.id)): return {}
+		return b
+	return {}
+
+static func clear_mail_track(pid: String) -> void:
+	var target: Variant = st().get("route_mail", {})
+	if target is Dictionary and str(target.get("port", "")) == pid:
+		st().erase("route_mail")
+		GameState.save_game()
+
+static func reply_cost(need: Dictionary) -> String:
+	var costs := {}
+	for k in ["good", "supplies", "coins", "days"]:
+		if need.has(k): costs[k] = need[k]
+	return price(costs)
+
 static func fresh_count() -> int:
 	return st().box.filter(func(b): return int(b.st) == 0).size()
 
@@ -333,7 +369,9 @@ static func fields(f: String) -> int:
 static func choose(box: Dictionary, i: int) -> String:
 	var l := letter(str(box.id))
 	if l.is_empty() or int(box.st) >= 2 or str(box.port) != GameState.port_id: return ""
-	var o: Dictionary = options(l)[i]
+	var opts := options(l)
+	if i < 0 or i >= opts.size(): return ""
+	var o: Dictionary = opts[i]
 	if not lack(o.need).is_empty(): return ""
 	for k in o.need:
 		var v: Variant = o.need[k]

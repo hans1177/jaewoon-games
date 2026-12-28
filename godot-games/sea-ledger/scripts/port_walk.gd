@@ -555,6 +555,9 @@ func _process(d: float) -> void:
 	for w in walls: p = _keep(p, w[0], w[1], float(w[2]) + 0.35)
 	for f in folk.folk: p = _keep(p, f.m.position.x, f.m.position.z, 0.62)
 	for g in guests: p = _keep(p, g[0].position.x, g[0].position.z, 0.62)
+	var street: Node3D = folk.get_node_or_null("PortStreetLife")
+	if street:
+		for animal in street.blockers(): p = _keep(p, animal[0], animal[1], float(animal[2]) + 0.35)
 	var y := ground(p.x, p.z)
 	if y < hero.position.y + 1.2 and y > -2.6: hero.position = Vector3(p.x, lerpf(hero.position.y, y, 1.0 - exp(-d * 16.0)), p.z)   # 너무 가파르거나 물이면 막힌다
 	hero.move(speed)
