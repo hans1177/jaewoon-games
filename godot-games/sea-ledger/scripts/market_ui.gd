@@ -677,6 +677,13 @@ func _quest_tab() -> void:
 		var bp: bool = str(b.q.kind) == "starter_pet" or (str(b.q.kind) == "starter_home" and b.ready)
 		if ap != bp: return ap
 		return rank.call(a) < rank.call(b))
+	# 주점에서 요청한 실제 조리법 의뢰를 이 화면의 첫 칸에 올린다.
+	if recipe_jump != "":
+		var chosen := board.filter(func(e): return str(e.q.id) == recipe_jump)
+		if chosen.is_empty(): recipe_jump = ""
+		else:
+			board.erase(chosen[0])
+			board.push_front(chosen[0])
 	var shown := 0
 	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
 	if focus.is_empty(): focus = board.slice(0, 12)
@@ -908,6 +915,8 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 		scene_node.connect("continued", _puppy_after_story.bind(str(q.id)), CONNECT_ONE_SHOT)
 	elif mode == "end" and str(q.kind) == "starter_home":
 		scene_node.connect("continued", _home_after_story, CONNECT_ONE_SHOT)
+	if mode == "end" and str(q.get("rewardCardId", "")).begins_with("recipe_tavern_"):
+		scene_node.connect("continued", _recipe_after_story.bind(str(q.portId)), CONNECT_ONE_SHOT)
 
 func _home_after_story() -> void:
 	if not is_visible_in_tree() or not GameState.quests_done.has("hm_noble_1") or port_id != GameState.start_port(GameState.nation_id): return
@@ -2368,6 +2377,24 @@ func _leave_room(to: String) -> void:
 	refresh()
 
 func _room_act(what: String) -> void:
+	if what.begins_with("recipe:"):
+		var qid := what.trim_prefix("recipe:")
+		var q := Quests.by_id(qid)
+		if q.is_empty() or qid != "q_tavern_%s_recipe" % port_id or str(q.get("portId", "")) != port_id or GameState.quest_visible(q) != "": return
+		recipe_jump = qid
+		q_only = "focus"
+		page["quest"] = 0
+		picked["quest"] = Quests.text(q, "name")
+		_leave_room("quest")
+		if _narrow() and fr: fr.show_pop.call_deferred(true)
+		return
+	if what in ["cook", "workshop"]:
+		life_focus = what
+		page["life"] = 0
+		picked.erase("life")
+		if what == "cook": _select_local_recipe(port_id)
+		_leave_room("life")
+		return
 	match what:
 		"letters":
 			_leave_room("")
@@ -2463,6 +2490,27 @@ func _talk(id: String) -> void:
 # ---------- 생활 탭: 조업 · 사냥 · 농사 · 공방 · 요리 개발(규칙은 scripts/life.gd) ----------
 const Life = preload("res://scripts/life.gd")
 var cook := {"base": "", "op": "add", "slot": 0}
+var life_focus := ""
+var recipe_jump := ""
+
+## 고장 조리법이 실제로 열려 있을 때만 자동 선택한다.
+func _select_local_recipe(pid: String) -> void:
+	for b in Life.bases():
+		if str(b.key) == "base:" + pid:
+			cook.base = str(b.key)
+			cook.op = "add"
+			cook.slot = 0
+			return
+
+func _recipe_after_story(pid: String) -> void:
+	if not is_visible_in_tree() or port_id != pid or not GameState.discovered.has("recipe_tavern_" + pid): return
+	life_focus = "cook"
+	_select_local_recipe(pid)
+	page["life"] = 0
+	picked.erase("life")
+	tab = "life"
+	refresh()
+
 
 func _rank_text(kind: String) -> String:
 	var r: Dictionary = Life.rank(kind)
@@ -2481,39 +2529,57 @@ func _open_view(v: Control) -> void:
 
 func _life_tab() -> void:
 	var GS = GameState
-	var h: Dictionary = Life.here()
-	var LD = load("res://scripts/life_detail.gd")
-	list.add_child(_label(LD.flavor("harvest", GS.day), 15, INK_SOFT))
-	for o in LD.orders():   # 이웃 주문서: 돈은 받지 않고 단골 관계만 쌓인다
-		_card(L.t("LD_ORDER", {"npc": o.npc, "bond": LD.bond(o.bond)}), L.t("LD_DONE") if o.done else L.t("LD_WANT", {"good": GS.good_name(str(o.good)), "n": o.qty, "have": int(GS.cargo.get(o.good, 0))}),
-			[] if o.done else [_btn(L.t("LD_GIVE"), "gold", int(GS.cargo.get(o.good, 0)) >= int(o.qty), func(): return LD.deliver(o))], GoodIcon.texture3d(str(o.good), port_id, false), Color(0.62, 0.36, 0.22))
-	if LD.market_day() and not LD.market().is_empty():
-		_card(L.t("LD_MARKET"), "\n".join(LD.market().map(func(e): return "%s ×%d — %s" % [GS.good_name(str(e.good)), int(e.n), str(e.say)])), [], UISkin.icon("trade"), Color(0.86, 0.60, 0.16))
-	_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
-		[_btn(L.t("LF_FISH_GO"), "gold", Life.left_today("catch") > 0, func():
-			var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
-			if not run.is_empty():
-				var v: Control = load("res://scripts/fishing_view.gd").new()
-				_open_view(v)
-				v.open(run)
-			return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
-	var beasts: Array = (h.common + h.rare).map(func(id): return str(Life.data().species[id].name))
-	_card(L.t("LF_HUNT") + " · " + str(h.ground), ", ".join(beasts) + ((" · " + L.t("LF_LEFT", {"n": Life.left_today("hunt")}) + "\n" + _rank_text("hunt")) if Life.hunt_open() else "\n" + L.t("LF_HUNT_SHUT")),
-		[] if not Life.hunt_open() else [_btn(L.t("LF_HUNT_GO"), "gold", Life.left_today("hunt") > 0, func():
-			var run: Dictionary = Life.hunt_start(randi() % 1000000 + GS.day * 7919)
-			if not run.is_empty():
-				var v: Control = load("res://scripts/hunt_view.gd").new()
-				_open_view(v)
-				v.open(run)
-			return ["", {}])], UISkin.icon("paw"), Color(0.42, 0.52, 0.30))
-	# 농사
-	for f in Life.farm_sites():
-		var st: Dictionary = Life.farm_state(f)
-		var step := str(st.step)
-		_card(L.t("LF_FARM", {"good": GS.good_name(str(f.good))}), (L.t("FM_%s_DESC" % step.to_upper(), {"good": GS.good_name(str(f.good)), "n": int(f.qty)}) if step != "" else L.t(st.why, st.args)) + "\n" + _rank_text("harvest"),
-			[_btn(L.t("FM_%s" % step.to_upper()), "gold", true, func():
-				if not step in ["plant", "tend", "harvest"]: return Life.farm_do(f)
-				return _work({"kind": "orchard" if step == "harvest" and f.good == "apple" else step, "good": str(f.good), "title": L.t("FM_%s" % step.to_upper()) + " · " + GS.good_name(str(f.good)), "life": "harvest", "done": func(): return Life.farm_do(f)}))] if step != "" else [], GoodIcon.texture3d(str(f.good), port_id, false), Color(0.86, 0.60, 0.16) if step != "" else Color(0.66, 0.54, 0.38))
+	var filter_row := HFlowContainer.new()
+	filter_row.set_meta("pin", true)
+	filter_row.add_theme_constant_override("h_separation", 6)
+	list.add_child(filter_row)
+	for f in [["", "QF_ALL"], ["cook", "RM_COOK"], ["workshop", "LF_SHOP"]]:
+		var focus: String = f[0]
+		var b := _btn(L.t(f[1]), "ink" if life_focus == focus else "paper", true, func():
+			life_focus = focus
+			page["life"] = 0
+			picked.erase("life")
+			return ["", {}], 115)
+		b.custom_minimum_size.y = 52 if _narrow() else 46
+		UISkin.flat_skin(b, "ink" if life_focus == focus else "paper")
+		filter_row.add_child(b)
+	if life_focus == "cook":
+		_life_cooking()
+		return
+	if life_focus != "workshop":
+		var h: Dictionary = Life.here()
+		var LD = load("res://scripts/life_detail.gd")
+		list.add_child(_label(LD.flavor("harvest", GS.day), 15, INK_SOFT))
+		for o in LD.orders():   # 이웃 주문서: 돈은 받지 않고 단골 관계만 쌓인다
+			_card(L.t("LD_ORDER", {"npc": o.npc, "bond": LD.bond(o.bond)}), L.t("LD_DONE") if o.done else L.t("LD_WANT", {"good": GS.good_name(str(o.good)), "n": o.qty, "have": int(GS.cargo.get(o.good, 0))}),
+				[] if o.done else [_btn(L.t("LD_GIVE"), "gold", int(GS.cargo.get(o.good, 0)) >= int(o.qty), func(): return LD.deliver(o))], GoodIcon.texture3d(str(o.good), port_id, false), Color(0.62, 0.36, 0.22))
+		if LD.market_day() and not LD.market().is_empty():
+			_card(L.t("LD_MARKET"), "\n".join(LD.market().map(func(e): return "%s ×%d — %s" % [GS.good_name(str(e.good)), int(e.n), str(e.say)])), [], UISkin.icon("trade"), Color(0.86, 0.60, 0.16))
+		_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
+			[_btn(L.t("LF_FISH_GO"), "gold", Life.left_today("catch") > 0, func():
+				var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
+				if not run.is_empty():
+					var v: Control = load("res://scripts/fishing_view.gd").new()
+					_open_view(v)
+					v.open(run)
+				return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+		var beasts: Array = (h.common + h.rare).map(func(id): return str(Life.data().species[id].name))
+		_card(L.t("LF_HUNT") + " · " + str(h.ground), ", ".join(beasts) + ((" · " + L.t("LF_LEFT", {"n": Life.left_today("hunt")}) + "\n" + _rank_text("hunt")) if Life.hunt_open() else "\n" + L.t("LF_HUNT_SHUT")),
+			[] if not Life.hunt_open() else [_btn(L.t("LF_HUNT_GO"), "gold", Life.left_today("hunt") > 0, func():
+				var run: Dictionary = Life.hunt_start(randi() % 1000000 + GS.day * 7919)
+				if not run.is_empty():
+					var v: Control = load("res://scripts/hunt_view.gd").new()
+					_open_view(v)
+					v.open(run)
+				return ["", {}])], UISkin.icon("paw"), Color(0.42, 0.52, 0.30))
+		# 농사
+		for f in Life.farm_sites():
+			var st: Dictionary = Life.farm_state(f)
+			var step := str(st.step)
+			_card(L.t("LF_FARM", {"good": GS.good_name(str(f.good))}), (L.t("FM_%s_DESC" % step.to_upper(), {"good": GS.good_name(str(f.good)), "n": int(f.qty)}) if step != "" else L.t(st.why, st.args)) + "\n" + _rank_text("harvest"),
+				[_btn(L.t("FM_%s" % step.to_upper()), "gold", true, func():
+					if not step in ["plant", "tend", "harvest"]: return Life.farm_do(f)
+					return _work({"kind": "orchard" if step == "harvest" and f.good == "apple" else step, "good": str(f.good), "title": L.t("FM_%s" % step.to_upper()) + " · " + GS.good_name(str(f.good)), "life": "harvest", "done": func(): return Life.farm_do(f)}))] if step != "" else [], GoodIcon.texture3d(str(f.good), port_id, false), Color(0.86, 0.60, 0.16) if step != "" else Color(0.66, 0.54, 0.38))
 	# 공방
 	var ws: Dictionary = Life.shop_step()
 	if not ws.is_empty():
@@ -2557,6 +2623,11 @@ func _life_tab() -> void:
 				if not pk.is_empty() and int(pk[2]) > 1:
 					btns.append(_btn(L.t("WS_MAKE", {"n": int(pk[2])}), "ink", true, func(): return _craft(w, int(pk[2])), 120))
 			_card(str(w.name), L.t("WS_LINE", {"in": ins, "fee": int(w.fee)}) + ("\n" + note if note != "" else ""), btns, GoodIcon.texture3d(str(w.output), port_id, false))
+	if life_focus != "workshop": _life_cooking()
+
+
+func _life_cooking() -> void:
+	var GS = GameState
 	# 요리 개발: 뼈대 고르기 → 더하기·바꾸기·조리법 → 재료 고르기
 	var bases: Array = Life.bases()
 	if cook.base == "" and not bases.is_empty():
@@ -2579,7 +2650,6 @@ func _life_tab() -> void:
 	_flow(picks)
 	if picks.is_empty():
 		list.add_child(_label(L.t("CK_EMPTY"), 15, INK_SOFT))
-
 
 ## 직접 하는 활동 화면. 끝까지 해야 done 이 불려 재료·값이 움직인다(그만두면 그대로)
 func _work(job: Dictionary) -> Array:
