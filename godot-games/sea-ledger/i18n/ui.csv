@@ -559,8 +559,12 @@ GOAL_DEBT,빚 {n} 갚기 (남은 날 {days}일),Repay the {n} debt ({days} days 
 GD_NEXT,다음 할 일:,Next:,次にすること:,下一步:
 GD_TITLE,길잡이,Guide,道しるべ,向导
 GD_GO,바로 가기,Go,移動,前往
-GD_PAY_HERE,돈이 모였어. {who}에게 빚을 갚자.,You have the money. Pay {who} back.,金が貯まった。{who}に借金を返そう。,钱凑够了，去还{who}的债。
-GD_PAY_GO,돈이 모였어. {port}(으)로 돌아가 {who}에게 빚을 갚자.,You have the money. Return to {port} and pay {who}.,金が貯まった。{port}へ戻り{who}に返そう。,钱凑够了，回{port}还{who}的债。
+GD_PAY_HERE,사람들 탭의 {who}에게 가서 [빚 갚기]를 눌러.,"Open People, select {who}, then tap Pay.",人物タブで{who}を選び、返済を押そう。,打开人物页，选择{who}，再点还债。
+GD_PAY_GO,해도에서 {port}(으)로 돌아가. 도착하면 사람들 탭의 {who}에게 빚을 갚자.,Return to {port} on the chart. Then open People and pay {who}.,海図で{port}へ戻り、人物タブで{who}に返済しよう。,从海图返回{port}。到港后在人物页向{who}还债。
+GD_DEBT_STATUS,빚 {n} · 보유 {have} · 부족 {left} · 남은 기한 {days}일,Debt {n} · Funds {have} · Short {left} · {days} days left,借金{n}・所持金{have}・不足{left}・残り{days}日,债务{n} · 持有{have} · 尚缺{left} · 剩{days}天
+GD_DEBT_OVERDUE,기한 지남 · 빚 {n} · 보유 {have} · 부족 {left} · 지금도 상환 가능,Past due · Debt {n} · Funds {have} · Short {left} · Payment still possible,期限超過・借金{n}・所持金{have}・不足{left}・今からでも返済可,已逾期 · 债务{n} · 持有{have} · 尚缺{left} · 仍可还债
+GD_HOME_READY,고향 집 의뢰가 준비됐어. 의뢰에서 보상을 받고 집으로 들어가자.,"Your home quest is ready. Claim it in Quests, then enter your house.",故郷の家の依頼が準備できた。依頼の報酬を受け取り、家へ入ろう。,故乡家宅任务已就绪。领取任务奖励，然后回家。
+GD_HOME_RETURN,해도에서 고향 {port}(으)로 돌아가 집 의뢰를 마치자.,"Return to your home port, {port}, to finish the home quest.",海図で故郷の港{port}へ戻り、家の依頼を終えよう。,从海图返回故乡港口{port}，完成家宅任务。
 GD_EARN,빚까지 {n} 남았어. 기한은 {days}일.,{n} left to earn. {days} days remain.,借金まであと{n}。期限は{days}日。,还差{n}，期限剩{days}天。
 GD_BUY,{good}을(를) 사서 {port}에 팔면 이익이 남아.,Buy {good} and sell it in {port} for a profit.,{good}を買って{port}で売ると利益が出る。,买{good}到{port}卖出可获利。
 GD_SELL_HERE,{good}을(를) 여기서 팔면 이익이야.,Sell {good} here for a profit.,{good}をここで売れば利益だ。,在这里卖{good}有利润。
