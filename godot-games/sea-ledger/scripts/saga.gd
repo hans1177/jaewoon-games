@@ -38,7 +38,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "life_first": {}, "neighbors": {}, "neighbor_done": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "origin": "", "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "equipment": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "origin": "", "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -121,7 +121,7 @@ static func perk(key: String, field := "", fields_key := "") -> float:
 		if p.get(key) == null or (field != "" and not (p.get(fields_key) is Array and p[fields_key].has(field))):
 			continue
 		t += float(p[key]) * strength(str(id))
-	return t + load("res://scripts/homes.gd").perk(key, field, fields_key)   # 집 시설(원본 Perk.list)
+	return t + load("res://scripts/homes.gd").perk(key, field, fields_key) + load("res://scripts/personal_equipment.gd").perk(key, field, fields_key)   # exact owned/equipped voyage gear
 
 static func _vacant(station: String) -> float:
 	return -0.02 if int(GameState.ship_def().get("class", 1)) >= 2 and not GameState.saga.stations.has(station) else 0.0

@@ -1313,9 +1313,11 @@ func _chips(items: Array) -> void:
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
-func _personal_items(character_mode := false) -> Control:
+func _personal_items(character_mode := false, start_tab := "gear") -> Control:
 	var v: Control = load("res://scripts/personal_items.gd").new()
 	v.character_mode = character_mode
+	v.start_tab = start_tab
+	v.shop_access = wardrobe_docked
 	sub_view = v
 	add_child(v)
 	v.captain_look.connect(func(): captain_look.emit())

@@ -4,7 +4,7 @@ extends RefCounted
 
 const KINDS := ["deliver", "visit", "win", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "choice", "quests_done", "history", "people", "people_talk", "war_clear", "duel_leader",
 	"catch", "hunt", "harvest", "craft", "cook",
-	"starter_crew", "starter_pet", "starter_home", "starter_station", "starter_support", "starter_cargo", "starter_profit", "starter_repair", "starter_supply", "starter_explore", "starter_fame", "starter_title", "starter_event"]
+	"starter_gear", "starter_crew", "starter_pet", "starter_home", "starter_station", "starter_support", "starter_cargo", "starter_profit", "starter_repair", "starter_supply", "starter_explore", "starter_fame", "starter_title", "starter_event"]
 # 원판 AUTO_KINDS 중 고도판 종류: 수락 없이 상태로 진행도 계산
 const AUTO := ["visit", "order_patrol", "discover", "discover_card", "field", "understand", "understand_card", "quests_done", "history", "people", "people_talk", "war_clear", "duel_leader"]
 # 원판 ACTION_BOUND: 실제 행동으로 시작해야 진행이 쌓임

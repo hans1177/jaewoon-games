@@ -84,7 +84,8 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	if not saved_look: l = Human.for_nation(GameState.nation_id)
 	var sword: String = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
 	var far_arm: String = Human.NATION_BOW.get(GameState.nation_id, "crossbow")
-	var loadout := _origin_loadout(str(l.arms), saved_look, sword, far_arm, str(GameState.saga.get("origin", "")), GameState.nation_id, GameState.year())
+	var loadout: Array = load("res://scripts/personal_equipment.gd").battle_pair()
+	if str(loadout[0]) == "": loadout = _origin_loadout(str(l.arms), saved_look, sword, far_arm, str(GameState.saga.get("origin", "")), GameState.nation_id, GameState.year())
 	arms = str(loadout[0])
 	reserve = str(loadout[1])
 	l.arms = arms
@@ -116,7 +117,7 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	hud.put("dodge", 1, "field_dodge", L.t("LB_DODGE"), KEY_R)
 	hud.put("guard", 2, "field_weapon", L.t("LB_GUARD"), KEY_G)
 	hud.put("ult", 3, "naval_skill", L.t("LB_ULT"), KEY_Q)
-	hud.put("swap", 4, "field_weapon", L.t("LB_SWAP"), KEY_E)
+	if reserve != "": hud.put("swap", 4, "field_weapon", L.t("LB_SWAP"), KEY_E)
 	hud.down.connect(_down)
 	hud.up.connect(func(id):
 		if id == "hit": held = false
@@ -158,7 +159,7 @@ func _mate() -> void:
 	var c: Dictionary = GameState.Saga.comp(best)
 	var role := R.category(str(c.get("role", "")))
 	var l: Dictionary = load("res://scripts/persona.gd").look("crew/%s.webp" % best)   # 대화창 얼굴과 같은 사람
-	l.arms = ALLY_ARMS[role]
+	l.arms = load("res://scripts/personal_equipment.gd").companion_weapon(best, str(ALLY_ARMS[role]))
 	mate = {"id": best, "name": str(c.name), "role": role, "ready": {}, "tex": Faces.crew(best), "man": _man(l, mid + Vector3(1.6, 0, 5.4)), "act": 0.0, "spar": 3.0, "line": ""}
 	mate.man.job = role
 	mate.man.lite = low
@@ -627,7 +628,7 @@ static func _far(a: String) -> bool:
 	return a != "" and bool(R.weapon(a)[1]) and Human.ARMS.has(a)
 
 func _swap() -> void:
-	if over or _busy() or now < swap_at: return
+	if reserve == "" or reserve == arms or over or _busy() or now < swap_at: return
 	swap_at = now + 0.7
 	_learn()
 	var a := arms
