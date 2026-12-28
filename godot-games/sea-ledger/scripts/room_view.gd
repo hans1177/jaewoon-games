@@ -933,6 +933,28 @@ func _menu() -> void:
 			man.play("drink" if m.k == "drink" else "pickup", 0.3)
 			_say(str(m.line.get(L.lang, m.line.en))))
 		c.add_child(b)
+	# 맛 수첩은 그대로. 이 주점의 실제 조리법 의뢰와 생활 화면으로 이어 준다.
+	var qid := "q_tavern_%s_recipe" % pid
+	var q: Dictionary = GameState.Quests.by_id(qid)
+	var actions := HFlowContainer.new()
+	actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("h_separation", 8)
+	actions.add_theme_constant_override("v_separation", 6)
+	v.add_child(actions)
+	if not q.is_empty() and str(q.get("portId", "")) == pid and GameState.quest_visible(q) == "":
+		var lesson := UISkin.button(L.t("RM_RECIPE_LESSON"), "gold", Vector2(170, 52))
+		lesson.pressed.connect(func(): shade.queue_free(); act.emit("recipe:" + qid))
+		actions.add_child(lesson)
+	elif q.is_empty():
+		v.add_child(_text(L.t("RM_RECIPE_UNAVAILABLE"), 14 if nar else 16, false))
+	for pair in [["RM_COOK", "cook"], ["RM_WORKSHOP", "workshop"]]:
+		var go := UISkin.button(L.t(pair[0]), "gold", Vector2(150, 52))
+		var action: String = pair[1]
+		go.pressed.connect(func(): shade.queue_free(); act.emit(action))
+		actions.add_child(go)
+	var close_menu := UISkin.button(L.t("CLOSE"), "paper", Vector2(110, 52))
+	close_menu.pressed.connect(shade.queue_free)
+	actions.add_child(close_menu)
 	_center(p)
 
 
