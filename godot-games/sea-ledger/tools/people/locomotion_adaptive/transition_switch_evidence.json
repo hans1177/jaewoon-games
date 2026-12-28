@@ -1,0 +1,470 @@
+{
+  "schema": "sea-ledger-native-transition-initial-evidence-v1",
+  "source_sha256": "567d57c80f5f48e8950967ce3c4c949b2210ac20d3ed00f86570a22189c2fea6",
+  "actual_native_cases": [
+    {
+      "cpu_us_mean": 269.464228934817,
+      "cpu_us_p95": 423,
+      "enabled": false,
+      "initial": 0,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.01912017166615,
+            1.24008882790804
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.27221012115479,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.44517996907234,
+            4.61878940463066
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.46297106146812,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 265.365659777424,
+      "cpu_us_p95": 401,
+      "enabled": false,
+      "initial": 0.17,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.29773926734924,
+            1.26091137528419
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.2169440984726,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.27420255541801,
+            6.53048694133759
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.31531791388988,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 233.152623211447,
+      "cpu_us_p95": 297,
+      "enabled": false,
+      "initial": 0.41,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.43604252487421,
+            1.86830431222916
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50021621584892,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.87670353055,
+            1.82801004499197
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.43854999542236,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 309.990461049285,
+      "cpu_us_p95": 486,
+      "enabled": false,
+      "initial": 0.73,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.27783007919788,
+            4.35150504112244
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.26541385054588,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            7.14209049940109,
+            1.86744913458824
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.94151850044727,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 270.217806041335,
+      "cpu_us_p95": 376,
+      "enabled": true,
+      "initial": 0,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.01909223198891,
+            1.24008882790804
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.27211624383926,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            4.76216062903404,
+            2.63248264789581
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.50721096992493,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 316.97933227345,
+      "cpu_us_p95": 501,
+      "enabled": true,
+      "initial": 0.17,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.29793775081635,
+            1.26091137528419
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.21691571176052,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.54073299467564,
+            5.51919713616371
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.00545862317085,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 271.085850556439,
+      "cpu_us_p95": 371,
+      "enabled": true,
+      "initial": 0.41,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.43604252487421,
+            1.86830431222916
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50021621584892,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            1.866091825068,
+            7.19546958804131
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.99986638128757,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 274.842607313196,
+      "cpu_us_p95": 389,
+      "enabled": true,
+      "initial": 0.73,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.27783007919788,
+            4.3515045940876
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.26563178002834,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.85996642708778,
+            2.4880376458168
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.90986290574074,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 254.548489666137,
+      "cpu_us_p95": 401,
+      "enabled": false,
+      "initial": 0,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53630327433348,
+            1.59355312585831
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.11726225912571,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            11.9488030672073,
+            2.78492242097855
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.56407156586647,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 224.972972972973,
+      "cpu_us_p95": 283,
+      "enabled": false,
+      "initial": 0.17,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.47943407297134,
+            3.18319268524647
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.00916543602943,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.44994597136974,
+            5.67674830555916
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.21339419484138,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 323.910969793323,
+      "cpu_us_p95": 408,
+      "enabled": false,
+      "initial": 0.41,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53010368347168,
+            3.07663321495056
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.04785272479057,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.78685383498669,
+            7.17993780970573
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.51325465738773,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 259.721780604134,
+      "cpu_us_p95": 406,
+      "enabled": false,
+      "initial": 0.73,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.1286059319973,
+            1.48185253143311
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.95149101316929,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.64284652471542,
+            3.64018343389034
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.74996413290501,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 260.074721780604,
+      "cpu_us_p95": 357,
+      "enabled": true,
+      "initial": 0,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53630338609219,
+            1.75302643328905
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.11991272866726,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.39018724858761,
+            1.76047224551439
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.16767728328705,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 256.076311605723,
+      "cpu_us_p95": 338,
+      "enabled": true,
+      "initial": 0.17,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.47943407297134,
+            3.1831931322813
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.00826555490494,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.83061635494232,
+            3.22611160576344
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.83870915323496,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 258.435612082671,
+      "cpu_us_p95": 371,
+      "enabled": true,
+      "initial": 0.41,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.70976854860783,
+            3.07663321495056
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.04938560724258,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            1.66067820042372,
+            3.10187436640263
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.16426998376846,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 284.030206677265,
+      "cpu_us_p95": 356,
+      "enabled": true,
+      "initial": 0.73,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.1286059319973,
+            1.48183822631836
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.94999746978283,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.82604359090328,
+            7.21721425652504
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.51921631395817,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    }
+  ]
+}

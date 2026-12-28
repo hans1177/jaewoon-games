@@ -1,0 +1,34 @@
+{
+  "schema": "sea-ledger-native-locomotion-sweep-selection-v1",
+  "tail_tolerance_mps": 0.005,
+  "steady_sha256": "fb842c9f3fb6c1259a3766dc89c12a4626b38a703b16a4da3497241c67cfb47e",
+  "pelvis_sha256": "bf098464a91e08a55b3de02b329b1f34d544ebed436c9fae420cfaf902c889b9",
+  "status": "REVIEW_ONLY_PENDING_COMBINED_NATIVE",
+  "production_activation": false,
+  "settings": {
+    "m": {
+      "walk": {
+        "cap": 0,
+        "rate": 0,
+        "pelvis_cap": 0.005
+      },
+      "run": {
+        "cap": 0,
+        "rate": 0,
+        "pelvis_cap": 0.01
+      }
+    },
+    "f": {
+      "walk": {
+        "cap": 0.005,
+        "rate": 0.05,
+        "pelvis_cap": 0.01
+      },
+      "run": {
+        "cap": 0.02,
+        "rate": 0.2,
+        "pelvis_cap": 0.005
+      }
+    }
+  }
+}
