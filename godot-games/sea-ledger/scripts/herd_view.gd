@@ -113,10 +113,27 @@ func _fence(a: Vector2, b: Vector2) -> void:
 	for p in pts: Folk._tube(s, [p - Vector3(0, 0.2, 0), p + Vector3(rng.randf_range(-0.04, 0.04), 1.05, 0)], 0.065, Color("6d5640"), 8)
 	for i in n - 1:
 		for h in [0.42, 0.82]: Folk._tube(s, [pts[i] + Vector3(0, h, 0), pts[i].lerp(pts[i + 1], 0.5) + Vector3(0, h - 0.03, 0), pts[i + 1] + Vector3(0, h + rng.randf_range(-0.05, 0.05), 0)], 0.045, Color("86694c"), 7)
+	# 기존 울타리 위치·벽 수·난수·충돌은 그대로, 유효한 노멀/탄젠트와 검증한 목재 재질만 바꾼다.
+	s.generate_normals()
+	s.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.mesh = s.commit()
-	mi.material_override = Folk._stuff_mat("cask")
+	mi.material_override = _fence_material()
 	ex.add_child(mi)
+
+
+static var _fence_wood: StandardMaterial3D
+static func _fence_material() -> StandardMaterial3D:
+	if _fence_wood == null:
+		_fence_wood = Folk._stuff_mat("cask")
+		_fence_wood.albedo_texture = preload("res://assets/env/herd_fence_wood_color.jpg")
+		_fence_wood.normal_texture = preload("res://assets/env/herd_fence_wood_normal.png")
+		_fence_wood.normal_scale = 0.3
+		_fence_wood.metallic = 0.0
+		_fence_wood.roughness = 1.0
+		_fence_wood.roughness_texture = preload("res://assets/env/herd_fence_wood_mr.png")
+		_fence_wood.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	return _fence_wood
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
