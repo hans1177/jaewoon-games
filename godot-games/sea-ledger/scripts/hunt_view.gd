@@ -561,6 +561,12 @@ func _spawn() -> void:
 	if next_i >= run.spawns.size():
 		return
 	var id := str(run.spawns[next_i])
+	var bird := GameState.Life.FLYING_BIRDS.has(id)
+	var bird_path := GameState.Life.bird_model_path(id, OS.has_feature("mobile") or UISkin.small()) if bird else ""
+	if bird and bird_path.is_empty():
+		# Direct scripted lessons also cannot instantiate a rejected or missing bird.
+		next_i += 1
+		return
 	var sp: Dictionary = GameState.Life.data().species[id]
 	var h := float(sp.h) * M
 	var n: Node3D
@@ -580,7 +586,7 @@ func _spawn() -> void:
 		h = float(bs[1]) * randf_range(0.92, 1.08)   # 실제 몸집 그대로
 		k = h / float(bs[1])
 	else:
-		n = (load("res://assets/animals/%s.glb" % id) as PackedScene).instantiate()
+		n = (load(bird_path if bird else "res://assets/animals/%s.glb" % id) as PackedScene).instantiate()
 		var list := n.find_children("*", "AnimationPlayer", true, false)
 		ap = list[0] if not list.is_empty() else null
 		holder.add_child(n)
@@ -588,7 +594,6 @@ func _spawn() -> void:
 		k = h / maxf(0.01, bb.size.y)
 	n.scale = Vector3.ONE * k
 	n.position.y = -bb.position.y * k
-	var bird := GameState.Life.FLYING_BIRDS.has(id)
 	var first_bird := bird and not intro_bird_shown and GameState.Life.approved_hunt_birds().has(id) and _has_clip(ap, ["Fly_Flap", "FlyFlap"])
 	var side := 1.0 if next_i % 2 == 0 else -1.0
 	var p := Vector3.ZERO
@@ -602,7 +607,7 @@ func _spawn() -> void:
 	p.y = ex.ground(p.x, p.z)
 	if first_bird: p = _bird_intro_position(side)
 	holder.position = p
-	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": bird, "up": 0.0, "near": false, "beast": beast, "v": 0.0}
+	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": (bb.size.z if bird else maxf(bb.size.x, bb.size.z)) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": bird, "up": 0.0, "near": false, "beast": beast, "v": 0.0}
 	beasts.append(b)
 	if first_bird:
 		intro_bird_shown = true
