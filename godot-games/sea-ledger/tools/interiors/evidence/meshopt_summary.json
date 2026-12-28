@@ -1,0 +1,162 @@
+{
+  "source_producer_git_blob": "ee4cb2ffbf2fd3016acb6cce2005abdb84e85e02",
+  "upstream_commit": "6daea4695c48338363b08022d2fb15deaef6ac09",
+  "library_license_sha256": "e4a26033e3551fb2722888949fbb41e77aee628e8e8f04dcffeee301aa7e5634",
+  "engine": "4.3.stable.official.77dcf97d8 OpenGL software",
+  "batches": 70,
+  "exact_triangle_attribute_equality": true,
+  "profiles": {
+    "antwerp_cabinet_mobile": {
+      "triangles": 3432.0,
+      "vertices_original": 10296.0,
+      "vertices_optimized": 6864.0,
+      "bytes_original": 658944.0,
+      "bytes_optimized": 480480.0,
+      "lossless_ms": 1.191482,
+      "simplify_triangles": 3432.0,
+      "simplify_ms": 2.4592859999999996,
+      "native_same_camera": {
+        "identical_pixel_fraction": 0.9999965277777778,
+        "mean_abs_channel_delta": 8.680555555555556e-07,
+        "max_channel_delta": 1,
+        "resolution": [
+          800,
+          360
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 27.083333333333336
+    },
+    "antwerp_cabinet_pc": {
+      "triangles": 4932.0,
+      "vertices_original": 14796.0,
+      "vertices_optimized": 9864.0,
+      "bytes_original": 946944.0,
+      "bytes_optimized": 690480.0,
+      "lossless_ms": 1.5703319999999996,
+      "simplify_triangles": 4932.0,
+      "simplify_ms": 3.3172,
+      "native_same_camera": {
+        "identical_pixel_fraction": 1.0,
+        "mean_abs_channel_delta": 0.0,
+        "max_channel_delta": 0,
+        "resolution": [
+          1280,
+          720
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 27.083333333333336
+    },
+    "falun_mine_mobile": {
+      "triangles": 1196.0,
+      "vertices_original": 3588.0,
+      "vertices_optimized": 1887.0,
+      "bytes_original": 229632.0,
+      "bytes_optimized": 135120.0,
+      "lossless_ms": 0.39985899999999996,
+      "simplify_triangles": 1196.0,
+      "simplify_ms": 0.7374400000000001,
+      "native_same_camera": {
+        "identical_pixel_fraction": 0.9998055555555555,
+        "mean_abs_channel_delta": 4.861111111111111e-05,
+        "max_channel_delta": 1,
+        "resolution": [
+          800,
+          360
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 41.15802675585284
+    },
+    "falun_mine_pc": {
+      "triangles": 3392.0,
+      "vertices_original": 10176.0,
+      "vertices_optimized": 5649.0,
+      "bytes_original": 651264.0,
+      "bytes_optimized": 402240.0,
+      "lossless_ms": 1.2605849999999998,
+      "simplify_triangles": 3290.0,
+      "simplify_ms": 3.021539,
+      "native_same_camera": {
+        "identical_pixel_fraction": 0.99978515625,
+        "mean_abs_channel_delta": 6.8359375e-05,
+        "max_channel_delta": 27,
+        "resolution": [
+          1280,
+          720
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 38.23702830188679
+    },
+    "lisbon_navigators_mobile": {
+      "triangles": 4260.0,
+      "vertices_original": 12780.0,
+      "vertices_optimized": 8520.0,
+      "bytes_original": 817920.0,
+      "bytes_optimized": 596400.0,
+      "lossless_ms": 1.321795,
+      "simplify_triangles": 4260.0,
+      "simplify_ms": 2.768357,
+      "native_same_camera": {
+        "identical_pixel_fraction": 1.0,
+        "mean_abs_channel_delta": 0.0,
+        "max_channel_delta": 0,
+        "resolution": [
+          800,
+          360
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 27.083333333333336
+    },
+    "lisbon_navigators_pc": {
+      "triangles": 19860.0,
+      "vertices_original": 59580.0,
+      "vertices_optimized": 39720.0,
+      "bytes_original": 3813120.0,
+      "bytes_optimized": 2780400.0,
+      "lossless_ms": 7.436882000000001,
+      "simplify_triangles": 19860.0,
+      "simplify_ms": 18.397702000000002,
+      "native_same_camera": {
+        "identical_pixel_fraction": 1.0,
+        "mean_abs_channel_delta": 0.0,
+        "max_channel_delta": 0,
+        "resolution": [
+          1280,
+          720
+        ],
+        "physics_rays": "door/floor/wall PASS both"
+      },
+      "reduction_percent": 27.083333333333336
+    }
+  },
+  "totals": {
+    "triangles": 37072.0,
+    "vertices_original": 111216.0,
+    "vertices_optimized": 72504.0,
+    "bytes_original": 7117824.0,
+    "bytes_optimized": 5085120.0,
+    "lossless_ms": 13.180935,
+    "simplify_triangles": 36970.0,
+    "simplify_ms": 30.701524
+  },
+  "status": "OPTIONAL_OFFLINE_LOSSLESS_CANDIDATE; SIMPLIFICATION_HOLD; NO_GAMEPLAY",
+  "native_image_sha256": {
+    "export_antwerp_cabinet_mobile.png": "b2c46bcfd9c694f83b22f4199224ecb1394023772a45058e628d744fffc3355a",
+    "replay_antwerp_cabinet_mobile.png": "a04b0d1241e469042c3ce4a9f8d9b29440106c8c58fb7473e9ffda3b0513b6a3",
+    "export_antwerp_cabinet_pc.png": "dc84488f88c8bae5cc86a84a6b09e8d2b08f60559fb68bacb77c0372b5e0ada8",
+    "replay_antwerp_cabinet_pc.png": "dc84488f88c8bae5cc86a84a6b09e8d2b08f60559fb68bacb77c0372b5e0ada8",
+    "export_falun_mine_mobile.png": "e1bbafd90a267b521d2c181a430e81aadf109d50955d424777924c1981b89e56",
+    "replay_falun_mine_mobile.png": "726a5017e8f3f3de4472e46c16df120c8ad549b993d4822d5faa17a7d54f89a7",
+    "export_falun_mine_pc.png": "ed84b3c8a5451aecc6643c3e8d3eb07a686e2bd5f48da67820b52b4e47c19d9f",
+    "replay_falun_mine_pc.png": "710ab7e13fcbb22928c7329a13b532ae373d215787a97beb1951e3b1d2e3de77",
+    "export_lisbon_navigators_mobile.png": "24ffa1c2fa72a0cb179341e608c3b311243f2635b5391431fe77e615612c66ec",
+    "replay_lisbon_navigators_mobile.png": "24ffa1c2fa72a0cb179341e608c3b311243f2635b5391431fe77e615612c66ec",
+    "export_lisbon_navigators_pc.png": "c327a3710dbd4edc93b4288f47f9ce88d9b2faae079e7a9852bf5b2b56dc617a",
+    "replay_lisbon_navigators_pc.png": "c327a3710dbd4edc93b4288f47f9ce88d9b2faae079e7a9852bf5b2b56dc617a"
+  },
+  "native_contact_sha256": "de63cad10bf6eac836d3345af888225a0cffda998b2e979234af537ce9e4108b"
+}
