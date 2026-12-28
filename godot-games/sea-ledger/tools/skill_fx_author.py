@@ -28,6 +28,42 @@ DEFAULT = {
              "perfect_only": True},
         ],
     },
+    "watering_success": {
+        "event": "work.tend.contact", "min_quality": 0.6, "perfect_quality": 1.0,
+        "duration": 0.68, "reduced_duration": 0.30, "range": 0.25, "rise": 0.33,
+        "layers": [
+            {"shape": "drop", "motion": "fall",
+             "count": {"minimum": 3, "mobile": 5, "desktop": 8},
+             "perfect_extra": {"minimum": 0, "mobile": 1, "desktop": 2},
+             "reduced_count": 2, "scale": [0.045, 0.085],
+             "rise_factor": 1.0, "drift_factor": 0.75, "mobile_scale": 1.35, "minimum_scale": 1.45,
+             "colors": ["#87c6d8", "#c0e2e7", "#6eabc4"], "perfect_only": False},
+            {"shape": "foam", "motion": "skim",
+             "count": {"minimum": 0, "mobile": 1, "desktop": 2},
+             "perfect_extra": {"minimum": 0, "mobile": 0, "desktop": 0},
+             "reduced_count": 0, "scale": [0.038, 0.065],
+             "rise_factor": 0.15, "drift_factor": 0.65, "mobile_scale": 1.3, "minimum_scale": 1.4,
+             "colors": ["#d4e8de", "#a4ced0"], "perfect_only": True},
+        ],
+    },
+    "net_haul_success": {
+        "event": "fish.net.haul", "min_quality": 0.5, "perfect_quality": 1.0,
+        "duration": 0.78, "reduced_duration": 0.32, "range": 0.95, "rise": 0.76,
+        "layers": [
+            {"shape": "drop", "motion": "splash",
+             "count": {"minimum": 3, "mobile": 6, "desktop": 10},
+             "perfect_extra": {"minimum": 0, "mobile": 1, "desktop": 2},
+             "reduced_count": 2, "scale": [0.09, 0.18],
+             "rise_factor": 1.0, "drift_factor": 0.86, "mobile_scale": 1.40, "minimum_scale": 1.50,
+             "colors": ["#d5eced", "#90c3d4", "#b8e2e4"], "perfect_only": False},
+            {"shape": "foam", "motion": "skim",
+             "count": {"minimum": 1, "mobile": 2, "desktop": 4},
+             "perfect_extra": {"minimum": 0, "mobile": 0, "desktop": 1},
+             "reduced_count": 1, "scale": [0.10, 0.22],
+             "rise_factor": 0.12, "drift_factor": 1.0, "mobile_scale": 1.35, "minimum_scale": 1.45,
+             "colors": ["#e1eeea", "#a8cdd5", "#f0eee0"], "perfect_only": False},
+        ],
+    },
 }
 
 def number(v, lo, hi):
@@ -56,8 +92,10 @@ def compile_catalog(source):
         counts = {tier: 0 for tier in ("minimum", "mobile", "desktop")}
         reduced = 0
         for layer in p["layers"]:
-            if layer["shape"] not in {"leaf", "sliver"}:
+            if layer["shape"] not in {"leaf", "sliver", "drop", "foam"}:
                 raise ValueError("unsupported authored shape")
+            if layer.get("motion", "drift") not in {"drift", "fall", "splash", "skim"}:
+                raise ValueError("unsupported authored motion")
             if not isinstance(layer["perfect_only"], bool):
                 raise ValueError("perfect_only must be boolean")
             for tier in counts:
@@ -72,6 +110,7 @@ def compile_catalog(source):
             reduced += n
             a, b = layer["scale"]; number(a, .01, .35); number(b, a, .35)
             number(layer.get("rise_factor", 1), .1, 2); number(layer.get("drift_factor", 1), .1, 2)
+            number(layer.get("mobile_scale", 1), .5, 1.5); number(layer.get("minimum_scale", 1), .5, 1.5)
             if not 1 <= len(layer["colors"]) <= 8 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in layer["colors"]):
                 raise ValueError("colors must be 1..8 RGB hex values")
         if counts["minimum"] > 6 or counts["mobile"] > 12 or counts["desktop"] > 24 or reduced > 4:

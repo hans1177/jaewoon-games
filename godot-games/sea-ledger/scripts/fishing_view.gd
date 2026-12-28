@@ -8,6 +8,8 @@ const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_herring", "�
 const HAUL := 3.3
 const Pad = preload("res://scripts/play_pad.gd")
 const Coach = preload("res://scripts/coach.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const VfxQuality = preload("res://scripts/quiet.gd")
 var pad: Pad
 var coach: Coach
 var casts := 0
@@ -596,6 +598,11 @@ func _haul(d: float) -> void:
 		edge_hauls += 1
 	hauls.append({"i": int(cur.i), "q": quality})
 	shown += maxi(1, int(floor(int(cur.n) * quality + 0.5)))
+	# Only a genuinely recorded net haul, and let the existing final deck reveal stand alone.
+	if not spear and hauls.size() < schools.size():
+		var fx_settings := L._load_settings()
+		var reduced := bool(fx_settings.get("reduced_motion", false)) or bool(fx_settings.get("reduce_motion", false))
+		SkillVfx.spawn(stage, Vector3(c.x, _water(c.x, c.z) + 0.05, c.z), "net_haul_success", quality, UISkin.small(), VfxQuality.gfx(), reduced, hash(str(cur.i) + ":net"))
 	Sfx.play("flop")
 	shake = 0.25
 	cur = {}
