@@ -23,6 +23,10 @@ DN=np.array([324,328,342,356,370,385,397,410,415,420,418,412,403,389,366,334,313
 TL=np.array([670,650,633,619,610,603,597,592,587,587,589,595,602,612,622,634,644,650,650,675],float)
 TR=np.array([694,713,732,740,750,759,767,771,774,774,772,765,756,745,735,721,714,709,709,681],float)
 up,dn,tl,tr=[PchipInterpolator(XP,v) for v in [UP,DN,TL,TR]]
+from head_cap import cap_position,front_uv,blend_front_patch
+head_base=95
+head_landmarks={'cx': 630, 'sx': 1.28, 'eye_fy': 1050, 'eye_sy': 278, 'sy': 1.5714285714285714, 'crop': [485, 875, 770, 1220], 'nose_x': 18, 'mouth_x': 630, 'mouth_y': 1105, 'mouth_w': 73, 'mouth_h': 29, 'mouth_depth': 0.053}
+head_center=(up(head_base)+dn(head_base))*.5;head_rh=(dn(head_base)-up(head_base))*.5/1200;head_rw=(tr(head_base)-tl(head_base))*.5/1200
 # Side reference atlas 1254x512; nearest-fill only for background margin, using foreground geometry.
 side=R[:512].copy(); bg=np.median(side[:60].reshape(-1,3),0)
 fg=(np.abs(side-bg).max(2)>.055)|(side.max(2)-side.min(2)>.055)
@@ -57,9 +61,14 @@ mouth_rad=((fx-630)/73)**2+((fy-1105)/29)**2
 mouth_blend=np.clip(1-mouth_rad,0,1)*np.clip((155-xx)/85,0,1)*.94
 front_mix=np.maximum(front_mix,mouth_blend)
 col=col*(1-front_mix[...,None])+front_col*front_mix[...,None]
+# Periodic dorsal UV seam: feather both wrapped edge bands to equal matched colors.
+for k in range(16):
+  a=col[k].copy();b=col[-1-k].copy();w=(1-k/16)**2
+  mean=(a+b)*.5
+  col[k]=a*(1-w)+mean*w;col[-1-k]=b*(1-w)+mean*w
 # Preserve photo scale detail; texture has lighting but no generated normal from source other than the reference.
 wrap_img=Image.fromarray(np.uint8(np.clip(col,0,1)*255+.5),"RGB").resize((768,512),Image.Resampling.LANCZOS)
-front_patch=Image.fromarray(np.uint8(np.clip(R[875:1220,485:770],0,1)*255+.5),"RGB").resize((248,400),Image.Resampling.LANCZOS)
+front_patch=blend_front_patch(R,col,head_base,XP[0],XP[-1],head_center,head_rh,head_rw,head_landmarks)
 body_img=Image.new("RGB",(1024,512),(105,105,105));body_img.paste(wrap_img,(0,0));body_img.paste(front_patch,(772,56))
 # Replicate edge colors into gutters for stable filtering.
 body_img.paste(wrap_img.crop((767,0,768,512)).resize((4,512)),(768,0))
@@ -69,7 +78,7 @@ side_img=Image.fromarray(np.uint8(np.clip(sidefill,0,1)*255+.5),"RGB").resize((1
 atlas=np.asarray(body_img,dtype=np.float32)/255
 luma=(atlas[...,0]*.2126+atlas[...,1]*.7152+atlas[...,2]*.0722)
 detail=gaussian_filter(luma,.7)-gaussian_filter(luma,4.5)
-gy,gx=np.gradient(detail);nm=np.stack([-gx*2.2,-gy*1.5,np.ones_like(gx)],-1);nm/=np.linalg.norm(nm,axis=-1,keepdims=True)
+gy=(np.roll(detail,-1,axis=0)-np.roll(detail,1,axis=0))*.5;gx=np.gradient(detail,axis=1);nm=np.stack([-gx*2.2,-gy*1.5,np.ones_like(gx)],-1);nm/=np.linalg.norm(nm,axis=-1,keepdims=True)
 normal_img=Image.fromarray(np.uint8(np.clip(nm*.5+.5,0,1)*255+.5),"RGB").resize((512,256),Image.Resampling.LANCZOS)
 body_img.save(D+"/salmon_skin_bake.jpg",quality=91)
 side_img.save(D+"/salmon_fin_bake.jpg",quality=90)
@@ -87,8 +96,8 @@ def axis_bind(z):
 def norm(v):return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-10)
 meshes=[]
 # 40 body rings; 24 angular subdivisions with seam duplication. Closed axial endpoint caps.
-nx=45;nt=27
-xs=np.concatenate([np.array([18,24,30,38,45,52,60,70,80,90,105,120,140,160,180]),np.linspace(180,XP[-1],31)[1:]])
+nx=39;nt=27
+xs=np.concatenate([np.array([head_base,head_base+12,head_base+25,head_base+43,head_base+65,180]),np.linspace(180,XP[-1],34)[1:]])
 pv=[];uv=[];joints=[];weights=[]
 for i,x in enumerate(xs):
   center=(up(x)+dn(x))*.5;rh=(dn(x)-up(x))*.5/1200;rw=(tr(x)-tl(x))*.5/1200
@@ -96,16 +105,6 @@ for i,x in enumerate(xs):
     a=j/(nt-1)*2*math.pi
     yy=center-rh*1200*math.cos(a)
     p=pixpos(x,yy,rw*math.sin(a))
-    # Shallow upper/lower jaw separation inferred from the head and side views,
-    # retaining a closed surface. It is not an open articulated mouth.
-    fx=630+rw*1200*math.sin(a)*1.28;fy=1050+(yy-278)*(55.0/35.0)
-    roral=math.sqrt(((fx-630)/73)**2+((fy-1105)/29)**2)
-    front=math.exp(-((x-65)/72)**2)
-    # A rounded concavity and raised lip ring, with no topological hole in body master.
-    oral=np.clip((1.05-roral)/.40,0,1)
-    oral=oral*oral*(3-2*oral)
-    p[2]-=.050*oral*front
-    p[2]+=.006*math.exp(-((roral-1)/.20)**2)*front
     pv.append(p);uv.append(((x-XP[0])/(XP[-1]-XP[0])*(767/1023),j/(nt-1)))
     jj,ww=axis_bind(p[2]);joints.append(jj);weights.append(ww)
 pv=np.array(pv);tri=[]
@@ -116,16 +115,34 @@ for i in range(nx-1):
 tri=np.asarray(tri,np.uint32);fc=np.cross(pv[tri[:,1]]-pv[tri[:,0]],pv[tri[:,2]]-pv[tri[:,0]])
 cen=pv[tri].mean(1);rad=cen.copy();rad[:,2]=0;rad[:,1]-=(310-(up((627-cen[:,2]*1200))+dn((627-cen[:,2]*1200)))*.5)/1200
 if (fc*rad).sum()<0:tri=tri[:,::-1]
-# Close the tiny snout opening and the caudal peduncle beneath the tail.
-# The end-ring shares normal and skin weights; the cap fan winding is checked axially.
-for ring,axis in [(0,1),((nx-1)*nt,-1)]:
-  cap=pv[ring:ring+nt-1].mean(0)
-  idx=len(pv);pv=np.vstack((pv,cap));uv.append((uv[ring][0],.5))
-  jj,ww=axis_bind(cap[2]);joints.append(jj);weights.append(ww)
-  faces=np.asarray([(idx,ring+k,ring+k+1) for k in range(nt-1)],np.uint32)
-  nn=np.cross(pv[faces[:,1]]-pv[faces[:,0]],pv[faces[:,2]]-pv[faces[:,0]])
-  if nn[:,2].sum()*axis<0:faces=faces[:,::-1]
-  tri=np.vstack((tri,faces))
+# True continuous anterior face dome: 5 radial inner rings and an oral relief.
+# The side body ring remains at the actual measured joined cross-section.
+cap_faces_start=len(tri);prev=0;cap_rings=[]
+for ir in range(5,0,-1):
+ r=ir/6;first=len(pv);cap_rings.append(first)
+ for j in range(nt):
+  angle=j/(nt-1)*math.tau
+  q=cap_position(r,angle,head_base,head_center,head_rh,head_rw,head_landmarks)
+  pv=np.vstack((pv,q));uv.append(front_uv(q[0],310-q[1]*1200,head_landmarks));joints.append((B["head"],0,0,0));weights.append((1,0,0,0))
+ faces=[]
+ for j in range(nt-1):
+  a=prev+j;b=first+j;faces.extend([(a,b,b+1),(a,b+1,a+1)])
+ faces=np.asarray(faces,np.uint32)
+ fn=np.cross(pv[faces[:,1]]-pv[faces[:,0]],pv[faces[:,2]]-pv[faces[:,0]])
+ if fn[:,2].sum()<0:faces=faces[:,::-1]
+ tri=np.vstack((tri,faces));prev=first
+q=cap_position(0,0,head_base,head_center,head_rh,head_rw,head_landmarks)
+idx=len(pv);pv=np.vstack((pv,q));uv.append(front_uv(q[0],310-q[1]*1200,head_landmarks));joints.append((B["head"],0,0,0));weights.append((1,0,0,0))
+faces=np.asarray([(idx,prev+j,prev+j+1) for j in range(nt-1)],np.uint32)
+fn=np.cross(pv[faces[:,1]]-pv[faces[:,0]],pv[faces[:,2]]-pv[faces[:,0]])
+if fn[:,2].sum()<0:faces=faces[:,::-1]
+tri=np.vstack((tri,faces));cap_faces_end=len(tri)
+ring=(nx-1)*nt;cap=pv[ring:ring+nt-1].mean(0)
+idx=len(pv);pv=np.vstack((pv,cap));uv.append((uv[ring][0],.5));jj,ww=axis_bind(cap[2]);joints.append(jj);weights.append(ww)
+faces=np.asarray([(idx,ring+k,ring+k+1) for k in range(nt-1)],np.uint32)
+nn=np.cross(pv[faces[:,1]]-pv[faces[:,0]],pv[faces[:,2]]-pv[faces[:,0]])
+if nn[:,2].sum()>0:faces=faces[:,::-1]
+tri=np.vstack((tri,faces))
 # Compute smooth normals with seam averaging; actual fins can remain flat but smooth in their surface.
 def normals(p,t):
   n=np.zeros_like(p);q=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])
@@ -134,25 +151,16 @@ def normals(p,t):
 n=normals(pv,tri)
 for i in range(nx):
  a=i*nt;b=a+nt-1;k=norm(n[a]+n[b]);n[a]=k;n[b]=k
-# Planar UV on genuinely anterior-facing triangles uses the actual head source rather than
-# pinching the circumferential side texture into the longitudinal cap.
+# Share true normals across the joined ring, duplicate UVs only (no geometric gap).
+for ir in cap_rings:
+ k=norm(n[ir]+n[ir+nt-1]);n[ir]=k;n[ir+nt-1]=k
 uv=np.array(uv);joints=np.array(joints);weights=np.array(weights)
-face_n=np.cross(pv[tri[:,1]]-pv[tri[:,0]],pv[tri[:,2]]-pv[tri[:,0]])
-face_n=norm(face_n)
-face_center=pv[tri].mean(1)
-front_faces=(face_n[:,2]>.50)&(face_center[:,2]>(627-142)/1200)
-new_tri=tri.copy()
-lookup={}
-for fi in np.where(front_faces)[0]:
- for k,vi in enumerate(tri[fi]):
-  vi=int(vi)
-  if vi not in lookup:
-   q=pv[vi];px=630+q[0]*1200*1.28;py=1050+((310-q[1]*1200)-278)*(55.0/35.0)
-   texu=(772+np.clip((px-485)/285,0,1)*247)/1023
-   texv=(56+np.clip((py-875)/345,0,1)*399)/511
-   lookup[vi]=len(pv);pv=np.vstack((pv,q));n=np.vstack((n,n[vi]));uv=np.vstack((uv,[texu,texv]));joints=np.vstack((joints,joints[vi]));weights=np.vstack((weights,weights[vi]))
-  new_tri[fi,k]=lookup[vi]
-tri=new_tri
+joined={}
+for vi in range(nt):
+ q=pv[vi];joined[vi]=len(pv);pv=np.vstack((pv,q));n=np.vstack((n,n[vi]));uv=np.vstack((uv,front_uv(q[0],310-q[1]*1200,head_landmarks)));joints=np.vstack((joints,joints[vi]));weights=np.vstack((weights,weights[vi]))
+for i in range(cap_faces_start,cap_faces_end):
+ for j in range(3):
+  if int(tri[i,j]) in joined:tri[i,j]=joined[int(tri[i,j])]
 meshes.append(("body",pv,tri,n,uv,joints,weights,0))
 # Thin fins: profile outline and radial rib fan, actual slight cupping. Separate proper paired fins.
 def fin(name,base,outline,bone,side=0,spread=0.0,base_x=0.0):
@@ -264,27 +272,10 @@ except ValueError as e:mv_receipt={"mode":"prior_only","reason":str(e)}
 from mesh_repair import repair_parts
 meshes, mesh_repair_receipt=repair_parts(meshes,len(bones))
 # Write exact standalone glTF binary + native animations.
-class GLB:
- def __init__(self):
-  self.raw=bytearray();self.j={"asset":{"version":"2.0","generator":"Sea Ledger independent salmon multi-view loft/skin bake 4"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[],"meshes":[],"materials":[],"skins":[],"animations":[],"accessors":[],"bufferViews":[],"buffers":[{}],"images":[],"textures":[],"samplers":[{"wrapS":33071,"wrapT":33071,"magFilter":9729,"minFilter":9987}]}
- def view(self,b,t=None):
-  while len(self.raw)%4:self.raw.append(0)
-  o=len(self.raw);self.raw.extend(b);v={"buffer":0,"byteOffset":o,"byteLength":len(b)}
-  if t:v["target"]=t
-  self.j["bufferViews"].append(v);return len(self.j["bufferViews"])-1
- def acc(self,a,ty,ct,t=None,mm=False):
-  a=np.ascontiguousarray(a);v=self.view(a.tobytes(),t);d={"bufferView":v,"componentType":ct,"count":len(a),"type":ty}
-  if mm:d.update(min=np.atleast_1d(a.min(0)).tolist(),max=np.atleast_1d(a.max(0)).tolist())
-  self.j["accessors"].append(d);return len(self.j["accessors"])-1
- def tx(self,p,mt):
-  v=self.view(open(p,"rb").read());self.j["images"].append({"bufferView":v,"mimeType":mt,"name":os.path.basename(p)});self.j["textures"].append({"source":len(self.j["images"])-1,"sampler":0});return len(self.j["textures"])-1
- def save(self,p):
-  while len(self.raw)%4:self.raw.append(0)
-  self.j["buffers"][0]["byteLength"]=len(self.raw);b=json.dumps(self.j,separators=(",",":")).encode();b+=b" "*(-len(b)%4)
-  open(p,"wb").write(struct.pack("<4sII",b"glTF",2,12+8+len(b)+8+len(self.raw))+struct.pack("<I4s",len(b),b"JSON")+b+struct.pack("<I4s",len(self.raw),b"BIN\0")+self.raw)
-g=GLB();j=g.j
+from fish_gltf import GLB
+g=GLB('Sea Ledger independent salmon radial head master 2');j=g.j
 bodytex=g.tx(D+"/salmon_skin_bake.jpg","image/jpeg");fintex=g.tx(D+"/salmon_fin_bake.jpg","image/jpeg");normaltex=g.tx(D+"/salmon_skin_normal.png","image/png")
-j["materials"]=[{"name":"Baked Atlantic salmon scales","pbrMetallicRoughness":{"baseColorTexture":{"index":bodytex},"metallicFactor":0,"roughnessFactor":.37},"normalTexture":{"index":normaltex,"scale":.35}},{"name":"Reference baked fins","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.64}},{"name":"Reference baked glossy eyes","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.28}}]
+j["materials"]=[{"name":"Baked Atlantic salmon scales","pbrMetallicRoughness":{"baseColorTexture":{"index":bodytex},"metallicFactor":0,"roughnessFactor":.52},"normalTexture":{"index":normaltex,"scale":.35}},{"name":"Reference baked fins","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.64}},{"name":"Reference baked glossy eyes","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.28}}]
 j["nodes"].append({"name":"zoo_salmon","children":[1]})
 for i,(n,pa,o) in enumerate(bones):
  p=np.array(o)-(np.array(bones[pa][2]) if pa is not None else 0)
@@ -307,34 +298,15 @@ for mat in range(3):
  primitives.append({"attributes":att,"indices":g.acc(t.reshape(-1).astype("<u2"),"SCALAR",5123,34963),"material":mat})
 j["meshes"].append({"name":"Herring skinned batched","primitives":primitives})
 j["nodes"].append({"name":"Herring mesh","mesh":0,"skin":0});j["nodes"][0]["children"].append(len(j["nodes"])-1)
-def quat_axis(a,axis):
- v=np.zeros(4);v[axis]=math.sin(a/2);v[3]=math.cos(a/2);return v
-# Loop clips use an integer cycle count with identical endpoint. Nonloops add envelope and turn/pitch.
+from swim_motion import add_swim_clips
 clips={"Idle":(3.0,2,.10,0,0,True),"Idle_Look":(2.0,1,.12,.10,0,True),"Swim_Slow":(1.1,2,.30,0,0,True),"Swim_Fast":(.75,2,.43,0,0,True),"Swim_Start":(1.0,2,.32,0,0,False),"Swim_Stop":(1.0,2,.26,0,0,False),"Turn_L":(1.2,2,.25,.35,0,False),"Turn_R":(1.2,2,.25,-.35,0,False),"Feed":(1.5,2,.15,0,.10,True),"Alert":(.8,1,.28,0,.07,False),"Flee_Start":(.55,2,.60,.16,0,False),"Surface":(1.1,2,.30,0,-.20,False),"Dive":(1.1,2,.30,0,.20,False)}
-for name,(dur,cycles,amp,turn,pitch,loop) in clips.items():
- tt=np.linspace(0,dur,int(dur*30)+1,dtype=np.float32);u=tt/dur
- an={"name":name,"samplers":[],"channels":[]};ti=g.acc(tt,"SCALAR",5126,mm=True)
- for bi,bone in enumerate(bones):
-  bname=bone[0];arr=[]
-  for z in u:
-   envelope=1.0
-   if name=="Swim_Start":envelope=.12+.88*z
-   elif name=="Swim_Stop":envelope=1-.88*z
-   elif not loop:envelope=max(0.0,math.sin(math.pi*float(z)))**.65
-   wave=2*math.pi*cycles*z
-   if 1<=bi<=7:
-    ratio=max(0,(bi-1)/6);ang=amp*ratio**1.4*math.sin(wave-ratio*2.3)*envelope+(turn*ratio*.35*envelope)
-    arr.append(quat_axis(ang,1))
-   elif bi==0:arr.append(quat_axis(pitch*(math.sin(math.pi*z) if not loop else math.sin(wave)),0))
-   else:
-    sign=-1 if bname.endswith("_r") else 1;ang=sign*(.045+.09*amp)*math.sin(wave+bi*.45)*envelope
-    arr.append(quat_axis(ang,2 if bname.startswith(("pectoral","pelvic")) else 1))
-  ai=g.acc(np.array(arr,dtype="<f4"),"VEC4",5126);an["samplers"].append({"input":ti,"output":ai,"interpolation":"LINEAR"});an["channels"].append({"sampler":len(an["samplers"])-1,"target":{"node":bi+1,"path":"rotation"}})
- j["animations"].append(an)
+add_swim_clips(g,j,bones,clips,1.4)
 g.save(D+"/zoo_salmon_original.glb")
 receipt={"species":"Salmo salar (Atlantic salmon)","sourceReferenceSha256":hashlib.sha256(raw_ref).hexdigest(),"sourceReferenceLibrary":"libfile_c2a293cfb1a48191ad0151441c480b65","created":"Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions","license":"PROJECT_ORIGINAL_ART","aiDisclosure":"Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required","noRobloxSource":True,"triangles":sum(len(m[2]) for m in meshes),"meshes":1,"materialSurfaces":3,"sourceMeshParts":len(meshes),"bones":len(bones),"clips":list(clips),"bodyTexture":"1024x512 circumferential side/top and landmark-aligned frontal oral bake","finTexture":"1024x418 nearest-filled side projection","normalTexture":"512x256 band-limited source scale detail","status":"REVIEW_ONLY"}
 receipt["multiViewFinRepair"]=mv_receipt
+receipt["frontMaster"]={"mode":"closed nonplanar radial head dome with mouth relief and blended actual front atlas seam","headJoinPx":head_base,"interiorRings":5,"mouthDepthMeters":head_landmarks["mouth_depth"]}
 receipt["numericRepair"]=mesh_repair_receipt
+receipt["motionRecipe"]={"fps":30,"axialStiffnessPower":1.4,"swimSlowSeconds":clips["Swim_Slow"][0],"swimFastSeconds":clips["Swim_Fast"][0],"source":"own parametric bone rotations; runtime displacement not implied"}
 receipt["glbSha256"]=hashlib.sha256(open(D+"/zoo_salmon_original.glb","rb").read()).hexdigest();receipt["bytes"]=os.path.getsize(D+"/zoo_salmon_original.glb")
 json.dump(receipt,open(D+"/salmon_receipt.json","w"),indent=2);print(json.dumps(receipt,ensure_ascii=False))
 

@@ -36,6 +36,13 @@
     "zero_weight_joint_indices_cleaned": 0,
     "invalid_normals_recomputed": 0
   },
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 1.4,
+    "swimSlowSeconds": 0.95,
+    "swimFastSeconds": 0.65,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
   "glbSha256": "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350",
   "bytes": 633960
 }

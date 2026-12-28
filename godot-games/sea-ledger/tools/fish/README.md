@@ -1,16 +1,14 @@
-# Original Godot fish generator
+# Original Godot fish production engine
 
-Five independently authored profiles; exact generated side/top/front PNGs committed under references/. No Roblox source/geometry/motion. Original art AI disclosure required.
-Dependencies: Python, NumPy, SciPy, Pillow. Optional staging command (no CI, no app replacement/publish):
+Six independently authored source profiles and exact original generated multi-view references. No imported/external/Roblox geometry or animation. Source artwork AI disclosure required.
+Run a bounded parallel, staging-only production pass:
 ```sh
-python tools/fish/batch_original_fish.py --output /tmp/fish-rebuilt --jobs 5
+python tools/fish/batch_original_fish.py --output /tmp/fish-rebuilt --jobs 6 --geometry-report
+# Optional actual native motion playback:
+python tools/fish/batch_original_fish.py --output /tmp/fish-motion --jobs 3 --native-godot /path/to/Godot-4.3
 ```
-Actual default-reference 5-worker run reproduced all five exact reviewed GLB SHA256s. Numeric repair only deterministic defects, unknown geometry/positive invalid joint weights error rather than invent anatomy. Reviewed body textures and geometry unchanged by reproduction.
-New `multiview_infer.py` measures foreground connected components, visible silhouette anchors, actual GLB projection overlap, and bounded top-view fin spread. Tuna accepted 53/80 visible profile anchors, max correction5px, uncertain27 remain anatomy prior. Salmon top overlap .653→.787 from bounded paired fin spread, side unchanged. Source front/top views have differing scales/poses, front overlap remains limited (~.65); no all-view exact claim.
-Optional closed-body topology report:
-```sh
-python tools/fish/body_master_check.py /tmp/fish-rebuilt/salmon/zoo_salmon_original.glb
-python tools/fish/multiview_infer.py tools/fish/references/salmon_reference.png /tmp/fish-rebuilt/salmon/zoo_salmon_original.glb
-```
-Actual body UV seam weld, edge incidence, winding, connectedness and positive signed volume passed for five; separate thin skinned fins/eyes are NOT certified as printable manufacturing model. The review images are actual Blender GLB renders, not gameplay screenshots.
-Source references and review directory have .gdignore; all existing Windows/Web/Android export presets exclude tools/*. Earlier actual three-platform pack proof showed runtime fish GLBs present, source refs absent. Existing game aliases remain legacy pending independent species production; the tuna is a representative Atlantic bluefin for current generic tuna kind, not globally exact ecology.
+No workflow, CI, game-file overwrite or publication. Exact six CPU-generated model hashes reproduced byte-for-byte. All six use the shared `fish_gltf.py` deterministic GLB exporter and `swim_motion.py` parametric bone rotation producer (species timing, axial stiffness, 13 clips each). Clip generation is not scene displacement; optional `native_motion_report.gd` calls real AnimationPlayer.advance at 20 time steps and measures global bone displacement: 78/78 actual clip playback pass. Exact fishing model loader fixture six kinds passed. Physical device, APK, and full scene movement performance not claimed.
+
+Reusable `head_cap.py` closed radial head dome/mouth relief and blended true frontal atlas, `multiview_infer.py` foreground-connected components, bounded visible profile/fin correction and actual geometry projected silhouettes; `mesh_repair.py` deterministic numeric repair; `body_master_check.py` optional closed-body seam-welded edge/winding/components/signed volume report. Six bodies pass, separate thin animated fins/eyes not certified printable. Tuna 53/80, mahi39/84 visible body anchors accepted, uncertain priors retained; mahi40/40 ribbon outline measured. Source panels have inconsistent aspect/fin pose, no full image-only/hidden-anatomy reconstruction claim. Existing aliases remain until their independent authentic species are ready.
+
+Review images are actual Blender renders, including normalized legacy-comparison framing solely for audit, never used as new model input. Exact references and review reports are .gdignore, existing tools/* export exclusions. Earlier actual three-platform PCK proof excludes source references, includes runtime models; no full APK claim. 

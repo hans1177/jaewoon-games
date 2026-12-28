@@ -6,7 +6,7 @@
   "license": "PROJECT_ORIGINAL_ART",
   "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
   "noRobloxSource": true,
-  "triangles": 2727,
+  "triangles": 2675,
   "meshes": 1,
   "materialSurfaces": 3,
   "sourceMeshParts": 27,
@@ -34,9 +34,9 @@
     "mode": "top_silhouette_bounded_fin_spread",
     "sourceWidthPx": 422,
     "sourceLengthPx": 1221,
-    "targetWidth": 0.35398488243510584,
+    "targetWidth": 0.3550205853911125,
     "beforeWidth": 0.3312364184499644,
-    "afterWidth": 0.35398488243510584,
+    "afterWidth": 0.3550205853911125,
     "maxFinScale": 1.8
   },
   "visibleProfileInference": {
@@ -848,12 +848,25 @@
     ]
   },
   "runtimeSpeciesNote": "Representative Atlantic bluefin for generic tuna kind; not an assertion of global species distribution.",
+  "frontMaster": {
+    "mode": "closed nonplanar radial head dome with mouth relief and blended actual front atlas seam",
+    "headJoinPx": 100,
+    "interiorRings": 5,
+    "mouthDepthMeters": 0.055
+  },
   "numericRepair": {
     "degenerate_faces_removed": 0,
     "nonunit_weight_rows_normalized": 0,
     "zero_weight_joint_indices_cleaned": 0,
     "invalid_normals_recomputed": 0
   },
-  "glbSha256": "020b93d2fc942561768746e4e87a021e5dd72609c86be9fa49b41cbd262cb7ed",
-  "bytes": 656448
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 2.6,
+    "swimSlowSeconds": 0.93,
+    "swimFastSeconds": 0.62,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
+  "glbSha256": "4f50e8d6e5240b69e891ce312e5b7ff4f02b674a433b3f9467d44c37e59c7c9b",
+  "bytes": 633844
 }

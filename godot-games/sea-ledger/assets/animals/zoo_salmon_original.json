@@ -6,7 +6,7 @@
   "license": "PROJECT_ORIGINAL_ART",
   "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
   "noRobloxSource": true,
-  "triangles": 2746,
+  "triangles": 2694,
   "meshes": 1,
   "materialSurfaces": 3,
   "sourceMeshParts": 11,
@@ -34,10 +34,16 @@
     "mode": "top_silhouette_bounded_fin_spread",
     "sourceWidthPx": 342,
     "sourceLengthPx": 1221,
-    "targetWidth": 0.2859175457683146,
+    "targetWidth": 0.2867249617480861,
     "beforeWidth": 0.1965310111118561,
     "afterWidth": 0.2763211827898988,
     "maxFinScale": 1.8
+  },
+  "frontMaster": {
+    "mode": "closed nonplanar radial head dome with mouth relief and blended actual front atlas seam",
+    "headJoinPx": 95,
+    "interiorRings": 5,
+    "mouthDepthMeters": 0.053
   },
   "numericRepair": {
     "degenerate_faces_removed": 0,
@@ -45,6 +51,13 @@
     "zero_weight_joint_indices_cleaned": 0,
     "invalid_normals_recomputed": 0
   },
-  "glbSha256": "66ecb7218c142b26c84808dda7bda606daa21d937652ee80acf1c4827cbf4d1c",
-  "bytes": 710392
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 1.4,
+    "swimSlowSeconds": 1.1,
+    "swimFastSeconds": 0.75,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
+  "glbSha256": "db640b9121bc54eb430d429d18da595334171768e2696d483cb1e93f7e34b8d8",
+  "bytes": 685860
 }
