@@ -5,6 +5,22 @@ const Feel = preload("res://scripts/ship_feel.gd")
 static var _sh: Shader
 
 
+# Only the reviewed active Godot asset opts in; no color/height guesses for new motion.
+static func _weighted_caravel_sail(mi: MeshInstance3D, surface: int) -> bool:
+	if str(mi.name) != "caravel_sails_sail" or not mi.mesh is ArrayMesh:
+		return false
+	if ((mi.mesh as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0:
+		return false
+	var source: Material = mi.mesh.surface_get_material(surface)
+	if not source is StandardMaterial3D or str(source.resource_name).to_lower() != "sail":
+		return false
+	var node: Node = mi
+	while node:
+		if node.scene_file_path == "res://assets/ships/caravel.glb": return true
+		node = node.get_parent()
+	return false
+
+
 static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 	if _sh == null:
 		_sh = load("res://shaders/ship_skin.gdshader")
@@ -25,13 +41,19 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 			var o := old as StandardMaterial3D
 			var n := ShaderMaterial.new()
 			n.shader = _sh
+			var weighted_cloth := _weighted_caravel_sail(mi, i)
+			if weighted_cloth:
+				n.set_shader_parameter("own_cloth", true)
+				var reduced := bool(L._load_settings().get("reduce_motion", false))
+				var mobile := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+				n.set_shader_parameter("cloth_flutter", 0.0 if reduced else (0.55 if mobile else 1.0))
 			n.set_shader_parameter("tint", o.albedo_color)
 			if o.albedo_texture:
 				# _fix_roblox_colors adds triplanar texture to untextured source meshes.
 				# Our skin shader already uses object-space grain; do not sample this generated map with missing UV.
 				var source := mi.mesh.surface_get_material(i)
 				var missing_uv := mi.mesh is ArrayMesh and ((mi.mesh as ArrayMesh).surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV) == 0
-				var injected := source is StandardMaterial3D and source != o and (source as StandardMaterial3D).albedo_texture == null and o.uv1_triplanar and missing_uv and o.albedo_texture.resource_path in ["res://assets/env/one_wood.webp", "res://assets/env/one_cloth.webp", "res://assets/env/one_stone.webp", "res://assets/env/one_plaster.webp"]
+				var injected := source is StandardMaterial3D and source != o and (source as StandardMaterial3D).albedo_texture == null and o.uv1_triplanar and (missing_uv or weighted_cloth) and o.albedo_texture.resource_path in ["res://assets/env/one_wood.webp", "res://assets/env/one_cloth.webp", "res://assets/env/one_stone.webp", "res://assets/env/one_plaster.webp"]
 				if not injected:
 					n.set_shader_parameter("skin", o.albedo_texture)
 			n.set_shader_parameter("vcol", o.vertex_color_use_as_albedo)
