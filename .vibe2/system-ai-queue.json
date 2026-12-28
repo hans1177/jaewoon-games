@@ -448587,14 +448587,91 @@
       "learningCandidate": true,
       "createdAt": "2026-12-28T03:20:37.727Z",
       "updatedAt": "2026-12-28T03:20:37.727Z"
+    },
+    {
+      "id": "sys-qa-source-sync-5c2e12d44360d5eb2091442c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe_lisbon_facade_optimize.py",
+        "tools/vibe_lisbon_facade_refit.py",
+        "tools/vibe_lisbon_material_maps.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:871a566579fcba70ef12797cf1ac6216a8c24031",
+        "qa-auto-source-head:9c48b745b99671662a9cec1fb4f3b43caf514cf0",
+        "qa-auto-source-blob:3affc970a5bd926148f08cdd7d3e704d752910ce:tools/vibe_lisbon_facade_optimize.py",
+        "qa-auto-source-blob:100aa06ca6a1ce446b9837f8c30f2eebeaf86577:tools/vibe_lisbon_facade_refit.py",
+        "qa-auto-source-blob:0aaba1109717f8bd995a158a93ce526fde5fe90e:tools/vibe_lisbon_material_maps.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-994b64fa803d358824dbbbb6",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/exact_head_pbr_recovery.gd",
+        "godot-games/sea-ledger/scripts/female_walk_prototype.gd",
+        "godot-games/sea-ledger/scripts/male_head_pose_transfer.gd",
+        "godot-games/sea-ledger/scripts/modular_pose_sync.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9c48b745b99671662a9cec1fb4f3b43caf514cf0",
+        "qa-auto-source-head:bb6e48aeb22680f29a94594d125de746bca64146",
+        "qa-auto-source-blob:442baaa14153a909228300841b2b8220c40ff7f4:godot-games/sea-ledger/scripts/exact_head_pbr_recovery.gd",
+        "qa-auto-source-blob:4eb6009310228e2607a8d52ff412c8427e4d02bc:godot-games/sea-ledger/scripts/female_walk_prototype.gd",
+        "qa-auto-source-blob:08b722d4d3d3241e57d2d3051d08ed1a5b131be2:godot-games/sea-ledger/scripts/male_head_pose_transfer.gd",
+        "qa-auto-source-blob:ca1b1e0cbc9c2e94f584b75f3d2618adb9605a62:godot-games/sea-ledger/scripts/modular_pose_sync.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50721382562",
-      "head": "9d9309ba6d70668f88c1d1cd79398c0f180d8229",
-      "createdAt": "2026-12-21T03:28:20.000Z"
-    },
     {
       "runId": "50722375179",
       "head": "8cdcabc2ad83e48eb97dd1deeda0fea25dcaf0f5",
@@ -451979,6 +452056,16 @@
       "runId": "51832738503",
       "head": "871a566579fcba70ef12797cf1ac6216a8c24031",
       "createdAt": "2026-12-25T18:57:13.000Z"
+    },
+    {
+      "runId": "51832822731",
+      "head": "9c48b745b99671662a9cec1fb4f3b43caf514cf0",
+      "createdAt": "2026-12-25T18:57:58.000Z"
+    },
+    {
+      "runId": "51832830040",
+      "head": "bb6e48aeb22680f29a94594d125de746bca64146",
+      "createdAt": "2026-12-25T18:58:02.000Z"
     },
     {
       "runId": "51832835724",
