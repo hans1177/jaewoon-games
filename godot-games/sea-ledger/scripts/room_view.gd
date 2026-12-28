@@ -1241,8 +1241,11 @@ func _keeper_open() -> void:
 	pad.visible = false
 	for s in spots: s.b.visible = false
 	var p: Dictionary = GameState.port(pid)
-	var demands: Array = p.get("demands", [])
-	var products: Array = p.get("produces", [])
+	# 소문에는 실제 교역표의 보통 물품만. 후대 공방/브랜드 상품은 지역 소문에 섞지 않는다.
+	var goods: Dictionary = GameState.data.get("Goods", {})
+	var usual := func(g): return goods.has(str(g)) and str(goods[str(g)].get("resourceKind", "")) != "manufactured" and not str(g).begins_with("b_") and not str(g).begins_with("p_")
+	var demands: Array = (p.get("demands", []) as Array).filter(usual)
+	var products: Array = (p.get("produces", []) as Array).filter(usual)
 	var info := L.t("RMK_NEWS_NONE")
 	if not demands.is_empty():
 		info = L.t("RMK_NEWS_WANT", {"good": GameState.good_name(str(demands[GameState.day % demands.size()]))})
@@ -1260,6 +1263,7 @@ func _keeper_open() -> void:
 	keeper_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	keeper_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(keeper_overlay)
+	if bool(L._load_settings().get("reduced_motion", false)) or bool(L._load_settings().get("reduce_motion", false)): keeper_mix = 1.0
 	var pbox := PanelContainer.new()
 	pbox.anchor_left = 0.025 if nar else 0.09
 	pbox.anchor_right = 0.975 if nar else 0.91
@@ -1386,6 +1390,7 @@ func close_conversation() -> bool:
 	if not is_instance_valid(keeper_overlay): return false
 	keeper_overlay.queue_free()
 	keeper_overlay = null
+	if bool(L._load_settings().get("reduced_motion", false)) or bool(L._load_settings().get("reduce_motion", false)): keeper_mix = 0.0
 	keeper_options.clear()
 	if is_instance_valid(keeper):
 		for h in [man, keeper]:
