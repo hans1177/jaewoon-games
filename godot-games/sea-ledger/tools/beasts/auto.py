@@ -71,7 +71,10 @@ def marks(fg,hand,front=None,*,hoof=False):
     o['ftoe']=P(f['toe']+10,g-12)
     o['fpaw']=P(at(f['tr'],g-leg*.20),g-leg*.20)
     o['wri']=P(at(f['tr'],g-leg*.56),g-leg*.56)
-    o['elb']=P(xf+.07*D,belly-.03*df-.15*reach)
+    # 다리가 몸통 깊이에 비해 길면 팔꿈치가 배 밑선에 가까워진다.
+    lift=.15*reach
+    if hoof: lift-=min(.07*reach,.7*max(0.,leg-.8*df))
+    o['elb']=P(xf+.07*D,belly-.03*df-lift)
     o['shl']=P(xf-.09*D,belly-.26*df-.15*reach)
     o['scap']=P(xf+.03*D,tf+.14*df)
 
@@ -92,7 +95,15 @@ def marks(fg,hand,front=None,*,hoof=False):
     o['pelvis']=P(hip_x-.03*D,tb+(.32 if hoof else .22)*db)
     o['chest']=P(o['elb'][0],tf+(.40 if hoof else .32)*df)
     c,p=np.array(o['chest'],float),np.array(o['pelvis'],float)
-    for i,n in((1,'spine2'),(2,'spine1')): q=c+(p-c)*i/3; o[n]=P(*q)
+    # 가슴에서 골반까지의 기울기와 실제 몸통 단면으로 척추의 휨을 제한한다.
+    sag=.06*reach if hoof else min(.14*reach,max(0.,c[1]-p[1]))
+    for i,n in ((1,'spine2'),(2,'spine1')):
+        u=i/3
+        x,y=c+(p-c)*u
+        top,bottom=column(fg,x,y)
+        if top<y<bottom:
+            y+=min(4*u*(1-u)*sag,max(0.,top+.41*(bottom-top)-y))
+        o[n]=P(x,y)
     o['tz']=P(o['elb'][0]+.10*D,o['knee'][0]-.10*D)
     fw=f['tr'][(f['tr'][:,0]>g-leg*.50)&(f['tr'][:,0]<g-leg*.24)][:,2]
     if not fw.size: raise SystemExit('앞다리 굵기를 측정할 수 없습니다')
