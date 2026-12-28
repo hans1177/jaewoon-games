@@ -1,0 +1,43 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13642-b580dc116
+model      : qwen15.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> You are a review-only asset optimization assistant. No release or replacement authority. Use only the evidence. Do NOT perform arithmetic. Deterministic metrics supplied by program: interior_reduction_pct="28.56", hourglass_growth_pct="0.2060", tin_growth_pct="0.0034". Copy these strings exactly. Separately choose an appropriate decision per case from OFFLINE_CANDIDATE, HOLD_EXISTING, RELEASE. Explain qualitatively why, in one short sentence each without numeric claims. Suggest one next narrowly ... (truncated)
+{
+  "interior_decision": "HOLD_EXISTING",
+  "interior_reduction_pct": "28.56",
+  "interior_rationale": "The interior reduction percentage is high, indicating significant optimization. Holding the existing interior may preserve the best performance and user experience without further optimization.",
+  "prop_decision": "HOLD_EXISTING",
+  "hourglass_growth_pct": "0.2060",
+  "tin_growth_pct": "0.0034",
+  "prop_rationale": "The hourglass and tin growth percentages are low, suggesting minimal changes to these properties. Holding the existing properties may preserve the best performance and user experience.",
+  "next_test": "Measure the performance of the interior optimization on a new hardware platform to ensure it meets the desired performance level.",
+  "limits": "The test should be conducted on a hardware platform that is different from the current one to ensure accurate results."
+}
+
+[ Prompt: 52.8 t/s | Generation: 15.8 t/s ]
+
+
+Exiting...
