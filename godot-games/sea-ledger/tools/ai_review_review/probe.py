@@ -11,6 +11,7 @@ CFG=Path(os.environ.get("REVIEW_CONFIG", str(BASE.parent/"ai_team.json")))
 WORKFLOW_BASE=Path(os.environ["REVIEW_WORKFLOW_BASE"])
 WORKFLOW_NEW=Path(os.environ["REVIEW_WORKFLOW_NEW"])
 SOURCE="a"*40
+OLD_ALIAS="b"*40
 def png(w,h):
  def chunk(tag,data):return struct.pack(">I",len(data))+tag+data+struct.pack(">I",zlib.crc32(tag+data)&0xffffffff)
  return b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\0"+b"\0"*(w*3))*h))+chunk(b"IEND",b"")
@@ -20,7 +21,7 @@ class ReviewTest(unittest.TestCase):
   self.t=tempfile.TemporaryDirectory();self.root=Path(self.t.name);self.shots=self.root/"shots";self.shots.mkdir()
   self.raw={n:png(*( (800,360) if n in a.PHONE else (1280,720))) for n in a.ALLOW}
   for n,d in self.raw.items():(self.shots/n).write_bytes(d)
-  self.snap={"source_sha":SOURCE,"release_id":77,"assets":{n:{"id":i+1,"sha256":a.sha(self.raw[n]),"bytes":len(self.raw[n])} for i,n in enumerate(sorted(self.raw))}}
+  self.snap={"source_prefix":SOURCE[:12],"alias_ref":{"type":"commit","sha":OLD_ALIAS},"release_id":77,"assets":{n:{"id":i+1,"sha256":a.sha(self.raw[n]),"bytes":len(self.raw[n])} for i,n in enumerate(sorted(self.raw))}}
   self.out=self.root/a.MANIFEST
   self.env={"GITHUB_REPOSITORY":a.REPO,"GITHUB_RUN_ID":"444","GITHUB_OUTPUT":str(self.root/"output"),"GITHUB_ENV":str(self.root/"env"),"AI_REVIEW_SOURCE_SHA":SOURCE}
  def tearDown(self):self.t.cleanup()
@@ -54,7 +55,7 @@ class ReviewTest(unittest.TestCase):
   (self.shots/"phone_ko.png").write_bytes(self.raw["phone_ko.png"]+b"tamper")
   with self.assertRaises(a.Hold):self.prepare()
  def test_wrong_source(self):
-  _,b=self.manifest();s=copy.deepcopy(self.snap);s["source_sha"]="b"*40
+  _,b=self.manifest();s=copy.deepcopy(self.snap);s["source_prefix"]="c"*12
   with self.assertRaises(a.Hold):a.parse_manifest(b,CFG,s)
  def test_clobber_asset_id(self):
   _,b=self.manifest();s=copy.deepcopy(self.snap);s["assets"]["phone_ko.png"]["id"]+=100
@@ -74,15 +75,42 @@ class ReviewTest(unittest.TestCase):
   jobs={"jobs":[{"name":"build","steps":[{"name":n,"conclusion":"success"} for n in ("Publish preview release","Capture real screens (PC and phone)","Publish exact AI review capture manifest")]}]}
   self.assertTrue(a.published(jobs));jobs["jobs"][0]["steps"][1]["conclusion"]="cancelled";self.assertFalse(a.published(jobs))
  def test_exact_release_snapshot(self):
-  ref={"sha":SOURCE,"type":"commit"}
+  ref={"sha":OLD_ALIAS,"type":"commit"}
   release={"id":77,"tag_name":a.TAG,"draft":False,"prerelease":True,"name":"Preview ("+SOURCE[:7]+")","body":"소스 "+SOURCE[:12],
            "assets":[{"name":n,"id":v["id"],"state":"uploaded","digest":"sha256:"+v["sha256"],"size":v["bytes"]} for n,v in self.snap["assets"].items()]}
   with patch.object(a,"gh",side_effect=[{"object":ref},release,{"object":ref}]):self.assertEqual(a.snapshot(),self.snap)
-  with patch.object(a,"gh",side_effect=[{"object":ref},release,{"object":{"sha":"b"*40,"type":"commit"}}]):
+  with patch.object(a,"gh",side_effect=[{"object":ref},release,{"object":{"sha":"c"*40,"type":"commit"}}]):
    with self.assertRaises(a.Hold):a.snapshot()
   release["assets"][0]["digest"]=None
   with patch.object(a,"gh",side_effect=[{"object":ref},release,{"object":ref}]):
    with self.assertRaises(a.Hold):a.snapshot()
+ def test_stale_alias_but_exact_source_allowed(self):
+  m,b=self.manifest()
+  self.assertNotEqual(m["alias_ref"]["sha"],m["source_sha"])
+  self.assertEqual(a.parse_manifest(b,CFG,self.snap),m)
+  with patch.object(a,"gh",self.fake_gh),patch.object(a,"snapshot",return_value=self.snap),patch.object(a,"comment_seen",return_value=False),patch.dict(os.environ,self.env):
+   a.select(CFG,self.root/"stale-alias-reviewed")
+  self.assertIn(SOURCE,(self.root/"env").read_text())
+ def test_stale_release_notes_hold(self):
+  ref={"sha":OLD_ALIAS,"type":"commit"}
+  release={"id":77,"tag_name":a.TAG,"draft":False,"prerelease":True,"name":"Preview ("+SOURCE[:7]+")","body":"소스 "+OLD_ALIAS[:12],"assets":[]}
+  with patch.object(a,"gh",side_effect=[{"object":ref},release]):
+   with self.assertRaises(a.Hold):a.snapshot()
+  # Both title and notes changed together to the old source: still cannot bind this manifest.
+  _,b=self.manifest();s=copy.deepcopy(self.snap);s["source_prefix"]=OLD_ALIAS[:12]
+  with self.assertRaises(a.Hold):a.parse_manifest(b,CFG,s)
+ def test_wrong_exact_run_hold(self):
+  self.manifest()
+  def wrong(path,raw=False):
+   if path.endswith("/actions/runs/123"):
+    v=self.fake_gh(path,raw);v["head_sha"]=OLD_ALIAS;return v
+   return self.fake_gh(path,raw)
+  with patch.object(a,"gh",wrong),patch.object(a,"snapshot",return_value=self.snap),patch.object(a,"comment_seen",return_value=False),patch.dict(os.environ,self.env):
+   with self.assertRaises(a.Hold):a.select(CFG,self.root/"wrong-run")
+ def test_alias_change_during_download_hold(self):
+  self.manifest();later=copy.deepcopy(self.snap);later["alias_ref"]["sha"]="c"*40
+  with patch.object(a,"gh",self.fake_gh),patch.object(a,"snapshot",side_effect=[self.snap,later]),patch.object(a,"comment_seen",return_value=False),patch.dict(os.environ,self.env):
+   with self.assertRaises(a.Hold):a.select(CFG,self.root/"alias-change")
  def test_exact_selection_and_dedup(self):
   self.manifest();dest=self.root/"review"
   with patch.object(a,"gh",self.fake_gh),patch.object(a,"snapshot",return_value=self.snap),patch.object(a,"comment_seen",return_value=False),patch.dict(os.environ,self.env):

@@ -77,17 +77,21 @@ def public_repo():
     require(repo.get("private") is False and repo.get("full_name") == REPO, "public repository only")
 
 def snapshot():
-    # Read exact tag ref, release note prefix and current asset metadata, then check ref again.
+    # The legacy preview tag is a stable alias and may fail to move during publication.
+    # Bind the exact alias object for race detection, not as the build source identity.
     ref = gh(f"repos/{REPO}/git/ref/tags/{TAG}")["object"]
-    require(ref.get("type") == "commit", "expected existing lightweight commit tag")
-    source = ref["sha"]
-    require(bool(re.fullmatch(r"[0-9a-f]{40}", source)), "invalid release source SHA")
+    require(ref.get("type") in {"commit", "tag"} and isinstance(ref.get("sha"), str) and
+            bool(re.fullmatch(r"[0-9a-f]{40}", ref["sha"])), "invalid preview alias object")
+    alias_ref = {"type": ref["type"], "sha": ref["sha"]}
     release = gh(f"repos/{REPO}/releases/tags/{TAG}")
     require(release.get("tag_name") == TAG and release.get("draft") is False and release.get("prerelease") is True,
             "wrong preview release")
-    require((release.get("name") or "").endswith(f"({source[:7]})") and f"소스 {source[:12]}" in (release.get("body") or ""),
-            "release title/notes do not match exact tag")
-    require(gh(f"repos/{REPO}/git/ref/tags/{TAG}")["object"] == ref, "release tag changed in flight")
+    prefixes = re.findall(r"소스 ([0-9a-f]{12})(?=\s|$)", release.get("body") or "")
+    require(len(prefixes) == 1, "release notes lack unique build source")
+    prefix = prefixes[0]
+    require((release.get("name") or "").endswith(f"({prefix[:7]})"),
+            "release title/notes source mismatch")
+    require(gh(f"repos/{REPO}/git/ref/tags/{TAG}")["object"] == ref, "release alias changed in flight")
     assets = {}
     for asset in release.get("assets", []):
         n = asset.get("name")
@@ -100,7 +104,7 @@ def snapshot():
         require(isinstance(d, str) and bool(re.fullmatch(r"sha256:[0-9a-f]{64}", d)),
                 "release asset SHA256 metadata missing")
         assets[n] = {"id": int(asset["id"]), "sha256": d[7:], "bytes": int(asset["size"])}
-    return {"source_sha": source, "release_id": int(release["id"]), "assets": assets}
+    return {"source_prefix": prefix, "alias_ref": alias_ref, "release_id": int(release["id"]), "assets": assets}
 
 def asset_bytes(asset, max_bytes):
     require(0 < asset["bytes"] <= max_bytes, "public asset budget exceeded")
@@ -109,7 +113,8 @@ def asset_bytes(asset, max_bytes):
     return b
 
 def matches_manifest(s, m):
-    require((s["source_sha"], s["release_id"]) == (m["source_sha"], m["release_id"]), "manifest no longer matches release")
+    require((s["source_prefix"], s["release_id"], s["alias_ref"]) ==
+            (m["source_sha"][:12], m["release_id"], m["alias_ref"]), "manifest source/alias no longer matches release")
     for name, row in m["images"].items():
         require(s["assets"].get(name) == {"id": row["asset_id"], "sha256": row["sha256"], "bytes": row["bytes"]},
                 "capture asset ID or digest changed")
@@ -119,7 +124,7 @@ def prepare(shots, config, output, source, run_id, attempt):
     source, run_id, attempt = identity(source, run_id, attempt)
     public_repo()
     s = snapshot()
-    require(s["source_sha"] == source, "published tag already moved")
+    require(s["source_prefix"] == source[:12], "release title/notes do not match this build")
     names = needed(config)
     shots, output = Path(shots), Path(output)
     require(output.name == MANIFEST and not output.exists(), "manifest destination invalid")
@@ -135,7 +140,7 @@ def prepare(shots, config, output, source, run_id, attempt):
         records[name] = row
     require(sum(v["bytes"] for v in records.values()) <= MAX_TOTAL, "capture budget exceeded")
     manifest = {"schema": SCHEMA, "source_sha": source, "run_id": run_id, "run_attempt": attempt,
-                "release_id": s["release_id"], "capture_kind": "public-demo-only", "images": records,
+                "release_id": s["release_id"], "alias_ref": s["alias_ref"], "capture_kind": "public-demo-only", "images": records,
                 "payload_sha256": digest(records)}
     matches_manifest(snapshot(), manifest)
     data = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
@@ -242,7 +247,7 @@ def post(manifest_path, review_path):
     report = Path(review_path).read_text().strip()
     require(0 < len(report) <= 60000, "empty or oversized review")
     report = report.replace("@", "@\u200b").replace("<!--", "&lt;!--")
-    body = marker(m) + f"\n정확한 원본: `{source}` · [촬영 실행](https://github.com/{REPO}/actions/runs/{run}) · 시도 {attempt}\n\n" + report
+    body = marker(m) + f"\n정확한 원본: `{source}` · [촬영 실행](https://github.com/{REPO}/actions/runs/{run}) · 시도 {attempt} · 기존 미리보기 별칭: `{m['alias_ref']['sha'][:12]}` (촬영 소스 식별용 아님)\n\n" + report
     subprocess.run(["gh", "api", f"repos/{REPO}/issues/{BOARD}/comments", "-f", "body=" + body,
                     "-q", ".html_url"], check=True, timeout=60)
     print("REVIEW_POSTED", source, m["payload_sha256"])
