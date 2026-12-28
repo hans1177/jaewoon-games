@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_granary.glb",
+      "sha256": "22192b2c7b7e5ff9142162334730187679a47803d479be697d13e7616d2edaf8",
+      "gitBlobSha1": "3d024378c916d6a63b60f7f7ae8a2d449f8696e8",
+      "assetId": "92824306511580",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-wood.glb",
+      "sha256": "4369244b46fcf70382def5c2686e85c521bf692c0dfe94aadd8376da6389d06e",
+      "gitBlobSha1": "575995b610f527e10d54e3a0e9f647d9ceb268ed",
+      "assetId": "73028461865672",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage two elevated granary: six stone piers rather than four, retained raised plank deck and entry stairs, two timber wall panels and one shutter ventilation panel, pitched roof with projecting eaves, three cargo crates including stacked crate. Existing original UVs, materials and index data retained. No claim of exact historical granary or specific contents.",
+  "sha256": "c4e29b4f0bfb80432635aa3e5e4f880895f5905fd6186f6cfb53d8bcf5aeda3e",
+  "sourceSha256": "c4e29b4f0bfb80432635aa3e5e4f880895f5905fd6186f6cfb53d8bcf5aeda3e",
+  "bytes": 190044,
+  "sourceSizeBytes": 190044,
+  "triangles": 1938,
+  "sceneTriangles": 1938,
+  "portId": "havana",
+  "modelRole": "granary",
+  "stage": 2,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "9bbbb57d9f712e18c2102f960e9ebc34b7b8431d",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -3.509542198327581,
+      -1.5160139785782948e-15,
+      -4.460000000000001
+    ],
+    "max": [
+      3.5492171026198807,
+      5.890950252151489,
+      2.569705581665039
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Exact Caribbean hipped roof and louvered ventilation, verified grain sack or grain contents, material and visual quality, collision, mobile runtime and registration"
+  ],
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceGitBlobSha1": "80a12ae4ed9f5168ff9afaa94eaf5804555e51a8",
+  "reviewedSha256": "c4e29b4f0bfb80432635aa3e5e4f880895f5905fd6186f6cfb53d8bcf5aeda3e",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/havana_bld_granary",
+    "sourceSha256": "c4e29b4f0bfb80432635aa3e5e4f880895f5905fd6186f6cfb53d8bcf5aeda3e",
+    "sourceRevision": "31b49765416b9b3100b7038371401f40b8afec21",
+    "sourceProofSha256": "4f1d48a46ea661abd9a431ec840407d8443cdbd108e81b605216702794dc853d",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "b57a2af1649959e2d83980419c4d3c9ceb4cef8e5272407d8130934997f17145",
+      "01bf1da9c529ff168de3956dc397fde4db01a349a959232d40a0ea28174791da",
+      "28968f480dae3f30e5a057f0882c383eb99e138106cd6b258a085a0243b19f55"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

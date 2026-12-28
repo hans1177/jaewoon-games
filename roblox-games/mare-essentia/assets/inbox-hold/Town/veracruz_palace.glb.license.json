@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_scholar_1.glb",
+      "sha256": "cadbe5ff7a3269e76d8f2042a8541cccd13e6d4918f0ad311f0bd9ef47eaa369",
+      "gitBlobSha1": "48d48c83fb9d4786e324ba06e0bf27eeea64101c",
+      "assetId": "80241691845534",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-square.glb",
+      "sha256": "819164b532b27eb0d4a51aa596e3c3d86138a0046337104825e4d7dcafc53338",
+      "gitBlobSha1": "88a3adbeb7509baa0b81068d25ad305cb03de225",
+      "assetId": "99028822061302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Spanish colonial viceregal palace candidate with nine-bay ceremonial plaza arcade, flat terracotta parapets, upper shutters and balcony rail geometry, open courtyard fountain, formal garden beds, offices, audience dais, document archive shelves and two staircases. Existing donor mesh/material/UV/image bytes retained for reused components; new curved arch geometry uses local stone material. No gameplay changes.",
+  "sha256": "45da53012d2cace4f150e25a9dcc27928e0ceda22d5e7044a2a4265bda9a2f70",
+  "bytes": 156508,
+  "triangles": 18936,
+  "sceneTriangles": 18936,
+  "portId": "veracruz",
+  "modelRole": "palace",
+  "stage": 5,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "missingRequiredDetails": [
+    "Historically appropriate wrought-iron balcony finish; currently timber donor material",
+    "Actual planted ornamental shrubs, documents and seats",
+    "Native size, access, upper stair landing, collision, PBR maps, historical fit, mobile and runtime review",
+    "Roblox registration and deployment"
+  ],
+  "sourceRevision": "3aea6603b18bd30fbf5d7a2ed57b105228f30402",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -40,
+      0,
+      -30
+    ],
+    "max": [
+      40,
+      37.199999999999996,
+      30
+    ]
+  },
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_GROUND_CENTER_VERIFIED"
+}

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Registered construction asset authors; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "sourcePage": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_construction_stages_1.glb",
+      "sha256": "d3ba09b5c0a6d782bce41943ae2da760882d409c0bf2c036c62abfc8c75f5968",
+      "gitBlobSha1": "5f7c3bde8e8fc1e5f7200301df86a1212c03013b",
+      "assetId": "115729231695588",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "Registered construction asset authors; Jaewoon Games (registered-source adaptation)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve foundation footprint, stone slab and footings; add two intermediate hardwood sleepers from approved mesh between existing three sleepers. Warm coral limestone and weathered hardwood material factors; original mesh binary retained.",
+  "sha256": "aaeea755aee8ab8fffb62432da9ef222eea9f8d8f5d29562010c276a1b2b1279",
+  "sourceSha256": "aaeea755aee8ab8fffb62432da9ef222eea9f8d8f5d29562010c276a1b2b1279",
+  "sourceGitBlobSha1": "dd65ed51b021b9cb2ce6f4f05fbca1abd3fd393b",
+  "bytes": 12792,
+  "sourceSizeBytes": 12792,
+  "triangles": 190,
+  "sceneTriangles": 190,
+  "portId": "havana",
+  "modelRole": "construction_stages_1",
+  "stage": 1,
+  "constructionPhase": 1,
+  "sourceRevision": "34e1d2b5c4bb04fb456f6c9a585273658ca5bd64",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -6.035000687190268,
+      0,
+      -4.575000882729089
+    ],
+    "max": [
+      6.035000687190795,
+      0.5199999809265137,
+      4.575000923856294
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Historical and visual fit, timber/stone PBR maps, native collision and mobile review, remaining four construction stages and runtime alignment."
+  ]
+}

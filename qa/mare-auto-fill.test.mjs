@@ -139,7 +139,7 @@ else:
 
 test('필요 자산 현황판은 공용 재사용·원본 대기·권한 대기와 고유 수급을 분리한다', () => {
   const script = String.raw`
-import csv, json, os, runpy, tempfile
+import csv, hashlib, json, os, runpy, tempfile
 ns = runpy.run_path("tools/devloop/auto_placement_status.py")
 main = ns["main"]
 with tempfile.TemporaryDirectory() as root:
@@ -153,14 +153,27 @@ with tempfile.TemporaryDirectory() as root:
             row("항구","Town","a_bld_mill"), row("항구","Town","b_bld_mill"),
             row("항구","Town","a_bld_market_stalls"), row("항구","Town","london_bld_market_stalls"),
             row("항구","Town","a_landmark_full"), row("항구","Town","b_landmark_full"),
-            row("해전","Naval","sea_test_far"), row("항해","Naval","voyage_test_far")]
+            row("해전","Naval","sea_test_far"), row("항해","Naval","voyage_test_far"),
+            row("백과 실물","Animals","am_bald_eagle"), row("백과 실물","Animals","am_anaconda")]
     with open(g["CSV"],"w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
     ready=dict(assetId="123",assetType="Model",usePermissionGranted=True)
     denied=dict(assetId="124",assetType="Model",usePermissionGranted=False)
+    model_bytes=b"test fixture for an already registered original"
+    digest=hashlib.sha256(model_bytes).hexdigest()
+    animal=dict(ready, license="CC0-1.0", sourceSha256=digest)
+    os.makedirs(os.path.join(root,"assets","animals"))
+    for name, card, proof_digest in (("discovery_bald_eagle","am_bald_eagle",digest),
+                                    ("discovery_anaconda","am_anaconda","0"*64)):
+        path=os.path.join(root,"assets","animals",name+".glb")
+        with open(path,"wb") as f: f.write(model_bytes)
+        with open(path+".license.json","w") as f:
+            json.dump({"license":"CC0-1.0","sourceSha256":proof_digest,"discoveryCardId":card},f)
     with open(os.path.join(root,"assets-registered.json"),"w") as f:
         json.dump({"assets":{"Town/village-well":ready,"Town/stall-red":ready,
-                            "Town/stall-green":ready,"Town/b_landmark_full":denied}},f)
+                            "Town/stall-green":ready,"Town/b_landmark_full":denied,
+                            "Animals/discovery_bald_eagle":animal,
+                            "Animals/discovery_anaconda":animal}},f)
     os.makedirs(os.path.join(root,"assets","inbox-hold","Town"))
     open(os.path.join(root,"assets","inbox-hold","Town","a_landmark_full.glb"),"wb").close()
     main()
@@ -168,11 +181,12 @@ with tempfile.TemporaryDirectory() as root:
     seed=json.load(open(g["SEED"],encoding="utf-8"))
     keys={x["inboxPath"] for x in seed}
     assert keys=={"assets/inbox/Town/village-mill.glb","assets/inbox/Town/london_bld_market_stalls.glb",
-                  "assets/inbox/Naval/sea_test_far.glb"}, keys
+                  "assets/inbox/Naval/sea_test_far.glb","assets/inbox/Animals/am_anaconda.glb"}, keys
     assert "| 항구 | 8 | 0 | 3 | 1 | 1 | 3 |" in board, board
-    assert "| 원본 필요 | 3 |" in board
+    assert "| 백과 실물 | 2 | 0 | 0 | 0 | 1 | 1 |" in board, board
+    assert "| 원본 필요 | 4 |" in board
     assert "| 원본 있음·등록 대기 | 1 |" in board
-    assert "| 권한·등록정보 확인 | 1 |" in board
+    assert "| 권한·등록정보 확인 | 2 |" in board
     main()
     assert open(g["BOARD"],encoding="utf-8").read()==board
 `;

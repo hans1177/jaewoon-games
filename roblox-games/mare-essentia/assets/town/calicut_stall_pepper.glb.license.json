@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/calicut_stall_pepper",
+  "bytes": 148648,
+  "triangles": 871,
+  "sourceSha256": "0329fb7bb8adbce1aece5cca358c6f0a4699107c07d66bf01c51f90b64805f59",
+  "sha256": "0329fb7bb8adbce1aece5cca358c6f0a4699107c07d66bf01c51f90b64805f59",
+  "sourceGitBlobSha1": "43c64e5031b5843e21af1eb7ed241f89024d328f",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "calicut",
+    "style": "thatch",
+    "good": "pepper"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 871,
+    "bytes": 148648
+  }
+}

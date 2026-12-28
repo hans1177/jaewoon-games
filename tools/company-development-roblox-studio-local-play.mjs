@@ -1022,6 +1022,14 @@ function datamodelEnumValue(def={},desired='Client'){
   const partial=values.find(v=>clean(v).toLowerCase().includes(wanted));
   return partial!==undefined?partial:desired;
 }
+// [MCP 캡처] Play는 Client 데이터모델로 시작한다. screen_capture가 Edit로 해석돼 실패할 때만, 스키마가 선언한 데이터모델 항목을 Client로 바꾼 인자를 돌려준다. 항목이 없으면 null.
+function screenCaptureClientArgs(args,schema){
+  const props=schemaProps(schema||{});
+  const key=Object.keys(props).find(k=>/data.?model|datamodel/i.test(k));
+  if(!key)return null;
+  const def=props[key]||{};
+  return {...args,[key]:Array.isArray(def.enum)?datamodelEnumValue(def,'Client'):'Client'};
+}
 function executeLuauArgs(schema,studioId,code,datamodelType='Client'){
   const args={};setStudioId(args,schema,studioId);
   const props=schemaProps(schema);
@@ -2184,7 +2192,11 @@ export class McpStdioClient{
     return t;
   }
   async call(name,args={}){
-    const result=await this.request('tools/call',{name,arguments:args});
+    let result=await this.request('tools/call',{name,arguments:args});
+    if(name==='screen_capture'&&result?.isError===true&&/Edit datamodel is not available in Play mode/i.test(flattenText(result).join(' '))){
+      const clientArgs=screenCaptureClientArgs(args,this.tools.get(name)?.inputSchema);
+      if(clientArgs)result=await this.request('tools/call',{name,arguments:clientArgs});
+    }
     if(result?.isError===true)throw new Error(`ROBLOX_STUDIO_MCP_TOOL_ERROR:${name}:${flattenText(result).join(' | ').slice(0,1000)}`);
     return result;
   }
@@ -2646,7 +2658,8 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:60000});
   fs.mkdirSync(outDir,{recursive:true});
   const report={frames:[],console:[],errors:[]};
-  let studioId='',started=false;
+  let studioId='',started=false,videoSession=null;
+  const videoEnabled=studioQaVideoPolicy();
   try{
     await client.connect();
     await client.waitForTools(['list_roblox_studios','get_studio_state','start_stop_play','screen_capture','get_console_output'],{attempts:20,delayMs:3000});
@@ -2665,6 +2678,14 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     const playTool=client.tool('start_stop_play');
     await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
     started=true;
+    if(videoEnabled){
+      try{videoSession=await startStudioQaVideo(client,studioId,outDir);}
+      catch(e){
+        const error=clean(e?.message||e).slice(0,300);
+        report.video={status:'START_FAILED',error};
+        console.warn('STUDIO_VIDEO_START_FAILED='+error);
+      }
+    }
     await wait(7000);
     let cx=495,cy=331;
     try{
@@ -2686,6 +2707,7 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     for(const sec of times){
       const remain=sec*1000-(Date.now()-t0);
       if(remain>0)await wait(remain);
+      if(videoSession)videoSession.markers.push({name:'intro-t'+sec,seconds:(Date.now()-videoSession.startMs)/1000});
       try{
         const a=fillRequired((()=>{const x={};setStudioId(x,capTool.inputSchema||{},studioId);return x;})(),capTool.inputSchema||{});
         const r=await client.call('screen_capture',a);
@@ -2707,6 +2729,10 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     }catch(e){report.errors.push('console:'+clean(e?.message||e).slice(0,200));}
   }catch(e){report.errors.push(clean(e?.message||e).slice(0,400));}
   finally{
+    if(videoSession){
+      try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,clean(process.env.GITHUB_SHA));}
+      catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
+    }else if(videoEnabled&&!report.video){report.video={status:'NOT_RECORDED'};}
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch{}}
     client.close();
   }
@@ -2762,7 +2788,7 @@ export async function publishStudioLiveProgress({env,sourceRevision,state,report
   const summary=report.summary;
   const failure=report.stepFailures.at(-1);
   const errorStep=Number.isInteger(failure?.step)?failure.step+1:null;
-  const type=['luau','wait','capture','click_text','click_from_luau','motion_export','key','mouse','scroll'].includes(state.type)?state.type:'기타';
+  const type=['luau','wait','capture','click_text','click_from_luau','motion_export','key','mouse','scroll','mcp_tool'].includes(state.type)?state.type:'기타';
   const phase=['CONNECTING','PLAYING','POSTCHECK','SCRIPT_ENDED','SCRIPT_ERROR'].includes(state.phase)?state.phase:'CONNECTING';
   const lastProgress=state.lastProgress;
   const slow=phase==='PLAYING'&&now-lastProgress>=90000;
@@ -2801,6 +2827,171 @@ export async function publishStudioLiveProgress({env,sourceRevision,state,report
   return true;
 }
 
+// [영상 검수] 공식 Studio MCP의 플레이 클라이언트만 녹화한다.
+function studioQaVideoPolicy(){
+  const policy=readJson(new URL('../company-learning/platform-release-roadmap.json',import.meta.url));
+  const media=policy.recordsGovernance?.runtimeMedia;
+  return process.env.GITHUB_ACTIONS==='true'&&process.platform==='win32'
+    &&media?.robloxUnattendedStudioCaptureForbidden===false
+    &&media?.robloxStudioQaVideo?.enabled===true
+    &&media?.robloxStudioQaVideo?.unattendedApprovedStudioSessionCaptureAllowed===true;
+}
+function studioQaVideoArgs(client,studioId,isStart){
+  const schema=client.tool('video_capture').inputSchema||{};
+  const props=schemaProps(schema);
+  if(props.is_start?.type!=='boolean'||!props.datamodel_type||!props.studio_id)
+    throw Error('STUDIO_VIDEO_SCHEMA_UNVERIFIED');
+  const args={studio_id:studioId,datamodel_type:'Client',is_start:isStart};
+  if(schemaRequired(schema).some(key=>args[key]===undefined))
+    throw Error('STUDIO_VIDEO_REQUIRED_ARGUMENT_UNVERIFIED');
+  return args;
+}
+function studioQaVideoResult(value){
+  const rows=[],files=new Set();
+  function visit(x,depth=0){
+    if(depth>12||x==null)return;
+    if(typeof x==='string'){
+      const t=x.trim();
+      if(t.length<100000&&(t.startsWith('{')||t.startsWith('['))){
+        try{visit(JSON.parse(t),depth+1);return;}catch{}
+      }
+      if(path.isAbsolute(t)&&/\.mp4$/i.test(t))files.add(t);
+      return;
+    }
+    if(typeof x!=='object')return;
+    if(x.recording_id!=null||x.status==='completed'||x.status==='partial')rows.push(x);
+    for(const [key,v] of Object.entries(x))if(key!=='data')visit(v,depth+1);
+  }
+  visit(value);
+  return {rows,files:[...files]};
+}
+// A long-lived Windows runner often predates a per-user WinGet installation.
+function studioMediaExecutable(name,{env=process.env,platform=process.platform,exists=fs.existsSync}={}){
+  if(platform!=='win32'||!['ffmpeg','ffprobe'].includes(name))return name;
+  const exe=name+'.exe';
+  const roots=[];
+  if(path.win32.isAbsolute(env.LOCALAPPDATA||''))roots.push(path.win32.join(env.LOCALAPPDATA,'Microsoft','WinGet','Links'));
+  if(path.win32.isAbsolute(env.ProgramFiles||''))roots.push(path.win32.join(env.ProgramFiles,'WinGet','Links'));
+  return roots.map(root=>path.win32.join(root,exe)).find(exists)||name;
+}
+function startStudioWindowRecording(outDir){
+  const pid=process.env.MARE_QA_STUDIO_PID||'', exe=process.env.MARE_QA_STUDIO_EXE||'';
+  if(process.platform!=='win32'||!/^\d{1,9}$/.test(pid)||path.basename(exe).toLowerCase()!=='robloxstudiobeta.exe')
+    throw Error('STUDIO_FALLBACK_PROCESS_UNVERIFIED');
+  const q=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+    '$p=Get-Process -Id ([int]$env:MARE_QA_STUDIO_PID) -ErrorAction Stop; if($p.Path -ine $env:MARE_QA_STUDIO_EXE -or $p.MainWindowHandle.ToInt64() -le 0){exit 1}; $p.MainWindowHandle.ToInt64()'],
+    {encoding:'utf8',timeout:5000,windowsHide:true});
+  const hwnd=clean(q.stdout);
+  if(q.status!==0||!/^\d{1,18}$/.test(hwnd)||hwnd==='0')throw Error('STUDIO_FALLBACK_WINDOW_UNVERIFIED');
+  const input=path.join(outDir,'studio-window-'+crypto.randomUUID()+'.mp4');
+  const startMs=Date.now();
+  const recorder=spawn(studioMediaExecutable('ffmpeg'),['-hide_banner','-loglevel','error','-f','gdigrab','-framerate','20','-draw_mouse','0',
+    '-i','hwnd='+hwnd,'-an','-vf','scale=1280:-2:force_original_aspect_ratio=decrease:force_divisible_by=2',
+    '-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-movflags','+faststart','-n',input],
+    {stdio:['pipe','ignore','pipe'],windowsHide:true});
+  let stderr='', spawnFailure='';
+  recorder.stderr.setEncoding('utf8');
+  recorder.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-8192);});
+  const closed=new Promise(resolve=>{
+    recorder.once('error',error=>{spawnFailure=error.code==='ENOENT'?'NOT_ON_PATH':error.code==='EACCES'||error.code==='EPERM'?'EXECUTION_DENIED':'SPAWN_FAILED';resolve(-1);});
+    recorder.once('close',resolve);
+  });
+  function failureReason(){
+    if(spawnFailure)return spawnFailure;
+    if(/unknown input format.*gdigrab/i.test(stderr))return 'GDIGRAB_UNAVAILABLE';
+    if(/unknown encoder.*libx264|encoder.*not found/i.test(stderr))return 'H264_ENCODER_UNAVAILABLE';
+    if(/no space left|not enough space|disk full/i.test(stderr))return 'OUTPUT_NO_SPACE';
+    if(/unknown option|unrecognized option|invalid argument.*hwnd|invalid window|could not find window/i.test(stderr))return 'WINDOW_INPUT_REJECTED';
+    if(/failed to capture|bitblt|getdc/i.test(stderr))return 'WINDOW_CAPTURE_FAILED';
+    if(/permission denied|no such file or directory|error opening output/i.test(stderr))return 'OUTPUT_OPEN_FAILED';
+    return 'UNCLASSIFIED_EXIT';
+  }
+  recorder.stdin.on('error',()=>{});
+  return {input,recorder,closed,failureReason,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
+}
+async function startStudioQaVideo(client,studioId,outDir){
+  const startWindow=async()=>{
+    const session=startStudioWindowRecording(outDir);
+    await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
+    console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
+    return session;
+  };
+  // The approved Mare recording job already pins the newly launched Studio process.
+  // Try the installed Windows encoder first when the runner supplies that identity, independent of the fast-build cache.
+  const env=process.env;
+  const pinnedWindow=/^\d{1,9}$/.test(clean(env.MARE_QA_STUDIO_PID))&&
+    path.win32.basename(clean(env.MARE_QA_STUDIO_EXE)).toLowerCase()==='robloxstudiobeta.exe'&&
+    env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'&&env.GITHUB_REF==='refs/heads/main'&&
+    env.CAP_GAME==='mare-essentia'&&!env.STUDIO_CANDIDATE_REF&&!env.STUDIO_MOTION_ATOM;
+  if(pinnedWindow||/^[a-f0-9]{40}$/.test(clean(env.STUDIO_VIDEO_ONLY_SOURCE)))return startWindow();
+  let result;
+  try{result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));}
+  catch(error){
+    if(clean(error?.message||error).includes('NoSpaceOnDevice'))return startWindow();
+    throw error;
+  }
+  const {rows}=studioQaVideoResult(result);
+  const ids=[...new Set(rows.map(row=>clean(row.recording_id)).filter(Boolean))];
+  if(ids.length!==1||ids[0].length>200||rows.some(row=>/failed|error|partial/i.test(clean(row.status))))
+    throw Error('STUDIO_VIDEO_START_UNVERIFIED');
+  return {recordingId:ids[0],startedAt:new Date().toISOString(),startMs:Date.now(),markers:[]};
+}
+async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
+  const endedAt=new Date().toISOString(),elapsed=(Date.now()-session.startMs)/1000;
+  let input;
+  if(session.recorder){
+    session.recorder.stdin.end('q\n');
+    let timer;
+    const exit=await Promise.race([session.closed,new Promise(resolve=>{timer=setTimeout(()=>resolve(-1),15000);})]);
+    clearTimeout(timer);
+    if(exit!==0){session.recorder.kill();throw Error('STUDIO_FALLBACK_ENCODER_STOP_FAILED:'+session.failureReason());}
+    input=session.input;
+  }else{
+    const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,false));
+    const {rows,files}=studioQaVideoResult(result);
+    const complete=rows.filter(row=>row.status==='completed'&&clean(row.recording_id)===session.recordingId);
+    if(complete.length!==1||files.length!==1||complete[0].warnings?.length)
+      throw Error('STUDIO_VIDEO_INCOMPLETE_OR_AMBIGUOUS');
+    input=files[0];
+  }
+  const file=fs.realpathSync(input);
+  const roots=[process.env.RUNNER_TEMP,process.env.TEMP,
+    process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,'Roblox')].filter(Boolean)
+    .filter(dir=>fs.existsSync(dir)).map(dir=>fs.realpathSync(dir));
+  const contained=roots.some(dir=>{
+    const rel=path.relative(dir,file);
+    return rel&&!rel.startsWith('..')&&!path.isAbsolute(rel);
+  });
+  const stat=fs.lstatSync(file);
+  if(!contained||fs.lstatSync(input).isSymbolicLink()||!stat.isFile()
+    ||stat.size<1024||stat.size>2*1024*1024*1024
+    ||stat.mtimeMs<session.startMs-5000||!/^[a-f0-9]{40}$/.test(sourceRevision))
+    throw Error('STUDIO_VIDEO_FILE_OR_SOURCE_UNVERIFIED');
+  const probe=spawnSync(studioMediaExecutable('ffprobe'),['-v','error','-show_entries',
+    'format=duration:stream=codec_type,width,height,codec_name,avg_frame_rate','-of','json',file],
+    {encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
+  if(probe.status!==0)throw Error('STUDIO_VIDEO_PROBE_FAILED'+(probe.error?.code==='ENOENT'?':NOT_ON_PATH':''));
+  const meta=JSON.parse(probe.stdout),stream=(meta.streams||[]).find(row=>row.codec_type==='video');
+  const duration=Number(meta.format?.duration);
+  if(!stream||stream.width<320||stream.height<180||!Number.isFinite(duration)
+    ||duration<=0||duration<Math.max(0,elapsed-5))throw Error('STUDIO_VIDEO_COVERAGE_INCOMPLETE');
+  const target=path.join(outDir,'studio-review.mp4'),temp=target+'.pending';
+  fs.copyFileSync(file,temp,fs.constants.COPYFILE_EXCL);
+  try{
+    const hash=crypto.createHash('sha256'),fd=fs.openSync(temp,'r'),buf=Buffer.alloc(1024*1024);
+    try{let n;while((n=fs.readSync(fd,buf,0,buf.length,null))>0)hash.update(buf.subarray(0,n));}
+    finally{fs.closeSync(fd);}
+    const sha256=hash.digest('hex');
+    if(fs.statSync(temp).size!==stat.size)throw Error('STUDIO_VIDEO_COPY_INCOMPLETE');
+    fs.renameSync(temp,target);
+    return {status:'CAPTURED_INTEGRITY_CHECKED_NOT_VISUALLY_REVIEWED',recordingId:session.recordingId,
+      sourceRevision,startedAt:session.startedAt,endedAt,durationSeconds:duration,
+      width:stream.width,height:stream.height,codec:stream.codec_name,frameRate:stream.avg_frame_rate,
+      bytes:stat.size,sha256,file:path.basename(target),markers:session.markers,
+      backend:session.recorder?'studio-window-only':'roblox-native',semanticReviewPassed:false};
+  }finally{fs.rmSync(temp,{force:true});if(session.recorder)fs.rmSync(session.input,{force:true});}
+}
+
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
@@ -2820,6 +3011,9 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   };
   const motionExport=steps.some(st=>st.type==='motion_export');
+  // [로블록스 AI 제작] mcp_tool·wait·capture·Edit luau 만 있는 스크립트는 플레이를 시작하지 않고 편집 상태에서 생성 도구를 부른다.
+  const robloxAiOnly=steps.length>0&&steps.some(st=>st.type==='mcp_tool')
+    &&steps.every(st=>st.type==='mcp_tool'||st.type==='wait'||st.type==='capture'||(st.type==='luau'&&st.ctx==='Edit'));
   if(motionExport){
     if(!/^[a-f0-9]{40}$/.test(report.sourceRevision)||steps.some(st=>st.type!=='motion_export')
       ||steps.length!==1)throw new Error('ROBLOX_MOTION_EXPORT_EXACT_SINGLE_WORK_UNIT_REQUIRED');
@@ -2841,7 +3035,8 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       if(assetDemandObservations.size<512&&(demand||landmark))assetDemandObservations.add((demand||landmark)[0]);
     }
   };
-  let studioId='',started=false;
+  let studioId='',started=false,videoSession=null;
+  const videoEnabled=!motionExport&&studioQaVideoPolicy();
   const liveEnabled=studioLiveProgressEnabled(process.env,report.sourceRevision);
   const liveMemo={id:0};
   const liveState={phase:'CONNECTING',step:0,type:'',lastProgress:Date.now()};
@@ -2865,26 +3060,39 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     await client.waitForTools(required,{attempts:20,delayMs:3000,fastFailOnProviderTimeout:true});
     // [메인] 실물 Studio 탐색이 반복 RPC 대기로 멈추지 않도록 5분 시각 제한을 둔다.
     const studioDiscoveryDeadline=Date.now()+5*60*1000;
+    let lastListed='',lastStateError='';
     for(let i=1;i<=60&&!studioId&&Date.now()<studioDiscoveryDeadline;i++){
       const listed=await client.call('list_roblox_studios',{});
+      lastListed=flattenText(listed,[]).join(' ').slice(0,400);
       if(collectStudios(listed,[]).length){
         const cand=chooseStudio(listed,expectedStudioName);
         try{
           const t=client.tool('get_studio_state');const a={};setStudioId(a,t.inputSchema||{},cand.studioId);
           await client.call('get_studio_state',fillRequired(a,t.inputSchema||{}));
           studioId=cand.studioId;
-        }catch{await wait(3000);}
+        }catch(e){lastStateError=String(e?.message||e).slice(0,300);await wait(3000);}
       }else await wait(3000);
     }
+    // [진단] Studio를 못 찾을 때 MCP가 실제로 돌려준 목록과 상태 오류를 남긴다.
+    if(!studioId)console.log('STUDIO_DISCOVERY_DETAIL='+JSON.stringify({listed:lastListed,stateError:lastStateError}));
     if(!studioId)throw new Error('NO_STUDIO');
-    if(!motionExport){
+    if(!motionExport&&!robloxAiOnly){
       const playTool=client.tool('start_stop_play');
       await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
       started=true;
+      if(videoEnabled){
+      try{videoSession=await startStudioQaVideo(client,studioId,outDir);}
+      catch(e){
+        const error=clean(e?.message||e).slice(0,300);
+        report.video={status:'START_FAILED',error};
+        console.warn('STUDIO_VIDEO_START_FAILED='+error);
+      }
+    }
     }
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
       const stepStarted=Date.now();
+      if(videoSession)videoSession.markers.push({step:n,type:st.type,name:clean(st.name),seconds:(stepStarted-videoSession.startMs)/1000});
       liveState.phase='PLAYING';liveState.step=n+1;liveState.type=st.type;liveState.lastProgress=stepStarted;
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
       try{
@@ -3151,6 +3359,32 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
               }catch{sample.sceneProbeUnavailable=true;}
             }
           }
+        }else if(st.type==='mcp_tool'){
+          // [로블록스 AI 제작] Studio 내장 생성 도구(generate_*, auto_setup_avatar)를 직접 부르고 결과를 기록한다.
+          const name=clean(st.tool);
+          if(!/^(generate_[a-z_]+|auto_setup_avatar)$/.test(name))throw new Error('STUDIO_MCP_TOOL_NOT_ALLOWED:'+name);
+          const tool=client.tool(name);
+          const schema=tool.inputSchema||{};
+          const a={...(st.args||{})};
+          // prompt 를 주면 스키마의 글 설명 칸(prompt·description·text)에 넣는다(도구마다 이름이 달라서).
+          if(st.prompt){
+            const props=schemaProps(schema);
+            const key=Object.keys(props).find(k=>/^(prompt|text_?prompt|description|text)$/i.test(k))||Object.keys(props).find(k=>/prompt|description/i.test(k));
+            if(key&&a[key]===undefined)a[key]=String(st.prompt);
+          }
+          if(Object.keys(schemaProps(schema)).some(k=>/studio.*id/i.test(k)))setStudioId(a,schema,studioId);
+          fillRequired(a,schema);
+          console.log('STUDIO_MCP_TOOL_SCHEMA='+name+':'+JSON.stringify(schema).slice(0,1500));
+          const oldTimeout=client.timeoutMs;client.timeoutMs=Number(st.timeoutMs||300000);
+          const started=Date.now();
+          let r;
+          try{r=await client.call(name,a);}finally{client.timeoutMs=oldTimeout;}
+          const text=flattenText(r,[]).join('\n');
+          const imgs=collectImages(r,[],outDir,String(st.name||name+'_'+n));
+          const shownArgs=Object.fromEntries(Object.entries(a).filter(([key])=>!/studio.*id/i.test(key)));
+          report.log.push({step:n,mcpTool:name,label:st.label||name,args:shownArgs,ms:Date.now()-started,isError:r?.isError===true,out:text.slice(0,4000),images:imgs.length});
+          console.log('STUDIO_MCP_TOOL_RESULT='+name+':'+(r?.isError===true?'ERROR':'OK')+':'+(Date.now()-started)+'ms:'+text.replace(/\s+/g,' ').slice(0,600));
+          if(r?.isError===true&&st.optional!==true)throw new Error('STUDIO_MCP_TOOL_ERROR:'+name);
         }else{
           throw new Error('STUDIO_SCRIPT_UNKNOWN_STEP_TYPE:'+clean(st.type));
         }
@@ -3197,8 +3431,11 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
             &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker)))));
         // [독립 런타임 관측] 실제로 검토한 읽기 전용 검사만 실패를 수집한다.
         const observationRules=[
+          [/^-- \[메뉴 전체 실측 2\/2\]/,/^FACILITY_(?:BUTTON_MISSING|ART_MISSING|ATLAS_MISSING|ATLAS_INVALID|CELL_INVALID|ART_MEANING)$/],
           [/^-- \[함대전 실증\]/,/^NAVAL_BATTLE_(?:ACTIVE_GUI_COUNT|SCENE_MISSING|SCENE_EMPTY)$/],
           [/^-- \[마을 동선 검증\]/,/^(?:NPC_ROUTE_(?:AUDIT_FAILED|INSPECTION_EMPTY|METRICS_MISSING)|PORT_COAST_CLIFF_RENDER_MISSING)$/],
+          [/^-- \[실제 주민 보행·접지\]/,/^(?:NPC_GROUND_(?:SURFACE_MISSING|R15_SAMPLE_MISSING|INPUT_INVALID|MOVEMENT_EVIDENCE_MISSING)|NPC_GAIT_STALL|NPC_FOOT_CONTACT_ERROR)$/],
+          [/^local f=workspace:FindFirstChild\('PortScene'\).*return 'NPC_LOD_OBSERVATION '/,/^NPC_LOD_(?:SAMPLE_MISSING|TORSO_MISSING)$/],
           [/^-- \[탐험 HUD·실제 동작\]/,/^FIELD_(?:WEAPON_(?:QUICKSWAP_MISSING|CHOICES_NOT_TWO)|DODGE_(?:HUD_MISSING|ICON_MISSING|ICON_UNAPPROVED|TOUCH_ICON_BAD)|ATTACK_(?:HUD_MISSING|ICON_MISSING|WEAPON_ICON_UNAPPROVED|TOUCH_PRIORITY_BAD)|MOTION_ACTOR_SAMPLE_TOO_SMALL|ACTOR_BLINK)$/],
           [/^-- \[확장 02\]/,/^(?:PORT_PALETTE_(?:STYLE_MISSING|COLOR_MISSING)|PORT_181_(?:PALETTE_VARIETY_LOW|FORM_VARIETY_LOW))$/],
           [/^-- \[확장 03\]/,/^FIELD_EXT_WORLD_TOO_EMPTY$/],
@@ -3333,6 +3570,44 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+failureRecord.signature);
           fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
           continue;
+        }
+        // [완주 촬영] 모든 게임 검사 실패를 기록하고 실제 동일 Play 세션이 살아 있으면 다음 단계로 간다.
+        // 기존 독립 복구를 우선 사용하며, 소실된 세션이나 편집 전용 모션·잘못된 스크립트는 통과시키지 않는다.
+        if(started&&mareScript&&!motionExport&&['luau','click_text','click_from_luau','capture','wait','save_rejoin'].includes(st.type)){
+          const continuationTimeout=client.timeoutMs;
+          client.timeoutMs=Math.min(continuationTimeout,5000);
+          try{
+            const sessionCode="local r=game:GetService('RunService') assert(r:IsStudio() and r:IsRunning(),'STUDIO_CAPTURE_SESSION_NOT_RUNNING') if r:IsClient() then assert(game:GetService('Players').LocalPlayer,'STUDIO_CAPTURE_PLAYER_MISSING') return 'STUDIO_CAPTURE_SESSION_CLIENT' end return 'STUDIO_CAPTURE_SESSION_SERVER'";
+            for(const context of ['Client','Server']){
+              const output=await luau(context,sessionCode);
+              if(!output.split(/\r?\n/).some(line=>line.trim()==='STUDIO_CAPTURE_SESSION_'+context.toUpperCase()))throw Error('STUDIO_CAPTURE_SESSION_UNVERIFIED:'+context);
+            }
+            failureRecord.continuation='FAILED_STEP_SESSION_CONFIRMED';
+            if(!failureRecord.failureScreenshot){
+              try{
+                const name='failure_step_'+n;
+                const tool=client.tool('screen_capture');
+                const args=fillRequired((()=>{const x={};setStudioId(x,tool.inputSchema||{},studioId);return x;})(),tool.inputSchema||{});
+                const response=await client.call('screen_capture',args);
+                const images=collectImages(response,[],outDir,name);
+                if(!images.length)throw Error('STUDIO_SCREEN_CAPTURE_EMPTY:'+name);
+                failureRecord.failureScreenshot=name;
+                failureRecord.screenshotFiles=images.map(image=>path.basename(image.path));
+                report.log.push({step:n,capture:name,files:images.length,failureEvidence:true});
+              }catch(captureError){
+                failureRecord.screenshotError=clean(captureError?.message||captureError).slice(-300);
+              }
+            }
+            collectAndContinue=true;
+          }catch(sessionError){
+            failureRecord.continuation='ABORT_REQUIRED';
+            failureRecord.sessionProbeError=clean(sessionError?.message||sessionError).slice(-300);
+          }finally{client.timeoutMs=continuationTimeout;}
+          if(collectAndContinue){
+            console.log('STUDIO_SCRIPT_COLLECTED_FAILURE='+n+':'+failureRecord.signature);
+            fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
+            continue;
+          }
         }
         report.summary.abortedEarly=true;
         console.log('STUDIO_SCRIPT_ABORT_STEP='+n+':'+st.type);
@@ -3723,6 +3998,10 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   }
   finally{
+    if(videoSession){
+      try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,report.sourceRevision);}
+      catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
+    }else if(videoEnabled&&!report.video){report.video={status:'NOT_RECORDED'};}
     // 실패 후 정리 RPC는 짧게 제한하되 기존 실패 판정과 Studio 종료는 유지한다.
     if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);
     if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable){
@@ -5449,7 +5728,11 @@ async function main(){
     // [증거 고정] 공식 스튜디오 보고서는 캡처에 실제 사용된 main 커밋과 실행 커밋이 같을 때만 발급한다.
     const headGuard=assertCurrentStudioWorkflowHead({workflowSha:clean(process.env.GITHUB_SHA)});
     const steps=JSON.parse(fs.readFileSync(clean(a['script']),'utf8'));
-    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:headGuard.checkoutSha});
+    const recordedBuildSha=clean(a['record-build-sha']);
+    if(recordedBuildSha&&(!studioQaVideoPolicy()||recordedBuildSha!==clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)
+      ||!/^[a-f0-9]{40}$/.test(recordedBuildSha)||!Array.isArray(steps)||steps.length!==1||steps[0]?.type!=='wait'||!Number.isSafeInteger(steps[0]?.ms)||steps[0].ms<60000||steps[0].ms>600000||String(steps[0].ms)!==clean(process.env.STUDIO_VIDEO_ONLY_MS)))
+      throw Error('STUDIO_VIDEO_ONLY_INPUT_INVALID');
+    const rep=await runStudioScript({mcpCommand:clean(a['mcp-command']),expectedStudioName:clean(a['studio-name']),outDir:clean(a['out-dir']),steps,sourceRevision:recordedBuildSha||headGuard.checkoutSha});
     console.log('STUDIO_SCRIPT_ERRORS='+rep.errors.length+' LOG='+rep.log.length);
     if(steps.some(st=>st.type==='motion_export')&&rep.errors.length)process.exitCode=1;
     return;

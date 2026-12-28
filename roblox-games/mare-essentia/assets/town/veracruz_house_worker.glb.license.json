@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "author": "Kenney; Innerscene; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-well.glb",
+      "sha256": "5c5012a7d7cd8465108d0d652423e0a901a64890b7f89a4f2aa5f8eb2c69f3e6",
+      "gitBlobSha1": "8182bbfc7303006a41ecb8c642f928a8375d12aa",
+      "assetId": "90663307763302",
+      "originalUrl": "https://www.innerscene.com/tools/library/3d-parts/low-poly-medieval-well-7f4acee5",
+      "license": "CC0-1.0",
+      "author": "Innerscene"
+    }
+  ],
+  "modification": "Single-room modest colonial cottage, small open yard, shared-well visual prop, flat roof and stone doorstep. Source mesh and UV retained; independent wall, roof, trim material names authored. Runtime color mapping, interior access, full PBR, historical fit, native collision, visual review and registration unverified.",
+  "sha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da",
+  "bytes": 90036,
+  "triangles": 1144,
+  "portId": "veracruz",
+  "modelRole": "house_worker",
+  "stage": 1,
+  "colourSlots": [
+    "Tint_Wall",
+    "Tint_Roof",
+    "Tint_Trim"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da",
+  "sourceSizeBytes": 90036,
+  "sourceGitBlobSha1": "fc8527b30d2f56f38344b3072302ae1780ac7179",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_house_worker",
+    "sourceSha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da",
+    "sourceRevision": "3e408adc0decfb286c1e8fa5785a8ad7b2665bec",
+    "sourceProofSha256": "bd603bdbcf920fc4385f3ddf4dc8c09a90072224d686507697906fd62c66e3c4",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "6a4fdfe30cd57e2a78dcf06268647c1d44cfa538a66a01af0fb7f84c69ca981f",
+      "91eb2bf83301fc6eed1cd7f9ab30d55a2411f47ed4e534e22e4f4ae41b00bda0",
+      "b2be13599380316a3b36b1b159cc3954d805da3f6fd1c4b026b5a52964b2ab40"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

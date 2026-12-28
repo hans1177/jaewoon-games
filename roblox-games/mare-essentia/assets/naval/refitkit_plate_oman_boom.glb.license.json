@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_oman_boom",
+  "bytes": 20436,
+  "triangles": 750,
+  "sourceSha256": "cb7ff18814bd35096792385b9d15e343e17b96581a3ec22b1a35c3d80b0378f5",
+  "sha256": "cb7ff18814bd35096792385b9d15e343e17b96581a3ec22b1a35c3d80b0378f5",
+  "sourceGitBlobSha1": "aaca931383fdf751e613ae5b50a4c095065eea4c",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "oman_boom",
+    "parent": "roblox-games/mare-essentia/assets/naval/oman_boom-v5.glb",
+    "parentSha256": "f0780006d5da41936937bdcb7ff84831aa7d178520364a8e7adb31f4dc769ad6"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 750,
+    "bytes": 20436
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/oman_boom-v5.glb",
+      "sha256": "f0780006d5da41936937bdcb7ff84831aa7d178520364a8e7adb31f4dc769ad6",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

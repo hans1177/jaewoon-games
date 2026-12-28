@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 207680,
+  "triangles": 2399,
+  "sourceSha256": "623f01015435e4d9245c81850b0be01da60b3df54039186c54140a62e84d09bf",
+  "sha256": "623f01015435e4d9245c81850b0be01da60b3df54039186c54140a62e84d09bf",
+  "sourceGitBlobSha1": "8b333643033421cb546ace37bd8020228540eb5b",
+  "targetAssetKey": "Terrain/field_edinburgh_coast_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "03c4382b8c447e8cdf47c83a753ecbda9d0bfe72",
+  "workflowRun": "50890292393",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 7314
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 207680,
+    "autofix": ""
+  },
+  "externalSources": []
+}

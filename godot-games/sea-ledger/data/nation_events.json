@@ -1,0 +1,966 @@
+[
+{
+"id": "gimyo",
+"kind": "politics",
+"day": 1050,
+"nations": [
+"korea"
+],
+"title": [
+"기묘사화",
+"The Purge of 1519"
+],
+"text": [
+"조광조와 젊은 선비들이 쫓겨나고, 마을과 학당을 고치던 일이 멈췄다.",
+"Jo Gwang-jo and the young scholars are purged, and reform halts."
+],
+"if": [
+[
+"score",
+"korea",
+"politics",
+78
+]
+],
+"alt": [
+"중종이 상소를 물리쳤다. 조광조의 개혁이 이어지고 학당이 늘었다.",
+"The king rejects the petition; reform goes on and schools multiply."
+],
+"do": [
+[
+"power",
+"korea",
+0.85,
+500
+]
+],
+"alt_do": [
+[
+"power",
+"korea",
+1.2,
+700
+]
+]
+},
+{
+"id": "smallpox",
+"kind": "disaster",
+"day": 1365,
+"nations": [
+"new_spain"
+],
+"title": [
+"천연두가 바다를 건너다",
+"Smallpox Crosses the Sea"
+],
+"text": [
+"처음 보는 병이 도시를 휩쓸었다. 셀 수 없는 사람이 떠났다.",
+"An unknown disease sweeps the city. Countless people are lost."
+],
+"if": [
+[
+"tech",
+"new_spain",
+"hygiene"
+]
+],
+"alt": [
+"배워 둔 검역 덕에 앓는 이를 따로 돌볼 수 있었다. 많은 목숨이 남았다.",
+"Quarantine, learned in time, saves many lives."
+],
+"do": [
+[
+"power",
+"new_spain",
+0.6,
+900
+]
+],
+"alt_do": [
+[
+"power",
+"new_spain",
+0.9,
+300
+]
+]
+},
+{
+"id": "vasa",
+"kind": "revolution",
+"day": 1580,
+"nations": [
+"sweden",
+"denmark"
+],
+"title": [
+"스웨덴이 일어서다",
+"Sweden Rises"
+],
+"text": [
+"구스타브 바사가 농민들을 이끌고 일어섰고, 두 해 뒤 스웨덴은 홀로 선 나라가 되었다.",
+"Gustav Vasa leads a rising; within two years Sweden stands alone."
+],
+"if": [
+[
+"bond",
+"sweden",
+2
+],
+[
+"bond",
+"denmark",
+2
+]
+],
+"alt": [
+"두 나라 모두와 가까운 상인들이 다리를 놓아, 피 흘리지 않고 갈라서기로 했다.",
+"Merchants trusted by both sides broker a peaceful parting."
+],
+"do": [
+[
+"power",
+"sweden",
+0.9,
+400
+],
+[
+"power",
+"denmark",
+0.85,
+500
+]
+],
+"alt_do": [
+[
+"power",
+"sweden",
+1.15,
+600
+],
+[
+"power",
+"denmark",
+1.05,
+400
+]
+]
+},
+{
+"id": "tenochtitlan",
+"kind": "war",
+"day": 1685,
+"nations": [
+"new_spain",
+"spain"
+],
+"title": [
+"테노치티틀란의 마지막 날",
+"The Fall of Tenochtitlan"
+],
+"text": [
+"석 달의 포위 끝에 호수 위의 도시가 무너졌다. 새로운 주인이 그 돌로 다시 도시를 세운다.",
+"After a long siege the city on the lake falls; a new one rises from its stones."
+],
+"if": [
+[
+"score",
+"new_spain",
+"army",
+45
+]
+],
+"alt": [
+"둑길이 끝내 뚫리지 않았다. 두 나라는 호숫가에서 약조를 맺고 장을 열었다.",
+"The causeways hold. The two sides make terms and open a market."
+],
+"do": [
+[
+"power",
+"new_spain",
+0.7,
+700
+],
+[
+"power",
+"spain",
+1.1,
+700
+]
+],
+"alt_do": [
+[
+"power",
+"new_spain",
+1.25,
+900
+]
+]
+},
+{
+"id": "rhodes",
+"kind": "war",
+"day": 2180,
+"nations": [
+"ottoman",
+"venice"
+],
+"title": [
+"로도스섬의 여섯 달",
+"Six Months at Rhodes"
+],
+"text": [
+"긴 포위 끝에 기사단이 섬을 내주고 떠났다. 지중해 동쪽 뱃길이 오스만의 것이 되었다.",
+"After a long siege the knights leave; the eastern lanes become Ottoman."
+],
+"if": [
+[
+"score",
+"venice",
+"army",
+82
+]
+],
+"alt": [
+"베네치아 배가 줄지어 막아서 섬은 버텼다. 동쪽 뱃길은 누구의 것도 아니다.",
+"Venetian ships hold the line and the island stands."
+],
+"do": [
+[
+"power",
+"ottoman",
+1.12,
+700
+],
+[
+"power",
+"venice",
+0.93,
+500
+]
+],
+"alt_do": [
+[
+"power",
+"venice",
+1.1,
+600
+]
+]
+},
+{
+"id": "ningbo",
+"kind": "trade",
+"day": 2340,
+"nations": [
+"china",
+"japan"
+],
+"title": [
+"닝보의 다툼",
+"The Ningbo Incident"
+],
+"text": [
+"일본의 두 가문 사절이 닝보에서 맞붙었다. 명나라는 장사 문을 걸어 닫았다.",
+"Two rival Japanese missions clash at Ningbo, and Ming closes the trade."
+],
+"if": [
+[
+"score",
+"china",
+"politics",
+70
+],
+[
+"bond",
+"japan",
+1
+]
+],
+"alt": [
+"항구 관리가 두 사절의 차례를 미리 정해 두어 다툼이 없었다. 장삿길이 그대로 열려 있다.",
+"Port officials settle the order of the missions; trade stays open."
+],
+"do": [
+[
+"power",
+"china",
+0.95,
+500
+],
+[
+"power",
+"japan",
+0.88,
+700
+]
+],
+"alt_do": [
+[
+"power",
+"china",
+1.08,
+500
+],
+[
+"power",
+"japan",
+1.12,
+700
+]
+]
+},
+{
+"id": "pavia",
+"kind": "war",
+"day": 2975,
+"nations": [
+"france",
+"spain"
+],
+"title": [
+"파비아 싸움",
+"The Battle of Pavia"
+],
+"text": [
+"프랑수아 1세가 싸움터에서 붙잡혔다. 프랑스는 비싼 몸값을 치렀다.",
+"Francis I is captured, and France pays dearly."
+],
+"if": [
+[
+"score",
+"france",
+"army",
+88
+]
+],
+"alt": [
+"총병이 먼저 자리를 잡아 왕은 무사히 물러났다.",
+"The king withdraws in good order."
+],
+"do": [
+[
+"power",
+"france",
+0.85,
+500
+],
+[
+"power",
+"spain",
+1.08,
+400
+]
+],
+"alt_do": [
+[
+"power",
+"france",
+1.05,
+400
+]
+]
+},
+{
+"id": "mohacs",
+"kind": "war",
+"day": 3526,
+"nations": [
+"ottoman"
+],
+"title": [
+"모하치 들판",
+"The Field of Mohács"
+],
+"text": [
+"쉴레이만의 군대가 하루 만에 헝가리의 문을 열었다.",
+"Suleiman's army opens the gate of Hungary in a day."
+],
+"if": [],
+"alt": [
+"",
+""
+],
+"do": [
+[
+"power",
+"ottoman",
+1.1,
+600
+]
+],
+"alt_do": []
+},
+{
+"id": "flood1530",
+"kind": "disaster",
+"day": 5054,
+"nations": [
+"netherlands"
+],
+"title": [
+"성 펠릭스의 큰물",
+"St Felix's Flood"
+],
+"text": [
+"둑이 터져 바다가 마을을 삼켰다. 질란트의 들이 물에 잠겼다.",
+"The dikes break, and the sea takes the fields of Zeeland."
+],
+"if": [
+[
+"tech",
+"netherlands",
+"polder"
+],
+[
+"score",
+"netherlands",
+"politics",
+75
+]
+],
+"alt": [
+"미리 높여 둔 둑과 풍차가 밤새 버텼다. 물은 사흘 만에 빠졌다.",
+"Raised dikes and windmills hold through the night."
+],
+"do": [
+[
+"power",
+"netherlands",
+0.72,
+600
+]
+],
+"alt_do": [
+[
+"power",
+"netherlands",
+1.05,
+400
+]
+]
+},
+{
+"id": "lisbon1531",
+"kind": "disaster",
+"day": 5136,
+"nations": [
+"portugal"
+],
+"title": [
+"리스본 큰 지진",
+"The Lisbon Earthquake"
+],
+"text": [
+"새벽에 땅이 흔들려 집들이 무너지고 테주강이 넘쳤다.",
+"The ground shakes at dawn; houses fall and the Tagus floods."
+],
+"if": [
+[
+"tech",
+"portugal",
+"waterwork"
+],
+[
+"score",
+"portugal",
+"politics",
+82
+]
+],
+"alt": [
+"넓힌 길과 튼튼한 벽 덕에 사람들이 빠져나왔다. 항구는 한 달 만에 다시 열렸다.",
+"Wide streets and strong walls spare many; the port reopens in a month."
+],
+"do": [
+[
+"power",
+"portugal",
+0.72,
+600
+]
+],
+"alt_do": [
+[
+"power",
+"portugal",
+0.92,
+200
+]
+]
+},
+{
+"id": "preveza",
+"kind": "war",
+"day": 7936,
+"nations": [
+"ottoman",
+"venice",
+"spain"
+],
+"title": [
+"프레베자 바다 싸움",
+"The Battle of Preveza"
+],
+"text": [
+"바르바로스의 함대가 동맹 함대를 흩어 놓았다.",
+"Barbarossa's fleet scatters the league."
+],
+"if": [
+[
+"tech",
+"venice",
+"squadron"
+]
+],
+"alt": [
+"배운 진형대로 줄을 지킨 베네치아 배들이 길목을 지켜 냈다.",
+"Venetian ships keep formation and hold the strait."
+],
+"do": [
+[
+"power",
+"ottoman",
+1.12,
+600
+],
+[
+"power",
+"venice",
+0.88,
+500
+]
+],
+"alt_do": [
+[
+"power",
+"venice",
+1.1,
+600
+]
+]
+},
+{
+"id": "vasa_iron",
+"kind": "craft",
+"day": 8495,
+"nations": [
+"sweden"
+],
+"title": [
+"구스타브의 쇠막대",
+"Gustav's Iron"
+],
+"text": [
+"독일에서 부른 장인들이 막대쇠 굽는 법을 가르쳤다. 스웨덴 쇠가 온 바다로 나간다.",
+"German smiths teach bar iron, and Swedish iron goes to every sea."
+],
+"if": [],
+"alt": [
+"",
+""
+],
+"do": [
+[
+"power",
+"sweden",
+1.12,
+700
+]
+],
+"alt_do": []
+},
+{
+"id": "tanegashima",
+"kind": "trade",
+"day": 9726,
+"nations": [
+"japan",
+"portugal"
+],
+"title": [
+"다네가시마의 총",
+"Guns at Tanegashima"
+],
+"text": [
+"떠밀려 온 배의 상인이 총 두 자루를 팔았다. 대장장이들이 한 해 만에 똑같이 만들었다.",
+"Drifting traders sell two guns; smiths copy them within a year."
+],
+"if": [],
+"alt": [
+"",
+""
+],
+"do": [
+[
+"tech",
+"japan",
+"powder"
+],
+[
+"power",
+"japan",
+1.1,
+600
+]
+],
+"alt_do": []
+},
+{
+"id": "shaanxi",
+"kind": "disaster",
+"day": 14258,
+"nations": [
+"china"
+],
+"title": [
+"산시 큰 지진",
+"The Shaanxi Earthquake"
+],
+"text": [
+"한겨울 새벽, 황토 언덕의 굴집들이 무너졌다. 사람이 기억하는 가장 큰 지진이었다.",
+"On a winter dawn the cave homes collapse, the deadliest quake in memory."
+],
+"if": [
+[
+"score",
+"china",
+"politics",
+88
+]
+],
+"alt": [
+"관창이 곧바로 열리고 나무집을 새로 지어 주었다. 고을이 다시 섰다.",
+"Granaries open at once and timber homes are raised."
+],
+"do": [
+[
+"power",
+"china",
+0.75,
+700
+]
+],
+"alt_do": [
+[
+"power",
+"china",
+0.92,
+300
+]
+]
+},
+{
+"id": "revolt",
+"kind": "revolution",
+"day": 18759,
+"nations": [
+"netherlands",
+"spain"
+],
+"title": [
+"저지대가 들고일어나다",
+"The Revolt of the Low Countries"
+],
+"text": [
+"세금과 믿음 때문에 저지대가 에스파냐에 맞섰다. 여든 해 싸움의 시작이다.",
+"Taxes and faith set the Low Countries against Spain: eighty years of war begin."
+],
+"if": [
+[
+"score",
+"spain",
+"politics",
+92
+]
+],
+"alt": [
+"마드리드가 세금을 거두고 도시들의 약속을 지켜 주었다. 싸움은 비켜 갔다.",
+"Madrid withdraws the tax and honors the towns' charters."
+],
+"do": [
+[
+"power",
+"netherlands",
+1.08,
+900
+],
+[
+"power",
+"spain",
+0.88,
+900
+]
+],
+"alt_do": [
+[
+"power",
+"netherlands",
+1.1,
+700
+],
+[
+"power",
+"spain",
+1.08,
+700
+]
+]
+},
+{
+"id": "lepanto",
+"kind": "war",
+"day": 19990,
+"nations": [
+"ottoman",
+"venice",
+"spain"
+],
+"title": [
+"레판토 바다 싸움",
+"The Battle of Lepanto"
+],
+"text": [
+"노 젓는 배들의 마지막 큰 싸움. 동맹 함대가 이겼다.",
+"The last great galley battle; the league prevails."
+],
+"if": [
+[
+"score",
+"ottoman",
+"army",
+95
+]
+],
+"alt": [
+"오스만 함대가 초승달 진을 지켜 싸움은 비겼다.",
+"The Ottoman crescent holds; the battle is drawn."
+],
+"do": [
+[
+"power",
+"ottoman",
+0.85,
+500
+],
+[
+"power",
+"venice",
+1.1,
+500
+],
+[
+"power",
+"spain",
+1.08,
+500
+]
+],
+"alt_do": [
+[
+"power",
+"ottoman",
+1.05,
+400
+]
+]
+},
+{
+"id": "venice_plague",
+"kind": "disaster",
+"day": 21370,
+"nations": [
+"venice"
+],
+"title": [
+"베네치아의 역병",
+"The Plague of Venice"
+],
+"text": [
+"두 해 동안 도시 사람 넷 가운데 하나가 떠났다.",
+"In two years a quarter of the city is lost."
+],
+"if": [
+[
+"tech",
+"venice",
+"hygiene"
+],
+[
+"tech",
+"venice",
+"anatomy"
+]
+],
+"alt": [
+"검역섬과 의원들이 병을 섬 밖에서 막았다.",
+"Quarantine islands and physicians keep it offshore."
+],
+"do": [
+[
+"power",
+"venice",
+0.7,
+700
+]
+],
+"alt_do": [
+[
+"power",
+"venice",
+0.93,
+250
+]
+]
+},
+{
+"id": "armada",
+"kind": "war",
+"day": 26125,
+"nations": [
+"england",
+"spain"
+],
+"title": [
+"무적함대",
+"The Armada"
+],
+"text": [
+"바람과 화공선이 에스파냐 함대를 흩었다.",
+"Wind and fireships scatter the Spanish fleet."
+],
+"if": [
+[
+"tech",
+"spain",
+"squadron"
+],
+[
+"score",
+"spain",
+"army",
+90
+]
+],
+"alt": [
+"함대는 진형을 지킨 채 돌아갔고, 두 나라는 장삿길을 나누기로 했다.",
+"The fleet returns in order, and the two agree to share the lanes."
+],
+"do": [
+[
+"power",
+"england",
+1.12,
+800
+],
+[
+"power",
+"spain",
+0.85,
+700
+]
+],
+"alt_do": [
+[
+"power",
+"england",
+1.05,
+500
+],
+[
+"power",
+"spain",
+1.05,
+500
+]
+]
+},
+{
+"id": "imjin",
+"kind": "war",
+"day": 27518,
+"nations": [
+"korea",
+"japan"
+],
+"title": [
+"임진년의 바다",
+"The Sea in 1592"
+],
+"text": [
+"왜군이 부산에 올랐다. 온 나라가 불탔지만, 남쪽 바다는 이순신의 함대가 지켰다.",
+"Japanese forces land at Busan. The land burns, but Yi Sun-sin holds the southern sea."
+],
+"if": [
+[
+"score",
+"korea",
+"army",
+80
+]
+],
+"alt": [
+"봉수가 제때 올랐고 조선 함대가 먼저 나가 막았다. 싸움은 바다에서 끝났다.",
+"The beacons are lit in time; the Joseon fleet ends it at sea."
+],
+"do": [
+[
+"power",
+"korea",
+0.6,
+1500
+],
+[
+"power",
+"japan",
+0.85,
+900
+]
+],
+"alt_do": [
+[
+"power",
+"korea",
+1.1,
+700
+],
+[
+"power",
+"japan",
+0.9,
+400
+]
+]
+},
+{
+"id": "trade_eic",
+"kind": "trade",
+"day": 30660,
+"nations": [
+"england"
+],
+"title": [
+"동쪽으로 가는 회사",
+"A Company for the East"
+],
+"text": [
+"런던 상인들이 돈을 모아 동쪽 바다로 갈 회사를 세웠다.",
+"London merchants pool their money for the eastern seas."
+],
+"if": [],
+"alt": [
+"",
+""
+],
+"do": [
+[
+"power",
+"england",
+1.15,
+900
+]
+],
+"alt_do": []
+}
+]

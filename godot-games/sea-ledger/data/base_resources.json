@@ -1,0 +1,1685 @@
+{
+"note": "기초 자원(data/base_resources.json): 자연에서 바로 얻는 것만. 층 넷 = 기초 자원 → 손질한 재료 → 완성품 → 명품.\n오너 2026-12-27 15:03 \"자원 기초자원부터 정리 후 디테일하게\". 얻는 법·제철은 널리 알려진 큰 줄기만 적었다. 재료 칸의 *이름 은 새 제안(게임 자료에 없음).\n있는 교역품 122개가 어느 층인지 모두 정해지지 않으면 실패한다.",
+"rows": [
+{
+"group": "밭",
+"name": "벼",
+"how": "물 댄 논에 모를 심어 거둔다",
+"season": "가을",
+"mat": [
+"rice"
+],
+"mat_new": [],
+"done": [
+"sake",
+"p_sake"
+],
+"brand": [
+"b_osaka_sake"
+],
+"ports": [
+"부산",
+"코친",
+"에도",
+"인천"
+],
+"count": 19
+},
+{
+"group": "밭",
+"name": "밀",
+"how": "갈아엎은 밭에 뿌려 낫으로 벤다",
+"season": "여름",
+"mat": [],
+"mat_new": [
+"밀가루"
+],
+"done": [],
+"brand": [],
+"ports": [
+"그단스크",
+"알렉산드리아"
+],
+"count": 0
+},
+{
+"group": "밭",
+"name": "보리",
+"how": "서늘한 땅에서도 자란다. 싹을 틔워 엿기름을 낸다",
+"season": "초여름",
+"mat": [
+"beer"
+],
+"mat_new": [],
+"done": [
+"p_aged_beer"
+],
+"brand": [
+"b_hamburg_aged_beer"
+],
+"ports": [
+"코펜하겐",
+"로테르담",
+"더블린",
+"그단스크"
+],
+"count": 6
+},
+{
+"group": "밭",
+"name": "옥수수",
+"how": "두둑에 콩과 함께 심는다",
+"season": "가을",
+"mat": [
+"maize"
+],
+"mat_new": [],
+"done": [
+"p_beer"
+],
+"brand": [
+"b_hamburg_aged_beer"
+],
+"ports": [
+"뉴욕",
+"필라델피아"
+],
+"count": 2
+},
+{
+"group": "밭",
+"name": "감자",
+"how": "서늘한 산비탈에서 캔다",
+"season": "가을",
+"mat": [
+"potato"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"과야킬"
+],
+"count": 1
+},
+{
+"group": "밭",
+"name": "사탕수수",
+"how": "대를 베어 하루 안에 즙을 짜야 한다",
+"season": "겨울",
+"mat": [
+"sugar"
+],
+"mat_new": [],
+"done": [
+"rum",
+"p_sugar_rum"
+],
+"brand": [
+"b_bridgetown_sugar_rum",
+"b_havana_sugar_rum",
+"b_lisbon_sugar_rum"
+],
+"ports": [
+"하문",
+"카디스",
+"리스본",
+"세비야"
+],
+"count": 31
+},
+{
+"group": "밭",
+"name": "목화",
+"how": "터진 송이에서 솜을 딴다",
+"season": "가을",
+"mat": [
+"cotton"
+],
+"mat_new": [],
+"done": [
+"p_cloth_cotton"
+],
+"brand": [
+"b_calicut_cloth_cotton"
+],
+"ports": [
+"부산",
+"캘리컷",
+"캄페체",
+"상하이"
+],
+"count": 23
+},
+{
+"group": "밭",
+"name": "아마",
+"how": "줄기를 물에 담가 실을 뽑는다",
+"season": "여름",
+"mat": [
+"linen"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"안트베르펀",
+"로테르담",
+"에든버러",
+"글래스고"
+],
+"count": 7
+},
+{
+"group": "밭",
+"name": "삼",
+"how": "키 큰 대를 삶아 벗겨 밧줄감으로 쓴다",
+"season": "여름",
+"mat": [],
+"mat_new": [
+"밧줄"
+],
+"done": [],
+"brand": [],
+"ports": [
+"리가",
+"부산"
+],
+"count": 0
+},
+{
+"group": "밭",
+"name": "쪽",
+"how": "잎을 물에 담가 푸른 앙금을 얻는다",
+"season": "여름",
+"mat": [
+"indigo"
+],
+"mat_new": [],
+"done": [
+"p_dye"
+],
+"brand": [],
+"ports": [
+"캘커타",
+"찰스턴",
+"디우",
+"마드라스"
+],
+"count": 5
+},
+{
+"group": "열매",
+"name": "포도",
+"how": "송이째 따서 밟아 즙을 낸다",
+"season": "가을",
+"mat": [
+"wine",
+"raisins"
+],
+"mat_new": [],
+"done": [
+"p_wine",
+"p_vintage_wine"
+],
+"brand": [
+"b_bordeaux_vintage_wine"
+],
+"ports": [
+"바르셀로나",
+"보르도",
+"카디스",
+"코르푸"
+],
+"count": 32
+},
+{
+"group": "열매",
+"name": "올리브",
+"how": "장대로 털어 맷돌에 간다",
+"season": "늦가을",
+"mat": [
+"olive_oil"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"바르셀로나",
+"코르푸",
+"라로셸",
+"말라가"
+],
+"count": 29
+},
+{
+"group": "열매",
+"name": "사과",
+"how": "손으로 하나씩 돌려 딴다",
+"season": "가을",
+"mat": [
+"apple"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"루앙"
+],
+"count": 1
+},
+{
+"group": "열매",
+"name": "대추야자",
+"how": "야자나무에 올라 송이를 내린다",
+"season": "늦여름",
+"mat": [
+"dates"
+],
+"mat_new": [],
+"done": [
+"p_wine"
+],
+"brand": [
+"b_bordeaux_vintage_wine"
+],
+"ports": [
+"몸바사",
+"아가디르",
+"알렉산드리아",
+"알제"
+],
+"count": 12
+},
+{
+"group": "열매",
+"name": "기름야자",
+"how": "열매를 삶아 짠다",
+"season": "사철",
+"mat": [
+"palm_oil"
+],
+"mat_new": [],
+"done": [
+"p_olive"
+],
+"brand": [],
+"ports": [
+"비사우",
+"칼라바르",
+"엘미나",
+"프리타운"
+],
+"count": 6
+},
+{
+"group": "열매",
+"name": "찻잎",
+"how": "새순만 골라 딴다",
+"season": "봄",
+"mat": [
+"tea"
+],
+"mat_new": [],
+"done": [
+"p_tea_cure"
+],
+"brand": [
+"b_batavia_tea_cure"
+],
+"ports": [
+"하문",
+"암스테르담",
+"광저우",
+"닝보"
+],
+"count": 6
+},
+{
+"group": "열매",
+"name": "커피 열매",
+"how": "붉게 익은 것만 딴다",
+"season": "겨울",
+"mat": [
+"coffee"
+],
+"mat_new": [],
+"done": [
+"p_tea_cure"
+],
+"brand": [
+"b_batavia_tea_cure"
+],
+"ports": [
+"이스탄불",
+"마르세유",
+"베네치아",
+"아덴"
+],
+"count": 8
+},
+{
+"group": "열매",
+"name": "카카오",
+"how": "꼬투리를 갈라 씨를 삭힌다",
+"season": "사철",
+"mat": [
+"cocoa"
+],
+"mat_new": [],
+"done": [
+"p_tea_cure"
+],
+"brand": [
+"b_batavia_tea_cure"
+],
+"ports": [
+"아카풀코",
+"베라크루스",
+"벨렝",
+"과야킬"
+],
+"count": 7
+},
+{
+"group": "열매",
+"name": "후추",
+"how": "덩굴에서 덜 익은 송이를 따서 말린다",
+"season": "겨울",
+"mat": [
+"pepper"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"카디스",
+"캘리컷",
+"코친",
+"리스본"
+],
+"count": 12
+},
+{
+"group": "열매",
+"name": "정향",
+"how": "피기 전 꽃봉오리를 따서 말린다",
+"season": "여름",
+"mat": [
+"cloves"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"몸바사",
+"잔지바르",
+"암본",
+"반다"
+],
+"count": 9
+},
+{
+"group": "열매",
+"name": "육두구",
+"how": "열매 속 씨를 여러 주 말린다",
+"season": "여름",
+"mat": [
+"nutmeg"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"암본",
+"반다",
+"마카사르",
+"말라카"
+],
+"count": 6
+},
+{
+"group": "열매",
+"name": "바닐라",
+"how": "꼬투리를 데치고 여러 달 재운다",
+"season": "겨울",
+"mat": [
+"vanilla"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"베라크루스"
+],
+"count": 1
+},
+{
+"group": "열매",
+"name": "갖은 양념 씨앗",
+"how": "생강·고추·씨앗을 말려 섞는다",
+"season": "사철",
+"mat": [
+"spice"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"암스테르담",
+"이스탄불",
+"리스본",
+"이즈미르"
+],
+"count": 7
+},
+{
+"group": "숲",
+"name": "참나무와 소나무",
+"how": "겨울에 베어 물길로 띄워 보낸다",
+"season": "겨울",
+"mat": [
+"timber"
+],
+"mat_new": [],
+"done": [
+"p_timber_plank"
+],
+"brand": [],
+"ports": [
+"예테보리",
+"하코다테",
+"아자치오",
+"오클랜드"
+],
+"count": 23
+},
+{
+"group": "숲",
+"name": "카우리 나무",
+"how": "곧고 굵은 줄기를 켠다",
+"season": "사철",
+"mat": [
+"kauri"
+],
+"mat_new": [],
+"done": [
+"p_timber_plank"
+],
+"brand": [],
+"ports": [
+"오클랜드"
+],
+"count": 1
+},
+{
+"group": "숲",
+"name": "흑단",
+"how": "속이 검은 단단한 나무를 고른다",
+"season": "건기",
+"mat": [
+"ebony"
+],
+"mat_new": [],
+"done": [
+"p_fine_wood"
+],
+"brand": [],
+"ports": [
+"코친",
+"킬와",
+"브루나이",
+"칼라바르"
+],
+"count": 13
+},
+{
+"group": "숲",
+"name": "마호가니",
+"how": "붉은 나무를 강으로 내려보낸다",
+"season": "건기",
+"mat": [
+"mahogany"
+],
+"mat_new": [],
+"done": [
+"p_fine_wood"
+],
+"brand": [],
+"ports": [
+"캄페체",
+"아바나",
+"킹스턴",
+"파라마리보"
+],
+"count": 5
+},
+{
+"group": "숲",
+"name": "옻나무",
+"how": "껍질을 그어 진을 받는다",
+"season": "여름",
+"mat": [
+"lacquer"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"광저우",
+"에도",
+"나가사키",
+"오사카"
+],
+"count": 4
+},
+{
+"group": "숲",
+"name": "백단나무",
+"how": "뿌리째 캐서 속나무를 쓴다",
+"season": "사철",
+"mat": [
+"sandalwood",
+"sandalwood_hi"
+],
+"mat_new": [],
+"done": [
+"p_perfume",
+"p_fine_wood"
+],
+"brand": [],
+"ports": [
+"암본",
+"방콕",
+"괌",
+"호놀룰루"
+],
+"count": 10
+},
+{
+"group": "숲",
+"name": "녹나무",
+"how": "나무를 쪄서 흰 결정을 얻는다",
+"season": "사철",
+"mat": [
+"camphor"
+],
+"mat_new": [],
+"done": [
+"p_perfume"
+],
+"brand": [],
+"ports": [
+"브루나이",
+"타이난"
+],
+"count": 2
+},
+{
+"group": "숲",
+"name": "유향나무",
+"how": "껍질을 긁어 굳은 진을 떼어 낸다",
+"season": "봄",
+"mat": [
+"incense"
+],
+"mat_new": [],
+"done": [
+"p_perfume"
+],
+"brand": [],
+"ports": [
+"아크레",
+"아덴",
+"알렉산드리아",
+"파마구스타"
+],
+"count": 7
+},
+{
+"group": "숲",
+"name": "아라비아 고무나무",
+"how": "건기에 맺힌 진을 줍는다",
+"season": "건기",
+"mat": [
+"gum_arabic"
+],
+"mat_new": [],
+"done": [
+"p_resin"
+],
+"brand": [],
+"ports": [
+"아덴",
+"아가디르",
+"다카르",
+"모카"
+],
+"count": 5
+},
+{
+"group": "숲",
+"name": "계피나무",
+"how": "새 가지 껍질을 벗겨 돌돌 만다",
+"season": "우기 뒤",
+"mat": [
+"cinnamon"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"캘리컷",
+"코친",
+"콜롬보",
+"고아"
+],
+"count": 5
+},
+{
+"group": "숲",
+"name": "닥나무",
+"how": "껍질을 삶아 두드려 종이를 뜬다",
+"season": "겨울",
+"mat": [],
+"mat_new": [
+"닥종이"
+],
+"done": [],
+"brand": [],
+"ports": [
+"부산",
+"닝보"
+],
+"count": 0
+},
+{
+"group": "숲",
+"name": "대나무",
+"how": "단단해진 줄기를 베어 말린다",
+"season": "겨울",
+"mat": [],
+"mat_new": [
+"대나무"
+],
+"done": [],
+"brand": [],
+"ports": [
+"광저우",
+"캘리컷"
+],
+"count": 0
+},
+{
+"group": "숲",
+"name": "코르크참나무",
+"how": "아홉 해마다 껍질을 벗긴다",
+"season": "여름",
+"mat": [],
+"mat_new": [
+"코르크"
+],
+"done": [],
+"brand": [],
+"ports": [
+"리스본",
+"세비야"
+],
+"count": 0
+},
+{
+"group": "숲",
+"name": "소나무 진",
+"how": "줄기에 홈을 파 진을 받고 끓인다",
+"season": "여름",
+"mat": [],
+"mat_new": [
+"역청"
+],
+"done": [],
+"brand": [],
+"ports": [
+"스톡홀름",
+"리가"
+],
+"count": 0
+},
+{
+"group": "짐승",
+"name": "양",
+"how": "봄에 털을 깎는다",
+"season": "봄",
+"mat": [
+"wool"
+],
+"mat_new": [],
+"done": [
+"cloth",
+"carpet",
+"p_cloth_wool"
+],
+"brand": [
+"b_london_cloth_wool"
+],
+"ports": [
+"바르셀로나",
+"헐",
+"런던",
+"테살로니키"
+],
+"count": 20
+},
+{
+"group": "짐승",
+"name": "소",
+"how": "젖을 짜고 가죽을 얻는다",
+"season": "사철",
+"mat": [
+"milk",
+"leather"
+],
+"mat_new": [],
+"done": [
+"cheese",
+"p_leather",
+"p_aged_cheese"
+],
+"brand": [
+"b_amsterdam_aged_cheese",
+"b_seville_leather"
+],
+"ports": [
+"암스테르담",
+"카르타헤나",
+"세비야",
+"알제"
+],
+"count": 17
+},
+{
+"group": "짐승",
+"name": "누에",
+"how": "뽕잎을 먹여 고치를 켠다",
+"season": "봄",
+"mat": [
+"silk"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"광저우",
+"카르타헤나",
+"에도",
+"인천"
+],
+"count": 26
+},
+{
+"group": "짐승",
+"name": "벌",
+"how": "벌집에서 꿀을 뜨고 밀랍을 녹인다",
+"season": "가을",
+"mat": [],
+"mat_new": [
+"꿀",
+"밀랍"
+],
+"done": [],
+"brand": [],
+"ports": [
+"리가",
+"스톡홀름"
+],
+"count": 0
+},
+{
+"group": "짐승",
+"name": "연지벌레",
+"how": "선인장에서 쓸어 말린다",
+"season": "건기",
+"mat": [
+"cochineal"
+],
+"mat_new": [],
+"done": [
+"p_dye"
+],
+"brand": [],
+"ports": [
+"아카풀코",
+"베라크루스"
+],
+"count": 2
+},
+{
+"group": "짐승",
+"name": "들짐승 털",
+"how": "겨울털이 가장 두껍다",
+"season": "겨울",
+"mat": [
+"fur"
+],
+"mat_new": [],
+"done": [
+"p_fur_goods"
+],
+"brand": [],
+"ports": [
+"하코다테",
+"스톡홀름",
+"베르겐",
+"핼리팩스"
+],
+"count": 14
+},
+{
+"group": "짐승",
+"name": "타조",
+"how": "빠진 깃과 기른 깃을 모은다",
+"season": "사철",
+"mat": [
+"feathers"
+],
+"mat_new": [],
+"done": [
+"p_fur_goods"
+],
+"brand": [],
+"ports": [
+"벨렝",
+"벵겔라",
+"케이프타운",
+"포트모르즈비"
+],
+"count": 5
+},
+{
+"group": "짐승",
+"name": "코끼리 엄니",
+"how": "죽은 코끼리의 엄니까지 오래 모아 판다",
+"season": "건기",
+"mat": [
+"ivory"
+],
+"mat_new": [],
+"done": [
+"p_ivory_carving"
+],
+"brand": [],
+"ports": [
+"캘리컷",
+"킬와",
+"몸바사",
+"잔지바르"
+],
+"count": 19
+},
+{
+"group": "바다",
+"name": "생선 떼",
+"how": "그물과 주낙으로 잡는다",
+"season": "철마다 다름",
+"mat": [
+"fish"
+],
+"mat_new": [],
+"done": [
+"p_fish_cure"
+],
+"brand": [],
+"ports": [
+"부산",
+"코펜하겐",
+"예테보리",
+"하코다테"
+],
+"count": 25
+},
+{
+"group": "바다",
+"name": "만새기",
+"how": "떠 있는 것 밑에 모일 때 낚는다",
+"season": "여름",
+"mat": [
+"capture_mahi"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [],
+"count": 0
+},
+{
+"group": "바다",
+"name": "황새치",
+"how": "작살과 굵은 줄로 잡는다",
+"season": "여름",
+"mat": [
+"capture_swordfish"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [],
+"count": 0
+},
+{
+"group": "바다",
+"name": "고래",
+"how": "여러 배가 함께 쫓는다",
+"season": "여름",
+"mat": [
+"whale_oil"
+],
+"mat_new": [],
+"done": [
+"p_whale_oil"
+],
+"brand": [],
+"ports": [
+"코펜하겐",
+"헐",
+"베르겐",
+"보스턴"
+],
+"count": 7
+},
+{
+"group": "바다",
+"name": "물개",
+"how": "바위섬에서 잡는다",
+"season": "봄",
+"mat": [
+"sealskin"
+],
+"mat_new": [],
+"done": [
+"p_leather"
+],
+"brand": [
+"b_seville_leather"
+],
+"ports": [
+"오클랜드",
+"호바트",
+"샌프란시스코",
+"싯카"
+],
+"count": 5
+},
+{
+"group": "바다",
+"name": "바닷물",
+"how": "볕에 말려 소금을 긁는다",
+"season": "여름",
+"mat": [
+"salt"
+],
+"mat_new": [],
+"done": [
+"p_glass"
+],
+"brand": [
+"b_venice_fine_glass"
+],
+"ports": [
+"보르도",
+"카디스",
+"카르타헤나",
+"코르푸"
+],
+"count": 40
+},
+{
+"group": "바다",
+"name": "진주조개",
+"how": "숨을 참고 물속에서 줍는다",
+"season": "봄",
+"mat": [
+"pearls",
+"pearl_shell"
+],
+"mat_new": [],
+"done": [
+"p_jewelry",
+"p_amber_craft"
+],
+"brand": [],
+"ports": [
+"이스탄불",
+"알렉산드리아",
+"반다르아바스",
+"바스라"
+],
+"count": 18
+},
+{
+"group": "바다",
+"name": "산호",
+"how": "그물 달린 나무틀로 훑는다",
+"season": "여름",
+"mat": [
+"coral"
+],
+"mat_new": [],
+"done": [
+"p_jewelry"
+],
+"brand": [],
+"ports": [
+"알제",
+"본",
+"제노바",
+"메시나"
+],
+"count": 6
+},
+{
+"group": "바다",
+"name": "용연향",
+"how": "바닷가로 떠밀려 온 덩이를 줍는다",
+"season": "사철",
+"mat": [
+"ambergris"
+],
+"mat_new": [],
+"done": [
+"p_perfume"
+],
+"brand": [],
+"ports": [
+"잔지바르",
+"모가디슈",
+"나소",
+"테르나테"
+],
+"count": 4
+},
+{
+"group": "땅속",
+"name": "철광석",
+"how": "갱도에서 캐고 숯불로 녹인다",
+"season": "사철",
+"mat": [
+"iron"
+],
+"mat_new": [],
+"done": [
+"p_smelt_iron"
+],
+"brand": [],
+"ports": [
+"예테보리",
+"스톡홀름",
+"글래스고",
+"헬싱키"
+],
+"count": 7
+},
+{
+"group": "땅속",
+"name": "구리 광석",
+"how": "돌을 부수어 여러 번 녹인다",
+"season": "사철",
+"mat": [
+"copper"
+],
+"mat_new": [],
+"done": [
+"p_smelt_copper"
+],
+"brand": [
+"b_nagasaki_smelt_copper"
+],
+"ports": [
+"나가사키",
+"오사카",
+"발파라이소"
+],
+"count": 3
+},
+{
+"group": "땅속",
+"name": "주석 광석",
+"how": "냇바닥 모래를 일어 얻는다",
+"season": "사철",
+"mat": [
+"tin"
+],
+"mat_new": [],
+"done": [
+"p_smelt_copper"
+],
+"brand": [
+"b_nagasaki_smelt_copper"
+],
+"ports": [
+"런던",
+"플리머스",
+"루앙"
+],
+"count": 3
+},
+{
+"group": "땅속",
+"name": "사금",
+"how": "물에 흔들어 무거운 알갱이를 고른다",
+"season": "건기",
+"mat": [
+"gold"
+],
+"mat_new": [],
+"done": [
+"p_silver_coin"
+],
+"brand": [],
+"ports": [
+"킬와",
+"브루나이",
+"카야오",
+"카르타헤나 데 인디아스"
+],
+"count": 11
+},
+{
+"group": "땅속",
+"name": "은 광석",
+"how": "빻아서 다른 쇠와 갈라 낸다",
+"season": "사철",
+"mat": [
+"silver"
+],
+"mat_new": [],
+"done": [
+"p_silver_coin"
+],
+"brand": [],
+"ports": [
+"아카풀코",
+"나가사키",
+"베라크루스",
+"부에노스아이레스"
+],
+"count": 10
+},
+{
+"group": "땅속",
+"name": "석탄",
+"how": "드러난 층부터 캐 들어간다",
+"season": "사철",
+"mat": [
+"coal"
+],
+"mat_new": [],
+"done": [
+"p_gunpowder",
+"p_glass"
+],
+"brand": [
+"b_venice_fine_glass"
+],
+"ports": [
+"헐",
+"런던",
+"에든버러",
+"글래스고"
+],
+"count": 4
+},
+{
+"group": "땅속",
+"name": "보석 자갈",
+"how": "강바닥 자갈을 체로 거른다",
+"season": "건기",
+"mat": [
+"gems"
+],
+"mat_new": [],
+"done": [
+"p_jewelry"
+],
+"brand": [],
+"ports": [
+"방콕",
+"카르타헤나 데 인디아스",
+"콜롬보",
+"디우"
+],
+"count": 9
+},
+{
+"group": "땅속",
+"name": "옥돌",
+"how": "강에 굴러 온 돌을 가을에 고른다",
+"season": "가을",
+"mat": [
+"jade"
+],
+"mat_new": [],
+"done": [
+"p_jewelry"
+],
+"brand": [],
+"ports": [
+"톈진"
+],
+"count": 1
+},
+{
+"group": "땅속",
+"name": "호박",
+"how": "폭풍 뒤 바닷가에서 줍는다",
+"season": "겨울",
+"mat": [
+"amber"
+],
+"mat_new": [],
+"done": [
+"p_amber_craft"
+],
+"brand": [],
+"ports": [
+"코펜하겐",
+"그단스크",
+"쾨니히스베르크"
+],
+"count": 3
+},
+{
+"group": "땅속",
+"name": "초석",
+"how": "마른 땅 거죽의 흰 가루를 긁는다",
+"season": "건기",
+"mat": [
+"nitrate"
+],
+"mat_new": [],
+"done": [
+"p_gunpowder",
+"p_fertilizer"
+],
+"brand": [],
+"ports": [
+"발파라이소"
+],
+"count": 1
+},
+{
+"group": "땅속",
+"name": "유황",
+"how": "화산 둘레에서 노란 덩이를 뜯는다",
+"season": "사철",
+"mat": [],
+"mat_new": [
+"유황"
+],
+"done": [],
+"brand": [],
+"ports": [
+"나폴리",
+"나가사키"
+],
+"count": 0
+},
+{
+"group": "땅속",
+"name": "명반석",
+"how": "구워서 물에 녹여 굳힌다",
+"season": "사철",
+"mat": [],
+"mat_new": [
+"명반"
+],
+"done": [],
+"brand": [],
+"ports": [
+"이스탄불",
+"나폴리"
+],
+"count": 0
+},
+{
+"group": "땅속",
+"name": "구아노",
+"how": "바닷새 섬에 쌓인 것을 퍼 담는다",
+"season": "건기",
+"mat": [
+"guano"
+],
+"mat_new": [],
+"done": [
+"p_fertilizer"
+],
+"brand": [],
+"ports": [
+"카야오"
+],
+"count": 1
+},
+{
+"group": "흙과 돌",
+"name": "대리석",
+"how": "쐐기를 박아 덩이로 떼어 낸다",
+"season": "사철",
+"mat": [
+"marble"
+],
+"mat_new": [],
+"done": [
+"p_marble_carving"
+],
+"brand": [],
+"ports": [
+"아테네",
+"리보르노",
+"라구사",
+"스플리트"
+],
+"count": 4
+},
+{
+"group": "흙과 돌",
+"name": "고령토",
+"how": "흰 흙을 물에 가라앉혀 곱게 거른다",
+"season": "사철",
+"mat": [
+"porcelain"
+],
+"mat_new": [],
+"done": [],
+"brand": [],
+"ports": [
+"하문",
+"암스테르담",
+"광저우",
+"이스탄불"
+],
+"count": 9
+},
+{
+"group": "흙과 돌",
+"name": "흰 모래",
+"how": "재와 소금을 섞어 녹인다",
+"season": "사철",
+"mat": [
+"glass"
+],
+"mat_new": [],
+"done": [
+"p_fine_glass"
+],
+"brand": [
+"b_venice_fine_glass"
+],
+"ports": [
+"안트베르펀",
+"베네치아",
+"트리에스테"
+],
+"count": 3
+},
+{
+"group": "흙과 돌",
+"name": "석회석",
+"how": "가마에 구워 물에 푼다",
+"season": "사철",
+"mat": [],
+"mat_new": [
+"석회"
+],
+"done": [],
+"brand": [],
+"ports": [
+"아테네",
+"잔지바르"
+],
+"count": 0
+},
+{
+"group": "약초와 물감",
+"name": "인삼",
+"how": "여러 해 그늘에서 기른다",
+"season": "가을",
+"mat": [
+"ginseng"
+],
+"mat_new": [],
+"done": [
+"p_ginseng_medicine"
+],
+"brand": [
+"b_busan_ginseng_medicine"
+],
+"ports": [
+"부산",
+"인천",
+"톈진"
+],
+"count": 3
+},
+{
+"group": "약초와 물감",
+"name": "사프란",
+"how": "새벽에 꽃술만 뽑는다",
+"season": "가을",
+"mat": [
+"saffron"
+],
+"mat_new": [],
+"done": [
+"p_spice_blend"
+],
+"brand": [
+"b_goa_spice_blend"
+],
+"ports": [
+"바르셀로나",
+"이스탄불",
+"발렌시아"
+],
+"count": 3
+},
+{
+"group": "약초와 물감",
+"name": "브라질나무",
+"how": "붉은 속나무를 깎아 우린다",
+"season": "사철",
+"mat": [
+"brazilwood"
+],
+"mat_new": [],
+"done": [
+"p_dye"
+],
+"brand": [],
+"ports": [
+"벨렝",
+"헤시피",
+"리우데자네이루",
+"살바도르"
+],
+"count": 4
+},
+{
+"group": "약초와 물감",
+"name": "로그우드",
+"how": "자줏빛 속나무를 깎아 우린다",
+"season": "사철",
+"mat": [
+"logwood"
+],
+"mat_new": [],
+"done": [
+"p_dye"
+],
+"brand": [],
+"ports": [
+"캄페체",
+"킹스턴"
+],
+"count": 2
+},
+{
+"group": "약초와 물감",
+"name": "대황",
+"how": "뿌리를 캐서 말린다",
+"season": "가을",
+"mat": [],
+"mat_new": [
+"대황"
+],
+"done": [],
+"brand": [],
+"ports": [
+"톈진",
+"이스탄불"
+],
+"count": 0
+}
+],
+"tier": {
+"rice": 2,
+"sake": 3,
+"beer": 2,
+"maize": 2,
+"potato": 2,
+"sugar": 2,
+"rum": 3,
+"cotton": 2,
+"linen": 2,
+"indigo": 2,
+"wine": 2,
+"raisins": 2,
+"olive_oil": 2,
+"apple": 2,
+"dates": 2,
+"palm_oil": 2,
+"tea": 2,
+"coffee": 2,
+"cocoa": 2,
+"pepper": 2,
+"cloves": 2,
+"nutmeg": 2,
+"vanilla": 2,
+"spice": 2,
+"timber": 2,
+"kauri": 2,
+"ebony": 2,
+"mahogany": 2,
+"lacquer": 2,
+"sandalwood": 2,
+"sandalwood_hi": 2,
+"camphor": 2,
+"incense": 2,
+"gum_arabic": 2,
+"cinnamon": 2,
+"wool": 2,
+"cloth": 3,
+"carpet": 3,
+"milk": 2,
+"leather": 2,
+"cheese": 3,
+"silk": 2,
+"cochineal": 2,
+"fur": 2,
+"feathers": 2,
+"ivory": 2,
+"fish": 2,
+"capture_mahi": 2,
+"capture_swordfish": 2,
+"whale_oil": 2,
+"sealskin": 2,
+"salt": 2,
+"pearls": 2,
+"pearl_shell": 2,
+"coral": 2,
+"ambergris": 2,
+"iron": 2,
+"copper": 2,
+"tin": 2,
+"gold": 2,
+"silver": 2,
+"coal": 2,
+"gems": 2,
+"jade": 2,
+"amber": 2,
+"nitrate": 2,
+"guano": 2,
+"marble": 2,
+"porcelain": 2,
+"glass": 2,
+"ginseng": 2,
+"saffron": 2,
+"brazilwood": 2,
+"logwood": 2,
+"b_amsterdam_aged_cheese": 4,
+"b_batavia_tea_cure": 4,
+"b_bordeaux_vintage_wine": 4,
+"b_bridgetown_sugar_rum": 4,
+"b_busan_ginseng_medicine": 4,
+"b_calicut_cloth_cotton": 4,
+"b_goa_spice_blend": 4,
+"b_hamburg_aged_beer": 4,
+"b_havana_sugar_rum": 4,
+"b_lisbon_sugar_rum": 4,
+"b_london_cloth_wool": 4,
+"b_nagasaki_smelt_copper": 4,
+"b_osaka_sake": 4,
+"b_seville_leather": 4,
+"b_venice_fine_glass": 4,
+"p_aged_beer": 3,
+"p_aged_cheese": 3,
+"p_amber_craft": 3,
+"p_beer": 3,
+"p_cloth_cotton": 3,
+"p_cloth_wool": 3,
+"p_dye": 3,
+"p_fertilizer": 3,
+"p_fine_glass": 3,
+"p_fine_wood": 3,
+"p_fish_cure": 3,
+"p_fur_goods": 3,
+"p_ginseng_medicine": 3,
+"p_glass": 3,
+"p_gunpowder": 3,
+"p_ivory_carving": 3,
+"p_jewelry": 3,
+"p_leather": 3,
+"p_marble_carving": 3,
+"p_olive": 3,
+"p_perfume": 3,
+"p_resin": 3,
+"p_sake": 3,
+"p_silver_coin": 3,
+"p_smelt_copper": 3,
+"p_smelt_iron": 3,
+"p_spice_blend": 3,
+"p_sugar_rum": 3,
+"p_tea_cure": 3,
+"p_timber_plank": 3,
+"p_vintage_wine": 3,
+"p_whale_oil": 3,
+"p_wine": 3
+}
+}

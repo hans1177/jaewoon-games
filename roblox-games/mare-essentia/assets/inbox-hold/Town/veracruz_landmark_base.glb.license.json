@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; registered construction asset authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb",
+      "sha256": "67d31c5556b4f32e4d4ec115155ce1d413d3c498f06f52b6ec0fc94467a2ccb5",
+      "gitBlobSha1": "311113764f78a53796e23f25e0f0cde0536d8f3e",
+      "assetId": "114770512088300",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_kit.glb",
+      "sha256": "1cd01d178bb2afce30a00d54f0d881c674d80df691721404d5caeaf4f5f1d194",
+      "gitBlobSha1": "e31aec053371f11fd39046071411f32f939c9e2c",
+      "assetId": "116141365521588",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    }
+  ],
+  "modification": "Fixed footprint coral-stone fortress lower masonry with open construction yard, reused registered scaffold, ladder, hoist and stone materials.",
+  "sha256": "371a2c3159ff2bd3f977b49baccdeb9c12a5492a90804ee7997371ac2d3b4f84",
+  "bytes": 630708,
+  "triangles": 10218,
+  "sceneTriangles": 10218,
+  "portId": "veracruz",
+  "modelRole": "landmark_base",
+  "stage": 2,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "8b85b9163b31bfc746789d990b3e734b95e2d0b5",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      -8.548378931969581e-7,
+      -20.143331363944366
+    ],
+    "max": [
+      19.842820323027553,
+      9.97425020456314,
+      20.143331363944366
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Source visual and historical review, full PBR, collision and access, exact native bounds, registration, runtime and mobile QA"
+  ]
+}

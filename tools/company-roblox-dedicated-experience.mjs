@@ -236,7 +236,7 @@ export async function publishRobloxDedicatedPlace({
       return Object.freeze({published:true,versionNumber,endpoint});
     }
     const detail=errText(payload);
-    const transient=response.status===409&&/server is busy|unable to process your upload request/i.test(detail);
+    const transient=(response.status===409||response.status===400)&&/server is busy|unable to process your upload request/i.test(detail);
     if(transient&&i<retryDelaysMs.length){await sleep(retryDelaysMs[i]);continue;}
     if(response.status===401||response.status===403){
       try{

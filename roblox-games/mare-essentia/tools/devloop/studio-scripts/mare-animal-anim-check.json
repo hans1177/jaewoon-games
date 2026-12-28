@@ -1,0 +1,53 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,10 do task.wait(0.6) a=r:InvokeServer('NewGame',{nationId='korea',restart=true}) if a and a.ok then break end if not (a and a.message=='너무 빨라요') then local s=r:InvokeServer('State',{}) if s and s.needsNewGame then a=r:InvokeServer('NewGame',{nationId='korea'}) if a and a.ok then break end end end end task.wait(1.2) local s=r:InvokeServer('State',{}) local nation=s and s.view and s.view.player and s.view.player.nationId workspace:SetAttribute('DevCall','State') assert(a and a.ok,'CAPTAIN_NEWGAME_FAILED:'..tostring(a and a.message)) return 'NEWGAME korea ok='..tostring(a and a.ok)..' nation='..tostring(nation)..' port='..tostring(s and s.view and s.view.player and s.view.player.portId)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local function why(x) return tostring(x and x.ok)..'('..tostring(x and x.message or '')..')' end local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) if not (x and x.ok) then x=r:InvokeServer('IntroCompanion',{deferCompanion=true}) end note=note..' comp='..why(x) task.wait(0.3) end a=r:InvokeServer('State',{}) step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' before='..tostring(step) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:korea:01'}) note=note..' portrait='..why(x) task.wait(0.5) a=r:InvokeServer('State',{}) note=note..' after='..tostring(a and a.view and a.view.captain and a.view.captain.step)..' saved='..tostring(a and a.view and a.view.captain and a.view.captain.portrait) workspace:SetAttribute('DevCall','State') return note"
+ },
+ {
+  "type": "wait",
+  "ms": 14000
+ },
+ {
+  "type": "wait",
+  "ms": 25000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local Run=game:GetService('RunService')\nlocal A=require(RS.Shared.AnimalAnimator)\nlocal lib=RS:FindFirstChild('MareAssets') local g=lib and lib:FindFirstChild('Animals')\nif not g then return 'ANIM no shelf' end\nlocal old=workspace:FindFirstChild('QaAnimalStage') if old then old:Destroy() end\nlocal stage=Instance.new('Folder') stage.Name='QaAnimalStage' stage.Parent=workspace\nlocal cam=workspace.CurrentCamera local base=Vector3.new(0,300,0)\nlocal out={} local x=0 local list={}\nfor _,n in {'deer','wolf','brown_bear','reindeer','leopard','water_buffalo'} do\n local src=g:FindFirstChild(n)\n if src then local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA('BasePart') then d.Anchored=true d.CanCollide=false end end\n  local ext=m:GetExtentsSize() m:ScaleTo(m:GetScale()*4/ext.Y) m:PivotTo(CFrame.new(base+Vector3.new(x,2,0))*CFrame.Angles(0,math.pi/2,0)) m.Parent=stage x+=9\n  local nb=0 for _,d in m:GetDescendants() do if d:IsA('Bone') then nb+=1 end end\n  local a=A.attach(m,n) if a then a.play('walk') table.insert(list,a) end\n  table.insert(out,n..':bones='..nb..':anim='..tostring(a~=nil))\n else table.insert(out,n..':missing') end\nend\nfor _,gui in game.Players.LocalPlayer.PlayerGui:GetChildren() do if gui:IsA('ScreenGui') then gui.Enabled=false end end\nlocal cf=CFrame.lookAt(base+Vector3.new(x/2-4,5,-22),base+Vector3.new(x/2-4,2,0))\npcall(function() Run:UnbindFromRenderStep('QaAnimCam') end)\nRun:BindToRenderStep('QaAnimCam',Enum.RenderPriority.Last.Value+5,function(dt) cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf for _,a in list do a.step(dt) end end)\nreturn 'ANIM '..table.concat(out,' ')"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "anim-walk-a"
+ },
+ {
+  "type": "wait",
+  "ms": 300
+ },
+ {
+  "type": "capture",
+  "name": "anim-walk-b"
+ },
+ {
+  "type": "wait",
+  "ms": 300
+ },
+ {
+  "type": "capture",
+  "name": "anim-walk-c"
+ }
+]

@@ -1,0 +1,92 @@
+{
+  "targetAssetKey": "Animals/zoo_barbary_ape",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical mesh deformation, inverse bind update, vertex pigmentation and glTF export; project original indexed mesh and species-specific 1024 PBR UV atlas refinement",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "zoo_orangutan.glb",
+      "sha256": "7c937a32c75204c2ec5c3584b404699fb4e911be6b62412ea95405a42edc2563"
+    }
+  ],
+  "modification": "Shortened arms, narrowed body, repositioned and reduced cheek pads to ear forms, extended lower muzzle, adjusted skin and coat pigment, changed bind translations and normals. Reused source texture maps and 14 rotation clips.; transferred corresponding refined parent surface delta on homologous vertices and applied independent Barbary coat/muzzle atlas.",
+  "sourceSha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+  "sha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+  "sourceGitBlobSha1": "d17759f22adc47da6d5adaf73d2ce18fbc505e47",
+  "bytes": 1703412,
+  "triangles": 2904,
+  "rigBones": 16,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Eat",
+    "Groom",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Climb",
+    "Sniff"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived project draft, not a visually verified species model. Ear shape, quadrupedal gait, skin deformation, motion contacts, source texture seams and runtime remain unverified; archive only. Refined source for existing visual review; no runtime or registration approval claimed.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "qualityRefinement": {
+    "previousSourceSha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4",
+    "previousGitBlobSha1": "4ded877031d3fe03dbb21d69e50cd3d4a2fb36ce",
+    "method": "scalar accessor correction, localized existing anatomical surfaces/face detailing, species coat color atlas, fine fur normal and roughness maps, buffer repack; original joints, skin weights and 14 clips preserved",
+    "blenderImportVerified": true,
+    "threeViewRendered": true,
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false,
+    "previousParentSha256": "fa85e4078fd05fce4902eed990bfba48c76b842b7bf4bc5eb84a07fca0f03754"
+  },
+  "reviewedSha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_barbary_ape",
+    "sourceSha256": "f2b96c98141541c21fd02e4cdd5fef68e8a258bf1c74645a5148c02f716e5362",
+    "sourceProofSha256": "98379ffd8707217cb0898fc20c66c84645554a6c8c11b4c50a28ce74386fedd9",
+    "sourceRevision": "ba444ea6cb88029c999b7c28bddf3ccb8f1d5c20",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "162cecfd9d7db2412d4839564a8718fc01203f164f096180c8866fb1317f9393",
+      "3d7d461420db0cd3b71a34436645d5b7a6b539c3d3f7699937b4a6cf60d11957",
+      "eee40ff81b5e5e0b81821dc0db27ad0cec24d90a9c60ca77122e822916dcad49"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

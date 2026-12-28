@@ -1,6 +1,6 @@
 {
   "license": "CC0-1.0",
-  "author": "Quaternius",
+  "author": "Quaternius / Kenney",
   "source": "https://quaternius.com/packs/ultimatenature.html",
   "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
   "derived": true,
@@ -26,22 +26,33 @@
       "sha256": "bb61908a02052bc344c075a148c7cec89fa906ef3d446abf92c2cad0de73b906",
       "gitBlobSha1": "c21615b1443afefe5f4a1392ee5fc50cd8ce7a7e",
       "assetId": "78537346766759"
+    },
+    {
+      "name": "kenney_grass_leafs.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/kenney_grass_leafs.glb",
+      "originalUrl": "https://kenney.nl/media/pages/assets/nature-kit/37ac38a37b-1677698939/kenney_nature-kit.zip",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "8bc4c0b17c2e64c34e1acbf7c4a2fd8c04cfcd7155328e61767887b2ced112c7",
+      "gitBlobSha1": "b8ec01a6b43b1a37ad2f9b20594d84b3839a1c48",
+      "assetId": "110896895522971"
     }
   ],
-  "modification": "Black pepper climbing vine: tall woody support, staggered leaf layers, small hanging unripe and ripe pepper spikes composed of individual original berry mesh; not Capsicum.",
-  "sha256": "922f66e5e9809b35c4b4b1dd57a0b04d3f0f0555910bc17102ea8c26a52182ac",
-  "sourceSha256": "922f66e5e9809b35c4b4b1dd57a0b04d3f0f0555910bc17102ea8c26a52182ac",
-  "bytes": 167508,
-  "triangles": 2618,
+  "modification": "Black pepper climbing vine: tall woody support, staggered leaf layers, small hanging unripe and ripe pepper spikes composed of individual original berry mesh; not Capsicum. Visual correction: replace sparse twig-like foliage with 21 individually reshaped broader leaves; retain hanging fruit and wooden support.",
+  "sha256": "ed97bb965891db106bd71955a45f48e72783cf5335ed88ed78baae3be05749f2",
+  "sourceSha256": "ed97bb965891db106bd71955a45f48e72783cf5335ed88ed78baae3be05749f2",
+  "bytes": 115732,
+  "triangles": 1844,
   "dimensionsMeters": [
-    0.991,
+    0.905,
     1.92,
-    0.89
+    0.919
   ],
   "botanicalStyle": "stylized agricultural species candidate; geometry composition, not exact botanical scan",
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
   "productionVerified": false,
   "reviewState": "HOLD_VISUAL_AND_SPECIES_REVIEW",
-  "targetAssetKey": "Terrain/veg_crop_pepper"
+  "targetAssetKey": "Terrain/veg_crop_pepper",
+  "previousCandidateSha256": "922f66e5e9809b35c4b4b1dd57a0b04d3f0f0555910bc17102ea8c26a52182ac"
 }

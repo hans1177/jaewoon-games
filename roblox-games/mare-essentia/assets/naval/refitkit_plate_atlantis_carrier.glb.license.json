@@ -1,0 +1,36 @@
+{
+  "source": "vibe-ship-kit-generator",
+  "author": "Mare Essentia project original (vibe ship refit kit)",
+  "ownerDirective": "2026-12-21-vibe-ship-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Naval/refitkit_plate_atlantis_carrier",
+  "bytes": 45652,
+  "triangles": 1688,
+  "sourceSha256": "e0153942967632ff26294e577315ff2fd5f02888244ce691b459f079b68156d1",
+  "sha256": "e0153942967632ff26294e577315ff2fd5f02888244ce691b459f079b68156d1",
+  "sourceGitBlobSha1": "8e19b9017cdc152fb2955ca3658c3a7a2ce71477",
+  "sourceScript": "tools/vibe_ship_refit_kit.py",
+  "params": {
+    "kind": "plate",
+    "ship": "atlantis_carrier",
+    "parent": "roblox-games/mare-essentia/assets/naval/atlantis_carrier-v5.glb",
+    "parentSha256": "86d59b6169c971c2ced5b092d0d335fe73536983e73bc9f0a4fb2638566249e4"
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1688,
+    "bytes": 45652
+  },
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/atlantis_carrier-v5.glb",
+      "sha256": "86d59b6169c971c2ced5b092d0d335fe73536983e73bc9f0a4fb2638566249e4",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_swordfish",
+  "date": "2026-12-18",
+  "tool": "Blender 4.3-compatible Python modeling, hand-authored loft topology, original procedural PBR textures; Blender glTF exporter",
+  "scientificIdentity": "Xiphias gladius (adult swordfish)",
+  "referenceOnly": [
+    "https://www.fisheries.noaa.gov/species/north-atlantic-swordfish",
+    "https://www.fisheries.noaa.gov/s3/2021-07/Southwest-Region-Observer-Program-Training-Manual.pdf"
+  ],
+  "sourceSha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+  "sourceGitBlobSha1": "fec6e198e0b2e0c64188391760c96f5ec23ccbf5",
+  "sha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+  "bytes": 2387460,
+  "triangles": 2920,
+  "jointCount": 10,
+  "weightedVertices": 1773,
+  "animationCount": 5,
+  "animations": [
+    {
+      "name": "Cruise",
+      "durationSeconds": 1.2333,
+      "channels": 30
+    },
+    {
+      "name": "Burst",
+      "durationSeconds": 0.7,
+      "channels": 30
+    },
+    {
+      "name": "TurnLeft",
+      "durationSeconds": 1.4333,
+      "channels": 30
+    },
+    {
+      "name": "TurnRight",
+      "durationSeconds": 1.4333,
+      "channels": 30
+    },
+    {
+      "name": "SurfaceGlide",
+      "durationSeconds": 1.7,
+      "channels": 30
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "body_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "e5108e11e5a901c5c79e22a19afe3e0e9bfce31d041b47ac9d5963e3c8433205"
+    },
+    {
+      "name": "body_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "56130c26933fa8ddab60f1698c58764d366b64acacd42041fb706b6fb37b9cdb"
+    },
+    {
+      "name": "body_roughness",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "28f3ab4b7a4d399a9157bf4b058988cbc32351fc4c5ce782cf100e28337530ef"
+    }
+  ],
+  "visualReview": "Blender original still preview inspected; adult countershading, flat bill, separate dorsal and anal fins, no pelvic fins, crescent tail. Roblox native import, motion and in-game placement not reviewed.",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": false,
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Original source intake only; no registration approval or asset ID claimed.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20"
+}

@@ -1,0 +1,357 @@
+{
+ "schema": 1,
+ "note": "영구 제거 자산. 같은 sha256 은 어느 경로로도 다시 들어오면 안 된다(tools/asset_audit.py --check).",
+ "assets": [
+  {
+   "key": "CardArt/af_08",
+   "source": "roblox-games/mare-essentia/assets/cardart/af_08.png",
+   "sha256": "d616e14ca437940a97b159d89cd92f3480f6b4f3709d2ea73cfde107854e9369",
+   "oldAssetId": "122903609250575",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/af_35",
+   "source": "roblox-games/mare-essentia/assets/cardart/af_35.png",
+   "sha256": "085bb964ac528ab9b8644bbdbb94aea444b9c286a7cb855177457bc279c19fb7",
+   "oldAssetId": "136922175611678",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/af_36",
+   "source": "roblox-games/mare-essentia/assets/cardart/af_36.png",
+   "sha256": "d62d63becdd056291aee9c873776583060b173723b0599346fc4cfd2e16d39e2",
+   "oldAssetId": "122528275437474",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/af_38",
+   "source": "roblox-games/mare-essentia/assets/cardart/af_38.png",
+   "sha256": "aca117363ed1d7b6e3cfe2a0bbd57bc8936c9c0c141670be167288861ac7a252",
+   "oldAssetId": "114607446514700",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_01",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_01.png",
+   "sha256": "ad4643e0654f62ed2a023e3f6b1eeeb84ebc89bcf5b9546ec8c53f958ea7a619",
+   "oldAssetId": "110619032052149",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_02",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_02.png",
+   "sha256": "ff661e5c97f4619007594d623a92538d49336d380b9db12c7b292497ad07dce2",
+   "oldAssetId": "110201133567476",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_03",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_03.png",
+   "sha256": "666d5baf6d615433917bf050fab2a3d06c27206b28c613eef5ab6fd36ecfc5da",
+   "oldAssetId": "135694153365819",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_04",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_04.png",
+   "sha256": "891595e778d43d6caae746a131321965b68cacd76a433d1d567c32a7b22765ad",
+   "oldAssetId": "103515152838454",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_05",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_05.png",
+   "sha256": "60c579fbb1026af03e231a79ce8126bc6f02aaa36bb67bd38b4f851b3456e9b3",
+   "oldAssetId": "80935568202533",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_07",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_07.png",
+   "sha256": "2cb37aa1ae3dbedb92a482f6db4ab9ae4e94dae670b7e9d78c78ecab1181bc6e",
+   "oldAssetId": "88348144158413",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/nw_08",
+   "source": "roblox-games/mare-essentia/assets/cardart/nw_08.png",
+   "sha256": "b3ab2ec51acad46fac016ff3a3da6add587bd047aae081c83150e733aa2d8db5",
+   "oldAssetId": "112969801153757",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "CardArt/sa_38",
+   "source": "roblox-games/mare-essentia/assets/cardart/sa_38.png",
+   "sha256": "0b8ba2e0397b38255aec25fb3c8b0a377bddbfac57e09ce833ac35006b7d88e6",
+   "oldAssetId": "124341554520530",
+   "reasons": [
+    "노출 위험(계정 이전 제외 원화)"
+   ]
+  },
+  {
+   "key": "Castle/metal-gate",
+   "source": "roblox-games/mare-essentia/assets/castle/metal-gate.glb",
+   "sha256": "7a217d67811bd75f80eaddcb7785ee2ef7b7e0a368894f7da98a6fcfe8f5715a",
+   "oldAssetId": "90870693308020",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/tower-hexagon-top-wood",
+   "source": "roblox-games/mare-essentia/assets/castle/tower-hexagon-top-wood.glb",
+   "sha256": "4dcb6ee5975cafadcb585094fb69a37c05342db03420d831f6ed202103286917",
+   "oldAssetId": "109542428131108",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/tower-square-mid-door",
+   "source": "roblox-games/mare-essentia/assets/castle/tower-square-mid-door.glb",
+   "sha256": "099827e739442988f6d5e999ebeb57badb2c638ed92d05f2c818d3f0b886e7ae",
+   "oldAssetId": "88664943000851",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-corner",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-corner.glb",
+   "sha256": "4c18b0151bef5bccebd4f0ba8836ec9a8c96e1719c9d2d935b5af3f6ceae8bbd",
+   "oldAssetId": "87680865659859",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-doorway",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-doorway.glb",
+   "sha256": "a559e4d4d0d109ec23909c4ebfda694016296ec39661aedb49fa3e32dfb30d90",
+   "oldAssetId": "135494165220851",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-narrow-stairs",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-narrow-stairs.glb",
+   "sha256": "0b1145e77e7e74bf025f785e4720f5c07a9f2c81caa6db0527a440c11819f64b",
+   "oldAssetId": "114206325936310",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-narrow-wood-fence",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-narrow-wood-fence.glb",
+   "sha256": "483d049658ec652e810d08991d53ab59d795517ac333f5b19b52b1d6d6790654",
+   "oldAssetId": "78025840196754",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-pillar",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-pillar.glb",
+   "sha256": "0fc10abae8bad91ec938da54a0d457143f4976c497facab076d0d756b783e4e0",
+   "oldAssetId": "137513693378344",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Castle/wall-to-narrow",
+   "source": "roblox-games/mare-essentia/assets/castle/wall-to-narrow.glb",
+   "sha256": "c9d3e29ba5f8ea1d0d6f90e7683d2b9888d1da10232d6d03e4abbf6efd96e8a1",
+   "oldAssetId": "85826142514809",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Interior/beddouble",
+   "source": "roblox-games/mare-essentia/assets/interior/beddouble.glb",
+   "sha256": "c49b33e7d797d2ba1111895587dba7ff63b17a712eb9b4ceeb40a598f73e476c",
+   "oldAssetId": "75558740046327",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Interior/coatrackstanding",
+   "source": "roblox-games/mare-essentia/assets/interior/coatrackstanding.glb",
+   "sha256": "d8231c22dab63ceb9fc8678f6c8ceafc62afa8726b51a73b4ce349043d3cdc91",
+   "oldAssetId": "108126274361344",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Interior/sidetable",
+   "source": "roblox-games/mare-essentia/assets/interior/sidetable.glb",
+   "sha256": "8227810584f7d37582e4e9ec821c56f1dc54b99c88a8dc74242ea3b7402bc472",
+   "oldAssetId": "133910204957793",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Materials/london-dry-mud-field-001-source",
+   "source": "roblox-games/mare-essentia/assets/materials/london-dry-mud-field-001-source.jpg",
+   "sha256": "fa527aa4eb6151c7dab4f0a7b31722d0aa180f728af694594439d106e76f6c6d",
+   "oldAssetId": "84700570481873",
+   "reasons": [
+    "장부 폐기"
+   ]
+  },
+  {
+   "key": "Town/havana_bld_dock_shed",
+   "source": "roblox-games/mare-essentia/assets/town/havana_bld_dock_shed.glb",
+   "sha256": "358b9e7d5840c406082ff8780d04bef09d633a01de253c5bc392d2a995323e6f",
+   "oldAssetId": "131966874290057",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 부두 창고로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/havana_bld_house_row",
+   "source": "roblox-games/mare-essentia/assets/town/havana_bld_house_row.glb",
+   "sha256": "b27654391891ff8f49474792c336cf54300f256c7c7d3172c85174b0ca674b06",
+   "oldAssetId": "126899742479768",
+   "reasons": [
+    "품질 불량: 집 이름인데 배 선체 모양(내용 틀림)"
+   ]
+  },
+  {
+   "key": "Town/havana_house_1",
+   "source": "roblox-games/mare-essentia/assets/town/havana_house_1.glb",
+   "sha256": "2942a1e9f7c504b132dc509a207051ae18b68bd05de160266f53f7ce4f2a10d4",
+   "oldAssetId": "93981697739740",
+   "reasons": [
+    "품질 불량: 집 이름인데 배 선체 모양(내용 틀림)"
+   ]
+  },
+  {
+   "key": "Town/kingston_house_1",
+   "source": "roblox-games/mare-essentia/assets/town/kingston_house_1.glb",
+   "sha256": "1280f4c93646828425dcb4ad63b1b30f1b1bf3488a5c8d5590f9ceab63f2df92",
+   "oldAssetId": "125043607140321",
+   "reasons": [
+    "품질 불량: 형태가 집이 아님(병·배 모양 덩어리)"
+   ]
+  },
+  {
+   "key": "Town/london_bld_dock_shed",
+   "source": "roblox-games/mare-essentia/assets/town/london_bld_dock_shed.glb",
+   "sha256": "f9ed5d5dfcec3d686af6afb998c99ff43c677174682e7778b30b3fcf1d63fa86",
+   "oldAssetId": "129222080168626",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 부두 창고로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/london_bld_ropewalk",
+   "source": "roblox-games/mare-essentia/assets/town/london_bld_ropewalk.glb",
+   "sha256": "2bcf3a5a5de1811ba7a458ce07c0dd914433645a2b306652e3c84986f492c63f",
+   "oldAssetId": "76941899291463",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리 줄, 밧줄 공방으로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/london_workshop_coal",
+   "source": "roblox-games/mare-essentia/assets/town/london_workshop_coal.glb",
+   "sha256": "a99b8afce7c8c177ea2848fb18133d50b51a8f1c70d0cfac0413642d162f72a1",
+   "oldAssetId": "98071819387848",
+   "reasons": [
+    "품질 불량: 창문·문 없는 상자 두 개"
+   ]
+  },
+  {
+   "key": "Town/london_yard_1",
+   "source": "roblox-games/mare-essentia/assets/town/london_yard_1.glb",
+   "sha256": "1fd9ab3cfbf081b352e043a4b03f165c55c336873ef60e9621f03815cd01d29d",
+   "oldAssetId": "121235867322483",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 마당으로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/london_yard_2",
+   "source": "roblox-games/mare-essentia/assets/town/london_yard_2.glb",
+   "sha256": "91738246c472c668d8261037140786f52adc6d778a435711e36d39ae59cecaf1",
+   "oldAssetId": "80867791534896",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 마당으로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/london_yard_3",
+   "source": "roblox-games/mare-essentia/assets/town/london_yard_3.glb",
+   "sha256": "a62dcdf7e2154893e1667464fae1861aa4e72ecae37b355fbd5832487e02c553",
+   "oldAssetId": "91231507386872",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 마당으로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/nassau_house_1",
+   "source": "roblox-games/mare-essentia/assets/town/nassau_house_1.glb",
+   "sha256": "b4afef964cf0f7d8e4c6ec41cd7a90d14951ddd789a7352db5b1eb1c498fe3b4",
+   "oldAssetId": "138627237339251",
+   "reasons": [
+    "품질 불량: 배와 집이 엉킨 모양(내용 틀림)"
+   ]
+  },
+  {
+   "key": "Town/veracruz_bld_carpenter",
+   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_carpenter.glb",
+   "sha256": "f8553b0f6045479728b39985488960ffe55f1efc5f8fe79bf8b7dd0da4e04308",
+   "oldAssetId": "123048124502750",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 목공소로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/veracruz_bld_dock_shed",
+   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_dock_shed.glb",
+   "sha256": "a756c9d9f187ae3516ce39e835afed602d8600171cdf00a22e57d828da1089b3",
+   "oldAssetId": "128163938163249",
+   "reasons": [
+    "품질 불량: 버섯 모양 덩어리, 부두 창고로 안 보임"
+   ]
+  },
+  {
+   "key": "Town/veracruz_bld_house_row",
+   "source": "roblox-games/mare-essentia/assets/town/veracruz_bld_house_row.glb",
+   "sha256": "9a68dc00c3a88f845ea820fc8968f5716f3b0af92682a693aaea69e3e72cbbe5",
+   "oldAssetId": "129878598474231",
+   "reasons": [
+    "품질 불량: 집 이름인데 배 선체 모양(내용 틀림)"
+   ]
+  }
+ ]
+}

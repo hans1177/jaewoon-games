@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/seville_plaza_center",
+  "bytes": 208748,
+  "triangles": 1492,
+  "sourceSha256": "17cb0506ebfcac586c1f3af2658bdbb5f22e4946cc79499c6fa7ae8461cc763f",
+  "sha256": "17cb0506ebfcac586c1f3af2658bdbb5f22e4946cc79499c6fa7ae8461cc763f",
+  "sourceGitBlobSha1": "ca17e771abb40016e744937759d9d5df615c2ebe",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "seville",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 1492,
+    "bytes": 208748
+  }
+}

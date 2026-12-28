@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_scholar_1.glb",
+      "sha256": "cadbe5ff7a3269e76d8f2042a8541cccd13e6d4918f0ad311f0bd9ef47eaa369",
+      "gitBlobSha1": "48d48c83fb9d4786e324ba06e0bf27eeea64101c",
+      "assetId": "80241691845534",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    }
+  ],
+  "modification": "Small local stucco and flat-roof scribe-room candidate with existing wooden bookcase, desk and book; residential chimney, front fence and bench omitted. Original mesh, UV, materials and textures preserved. Actual fit and room access unverified.",
+  "sha256": "31654d42a253866d3fc4780b8f027b10ee6764b8014b4c79c3609e36a8630151",
+  "bytes": 408576,
+  "triangles": 2078,
+  "portId": "veracruz",
+  "modelRole": "scholar_1",
+  "stage": 2,
+  "missingRequiredDetails": [
+    "Globe, telescope and specimen case",
+    "Dedicated observatory drum, actual roof fit and access",
+    "Pictogram and oil lantern/night lighting",
+    "Native collision, entry, full PBR, visual and mobile QA"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "31654d42a253866d3fc4780b8f027b10ee6764b8014b4c79c3609e36a8630151",
+  "sourceSizeBytes": 408576,
+  "sourceGitBlobSha1": "4cbce758d16f8bf5399af5ad35bd8ef4f56486cb",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "31654d42a253866d3fc4780b8f027b10ee6764b8014b4c79c3609e36a8630151",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_scholar_1",
+    "sourceSha256": "31654d42a253866d3fc4780b8f027b10ee6764b8014b4c79c3609e36a8630151",
+    "sourceRevision": "7111635d5d282cb6d9d34a6aa3e6ef0baac6841d",
+    "sourceProofSha256": "43e0863e4e2ada52eac13bfb06e514386f7885ac070d35dc6b42458abda4503e",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "10215540d8155de6ac0dda09c69b216ea416e2bc8f1029eb2dc80865ef94cf2f",
+      "5ff495bd0789b89360caff8a50f3252e54635cc46d489727384f1863ea472559",
+      "656dfacd3e041b4d6162ce3bd03c32dde488ced170e5ed762b67aa2ee4e41ea6"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

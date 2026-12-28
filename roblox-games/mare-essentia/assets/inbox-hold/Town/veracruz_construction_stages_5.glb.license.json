@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "author": "Registered construction asset authors; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_2.glb",
+      "sha256": "f974146929eaa9385d1a6f866fe99e6e2f3b44ca753c3bdccae9392d1d5493d0",
+      "gitBlobSha1": "62d10a519747e04202769f96ef07617f160b95d1",
+      "assetId": "79114001263636",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh; Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Finished local building with flat terracotta roof and parapets, shutter panels and open portal; scaffold removed. Same original foundation coordinates.",
+  "sha256": "4deb74ead5c4566049170b0ec6200de4de88ec795338663189d4c142a7551a53",
+  "bytes": 70224,
+  "triangles": 2630,
+  "sceneTriangles": 2630,
+  "portId": "veracruz",
+  "modelRole": "construction_stages_5",
+  "stage": 1,
+  "constructionPhase": 5,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "missingRequiredDetails": [
+    "Native visual and historical fit, PBR maps, access/collision and mobile performance",
+    "Actual registration, game binding (currently London-only), construction progress and deployment"
+  ],
+  "sourceRevision": "0ba4d3025ba2a45d508c09bec3fcfd0c581256e6",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -6.175,
+      0,
+      -4.85
+    ],
+    "max": [
+      6.175,
+      8.44,
+      4.575000923856294
+    ]
+  },
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_VERIFIED"
+}

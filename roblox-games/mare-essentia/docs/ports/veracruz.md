@@ -312,10 +312,36 @@ Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800
 Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Construction site kit for 스페인·포르투갈 식민지 style: survey stakes and string, dirt piles, foundation stones, timber scaffold modules (1/2/3 floors), wooden pulley crane, material piles of stucco over stone, clay tile, wheelbarrow, ladder, plan table.
 ```
 
-#### `veracruz_construction_stages` — 공사 단계 5개 메시
+공사 단계 5개는 실제 파일명과 일치하는 개별 자산으로 관리한다. 동일한 기초 좌표와 지면 중심을 유지하며 비계는 공사 소품 세트에서 별도로 배치한다. 기존 경제·저장·공사 시간은 변경하지 않는다.
+
+#### `veracruz_construction_stages_1` — 기초
 - construction · 1단계 · 크기 per building · 폴리곤 ≤ 10k
 ```
-Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Generic building in 5 construction stages (foundation, frame+scaffold, half walls, roof framing, finished) in local style: Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Each stage a separate mesh.
+Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Foundation with coral limestone and identical fixed building footprint and ground pivot.
+```
+
+#### `veracruz_construction_stages_2` — 골조
+- construction · 1단계 · 크기 per building · 폴리곤 ≤ 10k
+```
+Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Timber building frame on the same foundation. Scaffolding is a separate construction kit, not part of the building mesh.
+```
+
+#### `veracruz_construction_stages_3` — 반벽
+- construction · 1단계 · 크기 per building · 폴리곤 ≤ 10k
+```
+Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Half-height coral limestone and stucco masonry walls with open doorway on the same foundation.
+```
+
+#### `veracruz_construction_stages_4` — 지붕 골조
+- construction · 1단계 · 크기 per building · 폴리곤 ≤ 10k
+```
+Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Full walls with shutters and flat timber roof framing on the same foundation. Keep scaffolding separate.
+```
+
+#### `veracruz_construction_stages_5` — 완공
+- construction · 1단계 · 크기 per building · 폴리곤 ≤ 10k
+```
+Stylized-realistic low-poly 3D game asset for Roblox, early-modern era 1500-1800, hand-painted PBR textures (albedo+normal+roughness), readable silhouette at 40-80 studs, clean quad topology, pivot at ground center facing -Z, no text, no logos, no modern objects, separate meshes for roof / walls / trim / props so colors can be tinted in-engine. Derive from an approved original CC0 asset (Kenney Castle/Fantasy Town/Pirate kits etc.) and modify it to match this brief; record the source asset in <asset_id>.license.json as derived. Spanish/Portuguese colonial stucco houses, flat roofs, wrought-iron balconies, patios, arcades. Finished colonial stucco building with flat terracotta roof and parapets, shutters and open doorway. No scaffolding. Preserve foundation coordinates.
 ```
 
 #### `veracruz_workers` — 공사 일꾼 복장 세트

@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 119084,
+  "triangles": 2400,
+  "sourceSha256": "0565baae37a25411dc19511b1b2ae4079bbfcf4825e5a2cfd868c2cfefc91663",
+  "sha256": "0565baae37a25411dc19511b1b2ae4079bbfcf4825e5a2cfd868c2cfefc91663",
+  "sourceGitBlobSha1": "97d6055e97c218fc731fdeb604bc0e2b02c7c413",
+  "targetAssetKey": "Terrain/field_venice_lagoon",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "wetland",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": null,
+    "seed": 9586
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 119084,
+    "autofix": ""
+  },
+  "externalSources": []
+}

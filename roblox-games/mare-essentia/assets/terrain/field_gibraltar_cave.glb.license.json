@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 139728,
+  "triangles": 2399,
+  "sourceSha256": "59d4e540a988419827432dcd021873d2c802795c8da688e16af551d678c106cf",
+  "sha256": "59d4e540a988419827432dcd021873d2c802795c8da688e16af551d678c106cf",
+  "sourceGitBlobSha1": "f1fad4152133a31eb60371af8a74f43d3bb97a93",
+  "targetAssetKey": "Terrain/field_gibraltar_cave",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "f6697523607e563904b4e08c8ef3bc56b1714856",
+  "workflowRun": "50749501265",
+  "params": {
+    "archetype": "coast_cliff",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": "low",
+    "seed": 988
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 139728,
+    "autofix": ""
+  },
+  "externalSources": []
+}

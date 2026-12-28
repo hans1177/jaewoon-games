@@ -1,0 +1,2125 @@
+{
+"note": "자원 백 가지(data/resource_table.json): 갈래 열셋 → 자원 → 기술 → 건축 → 직업 → 가공품·명품. 오너 2026-12-27 14:51 \"대표 자원 24개? 너무 적어\".\n있는 원료는 하나도 빠지지 않는다(빠지면 실패). new=True 는 새로 넣자는 제안이다(값·무게 없음, 게임 자료에는 아직 없음).",
+"rows": [
+{
+"group": "곡식·밭",
+"id": "rice",
+"name": "쌀",
+"new": false,
+"tech": "granary",
+"site": "밭·논",
+"made": [
+"청주·쌀 가공"
+],
+"brand": [
+"오사카 명문 청주"
+],
+"build": [
+"쌀 시장·도정소"
+],
+"job": [
+"농부"
+],
+"tech_name": "곡물 저장법"
+},
+{
+"group": "곡식·밭",
+"id": "maize",
+"name": "옥수수",
+"new": false,
+"tech": "brew",
+"site": "밭·논",
+"made": [
+"맥주·옥수수 가공"
+],
+"brand": [
+"함부르크 장기 숙성 맥주"
+],
+"build": [
+"옥수수·감자 저장고"
+],
+"job": [
+"농부"
+],
+"tech_name": "양조"
+},
+{
+"group": "곡식·밭",
+"id": "potato",
+"name": "감자",
+"new": false,
+"tech": "granary",
+"site": "밭·논",
+"made": [],
+"brand": [],
+"build": [
+"옥수수·감자 저장고"
+],
+"job": [
+"농부"
+],
+"tech_name": "곡물 저장법"
+},
+{
+"group": "곡식·밭",
+"id": "sugar",
+"name": "설탕",
+"new": false,
+"tech": "sugar",
+"site": "밭·논",
+"made": [
+"럼"
+],
+"brand": [
+"브리지타운 섬 럼",
+"아바나 사탕수수 럼"
+],
+"build": [
+"설탕 정제소",
+"설탕 농장·정제소"
+],
+"job": [
+"통 메우는 사람"
+],
+"tech_name": "설탕 정제"
+},
+{
+"group": "곡식·밭",
+"id": "",
+"name": "밀",
+"new": true,
+"tech": "watermill",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"런던",
+"그단스크",
+"알렉산드리아"
+],
+"build": [
+"밀밭·제분소"
+],
+"job": [
+"방앗간 주인"
+],
+"tech_name": "물레방아 제분"
+},
+{
+"group": "곡식·밭",
+"id": "",
+"name": "보리",
+"new": true,
+"tech": "brew",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"로테르담",
+"코펜하겐"
+],
+"build": [
+"맥주 양조장"
+],
+"job": [
+"농부"
+],
+"tech_name": "양조"
+},
+{
+"group": "곡식·밭",
+"id": "",
+"name": "콩",
+"new": true,
+"tech": "ferment",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"부산",
+"톈진"
+],
+"build": [
+"곡물 창고"
+],
+"job": [
+"농부"
+],
+"tech_name": "발효와 숙성"
+},
+{
+"group": "과일·기름",
+"id": "apple",
+"name": "사과",
+"new": false,
+"tech": "granary",
+"site": "과수원·특산밭",
+"made": [],
+"brand": [],
+"build": [
+"곡물 창고",
+"쌀 시장·도정소"
+],
+"job": [
+"농부"
+],
+"tech_name": "곡물 저장법"
+},
+{
+"group": "과일·기름",
+"id": "raisins",
+"name": "건포도",
+"new": false,
+"tech": "brew",
+"site": "과수원·특산밭",
+"made": [
+"와인·건과"
+],
+"brand": [
+"보르도 명산 와인"
+],
+"build": [
+"포도주 저장고·양조장",
+"맥주 양조장"
+],
+"job": [
+"포도원 주인"
+],
+"tech_name": "양조"
+},
+{
+"group": "과일·기름",
+"id": "dates",
+"name": "대추야자",
+"new": false,
+"tech": "brew",
+"site": "과수원·특산밭",
+"made": [
+"와인·건과"
+],
+"brand": [
+"보르도 명산 와인"
+],
+"build": [
+"기장·야자 저장고"
+],
+"job": [
+"농부"
+],
+"tech_name": "양조"
+},
+{
+"group": "과일·기름",
+"id": "olive_oil",
+"name": "올리브유",
+"new": false,
+"tech": "press",
+"site": "과수원·특산밭",
+"made": [],
+"brand": [],
+"build": [
+"올리브 압착소",
+"올리브·포도 압착소"
+],
+"job": [
+"농부"
+],
+"tech_name": "나사 압착기"
+},
+{
+"group": "과일·기름",
+"id": "palm_oil",
+"name": "야자유",
+"new": false,
+"tech": "press",
+"site": "과수원·특산밭",
+"made": [
+"정제 식용유·비누"
+],
+"brand": [],
+"build": [
+"기장·야자 저장고"
+],
+"job": [
+"농부"
+],
+"tech_name": "나사 압착기"
+},
+{
+"group": "과일·기름",
+"id": "",
+"name": "꿀",
+"new": true,
+"tech": "ferment",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"스톡홀름",
+"이스탄불"
+],
+"build": [
+"시장 광장"
+],
+"job": [
+"벌치기"
+],
+"tech_name": "발효와 숙성"
+},
+{
+"group": "과일·기름",
+"id": "",
+"name": "호두와 밤",
+"new": true,
+"tech": "press",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"제노바",
+"이스탄불"
+],
+"build": [
+"올리브 압착소",
+"올리브·포도 압착소"
+],
+"job": [
+"농부"
+],
+"tech_name": "나사 압착기"
+},
+{
+"group": "술",
+"id": "wine",
+"name": "와인",
+"new": false,
+"tech": "brew",
+"site": "과수원·특산밭",
+"made": [
+"숙성 와인"
+],
+"brand": [
+"보르도 명산 와인"
+],
+"build": [
+"포도주 저장고·양조장",
+"맥주 양조장"
+],
+"job": [
+"포도원 주인"
+],
+"tech_name": "양조"
+},
+{
+"group": "술",
+"id": "beer",
+"name": "맥주",
+"new": false,
+"tech": "brew",
+"site": "밭·논",
+"made": [
+"숙성 맥주"
+],
+"brand": [
+"함부르크 장기 숙성 맥주"
+],
+"build": [
+"맥주 양조장"
+],
+"job": [
+"통 메우는 사람"
+],
+"tech_name": "양조"
+},
+{
+"group": "술",
+"id": "sake",
+"name": "청주",
+"new": false,
+"tech": "brew",
+"site": "밭·논",
+"made": [],
+"brand": [],
+"build": [
+"쌀 시장·도정소"
+],
+"job": [
+"통 메우는 사람"
+],
+"tech_name": "양조"
+},
+{
+"group": "술",
+"id": "rum",
+"name": "럼",
+"new": false,
+"tech": "distill",
+"site": "밭·논",
+"made": [],
+"brand": [],
+"build": [
+"포도주 저장고·양조장"
+],
+"job": [
+"통 메우는 사람"
+],
+"tech_name": "증류와 통 숙성"
+},
+{
+"group": "젖·고기",
+"id": "milk",
+"name": "우유",
+"new": false,
+"tech": "ferment",
+"site": "목장",
+"made": [],
+"brand": [],
+"build": [
+"치즈 공방",
+"빵집"
+],
+"job": [
+"목동"
+],
+"tech_name": "발효와 숙성"
+},
+{
+"group": "젖·고기",
+"id": "cheese",
+"name": "치즈",
+"new": false,
+"tech": "ferment",
+"site": "목장",
+"made": [
+"숙성 치즈"
+],
+"brand": [
+"암스테르담 숙성 치즈"
+],
+"build": [
+"치즈 공방",
+"빵집"
+],
+"job": [
+"목동"
+],
+"tech_name": "발효와 숙성"
+},
+{
+"group": "젖·고기",
+"id": "",
+"name": "버터",
+"new": true,
+"tech": "ferment",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"더블린",
+"코펜하겐"
+],
+"build": [
+"치즈 공방",
+"빵집"
+],
+"job": [
+"목동"
+],
+"tech_name": "발효와 숙성"
+},
+{
+"group": "젖·고기",
+"id": "",
+"name": "말",
+"new": true,
+"tech": "council",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"이스탄불",
+"바스라"
+],
+"build": [
+"중정 주택·카라반사라이"
+],
+"job": [
+"목동"
+],
+"tech_name": "시정 제도"
+},
+{
+"group": "바다 먹을거리",
+"id": "fish",
+"name": "생선",
+"new": false,
+"tech": "curing",
+"site": "어장",
+"made": [
+"염장·건어물"
+],
+"brand": [],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"어부"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "capture_mahi",
+"name": "만새기",
+"new": false,
+"tech": "curing",
+"site": "어장",
+"made": [],
+"brand": [],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"생선 염장꾼",
+"푸줏간 주인"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "capture_swordfish",
+"name": "황새치",
+"new": false,
+"tech": "curing",
+"site": "어장",
+"made": [],
+"brand": [],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"생선 염장꾼",
+"푸줏간 주인"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "salt",
+"name": "소금",
+"new": false,
+"tech": "salt",
+"site": "염전",
+"made": [
+"유리 제품"
+],
+"brand": [
+"베네치아 장인 유리"
+],
+"build": [
+"소금 증발지",
+"사하라 소금 교역소"
+],
+"job": [
+"물장수"
+],
+"tech_name": "소금 증발지"
+},
+{
+"group": "바다 먹을거리",
+"id": "",
+"name": "청어",
+"new": true,
+"tech": "curing",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"로테르담",
+"베르겐"
+],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"생선 염장꾼",
+"푸줏간 주인"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "",
+"name": "대구",
+"new": true,
+"tech": "curing",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"베르겐",
+"보르도"
+],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"생선 염장꾼",
+"푸줏간 주인"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "",
+"name": "김과 미역",
+"new": true,
+"tech": "curing",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"부산",
+"나가사키"
+],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"생선 염장꾼",
+"푸줏간 주인"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "바다 먹을거리",
+"id": "",
+"name": "해삼과 전복",
+"new": true,
+"tech": "curing",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"나가사키",
+"부산"
+],
+"build": [
+"어시장·염장소",
+"건어물 저장고"
+],
+"job": [
+"굴 따는 사람"
+],
+"tech_name": "염장과 건조"
+},
+{
+"group": "옷감",
+"id": "wool",
+"name": "양모",
+"new": false,
+"tech": "loom",
+"site": "목장",
+"made": [
+"직물(모직)"
+],
+"brand": [
+"런던 왕립 모직"
+],
+"build": [
+"양모 시장·직조 공방",
+"면직 공방"
+],
+"job": [
+"베 짜는 사람",
+"재단사"
+],
+"tech_name": "물레와 베틀"
+},
+{
+"group": "옷감",
+"id": "cotton",
+"name": "면화",
+"new": false,
+"tech": "loom",
+"site": "밭·논",
+"made": [
+"면직물"
+],
+"brand": [
+"캘리컷 해양 면직물"
+],
+"build": [
+"면직 공방"
+],
+"job": [
+"베 짜는 사람",
+"재단사"
+],
+"tech_name": "물레와 베틀"
+},
+{
+"group": "옷감",
+"id": "linen",
+"name": "리넨",
+"new": false,
+"tech": "loom",
+"site": "밭·논",
+"made": [],
+"brand": [],
+"build": [
+"양모 시장·직조 공방",
+"면직 공방"
+],
+"job": [
+"베 짜는 사람",
+"재단사"
+],
+"tech_name": "물레와 베틀"
+},
+{
+"group": "옷감",
+"id": "silk",
+"name": "비단",
+"new": false,
+"tech": "sericulture",
+"site": "과수원·특산밭",
+"made": [],
+"brand": [],
+"build": [
+"비단 공방·양잠소",
+"도자기·비단 공방가"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "양잠"
+},
+{
+"group": "옷감",
+"id": "cloth",
+"name": "직물",
+"new": false,
+"tech": "loom",
+"site": "장인 골목",
+"made": [],
+"brand": [],
+"build": [
+"양모 시장·직조 공방",
+"면직 공방"
+],
+"job": [
+"베 짜는 사람",
+"재단사"
+],
+"tech_name": "물레와 베틀"
+},
+{
+"group": "옷감",
+"id": "carpet",
+"name": "융단",
+"new": false,
+"tech": "loom",
+"site": "대상 숙소",
+"made": [],
+"brand": [],
+"build": [
+"양모 시장·직조 공방",
+"면직 공방"
+],
+"job": [
+"베 짜는 사람",
+"재단사"
+],
+"tech_name": "물레와 베틀"
+},
+{
+"group": "옷감",
+"id": "",
+"name": "삼(밧줄감)",
+"new": true,
+"tech": "carvel",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"리가",
+"부산"
+],
+"build": [
+"조선소·건선거",
+"밧줄·돛 공방"
+],
+"job": [
+"밧줄 꼬는 사람"
+],
+"tech_name": "맞댄이음 선체"
+},
+{
+"group": "물감",
+"id": "indigo",
+"name": "인디고",
+"new": false,
+"tech": "dye",
+"site": "밭·논",
+"made": [
+"염색 직물"
+],
+"brand": [],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "물감",
+"id": "cochineal",
+"name": "코치닐",
+"new": false,
+"tech": "dye",
+"site": "과수원·특산밭",
+"made": [
+"염색 직물"
+],
+"brand": [],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "물감",
+"id": "brazilwood",
+"name": "브라질나무",
+"new": false,
+"tech": "dye",
+"site": "과수원·특산밭",
+"made": [
+"염색 직물"
+],
+"brand": [],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "물감",
+"id": "logwood",
+"name": "로그우드",
+"new": false,
+"tech": "dye",
+"site": "숲·벌목장",
+"made": [
+"염색 직물"
+],
+"brand": [],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "물감",
+"id": "",
+"name": "명반",
+"new": true,
+"tech": "dye",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"이스탄불",
+"나폴리"
+],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "물감",
+"id": "",
+"name": "홍화",
+"new": true,
+"tech": "dye",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"닝보",
+"캘리컷"
+],
+"build": [
+"염색소"
+],
+"job": [
+"베 짜는 사람"
+],
+"tech_name": "매염 염색"
+},
+{
+"group": "가죽·털",
+"id": "leather",
+"name": "가죽",
+"new": false,
+"tech": "tanning",
+"site": "목장",
+"made": [
+"가죽 제품"
+],
+"brand": [
+"세비야 가죽 명품"
+],
+"build": [
+"가죽 무두질 공방",
+"모직 재단·모자 가게"
+],
+"job": [
+"갖바치"
+],
+"tech_name": "무두질"
+},
+{
+"group": "가죽·털",
+"id": "fur",
+"name": "모피",
+"new": false,
+"tech": "tanning",
+"site": "숲·벌목장",
+"made": [
+"모피·깃털 의류"
+],
+"brand": [],
+"build": [
+"깃털·모피 교역소"
+],
+"job": [
+"갖바치"
+],
+"tech_name": "무두질"
+},
+{
+"group": "가죽·털",
+"id": "sealskin",
+"name": "물개 가죽",
+"new": false,
+"tech": "tanning",
+"site": "어장",
+"made": [
+"가죽 제품"
+],
+"brand": [
+"세비야 가죽 명품"
+],
+"build": [
+"가죽 무두질 공방",
+"모직 재단·모자 가게"
+],
+"job": [
+"갖바치"
+],
+"tech_name": "무두질"
+},
+{
+"group": "가죽·털",
+"id": "feathers",
+"name": "타조 깃털",
+"new": false,
+"tech": "tanning",
+"site": "대상 숙소",
+"made": [
+"모피·깃털 의류"
+],
+"brand": [],
+"build": [
+"깃털·모피 교역소"
+],
+"job": [
+"갖바치"
+],
+"tech_name": "무두질"
+},
+{
+"group": "가죽·털",
+"id": "",
+"name": "사슴가죽",
+"new": true,
+"tech": "tanning",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"나가사키",
+"마닐라"
+],
+"build": [
+"가죽 무두질 공방",
+"모직 재단·모자 가게"
+],
+"job": [
+"갖바치"
+],
+"tech_name": "무두질"
+},
+{
+"group": "쇠붙이",
+"id": "iron",
+"name": "철",
+"new": false,
+"tech": "forge",
+"site": "광산·채석장",
+"made": [
+"철제 공구·무기"
+],
+"brand": [],
+"build": [
+"대장간"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "단조"
+},
+{
+"group": "쇠붙이",
+"id": "copper",
+"name": "구리",
+"new": false,
+"tech": "furnace",
+"site": "광산·채석장",
+"made": [
+"청동 제품·화포"
+],
+"brand": [
+"나가사키 청동 세공"
+],
+"build": [
+"제련소·광산",
+"은광·정제소"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "용광로"
+},
+{
+"group": "쇠붙이",
+"id": "tin",
+"name": "주석",
+"new": false,
+"tech": "furnace",
+"site": "광산·채석장",
+"made": [
+"청동 제품·화포"
+],
+"brand": [
+"나가사키 청동 세공"
+],
+"build": [
+"제련소·광산",
+"은광·정제소"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "용광로"
+},
+{
+"group": "쇠붙이",
+"id": "gold",
+"name": "금가루",
+"new": false,
+"tech": "refine",
+"site": "광산·채석장",
+"made": [
+"주화·세공품"
+],
+"brand": [],
+"build": [
+"제련소·광산"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "금은 정련"
+},
+{
+"group": "쇠붙이",
+"id": "silver",
+"name": "은",
+"new": false,
+"tech": "refine",
+"site": "광산·채석장",
+"made": [
+"주화·세공품"
+],
+"brand": [],
+"build": [
+"제련소·광산"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "금은 정련"
+},
+{
+"group": "쇠붙이",
+"id": "coal",
+"name": "석탄",
+"new": false,
+"tech": "furnace",
+"site": "광산·채석장",
+"made": [
+"화약",
+"유리 제품"
+],
+"brand": [
+"베네치아 장인 유리"
+],
+"build": [
+"제련소·광산",
+"은광·정제소"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "용광로"
+},
+{
+"group": "쇠붙이",
+"id": "",
+"name": "납",
+"new": true,
+"tech": "furnace",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"런던",
+"카르타헤나"
+],
+"build": [
+"제련소·광산",
+"은광·정제소"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "용광로"
+},
+{
+"group": "쇠붙이",
+"id": "",
+"name": "수은",
+"new": true,
+"tech": "refine",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"세비야",
+"베네치아"
+],
+"build": [
+"제련소·광산"
+],
+"job": [
+"대장장이"
+],
+"tech_name": "금은 정련"
+},
+{
+"group": "보석·뼈",
+"id": "gems",
+"name": "보석",
+"new": false,
+"tech": "jewel",
+"site": "광산·채석장",
+"made": [
+"보석 세공품"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"보석상"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "pearls",
+"name": "진주",
+"new": false,
+"tech": "jewel",
+"site": "산호·진주 바다",
+"made": [
+"보석 세공품"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"굴 따는 사람"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "coral",
+"name": "산호",
+"new": false,
+"tech": "jewel",
+"site": "산호·진주 바다",
+"made": [
+"보석 세공품"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"굴 따는 사람"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "jade",
+"name": "옥",
+"new": false,
+"tech": "jewel",
+"site": "광산·채석장",
+"made": [
+"보석 세공품"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"보석상"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "amber",
+"name": "호박",
+"new": false,
+"tech": "jewel",
+"site": "광산·채석장",
+"made": [
+"호박·자개 공예"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"보석상"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "ivory",
+"name": "상아",
+"new": false,
+"tech": "jewel",
+"site": "대상 숙소",
+"made": [
+"상아 조각"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"보석상"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "pearl_shell",
+"name": "진주 자개",
+"new": false,
+"tech": "jewel",
+"site": "산호·진주 바다",
+"made": [
+"호박·자개 공예"
+],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"굴 따는 사람"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "보석·뼈",
+"id": "",
+"name": "흑요석",
+"new": true,
+"tech": "jewel",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"베라크루스"
+],
+"build": [
+"도자기 가마"
+],
+"job": [
+"보석상"
+],
+"tech_name": "보석과 뼈 세공"
+},
+{
+"group": "돌·흙·불",
+"id": "marble",
+"name": "대리석",
+"new": false,
+"tech": "carving",
+"site": "광산·채석장",
+"made": [
+"대리석 조각·건축재"
+],
+"brand": [],
+"build": [
+"석재 채석장"
+],
+"job": [
+"석공"
+],
+"tech_name": "석조 조각"
+},
+{
+"group": "돌·흙·불",
+"id": "porcelain",
+"name": "도자기",
+"new": false,
+"tech": "kiln",
+"site": "불 공업",
+"made": [],
+"brand": [],
+"build": [
+"도자기 가마"
+],
+"job": [
+"옹기장이"
+],
+"tech_name": "고온 가마"
+},
+{
+"group": "돌·흙·불",
+"id": "glass",
+"name": "유리",
+"new": false,
+"tech": "glass",
+"site": "불 공업",
+"made": [
+"세공 유리"
+],
+"brand": [
+"베네치아 장인 유리"
+],
+"build": [
+"유리 공방",
+"유리·직조 공방가"
+],
+"job": [
+"유리공"
+],
+"tech_name": "유리 불기"
+},
+{
+"group": "돌·흙·불",
+"id": "nitrate",
+"name": "초석",
+"new": false,
+"tech": "powder",
+"site": "광산·채석장",
+"made": [
+"화약",
+"비료"
+],
+"brand": [],
+"build": [
+"화약 공방"
+],
+"job": [
+"총병",
+"수비대 장교"
+],
+"tech_name": "화약 알갱이 만들기"
+},
+{
+"group": "돌·흙·불",
+"id": "guano",
+"name": "구아노",
+"new": false,
+"tech": "manure",
+"site": "광산·채석장",
+"made": [
+"비료"
+],
+"brand": [],
+"build": [
+"곡물 창고"
+],
+"job": [
+"농부"
+],
+"tech_name": "거름 배합"
+},
+{
+"group": "돌·흙·불",
+"id": "",
+"name": "유황",
+"new": true,
+"tech": "powder",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"나폴리",
+"나가사키"
+],
+"build": [
+"화약 공방"
+],
+"job": [
+"총병",
+"수비대 장교"
+],
+"tech_name": "화약 알갱이 만들기"
+},
+{
+"group": "돌·흙·불",
+"id": "",
+"name": "석회",
+"new": true,
+"tech": "masonry",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"아테네",
+"잔지바르"
+],
+"build": [
+"벽돌 가마"
+],
+"job": [
+"석공"
+],
+"tech_name": "벽돌과 석회"
+},
+{
+"group": "나무·칠",
+"id": "timber",
+"name": "목재",
+"new": false,
+"tech": "sawmill",
+"site": "숲·벌목장",
+"made": [
+"판재·선박 부재"
+],
+"brand": [],
+"build": [
+"제재소"
+],
+"job": [
+"목수"
+],
+"tech_name": "풍차 제재"
+},
+{
+"group": "나무·칠",
+"id": "kauri",
+"name": "카우리 목재",
+"new": false,
+"tech": "sawmill",
+"site": "숲·벌목장",
+"made": [
+"판재·선박 부재"
+],
+"brand": [],
+"build": [
+"제재소"
+],
+"job": [
+"목수"
+],
+"tech_name": "풍차 제재"
+},
+{
+"group": "나무·칠",
+"id": "ebony",
+"name": "흑단",
+"new": false,
+"tech": "cabinet",
+"site": "숲·벌목장",
+"made": [
+"고급 가구"
+],
+"brand": [],
+"build": [
+"목조 주택·기와 가마"
+],
+"job": [
+"목수"
+],
+"tech_name": "가구 세공"
+},
+{
+"group": "나무·칠",
+"id": "mahogany",
+"name": "마호가니",
+"new": false,
+"tech": "cabinet",
+"site": "숲·벌목장",
+"made": [
+"고급 가구"
+],
+"brand": [],
+"build": [
+"목조 주택·기와 가마"
+],
+"job": [
+"목수"
+],
+"tech_name": "가구 세공"
+},
+{
+"group": "나무·칠",
+"id": "lacquer",
+"name": "칠기",
+"new": false,
+"tech": "cabinet",
+"site": "과수원·특산밭",
+"made": [],
+"brand": [],
+"build": [
+"목조 주택·기와 가마"
+],
+"job": [
+"목수"
+],
+"tech_name": "가구 세공"
+},
+{
+"group": "나무·칠",
+"id": "gum_arabic",
+"name": "아라비아 고무",
+"new": false,
+"tech": "printing",
+"site": "대상 숙소",
+"made": [
+"아교·잉크"
+],
+"brand": [],
+"build": [
+"인쇄소·신문사"
+],
+"job": [
+"인쇄공"
+],
+"tech_name": "활판 인쇄"
+},
+{
+"group": "나무·칠",
+"id": "",
+"name": "송진과 역청",
+"new": true,
+"tech": "carvel",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"스톡홀름",
+"리가"
+],
+"build": [
+"조선소·건선거",
+"밧줄·돛 공방"
+],
+"job": [
+"밧줄 꼬는 사람"
+],
+"tech_name": "맞댄이음 선체"
+},
+{
+"group": "나무·칠",
+"id": "",
+"name": "코르크",
+"new": true,
+"tech": "brew",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"리스본",
+"세비야"
+],
+"build": [
+"포도주 저장고·양조장",
+"맥주 양조장"
+],
+"job": [
+"통 메우는 사람"
+],
+"tech_name": "양조"
+},
+{
+"group": "나무·칠",
+"id": "",
+"name": "대나무",
+"new": true,
+"tech": "frame",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"광저우",
+"캘리컷"
+],
+"build": [
+"서민 주택",
+"중정 주택·카라반사라이"
+],
+"job": [
+"목수",
+"배 목수"
+],
+"tech_name": "목골과 기와"
+},
+{
+"group": "나무·칠",
+"id": "",
+"name": "닥종이",
+"new": true,
+"tech": "printing",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"부산",
+"닝보"
+],
+"build": [
+"인쇄소·신문사"
+],
+"job": [
+"인쇄공"
+],
+"tech_name": "활판 인쇄"
+},
+{
+"group": "향신료·마실거리",
+"id": "pepper",
+"name": "후추",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "cinnamon",
+"name": "계피",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "cloves",
+"name": "정향",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "nutmeg",
+"name": "육두구",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "saffron",
+"name": "사프란",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "vanilla",
+"name": "바닐라",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [
+"혼합 향신료"
+],
+"brand": [
+"고아 왕실 혼합 향신료"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "spice",
+"name": "향신료",
+"new": false,
+"tech": "spice",
+"site": "과수원·특산밭",
+"made": [],
+"brand": [],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "tea",
+"name": "차",
+"new": false,
+"tech": "leafcure",
+"site": "과수원·특산밭",
+"made": [
+"가공 차·커피·초콜릿"
+],
+"brand": [
+"바타비아 선별 커피"
+],
+"build": [
+"차 시장·찻집"
+],
+"job": [
+"여관 주인"
+],
+"tech_name": "찻잎·콩 덖기"
+},
+{
+"group": "향신료·마실거리",
+"id": "coffee",
+"name": "커피",
+"new": false,
+"tech": "leafcure",
+"site": "과수원·특산밭",
+"made": [
+"가공 차·커피·초콜릿"
+],
+"brand": [
+"바타비아 선별 커피"
+],
+"build": [
+"차 시장·찻집"
+],
+"job": [
+"여관 주인"
+],
+"tech_name": "찻잎·콩 덖기"
+},
+{
+"group": "향신료·마실거리",
+"id": "cocoa",
+"name": "카카오",
+"new": false,
+"tech": "leafcure",
+"site": "과수원·특산밭",
+"made": [
+"가공 차·커피·초콜릿"
+],
+"brand": [
+"바타비아 선별 커피"
+],
+"build": [
+"차 시장·찻집"
+],
+"job": [
+"여관 주인"
+],
+"tech_name": "찻잎·콩 덖기"
+},
+{
+"group": "향신료·마실거리",
+"id": "",
+"name": "생강",
+"new": true,
+"tech": "spice",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"캘리컷",
+"광저우"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "",
+"name": "강황",
+"new": true,
+"tech": "spice",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"캘리컷"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향신료·마실거리",
+"id": "",
+"name": "고추",
+"new": true,
+"tech": "spice",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"베라크루스"
+],
+"build": [
+"향신료 창고",
+"향신료 시장"
+],
+"job": [
+"향신료 상인"
+],
+"tech_name": "향신료 감별과 배합"
+},
+{
+"group": "향·약·등불",
+"id": "incense",
+"name": "유향",
+"new": false,
+"tech": "perfume",
+"site": "대상 숙소",
+"made": [
+"향수·향료"
+],
+"brand": [],
+"build": [
+"향신료 창고"
+],
+"job": [
+"약재상"
+],
+"tech_name": "향료 증류"
+},
+{
+"group": "향·약·등불",
+"id": "sandalwood",
+"name": "백단향",
+"new": false,
+"tech": "perfume",
+"site": "숲·벌목장",
+"made": [
+"향수·향료"
+],
+"brand": [],
+"build": [
+"향신료 창고"
+],
+"job": [
+"약재상"
+],
+"tech_name": "향료 증류"
+},
+{
+"group": "향·약·등불",
+"id": "sandalwood_hi",
+"name": "하와이 백단",
+"new": false,
+"tech": "cabinet",
+"site": "숲·벌목장",
+"made": [
+"고급 가구"
+],
+"brand": [],
+"build": [
+"목조 주택·기와 가마"
+],
+"job": [
+"목수"
+],
+"tech_name": "가구 세공"
+},
+{
+"group": "향·약·등불",
+"id": "camphor",
+"name": "장뇌",
+"new": false,
+"tech": "perfume",
+"site": "숲·벌목장",
+"made": [
+"향수·향료"
+],
+"brand": [],
+"build": [
+"향신료 창고"
+],
+"job": [
+"약재상"
+],
+"tech_name": "향료 증류"
+},
+{
+"group": "향·약·등불",
+"id": "ambergris",
+"name": "용연향",
+"new": false,
+"tech": "perfume",
+"site": "어장",
+"made": [
+"향수·향료"
+],
+"brand": [],
+"build": [
+"향신료 창고"
+],
+"job": [
+"약재상"
+],
+"tech_name": "향료 증류"
+},
+{
+"group": "향·약·등불",
+"id": "ginseng",
+"name": "인삼",
+"new": false,
+"tech": "apothecary",
+"site": "과수원·특산밭",
+"made": [
+"정제 인삼 약재"
+],
+"brand": [
+"부산 조선 인삼 약재"
+],
+"build": [
+"약방·한의원"
+],
+"job": [
+"약재상",
+"약초 재배꾼"
+],
+"tech_name": "약재 조제"
+},
+{
+"group": "향·약·등불",
+"id": "whale_oil",
+"name": "고래기름",
+"new": false,
+"tech": "oil_lamp",
+"site": "어장",
+"made": [
+"정제 등유·양초"
+],
+"brand": [],
+"build": [
+"대장간"
+],
+"job": [
+"등불지기"
+],
+"tech_name": "기름 정제"
+},
+{
+"group": "향·약·등불",
+"id": "",
+"name": "사향",
+"new": true,
+"tech": "perfume",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"광저우",
+"이스탄불"
+],
+"build": [
+"향신료 창고"
+],
+"job": [
+"약재상"
+],
+"tech_name": "향료 증류"
+},
+{
+"group": "향·약·등불",
+"id": "",
+"name": "대황",
+"new": true,
+"tech": "apothecary",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"톈진",
+"이스탄불"
+],
+"build": [
+"약방·한의원"
+],
+"job": [
+"약재상",
+"약초 재배꾼"
+],
+"tech_name": "약재 조제"
+},
+{
+"group": "향·약·등불",
+"id": "",
+"name": "밀랍",
+"new": true,
+"tech": "oil_lamp",
+"site": "",
+"made": [],
+"brand": [],
+"ports": [
+"리가",
+"스톡홀름"
+],
+"build": [
+"대장간"
+],
+"job": [
+"등불지기"
+],
+"tech_name": "기름 정제"
+}
+]
+}

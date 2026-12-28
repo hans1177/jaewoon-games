@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_stall_crate",
+  "bytes": 127608,
+  "triangles": 238,
+  "sourceSha256": "89109a9e36e35989e5dcddbbeb7e856fd23995d40ee761899ae06cef777cfb1d",
+  "sha256": "89109a9e36e35989e5dcddbbeb7e856fd23995d40ee761899ae06cef777cfb1d",
+  "sourceGitBlobSha1": "a39a5fc978f9b0d97be453b6b1fa71a7a348c956",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "tropical",
+    "style": "thatch",
+    "good": "crate"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 238,
+    "bytes": 127608
+  }
+}

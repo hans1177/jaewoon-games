@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "town/london_house_2.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_house_2.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius; Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c2f0cf54f63338589bfea69a564aa68223fc4299a0eab5be83295b6ed090d9c0",
+      "gitBlobSha1": "eb827683bb1ab69a8469cc897aafdd0c93ad65d4",
+      "assetId": "107970049806779"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "name": "town/village-house-3.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "cfa287a38da4c661457c2bb16cb2af3d65158361d7d9490f7c743eaf86e24d58",
+      "gitBlobSha1": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "name": "town/stall-red.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-red.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a765d60d344266c3ba187791c39a78154c394804c3da93744198541d0869fa9f",
+      "gitBlobSha1": "4a7bbecec6985267879c8a927564db687341b863",
+      "translation": [
+        0,
+        0,
+        3.6
+      ],
+      "scale": [
+        2.3,
+        2.3,
+        2.3
+      ]
+    },
+    {
+      "name": "town/chimney.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "78e3a8c04de8681c798fec834f869443bc6866b36b24a1e1266127775ac353c6",
+      "gitBlobSha1": "e991cdb305c91f138b970a295714fde5e79dada1",
+      "translation": [
+        1.6,
+        4.5,
+        -1.4
+      ],
+      "scale": [
+        1.3,
+        1.3,
+        1.3
+      ]
+    }
+  ],
+  "modification": "Adapt approved London two-storey English merchant house to Britain common slot. Retain merchant stall and chimney meshes, original transforms, color atlas and original binary. Rebuild missing UVs on six untextured house primitives with face-corner projection; embed three approved weathered wood maps into wood slots 2–4. Fit common 12-stud depth and 13.2-stud height; ground-center pivot; rotate original merchant stall toward -Z, pending visual confirmation. Preserve triangle order, positions and normals. Historical fit and all native visual/registration checks pending. Second pass: embed color/normal/roughness for ashlar, sloped clay tile and flat lead roof; rotate surface UVs onto roof slopes; preserve stone, stall and chimney triangle topology. Front and roof preview from the exact source. Stall is on glTF -Z frontage; native traversal and Vibe registration approval are separate. Frontage repair: shift only the existing merchant stall 3.6166 studs sideways within the original footprint so the door is no longer physically obscured by the stall in the source view. No mesh edits, collision changes, or Roblox gameplay claims.",
+  "sha256": "1467a9bca629603c7c6dd7b5cbf25fe15fa5f35f1fa2654606854bd459a35739",
+  "sourceSha256": "1467a9bca629603c7c6dd7b5cbf25fe15fa5f35f1fa2654606854bd459a35739",
+  "bytes": 1867796,
+  "sourceSizeBytes": 1867796,
+  "triangles": 4970,
+  "sceneTriangles": 4970,
+  "staticBounds": {
+    "min": [
+      -5.472685244415085,
+      0,
+      -6
+    ],
+    "max": [
+      5.472685244415085,
+      13.2,
+      6
+    ]
+  },
+  "dimensions": [
+    10.94537048883017,
+    13.2,
+    12
+  ],
+  "cultureId": "britain",
+  "modelRole": "house_2",
+  "stage": 2,
+  "sourceRevision": "0a40a19c885953260dd9249e75d32356238288de",
+  "sourceUniverseId": "10775310508",
+  "sourceGitBlobSha1": "9d31bb7d7729249167bb210ebc3c1bf3e2cb661a",
+  "registrationStatus": "PENDING_SOURCE_ART_FIT_AND_NATIVE_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "productionVerified": false,
+  "validation": "REGISTERED_SOURCE_PERMISSION_SHA256_AND_GLB_HEADER_CHECKED; SOURCE_BINARY_PRESERVED; FACE_CORNER_UV_AND_TRIANGLE_COUNT_CHECKED; APPROVED_WOOD_MAP_SHA256_CHECKED",
+  "missingRequiredDetails": [
+    "Frontage confirmed clear of the stall in source view. Historical fit, actual doorway operation, Roblox avatar clearance and native collision remain unverified."
+  ],
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      2,
+      3,
+      4
+    ],
+    "uvRepair": [
+      {
+        "material": 0,
+        "triangles": 2346,
+        "sourceVertices": 4692,
+        "faceCornerVertices": 7038,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "material": 1,
+        "triangles": 204,
+        "sourceVertices": 400,
+        "faceCornerVertices": 612,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "material": 2,
+        "triangles": 900,
+        "sourceVertices": 1794,
+        "faceCornerVertices": 2700,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "material": 3,
+        "triangles": 72,
+        "sourceVertices": 144,
+        "faceCornerVertices": 216,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "material": 4,
+        "triangles": 104,
+        "sourceVertices": 206,
+        "faceCornerVertices": 312,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "material": 5,
+        "triangles": 1042,
+        "sourceVertices": 2080,
+        "faceCornerVertices": 3126,
+        "sourceDegenerateTriangles": 0,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "trianglesPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED"
+  },
+  "localEvidence": {
+    "previousFileSha256": "51877e39196a82cc7c14e647f7eb76874b2b43170823beaac2bfa4c8594b68ca",
+    "previousFileGitBlob": "69c0e5512f1afc9069332f5276c0862ab5f36317",
+    "dimensionsGltfXYZ": [
+      10.9454,
+      13.2,
+      12
+    ],
+    "trianglesCompared": 4970,
+    "triangleTopologyChanges": 0,
+    "maxPositionDeltaStuds": 0.000003725,
+    "stoneFaces": 3564,
+    "slopedRoofFaces": 64,
+    "flatRoofFaces": 28,
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "before": "ef12ef1b79da2fc0c2df154ac65a327952de863390b276666f577344c7a6d5b0",
+      "front": "7de9e32a544a69035992daf17b21c2327b9f6c88636e429f2159d1320717eb05",
+      "roof": "5a26b1b4f8d78b3387bcb36e6908524f421679067be60dbe90a4264121d28d81"
+    }
+  },
+  "frontageRepair": {
+    "parentSha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3",
+    "sceneAxis": "glTF +X",
+    "stallShiftStuds": 3.6166,
+    "stallXBoundsBefore": [
+      -1.3487,
+      1.2507
+    ],
+    "stallXBoundsAfter": [
+      2.2678,
+      4.8672
+    ],
+    "frontCenterBand": [
+      -1.25,
+      1.25
+    ],
+    "stallOverlapsCenterBand": false,
+    "meshPayloadUnchanged": true,
+    "triangles": 4970,
+    "checkedWith": "Blender glTF reimport and orthographic frontage render",
+    "renderSha256": "26dd27b66ed3935f85143a76218d221a133a4295088adbe3c9faf1ce0d28652c"
+  }
+}

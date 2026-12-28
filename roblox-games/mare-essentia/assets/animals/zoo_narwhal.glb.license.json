@@ -1,0 +1,96 @@
+{
+  "targetAssetKey": "Animals/zoo_narwhal",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, helical tusk geometry, skinning and procedural PBR atlas",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+  "sha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+  "sourceGitBlobSha1": "3ee65eeb07296c2b7d0c024abc3fc0355c926706",
+  "bytes": 1807088,
+  "triangles": 2560,
+  "rigBones": 18,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Glide",
+    "Surface",
+    "Dive",
+    "Breach",
+    "Spyhop",
+    "Turn_L",
+    "Turn_R",
+    "Alert",
+    "Body_Roll"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "taxon": "Monodon monoceros",
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": false,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Adult tusked male draft; new body and texture, reused project orca rig and clips; no dorsal fin or tusk attack. Native deformation, scale and appearance unverified. Archive only; geography held.; softened sharp upper-left skin atlas spotting without altering ivory, lip/eye swatches, normal/roughness, or any geometry, rig or animation bytes. Canonical source token normalization retains authoring notes and the exact reused project orca rig/animation parent. Parent bytes and matching original sidecar were verified on GitHub main. Local visual evidence does not constitute registry, runtime or automatic Vibe verification.",
+  "projectInputs": [
+    {
+      "file": "zoo_orca.glb",
+      "sha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db"
+    }
+  ],
+  "previousIntakeSource": {
+    "path": "Animals/zoo_narwhal.glb",
+    "sha256": "5c4392133cf7cd63e9e548f01623c3360a2e255a7771223861ab1b6b5663ec22",
+    "gitBlobSha1": "7c1d523befe3db8dd68ab2a180f5538753de91f8",
+    "license": "PROJECT_ORIGINAL_ART"
+  },
+  "originalFiles": [
+    {
+      "path": "zoo_orca.glb",
+      "sha256": "7b1657d835d0d0ab17ec298a95e73b4196631662508d67b1fbdd13cef682a5db",
+      "gitBlobSha1": "1657bd7b27859f26fe8e590c3f7603da941892e2",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "scientificIdentity": "Monodon monoceros",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "reviewedSha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_narwhal",
+    "sourceSha256": "f6e03d9c7cd2f13df61a8ca56075b83e18e89bcf68e7b5e74a40fe512c80951a",
+    "sourceProofSha256": "4022f10de24aa80c5976766df958bd5909a941164a4501882926cdf05add273c",
+    "sourceRevision": "98eeb2472d63dcc95c6810072df7250717724be0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "42c795b11bdbacad26a91d3ab33c7443681efc500181a1f56afd3617343ef0b4",
+      "07d41e979499ac03046085a051589cc9c090f15bd59ce5c22dc34910f4d424cb",
+      "c07edd021939f38bb98107f424308c28d3207a24164af46c1a94c258c51f86ab"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

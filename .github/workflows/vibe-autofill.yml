@@ -1,0 +1,82 @@
+# 파일명: .github/workflows/vibe-autofill.yml
+# [바이브 자동 채우기 라우터] 오너 2026-12-22 "미구현 자산 제작기로 자동제작·등록·게임 연결까지 모두 자동화".
+# 6시간마다 아직 빈 슬롯을 생성기별로 나누고(tools/vibe_autofill.py), 만들 수 있는 항구 소품을 vibe-town-props 로 보낸다.
+# 제출 → 후보 PR 자동 병합 → 등록기 → AssetIds → 게임은 같은 슬롯 이름으로 자동 연결. 지형·바다 원경은 각자 3시간 순환.
+name: Vibe Autofill Router
+run-name: Vibe Autofill · ${{ github.event_name == 'schedule' && 'scheduled' || inputs.limit }}
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '이번에 보낼 항구 소품 수(0 = 계획만, 양수면 일반 동물도 최대 2종)'
+        required: false
+        default: '40'
+        type: string
+permissions:
+  contents: read
+  actions: write
+  pull-requests: read
+concurrency:
+  group: vibe-autofill
+  cancel-in-progress: false
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/vibe_autofill.py
+            tools/vibe_animal.py
+            tools/vibe_animal_stage.py
+            tools/vibe_animal_plan.py
+            company-learning/platform-release-roadmap.json
+            roblox-games/mare-essentia/assets-wanted.json
+            roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md
+            tools/vibe_revision_loop.py
+            tools/vibe_tuned
+            roblox-games/mare-essentia/assets/town/*.json
+            roblox-games/mare-essentia/docs/auto_placement_needed.csv
+            roblox-games/mare-essentia/assets-registered.json
+            roblox-games/mare-essentia/assets
+          sparse-checkout-cone-mode: false
+      - name: Route missing slots to generators
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIMIT: ${{ inputs.limit || '40' }}
+        run: |
+          set -euo pipefail
+          [[ "$LIMIT" =~ ^[0-9]+$ ]] || { echo "::error::bad limit"; exit 1; }
+          python3 tools/vibe_autofill.py --dispatch "$LIMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat roblox-games/mare-essentia/docs/assets/vibe_autofill_board.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Send up to two eligible Animals to existing Vibe generation
+        if: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && fromJSON(inputs.limit) > 0)) && github.ref == 'refs/heads/main' && github.repository == 'hans1177/jaewoon-games' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          species=$(python3 tools/vibe_animal_plan.py)
+          if [[ -z "$species" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=NO_ELIGIBLE_WORK" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # A failed repository query stops dispatch; there is no guess or retry loop.
+          open_candidates=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" \
+            --jq '.[] | select(.title | startswith("Mare Essentia: vibe animals from run ")) | .number')
+          if [[ -n "$open_candidates" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=WAIT_OPEN_CANDIDATE" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow vibe-animals.yml --branch main --limit 50 \
+            --json status --jq '.[] | select(.status != "completed") | .status')
+          if [[ -n "$active" ]]; then
+            echo "VIBE_ANIMALS_SCHEDULE=WAIT_ACTIVE_RUN" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run vibe-animals.yml --repo "$GITHUB_REPOSITORY" --ref main -f "species=$species" -F submit=true
+          echo "VIBE_ANIMALS_SCHEDULE=DISPATCHED_EXISTING_REVIEW_PATH" >> "$GITHUB_STEP_SUMMARY"

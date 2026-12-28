@@ -321,5 +321,45 @@ do
 	check("실제 공방 모루만 허용", L.workplaceRole("Town/workbench-anvil", "FacilityEquipment_workshop") == "smithy")
 end
 
+
+-- An actual Studio observer's evidence/coverage decisions stay strict even in terminal CI.
+do
+	local D=require("./Shared/StudioPortDiagnostic")
+	local function capture(options)
+		local o=options or {}
+		local report=("PORT_INVENTORY studio_passive OBSERVED residents=%d outfit=%d/4 lodHidden=%d missing=%d unlisted=0 hair=1 boots=1 exterior=3/3 originals=3 review=0 buildings=%d empty=%d\njson")
+			:format(o.residents or 1,o.visible or 4,o.lod or 0,o.missing or 0,o.models or 3,o.empty or 0)
+		local record={
+			loaderSettled=o.settled~=false,
+			mountedObservation={visible=o.meshes or 4,residents=o.meshActors or 1,expectedVisibleResidents=1,garmentResidents=o.garments or 1},
+			outfitMissing=o.failed and {["fit_failed:missing weld"]=1} or {},
+			facilities={{"trade",o.trade or "original"},{"board","existing_fallback"},{"codex","original"},{"yard","missing_entry"}},
+			namedFeatures={roof=1,window=1,door=o.doors or 1},
+		}
+		return D.inventory(report,function() return record end,{expected=o.expected or {}})
+	end
+	local clothes,buildings=capture()
+	check("스튜디오: 실물 장착과 구조 입구만 증거가 있을 때 통과",clothes.status=="PASS" and buildings.status=="PASS")
+	clothes,buildings=capture({residents=0,models=0})
+	check("스튜디오: 주민·건축 표본 없음은 미실행",clothes.status=="NOT_RUN" and buildings.status=="NOT_RUN")
+	clothes,buildings=capture({settled=false,missing=1,trade="registered_pending"})
+	check("스튜디오: 로딩 중 복장과 원본 대기 모두 보류",clothes.status=="PENDING" and buildings.status=="PENDING")
+	clothes,buildings=capture({meshActors=0,empty=1})
+	check("스튜디오: 실제 복장 메시 부재와 빈 건물은 실패",clothes.status=="FAIL" and buildings.status=="FAIL")
+	clothes,buildings=capture({garments=0})
+	check("스튜디오: 머리·신발·장신구만 있으면 실제 복장으로 통과하지 않음",clothes.status=="PENDING")
+	clothes,buildings=capture({failed=true,trade="registered_not_replicated"})
+	check("스튜디오: 착용 오류 및 최종 원본 미복제는 실패",clothes.status=="FAIL" and buildings.status=="FAIL")
+	clothes,buildings=capture({lod=1,doors=0})
+	check("스튜디오: 거리 생략 또는 불투명 합성 외관은 통과하지 않음",clothes.status=="PENDING" and buildings.status=="PENDING")
+	clothes,buildings=capture({expected={yard=true}})
+	check("스튜디오: 실제 대상 시설 입구 실패, 비대상 시설은 기본 검사 간섭 없음",buildings.status=="FAIL")
+	check("스튜디오: 샘플/상대 움직임 없는 활동 플래그는 통과하지 않음",D.motion("PORT_MOTION test NOT_EXERCISED sampledPairs=4 gait=0 job=0").status=="NOT_RUN")
+	check("스튜디오: 실제 인물 교체 혹은 부분 모션 표본",D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 gait=1 replaced=1").status=="PENDING"
+		and D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 job=1 gait=0").status=="PENDING")
+	check("스튜디오: 반복 부착물 이탈 또는 보행 무릎 샘플 정지",D.motion("PORT_MOTION test NEEDS_REVIEW sampledPairs=9 gait=1 drift=2 stalled=1").status=="FAIL")
+	check("스튜디오: 표본 통과는 촬영 구간에만 적용",D.motion("PORT_MOTION test OBSERVED sampledPairs=12 gait=1 replaced=0 notExercised=0").status=="PASS")
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
