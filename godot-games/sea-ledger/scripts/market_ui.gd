@@ -2312,6 +2312,7 @@ func _end_walk() -> void:
 
 ## 안드로이드 뒤로 가기: 방 → 거리, 시설 → 거리, 메뉴 → 배
 func go_back() -> bool:
+	if is_instance_valid(room) and room.has_method("close_conversation") and room.close_conversation(): return true
 	if is_instance_valid(sub_view) and sub_view.is_visible_in_tree():
 		if not sub_view.is_queued_for_deletion():
 			if sub_view.has_method("go_back"): sub_view.call("go_back")
