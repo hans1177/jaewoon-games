@@ -167,11 +167,34 @@ static func hunt_first_wave(rolled: Array, rare: Array, port_id: String) -> Arra
 ## 조류는 기존 오너 승인 목록을 통과한 실제 모델만 사냥에 들어온다.
 const FLYING_BIRDS := ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey", "pigeon", "seaeagle", "flamingo", "cflamingo", "pelican", "macaw", "toucan"]
 
+## Independent Godot-native PC/mobile assets only. Receipt identifies the exact source, not owner approval.
+static func _bird_native_receipts() -> Dictionary:
+	var f := FileAccess.open("res://data/bird_native_receipts.json", FileAccess.READ)
+	var parsed: Variant = JSON.parse_string(f.get_as_text()) if f else {}
+	return parsed if parsed is Dictionary else {}
+
+static func _bird_native_path(id: String, mobile: bool, receipts: Dictionary) -> String:
+	var row: Variant = receipts.get(id, {})
+	if not row is Dictionary: return ""
+	var quality := "mobile" if mobile else "pc"
+	var item: Variant = row.get(quality, {})
+	if not item is Dictionary: return ""
+	var sha := str(item.get("sha256", "")).to_lower()
+	if sha.length() != 64 or not sha.is_valid_hex_number(false): return ""
+	# No arbitrary paths and no legacy res://assets/animals/<id>.glb fallback.
+	var p := "res://assets/birds_native/%s/%s_%s.glb" % [id, quality, sha]
+	return p if ResourceLoader.exists(p) else ""
+
 static func approved_hunt_birds() -> Array:
 	var f := FileAccess.open("res://data/animal_ready.json", FileAccess.READ)
 	var approved: Variant = JSON.parse_string(f.get_as_text()) if f else []
 	if not approved is Array: return []
-	return approved.filter(func(id): return FLYING_BIRDS.has(id) and ResourceLoader.exists("res://assets/animals/%s.glb" % id))
+	var receipts := _bird_native_receipts()
+	return approved.filter(func(id): return FLYING_BIRDS.has(id) and not _bird_native_path(str(id), false, receipts).is_empty() and not _bird_native_path(str(id), true, receipts).is_empty())
+
+static func bird_model_path(id: String, mobile: bool) -> String:
+	if not approved_hunt_birds().has(id): return ""
+	return _bird_native_path(id, mobile, _bird_native_receipts())
 
 ## Roll stays at 6 and rare results stay intact. Only an approved common bird can fill a common slot.
 static func hunt_bird_first_wave(rolled: Array, common: Array, rare: Array, ready: Array, seed_n: int) -> Array:
