@@ -81,7 +81,7 @@ func _ready() -> void:
 	if _smoke_events_only or not load_game():
 		new_game(nation_id)
 
-func new_game(nid: String) -> void:
+func new_game(nid: String, origin_id := "") -> void:
 	appearance_hint = {}
 	nation_id = nid
 	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
@@ -110,6 +110,8 @@ func new_game(nid: String) -> void:
 	quests_done = {}
 	reported = {}
 	saga = Saga.fresh()
+	var origin_data: Dictionary = load("res://scripts/origin.gd").get_info(origin_id)
+	if not origin_data.is_empty(): saga.origin = origin_id
 	era = 1
 	careers = Careers.fresh()
 	order = {}
@@ -119,7 +121,10 @@ func new_game(nid: String) -> void:
 	harbor_seen = {}
 	harbor_trade = {}
 	harbor_boost = {}
-	fame = 0
+	# 원본 State.new / Core.server: 시작 혜택은 새 게임에만 한 번 적용한다.
+	coins += int(origin_data.get("coins", 0))
+	fame = int(origin_data.get("fame", 0))
+	supplies = mini(MAX_SUPPLIES, supplies + int(origin_data.get("supplies", 0)))
 	license = 0
 	title = 0
 	morale = 80
