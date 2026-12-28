@@ -147,7 +147,15 @@ def outline(name):   # 시트에서 몸만 오려 낸 가림막(1000×500 눈금
     from PIL import Image
     from scipy import ndimage as nd
     im=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',name+'.png')).convert('RGB')).astype(float); im=im[:im.shape[0]//2]
-    bg=np.median(np.concatenate([im[:18].reshape(-1,3),im[:, :14].reshape(-1,3),im[:,-14:].reshape(-1,3)]),0); d=np.abs(im-bg).max(2); sat=im.max(2)-im.min(2); fg=nd.binary_opening((d>34)|(sat>30),iterations=1); fg=nd.binary_closing(np.pad(fg,20),iterations=9)[20:-20,20:-20] if name in('zebra','reindeer','sheep') else fg; fg=nd.binary_fill_holes(fg) if name in('reindeer','sheep') else fg; lb,n=nd.label(fg); big=1+np.argmax(nd.sum(fg,lb,range(1,n+1))); fg=lb==big; ho=nd.binary_fill_holes(fg)&~fg; hl,hn=nd.label(ho); sz=nd.sum(ho,hl,range(1,hn+1)) if hn else []; fg=fg|np.isin(hl,[i+1 for i,a_ in enumerate(sz) if a_<fg.size*.0025]); return im,fg   # 다리 사이 빈 곳은 채우지 않는다
+    bg=np.median(np.concatenate([im[:18].reshape(-1,3),im[:, :14].reshape(-1,3),im[:,-14:].reshape(-1,3)]),0); d=np.abs(im-bg).max(2); sat=im.max(2)-im.min(2)
+    # 밝은 회색 배경에서는 옅은 털도 배경 편차로 분리한다.
+    if im.shape[1]<=512 and 180<bg.mean()<235 and np.ptp(bg)<10:
+        fg=nd.binary_closing(np.pad(d>18,4),iterations=4)[4:-4,4:-4]
+    else:
+        fg=nd.binary_opening((d>34)|(sat>30),iterations=1)
+    fg=nd.binary_closing(np.pad(fg,20),iterations=9)[20:-20,20:-20] if name in('zebra','reindeer','sheep') else fg; fg=nd.binary_fill_holes(fg) if name in('reindeer','sheep') else fg; lb,n=nd.label(fg)
+    if not n: raise SystemExit(f'{name}: 동물 윤곽이 없습니다')
+    big=1+np.argmax(nd.sum(fg,lb,range(1,n+1))); fg=lb==big; ho=nd.binary_fill_holes(fg)&~fg; hl,hn=nd.label(ho); sz=nd.sum(ho,hl,range(1,hn+1)) if hn else []; fg=fg|np.isin(hl,[i+1 for i,a_ in enumerate(sz) if a_<fg.size*.0025]); return im,fg   # 다리 사이 빈 곳은 채우지 않는다
 def polymask(n,shape,horn=False):   # 그림에서 뺄 자리: 귀(몸 모양에서), 뿔(무늬에서)
     from PIL import Image,ImageDraw
     h,w=shape; im=Image.new('1',(w,h)); d=ImageDraw.Draw(im); f=lambda P:[(x*w/1000,y*h/500) for x,y in P]
@@ -207,7 +215,7 @@ def slices(s,J,N=46):
     k_=np.where(near&(np.arange(len(X))<28))[0]
     if len(k_): i0,i1=max(1,k_[0]-1),min(len(X)-2,k_[-1]+1); lim=np.interp(np.arange(len(X)),[i0,i1],[up[i0],up[i1]]); up[k_]=np.minimum(up[k_],lim[k_])
     f=lambda v:nd.gaussian_filter1d(nd.median_filter(v,3,mode='nearest'),1.0,mode='nearest'); up[1:],dn[1:]=f(up)[1:],f(dn)[1:]; x0=(r['chest'][0]+r['pelvis'][0])/2; m=r['m']; wm,wn,wt=WID.get(n,(.75,.58,.74)); fu=.020*s['fur']*s['scale']
-    sheet=n in HD.H_
+    sheet=s.get('_head_sheet',False)
     if sheet: hk,hR,hT=HD.fit(n,r); fw=HD.widths(n); hh_=HD.H_[n]; ye=hh_[1][1]; fmax=np.interp(ye,np.arange(len(fw)),fw); fmax=min(fmax,hh_[2]*{'lion':1.55,'sheep':1.45,'bear':2.0,'bison':1.4}.get(n,1.9))
     if sheet:   # 눈이 정면 그림과 옆 그림에서 같은 자리에 오도록 눈 언저리 폭을 맞춘다
         ey_=np.array(r['eye'],float); eq=float(np.clip(((ey_-no)@nrm(he-no))/np.linalg.norm(he-no),.30,.95)); ie=int(np.argmin(np.abs(u/hd-eq))); ce=C[ie]+nn[ie]*(up[ie]-dn[ie])/2; tt=float(np.clip(((ey_-ce)@nn[ie])/((up[ie]+dn[ie])/2),-.86,.86)); We=min(hh_[2]/np.sqrt(1-tt*tt),fmax*1.12)
@@ -263,6 +271,11 @@ def flesh(s,J):   # (함수, 뼈, 붙는 부드러움). 해부 순서: 몸통 �
     return out
 
 def build(s):
+    import heads as HD
+    # 머리 표식만 있고 별도 그림이 없으면 기존 전신 원화 기반 단면과 귀를 사용한다.
+    ref=s.get('ref')
+    s['_head_sheet']=ref in HD.H_ and os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',ref+'_head.png'))
+    if ref in HD.H_ and not s['_head_sheet']: print(ref,'머리 전용 원화 없음: 전신 원화 사용')
     J,P,N=rig(s); S=s['scale']; fl=flesh(s,J); clip=lambda p,F:F
     if s.get('slice'):   # 원화 윤곽 밖으로 나간 살은 깎는다(꼬리는 그대로)
         from scipy import ndimage as nd
@@ -356,9 +369,9 @@ def extras(s,J,N,dist):
         p,t,n=g; a=p[t]; col=np.array(col,float); d_h=np.linalg.norm(p-p[:max(4,len(p)//30)].mean(0),axis=1); col=(col if col.ndim==2 else np.tile(col,(len(p),1)))*(1.12-.62*np.clip(d_h/max(d_h.max(),1e-6),0,1)**2+.16*np.sin(d_h/max(d_h.max(),1e-6)*70))[:,None] if part=='horn' and len(p)>100 else col; fc=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); t=t[:,::-1] if (fc*n[t[:,0]]).sum()<0 else t; W=np.zeros((len(p),len(N))); W[:,B[bone]]=1; col=np.array(col) if np.ndim(col)==2 else np.tile(col,(len(p),1)); cb=np.tile(V(0,.1,-1) if comb is None else comb,(len(p),1)); parts[part].append((p,t,n,W,col,np.full(len(p),fur*S0),nrm(cb-(cb*n).sum(1,keepdims=True)*n)))
     for sd,x in(('l',1),('r',-1)):
         u=HR@nrm(V(.62*x,.10,.78)); o_=h+v(.022*x,.0165,.070); g_=np.linspace(0,.16*S,200); d_=dist(o_+g_[:,None]*u); EY=s.get('eyeyz'); o_,u=(o_,u) if EY is None else (V(0,EY[0],EY[1]),V(x*1.,0,0)); g_=g_ if EY is None else np.linspace(.004*S,.16*S,300); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-.0060*S); R_e=.0135*S
-        if s.get('slice') and s['ref'] in HD_().H_:
+        if s.get('slice') and s.get('_head_sheet',False):
             hk,_,_=HD_().fit(s['ref'],REF[s['ref']]); m_=REF[s['ref']]['m']; ex=HD_().H_[s['ref']][2]/hk*m_; R_e=max(.0045,{'rabbit':22,'cat':21,'cow':17,'horse':18,'deer':17,'cheetah':17}.get(s['ref'],14)/hk*m_); u=nrm(V(.75*x,0,.66)) if ex/max(abs(ex),1e-6) and s['coat'] in('cat','tiger','lion','leopard','wolf','fox','dog','bear') else nrm(V(1.*x,0,.30)); o_=V(ex*x*.55,EY[0],EY[1]-.02*S); g_=np.linspace(0,.30*S,400); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-R_e*.62)
-        g=ball(c,V(1,1,1.)*R_e,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)) if not s.get('slice') else u; k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head') if not(s.get('slice') and s['ref'] in HD_().H_) else None
+        g=ball(c,V(1,1,1.)*R_e,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)) if not s.get('slice') else u; k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head') if not(s.get('slice') and s.get('_head_sheet',False)) else None
         # 귀: 앞이 움푹한 세모
         e=J['ear_'+sd]; H_=(.098 if not s['round'] else .078)*S*s['ear']; rows=[]; nr=9; ns=9
         for i in range(nr):
@@ -369,7 +382,7 @@ def extras(s,J,N,dist):
         for i in range(nr-1):
             for k in range(ns-1): a=i*ns+k; t+=[[a,a+1,a+ns],[a+1,a+ns+1,a+ns]]
         t=np.array(t); a=p[t]; fn=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros_like(p); [np.add.at(n,t[:,i],fn) for i in range(3)]; n=nrm(n); n=n if n[:,2].mean()<0 else -n
-        if s.get('slice') and s['ref'] in HD_().H_:   # 정면 원화의 귀 윤곽을 그대로 세운다
+        if s.get('slice') and s.get('_head_sheet',False):   # 정면 원화의 귀 윤곽을 그대로 세운다
             HD=HD_(); r=REF[s['ref']]; hk,hR,hT=HD.fit(s['ref'],r); G,Le=HD.ear(s['ref']); m_=r['m']/hk; ro,co=G.shape[:2]; ba=np.array(HD.H_[s['ref']][4],float); p=np.zeros((ro,co,3)); xe=np.array(HD.H_[s['ref']][1],float); fl_=bool(s['flop'])
             y0_=(r['g']-r['eye'][1])*r['m']+(xe[1]-ba[1])*m_; z0_=e[2]
             for i in range(ro):
@@ -409,7 +422,7 @@ def extras(s,J,N,dist):
     if s['tusk']:
         for x in(1,-1): add('horn',spike(h+v(.026*x*mw,-.058,.190*m),h+v(.050*x*mw,.012,.200*m),.0080*S,bend=v(.016*x,-.004,.016)),V(.80,.74,.60),'jaw')
     for i in (range(-2,3) if not s.get('slice') else ()): add('horn',spike(h+v(.0045*i,-.040,.236*m-.0012*i*i),h+v(.0045*i,-.051,.239*m-.0012*i*i),.0026*S),V(.80,.74,.60),'head')
-    if not (s.get('slice') and (s.get('hoof') or s['ref'] in HD_().H_)): add('eyes',ball((lambda g_:V(0,J['nose'][1]+.016*S,g_[np.argmax(dist(np.stack([0*g_,0*g_+J['nose'][1]+.016*S,g_],1))<0)]-.004*S))(np.linspace(h[2]+.5*S,h[2],600)),V(.0165*mw,.0125*mw**.5,.0125)*S*(.66 if s['coat'] in('tiger','lion','leopard') else 1)),V(.20,.085,.075) if s['coat'] in('tiger','lion','leopard') else V(.012,.011,.012),'head')
+    if not (s.get('slice') and (s.get('hoof') or s.get('_head_sheet',False))): add('eyes',ball((lambda g_:V(0,J['nose'][1]+.016*S,g_[np.argmax(dist(np.stack([0*g_,0*g_+J['nose'][1]+.016*S,g_],1))<0)]-.004*S))(np.linspace(h[2]+.5*S,h[2],600)),V(.0165*mw,.0125*mw**.5,.0125)*S*(.66 if s['coat'] in('tiger','lion','leopard') else 1)),V(.20,.085,.075) if s['coat'] in('tiger','lion','leopard') else V(.012,.011,.012),'head')
     if s.get('slice'):
         Z=[z for z in s['_sl'] if .10<z[6]<.52]; c=sum(z[0] for z in Z)/len(Z); u=nrm(Z[0][0]-Z[-1][0]); H=np.mean([z[2] for z in Z]); Wd=np.mean([z[3] for z in Z]); l_=np.linalg.norm(Z[0][0]-Z[-1][0])/2; up=np.cross(u,V(1,0,0)); up=up if up[1]>0 else -up; R_=align(V(0,0,1.),u); add('mouth',ball(c-up*H*.10,V(Wd*.10,H*.05,l_*.3),R_),V(.22,.055,.05),'head')
     else:
@@ -561,7 +574,7 @@ def write(s,out):
     if s.get('ref'): r=REF[s['ref']]; x0=(r['chest'][0]+r['pelvis'][0])/2; s['eyeyz']=((r['g']-r['eye'][1])*r['m'],(x0-r['eye'][0])*r['m'])
     import heads as HD
     J,P,N,v,t,n,W,dist=build(s); S=s['scale']; ln,col,cb=coat(s,J,v,n,dist); print(s['name'],'원화 겹침 전체 %.3f 머리 %.3f'%score(s,v,t)) if s.get('ref') and s['ref'] in REF else None; 
-    if s['ref'] in HD.H_ and s.get('slice'):
+    if s['_head_sheet'] and s.get('slice'):
         r_=REF[s['ref']]; no_,he_=np.array(r_['nose'],float),np.array(r_['head'],float); ax_=he_-no_; Pb=np.stack([x0-v[:,2]/r_['m'],r_['g']-v[:,1]/r_['m']],1); qh=((Pb-no_)@ax_)/(ax_@ax_); dn_=np.linalg.norm(Pb-no_,axis=1)/np.linalg.norm(ax_); wob_=noise(v/S,14)*.25; hw=(1-sm(.95,1.55,np.maximum(qh,dn_*.86)+wob_-.12)); hk_,hR_,hT_=HD.fit(s['ref'],r_); fg_=HD.sheet(s['ref'])[1][:,:500]; fu_=fg_[::-1].cumsum(0)[::-1]>0; in_=HD.nd.distance_transform_edt(np.pad(fu_,2,mode='edge'))[2:-2,2:-2]; hp_=hT_(Pb); ins=HD.nd.map_coordinates(in_,[np.clip(hp_[:,1],0,fg_.shape[0]-1),np.clip(hp_[:,0],0,499)],order=1); ins=np.where((hp_[:,1]<0)|(hp_[:,1]>=fg_.shape[0]),0,ins); hw=hw*np.where(qh<.62,1,sm(3,26,ins)); s['_hw']=hw   # 머리 원화가 끝나는 곳(목 잘린 자리)에서는 몸 무늬로 넘어간다
     parts={'body':(v,t,n,W,col,ln,cb)}; parts.update(extras(s,J,N,dist)); g=Glb(); j=g.j; B={x:i for i,x in enumerate(N)}
     j['nodes'].append({'name':s['name'],'children':[1]})
