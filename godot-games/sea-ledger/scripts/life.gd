@@ -137,6 +137,33 @@ static func spawns(seed_n: int, common: Array, rare: Array) -> Array:
 		out.append(common[next.call(common.size())])
 	return out
 
+## 조우 목록의 종/수/희귀 확률은 그대로 두고, 처음 세 마리에서 같은 종 반복을 줄인다.
+## 기존 지역표의 늑대·곰만 제한된 본토 항구에서 먼저 보이게 한다.
+## 섬/대양권처럼 원판 서식지가 의심되는 곳은 기존 희귀 조우 순서 그대로(새 종 추가 없음).
+const HUNT_RARE_EARLY := {
+	"wolf": ["lisbon", "porto", "seville", "cadiz", "rouen", "bordeaux", "marseille", "la_rochelle", "bergen", "stockholm", "helsinki", "oslo", "gothenburg", "gdansk", "tallinn", "riga", "koenigsberg", "st_petersburg", "quebec", "boston", "philadelphia", "new_york", "vancouver"],
+	"bear": ["gothenburg", "quebec", "boston", "philadelphia", "new_york", "vancouver", "incheon", "ningbo"]
+}
+static func hunt_first_wave(rolled: Array, rare: Array, port_id: String) -> Array:
+	var out := rolled.duplicate()
+	var rare_slot := out.size() - 1 if not out.is_empty() and rare.has(out[-1]) else -1
+	if rare_slot >= 3 and HUNT_RARE_EARLY.get(str(out[-1]), []).has(port_id):
+		var q = out[2]
+		out[2] = out[-1]
+		out[-1] = q
+		rare_slot = 2
+	var seen := {}
+	for i in mini(3, out.size()):
+		if i != rare_slot and seen.has(out[i]):
+			for j in range(i + 1, out.size()):
+				if j == rare_slot or seen.has(out[j]): continue
+				var q = out[i]
+				out[i] = out[j]
+				out[j] = q
+				break
+		seen[out[i]] = true
+	return out
+
 ## 모델이 있는 짐승만 나온다(assets/beasts = 원화로 만든 네발짐승, assets/animals = 그 밖). 하나도 없으면 사냥은 닫힌다.
 static func has_beast(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/animals/%s.glb" % id) or ResourceLoader.exists("res://assets/beasts/%s.glb" % id)
@@ -150,7 +177,8 @@ static func hunt_start(seed_n: int) -> Dictionary:
 	if not _day_use("hunt", int(data().hunt.per_day)):
 		return {}
 	GameState.save_game()
-	return {"ground": here().ground, "spawns": spawns(seed_n, here().common.filter(has_beast), here().rare.filter(has_beast)), "duration": float(data().hunt.duration)}
+	var rare: Array = here().rare.filter(has_beast)
+	return {"ground": here().ground, "spawns": hunt_first_wave(spawns(seed_n, here().common.filter(has_beast), rare), rare, GameState.port_id), "duration": float(data().hunt.duration)}
 
 ## kills = [{i, head}]
 static func hunt_finish(run: Dictionary, kills: Array, elapsed: float) -> Dictionary:
