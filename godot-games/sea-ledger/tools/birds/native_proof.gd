@@ -62,7 +62,7 @@ func run():
 	var tris:=0
 	for m in model.find_children("*","MeshInstance3D",true,false):
 		for si in m.mesh.get_surface_count():tris+=m.mesh.surface_get_arrays(si)[Mesh.ARRAY_INDEX].size()/3
-	model.scale=Vector3.ONE*.432
+	model.scale=Vector3.ONE*(.468 if files.size()>1 and files[1]=="duck" else .432)
 	hold.position=Vector3(0,1.88,-7.2);hold.rotation.y=PI/2
 	pose(ap,sk,"Idle",.2)
 	var idle:=measure(model,sk,cam)
