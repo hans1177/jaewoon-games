@@ -9,10 +9,14 @@ static func _smooth(v: float) -> float:
 	var t := clampf(v, 0.0, 1.0)
 	return t*t*(3.0-2.0*t)
 
+static func _mask(pos:Vector3)->float:
+	var z:=-pos.z
+	return _smooth((z-370.0)/75.0)*_smooth((1100.0-z)/80.0)*_smooth((1150.0-absf(pos.x))/100.0)*_smooth((pos.y-5.0)/12.0)
+
 static func _delta(pos: Vector3, brushes: Array, relief: float, slope: float) -> float:
 	var z := -pos.z
 	# Fade out before near/far overlap; preserve ocean edge and low/water cells.
-	var mask := _smooth((z-370.0)/75.0)*_smooth((1100.0-z)/80.0)*_smooth((1150.0-absf(pos.x))/100.0)*_smooth((pos.y-5.0)/12.0)
+	var mask := _mask(pos)
 	var d := (relief-1.0)*maxf(0.0,pos.y-5.0)
 	for b: Dictionary in brushes:
 		var center := Vector2(float(b.x),float(b.z))
@@ -26,8 +30,10 @@ static func _valid(settings: Dictionary) -> bool:
 	var slope := float(settings.get("slope",1.0))
 	var density := float(settings.get("density",1.0))
 	var weathering := float(settings.get("weathering",1.0))
-	if not is_finite(relief) or not is_finite(slope) or not is_finite(density) or not is_finite(weathering): return false
-	if relief < 0.8 or relief > 1.2 or slope < 0.7 or slope > 2.0 or density < 0.0 or density > 1.0 or weathering < 0.8 or weathering > 1.2: return false
+	var erosion:=float(settings.get("erosion",0.0))
+	var wetness:=float(settings.get("wetness",0.0))
+	if not is_finite(relief) or not is_finite(slope) or not is_finite(density) or not is_finite(weathering) or not is_finite(erosion) or not is_finite(wetness): return false
+	if relief < 0.8 or relief > 1.2 or slope < 0.7 or slope > 2.0 or density < 0.0 or density > 1.0 or weathering < 0.8 or weathering > 1.2 or erosion<0.0 or erosion>1.0 or wetness<0.0 or wetness>1.0: return false
 	var brushes: Array = settings.get("brushes",[])
 	if brushes.size() > MAX_BRUSHES: return false
 	for b in brushes:
@@ -82,13 +88,31 @@ static func compose(city: Node3D, settings: Dictionary) -> Dictionary:
 	var relief:=float(settings.get("relief",1.0))
 	var slope:=float(settings.get("slope",1.0))
 	var weathering:=float(settings.get("weathering",1.0))
+	var erosion:=float(settings.get("erosion",0.0))
+	var wetness:=float(settings.get("wetness",0.0))
 	var density:=float(settings.get("density",1.0))
 	var changed:=0
+	# Compute erosion from unchanged-neighbor sculpted grid, not in-place order.
+	var sculpted:PackedVector3Array=original.duplicate()
+	for i in range(sculpted.size()): sculpted[i].y+=_delta(original[i],brushes,relief,slope)
+	var nx:=110 if original.size()==2553 else 260
+	var nz:=22 if nx==110 else 60
+	var depression:=PackedFloat32Array()
+	depression.resize(verts.size())
 	var protected_changed:=0
 	var max_delta:=0.0
 	for i in range(verts.size()):
 		var v:=verts[i]
-		var d:=_delta(v,brushes,relief,slope)
+		var d:=sculpted[i].y-v.y
+		var ix:=i%(nx+1)
+		var iz:=int(i/(nx+1))
+		if ix>0 and ix<nx and iz>0 and iz<nz:
+			var avg:float=(sculpted[i-1].y+sculpted[i+1].y+sculpted[i-nx-1].y+sculpted[i+nx+1].y)*0.25
+			var curvature:=avg-sculpted[i].y
+			# Smooth local crests and fill very small depressions: bounded erosion,
+			# not a hydrology simulator. Mark retained low pockets for material.
+			d+=clampf(curvature,-6.0,6.0)*erosion*0.65*_mask(v)
+			depression[i]=clampf(curvature/7.5,0.0,1.0)*_mask(v)
 		if absf(d)>0.00001:
 			changed+=1
 			max_delta=maxf(max_delta,absf(d))
@@ -99,6 +123,7 @@ static func compose(city: Node3D, settings: Dictionary) -> Dictionary:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(verts.size()):
 		if colors.size()==verts.size(): st.set_color(colors[i])
+		st.set_uv2(Vector2(depression[i],_mask(original[i])))
 		st.add_vertex(verts[i])
 	for idx in indices: st.add_index(idx)
 	st.generate_normals()
@@ -107,11 +132,41 @@ static func compose(city: Node3D, settings: Dictionary) -> Dictionary:
 	candidate.mesh=st.commit()
 	candidate.transform=old.transform
 	candidate.material_override=old.material_override
+	var material_ready:=false
 	if old.material_override is ShaderMaterial:
 		var mat:ShaderMaterial=old.material_override.duplicate()
 		var strata:Variant=mat.get_shader_parameter("strata")
 		if strata is float: mat.set_shader_parameter("strata",clampf(strata*weathering,0.0,1.2))
+		# Existing source texture atlas only. Stage a small shader derivation
+		# matching the exact actual code anchors, never edit source/runtime shader.
+		var src_shader:Shader=old.material_override.shader
+		var shader_code:=src_shader.code if src_shader else ""
+		var uniform_anchor:="varying vec3 lp;"
+		var vertex_anchor:="void vertex() {"
+		var wet_anchor:="ALBEDO = c * 0.85; ROUGHNESS ="
+		var anchors_ok:=shader_code.count(uniform_anchor)==1 and shader_code.count(vertex_anchor)==1 and shader_code.count(wet_anchor)==1
+		material_ready=mat.get_shader_parameter("tex") is TextureLayered and mat.get_shader_parameter("nrm") is TextureLayered and anchors_ok
+		if wetness>0.0:
+			if not material_ready:
+				candidate.free()
+				return {"decision":"HOLD_EXACT_MATERIAL_OR_SHADER_UNAVAILABLE"}
+			var derived:=Shader.new()
+			var code:=shader_code.replace(uniform_anchor,"uniform float vibe_wetness = 0.0;\nvarying vec2 vibe_surface;\n"+uniform_anchor)
+			code=code.replace(vertex_anchor,vertex_anchor+"\n\tvibe_surface = UV2;")
+			# Local rock/soil wetness based on retained concavity, slope and
+			# existing texture noise. No full-surface color shift.
+			code=code.replace(wet_anchor,"float vibe_damp = clamp(vibe_surface.x * vibe_surface.y * vibe_wetness * smoothstep(0.65, 0.95, up) * smoothstep(0.7, 1.25, mid), 0.0, 0.6); c *= mix(1.0, 0.62, vibe_damp); shine = max(shine, vibe_damp); "+wet_anchor)
+			derived.code=code
+			mat.shader=derived
+			# ShaderMaterial preserves compatible parameter bindings on swap;
+			# explicitly restore every original parameter to avoid defaults.
+			for u in src_shader.get_shader_uniform_list():
+				var pname:StringName=u.name
+				mat.set_shader_parameter(pname,old.material_override.get_shader_parameter(pname))
+			if strata is float: mat.set_shader_parameter("strata",clampf(strata*weathering,0.0,1.2))
+			mat.set_shader_parameter("vibe_wetness",wetness)
 		candidate.material_override=mat
+
 	candidate.cast_shadow=old.cast_shadow
 	var preview:=Node3D.new()
 	preview.name="VibePortTerrainReviewOnly"
@@ -148,4 +203,4 @@ static func compose(city: Node3D, settings: Dictionary) -> Dictionary:
 					tint.append(m.get_instance_color(i))
 				retained=xf.size()
 				Land.multi(preview,m.mesh,xf,tint,n.material_override,false)
-	return {"decision":"STAGED_GEOMETRY_REVIEW_ONLY","preview":preview,"mesh":candidate.mesh,"vertices":verts.size(),"triangles":indices.size()/3,"changedVertices":changed,"protectedChangedVertices":protected_changed,"maxHeightDelta":max_delta,"existingForest":existing,"retainedForest":retained,"clearanceRejected":clearance_rejected,"maxGroundOffsetError":max_ground_error,"noActivation":true}
+	return {"decision":"STAGED_GEOMETRY_REVIEW_ONLY","preview":preview,"mesh":candidate.mesh,"vertices":verts.size(),"triangles":indices.size()/3,"changedVertices":changed,"protectedChangedVertices":protected_changed,"maxHeightDelta":max_delta,"existingForest":existing,"retainedForest":retained,"clearanceRejected":clearance_rejected,"maxGroundOffsetError":max_ground_error,"materialReady":material_ready,"erosion":erosion,"wetness":wetness,"noActivation":true}
