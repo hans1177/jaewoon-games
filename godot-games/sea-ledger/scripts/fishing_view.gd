@@ -406,6 +406,7 @@ func _dart_fly(d: float) -> void:
 			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
 	phase = "haul"
 	haul_t = 0.0
+	prog = 0.0
 	good_t = 0.0
 	tension = 0.5
 
@@ -443,6 +444,7 @@ func _land() -> void:
 			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
 	phase = "haul"
 	haul_t = 0.0
+	prog = 0.0
 	good_t = 0.0
 	tension = 0.5
 
@@ -456,17 +458,21 @@ func _haul(d: float) -> void:
 	var ok := absf(tension - _zone()) < 0.17
 	if ok or empty:
 		good_t += d
-	# 당겨야 올라온다(오너 2026-12-28 00:03): 전에는 누르지 않아도 시간만 지나면 저절로 끌려와 당기는 보람이 없었다
-	if haul_t <= d * 1.5: prog = 0.0
-	prog += d / (1.4 if empty else HAUL) * (1.0 if empty else (1.35 if pulling and ok else (0.75 if pulling else (0.55 if ok else 0.12))))
+	# 그물은 초록 칸에서 자동 회수한다. 빈 그물과 작살은 기존 방식 유지.
+	if empty:
+		prog += d / 1.4
+	elif spear:
+		prog += d / HAUL * (1.35 if pulling and ok else (0.75 if pulling else (0.55 if ok else 0.12)))
+	elif ok:
+		prog += d / HAUL * 1.35
 	net.pull = clampf(prog, 0.0, 1.0)
-	idle_t = 0.0 if pulling or empty else idle_t + d
+	idle_t = 0.0 if pulling or empty or ok else idle_t + d
 	if idle_t > 1.1 and msg_t <= 0.0:
 		_say(L.t("FV_HOLD"))
 		idle_t = 0.0
 	pad.glow = "act" if not empty and tension < _zone() - 0.10 else ""
 	rope_t -= d
-	if rope_t <= 0.0 and pulling:
+	if rope_t <= 0.0 and (pulling if spear else ok and not empty):
 		Sfx.play("rope", -8.0, 0.9 + tension * 0.3)
 		rope_t = 0.28
 	var c: Vector3 = Vector3.ZERO if spear else net.center() - Vector3(0, 0.6, 0)
@@ -528,7 +534,7 @@ func _process(d: float) -> void:
 		return
 	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 	spent += d
-	if phase == "haul" and pulling: pulled += d
+	if phase == "haul" and (pulling if spear else absf(tension - _zone()) < 0.17): pulled += d
 	pad.keys[0].label = "PP_PULL" if phase == "haul" else "PP_THROW"
 	pad.keys[0].icon = "pull" if phase == "haul" else ("harpoon" if spear else "throw")
 	pad.keys[1].label = "FT_TO_NET" if spear else "FT_TO_SPEAR"   # 누르면 무엇이 되는지를 적는다

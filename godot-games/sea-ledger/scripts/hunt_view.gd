@@ -43,6 +43,9 @@ var stoop := 0.0
 var bob := 0.0
 var flash := 0.0
 var hurt := 0.0
+const DODGE = preload("res://scripts/land_rules.gd").MOVES.dodge
+var dodge_at := -10.0
+var dodge_dir := Vector2.ZERO
 var creep := 0.0
 var beasts: Array = []
 var next_i := 0
@@ -95,12 +98,19 @@ func open(r: Dictionary) -> void:
 	pad = Pad.new()
 	pad.keys = [{"id": "shoot", "label": "PP_SHOOT", "icon": "shoot", "at": Vector2(92, 104), "r": 56, "axis": JOY_AXIS_TRIGGER_RIGHT},
 		{"id": "crouch", "label": "PP_CROUCH", "icon": "crouch", "at": Vector2(214, 72), "r": 38, "joy": JOY_BUTTON_B, "key": KEY_C, "toggle": true}]
+	pad.keys.append({"id": "dodge", "label": "LB_DODGE", "icon": "dodge", "at": Vector2(82, 229), "r": 38, "joy": JOY_BUTTON_X, "key": KEY_R})
 	var ok_arms := unlocked()
 	arm = str(L._load_settings().get("hunt_arm", "")) if not run.get("lesson", false) else "bow"
 	if not ok_arms.has(arm): arm = ok_arms[-1]
 	if ok_arms.size() > 1: pad.keys.append({"id": "swap", "label": "HA_" + arm.to_upper(), "icon": "swap", "at": Vector2(196, 172), "r": 34, "joy": JOY_BUTTON_Y, "key": KEY_Q})
 	pad.down.connect(func(id):
 		if id == "shoot": aiming = true
+		elif id == "dodge" and not over and kcam.is_empty() and t - dodge_at >= DODGE.cd:
+			dodge_at = t
+			var dir: Vector2 = pad.move
+			if dir.length() < 0.2: dir = Vector2.RIGHT
+			dodge_dir = Vector2(dir.x, -dir.y).normalized().rotated(-yaw)
+			Sfx.play("whoosh")
 		elif id == "swap": _swap_arm())
 	pad.up.connect(func(id):
 		if id == "shoot" and aiming:
@@ -678,7 +688,9 @@ func _think(b: Dictionary, d: float) -> void:
 			else: b.dir = toward
 			if b.beast and dist <= 9.0: b.beast.body.low = 0.0
 			b.near = dist < 6.0
-			if dist < 2.0:
+			if dist < 2.0 and t - dodge_at < DODGE.invuln:
+				_run(b)
+			elif dist < 2.0:
 				hurt = 1.0
 				shake = 1.0
 				left = maxf(0.0, left - 7.0)
@@ -891,6 +903,7 @@ func _move(d: float) -> void:
 	var low: bool = pad.held("crouch")
 	var top := (1.5 if low else 3.6) * (0.25 if aiming else 1.0)
 	var want := (Vector2(-sin(yaw), -cos(yaw)) * mv.y + Vector2(cos(yaw), -sin(yaw)) * mv.x).limit_length(1.0) * top
+	if t - dodge_at < DODGE.invuln: want = dodge_dir * 9.0
 	vel = vel.lerp(want, 1.0 - exp(-13.0 * d))
 	var was := Vector2(px, z)
 	px = clampf(px + vel.x * d, -FAR, FAR)

@@ -780,8 +780,8 @@ NB_SK_CUTLASS_FLURRY,베기 연타,Cutlass flurry,連続斬り,连斩
 NB_SK_PISTOL_VOLLEY,총병 연사,Pistol volley,銃兵連射,手枪齐射
 NB_SK_RALLY,사기 고양,Rally,士気高揚,鼓舞
 NB_SK_SURGEON,군의관,Surgeon,軍医,军医
-NB_HINT,A·D 키  ·  W·S 돛  ·  스페이스 누르고 있다 놓기 = 조준 포격,A/D rudder · W/S sails · hold and release Space to aim and fire,A・D 舵  ·  W・S 帆  ·  スペース長押しで照準、離して発射,A·D 舵 · W·S 帆 · 按住空格瞄准，松开开炮
-NB_HINT_M,왼쪽 끌기 = 배 돌리기·돛  ·  포격 누르고 있다 놓기,Drag left to steer · hold and release Fire,左ドラッグで操船 · 砲撃は長押しして離す,左侧拖动操船 · 按住开炮再松开
+NB_HINT,WASD 이동 · 기본 자동 포격 · 기술은 직접 사용,WASD steer · Auto fire · Use skills,WASDで操船・自動砲撃・技は手動,WASD操船 · 自动开炮 · 手动技能
+NB_HINT_M,패드 방향으로 이동 · 자동 포격 · 기술은 직접 사용,Drag to steer · Auto fire · Tap skills,パッドで操船・自動砲撃・技は手動,摇杆操船 · 自动开炮 · 手动技能
 NB_HINT_BOARD,바늘이 초록 칸에 올 때 돌격!,Strike when the needle hits green!,針が緑に来たら突撃！,指针到绿色时突击！
 NB_TURN,옆면을 적에게 돌려!,Turn your broadside to them!,舷側を敵に向けろ！,把舷侧转向敌人！
 NB_EVADING,바람을 타고 급선회!,Hard turn with the wind!,風に乗って急旋回！,乘风急转！
@@ -1919,7 +1919,7 @@ CF_THROW_T,물고기 그림자 위를 눌러 그물을 던져,Tap on the shadow 
 CF_THROW_P,왼쪽 스틱으로 물고기 그림자를 겨누고 A 로 던져,Aim at the fish shadow with the left stick and cast with A,左スティックで魚の影を狙い A で投げる,左摇杆瞄准鱼影 按 A 撒网
 CF_THROW_M,물고기 그림자 위를 눌러 그물을 던져,Click on the shadow of the fish to cast,魚の影の上をクリックして網を投げる,点击鱼影撒网
 CF_PULL,꾹 누르면 밧줄이 당겨지고 떼면 풀려,Hold to pull the rope. Release to slacken,長押しで綱を引き 離すとゆるむ,按住拉绳 松开放松
-CF_GREEN,눈금을 초록 칸에 오래 두면 그물이 안 찢어져,Keep the marker in the green and the net will not tear,目盛りを緑に保てば網は破れない,指针保持在绿格 网就不会破
+CF_GREEN,초록 칸에 맞추면 그물이 저절로 올라와,Stay in green to haul automatically,緑の中で網が自動で上がる,保持在绿色区就会自动收网
 CF_BIG,떼가 놀라 흩어지기 전에 조용히 가운데를 노려,Aim for the middle before the school scatters,群れが散る前に真ん中を狙え,趁鱼群散开前瞄准中央
 SET_MUSIC,음악 크기,Music volume,音楽の音量,音乐音量
 SET_SFX,효과음 크기,Sound volume,効果音の音量,音效音量
@@ -2141,7 +2141,7 @@ GF_FLOW,"부드러움","Smoothness","なめらかさ","流畅度"
 GF_CLEAR,"선명함","Sharpness","鮮明さ","清晰度"
 GF_BEST,"추천","Recommended","おすすめ","推荐"
 GF_AUTO,"고르면 바로 바뀐다. 느려지면 저절로 한 단계씩 낮춘다","Applies at once. Lowers itself if things slow down","すぐに反映。重くなると自動で一段ずつ下げる","立即生效。变慢时会自动逐级降低"
-FV_HOLD,"당기기를 눌러! 눈금을 초록 칸에 맞춰","Hold Pull! Keep the bar in the green","引くを押せ！目盛りを緑に合わせて","按住拉！让刻度保持在绿色区"
+FV_HOLD,눈금을 초록 칸에 맞춰!,Keep the marker in green!,目盛りを緑に合わせて！,让刻度保持在绿色区！
 HM2_BTN,"직접 몰고 가기","Steer it yourself","自分で舵を取る","亲自掌舵"
 HM2_SKIP,"그만 몰기","Let go","舵を離す","放手"
 HM2_START,"부표 사이를 지나가! 바람을 등지면 빨라","Pass between the buoys! Run with the wind","ブイの間を抜けろ！追い風が速い","从浮标之间穿过！顺风更快"
