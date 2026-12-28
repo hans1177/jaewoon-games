@@ -1626,6 +1626,9 @@ func _starter_progress(k: String, q: Dictionary) -> int:
 	match k:
 		"starter_crew": return saga.companions.size()
 		"starter_pet": return 0 if saga.get("pet", {}).is_empty() else 1
+		"starter_home":
+			var dr: Dictionary = saga.drama
+			return 1 if port_id == start_port(nation_id) and (dr.is_empty() or bool(dr.get("paid", false))) else 0
 		"starter_station": return 1 if saga.tour.get("seat") == true and not saga.stations.is_empty() else 0
 		"starter_support": return 1 if saga.stations.keys().any(func(st): return str(Saga.data().seat.get(str(saga.stations[st]), "")) == str(st)) else 0
 		"starter_cargo": return cargo_used()
@@ -1721,6 +1724,7 @@ func quest_claim(qid: String) -> Array:
 		return ["Q_NOT_YET", {}]
 	quests_active.erase(qid)
 	quests_done[qid] = true
+	if str(q.kind) == "starter_home": Homes.here(start_port(nation_id))
 	coins += int(q.rewardCoins)
 	fame += int(q.rewardFame)
 	var msgs: Array = [["Q_DONE_MSG", {"name": str(q.name), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]]
