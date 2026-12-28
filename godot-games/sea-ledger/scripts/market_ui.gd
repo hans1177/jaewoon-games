@@ -24,7 +24,11 @@ var tab := "goods"
 var tab_btns := {}
 var title: Label
 var head_box: Control
-var chips: HFlowContainer   # 상태 칩(돈·화물·선체·선원·보급·날짜)
+var chips: HBoxContainer   # five scrollable status counters; crew and items stay pinned
+var status_scroll: ScrollContainer
+var crew_menu: Button
+var item_menu: Button
+var settings_menu: Button
 var panel_box: PanelContainer
 var dim: ColorRect
 var banner: TextureRect
@@ -90,9 +94,8 @@ func _ready() -> void:
 	header = _label("", 19, INK)
 	header.visible = false
 	col.add_child(header)
-	chips = HFlowContainer.new()
-	chips.add_theme_constant_override("h_separation", 8)
-	chips.add_theme_constant_override("v_separation", 4)
+	chips = HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 4 if _narrow() else 8)
 	col.add_child(chips)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
@@ -129,6 +132,7 @@ func _ready() -> void:
 
 # ---------- 공통 메뉴 틀(PC): 큰 갈래 7 → 작은 탭 → 목록 · 장면 · 설명 (오너 2026-12-27 배치 시안) ----------
 var fr: Control
+var guide_header: Control    # 교역의 사고팔기 옆 한 줄 길잡이
 var sub_view: Control   # 우편함·발전 나무·화첩
 var items: Array = []                # 이번 화면의 카드들 [{head, body, buttons, art}]
 var picked := {}                     # 탭 → 고른 카드 이름
@@ -139,9 +143,54 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	fr = load("res://scripts/menu_frame.gd").new()
 	panel.add_child(fr)
-	for n in [title, close_btn, chips]:
+	for n in [title, close_btn]:
 		n.get_parent().remove_child(n)
 		fr.add_child(n)
+	# Global header shortcuts, not any category/submenu. Pinned even when status counters scroll.
+	chips.get_parent().remove_child(chips)
+	status_scroll = ScrollContainer.new()
+	status_scroll.name = "HeaderStatus"
+	status_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	status_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	status_scroll.follow_focus = true
+	status_scroll.scroll_deadzone = 6
+	fr.add_child(status_scroll)
+	# Existing brass/ink palette for the visible overflow affordance.
+	var bar := status_scroll.get_h_scroll_bar()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.15, 0.09, 0.04, 0.92)
+	track.set_corner_radius_all(3)
+	var grip := StyleBoxFlat.new()
+	grip.bg_color = Color(0.59, 0.40, 0.18)
+	grip.border_color = Color(0.83, 0.64, 0.31)
+	grip.set_border_width_all(1)
+	grip.set_corner_radius_all(3)
+	bar.add_theme_stylebox_override("scroll", track)
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]: bar.add_theme_stylebox_override(state, grip)
+	bar.custom_minimum_size.y = 7.0
+	status_scroll.add_child(chips)
+	chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	crew_menu = UISkin.button("", "ink", Vector2(58, 44))
+	crew_menu.name = "CompanionMenu"
+	crew_menu.icon = UISkin.icon("crew")
+	crew_menu.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	crew_menu.add_theme_font_size_override("font_size", 14)
+	crew_menu.pressed.connect(func(): chip_info("crew"))
+	fr.add_child(crew_menu)
+	item_menu = UISkin.button("", "ink", Vector2(90, 44))
+	item_menu.name = "PersonalItemsMenu"
+	item_menu.icon = UISkin.icon("personal_items")
+	item_menu.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	item_menu.add_theme_font_size_override("font_size", 14)
+	item_menu.pressed.connect(func():
+		if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _personal_items())
+	fr.add_child(item_menu)
+	settings_menu = UISkin.button("", "gold", Vector2(68, 44))
+	settings_menu.name = "GlobalSettingsMenu"
+	settings_menu.add_theme_font_size_override("font_size", 14)
+	settings_menu.pressed.connect(get_tree().current_scene.open_graphics)
+	fr.add_child(settings_menu)
+	fr.resized.connect(_layout_global_header)
 	scroll.get_parent().remove_child(scroll)
 	fr.book.get_node("Page").add_child(scroll)
 	fr.book.get_node("Page").move_child(scroll, 0)
@@ -177,8 +226,23 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	var c: String = CAT_OF.get(tab, "trade")
 	fr.unread = GameState.Post.fresh_count() > 0
 	fr.set_cat(c, (SUBS[c] as Array).map(func(q): return [q[0], L.t(q[1]), GameState.Post.fresh_count() if q[0] == "mail" else 0]), tab)
+	if tab == "goods" and is_instance_valid(guide_header):
+		fr.subs.add_child(guide_header)
+		fr.subs.set_deferred("size", Vector2(fr.book.size.x, 52 if _narrow() else 36))
+	else:
+		fr.subs.reset_size.call_deferred()
 	title.text = L.t({"trade": "CAT_TRADE", "story": "CAT_STORY", "quest": "CAT_ADVENTURE", "life": "CAT_LIFE", "ship": "CAT_SHIP", "port": "CAT_PORT", "book": "CAT_BOOK"}[c])
 	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
+	_layout_global_header()
+	if tab == "goods": return
+	fr.clear_side()
+	if items.is_empty(): return
+	var it: Dictionary = items[0]
+	for q in items: if q.head == picked.get(tab, ""): it = q
+	_side_fill(it)
+
+func _layout_global_header() -> void:
+	if not is_instance_valid(status_scroll): return
 	var nar := _narrow()
 	title.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	title.position = Vector2(50, 2) if nar else Vector2(80, 4)
@@ -188,16 +252,30 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	var cb := Vector2(84, 44) if nar else Vector2(96, 44)
 	close_btn.custom_minimum_size = cb
 	close_btn.size = cb
-	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), 0 if nar else 11)
-	chips.size = Vector2(minf(850.0, fr.size.x - (224 if nar else 380)), 44)
-	chips.position = Vector2(close_btn.position.x - 8 - chips.size.x, 0 if nar else 11)
-	chips.alignment = FlowContainer.ALIGNMENT_END
-	if tab == "goods": return
-	fr.clear_side()
-	if items.is_empty(): return
-	var it: Dictionary = items[0]
-	for q in items: if q.head == picked.get(tab, ""): it = q
-	_side_fill(it)
+	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), (fr.top.size.y - close_btn.size.y) * 0.5)
+	# Each pinned control keeps a dedicated hit area; only the five status counters may overflow by scrolling.
+	var header_h: float = fr.top.size.y
+	var h := minf(52.0, header_h) if nar else 44.0
+	var y := (header_h - h) * 0.5
+	settings_menu.text = L.t("TITLE_SETTINGS")
+	settings_menu.custom_minimum_size = Vector2(68 if nar else 80, h)
+	settings_menu.size = settings_menu.custom_minimum_size
+	settings_menu.position = Vector2(close_btn.position.x - settings_menu.size.x - 6, y)
+	item_menu.text = L.t("PI_MENU")
+	item_menu.tooltip_text = L.t("PI_TITLE")
+	item_menu.custom_minimum_size = Vector2(102 if nar else 140, h)
+	item_menu.size = item_menu.custom_minimum_size
+	item_menu.position = Vector2(settings_menu.position.x - item_menu.size.x - 6, y)
+	crew_menu.tooltip_text = L.t("CI_CREW")
+	crew_menu.custom_minimum_size = Vector2(80 if nar else 92, h)
+	crew_menu.size = crew_menu.custom_minimum_size
+	crew_menu.position = Vector2(item_menu.position.x - crew_menu.size.x - 6, y)
+	var status_left := 140.0 if nar else 260.0
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size.x = status_left - title.position.x - 4.0
+	status_scroll.position = Vector2(status_left, y)
+	status_scroll.size = Vector2(maxf(1.0, crew_menu.position.x - status_left - 6.0), header_h - y)
 
 func _side_fill(it: Dictionary) -> void:
 	var nar := _narrow()
@@ -1177,6 +1255,11 @@ func _chips(items: Array) -> void:
 	chips.tooltip_text = header.text
 	for it in items:
 		var warn: bool = it[2]
+		if it[0] == "crew" and is_instance_valid(crew_menu):
+			crew_menu.text = str(it[1])
+			crew_menu.tooltip_text = L.t("CI_CREW")
+			crew_menu.modulate = Color(1.0, 0.72, 0.65) if warn else Color.WHITE
+			continue
 		var pc := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.52, 0.13, 0.08) if warn else Color(0.27, 0.17, 0.09)
@@ -1218,10 +1301,11 @@ func _chips(items: Array) -> void:
 	mb.add_theme_font_size_override("font_size", 13 if nar else 17)
 	mb.pressed.connect(open_post)
 	chips.add_child(mb)
-	var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(68, 44))
-	settings.add_theme_font_size_override("font_size", 14)
-	settings.pressed.connect(get_tree().current_scene.open_graphics)
-	chips.add_child(settings)
+	if not is_instance_valid(settings_menu):
+		var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(68, 44))
+		settings.add_theme_font_size_override("font_size", 14)
+		settings.pressed.connect(get_tree().current_scene.open_graphics)
+		chips.add_child(settings)
 	mb.visible = fr == null   # 틀에서는 이야기 갈래에 우편함이 있다
 	if n > 0:
 		mb.pivot_offset = Vector2(75, 20)
@@ -2229,6 +2313,8 @@ const Faces = preload("res://scripts/faces.gd")
 
 ## 지금 이야기에서 할 일 한 줄 + 바로 가기
 func _guide_row() -> void:
+	if is_instance_valid(guide_header) and guide_header.get_parent() == null: guide_header.queue_free()
+	guide_header = null
 	var g: Dictionary = Saga.guide()
 	if g.is_empty():
 		return
@@ -2286,35 +2372,53 @@ func _guide_row() -> void:
 			if g.has("good"):
 				sel_gid = str(g.good)
 			return ["", {}], 110))
-	# 틀 교역판은 상품 설명만 오른쪽에 그린다. 길잡이를 상품 칸으로 만들면 행동 단추가 가려진다.
-	# 실행 가능한 목표는 모든 탭/쪽에서 하나의 작은 직접 행동 줄로 둔다.
-	if fr and action != "" and not btns.is_empty():
-		var box := PanelContainer.new()
-		box.set_meta("pin", true)
-		box.add_theme_stylebox_override("panel", UISkin.card(_narrow()))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		box.add_child(row)
-		var t := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14 if _narrow() else 16, INK)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		t.max_lines_visible = 3
-		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		t.tooltip_text = str(g.text)
-		row.add_child(t)
-		for b0 in btns:
-			b0.custom_minimum_size.y = 52
-			row.add_child(b0)
+	# 모든 탭에서 같은 한 줄 길잡이. 상품/의뢰 카드를 차지하지 않으며 긴 조건은 눌러 전체를 읽는다.
+	var nar := _narrow()
+	var in_header := fr != null and tab == "goods"
+	var strip_height := 52 if nar else (36 if in_header else 44)
+	var box := PanelContainer.new()
+	box.set_meta("pin", true)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var skin := UISkin.card(true)
+	skin.content_margin_left = 4
+	skin.content_margin_right = 4
+	skin.content_margin_top = 0
+	skin.content_margin_bottom = 0
+	box.add_theme_stylebox_override("panel", skin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var detail := Button.new()
+	detail.flat = true
+	detail.text = "%s · %s" % [L.t("GD_TITLE"), str(g.text)]
+	detail.icon = UISkin.icon("compass")
+	detail.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	detail.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	detail.expand_icon = true
+	detail.add_theme_constant_override("icon_max_width", 24 if nar else 28)
+	detail.add_theme_font_size_override("font_size", 15 if nar else 17)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: detail.add_theme_color_override(state, INK)
+	detail.custom_minimum_size = Vector2(0, strip_height)
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.clip_text = true
+	detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	detail.tooltip_text = str(g.text)
+	detail.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	detail.pressed.connect(func():
+		if fr:
+			msg.text = ""
+			_side({"head": L.t("GD_TITLE") + (" · " + str(g.who) if str(g.who) != "" else ""), "body": str(g.text), "facts": [], "buttons": [], "art": UISkin.icon("compass")}))
+	row.add_child(detail)
+	for b0 in btns:
+		b0.custom_minimum_size = Vector2(110 if nar else 120, strip_height)
+		b0.add_theme_font_size_override("font_size", 15 if nar else 17)
+		b0.clip_text = true
+		b0.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.add_child(b0)
+	if in_header:
+		guide_header = box
+	else:
 		list.add_child(box)
-		return
-	if action == "" and not bool(g.get("debt", false)) and (_narrow() and btns.is_empty() or fr and tab == "goods"):   # 폰: 일반 길잡이는 한 줄로
-		var one := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14, INK)
-		one.autowrap_mode = TextServer.AUTOWRAP_OFF
-		one.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		one.clip_text = true
-		list.add_child(one)
-		return
-	_card(L.t("GD_TITLE") + (" · " + str(g.who) if str(g.who) != "" else ""), str(g.text), btns, UISkin.icon("compass"), Color(0.86, 0.60, 0.16))
 
 
 ## 항로 선택까지만. 출항은 기존 해도의 단추에서 선장이 직접 결정한다.
