@@ -759,7 +759,7 @@ HV_FOOD,고기로 보급품 +{n},Meat: supplies +{n},肉で補給+{n},肉食补�
 FV_MISS,빈 그물이다. 앞질러 던지자,Empty net. Lead the school,空の網だ。先回りして投げよう,空网，要提前量
 FV_PERFECT,한가운데 덮쳤다!,Right on the school!,ど真ん中！,正中鱼群！
 FV_EDGE,가장자리에 걸렸다,Caught the edge,端にかかった,罩到了边缘
-FV_TORN,그물이 느슨해져 절반이 빠져나갔다,The net slackened; half escaped,網が緩み半分逃げた,网松了，跑掉一半
+FV_TORN,초록 유지율 55% 미만: 어획 절반,Under 55% in green: half catch,緑の維持率55%未満：漁獲半分,绿色区维持率不足55%：渔获减半
 FV_PULL,누르면 당겨진다,Hold to pull,押すと引く,按住拉网
 FV_COUNT,물고기 {n} · 그물 {h}/{all},Fish {n} · hauls {h}/{all},魚 {n}・網 {h}/{all},鱼 {n} · 网 {h}/{all}
 FV_FULL,만선!,A full catch!,大漁！,满载而归！
@@ -2155,7 +2155,7 @@ HM2_SOME,"{all}개 가운데 {n}개 통과","{n} of {all} passed","{all}個中{n
 HM2_LOG,"키를 놓고 순리대로 간다","You let the ship run its course","舵を任せて進む","顺其自然地航行"
 FV_G_PULL,"당겨!","Pull!","引け！","拉！"
 FV_G_REST,"잠깐 놓아!","Ease off!","ゆるめて！","松一下！"
-FV_G_OK,"좋아, 그대로!","Good, hold it!","いいぞ、そのまま！","很好，保持！"
+FV_G_OK,초록 칸 유지!,Stay in green!,緑の範囲を保て！,保持在绿色区！
 FV_G_UP,"끌어올리는 중 {n}%","Hauling {n}%","引き上げ中 {n}%","正在拉起 {n}%"
 NB_SP_GUNNER,"재장전","Reload","再装填","装填"
 NB_SP_HELM,"급선회","Hard turn","急旋回","急转"
@@ -2212,3 +2212,10 @@ MAP_NO_NEXT,지금 갈 수 있는 알려진 항구가 없어.,No known port is w
 HAG_SCALE,저울 · 왼쪽부터 수평일 때 멈춰!,Balance · Stop each level beam from the left.,天秤・左から水平で止めよう！,天平 · 从左到右在水平时停下！
 HAG_TARGET,과녁 · 왼쪽부터 흰 점이 중앙에 올 때 멈춰!,Target · Stop each dot at the center from left to right.,的・左から白い点を中心で止めよう！,靶心 · 从左到右在白点居中时停下！
 QF_FOCUS,추천,Top,おすすめ,推荐
+FV_G_QUALITY,초록 유지 {n}% / 목표 55%,Green time {n}% / target 55%,緑維持 {n}% / 目標55%,绿色区 {n}% / 目标55%
+FV_G_HALF,투척 판정: 어획 절반,Cast result: half catch,投網判定：漁獲半分,投掷判定：渔获减半
+FV_END_MISS,빈 그물 {n}회,Empty hauls: {n},空振り {n}回,空网 {n}次
+FV_END_EDGE,투척 판정 절반 {n}회,Half catch from cast: {n},投網判定で半減 {n}回,投掷判定减半 {n}次
+FV_END_TENSION,초록 유지 부족 {n}회,Low green time: {n},緑維持不足 {n}回,绿色区维持不足 {n}次
+FT_SWAP_BUSY,회수를 마친 뒤 도구를 바꿔!,Finish hauling before switching!,回収後に道具を替えよう！,收网后再换工具！
+FT_AIM_WATER,물 위를 눌러 던져!,Tap the water to cast!,水面を押して投げよう！,点击水面投掷！

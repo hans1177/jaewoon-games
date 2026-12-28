@@ -57,6 +57,9 @@ var _help_button: Button
 var msg := ""
 var msg_t := 0.0
 var shown := 0
+var missed_hauls := 0
+var edge_hauls := 0
+var tension_hauls := 0
 var shake := 0.0
 
 
@@ -107,6 +110,8 @@ func open(r: Dictionary) -> void:
 				spear = not spear
 				Sfx.play("wear", -4.0)
 				_say(L.t("FT_SPEAR_HINT" if spear else "FT_NET_HINT"))
+			else:
+				_say(L.t("FT_SWAP_BUSY"))
 			return
 		pulling = true
 		if phase == "aim": _throw())
@@ -294,6 +299,7 @@ func _throw() -> void:
 	var o := cam.project_ray_origin(at)
 	var dir := cam.project_ray_normal(at)
 	if dir.y > -0.03:
+		_say(L.t("FT_AIM_WATER"))
 		return
 	var p := o + dir * (o.y / -dir.y)
 	var from := _hand()
@@ -504,10 +510,14 @@ func _haul(d: float) -> void:
 		line.visible = false
 	phase = "aim"
 	if empty:
+		missed_hauls += 1
 		return
 	if quality == 1.0 and good_t / haul_t < 0.55:
 		quality = 0.5
+		tension_hauls += 1
 		_say(L.t("FV_TORN"))
+	elif quality < 1.0:
+		edge_hauls += 1
 	hauls.append({"i": int(cur.i), "q": quality})
 	shown += maxi(1, int(floor(int(cur.n) * quality + 0.5)))
 	Sfx.play("flop")
@@ -624,12 +634,20 @@ func _draw_hud() -> void:
 		hud.draw_rect(br.grow(3), Color(0.06, 0.05, 0.04, 0.8))
 		hud.draw_rect(Rect2(br.position, Vector2(bw * clampf(prog, 0.0, 1.0), br.size.y)), Color(1.0, 0.78, 0.30))
 		_text(L.t("FV_G_UP", {"n": int(clampf(prog, 0.0, 1.0) * 100)}), Vector2(s.x * 0.5, br.end.y + (20 if nar else 28)), 13 if nar else 18, Color(1, 0.95, 0.85), true)
+		# 회수율과 실제 어획 판정은 별개: 판정 수치는 바꾸지 않고 현재 이유만 보여준다.
+		var green_ratio := clampf(good_t / maxf(0.001, haul_t), 0.0, 1.0)
+		var quality_label := L.t("FV_G_QUALITY", {"n": int(green_ratio * 100)}) if quality == 1.0 else L.t("FV_G_HALF")
+		var quality_fs := 14 if nar else 19
+		while quality_fs > 11 and f.get_string_size(quality_label, HORIZONTAL_ALIGNMENT_LEFT, -1, quality_fs).x > s.x * 0.60: quality_fs -= 1
+		var quality_y := br.end.y + (20 if nar else 28) + f.get_descent(13 if nar else 18) + f.get_ascent(quality_fs) + 5.0
+		_text(quality_label, Vector2(s.x * 0.5, quality_y), quality_fs, Color(0.62, 0.96, 0.58) if quality == 1.0 and green_ratio >= 0.55 else Color(1.0, 0.76, 0.42), true)
 		if not good:   # 화살표가 눈금을 초록 칸 쪽으로
 			var ax := r.position.x - 20.0
 			var sg := -1.0 if off < 0.0 else 1.0
 			var ay := y + sg * (14.0 + 5.0 * sin(t * 8.0))
 			hud.draw_colored_polygon(PackedVector2Array([Vector2(ax, ay + 12 * sg), Vector2(ax - 9, ay), Vector2(ax + 9, ay)]), wc)
 		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
+	_text(L.t("FT_SPEAR" if spear else "FT_NET"), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
 	if msg_t > 0.0:
@@ -677,10 +695,14 @@ func _finish() -> void:
 		if not had.is_empty(): had[0].n += got
 		else: stars.append({"name": kd, "sub": "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
 	stars.sort_custom(func(a, b): return float(way(a.name)[0]) > float(way(b.name)[0]))   # 큰 고기부터
+	var reasons: Array = []
+	if missed_hauls > 0: reasons.append(L.t("FV_END_MISS", {"n": missed_hauls}))
+	if edge_hauls > 0: reasons.append(L.t("FV_END_EDGE", {"n": edge_hauls}))
+	if tension_hauls > 0: reasons.append(L.t("FV_END_TENSION", {"n": tension_hauls}))
 	var end := func():
 		stage.queue_free()
 		main.cine("")
-		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), [], out, func(): finished.emit(out); queue_free(), stars)
+		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), reasons, out, func(): finished.emit(out); queue_free(), stars)
 	if count == 0:
 		end.call()
 		return
@@ -735,8 +757,10 @@ func _deck(n: int, out: Dictionary, full: bool) -> void:
 	var gem: Sprite3D
 	for g in out.goods:
 		if str(g) != "fish":
+			var art := GoodIcon.texture3d(str(g), GameState.port_id, false)
+			if art == null: continue    # 그림이 없는 보상도 정상 정산; 장식 연출만 생략
 			gem = Sprite3D.new()
-			gem.texture = GoodIcon.texture3d(str(g), GameState.port_id, false)
+			gem.texture = art
 			gem.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			gem.pixel_size = 1.1 / maxf(1.0, gem.texture.get_width())
 			gem.modulate = Color(1.4, 1.3, 1.1, 0.0)
