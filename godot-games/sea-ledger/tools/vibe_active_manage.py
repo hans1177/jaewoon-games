@@ -5,6 +5,7 @@ import collections
 import json
 from pathlib import Path, PurePosixPath
 import subprocess
+import re
 import sys
 import uuid
 import vibe_active_stage as active
@@ -77,6 +78,13 @@ def prior_state(base,event,record):
         return None
     if not batch.reusable_artifacts(stage,r):return None
     manifest=native.within(stage,r["stage_manifest"])
+    if record.get("recipe")=="active_fish":
+        if r.get("recipe_family")!="active_fish" or r.get("exact_reproduction") is not True or r.get("runtime_sha256")!=record["runtime_sha256"]:
+            return None
+        # Only an identical reproduction can terminate this route. No replacement proposal.
+        return {"status":"NO_CHANGE","stage_status":"NO_CHANGE_EXACT_FISH_REPRODUCTION",
+                "prior_receipt":event["job_receipt"],"prior_receipt_sha256":event["job_receipt_sha256"],
+                "stage_manifest_sha256":native.digest(manifest),"candidate_sha256":record["runtime_sha256"]}
     m=native.read_json(manifest);rows=m.get("rows",[])
     if len(rows)!=1:raise ValueError("expected exact single-slot stage manifest")
     row=rows[0]
@@ -105,7 +113,7 @@ def replacement_proposal(commit,record,review):
             "reviewer":review["reviewer"],"status":"EXPLICIT_ACCEPTED_REPLACEMENT_PROPOSAL",
             "production_activation":False,"requires_existing_reviewed_integration":True}
 
-def inventory(receipt,commit,base,run,soft_normal,max_slots):
+def inventory(receipt,commit,base,run,soft_normal,max_slots,fish_refs=None):
     latest,attempts=ledger_index(base);records=[];jobs=[]
     counts=collections.Counter(r.get("runtime_path") for r in receipt["assets"] if isinstance(r,dict) and isinstance(r.get("runtime_path"),str))
     for i,row in enumerate(sorted(receipt["assets"],key=lambda r:str(r.get("runtime_path","")) if isinstance(r,dict) else "")):
@@ -119,23 +127,32 @@ def inventory(receipt,commit,base,run,soft_normal,max_slots):
             if rel.parts[1]=="shared":
                 rec.update(active.shared_review_status(commit,rel,raw),status="EXISTING_SHARED_SYNC_ONLY")
                 continue
-            _,_,_,_,proof,scope=active.active_slot(receipt,commit,runtime)
-            rec.update(slot_scope_sha256=scope,recipe="active_materials",source_git_blob=proof["source_git_blob"],
-                       committed_provenance=proof["license_evidence"])
+            fish_match=re.fullmatch(r"res://assets/animals/zoo_(herring|cod|mackerel|salmon|tuna|mahi)_original\.glb",runtime)
             job={"schema":native.SCHEMA,"platform":"godot","kind":"active_materials",
                  "active_receipt":"capture.json","active_receipt_sha256":native.digest(run/"capture.json"),
                  "active_runtime_path":runtime,"soft_normal_review":soft_normal}
+            if fish_match and fish_refs:
+                spec=fish_match.group(1);ref=fish_refs/(spec+"_reference.png")
+                if not ref.is_file():raise ValueError("exact authorized original fish reference missing")
+                job.update(kind="active_fish",species=spec,reference=str(ref.resolve()),reference_sha256=native.digest(ref),
+                           reference_origin="generated_original",reference_review="approved_for_attempt",
+                           reference_proof="Owner-selected exact original reference directory, verified against committed active fish recipe; reproduction only")
+                rec.update(recipe="active_fish",source_git_blob=active.blob(raw))
+            else:
+                _,_,_,_,proof,scope=active.active_slot(receipt,commit,runtime)
+                rec.update(slot_scope_sha256=scope,recipe="active_materials",source_git_blob=proof["source_git_blob"],
+                           committed_provenance=proof["license_evidence"])
             jp=run/f"slot_{i:04d}.json";write_json(jp,job)
             key,identity=batch.job_key(job,jp,commit)
-            rec.update(recipe_id=key,recipe_identity=identity,attempts=attempts[key])
+            rec.update(slot_scope_sha256=identity["slot_scope_sha256"],recipe_id=key,recipe_identity=identity,attempts=attempts[key])
             event=latest.get(key)
             if event:
                 reused=prior_state(base,event,rec)
                 if reused:
                     rec.update(reused,reused=True)
                     continue
-            if attempts[key]>=MAX_RETRY:
-                rec.update(reason="two exact attempts exhausted; changed source, observation or recipe required")
+            if attempts[key]>=(1 if job["kind"]=="active_fish" else MAX_RETRY):
+                rec.update(reason="bounded exact attempts exhausted; changed source, observation or recipe required")
                 continue
             if len(jobs)>=max_slots:
                 rec.update(status="DEFERRED_NEXT_CYCLE",reason="bounded slot cap; next invocation prioritizes unfinished slots")
@@ -154,6 +171,7 @@ def main():
     ap.add_argument("--timeout",type=int,default=900)
     ap.add_argument("--max-slots",type=int,default=64)
     ap.add_argument("--soft-normal-review",action="store_true")
+    ap.add_argument("--fish-references",type=Path,help="optional authorized exact original fish-reference directory")
     ap.add_argument("--accepted-review",help="optional exact committed native_vibe_review record")
     ap.add_argument("--dry",action="store_true",help="inventory and queue plan only")
     args=ap.parse_args();base=args.history_dir.resolve()
@@ -173,7 +191,7 @@ def main():
         raise SystemExit("HOLD: "+str(e))
     run=base/"inventory"/uuid.uuid4().hex;run.mkdir(parents=True)
     (run/"capture.json").write_bytes(raw)
-    records,jobs=inventory(receipt,commit,base,run,args.soft_normal_review,args.max_slots)
+    records,jobs=inventory(receipt,commit,base,run,args.soft_normal_review,args.max_slots,args.fish_references.resolve() if args.fish_references else None)
     plan={"schema":SCHEMA,"source_commit":commit,"capture_sha256":active.sha(raw),"workers":args.workers,"max_slots":args.max_slots,
           "dry":args.dry,"rows":records,"production_activation":False,"visual_approval":False}
     write_json(run/"inventory.json",plan)

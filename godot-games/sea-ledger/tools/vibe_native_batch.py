@@ -13,6 +13,8 @@ import subprocess
 import struct
 import time
 import uuid
+import sys
+import importlib
 
 import vibe_native_job as native
 
@@ -32,6 +34,44 @@ def source_sha(rel):
     p=GAME/"tools"/rel
     return native.digest(p) if p.is_file() else None
 
+def active_fish_identity(job,jobpath,source_commit):
+    """Optional actual active fish recipe, using the existing per-category adapter only."""
+    import vibe_active_stage as active
+    receipt=(jobpath.parent/str(job["active_receipt"])).resolve()
+    if native.digest(receipt)!=job.get("active_receipt_sha256"):raise ValueError("active receipt SHA mismatch")
+    data=native.read_json(receipt)
+    active.validate_capture(data,source_commit)
+    runtime=job.get("active_runtime_path");spec=str(job.get("species",""))
+    if spec not in {"herring","cod","mackerel","salmon","tuna","mahi"}:raise ValueError("unsupported exact fish species")
+    rows=[r for r in data["assets"] if isinstance(r,dict) and r.get("runtime_path")==runtime]
+    if len(rows)!=1:raise ValueError("active fish not observed exactly once")
+    rel,path,raw,scope=active.slot_scope(rows[0])
+    if runtime!="res://assets/animals/zoo_"+spec+"_original.glb":raise ValueError("not exact active original fish path")
+    files=["tools/fish/vibe_adapter.py","tools/fish/batch_original_fish.py","tools/fish/"+spec+"_generator.py","tools/fish/mesh_repair.py","scripts/fishing_view.gd"]
+    hashes={}
+    for name in files:
+        p=GAME/name
+        if not p.is_file() or not active.tracked(source_commit,"godot-games/sea-ledger/"+name,p.read_bytes()):
+            raise ValueError("exact active fish recipe not yet installed/committed: "+name)
+        hashes[name]=native.digest(p)
+    if not active.tracked(source_commit,"godot-games/sea-ledger/"+rel.as_posix(),raw):
+        raise ValueError("active fish bytes not committed")
+    # Read-only adapter recipe/mapping functions; never invoke its CLI at planning time.
+    fish_dir=str(GAME/"tools/fish")
+    if fish_dir not in sys.path:sys.path.insert(0,fish_dir)
+    adapter=importlib.import_module("vibe_adapter")
+    if spec not in adapter.active_mapping(GAME) or spec not in adapter.RECIPES:
+        raise ValueError("exact fish kind not active")
+    ref=native.validate_reference(job,jobpath)
+    expected_ref,expected_glb=adapter.RECIPES[spec]
+    if native.digest(ref)!=expected_ref or active.sha(raw)!=expected_glb:
+        raise ValueError("active fish or authorized exact reference identity mismatch")
+    scope.update(source_git_blob=active.blob(raw),fishing_view_sha256=hashes["scripts/fishing_view.gd"])
+    scope_hash=h(encoded(scope))
+    return {"runtime_path":runtime,"runtime_sha256":expected_glb,"slot_scope_sha256":scope_hash,
+            "reference_sha256":expected_ref,"recipe_files":hashes,"requested_quality":"exact_active_reproduction"}
+
+
 def job_key(job,jobpath,source_commit):
     """Deduplicate exact content/procedure identity, not filenames or user-supplied labels."""
     if job.get("schema")!=native.SCHEMA or job.get("platform")!="godot":raise ValueError("Godot-only job schema required")
@@ -50,6 +90,8 @@ def job_key(job,jobpath,source_commit):
                        neutral_material_sha256=native.digest(ROOT/"tools/vibe_material_audit.py"))
         else:
             key.update(active_receipt_sha256=actual,source_commit=source_commit)
+    elif kind=="active_fish":
+        key.update(active_fish_identity(job,jobpath,source_commit))
     elif kind=="missing_knowledge":
         r=native.validate_reference(job,jobpath)
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
@@ -118,7 +160,11 @@ def reusable_artifacts(stage,receipt):
     if "original_reference_copy" in receipt:
         p=resolved_file(stage,receipt["original_reference_copy"])
         if native.digest(p)!=receipt["reference_sha256"]:raise ValueError("retained reference changed")
-    if receipt.get("runtime_path") and receipt.get("stage_manifest"):
+    if receipt.get("recipe_family")=="active_fish":
+        try:
+            if native.digest(resolved_file(stage,receipt["active_original_copy"]))!=receipt["runtime_sha256"]:return False
+        except (ValueError,OSError,KeyError):return False
+    if receipt.get("runtime_path") and receipt.get("stage_manifest") and receipt.get("recipe","").endswith("vibe_active_stage.py"):
         p=resolved_file(stage,receipt["stage_manifest"])
         for row in native.read_json(p).get("rows",[]):
             if row.get("candidate"):
@@ -225,6 +271,37 @@ def fish(job,jobpath,out,report,key,timeout):
                   stage_manifest=m.relative_to(out).as_posix(),stage_manifest_sha256=native.digest(m),
                   status="READY_FOR_NATIVE_VISUAL_REVIEW" if code==0 and row.get("matchesReviewedBytes") is True else "REVIEW_HOLD")
 
+def active_fish(job,jobpath,out,report,key,timeout):
+    """Execute the actual installed fish adapter only; a byte-identical reproduction is NO_CHANGE."""
+    import vibe_active_stage as active
+    spec=key["species"]
+    ref=native.validate_reference(job,jobpath);refs=out/"references";refs.mkdir()
+    copy=refs/(spec+"_reference.png");shutil.copyfile(ref,copy)
+    if native.digest(copy)!=key["reference_sha256"]:raise ValueError("reference changed while copying")
+    source=GAME/key["runtime_path"].removeprefix("res://")
+    original=out/"original_active.glb";shutil.copyfile(source,original)
+    if native.digest(original)!=key["runtime_sha256"]:raise ValueError("active original changed")
+    report.update(recipe_family="active_fish",runtime_path=key["runtime_path"],runtime_sha256=key["runtime_sha256"],
+                  slot_scope_sha256=key["slot_scope_sha256"],reference_sha256=key["reference_sha256"],
+                  original_reference_copy=copy.relative_to(out).as_posix(),active_original_copy=original.name)
+    stage=out/"fish_active_stage"
+    code=native.call(GAME/"tools/fish/vibe_adapter.py",["--project",GAME,"--output",stage,"--references",refs,"--species",spec],out,timeout,report)
+    m=resolved_file(stage,"fish_stage_manifest.json");rows=json.loads(m.read_text(encoding="utf-8"))
+    if len(rows)!=1:raise ValueError("unexpected active fish adapter receipt count")
+    row=rows[0]
+    report.update(stage_manifest=m.relative_to(out).as_posix(),stage_manifest_sha256=native.digest(m),adapter_decision=row.get("decision"))
+    if code!=0 or row.get("decision")!="READY_FOR_NATIVE_VISUAL_REVIEW":
+        report.update(reason="active fish adapter held exact reproduction",status="HOLD")
+        return
+    p=resolved_file(stage,row["candidatePath"]);a=native.actual_glb(p)
+    if (row.get("noActivation") is not True or row.get("species")!=spec or "res://"+str(row.get("runtimePath"))!=key["runtime_path"]
+        or row.get("activeInputSha256")!=key["runtime_sha256"] or row.get("sourceReferenceSha256")!=key["reference_sha256"]
+        or row.get("candidateSha256")!=a["sha256"] or a["sha256"]!=key["runtime_sha256"] or row.get("triangles")!=a["triangles"]):
+        raise ValueError("active fish exact reproduction identity/receipt mismatch")
+    report.update(outputs=[{**a,"candidate":p.relative_to(out).as_posix()}],status="NO_CHANGE_OR_HOLD",
+                  exact_reproduction=True,reason="reproduced bytes equal active original; no improvement or replacement claimed")
+
+
 def worker(item,source_commit,timeout):
     job,jobpath,out,key,profile=item["job"],item["jobpath"],item["out"],item["key"],item.get("profile")
     out.mkdir(parents=True)
@@ -236,6 +313,7 @@ def worker(item,source_commit,timeout):
         if profile:
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
+        elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
@@ -280,9 +358,9 @@ def main():
                     if artifact_ok and not entry.get("replay_learned"):
                         event={"event":"duplicate_verified","run":run_id,"index":index,"key":k,"prior_receipt":previous["job_receipt"],"status":"DUPLICATE_VERIFIED_REVIEW_ONLY"}
                         results.append(event);history_append(path,history,event);continue
-                    if key.get("runtime_path") and attempts.get(k,0)>=2:
+                    if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"]=="active_fish" else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,
-                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"two attempts for exact slot/source/recipe; wait for changed observation or recipe"}
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded exact slot/source/recipe attempts exhausted; wait for changed observation or recipe"}
                         results.append(event);history_append(path,history,event);continue
                     if key["species"] in native.BIRDS and key["kind"]=="missing_knowledge":
                         teacher=training.get(k)
