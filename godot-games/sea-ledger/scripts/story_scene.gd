@@ -2,6 +2,17 @@ extends Control
 ## 이야기 장면(공용): 항구 3D 를 배경으로 카메라가 천천히 흐르고, 위아래 검은 띠 → 인물이 금테 액자로 들어옴 → 한 문장씩 써지는 대사 → 선택 → 결과.
 ## 날씨 입자(비·불티·안개·꽃잎·먼지)와 번개·흔들림은 분위기(mood)로 고른다. 보상은 결과가 실제로 처리된 뒤에만 보여 준다.
 signal closed(picked: int)
+const Direction = preload("res://scripts/scene_direction.gd")
+var _direction: Direction = Direction.new()
+var _transitioning := true
+var _queued_fast := false
+var _generation := 0
+var _reduce_motion := false
+var _plate_tween: Tween
+var _face_tween: Tween
+var _mood_tween: Tween
+var _page_texture: Texture2D
+
 
 const MOOD := {   # 화면 색(곱하기), 입자, 세기
 	"calm": [Color(1.0, 0.96, 0.90), "dust", 26], "dusk": [Color(1.0, 0.78, 0.60), "dust", 34], "night": [Color(0.42, 0.50, 0.82), "mist", 14], "fire": [Color(1.0, 0.62, 0.42), "ember", 130],
@@ -40,10 +51,16 @@ func play(s: Dictionary) -> void:
 	pages = (s.pages as Array).duplicate()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	add_to_group("story_cinema_active")
 	get_tree().set_group("sea_hud", "modulate", Color(1, 1, 1, 0))
-	tree_exiting.connect(func(): get_tree().set_group("sea_hud", "modulate", Color.WHITE))
+	tree_exiting.connect(func():
+		var tree := get_tree()
+		if tree and not tree.get_nodes_in_group("story_cinema_active").any(func(n): return n != self and is_instance_valid(n) and not n.is_queued_for_deletion()):
+			tree.set_group("sea_hud", "modulate", Color.WHITE))
 	var vs := get_viewport_rect().size
 	nar = vs.y < 480.0
+	_reduce_motion = bool(L._load_settings().get("reduce_motion", false))
+	_direction.prefetch(pages, 0)
 	plate = TextureRect.new()
 	plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -154,7 +171,7 @@ func play(s: Dictionary) -> void:
 	var tw := create_tween()
 	tw.tween_property(self, "bars", 1.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func(): _show(0))
-	tw.tween_property(panel, "modulate:a", 1.0, 0.35)
+	
 
 
 ## 자동 넘기기(오너 2026-12-27 18:11): 글 길이만큼 기다렸다 넘어간다. 고르기와 마지막 쪽에서는 멈춘다. 켠 것은 다음 이야기에도 남는다
@@ -180,8 +197,12 @@ func _label(s: String, size_px: int, c: Color, head := false, outline := 0) -> L
 
 
 func _set_mood(m: String) -> void:
-	mood = m if MOOD.has(m) else "calm"
-	create_tween().tween_property(tint, "color", MOOD[mood][0], 1.2)
+	var target := m if MOOD.has(m) else "calm"
+	if mood == target and not bits.is_empty(): return
+	mood = target
+	if _mood_tween: _mood_tween.kill()
+	_mood_tween = create_tween()
+	_mood_tween.tween_property(tint, "color", MOOD[mood][0], 0.35 if _reduce_motion else 1.2)
 	bits.clear()
 	for i in int(MOOD[mood][2]) / (2 if nar else 1):
 		bits.append([randf(), randf(), randf_range(0.4, 1.0), randf() * TAU])
@@ -189,15 +210,54 @@ func _set_mood(m: String) -> void:
 
 var veil: ColorRect
 var _tv: Tween
-func _cut(m: Node, cine: String, first: bool) -> void:
+func _cut(i: int, plan_: Dictionary, first: bool) -> void:
 	if _tv: _tv.kill()
-	_tv = create_tween()
-	if not first: _tv.tween_property(veil, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_SINE)
-	_tv.tween_callback(func():
-		if is_instance_valid(m): m.cine(cine))
-	_tv.tween_interval(0.30)   # 새 무대가 다 놓일 때까지 덮어 둔다
-	_tv.tween_property(veil, "modulate:a", 0.0, 0.95).set_trans(Tween.TRANS_SINE)
+	if _face_tween: _face_tween.kill()
+	_generation += 1
+	var stamp := _generation
+	_transitioning = true
+	typing = false
+	rest = 0.0
+	for c in opts.get_children(): c.queue_free()
+	_tv = create_tween().set_parallel()
+	var fade: float = Direction.timing(str(plan_.shot), _reduce_motion)[0]
+	_tv.tween_property(veil, "modulate:a", 1.0, 0.0 if first else fade)
+	_tv.tween_property(panel, "modulate:a", 0.0, 0.0 if first else fade)
+	_tv.tween_property(frame, "modulate:a", 0.0, 0.0 if first else fade)
+	_tv.finished.connect(func(): _commit_cut(i, plan_, stamp))
 
+func _commit_cut(i: int, plan_: Dictionary, stamp: int) -> void:
+	# A covered render frame gives the previous camera shot time to finish.
+	await get_tree().process_frame
+	if _shut or stamp != _generation: return
+	var elapsed := 0.0
+	while not _direction.ready(str(plan_.art)) and elapsed < 0.7:
+		await get_tree().process_frame
+		if _shut or stamp != _generation: return
+		elapsed += get_process_delta_time()
+	var m := get_tree().current_scene
+	if str(plan_.shot) != _direction.shot and m and m.has_method("cine"): m.cine(str(plan_.shot))
+	_page_texture = _direction.texture(str(plan_.art))
+	var changed: bool = str(plan_.shot) != _direction.shot
+	_direction.commit(plan_)
+	_present(i, changed)
+	await get_tree().process_frame
+	if _shut or stamp != _generation: return
+	_tv = create_tween().set_parallel()
+	var fade: float = Direction.timing(str(plan_.shot), _reduce_motion)[1]
+	_tv.tween_property(veil, "modulate:a", 0.0, fade).set_trans(Tween.TRANS_SINE)
+	_tv.tween_property(panel, "modulate:a", 1.0, fade)
+	_tv.tween_property(frame, "modulate:a", 1.0, fade)
+	_tv.finished.connect(func():
+		if _shut or stamp != _generation: return
+		_transitioning = false
+		if _queued_fast:
+			_queued_fast = false
+			_finish_line())
+
+# Sfx reads the committed shot, never an unshown page.
+func scene_audio(base: Array) -> Array:
+	return Direction.cue(_direction.shot, mood, base)
 
 ## 글이 판 안에 다 들어가게: 판을 키우고, 글자를 조금 줄이고, 그래도 길면 문장에서 나눠 다음 쪽으로 넘긴다(오너 21:42 "대사 스크롤 없이")
 func _room(last: bool) -> float:   # 글에 쓸 수 있는 높이
@@ -317,35 +377,50 @@ static func _write_emphasis(label: RichTextLabel, text: String, page: Dictionary
 
 
 func _show(i: int) -> void:
+	if _shut: return
 	at = i
+	_direction.prefetch(pages, i)
+	var p: Dictionary = pages[i]
+	var first: bool = i == 0 and picked < 0 and _direction.shot == ""
+	var plan_: Dictionary = _direction.plan(p, spec, first)
+	if bool(plan_.cut):
+		_cut(i, plan_, first)
+		return
+	if _tv: _tv.kill()
+	_generation += 1
+	_transitioning = false
+	_present(i)
+
+func _present(i: int, shot_changed := false) -> void:
 	var p: Dictionary = pages[i]
 	_set_mood(str(p.get("mood", spec.get("mood", "calm"))))
-	var cine := str(p.get("cine", spec.get("cine", "port") if i == 0 else ""))
-	var m := get_tree().current_scene
-	if cine != "" and m and m.has_method("cine"): _cut(m, cine, i == 0 and picked < 0)
-	elif i == 0 and picked < 0: create_tween().tween_property(veil, "modulate:a", 0.0, 0.9)
-	if p.has("sfx"):
-		Sfx.play(str(p.sfx))
-	var pic := str(p.get("art", ""))
+	if p.has("sfx"): Sfx.play(str(p.sfx))
+	elif shot_changed and Direction.SHOT_FX.has(_direction.shot):
+		var cue: Array = Direction.SHOT_FX[_direction.shot]
+		Sfx.play(str(cue[0]), float(cue[1]))
 	var had := plate.texture
-	plate.texture = load(pic) if pic != "" and ResourceLoader.exists(pic) else null
-	if plate.texture != had or i == 0:
-		plate.modulate.a = 0.0
-		if plate.texture: create_tween().tween_property(plate, "modulate:a", 1.0, 0.8)
+	plate.texture = _page_texture
+	if plate.texture != had:
+		if _plate_tween: _plate_tween.kill()
+		plate.modulate.a = 1.0 if plate.texture else 0.0
 		plate.pivot_offset = size * Vector2(0.5, 0.4)
-		plate.scale = Vector2.ONE * 1.02
-		create_tween().tween_property(plate, "scale", Vector2.ONE * 1.10, 14.0)
+		plate.scale = Vector2.ONE
+		if plate.texture and not nar and not _reduce_motion:
+			_plate_tween = create_tween()
+			_plate_tween.tween_property(plate, "scale", Vector2.ONE * 1.045, 12.0)
 	tint.visible = plate.texture == null   # 그림에는 무대 색을 덧씌우지 않는다
 	var f: Texture2D = p.get("face")
-	if f != face.texture or i == 0:
+	if f != face.texture or (i == 0 and picked < 0):
+		if _face_tween: _face_tween.kill()
 		face.texture = f
 		frame.visible = f != null
 		var home := size.x * 0.05
-		frame.position.x = home - 60
+		frame.position.x = home if _transitioning or _reduce_motion else home - 25
 		frame.modulate.a = 0.0
-		var tw := create_tween().set_parallel()
-		tw.tween_property(frame, "position:x", home, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(frame, "modulate:a", 1.0, 0.35)
+		if not _transitioning:
+			_face_tween = create_tween().set_parallel()
+			_face_tween.tween_property(frame, "position:x", home, 0.15 if _reduce_motion else 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_face_tween.tween_property(frame, "modulate:a", 1.0, 0.25)
 	var left := size.x * 0.05 + (frame.size.x + (10 if nar else 22) if f != null else 0.0)
 	panel.position.x = left
 	panel.size.x = size.x * 0.95 - left
@@ -366,6 +441,10 @@ func _show(i: int) -> void:
 
 
 func _finish_line() -> void:
+	if _transitioning:
+		_queued_fast = true
+		return
+	if not typing: return
 	typing = false
 	body.visible_characters = -1
 	if at < pages.size() - 1:
@@ -449,18 +528,26 @@ var _shut := false
 func _close() -> void:
 	if _shut: return
 	_shut = true
-	var m := get_tree().current_scene
-	if m and m.has_method("cine"):
-		m.cine("")
-	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(func():
-		closed.emit(picked)
-		queue_free())
+	_generation += 1
+	if _tv: _tv.kill()
+	_transitioning = true
+	var tw := create_tween().set_parallel()
+	tw.tween_property(veil, "modulate:a", 1.0, 0.20)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.20)
+	tw.tween_property(frame, "modulate:a", 0.0, 0.20)
+	tw.finished.connect(func():
+		var m := get_tree().current_scene
+		if m and m.has_method("cine"): m.cine("")
+		var end := create_tween()
+		end.tween_property(self, "modulate:a", 0.0, 0.20)
+		end.tween_callback(func():
+			closed.emit(picked)
+			queue_free()))
 
 
 func _process(d: float) -> void:
 	t += d
+	if _transitioning: return
 	if typing:
 		shown += d * (46.0 if L.lang in ["ko", "ja", "zh_CN"] else 80.0)
 		body.visible_characters = int(shown)
@@ -469,7 +556,7 @@ func _process(d: float) -> void:
 	elif auto and body and (at < pages.size() - 1 or picked >= 0 or (spec.get("choices", []) as Array).is_empty()):   # 고르는 쪽만 기다린다. 마지막 쪽도 스스로 닫힌다(오너 2026-12-27 22:03)
 		rest += d
 		if rest > clampf(1.2 + body.get_total_character_count() * (0.055 if L.lang in ["ko", "ja", "zh_CN"] else 0.030), 1.8, 7.5) + (1.2 if at >= pages.size() - 1 else 0.0): _next()
-	if mood == "storm":
+	if mood == "storm" and not nar and not _reduce_motion:
 		next_bolt -= d
 		bolt = maxf(0.0, bolt - d * 2.6)
 		if next_bolt <= 0.0:
@@ -519,12 +606,15 @@ func _draw_fx() -> void:
 func _gui_input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		accept_event()
-		if typing:
+		if typing or _transitioning:
 			_finish_line()
 		else: _next()
 
 
 func _next() -> void:
+	if _transitioning:
+		_queued_fast = true
+		return
 	rest = 0.0
 	if at < pages.size() - 1:
 		_show(at + 1)

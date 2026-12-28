@@ -6,6 +6,7 @@ var main: Node3D
 var kind := ""
 var t := 0.0
 var shake := 0.0
+var _quiet_camera := false
 var saved: Dictionary = {}
 var acts: Array = []        # 장면이 끝나면 지울 것
 var fire_light: OmniLight3D
@@ -52,6 +53,7 @@ func start(k: String) -> void:
 		saved = {"pos": main.ship.position, "head": main.ship_heading, "speed": main.ship_speed, "rot": main.local_sun.rotation_degrees, "sea": main.sea_state}
 	_clear()
 	kind = k
+	_quiet_camera = OS.has_feature("mobile") or bool(L._load_settings().get("reduce_motion", false))
 	t = 0.0
 	shake = 0.0
 	_light(LOOK[k])
@@ -336,7 +338,7 @@ func drive(d: float) -> void:
 		n.rotation.x = 0.10 * sin(t * 0.9 + b[1])
 		n.rotation.z = 0.12 * sin(t * 0.7 + b[1] * 2.0)
 	shake = maxf(0.0, shake - d * 0.35)
-	if shake > 0.0:
+	if shake > 0.0 and not _quiet_camera:
 		pos += Vector3(sin(t * 31.0), sin(t * 37.0), sin(t * 29.0)) * shake * 0.35
 	look.y -= pos.distance_to(look) * tan(deg_to_rad(fov * 0.5)) * 0.42   # 아래쪽 말 판에 가리지 않게 주인공을 화면 위쪽에
 	cam.position = pos
