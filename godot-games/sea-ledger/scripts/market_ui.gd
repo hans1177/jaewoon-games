@@ -987,6 +987,7 @@ func _chips(items: Array) -> void:
 		vl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var key: String = it[0]
+		pc.tooltip_text = L.t("CI_" + key.to_upper())
 		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
 		chips.add_child(pc)
 	var n: int = GameState.Post.fresh_count()   # 우편함: 새 편지가 있으면 금빛
@@ -1005,10 +1006,23 @@ func _chips(items: Array) -> void:
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
+func _personal_items() -> Control:
+	var v: Control = load("res://scripts/personal_items.gd").new()
+	add_child(v)
+	v.captain_look.connect(func(): captain_look.emit())
+	v.closed.connect(func(): refresh.call_deferred())
+	return v
+
 var was_coins := -1
-## 위쪽 칸을 누르면: 돈 = 빚과 벌이 길, 화물 = 내 화물칸, 선체·선원·보급 = 배 정비, 날짜 = 기한과 잔치
+## 위쪽 칸: 선원은 동료 배치, 보급은 선장·동료의 소지 기록, 선체는 배 정비.
 func chip_info(k: String) -> void:
 	Sfx.play("confirm", -4.0)
+	if k == "crew":
+		_board()
+		return
+	if k == "food":
+		_personal_items()
+		return
 	var GS = GameState
 	if k == "crate" and tab != "goods" and GS.cargo_used() > 0:
 		_go_tab("goods")
