@@ -1,0 +1,12 @@
+# Native Godot 4.3 humanoid compatibility review
+
+Actual target 4.3 SkeletonProfileHumanoid comprises 56 entries. Both exact original rigs map 53/53 core names, zero missing targets and zero wrong parent relationship. 16 helper joints must be preserved; three facial profile entries have no canonical bones. No rename, rest overwrite, missing facial bone fabrication, unmapped track removal or import activation. Existing 132 each clips preserved. Exact GLB identity audit found 5,148 channels each; 2,112 helper tracks each, 68/69 local rest translations differ by >1mm across male/female, same authored local rotations. Largest translation difference pelvis .1080067m. This is why direct animation exchange is not safe solely based on names or mapped profile. Native original motion_scale 1 both. The explicit map is an intake audit, not permission to activate external clips or change actor skeletons.
+
+Existing Human.gd manual AnimationPlayer and BodyLayer ordering, 0.3s walk/run crossfade and normalized phase carry / speed scale are preserved. AnimationTree may support a future isolated blend-space comparison; it must not bypass authored arm motion, garment-clearance, posture and procedural pose layering. No commercial or full device claim.
+
+Run retarget_mapping_review.gd on an isolated original fixture with the actual Human, resources, and Godot4.3. Script creates instance-only BoneMap, does not apply it. Evidence from actual engine. Sources:
+- https://docs.godotengine.org/en/4.3/tutorials/assets_pipeline/retargeting_3d_skeletons.html
+- https://docs.godotengine.org/en/4.3/tutorials/animation/animation_tree.html
+
+## Actual isolated blend-space comparison
+Godot4.3 original clip playback only, 16 measurements (2 rigs, 4 starting phase offsets, two playback modes). Native AnimationNodeBlendSpace1D sync enabled and speed-based blend. No BodyLayer, no garment pose correction, no runtime edits. Initial offset semantics differ (authored seek vs tree warm-up); measurements are exploratory, not production comparison. All finite. Maximum switch foot speed m7.142→5.900/f11.949→5.345 m/s; maximum switch pelvis m2.942→2.487/f2.564→2.216. During speed ramps male foot7.190→7.134, female11.949→8.640; female ramp pelvis3.463→3.501 slightly regresses. Local clip-only CPU p95 worst male56→75us, female69→74us. Keep existing authored phase and measured adaptive steady candidate separate. Compound physical contact integration, visual and device proof are still HOLD. No new mandatory check.
