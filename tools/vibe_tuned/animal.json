@@ -1,4 +1,337 @@
 {
+ "insect_ground_beetle": {
+  "base": {
+   "abd_r": 0.15,
+   "antenna": 0.3,
+   "head_r": 0.07,
+   "mandible": 0.1,
+   "stance": 0.16,
+   "thorax_r": 0.12
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 6,
+   "issues": [
+    "Leg stance is a bit stiff",
+    "Abdomen segments could be more distinct"
+   ]
+  },
+  "history": [
+   {
+    "after": 79.2,
+    "before": 76.7
+   }
+  ],
+  "params": {
+   "abd_r": 0.1613,
+   "head_r": 0.0799,
+   "mandible": 0.1066
+  },
+  "plan": "hexa",
+  "round": 1,
+  "score": 79.2,
+  "tabu": [
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "stance",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "stance",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ]
+  ]
+ },
+ "insect_locust": {
+  "base": {
+   "abd_r": 0.07,
+   "antenna": 0.2,
+   "head_r": 0.08,
+   "stance": 0.14,
+   "thorax_r": 0.08,
+   "wing_len": 0.6
+  },
+  "donor": [
+   "abd_r",
+   "head_r"
+  ],
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "Antennae are a bit stiff and thick",
+    "Hind legs are extremely elongated"
+   ]
+  },
+  "history": [
+   {
+    "after": 62.8,
+    "before": 62.8
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 62.8,
+  "tabu": [
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    1
+   ]
+  ]
+ },
+ "insect_mantis": {
+  "base": {
+   "abd_r": 0.07,
+   "antenna": 0.2,
+   "head_r": 0.07,
+   "stance": 0.16,
+   "thorax_r": 0.045,
+   "wing_len": 0.45
+  },
+  "donor": [
+   "abd_r",
+   "head_r"
+  ],
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Thorax proportions are too thin compared to abdomen",
+    "Head proportions lack the characteristic triangular wedge shape",
+    "Stance feels unnatural and lacks predatory posture"
+   ]
+  },
+  "history": [
+   {
+    "after": 61.2,
+    "before": 61.2
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 61.2,
+  "tabu": [
+   [
+    "head_r",
+    1
+   ],
+   [
+    "stance",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "wing_len",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "antenna",
+    -1
+   ]
+  ]
+ },
+ "insect_paper_wasp": {
+  "base": {
+   "abd_r": 0.1,
+   "antenna": 0.25,
+   "head_r": 0.08,
+   "mandible": 0.05,
+   "stance": 0.17,
+   "thorax_r": 0.09,
+   "wing_len": 0.5
+  },
+  "donor": [
+   "abd_r",
+   "head_r",
+   "mandible"
+  ],
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "abdomen is a bit too bulbous for a typical paper wasp",
+    "antennae are rather thick and short",
+    "wings are folded rather short"
+   ]
+  },
+  "history": [
+   {
+    "after": 59.6,
+    "before": 59.6
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 59.6,
+  "tabu": [
+   [
+    "antenna",
+    1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
