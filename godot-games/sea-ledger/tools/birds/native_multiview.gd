@@ -31,7 +31,7 @@ func run():
 	assert(gd.append_from_file(f[0],st)==OK)
 	var model:=gd.generate_scene(st)
 	vp.add_child(model)
-	model.scale=Vector3.ONE*(.468 if f.size()>2 and f[2]=="duck" else .432)
+	model.scale=Vector3.ONE*(.56 if f.size()>2 and f[2]=="goose" else (.468 if f.size()>2 and f[2]=="duck" else .432))
 	var ap:AnimationPlayer=model.find_children("*","AnimationPlayer",true,false)[0]
 	var views:=[
 		["side","Idle",Vector3(-1.2,.22,0),Vector3(0,.22,0),Vector3.UP,.68],
@@ -40,6 +40,11 @@ func run():
 		["dorsal","Fly_Glide",Vector3(0,1.2,0),Vector3(0,.22,0),Vector3(0,0,-1),1.18],
 		["ventral","Fly_Glide",Vector3(0,-1.2,0),Vector3(0,.22,0),Vector3(0,0,-1),1.18]
 	]
+	if f.size()>2 and f[2]=="goose":
+		for i in range(3):
+			views[i][2].y=.29
+			views[i][3].y=.29
+			views[i][5]=.80 if i==0 else .76
 	for r in views:
 		ap.play(r[1]);ap.seek(.25,true);ap.advance(0);ap.pause()
 		cam.size=r[5]
