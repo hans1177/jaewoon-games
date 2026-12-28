@@ -340,6 +340,12 @@ func _quest_section(id: String) -> void:
 	else:
 		_paragraph(L.t("KRQ_READY" if bool(got.ready) else "KRQ_OFFER", {"name": title}))
 	_paragraph(Quests.text(q, "summary"))
+	var hook := Quests.text(q, "hook")
+	var cut := hook.find("\n관련 백과:")
+	if cut >= 0: hook = hook.substr(0, cut)
+	if hook != "":
+		_heading(L.t("KRQ_STORY"))
+		_paragraph(hook)
 	if int(q.amount) > 1: _paragraph(L.t("KRQ_PROGRESS", {"have": mini(int(got.prog), int(q.amount)), "need": int(q.amount)}))
 	if q.get("portId") != null: _paragraph(GameState.port_name(str(q.portId)))
 	quest_action = _inline_action(L.t("KRQ_OPEN_QUEST"), func():
