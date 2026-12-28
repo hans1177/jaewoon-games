@@ -137,6 +137,13 @@ static func job_arms(job: String, nid: String) -> String:
 const SLIDE := {"spear": -0.25, "staff": -0.31}   # 자루를 쥐는 높이
 const DEFAULT := {"sex": "m", "type": "med", "shape": "oval", "skin": 2, "hair": "short02", "hair_col": "dark", "eye": "brown", "beard": "", "age": 0.0, "build": 0.0, "strong": 0.0, "height": 1.0, "frame": 1.0, "face": 0, "brows": 0, "nation": "", "morph": {}, "shoes": "boots_tall", "outfit": "voyager", "hat": "", "acc": [], "arms": "", "dye": {}}
 static var _res := {}
+# Review candidate: a short, bounded baked-only grace cache keeps adjacent
+# NPC/wardrobe transitions warm without holding every scene texture forever.
+static var _bake_grace: Dictionary = {}
+static var _bake_used: Dictionary = {}
+static var _bake_prune_pending := false
+const BAKE_GRACE_LIMIT := 48
+const BAKE_GRACE_MSEC := 12000
 var look := {}
 var parts := {}
 var skel: Skeleton3D
@@ -146,9 +153,45 @@ var _state := ""
 var combat_motion := false   # 전투에서만 보행 전환의 짧은 흔들림을 막는다
 
 static func tex(n: String) -> Texture2D:
+	if n.begins_with("bake_"):
+		var now := Time.get_ticks_msec()
+		if _bake_grace.has(n):
+			_bake_used[n] = now
+			return _bake_grace[n]
+		var t := ResourceLoader.load(TEX + n, "Texture2D", ResourceLoader.CACHE_MODE_REUSE) as Texture2D if ResourceLoader.exists(TEX + n) else null
+		if t == null: return null
+		# Only keep the known 512px atlas budget; larger live textures are
+		# reused by ResourceLoader, but never pinned by the grace cache.
+		if t.get_width() <= 512 and t.get_height() <= 512:
+			_bake_grace[n] = t
+			_bake_used[n] = now
+			if _bake_grace.size() > BAKE_GRACE_LIMIT:
+				var oldest := str(_bake_used.keys()[0])
+				for key in _bake_used:
+					if int(_bake_used[key]) < int(_bake_used[oldest]): oldest = str(key)
+				_bake_grace.erase(oldest)
+				_bake_used.erase(oldest)
+			_schedule_bake_prune()
+		return t
 	if not _res.has(n):
 		_res[n] = load(TEX + n) if ResourceLoader.exists(TEX + n) else null
 	return _res[n]
+
+static func _schedule_bake_prune() -> void:
+	if _bake_prune_pending or _bake_grace.is_empty(): return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null: return
+	_bake_prune_pending = true
+	tree.create_timer(3.0, true, false, true).timeout.connect(func(): _expire_bake_grace())
+
+static func _expire_bake_grace() -> void:
+	_bake_prune_pending = false
+	var cutoff := Time.get_ticks_msec() - BAKE_GRACE_MSEC
+	for key in _bake_grace.keys():
+		if int(_bake_used.get(key, 0)) <= cutoff:
+			_bake_grace.erase(key)
+			_bake_used.erase(key)
+	_schedule_bake_prune()
 
 
 func build(l: Dictionary) -> Node3D:

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "scope": "Actual existing Godot Human baked texture cache only; no texture pixel/material/geometry/rig/motion changes. No production merge by author.",
+  "dependency": {
+    "pr": 22657,
+    "head": "5bc2a094d14d0db92e6c79f06e21e68fb3b04db2",
+    "source_blob": "44eb78a468f7d2088e281a6d169dbdb7c314d368"
+  },
+  "candidate_blob": "eedc53b453feae60e7e9417ff8b985e901347e79",
+  "engine": "4.3.stable.official.77dcf97d8",
+  "renderer": "OpenGL software llvmpipe; native isolated actual Human fixture; not physical Android or full-game FPS",
+  "policy": {
+    "prefix": "bake_",
+    "max_width_px": 512,
+    "max_height_px": 512,
+    "cap": 48,
+    "grace_ms": 12000,
+    "prune_interval_s": 3,
+    "only_one_pending_timer": true,
+    "other_texture_cache": "unchanged",
+    "live_resource_identity": "ResourceLoader CACHE_MODE_REUSE, existing material refs retained"
+  },
+  "paired_native": {
+    "records_per_variant": 60,
+    "baseline_idle_bytes": 238195577,
+    "grace_idle_bytes": 191009702,
+    "reduction_bytes": 47185875,
+    "reduction_MiB": 45,
+    "baseline_idle_cached": 45,
+    "grace_idle_cached": 0,
+    "baseline_spawn_median_us": 836686,
+    "grace_spawn_median_us": 769822,
+    "baseline_wardrobe_median_us": 6989,
+    "grace_wardrobe_median_us": 4769,
+    "baseline_direct_3map_median_us": 6.5,
+    "grace_direct_3map_median_us": 6,
+    "timing_caveat": "Host variance; no measurable regression in this paired fixture, not a guaranteed speed improvement.",
+    "live_group_both_actual_texture_bytes": 238240633,
+    "visual_pairs": 6,
+    "visual_max_delta": 0,
+    "visual_changed_pixels": 0,
+    "visual_caveat": "Same-camera controlled cloth_sway flex=0 on both captures removes time-dependent ripple; production sway remains unchanged."
+  },
+  "capacity": {
+    "test_paths": 96,
+    "peak_cache": 48,
+    "after_idle_cache": 0,
+    "pending_timer_after_idle": false,
+    "held_live_same_resource_id": true,
+    "loader_cache_after_live_release": 0
+  },
+  "rejected": [
+    {
+      "name": "weak_only",
+      "idle_bytes": 191009702,
+      "reason": "warm transition thrash, +27% spawn and ~51ms wardrobe"
+    },
+    {
+      "name": "lru18",
+      "idle_bytes": 209884052,
+      "reason": "warm spawn regression and wardrobe latency"
+    }
+  ],
+  "evidence": {
+    "commit": "3921aeb18a597810bb6ac91d56021b9049275198",
+    "path": "docs/sea-ledger/native-baked-cache-20261228/",
+    "native_probes": "cache_probe.gd, cache_cap_probe.gd",
+    "raw": "cache_baseline.json, cache_weak.json, cache_lru.json, cache_baseline2.json, cache_grace.json, cache_cap.json",
+    "visual": "cache_visual_metrics.json plus exact screenshot pairs"
+  },
+  "mandatory_checks_added": 0,
+  "additional_cost": 0,
+  "limitations": "Actual desktop-rendered game-code fixture; physical Android RAM/FPS, main integration and exported builds not tested."
+}
