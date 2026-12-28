@@ -19,8 +19,14 @@ var idle_t := 0.0
 var dart: Node3D           # 날아가는·꽂힌 작살
 var dart_t := 0.0
 var dart_a := Vector3.ZERO
+var dart_visual_a := Vector3.ZERO
 var dart_b := Vector3.ZERO
 var line: MeshInstance3D
+var dart_tip := Vector3.ZERO
+var dart_tail := Vector3.ZERO
+var hooked: Node3D
+var spear_blend := 0.0
+var spear_focus := Vector3.INF
 var pulled := 0.0
 
 ## 어종마다 다른 떼(오너 2026-12-27 18:28). 잡히는 수와 보상은 원판 그대로, 그림자의 크기·수·깊이·빠르기·버릇만 다르다.
@@ -108,8 +114,13 @@ func open(r: Dictionary) -> void:
 		if id == "swap":
 			if phase == "aim":
 				spear = not spear
+				if spear:
+					ptr = size * Vector2(0.5, 0.52)
+				elif is_instance_valid(dart):
+					dart.visible = false
+					line.visible = false
 				Sfx.play("wear", -4.0)
-				_say(L.t("FT_SPEAR_HINT" if spear else "FT_NET_HINT"))
+				_say(L.t("FT_FP_AIM" if spear else "FT_NET_HINT"))
 			else:
 				_say(L.t("FT_SWAP_BUSY"))
 			return
@@ -179,12 +190,31 @@ func _camera(d: float) -> void:
 	var side := main.ship.to_global(Vector3(main.ship_beam * 0.36, 0, 5.5)) as Vector3
 	var eye := Vector3(side.x, main.ship.position.y + main.ship_length * 0.30, side.z)
 	var focus := _sea(Vector2(15.0, 0.0))
-	if phase in ["fly", "haul"] and not cur.is_empty():
-		focus = focus.lerp(net.center() if not spear else dart.position, 0.55)
+	if phase in ["fly", "haul"] and not cur.is_empty() and not spear:
+		focus = focus.lerp(net.center(), 0.55)
+	spear_blend = move_toward(spear_blend, 1.0 if spear else 0.0, d * 3.2)
+	if spear_blend > 0.0:
+		# 작살은 실제 게임 갑판의 손 높이에서 눈높이 시점으로만 전환한다.
+		var first_eye := _hand() + Vector3.UP * 0.8
+		var first_focus := _sea(Vector2(16.0, 0.0))
+		if phase == "dart": first_focus = first_focus.lerp(dart_b, 0.62)
+		elif phase == "haul" and is_instance_valid(dart):
+			first_focus = first_focus.lerp(dart.global_position, 0.42)
+		eye = eye.lerp(first_eye, smoothstep(0.0, 1.0, spear_blend))
+		if spear_focus == Vector3.INF: spear_focus = focus
+		spear_focus = spear_focus.lerp(first_focus, 1.0 - exp(-5.0 * d))
+		focus = focus.lerp(spear_focus, smoothstep(0.0, 1.0, spear_blend))
+	else: spear_focus = Vector3.INF
 	eye += Vector3(sin(t * 0.7) * 0.10, sin(t * 0.9) * 0.14, 0) + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
-	cam.position = cam.position.lerp(eye, clampf(d * 4.0, 0, 1)) if cam.position.distance_to(eye) < 30.0 else eye
-	cam.fov = lerpf(cam.fov, 50.0 if phase == "haul" else 60.0, clampf(d * 3.0, 0, 1))
+	cam.position = cam.position.lerp(eye, clampf(d * (7.0 if spear_blend > 0.0 else 4.0), 0, 1)) if cam.position.distance_to(eye) < 30.0 else eye
+	cam.fov = lerpf(cam.fov, lerpf(50.0 if phase == "haul" else 60.0, 58.0, spear_blend), clampf(d * 3.0, 0, 1))
 	cam.look_at(focus)
+	if spear and phase == "aim":
+		_ensure_dart()
+		dart.visible = true
+		line.visible = false
+		var tip := cam.to_global(Vector3(0.31, -0.19, -2.3))
+		_place_dart_tip(tip, cam.to_global(Vector3(0.05, -0.06, -5.0)))
 
 
 # ---------- 물고기 떼 ----------
@@ -294,6 +324,9 @@ func _splash(at: Vector3, big: float) -> void:
 
 # ---------- 던지기·당기기 ----------
 func _throw() -> void:
+	if spear and spear_blend < 0.75:
+		_say(L.t("FT_FP_AIM"))
+		return
 	var cam: Camera3D = main.cam
 	var at := ptr * Vector2(get_viewport().get_visible_rect().size) / size
 	var o := cam.project_ray_origin(at)
@@ -331,29 +364,56 @@ func _throw() -> void:
 	Sfx.play("whoosh")
 
 
+func _ensure_dart() -> void:
+	if is_instance_valid(dart): return
+	dart = Node3D.new()
+	stage.add_child(dart)
+	var m0: Node3D = (load("res://assets/people/arm_spear.glb") as PackedScene).instantiate()
+	for q in m0.find_children("*", "MeshInstance3D", true, false): (q as MeshInstance3D).material_override = load("res://scripts/human.gd").worn(str(q.name), "spear")
+	m0.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 1.25)   # 촉이 -z
+	dart.add_child(m0)
+	var bb: AABB = load("res://scripts/hunt_view.gd")._bounds_of(dart)
+	dart_tip = Vector3(bb.get_center().x, bb.get_center().y, bb.position.z)
+	dart_tail = Vector3(bb.get_center().x, bb.get_center().y, bb.end.z)
+	line = MeshInstance3D.new()
+	line.mesh = ImmediateMesh.new()
+	var lm := StandardMaterial3D.new()
+	lm.albedo_color = Color(0.72, 0.62, 0.42)
+	lm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	line.material_override = lm
+	stage.add_child(line)
+	dart.visible = false
+	line.visible = false
+
+
+## 실제 모델의 촉 위치를 화면의 도착점에 일치시킨다(게임 장식).
+func _place_dart_tip(at: Vector3, ahead: Vector3) -> void:
+	dart.global_position = at
+	if at.distance_to(ahead) > 0.01:
+		var dir := (ahead - at).normalized()
+		dart.look_at(ahead, Vector3.FORWARD if absf(dir.dot(Vector3.UP)) > 0.995 else Vector3.UP)
+	dart.global_position = at - dart.global_basis * dart_tip
+
+
+func _dart_rope_point() -> Vector3:
+	return dart.to_global(dart_tail)
+
+
 func _dart(from: Vector3, p: Vector3) -> void:
-	if dart == null:
-		dart = Node3D.new()
-		stage.add_child(dart)
-		var m0: Node3D = (load("res://assets/people/arm_spear.glb") as PackedScene).instantiate()
-		for q in m0.find_children("*", "MeshInstance3D", true, false): (q as MeshInstance3D).material_override = load("res://scripts/human.gd").worn(str(q.name), "spear")
-		m0.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3.ONE * 1.25)   # 촉이 -z
-		dart.add_child(m0)
-		line = MeshInstance3D.new()
-		line.mesh = ImmediateMesh.new()
-		var lm := StandardMaterial3D.new()
-		lm.albedo_color = Color(0.72, 0.62, 0.42)
-		lm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		line.material_override = lm
-		stage.add_child(line)
+	var visual_start := dart.to_global(dart_tip) if is_instance_valid(dart) and dart.visible else from + Vector3(0, 0.6, 0)
+	_ensure_dart()
 	dart.visible = true
 	line.visible = true
-	dart_a = from + Vector3(0, 0.6, 0)
+	dart_a = from + Vector3(0, 0.6, 0)  # 기존 도착 타이밍은 그대로
+	dart_visual_a = visual_start
 	dart_b = p
 	dart_t = 0.0
 	phase = "dart"
 	casts += 1
 	cur = {}
+	hooked = null
+	_place_dart_tip(dart_visual_a, dart_b)
+	_say(L.t("FT_FP_FLY"))
 	Sfx.play("whoosh", 0.0, 1.35)
 
 
@@ -365,7 +425,7 @@ func _rope(a: Vector3, b: Vector3, slack: float) -> void:   # 작살 밧줄
 	for i in 17:
 		var u := i / 16.0
 		var q := a.lerp(b, u) - Vector3(0, sin(u * PI) * slack, 0)
-		q.y = maxf(q.y, _water(q.x, q.z) + 0.02)
+		if i < 16: q.y = maxf(q.y, _water(q.x, q.z) + 0.02)
 		im.surface_set_normal(Vector3.UP)
 		im.surface_add_vertex(q - side)
 		im.surface_set_normal(Vector3.UP)
@@ -376,11 +436,10 @@ func _rope(a: Vector3, b: Vector3, slack: float) -> void:   # 작살 밧줄
 func _dart_fly(d: float) -> void:
 	var far := dart_a.distance_to(dart_b)
 	dart_t = minf(1.0, dart_t + d * 24.0 / maxf(6.0, far))
-	var at := dart_a.lerp(dart_b, dart_t) + Vector3(0, sin(dart_t * PI) * far * 0.07, 0)
-	var ahead := dart_a.lerp(dart_b, minf(1.0, dart_t + 0.05)) + Vector3(0, sin(minf(1.0, dart_t + 0.05) * PI) * far * 0.07 - 0.02, 0)
-	dart.position = at
-	if at.distance_to(ahead) > 0.01: dart.look_at(ahead, Vector3.UP)
-	_rope(_hand(), at, 0.4)
+	var at := dart_visual_a.lerp(dart_b, dart_t) + Vector3(0, sin(dart_t * PI) * far * 0.07, 0)
+	var ahead := dart_visual_a.lerp(dart_b, minf(1.0, dart_t + 0.05)) + Vector3(0, sin(minf(1.0, dart_t + 0.05) * PI) * far * 0.07 - 0.02, 0)
+	_place_dart_tip(at, ahead)
+	_rope(_hand(), _dart_rope_point(), 0.4)
 	if dart_t < 1.0: return
 	_splash(dart_b, 0.7)
 	Sfx.play("splash", -2.0, 1.2)
@@ -403,13 +462,18 @@ func _dart_fly(d: float) -> void:
 		cur = best
 		cur.done = true
 		quality = 1.0 if ln >= 1.1 and bd < 0.45 + ln * 0.35 else 0.5   # 작은 고기는 작살로 절반만 건진다
-		_say(L.t("FV_PERFECT" if quality == 1.0 else "FT_GRAZE"))
+		_say(L.t("FT_FP_HOOKED") + " · " + L.t("FV_PERFECT" if quality == 1.0 else "FT_GRAZE"))
 		for f in cur.fish: (f[0] as Node3D).queue_free()
 		cur.fish = []
 		for k in int(cur.n):
 			var n := _model(str(cur.kind), clampf(ln * 1.1, 1.0, 2.1))
 			stage.add_child(n)
 			bag.append([n, randf() * TAU, randf_range(0.5, 1.5)])
+			n.visible = k == 0   # 한 마리의 줄다리기만 보여 준다. 기존 어획 판정은 그대로.
+			if k == 0:
+				hooked = n
+				n.global_position = dart_b - Vector3(0, 0.16, 0)
+				_place_dart_tip(n.to_global(Vector3(0, 0.06, 0)), n.global_position + (n.global_position - _hand()).normalized())
 	phase = "haul"
 	haul_t = 0.0
 	prog = 0.0
@@ -482,20 +546,30 @@ func _haul(d: float) -> void:
 		Sfx.play("rope", -8.0, 0.9 + tension * 0.3)
 		rope_t = 0.28
 	var c: Vector3 = Vector3.ZERO if spear else net.center() - Vector3(0, 0.6, 0)
-	if spear:   # 꿰인 고기가 이리저리 버틴다
+	if spear:   # 걸린 한 마리에는 작살이 붙고, 줄이 팽팽해지며 물고기가 버틴다.
 		var hw := _hand()
 		c = dart_b.lerp(Vector3(hw.x, 0, hw.z), net.pull * 0.9)
 		var sd := (dart_b - hw).cross(Vector3.UP).normalized()
 		c += sd * sin(t * 1.9) * 2.4 * (1.0 - net.pull) * (0.0 if empty else 1.0)
 		c.y = _water(c.x, c.z) - 0.25
-		dart.position = c + Vector3(0, 0.45, 0)
-		dart.look_at(c + (c - hw).normalized() * 2.0 - Vector3(0, 0.9, 0), Vector3.UP)
-		_rope(hw, c + Vector3(0, 0.5, 0), lerpf(1.2, 0.05, tension))
+		if empty or not is_instance_valid(hooked):
+			var at := c + Vector3(0, 0.45, 0)
+			_place_dart_tip(at, c + (c - hw).normalized() * 2.0 - Vector3(0, 0.9, 0))
+			_rope(hw, _dart_rope_point(), lerpf(1.2, 0.05, tension))
 	for b in bag:   # 자루 안에서 파닥파닥
 		b[1] += d * 9.0 * b[2]
 		var n: Node3D = b[0]
-		n.position = c + Vector3(cos(b[1] * 0.4) * 0.8, sin(b[1]) * 0.35, sin(b[1] * 0.5) * 0.8)
-		n.rotation = Vector3(sin(b[1] * 1.7) * 0.6, b[1] * 0.3, cos(b[1] * 2.1) * 0.8)
+		if spear and n == hooked:
+			n.global_position = c + Vector3(0, 0.25 + sin(b[1]) * 0.09, 0)
+			n.rotation = Vector3(sin(b[1] * 1.7) * 0.22, atan2(c.x - _hand().x, c.z - _hand().z) + sin(b[1]) * 0.38, cos(b[1] * 2.1) * 0.20)
+			var hit := n.to_global(Vector3(0, 0.06, 0))
+			_place_dart_tip(hit, hit + (c - _hand()).normalized() * 2.0 - Vector3(0, 0.8, 0))
+			_rope(_hand(), _dart_rope_point(), lerpf(1.2, 0.05, tension))
+			var lm: StandardMaterial3D = line.material_override
+			lm.albedo_color = Color("d9b67a").lerp(Color("e39a63"), smoothstep(0.75, 1.0, tension))
+		else:
+			n.position = c + Vector3(cos(b[1] * 0.4) * 0.8, sin(b[1]) * 0.35, sin(b[1] * 0.5) * 0.8)
+			n.rotation = Vector3(sin(b[1] * 1.7) * 0.6, b[1] * 0.3, cos(b[1] * 2.1) * 0.8)
 	if net.pull > 0.5 and randf() < d * 9.0:
 		_splash(Vector3(c.x, _water(c.x, c.z), c.z), 0.25)   # 물이 뚝뚝
 	if net.pull < 1.0:
@@ -503,6 +577,7 @@ func _haul(d: float) -> void:
 	for b in bag:
 		(b[0] as Node3D).queue_free()
 	bag.clear()
+	hooked = null
 	net.phase = "idle"
 	net.visible = false
 	if dart:
@@ -545,7 +620,7 @@ func _process(d: float) -> void:
 	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 	spent += d
 	if phase == "haul" and (pulling if spear else absf(tension - _zone()) < 0.17): pulled += d
-	pad.keys[0].label = "PP_PULL" if phase == "haul" else "PP_THROW"
+	pad.keys[0].label = "PP_PULL" if phase == "haul" else ("FT_FP_FIRE" if spear else "PP_THROW")
 	pad.keys[0].icon = "pull" if phase == "haul" else ("harpoon" if spear else "throw")
 	pad.keys[1].label = "FT_TO_NET" if spear else "FT_TO_SPEAR"   # 누르면 무엇이 되는지를 적는다
 	pad.keys[1].icon = "throw" if spear else "harpoon"
@@ -592,9 +667,10 @@ func _draw_hud() -> void:
 	var f := L.title_font if L.title_font else ThemeDB.fallback_font
 	var nar := UISkin.small()
 	var ts := 16 if nar else 24
-	if phase == "aim" and spear:   # 작살: 좁은 과녁
-		for q in [[13.0, 2.0], [4.0, 3.0]]: hud.draw_arc(ptr, q[0], 0, TAU, 28, Color(1, 0.90, 0.60, 0.95), q[1], true)
-		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 18, ptr + Vector2.from_angle(i * PI * 0.5) * 28, Color(1, 0.90, 0.60, 0.9), 2.0, true)
+	if phase == "aim" and spear:   # 1인칭 조준: 십자선과 중앙 점
+		hud.draw_circle(ptr, 2.0, Color(1, 0.94, 0.72, 0.95))
+		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 8, ptr + Vector2.from_angle(i * PI * 0.5) * 20, Color(1, 0.90, 0.60, 0.9), 2.0, true)
+		_text(L.t("FT_FP_AIM_MOUSE" if pad.dev == "mouse" else ("FT_FP_AIM_PAD" if pad.dev == "pad" else "FT_FP_AIM")), Vector2(s.x * 0.5, s.y * 0.15), 13 if nar else 18, Color(1, 0.94, 0.82), true)
 	elif phase == "aim":   # 떨어질 자리
 		var pulse := 1.0 + 0.06 * sin(t * 5.0)
 		hud.draw_set_transform(ptr, 0.0, Vector2(1.0, 0.45))
@@ -647,7 +723,7 @@ func _draw_hud() -> void:
 			var ay := y + sg * (14.0 + 5.0 * sin(t * 8.0))
 			hud.draw_colored_polygon(PackedVector2Array([Vector2(ax, ay + 12 * sg), Vector2(ax - 9, ay), Vector2(ax + 9, ay)]), wc)
 		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
-	_text(L.t("FT_SPEAR" if spear else "FT_NET"), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
+	_text(L.t("FT_FP_FIGHT" if spear and phase == "haul" and not cur.is_empty() else ("FT_SPEAR" if spear else "FT_NET")), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
 	if msg_t > 0.0:
@@ -663,13 +739,17 @@ func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if spear and phase == "aim" and (e is InputEventScreenTouch or e is InputEventScreenDrag):
+		if not pad.held("act"): ptr = e.position
+		accept_event()
+		return
 	if e is InputEventMouseButton and pad.held("act"): return   # 단추를 누른 손가락은 바다를 누른 것이 아니다
 	if e is InputEventMouseMotion:
 		ptr = e.position
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		ptr = e.position
 		pulling = e.pressed
-		if e.pressed and phase == "aim":
+		if e.pressed and phase == "aim" and not spear:
 			_throw()
 	accept_event()
 

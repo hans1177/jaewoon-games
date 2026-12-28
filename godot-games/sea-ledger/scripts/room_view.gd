@@ -38,6 +38,17 @@ var spots: Array = []      # {k, p: 설 자리, at: 단추 뜰 자리, face, b: 
 var solid: Array = []      # Rect2: 가구 자리
 var fires: Array = []
 var folk: Array = []
+var keeper
+var keeper_overlay: ColorRect
+var keeper_lines: Array = []
+var keeper_line := 0
+var keeper_chars := 0.0
+var keeper_motion := 0.0
+var keeper_mix := 0.0
+var keeper_name: Label
+var keeper_body: RichTextLabel
+var keeper_next: Button
+var keeper_options: Array[Button] = []
 var t := 0.0
 var lv := 1
 var sway := 0.0
@@ -220,8 +231,19 @@ func _aim(k: float) -> void:
 	var x: float = man.position.x if man else 0.0
 	sway = lerpf(sway, clampf(x * 0.30, -1.1, 1.1), k)
 	var far := (X - 4.3) * 1.15   # 큰 집은 한 걸음 물러서 본다
-	cam.position = Vector3(sway * 1.25, 4.0 + far * 0.35, 7.4 + far)
-	cam.look_at(Vector3(sway * 0.8, 0.95, -0.9))
+	var normal_pos := Vector3(sway * 1.25, 4.0 + far * 0.35, 7.4 + far)
+	var normal_look := Vector3(sway * 0.8, 0.95, -0.9)
+	var speaking := is_instance_valid(keeper_overlay)
+	keeper_mix = lerpf(keeper_mix, 1.0 if speaking else 0.0, k)
+	if not speaking and keeper_mix < 0.005: keeper_mix = 0.0
+	if is_instance_valid(keeper) and keeper_mix > 0.0:
+		# 카운터 옆에서 두 사람의 얼굴이 함께 보이게. 방의 카메라만 움직이고 모델·발 위치는 유지한다.
+		var mid: Vector3 = (man.position + keeper.position) * 0.5
+		cam.position = normal_pos.lerp(mid + Vector3(2.55, 2.15, 1.95), keeper_mix)
+		cam.look_at(normal_look.lerp(mid + Vector3(0, 1.26, 0), keeper_mix))
+	else:
+		cam.position = normal_pos
+		cam.look_at(normal_look)
 
 
 ## 벽·바닥·들보·창: 고장마다 다르다
@@ -874,6 +896,7 @@ func _tavern() -> void:
 		m.play(q[3], 0.0)
 		m.alive(Callable(), true)
 		folk.append([m, q[3], randf() * 4.0])
+		if q[0] == "sell": keeper = m
 		if q[0] != "sell": solid.append(Rect2(q[1].x - 0.3, q[1].z - 0.3, 0.6, 0.6))
 	who.free()
 	spots = [
@@ -1202,7 +1225,184 @@ func _arrive() -> void:
 	if k == "menu":
 		_menu()
 		return
+	if k == "keeper" and kind == "tavern" and is_instance_valid(keeper):
+		_keeper_open()
+		return
 	act.emit(k)
+
+
+## 실제 주점 주인장에게 걸어가면 방 안에서 말한다. 기존 말 배우기/상차림만 연결한다.
+func _keeper_open() -> void:
+	if is_instance_valid(keeper_overlay): return
+	speed = 0.0
+	walking = false
+	waypoints.clear()
+	goal = man.position
+	pad.visible = false
+	for s in spots: s.b.visible = false
+	var p: Dictionary = GameState.port(pid)
+	# 소문에는 실제 교역표의 보통 물품만. 후대 공방/브랜드 상품은 지역 소문에 섞지 않는다.
+	var goods: Dictionary = GameState.data.get("Goods", {})
+	var usual := func(g): return goods.has(str(g)) and str(goods[str(g)].get("resourceKind", "")) != "manufactured" and not str(g).begins_with("b_") and not str(g).begins_with("p_")
+	var demands: Array = (p.get("demands", []) as Array).filter(usual)
+	var products: Array = (p.get("produces", []) as Array).filter(usual)
+	var info := L.t("RMK_NEWS_NONE")
+	if not demands.is_empty():
+		info = L.t("RMK_NEWS_WANT", {"good": GameState.good_name(str(demands[GameState.day % demands.size()]))})
+	elif not products.is_empty():
+		info = L.t("RMK_NEWS_MAKE", {"good": GameState.good_name(str(products[GameState.day % products.size()]))})
+	keeper_lines = [
+		["keeper", L.t("RMK_HELLO", {"port": GameState.port_name(pid)})],
+		["hero", L.t("RMK_ASK")],
+		["keeper", info],
+		["keeper", L.t("RMK_SCHOLAR" if GameState.has_scholar(pid) else "RMK_NO_SCHOLAR")]
+	]
+	keeper_line = 0
+	keeper_overlay = ColorRect.new()
+	keeper_overlay.color = Color(0, 0, 0, 0.04)
+	keeper_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	keeper_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(keeper_overlay)
+	if bool(L._load_settings().get("reduced_motion", false)) or bool(L._load_settings().get("reduce_motion", false)): keeper_mix = 1.0
+	var pbox := PanelContainer.new()
+	pbox.anchor_left = 0.025 if nar else 0.09
+	pbox.anchor_right = 0.975 if nar else 0.91
+	pbox.anchor_top = 0.50 if nar else 0.62
+	pbox.anchor_bottom = 0.975
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.09, 0.12, 0.17, 0.96)
+	style.border_color = Color(0.77, 0.56, 0.28)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(8 if nar else 15)
+	pbox.add_theme_stylebox_override("panel", style)
+	keeper_overlay.add_child(pbox)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4 if nar else 8)
+	pbox.add_child(v)
+	keeper_name = Label.new()
+	keeper_name.add_theme_font_size_override("font_size", 22 if nar else 26)
+	keeper_name.add_theme_color_override("font_color", Color(0.96, 0.77, 0.43))
+	if L.title_font: keeper_name.add_theme_font_override("font", L.title_font)
+	v.add_child(keeper_name)
+	keeper_body = RichTextLabel.new()
+	keeper_body.bbcode_enabled = false
+	keeper_body.fit_content = false
+	keeper_body.scroll_active = true
+	keeper_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	keeper_body.add_theme_color_override("default_color", Color(0.98, 0.95, 0.86))
+	keeper_body.add_theme_font_size_override("normal_font_size", 21 if nar else 24)
+	keeper_body.mouse_filter = Control.MOUSE_FILTER_STOP
+	v.add_child(keeper_body)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	v.add_child(row)
+	keeper_next = _keeper_button(row, "QS_GO", "gold", _keeper_advance)
+	keeper_options = [
+		_keeper_button(row, "RMK_LOCAL_TALK", "gold", func():
+			close_conversation()
+			act.emit("keeper")),
+		_keeper_button(row, "RM_MENU", "ink", func():
+			close_conversation()
+			_menu())
+	]
+	_keeper_button(row, "CLOSE", "paper", func(): close_conversation())
+	_keeper_pose()
+	_keeper_show()
+	Sfx.play("paper", -10.0)
+
+
+func _keeper_button(row: HBoxContainer, key: String, style: String, task: Callable) -> Button:
+	var sz := get_viewport_rect().size
+	var px := Vector2(DisplayServer.window_get_size())
+	var ratio := minf(px.x / maxf(sz.x, 1.0), px.y / maxf(sz.y, 1.0))
+	var h := maxf(54.0, ceilf(44.0 / maxf(ratio, 0.4))) if nar else 56.0
+	var b := UISkin.button(L.t(key), style, Vector2(0, h))
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 19 if nar else 20)
+	b.pressed.connect(task)
+	row.add_child(b)
+	return b
+
+
+func _keeper_pose() -> void:
+	# 같은 방의 실제 캐릭터 두 명. 기존 Human 몸짓·눈길 층을 써서 서로를 본다.
+	var d: Vector3 = keeper.position - man.position
+	man.rotation.y = atan2(d.x, d.z)
+	keeper.rotation.y = atan2(-d.x, -d.z)
+	if man.body:
+		man.body.friend = keeper
+		man.body.gaze = keeper.global_transform * Vector3(0, 1.55, 0)
+		man.body.glance = man.body.clock + 30.0
+	if keeper.body:
+		keeper.body.friend = man
+		keeper.body.gaze = man.global_transform * Vector3(0, 1.55, 0)
+		keeper.body.glance = keeper.body.clock + 30.0
+
+
+func _keeper_show() -> void:
+	var speaker := str(keeper_lines[keeper_line][0])
+	keeper_name.text = L.t("RM_KEEPER" if speaker == "keeper" else "RMK_CAPTAIN")
+	keeper_body.text = str(keeper_lines[keeper_line][1])
+	keeper_body.scroll_to_line(0)
+	keeper_chars = 0.0
+	keeper_motion = 2.5
+	keeper_body.visible_characters = 0
+	keeper_next.visible = true
+	for b in keeper_options: b.visible = false
+	man.play("talk" if speaker == "hero" else "idle", 0.32)
+	keeper.play("talk" if speaker == "keeper" else "idle", 0.32)
+	if bool(L._load_settings().get("reduced_motion", false)) or bool(L._load_settings().get("reduce_motion", false)):
+		_keeper_fill()
+
+
+func _keeper_fill() -> void:
+	keeper_chars = float(keeper_body.get_total_character_count())
+	keeper_body.visible_characters = -1
+	keeper_next.visible = keeper_line < keeper_lines.size() - 1
+	for b in keeper_options: b.visible = not keeper_next.visible
+
+
+func _keeper_advance() -> void:
+	if not is_instance_valid(keeper_overlay): return
+	if keeper_body.visible_characters != -1:
+		_keeper_fill()
+		return
+	if keeper_line + 1 < keeper_lines.size():
+		keeper_line += 1
+		_keeper_show()
+
+
+func _keeper_tick(d: float) -> void:
+	_keeper_pose()
+	if keeper_motion > 0.0:
+		keeper_motion -= d
+		if keeper_motion <= 0.0:
+			man.play("idle", 0.4)
+			keeper.play("idle", 0.4)
+	if keeper_body.visible_characters != -1:
+		keeper_chars += d * 42.0
+		if keeper_chars >= keeper_body.get_total_character_count(): _keeper_fill()
+		else: keeper_body.visible_characters = int(keeper_chars)
+
+
+func close_conversation() -> bool:
+	if not is_instance_valid(keeper_overlay): return false
+	keeper_overlay.queue_free()
+	keeper_overlay = null
+	if bool(L._load_settings().get("reduced_motion", false)) or bool(L._load_settings().get("reduce_motion", false)): keeper_mix = 0.0
+	keeper_options.clear()
+	if is_instance_valid(keeper):
+		for h in [man, keeper]:
+			if h.body:
+				h.body.friend = null
+				h.body.gaze = Vector3.INF
+				h.body.glance = 0.0
+			h.play("idle", 0.35)
+		for f in folk:
+			if f[0] == keeper: f[2] = 2.0
+	for s in spots: s.b.visible = true
+	return true
 
 
 func pick(keys: Array, f: Callable) -> void:   # 여러 놀이 가운데 하나 고르기
@@ -1253,6 +1453,7 @@ func _say(s: String) -> void:
 var _tap := Vector2.ZERO
 var _tap_t := 0.0
 func _gui_input(e: InputEvent) -> void:
+	if is_instance_valid(keeper_overlay): return
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
 	if e.pressed:
 		_tap = e.position
@@ -1445,6 +1646,7 @@ func _process(d: float) -> void:
 		f[0].light_energy = f[1] * k
 		f[3].scale = Vector3(1.0, 0.9 + 0.2 * k, 1.0)
 	for f in folk:
+		if is_instance_valid(keeper_overlay) and f[0] == keeper: continue
 		f[2] -= d
 		if f[2] <= 0.0:
 			f[0].play([f[1], "idle", "idle_b", f[1]][randi() % 4], 0.7)
@@ -1452,7 +1654,8 @@ func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	pad.visible = not _covered()
 	var mv: Vector2 = pad.move if pad.visible else Vector2.ZERO
-	if mv.length() > 0.05: _stroll(mv, d)
+	if is_instance_valid(keeper_overlay): _keeper_tick(d)
+	elif mv.length() > 0.05: _stroll(mv, d)
 	else: _follow(d)
 	_aim(1.0 - exp(-d * 2.5))
 	var k2 := size / Vector2(vp.size)
