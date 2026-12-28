@@ -28,7 +28,7 @@ static func _catalog() -> Dictionary:
 
 ## at is local to parent, normally the real contact point of an existing skill.
 ## An actual successful quality must be supplied. Failure never emits success effects.
-static func spawn(parent: Node3D, at: Vector3, id: String, quality: float, mobile: bool, gfx: String, reduced: bool, seed_value: int = 0) -> Node3D:
+static func spawn(parent: Node3D, at: Vector3, id: String, quality: float, mobile: bool, gfx: String, reduced: bool, seed_value: int = 0, context_tint: Color = Color.WHITE) -> Node3D:
 	if not is_instance_valid(parent) or not parent.is_inside_tree() or not is_finite(quality):
 		return null
 	var data: Variant = _catalog().get(id)
@@ -38,7 +38,7 @@ static func spawn(parent: Node3D, at: Vector3, id: String, quality: float, mobil
 	fx.name = "SkillVisual"
 	parent.add_child(fx)
 	fx.position = at
-	if not fx._setup(data, quality, mobile, gfx, reduced, seed_value):
+	if not fx._setup(data, quality, mobile, gfx, reduced, seed_value, context_tint):
 		fx.queue_free()
 		return null
 	return fx
@@ -55,7 +55,7 @@ static func _shared_material() -> StandardMaterial3D:
 
 static func _shape(id: String) -> ArrayMesh:
 	if _meshes.has(id): return _meshes[id]
-	if id not in ["leaf", "sliver", "drop", "foam"]: return null
+	if id not in ["leaf", "sliver", "drop", "foam", "thread", "chaff"]: return null
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if id == "drop":
@@ -76,6 +76,23 @@ static func _shape(id: String) -> ArrayMesh:
 		drop_mesh.surface_set_material(0, _shared_material())
 		_meshes[id] = drop_mesh
 		return drop_mesh
+	if id == "thread":
+		# Small curled textile filament: narrow ribbon with tapered tips, a
+		# genuine curved 3D profile rather than a glowing circular sprite.
+		var rows := PackedVector3Array([Vector3(-0.58, -0.03, 0.0), Vector3(-0.32, 0.07, 0.025), Vector3(-0.03, 0.025, 0.045), Vector3(0.28, -0.08, 0.02), Vector3(0.60, -0.025, 0.0)])
+		for i in rows.size() - 1:
+			var wa := 0.045 if i > 0 else 0.009
+			var wb := 0.045 if i < rows.size() - 2 else 0.009
+			var a := rows[i]
+			var b := rows[i + 1]
+			for x in [a + Vector3(0, wa, 0), a - Vector3(0, wa, 0), b - Vector3(0, wb, 0), a + Vector3(0, wa, 0), b - Vector3(0, wb, 0), b + Vector3(0, wb, 0)]:
+				st.set_color(Color(0.95, 0.91, 0.80, 0.94))
+				st.add_vertex(x)
+		st.generate_normals()
+		var thread_mesh := st.commit()
+		thread_mesh.surface_set_material(0, _shared_material())
+		_meshes[id] = thread_mesh
+		return thread_mesh
 	# Tapered asymmetrical leaf or hand-cut diamond, with curved silhouette and
 	# built-in tonal vein. No generic circular particle texture.
 	var border := PackedVector3Array([
@@ -85,15 +102,17 @@ static func _shape(id: String) -> ArrayMesh:
 		Vector3(-0.06, -0.21, 0.02), Vector3(-0.34, -0.12, 0.0)])
 	if id == "sliver":
 		border = PackedVector3Array([Vector3(-0.56, 0, 0), Vector3(-0.10, 0.15, 0), Vector3(0.55, 0, 0), Vector3(0.04, -0.095, 0)])
+	if id == "chaff":
+		border = PackedVector3Array([Vector3(-0.42, -0.03, 0), Vector3(-0.21, 0.14, 0.025), Vector3(0.18, 0.085, 0.04), Vector3(0.56, 0.02, 0), Vector3(0.19, -0.13, -0.02), Vector3(-0.12, -0.10, 0)])
 	if id == "foam":
 		border = PackedVector3Array([Vector3(-0.58, -0.03, 0), Vector3(-0.24, 0.12, 0), Vector3(0.06, 0.075, 0), Vector3(0.59, 0.02, 0), Vector3(0.13, -0.105, 0), Vector3(-0.25, -0.075, 0)])
 	var center := Vector3(0.0, 0.0, 0.06 if id == "leaf" else 0.035)
 	for i in border.size():
-		st.set_color(Color(1.0, 1.0, 0.87, 1.0) if id in ["leaf", "sliver"] else Color(0.98, 1.0, 1.0, 0.94))
+		st.set_color(Color(1.0, 1.0, 0.87, 1.0) if id in ["leaf", "sliver", "chaff"] else Color(0.98, 1.0, 1.0, 0.94))
 		st.add_vertex(center)
-		st.set_color(Color(0.66, 0.77, 0.59, 1.0) if id == "leaf" else (Color(0.85, 0.76, 0.56, 1.0) if id == "sliver" else Color(0.66, 0.88, 0.96, 0.72)))
+		st.set_color(Color(0.66, 0.77, 0.59, 1.0) if id == "leaf" else (Color(0.85, 0.76, 0.56, 1.0) if id in ["sliver", "chaff"] else Color(0.66, 0.88, 0.96, 0.72)))
 		st.add_vertex(border[i])
-		st.set_color(Color(0.86, 0.93, 0.72, 1.0) if id in ["leaf", "sliver"] else Color(0.84, 0.96, 1.0, 0.90))
+		st.set_color(Color(0.86, 0.93, 0.72, 1.0) if id in ["leaf", "sliver", "chaff"] else Color(0.84, 0.96, 1.0, 0.90))
 		st.add_vertex(border[(i + 1) % border.size()])
 	st.generate_normals()
 	var mesh := st.commit()
@@ -101,7 +120,7 @@ static func _shape(id: String) -> ArrayMesh:
 	_meshes[id] = mesh
 	return mesh
 
-func _setup(data: Dictionary, quality: float, mobile: bool, gfx: String, reduced: bool, seed_value: int) -> bool:
+func _setup(data: Dictionary, quality: float, mobile: bool, gfx: String, reduced: bool, seed_value: int, context_tint: Color) -> bool:
 	_reduced = reduced
 	_duration = clampf(float(data.get("reduced_duration" if reduced else "duration", 0.45)), 0.10, 2.0)
 	_range = clampf(float(data.get("range", 0.25)), 0.0, 2.0)
@@ -118,7 +137,7 @@ func _setup(data: Dictionary, quality: float, mobile: bool, gfx: String, reduced
 		if not layer is Dictionary or (bool(layer.get("perfect_only", false)) and not perfect): continue
 		var shape := str(layer.get("shape", ""))
 		var motion := str(layer.get("motion", "drift"))
-		if motion not in ["drift", "fall", "splash", "skim"]: continue
+		if motion not in ["drift", "fall", "splash", "skim", "sweep", "settle"]: continue
 		var mesh := _shape(shape)
 		if mesh == null: continue
 		var n := int(layer.get("reduced_count", 0)) if reduced else int(layer.get("count", {}).get(tier, 0)) + (int(layer.get("perfect_extra", {}).get(tier, 0)) if perfect else 0)
@@ -143,8 +162,10 @@ func _setup(data: Dictionary, quality: float, mobile: bool, gfx: String, reduced
 			var speed := rng.randf_range(0.62, 1.0)
 			var height := rng.randf_range(0.58, 1.30) * clampf(float(layer.get("rise_factor", 1.0)), 0.1, 2.0)
 			var drift := clampf(float(layer.get("drift_factor", 1.0)), 0.1, 2.0)
-			var tint := Color.from_string(str(palette[i % palette.size()]), Color(0.82, 0.93, 0.66))
-			entries.append({"motion": motion, "shape": shape, "dir": Vector3(sin(a), 0.0, -cos(a)) * speed, "height": height, "drift": drift, "x": rng.randf_range(-0.65, 0.65), "z": rng.randf_range(-1.45, -0.92) if shape == "sliver" else (rng.randf_range(-0.23, 0.23) if shape in ["drop", "foam"] else rng.randf_range(-1.10, 1.10)), "spin": rng.randf_range(-1.1, 1.1), "scale": rng.randf_range(clampf(float(sizes[0]) * density_scale, 0.01, 0.35), clampf(float(sizes[1]) * density_scale, 0.01, 0.35)), "color": tint, "delay": 0.0 if reduced else rng.randf_range(0.0, 0.14)})
+			var tint := Color.from_string(str(palette[i % palette.size()]), Color(0.82, 0.93, 0.66)).lerp(context_tint, clampf(float(layer.get("tint_mix", 0.0)), 0.0, 1.0))
+			var direction := Vector3(sin(a), 0.0, -cos(a)) * speed
+			if motion == "sweep": direction = Vector3(-speed if i % 2 == 0 else speed, 0.0, rng.randf_range(-0.08, 0.08))
+			entries.append({"motion": motion, "shape": shape, "dir": direction, "height": height, "drift": drift, "x": rng.randf_range(-0.65, 0.65), "z": rng.randf_range(-1.45, -0.92) if shape == "sliver" else (rng.randf_range(-0.23, 0.23) if shape in ["drop", "foam"] else rng.randf_range(-1.10, 1.10)), "spin": rng.randf_range(-1.1, 1.1), "scale": rng.randf_range(clampf(float(sizes[0]) * density_scale, 0.01, 0.35), clampf(float(sizes[1]) * density_scale, 0.01, 0.35)), "color": tint, "delay": 0.0 if reduced else rng.randf_range(0.0, 0.14)})
 		_layers.append({"multimesh": mm, "entries": entries})
 		total += n
 		if total >= budget: break
@@ -186,6 +207,14 @@ func _sample(u: float) -> void:
 					"skim": # long irregular foam fragments travel low across the water
 						offset.y = 0.035 + _rise * float(p.height) * sin(PI * v)
 						angles = Vector3(PI * 0.35, float(p.z) * 0.5, float(p.z))
+					"sweep": # fine threads travel along the actual woven row
+						offset = p.dir * (_range * float(p.drift) * eased)
+						offset.y = _rise * float(p.height) * sin(PI * v)
+						angles = Vector3(0.12, 0.0, float(p.z) * 0.12)
+					"settle": # basket straw flecks rise briefly and settle, not a reward burst
+						offset = p.dir * (_range * float(p.drift) * eased)
+						offset.y = _rise * float(p.height) * sin(PI * v)
+						angles = Vector3(float(p.x) + v * float(p.spin), 0.18, float(p.z) + v * 0.45)
 			var scale := float(p.scale) * (0.95 if _reduced else (0.72 + 0.50 * sin(v * PI)))
 			var basis := Basis.from_euler(angles).scaled(Vector3.ONE * scale)
 			if not _reduced and motion == "splash" and str(p.shape) == "drop":

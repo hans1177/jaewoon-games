@@ -3,6 +3,8 @@ extends RefCounted
 ##  fruit 나무를 흔들고 바구니로 받기(풋열매는 피하기) · loom 북 밀기 · forge 풀무질 → 식기 전에 망치질 · shape 돌아가는 유리 빚기 · trace 금 따라 톱질·새김·바느질 · mix 붓고 젓기
 ## 점수(0~1)만 work_view 에 넘긴다. 값·보상·기록은 그대로 life.gd 규칙이 정한다.
 const Folk = preload("res://scripts/port_folk.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const VfxQuality = preload("res://scripts/quiet.gd")
 const BY_GROUP := {"textile": "loom", "hide": "trace", "metal": "forge", "stone": "trace", "wood": "trace", "glass": "shape", "herbal": "mix", "food": "mix", "farm": "mix"}
 const TOP := 0.91          # 작업대 윗면
 var v: Control
@@ -92,6 +94,11 @@ func _done(q: float) -> void:
 
 
 ## 작은 성공 하나(이어서 n번)
+func _skill_fx(parent: Node3D, at_: Vector3, id: String, q: float, index: int, tint := Color.WHITE) -> void:
+	var settings := L._load_settings()
+	var reduced := bool(settings.get("reduced_motion", false)) or bool(settings.get("reduce_motion", false))
+	SkillVfx.spawn(parent, at_, id, q, v.small, VfxQuality.gfx(), reduced, hash(good + ":" + str(index)), tint)
+
 func _hit(q: float) -> void:
 	q_sum += q
 	q_n += 1
@@ -318,6 +325,8 @@ func _caught(f: Dictionary) -> void:
 		got_n += 1
 		Sfx.play("catch", -2.0, 0.95 + 0.03 * v.combo)
 		v.streak(1.0)
+		# Real ripe fruit is already in the basket. No effect on green fruit.
+		_skill_fx(v.basket, n.position + Vector3(0, 0.07, 0), "orchard_ripe_catch", 1.0, i)
 	else:
 		bad_n += 1
 		Sfx.play("reel_miss", -6.0, 0.9)
@@ -414,6 +423,8 @@ func _loom_step(d: float) -> void:
 			parts.weft.visible = false
 			Sfx.play("loom", -3.0, 0.95 + 0.01 * n)
 			_cloth_row(n)
+			# Actual completed weft row; reuse authored cloth color, not a new reward.
+			_skill_fx(node, Vector3(0, TOP + 0.138, zz), "loom_row_success", float(parts.q), n, _tone().lightened(0.30))
 			v.shake = 0.010
 		if u >= 1.0: _done(parts.q)
 
