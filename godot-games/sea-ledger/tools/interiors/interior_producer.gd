@@ -3,7 +3,7 @@ extends Node3D
 ## The exact existing site identifier is required; no name-based guesses or arbitrary new ports.
 const PROFILES := {
 	"lisbon_navigators": {"kind":"archive", "port":"lisbon", "width":8.8, "depth":13.0, "height":4.0, "culture":"iberia", "material":"plaster", "wood":Color("815936"), "wall":Color("cbbb98"), "stone":Color("847d6a"), "trim":Color("2d5067")},
-	"antwerp_cabinet": {"kind":"archive", "port":"antwerp", "width":8.4, "depth":11.4, "height":3.8, "culture":"north", "material":"plaster", "wood":Color("6c4b32"), "wall":Color("bcb5a0"), "stone":Color("777467"), "trim":Color("536341")},
+	"antwerp_cabinet": {"kind":"cabinet", "port":"antwerp", "width":8.4, "depth":11.4, "height":3.8, "culture":"north", "material":"plaster", "wood":Color("6c4b32"), "wall":Color("bcb5a0"), "stone":Color("777467"), "trim":Color("536341")},
 	"falun_mine": {"kind":"mine", "port":"stockholm", "width":5.6, "depth":20.0, "height":3.8, "culture":"north", "material":"stone", "wood":Color("5e4733"), "wall":Color("655b50"), "stone":Color("6d6357"), "trim":Color("635748")}
 }
 var receipt: Dictionary = {}
@@ -19,6 +19,11 @@ var triangle_count := 0
 var draw_batches := 0
 var floor_y := 0.0
 var site_id := ""
+var supports: Dictionary = {}
+var placed: Array[Dictionary] = []
+var semantics: Dictionary = {}
+var expected_collisions: int = 0
+
 
 func build(site: Dictionary, is_low: bool) -> bool:
 	if not receipt.is_empty() or get_child_count() != 0: return false
@@ -35,8 +40,9 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	_finish_meshes()
 	_add_colliders()
 	var checks := _check_route()
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "texture_px":256 if low else 512, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
-	return checks.clear
+	var placement_check := _check_placement()
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	return checks.clear and placement_check.valid
 
 func _make_materials() -> void:
 	var w: Color = profile.wood
@@ -57,6 +63,15 @@ func _make_materials() -> void:
 	_material("trim", profile.trim, "wood", .72)
 	_material("brass", Color("95804d"), "metal", .52, .55)
 	_material("candle", Color("d3bd88"), "paper", .8)
+	_material("ceramic", Color("b7a17c"), "stone", .58)
+	_material("copper", Color("967655"), "metal", .64,.35)
+	var pane:=StandardMaterial3D.new()
+	pane.albedo_color=Color(.62,.70,.71)
+	pane.emission_enabled=true
+	pane.emission=Color(.43,.55,.63)
+	pane.emission_energy_multiplier=.35
+	pane.roughness=.64
+	materials["daylight"]=pane
 	var lit := StandardMaterial3D.new()
 	lit.albedo_color = Color(1.0,.63,.21)
 	lit.emission_enabled = true
@@ -91,6 +106,7 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 			elif kind == "cloth": detail *= .45; v = v*.33 + sin(xx*1.8)*sin(yy*1.8)*.10
 			elif kind == "paper": v *= .24; detail *= .22
 			elif kind == "metal": v *= .40
+			elif kind == "plaster": v*=.67; detail*=.28
 			var h := v*.65 + detail*.35
 			height[y*size+x] = h
 			var gain := clampf(1.0 + v*.23 + detail*.105,.65,1.30)
@@ -108,7 +124,7 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 	mat.albedo_texture = ImageTexture.create_from_image(tex)
 	mat.normal_enabled = true
 	mat.normal_texture = ImageTexture.create_from_image(normal)
-	mat.normal_scale = .62 if kind == "plaster" else .86
+	mat.normal_scale = .34 if kind == "plaster" else .72
 	mat.roughness = rough
 	mat.roughness_texture = ImageTexture.create_from_image(rough_img)
 	mat.metallic = metal
@@ -157,6 +173,34 @@ func _block(center: Vector3, sz: Vector3, yaw:=0.0) -> void:
 
 func _floor(w:float,d:float,key:String) -> void:
 	_box(key,Vector3(0,-.14,-d*.5),Vector3(w,.28,d),true)
+	_support("floor",Vector2(0,-d*.5),Vector2(w,d),0.0)
+	semantics["floor"] = key
+
+func _support(id: String,c:Vector2,sz:Vector2,y:float) -> void:
+	supports[id]={"rect":Rect2(c-sz*.5,sz),"y":y}
+
+func _anchored(role:String,key:String,sid:String,c:Vector2,sz:Vector3,yaw:=0.0,block:=false) -> void:
+	var sy:float=supports[sid].y
+	var ext:=Vector2(absf(cos(yaw))*sz.x+absf(sin(yaw))*sz.z,absf(sin(yaw))*sz.x+absf(cos(yaw))*sz.z)
+	placed.append({"role":role,"support":sid,"footprint":Rect2(c-ext*.5,ext),"bottom":sy,"block":block})
+	_box(key,Vector3(c.x,sy+sz.y*.5,c.y),sz,block,yaw)
+
+func _record_floor(role:String,c:Vector2,sz:Vector2) -> void:
+	placed.append({"role":role,"support":"floor","footprint":Rect2(c-sz*.5,sz),"bottom":0.0,"block":true})
+
+func _check_placement() -> Dictionary:
+	var invalid:=0
+	var overlap:=0
+	for i in placed.size():
+		var a:Dictionary=placed[i]
+		if not supports.has(a.support): invalid+=1;continue
+		var b:Dictionary=supports[a.support]
+		if not (b.rect as Rect2).grow(.003).encloses(a.footprint) or absf(float(a.bottom)-float(b.y))>.003:invalid+=1
+		for j in range(i):
+			var q:Dictionary=placed[j]
+			if q.support==a.support and (q.footprint as Rect2).grow(-.002).intersects((a.footprint as Rect2).grow(-.002)): overlap+=1
+	return {"valid":invalid==0 and overlap==0,"supported_count":placed.size(),"support_surfaces":supports.size(),"unsupported_or_outside":invalid,"overlap_pairs":overlap}
+
 
 func _light(at:Vector3, warm:bool, energy:float, reach:float) -> void:
 	var l := OmniLight3D.new()
@@ -183,6 +227,7 @@ func _archive() -> void:
 		_box("wood",Vector3(-w*.5+plank*(i+.5),.012,-d*.5),Vector3(plank-.014,.026,d-.04),false,0,Color.WHITE)
 	# Structural shell has actual entry aperture, window opening, and solid ceiling.
 	var door_w:=1.65; var door_h:=2.45
+	semantics.merge({"wall":"plaster/wood trim", "ceiling":"wood joists and closed structural deck", "door":"wood jamb with clear actual portal", "window":"framed wall opening with daylight plane", "furniture":"floor/shelf/table anchored"},true)
 	_box("wall",Vector3(-w*.25-door_w*.25,h*.5,0),Vector3(w*.5-door_w*.5,h,.28),true)
 	_box("wall",Vector3(w*.25+door_w*.25,h*.5,0),Vector3(w*.5-door_w*.5,h,.28),true)
 	_box("wall",Vector3(0,(door_h+h)*.5,0),Vector3(door_w,h-door_h,.28),true)
@@ -202,6 +247,8 @@ func _archive() -> void:
 	for y in [win_low,win_top,2.18]: _box("wood_dark",Vector3(w*.5-.12,y,win_z),Vector3(.12,.11,win_w))
 	_box("wood_dark",Vector3(w*.5-.12,(win_low+win_top)*.5,win_z),Vector3(.12,win_top-win_low,.09))
 	_box("stone",Vector3(w*.5-.10,win_low-.08,win_z),Vector3(.44,.17,win_w+.25))
+	# Distant translucent-looking daylight insert outside the real frame; never an exit.
+	_box("daylight",Vector3(w*.5+.23,(win_low+win_top)*.5,win_z),Vector3(.025,win_top-win_low,win_w),true)
 	_box("wood_dark",Vector3(0,h+.13,-d*.5),Vector3(w,.26,d),true)
 	for i in (6 if low else 9):
 		var zz := -1.0-float(i)*(d-1.2)/float(5 if low else 8)
@@ -212,17 +259,31 @@ func _archive() -> void:
 	# Archive shelving runs down one wall; keep a clear walk aisle in center.
 	for i in 3:
 		var z0 := -2.2-float(i)*3.20
-		_shelf(Vector3(-w*.5+.56,0,z0),2.35,2.75)
+		if profile.kind=="cabinet": _curio_cabinet(Vector3(-w*.5+.56,0,z0),2.35,2.75)
+		else: _shelf(Vector3(-w*.5+.56,0,z0),2.35,2.75)
 	# Plan table and side reader's bench, not a market/quest UI or reward.
-	_table(Vector3(w*.5-1.35,0,-8.4),Vector2(1.45,2.20))
-	_table(Vector3(0,0,-d+1.9),Vector2(2.5,.95))
-	_box("paper",Vector3(-.40,.91,-d+1.8),Vector3(.95,.018,.46),false,.10)
-	_box("paper",Vector3(.52,.93,-d+1.73),Vector3(.66,.016,.32),false,-.18)
-	for i in (6 if low else 12):
-		var q:=float(i)*.06
-		_box("wood_dark",Vector3(-.68+q,.924,-d+1.8),Vector3(.022,.006,.24),false,.10)
-	_candle(Vector3(1.0,.90,-d+1.8))
-	_candle(Vector3(w*.5-1.3,.9,-8.65))
+	var side_z:=-d+4.4
+	var sid:=_table(Vector3(w*.5-1.35,0,side_z),Vector2(1.45,2.20))
+	var main_id:=_table(Vector3(0,0,-d+1.9),Vector2(2.5,.95))
+	_anchored("open_ledger","paper",main_id,Vector2(-.48,-d+1.82),Vector3(.82,.04,.46),.04)
+	_anchored("folded_chart","paper",main_id,Vector2(.50,-d+1.75),Vector3(.60,.025,.33),-.10)
+	_anchored("candle_base","brass",main_id,Vector2(1.0,-d+1.8),Vector3(.14,.036,.14))
+	_candle(Vector3(1.0,.905,-d+1.8))
+	_anchored("ink_box","wood_dark",sid,Vector2(w*.5-1.58,side_z-.42),Vector3(.29,.17,.25))
+	_anchored("folded_record","paper",sid,Vector2(w*.5-1.20,side_z+.12),Vector3(.48,.027,.35))
+	_anchored("candle_base","brass",sid,Vector2(w*.5-1.15,side_z-.62),Vector3(.15,.036,.15))
+	_candle(Vector3(w*.5-1.15,.905,side_z-.62))
+	# A closed storage chest and stool occupy side clearances, never the middle aisle.
+	var chest:=Vector3(w*.5-1.05,0,-d+1.5)
+	_record_floor("storage_chest",Vector2(chest.x,chest.z),Vector2(1.05,.68))
+	_box("wood_dark",chest+Vector3(0,.50,0),Vector3(1.05,1.0,.68),true)
+	_box("wood",chest+Vector3(0,.98,0),Vector3(1.13,.11,.74))
+	for xx in [-.32,.32]: _box("iron",chest+Vector3(xx,.51,.35),Vector3(.07,.83,.02))
+	var stool:=Vector3(-1.78,0,-d+2.25)
+	_record_floor("reader_stool",Vector2(stool.x,stool.z),Vector2(.52,.52))
+	_box("wood",stool+Vector3(0,.47,0),Vector3(.52,.09,.52),true)
+	for xx in [-.17,.17]:
+		for zz in [-.17,.17]: _box("wood_dark",stool+Vector3(xx,.22,zz),Vector3(.09,.45,.09))
 	_light(Vector3(w*.5-.3,2.55,win_z),false,2.1,6.6)
 	# Tiny carved archival trim and dark corner wood grain: no modern fixtures.
 	for zz in [-1.0,-5.0,-9.0]:
@@ -231,54 +292,110 @@ func _archive() -> void:
 
 func _shelf(at:Vector3,height:float,width:float) -> void:
 	var depth:=.68
+	_record_floor("bookcase",Vector2(at.x,at.z),Vector2(depth,width))
 	_box("wood_dark",at+Vector3(-.25,height*.5,0),Vector3(.14,height,width),true)
 	for z in [-width*.5,width*.5]: _box("wood_dark",at+Vector3(0,height*.5,z),Vector3(depth,height,.10),true)
 	for i in 5:
 		var y:=.16+float(i)*(height-.30)/4.0
 		_box("wood",at+Vector3(0,y,0),Vector3(depth,.075,width))
 		if i==4:continue
+		var sid:="shelf_%d" % supports.size()
+		_support(sid,Vector2(at.x,at.z),Vector2(depth,width),y+.0375)
 		var nz := 10 if low else 20
 		for k in nz:
 			var z:=-width*.5+.13+float(k)*(width-.26)/nz
 			var bh:=rng.randf_range(.25,.46)
 			var spine:=width/float(nz)*.75
 			var col:String=["book_red","book_blue","book_green","paper","wood_dark"][rng.randi()%5]
-			_box(col,at+Vector3(.17,y+.045+bh*.5,z),Vector3(.24,bh,spine))
+			_anchored("book",col,sid,Vector2(at.x+.17,at.z+z),Vector3(.24,bh,spine))
 			if not low and k%3==0:
 				_box("brass",at+Vector3(.294,y+.11,z),Vector3(.009,.018,spine*.70))
 	# Whole shelf volume blocks movement even where book gaps exist.
 	_block(at+Vector3(0,height*.5,0),Vector3(depth,height,width))
 
-func _table(at:Vector3,sz:Vector2) -> void:
+func _table(at:Vector3,sz:Vector2) -> String:
+	_record_floor("work_table",Vector2(at.x,at.z),sz)
 	_box("wood",at+Vector3(0,.86,0),Vector3(sz.x,.09,sz.y),true)
 	for x in [-sz.x*.5+.1,sz.x*.5-.1]:
 		for z in [-sz.y*.5+.10,sz.y*.5-.10]: _box("wood_dark",at+Vector3(x,.42,z),Vector3(.13,.84,.13))
 	_box("wood_dark",at+Vector3(0,.42,0),Vector3(sz.x-.18,.10,.10))
-	_box("paper",at+Vector3(.13,.92,.1),Vector3(.45,.015,.32),false,.15)
 	_block(at+Vector3(0,.45,0),Vector3(sz.x,.9,sz.y))
+	var sid:="table_%d" % supports.size()
+	_support(sid,Vector2(at.x,at.z),sz,.905)
+	return sid
+
+func _curio_cabinet(at:Vector3,height:float,width:float) -> void:
+	var dep:=.72
+	_record_floor("collection_cabinet",Vector2(at.x,at.z),Vector2(dep,width))
+	_box("wood_dark",at+Vector3(-.25,height*.5,0),Vector3(.14,height,width),true)
+	for z in [-width*.5,width*.5]: _box("wood_dark",at+Vector3(0,height*.5,z),Vector3(dep,height,.10),true)
+	for i in 4:
+		var y:=.20+i*(height-.3)/3.0
+		_box("wood",at+Vector3(0,y,0),Vector3(dep,.085,width))
+		if i==3:continue
+		var sid:="cabinet_%d" % supports.size()
+		_support(sid,Vector2(at.x,at.z),Vector2(dep,width),y+.0425)
+		for k in 4:
+			var z:=-width*.5+.35+k*(width-.70)/3.0
+			var c:=Vector2(at.x+.04,at.z+z)
+			if k%2==0:
+				_anchored("ceramic_plinth","wood_dark",sid,c,Vector3(.34,.055,.34))
+				var ps:="vessel_%d" % supports.size()
+				_support(ps,c,Vector2(.34,.34),y+.0975)
+				placed.append({"role":"collection_vessel","support":ps,"footprint":Rect2(c-Vector2(.17,.17),Vector2(.34,.34)),"bottom":y+.0975,"block":false})
+				_lathe("ceramic",Vector3(c.x,y+.0975,c.y),[.11,.17,.14,.065,.09],[0.,.07,.20,.28,.31],10 if low else 18)
+			else:
+				_anchored("collection_box","wood",sid,c,Vector3(.30,.21,.34))
+				_box("brass",Vector3(c.x+.153,y+.135,c.y),Vector3(.018,.075,.08))
+	_block(at+Vector3(0,height*.5,0),Vector3(dep,height,width))
+
+func _lathe(key:String,at:Vector3,r:Array,y:Array,segments:int) -> void:
+	for i in range(r.size()-1):
+		for k in segments:
+			var a:=TAU*k/segments;var b:=TAU*(k+1)/segments
+			var p0:=at+Vector3(cos(a)*float(r[i]),float(y[i]),sin(a)*float(r[i]))
+			var p1:=at+Vector3(cos(b)*float(r[i]),float(y[i]),sin(b)*float(r[i]))
+			var p2:=at+Vector3(cos(b)*float(r[i+1]),float(y[i+1]),sin(b)*float(r[i+1]))
+			var p3:=at+Vector3(cos(a)*float(r[i+1]),float(y[i+1]),sin(a)*float(r[i+1]))
+			var n:=Vector3(cos((a+b)*.5),.15,sin((a+b)*.5)).normalized()
+			_face(key,p0,p1,p2,p3,n,2.8)
 
 func _mine() -> void:
 	var w:float=profile.width;var d:float=profile.depth;var h:float=profile.height
 	_floor(w,d,"stone_dark")
-	# Continuous traversable tunnel: closed side rock walls and irregular vault, open mouth.
-	var n := 20 if low else 38
+	semantics.merge({"wall":"rough stone tunnel surface", "ceiling":"continuous polygonal stone vault", "door":"existing tunnel mouth", "lighting":"warm shoring lamps", "furniture":"anchored inspection bench"},true)
+	# Continuous adjacent rock sections use shared sampled vertices (no panel seams/flat wall slabs).
+	var n:=20 if low else 38
 	var seg:=d/float(n)
+	var pts:Array=[]
+	var half:=w*.5
+	var arch_n:=8 if low else 16
+	for i in range(n+1):
+		var z:=-seg*i
+		var ring:Array[Vector3]=[]
+		for j in range(4):
+			var y:=float(j)*2.55/3.0
+			var x:=half+.15*sin(i*.89+j*1.7)+.07*cos(i*1.65+j*.8)
+			ring.append(Vector3(x,y,z))
+		for j in range(1,arch_n):
+			var a:=PI*float(j)/arch_n
+			var x:=cos(a)*(half+.13*sin(i*.7+j*.85))
+			var y:=2.55+sin(a)*(h-2.55+.12*cos(i*.75+j*.83))
+			ring.append(Vector3(x,y,z))
+		for j in range(3,-1,-1):
+			var y:=float(j)*2.55/3.0
+			var x:=-half-.12*cos(i*.83+j*1.63)-.07*sin(i*1.4+j*.7)
+			ring.append(Vector3(x,y,z))
+		pts.append(ring)
 	for i in n:
-		var z:=-seg*(i+.5)
-		for s in [-1.0,1.0]:
-			var inset:=rng.randf_range(.0,.16)
-			_box("stone",Vector3(s*(w*.5-.02+inset),1.45,z),Vector3(.54,2.90,seg+.018),true)
-			if not low and i%2==0:
-				_box("stone_dark",Vector3(s*(w*.5-.29),.30+rng.randf()*.80,z),Vector3(.19,.38,seg*.64),false)
-		# Segmented rock crown: geometry spans actual ceiling, not a black background plane.
-		var arcs:=6 if low else 12
-		for a in arcs:
-			var a0:=PI*float(a)/arcs;var a1:=PI*float(a+1)/arcs
-			var p0:=Vector3(cos(a0)*w*.5,2.60+sin(a0)*(h-2.6),z-seg*.5)
-			var p1:=Vector3(cos(a1)*w*.5,2.60+sin(a1)*(h-2.6),z-seg*.5)
-			var p2:=p1+Vector3(0,0,seg+.02);var p3:=p0+Vector3(0,0,seg+.02)
-			var inward:=Vector3(-cos((a0+a1)*.5),-sin((a0+a1)*.5),0)
-			_face("stone_dark",p0,p1,p2,p3,inward,2.0)
+		for j in range(pts[i].size()-1):
+			var a:Vector3=pts[i][j];var b:Vector3=pts[i+1][j];var c:Vector3=pts[i+1][j+1];var q:Vector3=pts[i][j+1]
+			var inward:Vector3=(b-a).cross(q-a).normalized()
+			if inward.dot(Vector3(-a.x,-maxf(0.,a.y-1.2),0))<0:inward=-inward
+			var tone:=rng.randf_range(.80,1.05)
+			_face("stone" if j%5!=0 else "stone_dark",a,b,c,q,inward,2.1,Color(tone,tone,tone))
+		# collision stays on conservative inner envelope, safe despite ornamental irregularity
+		for side in [-1.,1.]:_block(Vector3(side*(half-.02),1.4,-seg*(i+.5)),Vector3(.42,2.8,seg+.03))
 	_box("stone_dark",Vector3(0,h*.5,-d),Vector3(w,h,.4),true)
 	_block(Vector3(0,h+.2,-d*.5),Vector3(w,.40,d))
 	portals.append({"id":"entry","center":Vector3(0,0,0),"width":w-.7,"height":2.65})
@@ -296,13 +413,32 @@ func _mine() -> void:
 	for i in (22 if low else 60):
 		var side := -1.0 if i%2==0 else 1.0
 		var x := side*rng.randf_range(1.8,w*.5-.42)
-		_box("stone",Vector3(x,.055,rng.randf_range(-d+.5,-.5)),Vector3(rng.randf_range(.12,.35),rng.randf_range(.08,.16),rng.randf_range(.14,.34)),false,rng.randf_range(-.4,.4))
+		_rock(Vector3(x,.05,rng.randf_range(-d+.5,-.5)),rng.randf_range(.10,.22),"stone")
 	# Modest copper-bearing mineral outcrops and wooden evidence bench on side, no reward state.
 	for i in (8 if low else 22):
 		var z:=-d+1.2+rng.randf_range(0,2.0)
-		_box("ore",Vector3(w*.5-.36,rng.randf_range(.40,1.65),z),Vector3(.12,rng.randf_range(.11,.24),rng.randf_range(.12,.35)),false,rng.randf_range(-.22,.22))
+		_rock(Vector3(w*.5-.20,rng.randf_range(.40,1.65),z),rng.randf_range(.09,.19),"ore")
+	_record_floor("inspection_bench",Vector2(-1.64,-d+1.4),Vector2(.70,1.32))
 	_box("wood",Vector3(-1.64,.43,-d+1.4),Vector3(.70,.86,1.32),true)
-	_box("ore",Vector3(-1.62,.91,-d+1.3),Vector3(.35,.16,.29))
+	_support("bench",Vector2(-1.64,-d+1.4),Vector2(.70,1.32),.86)
+	_anchored("ore_sample","ore","bench",Vector2(-1.62,-d+1.3),Vector3(.35,.16,.29))
+
+func _rock(at:Vector3,r:float,key:String) -> void:
+	var n:=5 if low else 8
+	var ring:Array[Vector3]=[]
+	for i in n:
+		var a:=TAU*i/n
+		var rr:=r*rng.randf_range(.65,1.25)
+		ring.append(at+Vector3(cos(a)*rr,-r*.20,sin(a)*rr))
+	var top:=at+Vector3(r*.08,r*.54,-r*.12)
+	var bottom:=at-Vector3.UP*r*.25
+	var st:=_batch(key)
+	for i in n:
+		for tri in [[ring[i],ring[(i+1)%n],top],[ring[(i+1)%n],ring[i],bottom]]:
+			var norm:Vector3=(tri[1]-tri[0]).cross(tri[2]-tri[0]).normalized()
+			for v in tri:
+				st.set_normal(norm);st.set_uv(Vector2(v.x,v.z)*2.0+Vector2(v.y,v.y));st.set_color(Color.WHITE);st.add_vertex(v)
+			triangle_count+=1
 
 func _finish_meshes() -> void:
 	for key: String in batches:
