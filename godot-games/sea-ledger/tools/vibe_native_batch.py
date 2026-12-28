@@ -39,6 +39,7 @@ def fish_recipe_identity(job,jobpath,source_commit,spec,runtime,rel,raw,scope):
     import vibe_active_stage as active
     files=["tools/fish/vibe_adapter.py","tools/fish/batch_original_fish.py","tools/fish/"+spec+"_generator.py","tools/fish/mesh_repair.py",
            "tools/fish/fish_gltf.py","tools/fish/swim_motion.py","tools/fish/body_master_check.py","tools/fish/multiview_infer.py","scripts/fishing_view.gd"]
+    if spec in {"salmon","tuna","mahi"}:files.append("tools/fish/head_cap.py")
     hashes={}
     for name in files:
         p=GAME/name
@@ -105,8 +106,10 @@ def source_fish_identity(job,jobpath,source_commit):
         raise ValueError("original-art receipt does not match the exact committed fish reference")
     if art.get("runtime_path")!=runtime or art.get("runtime_sha256")!=active.sha(raw):
         raise ValueError("original-art receipt target mismatch")
-    return fish_recipe_identity(job,jobpath,source_commit,spec,runtime,rel,raw,
-                                {"coverage":"committed_source_mapping_only","reference_git_blob":art["source_git_blob"]})
+    identity=fish_recipe_identity(job,jobpath,source_commit,spec,runtime,rel,raw,
+                                  {"coverage":"committed_source_mapping_only","reference_git_blob":art["source_git_blob"]})
+    identity["requested_quality"]="exact_source_mapping_reproduction"
+    return identity
 
 
 def job_key(job,jobpath,source_commit):
