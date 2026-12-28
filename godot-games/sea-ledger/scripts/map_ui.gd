@@ -460,7 +460,11 @@ func _next_port() -> void:
 	if choices.is_empty():
 		log_label.text = L.t("MAP_NO_NEXT")
 		return
-	var i := choices.find_custom(func(q): return q[0] == selected)
+	var i := -1
+	for index in choices.size():
+		if choices[index][0] == selected:
+			i = index
+			break
 	selected = choices[(i + 1) % choices.size()][0]
 	zone = -1
 	zone_box.visible = false

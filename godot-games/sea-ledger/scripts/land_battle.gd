@@ -1037,6 +1037,7 @@ func _eyes() -> void:
 		hero.body.gaze = _eye_of(near) if near else Vector3.INF
 		hero.body.tired = 1.0 - clampf(float(pl.stamina) / R.STAMINA_MAX, 0.0, 1.0)
 	if mate.has("man") and mate.man.body: mate.man.body.gaze = _eye_of(near) if near else _eye_of(hero)
+	if low: return
 	if glow == null:   # 역광에서도 주인공 팔다리가 또렷하게
 		glow = OmniLight3D.new()
 		glow.light_color = Color(1.0, 0.93, 0.82)
@@ -1048,6 +1049,8 @@ func _eyes() -> void:
 	var to := (cam.global_position - hero.position)
 	to.y = 0.0
 	glow.position = hero.position + to.normalized() * 1.9 + Vector3(0, 2.3, 0)
+
+var detail_at := 0.0
 
 func _process(d: float) -> void:
 	if hero == null or hud == null: return
@@ -1063,8 +1066,11 @@ func _process(d: float) -> void:
 		_things(d)
 		if hud.is_visible_in_tree(): _watch()
 	_apart()
-	_eyes()
-	_ground_life()
+	# 시선·발밑 풀·먼지만 저빈도 갱신, 판정과 카메라는 매 프레임 유지.
+	if not low or now >= detail_at:
+		detail_at = now + 0.08
+		_eyes()
+		_ground_life()
 	_place_cam(1.0 - exp(-d * 6.0))
 	_panel()
 

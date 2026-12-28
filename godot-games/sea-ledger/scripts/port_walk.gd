@@ -647,8 +647,17 @@ func _draw_hud() -> void:
 			var dir := Vector2(-v.x, -v.z).normalized()
 			var m := rc.get_center() + dir * Vector2(rc.size.x * 0.5, rc.size.y * 0.5)
 			var n := Vector2(-dir.y, dir.x)
-			var r := 13.0 + 2.0 * sin(t * 5.0)
-			hud.draw_colored_polygon(PackedVector2Array([m + dir * r * 1.4, m + n * r, m - dir * r * 0.4, m - n * r]), Color(1.0, 0.80, 0.36))
+			# 황동 나침반 안에서 바늘만 목적지 쪽으로 돈다.
+			var r := 19.0 if nar else 25.0
+			m = m.clamp(Vector2(r + 6, r + 48), size - Vector2(r + 6, r + 6))
+			hud.draw_circle(m + Vector2(0, 2), r + 2, Color(0.04, 0.02, 0.01, 0.65))
+			hud.draw_circle(m, r, Color("ba894a"))
+			hud.draw_circle(m, r - 2, Color("142d48"))
+			hud.draw_arc(m, r - 3, 0, TAU, 36, Color("f1ce87"), 1.0, true)
+			var tip := m + dir * r * 0.79
+			var tail := m - dir * r * 0.52
+			hud.draw_colored_polygon(PackedVector2Array([tip, tail + n * r * 0.48, m]), Color("fff1bf"))
+			hud.draw_colored_polygon(PackedVector2Array([tip, m, tail - n * r * 0.48]), Color("dca451"))
 	if not near.is_empty():
 		var s: String = near.name if near.has("man") else L.t("PW_ENTER", {"n": near.name})
 		_txt(f, Vector2(size.x * 0.5, size.y * (0.70 if not is_instance_valid(saying) else 0.52)), ("[E] " if pad.dev == "mouse" else "") + s, 20 if nar else 28, Color(1.0, 0.90, 0.6), true)

@@ -132,7 +132,7 @@ func _place() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	if steps and steps.is_visible_in_tree(): steps.queue_redraw()
+	if war == null and steps and steps.is_visible_in_tree(): steps.queue_redraw()
 	if ex and war == null:
 		life.goal = goal_z - BACK
 		z = lerpf(z, life.hero.position.z + BACK, 1.0 - exp(-4.0 * delta))   # 주인공을 부드럽게 따라간다
@@ -232,6 +232,7 @@ static func world(parent: Control) -> SubViewport:
 	om.set_shader_parameter("contrast", 1.05)
 	om.set_shader_parameter("saturation", 0.86)
 	oil.material = om
+	oil.visible = load("res://scripts/quiet.gd").gfx() != "minimum"
 	parent.add_child(oil)
 	var env := Environment.new()
 	var sky := Sky.new()
