@@ -168,8 +168,36 @@ func play(c: String, blend := 0.18) -> void:
 func busy() -> bool:
 	return not clips[_state].loop and anim.is_playing()
 
+## 실제 가축 체격과 원본 보폭 속도로 보행을 고른다. 왕복 전환을 피하고 저속 발 미끄러짐을 줄인다.
+const LIVESTOCK_GAIT := ["cow", "sheep", "goat", "horse", "pig", "ox"]
+
+static func livestock_gait(v: float, ws: float, ts: float, rs: float, previous: String) -> String:
+	var moving := previous in ["walk", "trot", "run"]
+	if v < (0.12 if moving else 0.18): return "idle"
+	var wt := sqrt(ws * ts)
+	var tr := sqrt(ts * rs)
+	# 경계 양쪽에 10% 여유를 둔다. 한 걸음마다 걷기와 뛰기가 번갈아 바뀌지 않는다.
+	if previous == "walk": wt *= 1.10; tr *= 1.10
+	elif previous == "trot": wt *= 0.90; tr *= 1.10
+	elif previous == "run": wt *= 0.90; tr *= 0.90
+	return "walk" if v < wt else ("trot" if v < tr else "run")
+
+
 ## 속도(m/s)에 맞는 걸음을 고르고 발이 미끄러지지 않게 빠르기를 맞춘다
 func move(v: float) -> void:
+	if id in LIVESTOCK_GAIT and clips.has("walk") and clips.has("trot") and clips.has("run"):
+		var ws := float(clips.walk.speed) * scale.x
+		var ts := float(clips.trot.speed) * scale.x
+		var rs := float(clips.run.speed) * scale.x
+		if ws > 0.0 and ts > ws and rs > ts:
+			var stock_gait := livestock_gait(v, ws, ts, rs, _state)
+			if stock_gait == "idle":
+				play("guard" if _state == "guard" else "idle", 0.3)
+				return
+			play(stock_gait, 0.22)
+			# 기존 0.6 하한은 큰 가축이 천천히 걷는 속도보다 훨씬 빨랐다.
+			pace = clampf(v / (float(clips[stock_gait].speed) * scale.x), 0.05, 2.0)
+			return
 	if v < 0.15:
 		play("guard" if _state == "guard" else "idle", 0.3)
 		return
