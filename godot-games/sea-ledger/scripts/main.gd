@@ -1905,8 +1905,9 @@ func _physics_process(delta: float) -> void:
 		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
 		# 기존 물방울 수는 유지, 고속 수동 항해에만 분사 폭·보이는 크기를 늘린다.
 		bow_spray.spread = lerpf(35.0, 43.0, speed_fx)
-		bow_spray.scale_amount_min = lerpf(0.5, 0.62, speed_fx)
-		bow_spray.scale_amount_max = lerpf(1.3, 1.60, speed_fx)
+		bow_spray.scale_amount_min = lerpf(0.32, 0.46, speed_fx) if helm_visual else lerpf(0.5, 0.62, speed_fx)
+		bow_spray.scale_amount_max = lerpf(0.74, 0.94, speed_fx) if helm_visual else lerpf(1.3, 1.60, speed_fx)
+		bow_spray.lifetime = 0.8 if helm_visual else 1.1
 	if filming:
 		cinema.drive(delta)
 		_hide_hud()
