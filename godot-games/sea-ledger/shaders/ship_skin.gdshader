@@ -13,6 +13,17 @@ uniform mat4 to_ship;
 uniform float worn = 0.0;      // 해적선처럼 낡은 정도
 uniform float mat_sail = 0.0;   // 정크·판옥선 돛: 돗자리와 대나무 활대
 uniform vec2 high = vec2(4.0, 20.0);   // 갑판 높이, 돛대 높이(배 기준)
+uniform bool own_cloth = false; // verified topology weight channel, opt-in only
+uniform int cloth_panel_count = 0; // 0 retains earlier exact caravel path
+uniform vec3 cloth_axis_0 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_1 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_2 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_3 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_4 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_5 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_6 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_7 = vec3(0.0, 0.0, 1.0);
+uniform float cloth_flutter = 1.0; // reduced-motion/mobile intensity, not simulation wind
 uniform vec3 sail_dye : source_color = vec3(1.0);   // 돛 물들이기(해적: 검붉음)
 varying vec3 lp; varying vec3 ln; varying vec3 vc;
 float n1(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 k = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(k.x, k.y, f.x), mix(k.z, k.w, f.x), f.y); }
@@ -21,13 +32,40 @@ void vertex() {
 	lp = (to_ship * vec4(VERTEX, 1.0)).xyz; ln = normalize((to_ship * vec4(NORMAL, 0.0)).xyz);
 	vc = vcol ? (srgb_v ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb) : vec3(1.0);
 	float s = vcol ? is_sail(vc * tint.rgb, lp.y) : 0.0;
-	VERTEX += NORMAL * s * sin(TIME * 2.6 + lp.z * 0.7 + lp.y * 0.5) * 0.004 * length(VERTEX) * 0.4;
+	if (own_cloth) {
+		// Original caravel cloth lies in local XY. A coherent Z-axis displacement
+		// avoids cracks; geodesic attachment vertices have exactly zero weight.
+		float w = clamp(UV2.x, 0.0, 1.0);
+		if (cloth_panel_count > 0) {
+			// True panel orientation: square sails and oblique lateens use different local axes.
+			int k = int(round(UV2.y * float(max(cloth_panel_count - 1, 1))));
+			vec3 axis = cloth_axis_0;
+			if (k == 1) axis = cloth_axis_1;
+			else if (k == 2) axis = cloth_axis_2;
+			else if (k == 3) axis = cloth_axis_3;
+			else if (k == 4) axis = cloth_axis_4;
+			else if (k == 5) axis = cloth_axis_5;
+			else if (k == 6) axis = cloth_axis_6;
+			else if (k == 7) axis = cloth_axis_7;
+			vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), axis));
+			float u = dot(VERTEX, across);
+			float wave = sin(TIME * 2.45 + u * 0.72 + VERTEX.y * 0.16 + UV2.y * 2.4) * 0.14;
+			float ripple = sin(TIME * 4.1 + VERTEX.y * 0.52 - u * 0.29) * 0.035;
+			VERTEX += axis * w * cloth_flutter * (wave + ripple);
+		} else {
+			float wave = sin(TIME * 2.45 + VERTEX.x * 0.72 + VERTEX.y * 0.16 + UV2.y * 2.4) * 0.14;
+			float ripple = sin(TIME * 4.1 + VERTEX.y * 0.52 - VERTEX.x * 0.29) * 0.035;
+			VERTEX.z += w * cloth_flutter * (wave + ripple);
+		}
+	} else {
+		VERTEX += NORMAL * s * sin(TIME * 2.6 + lp.z * 0.7 + lp.y * 0.5) * 0.004 * length(VERTEX) * 0.4;
+	}
 }
 void fragment() {
 	vec3 c = texture(skin, UV).rgb * tint.rgb * vc;
 	vec3 a = abs(ln);
 	float mat = mat_sail * smoothstep(high.x, high.x * 1.15, lp.y) * step(a.y, 0.6);
-	float sail = max(is_sail(c, lp.y), mat);
+	float sail = own_cloth ? 1.0 : max(is_sail(c, lp.y), mat);
 	// 희게 칠해진 나무는 햇볕에 바랜 참나무 빛으로 낮춘다
 	float hl = max(c.r, max(c.g, c.b)); vec3 cw = hl > 0.30 ? mix(c * (0.30 + (hl - 0.30) * 0.25) / hl, vec3(0.36, 0.26, 0.165) * (0.8 + 0.5 * hl), 0.55 * smoothstep(0.30, 0.75, hl)) : c;
 	// 널빤지: 옆면은 위아래로 쌓고, 갑판은 앞뒤로 깐다
@@ -69,8 +107,22 @@ void fragment() {
 	vec3 sc = aged * mix(0.72, 1.02, weave) * mix(vec3(0.85, 0.79, 0.68), vec3(1.02), smoothstep(0.10, 0.62, stain)) * mix(0.88, 1.04, smoothstep(0.25, 0.65, run)) * (1.0 - 0.34 * seam - 0.22 * reef - 0.30 * tie);
 	sc *= mix(0.72, 1.0, smoothstep(high.x * 0.7, high.x * 1.6, lp.y + run));   // 물보라에 젖던 아랫단
 	vec2 pc = floor(sq / vec2(1.9, 1.5)), pf = fract(sq / vec2(1.9, 1.5)); float pr = fract(sin(dot(pc, vec2(41.3, 289.1))) * 43758.5);   // 기운 자국
-	vec2 pd = abs(pf - 0.5) - vec2(0.13 + 0.10 * fract(pr * 7.0), 0.13 + 0.09 * fract(pr * 13.0)); float pin = step(max(pd.x, pd.y), 0.0) * step(0.80 - worn * 0.25, pr);
+	vec2 pd = abs(pf - 0.5) - vec2(0.13 + 0.10 * fract(pr * 7.0), 0.13 + 0.09 * fract(pr * 13.0)); float pin = step(max(pd.x, pd.y), 0.0) * step((own_cloth ? 0.92 : 0.80) - worn * 0.25, pr);
 	sc = mix(sc, sc * mix(vec3(0.78, 0.70, 0.58), vec3(1.14, 1.10, 1.0), fract(pr * 31.0)), pin); sc *= 1.0 - 0.45 * pin * step(-0.018, max(pd.x, pd.y)) * step(0.4, fract((sq.x + sq.y) * 9.0));
+	if (own_cloth) {
+		// Edge wear follows the real three-panel perimeter, including diagonal yards.
+		// No silhouette holes or fake loose ropes; attachment geometry stays still.
+		float edge = 1.0 - smoothstep(0.035, 0.30, UV2.x);
+		float fibre = n1(sq * vec2(7.0, 19.0) + UV2.y * 13.0);
+		float worn_edge = edge * smoothstep(0.25, 0.73, fibre);
+		float seam_stitch = seam * smoothstep(0.35, 0.75, fract(sq.y / 0.11)) * aa;
+		sc = mix(sc, sc * vec3(0.74, 0.69, 0.58), worn_edge * 0.62);
+		sc = mix(sc, sc * vec3(1.10, 1.07, 0.99), edge * (1.0 - fibre) * 0.32);
+		sc *= 1.0 - seam_stitch * 0.18;
+		// Neutralize the pristine golden sheen of undyed canvas, preserving dyed fabric.
+		float undyed = 1.0 - smoothstep(0.05, 0.34, dot(abs(sail_dye - vec3(1.0)), vec3(1.0)));
+		sc = mix(sc, vec3(dot(sc, vec3(0.2126, 0.7152, 0.0722))) * vec3(1.04, 1.015, 0.96), undyed * 0.28);
+	}
 	vec3 mc = vec3(0.36, 0.265, 0.15) * mix(0.75, 1.1, n1(vec2(sq.x * 26.0, sq.y * 2.0))) * mix(0.82, 1.08, step(0.5, fract(sq.x * 3.0 + floor(sq.y * 6.0) * 0.5))) * mix(vec3(0.72, 0.64, 0.52), vec3(1.05), smoothstep(0.2, 0.6, stain));
 	mc *= 1.0 - 0.5 * smoothstep(0.86, 0.95, abs(fract(sq.y / 1.35) - 0.5) * 2.0);   // 대나무 활대
 	sc = mix(sc, mc * mix(vec3(1.0), clamp(c / max(cl, 0.01) * 1.1, 0.0, 1.3), 0.14), mat);
@@ -80,7 +132,8 @@ void fragment() {
 	vec3 nt = mix(texture(wood_n, wuv).xyz, texture(cloth_n, sq * 0.8).xyz, sail) * 2.0 - 1.0;
 	vec3 up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz);
 	vec3 si = normalize(cross(up, NORMAL) + vec3(0.0001));
-	NORMAL = normalize(NORMAL + si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail)));
+	float grain_relief = own_cloth ? 0.28 : 0.55;
+	NORMAL = normalize(NORMAL + si * nt.x * grain_relief + up * (nt.y * grain_relief - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail)));
 	ROUGHNESS = mix(mix(0.82, 0.24, wet), 0.96, sail); SPECULAR = mix(0.35, 0.15, sail);
-	BACKLIGHT = vec3(0.42, 0.36, 0.26) * sail;
+	BACKLIGHT = (own_cloth ? vec3(0.30, 0.27, 0.22) : vec3(0.42, 0.36, 0.26)) * sail;
 }

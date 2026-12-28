@@ -1,0 +1,167 @@
+{
+  "carrack": {
+    "input_sha256": "54334e879450822c7b329638ecc855db2534810dc4e10e3aa782797d0761985d",
+    "output_sha256": "73d03fd90a1472a4125210b93f3c8997e7bf9ee11561164a45320292e220b47c",
+    "input_bytes": 1081280,
+    "output_bytes": 1127804,
+    "original_bin_bytes_preserved": 1054584,
+    "cloth": [
+      {
+        "node": "carrack_sails_sail",
+        "material": "sail",
+        "vertices": 1406,
+        "triangles": 2473,
+        "pinned": 329,
+        "panels": [
+          {
+            "panel": 0,
+            "vertices": 299,
+            "pinned_boundary": 68,
+            "axis": [
+              0.9999999791851314,
+              0.0002040336656261519,
+              0
+            ],
+            "max_geodesic_distance": 5.64768
+          },
+          {
+            "panel": 1,
+            "vertices": 299,
+            "pinned_boundary": 68,
+            "axis": [
+              0.9999999727575369,
+              0.00023342006205170866,
+              1.9705826739945215e-9
+            ],
+            "max_geodesic_distance": 5.18241
+          },
+          {
+            "panel": 2,
+            "vertices": 299,
+            "pinned_boundary": 68,
+            "axis": [
+              0.9999999876686767,
+              -0.0001570434543140866,
+              0
+            ],
+            "max_geodesic_distance": 6.14058
+          },
+          {
+            "panel": 3,
+            "vertices": 299,
+            "pinned_boundary": 68,
+            "axis": [
+              0.9999999838698791,
+              -0.0001796113621639936,
+              0
+            ],
+            "max_geodesic_distance": 5.62927
+          },
+          {
+            "panel": 4,
+            "vertices": 210,
+            "pinned_boundary": 57,
+            "axis": [
+              0.24652074785284533,
+              0.010911446307351906,
+              -0.9690760863923717
+            ],
+            "max_geodesic_distance": 6.42955
+          }
+        ]
+      },
+      {
+        "node": "carrack_sails_sailbright",
+        "material": "sailbright",
+        "vertices": 210,
+        "triangles": 361,
+        "pinned": 57,
+        "panels": [
+          {
+            "panel": 0,
+            "vertices": 210,
+            "pinned_boundary": 57,
+            "axis": [
+              0.24647376410555702,
+              -0.02236420858332354,
+              0.968891390085638
+            ],
+            "max_geodesic_distance": 4.90851
+          }
+        ]
+      }
+    ],
+    "processing_seconds": 0.04564
+  },
+  "nau": {
+    "input_sha256": "81bfe72c9ed7548d1a2389eadff7189534fc9ee2a35118de0d7f1c8b814e11ab",
+    "output_sha256": "273542dda5c1fd27f54017e56062a1b7e84172666e678b274bc2e5bcb636acd1",
+    "input_bytes": 1208860,
+    "output_bytes": 1218588,
+    "original_bin_bytes_preserved": 1199456,
+    "cloth": [
+      {
+        "node": "nau mizzen lateen cloth",
+        "material": "Portuguese nau lateen linen",
+        "vertices": 325,
+        "triangles": 576,
+        "pinned": 72,
+        "panels": [
+          {
+            "panel": 0,
+            "vertices": 325,
+            "pinned_boundary": 72,
+            "axis": [
+              -0.9944954349794327,
+              0.09574909297896506,
+              -0.04255515243509576
+            ],
+            "max_geodesic_distance": 3.4123
+          }
+        ]
+      }
+    ],
+    "processing_seconds": 0.0221
+  },
+  "dhow": {
+    "input_sha256": "871744c3415f4ce3c9f73bcb399fc190ed1b47823a71c3a35a28d2b7cd72f802",
+    "output_sha256": "4d3ca378b15adc65556ccccdcf004d9ef7ec3f09773df0563d47d6833864db22",
+    "input_bytes": 789232,
+    "output_bytes": 801628,
+    "original_bin_bytes_preserved": 765192,
+    "cloth": [
+      {
+        "node": "dhow_sails_sail",
+        "material": "sail",
+        "vertices": 420,
+        "triangles": 722,
+        "pinned": 114,
+        "panels": [
+          {
+            "panel": 0,
+            "vertices": 210,
+            "pinned_boundary": 57,
+            "axis": [
+              0.23717936686462426,
+              0.012624853043639014,
+              -0.971383838150153
+            ],
+            "max_geodesic_distance": 5.71238
+          },
+          {
+            "panel": 1,
+            "vertices": 210,
+            "pinned_boundary": 57,
+            "axis": [
+              0.23718704377490332,
+              -0.009731971244882807,
+              0.9714152536382219
+            ],
+            "max_geodesic_distance": 6.13791
+          }
+        ]
+      }
+    ],
+    "processing_seconds": 0.01353
+  }
+}
