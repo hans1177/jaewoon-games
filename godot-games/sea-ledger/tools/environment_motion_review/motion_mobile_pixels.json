@@ -1,0 +1,92 @@
+[
+  {
+    "raw": "motion_mobile_route_original.png",
+    "sha256": "b611eb9848f8c86908b802e37fb9500f665b06216f4beec32b1dfbe2a2ea579c",
+    "bytes": 477263
+  },
+  {
+    "raw": "motion_mobile_route_phase0.png",
+    "sha256": "15dc3e3b833c9acd9a81089a600d12ffd8f03054bc6fced02cb76e2b593712d3",
+    "bytes": 476876
+  },
+  {
+    "raw": "motion_mobile_route_phase1.png",
+    "sha256": "b28a9599fb6194d2108930dac2b55e43a6d14f4719b1affab11daf69e3d353b0",
+    "bytes": 474849
+  },
+  {
+    "view": "route",
+    "pair": [
+      "phase0",
+      "phase1"
+    ],
+    "meanAbsChannel": 3.623574074074074,
+    "pixelGt3": 0.3045729166666667,
+    "pixelsNonzero": 139679
+  },
+  {
+    "raw": "motion_mobile_bank_close_original.png",
+    "sha256": "19aaf876dbeafa950bb07ec650e3da6b54ddb208c2f6a5b148dcbd5c0b6de09a",
+    "bytes": 440756
+  },
+  {
+    "raw": "motion_mobile_bank_close_phase0.png",
+    "sha256": "d2be5e3aa6e76fea506a2f1632ef6f16894f233605e4671ba906afd43850eeff",
+    "bytes": 441261
+  },
+  {
+    "raw": "motion_mobile_bank_close_phase1.png",
+    "sha256": "16046e68ca14dd1c21b18c84bf9c20ed7889c7a3b549fc76ea5ca22e37d87a32",
+    "bytes": 442700
+  },
+  {
+    "view": "bank_close",
+    "pair": [
+      "phase0",
+      "phase1"
+    ],
+    "meanAbsChannel": 2.8064247685185184,
+    "pixelGt3": 0.28421875,
+    "pixelsNonzero": 150925
+  },
+  {
+    "raw": "motion_mobile_ambient_only_phase0.png",
+    "sha256": "2fc6e4f2b366ac0e0ea5d19e10fa42df89a82494b5a940ff243ba08c858ccd29",
+    "bytes": 417692
+  },
+  {
+    "raw": "motion_mobile_ambient_only_phase1.png",
+    "sha256": "ea66b09f872aabab998080fb63a67709eddb5b6556ca2bbecdaf2d3270d1d820",
+    "bytes": 422263
+  },
+  {
+    "raw": "motion_mobile_ambient_only_reduced0.png",
+    "sha256": "4c785e0de0c339e91fbdeb53de33d02d09c91f5be2dc5b67de44d1a0c5770bd6",
+    "bytes": 418367
+  },
+  {
+    "raw": "motion_mobile_ambient_only_reduced1.png",
+    "sha256": "4c785e0de0c339e91fbdeb53de33d02d09c91f5be2dc5b67de44d1a0c5770bd6",
+    "bytes": 418367
+  },
+  {
+    "view": "ambient_only",
+    "pair": [
+      "phase0",
+      "phase1"
+    ],
+    "meanAbsChannel": 4.2839224537037035,
+    "pixelGt3": 0.29828819444444443,
+    "pixelsNonzero": 131405
+  },
+  {
+    "view": "ambient_only",
+    "pair": [
+      "reduced0",
+      "reduced1"
+    ],
+    "meanAbsChannel": 0.0,
+    "pixelGt3": 0.0,
+    "pixelsNonzero": 0
+  }
+]
