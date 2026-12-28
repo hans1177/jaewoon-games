@@ -316,7 +316,7 @@ func _play() -> void:
 	if w > 0: await gift()
 	if w > 0: won.emit()
 	if auto: return
-	var r := await ask(L.t("TB_WIN") if w > 0 else (L.t("TB_LOSE") if w < 0 else L.t("TB_DRAW")), L.t("TB_ST_RESULT", {"n": chips[0]}), [L.t("TB_AGAIN"), L.t("CLOSE")])
+	var r := await ask(L.t("TB_WIN") if w > 0 else (L.t("TB_LOSE") if w < 0 else L.t("TB_DRAW")), L.t("TB_ST_RESULT", {"n": chips[0]}) + "\n\n" + story_end(w), [L.t("TB_AGAIN"), L.t("CLOSE")])
 	if r == 1: closed.emit()
 	else: again("table_duel")
 

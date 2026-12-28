@@ -30,6 +30,9 @@ var nar := false
 var grid: ScrollContainer   # 자원 선반
 var res := {}
 var lit := {}              # 고른 기술과 이어진 것
+var header: HBoxContainer
+var tab_scroll: ScrollContainer
+var detail_scroll: ScrollContainer
 
 static func table() -> Dictionary:
 	if _table.is_empty():
@@ -53,25 +56,35 @@ func _ready() -> void:
 	h.add_theme_font_size_override("font_size", 20 if nar else 30)
 	h.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
 	if L.title_font: h.add_theme_font_override("font", L.title_font)
-	h.position = Vector2(14, 6) if nar else Vector2(28, 12)
+	header = HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(header)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(h)
-	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(84, 40) if nar else Vector2(110, 48))
-	add_child(x)
-	x.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	x.position = Vector2(size.x - x.custom_minimum_size.x - 10, 6)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(h)
+	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(92, 52) if nar else Vector2(110, 52))
+	header.add_child(x)
 	x.pressed.connect(func(): closed.emit())
+	# Long localized field names never grow into the title or close control.
+	tab_scroll = ScrollContainer.new()
+	tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tab_scroll.follow_focus = true
+	add_child(tab_scroll)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2 if nar else 4)
-	row.position = Vector2(104, 4) if nar else Vector2(178, 12)
-	add_child(row)
+	row.add_theme_constant_override("separation", 4 if nar else 6)
+	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tab_scroll.add_child(row)
 	for f in FIELDS + (["res", "race"] if R.live else ["res"]):
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(58, 44) if nar else Vector2(78, 50)
-		b.add_theme_font_size_override("font_size", 12 if nar else 16)
-		if L.title_font: b.add_theme_font_override("font", L.title_font)
+		var b := UISkin.button("", "ink", Vector2(76, 52) if nar else Vector2(82, 52))
+		b.add_theme_font_size_override("font_size", 14 if nar else 16)
 		b.pressed.connect(func(): _open(f))
+		# Retain field identity without making the navigation look like a rainbow of pills.
+		var field_tone: Color = TONE[f]
+		b.draw.connect(func():
+			b.draw_rect(Rect2(10, b.size.y - 8, b.size.x - 20, 2), field_tone))
 		row.add_child(b)
 		tabs[f] = b
 	panel = PanelContainer.new()
@@ -86,6 +99,7 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", s)
 	add_child(panel)
 	var sc := ScrollContainer.new()
+	detail_scroll = sc
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(sc)
 	info = VBoxContainer.new()
@@ -98,13 +112,20 @@ func _ready() -> void:
 	resized.connect(func(): _open(field, true))
 	_open.call_deferred(field)
 
+func _header_layout() -> void:
+	header.position = Vector2(14, 4) if nar else Vector2(28, 4)
+	header.size = Vector2(maxf(0, size.x - header.position.x - 12), 52)
+	tab_scroll.position = Vector2(10, 56)
+	tab_scroll.size = Vector2(maxf(0, size.x - 20), 62)
+
 func _area() -> Rect2:
 	var pw: float = 0.0 if nar else clampf(size.x * 0.27, 320.0, 420.0)
-	var top := 54.0 if nar else 78.0
-	return Rect2(6, top, size.x - pw - 12, size.y - top - 6)
+	var top := 122.0
+	return Rect2(6, top, size.x - pw - 12, maxf(0, size.y - top - 6))
 
 func _open(f: String, keep := false) -> void:
 	field = f
+	_header_layout()
 	if not keep:
 		pick = ""
 		oy = 0.0
@@ -114,21 +135,16 @@ func _open(f: String, keep := false) -> void:
 		var on: bool = k == f
 		var b: Button = tabs[k]
 		b.text = (L.t("RACE_F_" + str(k).to_upper()) + (" %d%%" % _done(k) if on and not nar else "")) if FIELDS.has(k) else L.t("GT_RES" if k == "res" else "GT_RACE")
-		for st in ["normal", "hover", "pressed", "focus"]:
-			var q := StyleBoxFlat.new()
-			q.bg_color = (TONE[k] as Color).darkened(0.35) if on else Color(0.12, 0.08, 0.05, 0.9)
-			q.border_color = TONE[k] if on or st == "hover" else (TONE[k] as Color).darkened(0.5)
-			q.set_border_width_all(2)
-			q.set_corner_radius_all(24)
-			b.add_theme_stylebox_override(st, q)
-		for c in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(c, Color.WHITE if on else Color(0.84, 0.76, 0.62))
+		UISkin.restyle(b, "gold" if on else "ink")
+		UISkin.flat_skin(b, "gold" if on else "ink")
+	if tabs.has(f): tab_scroll.ensure_control_visible.call_deferred(tabs[f])
 	grid.visible = not FIELDS.has(f)
 	if f == "res": _shelf()
 	elif f == "race": _board()
 	else: _layout()
 	var pw: float = 300.0 if nar else clampf(size.x * 0.27, 320.0, 420.0)
-	panel.size = Vector2(pw, size.y - (58 if nar else 86))
-	panel.position = Vector2(size.x - pw - 8, 52 if nar else 76)
+	panel.size = Vector2(pw, maxf(0, size.y - 128))
+	panel.position = Vector2(size.x - pw - 8, 122)
 	if f == "res":
 		_show_res()
 		return
@@ -484,25 +500,72 @@ func _show() -> void:
 		fl.add_child(im)
 	if fl.get_child_count() == 0: _txt(L.t("GT_NOBODY"), 15, Color(0.42, 0.29, 0.15))
 	if not R.live: return
-	if not n.known and n.open: _act(L.t("RACE_AIM_ON") if R.st().aim == pick else L.t("RACE_AIM"), "gold", [], func(): R.aim(pick))
+	if not n.known and n.open: _act(L.t("RACE_AIM_ON") if R.st().aim == pick else L.t("RACE_AIM"), "gold", [], func(): R.aim(pick), "aim")
 	var here := R.nation_of(GameState.port_id)
-	if here != "" and here != nid and R.knows(here, pick) and R.st().book != pick: _act(L.t("RACE_LEARN"), "ink", R.learn_block(pick), func(): return R.learn(pick))
+	if here != "" and here != nid and R.knows(here, pick) and R.st().book != pick: _act(L.t("RACE_LEARN"), "ink", R.learn_block(pick), func(): return R.learn(pick), "learn")
 	if R.st().book != "":
 		_txt(L.t("RACE_BOOK", {"tech": R.tech_name(R.st().book)}), 15, Color(0.30, 0.36, 0.50))
-		if here != "" and R.give_block().is_empty(): _act(L.t("RACE_GIVE", {"tech": R.tech_name(R.st().book)}), "gold", [], func(): return R.give())
+		if here != "" and R.give_block().is_empty(): _act(L.t("RACE_GIVE", {"tech": R.tech_name(R.st().book)}), "gold", [], func(): return R.give(), "give")
 
-func _act(s: String, kind: String, block: Array, f: Callable) -> void:
-	var b := UISkin.button(s, kind if block.is_empty() else "paper", Vector2(0, 44 if nar else 54))
+func _act(s: String, kind: String, block: Array, f: Callable, research := "") -> void:
+	var b := UISkin.button(s, kind if block.is_empty() else "paper", Vector2(0, 52 if nar else 54))
 	b.add_theme_font_size_override("font_size", 14 if nar else 16)
 	b.disabled = not block.is_empty()
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(func():
 		var was := field
+		var prior := {"aim": R.st().get("aim", ""), "book": R.st().get("book", ""), "gave": int(R.st().get("gave", 0))} if research != "" else {}
 		var m: Variant = f.call()
 		if field != was: return
 		_open(field, true)
-		if m is Array: for q in m: _txt(L.t(q[0], q[1]), 15, Color(0.55, 0.14, 0.06)))
+		if research != "":
+			_research_feedback(research, prior, m)
+		elif m is Array:
+			for q in m: _txt(L.t(q[0], q[1]), 15, Color(0.55, 0.14, 0.06)))
 	info.add_child(b)
 	if not block.is_empty(): _txt(L.t(block[0], block[1]), 14, Color(0.50, 0.30, 0.16))
+
+# The three actual research actions are not rewards by default. Trust their returned
+# messages and the existing book/aim/give state, never infer an unlocked technology.
+func _research_feedback(research: String, prior: Dictionary, result: Variant) -> void:
+	var msgs := PackedStringArray()
+	var ok := false
+	if research == "aim":
+		var now: String = str(R.st().get("aim", ""))
+		ok = now != str(prior.aim)
+		if ok: msgs.append(L.t("GT_AIM_CLEAR" if now == "" else "GT_AIM_SET", {"tech": R.tech_name(str(prior.aim) if now == "" else now)}))
+	elif result is Array:
+		for q in result:
+			msgs.append(L.t(q[0], q[1]))
+			if research == "learn" and q[0] == "RACE_LEARNED":
+				ok = str(R.st().book) != str(prior.book) and str(R.st().book) == pick
+			if research == "give" and q[0] == "RACE_GAVE":
+				ok = int(R.st().gave) > int(prior.gave) and str(R.st().book) == ""
+	if msgs.is_empty(): return
+	var receipt := PanelContainer.new()
+	receipt.add_theme_stylebox_override("panel", UISkin.card(nar))
+	info.add_child(receipt)
+	info.move_child(receipt, 0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	receipt.add_child(row)
+	if ok:
+		var im := TextureRect.new()
+		im.texture = UISkin.icon("book")
+		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		im.custom_minimum_size = Vector2(38, 38)
+		row.add_child(im)
+	var label := _lab("\n".join(msgs), 14 if nar else 16, Color(0.24, 0.32, 0.16) if ok else Color(0.55, 0.14, 0.06))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	detail_scroll.set_deferred("scroll_vertical", 0)
+	Sfx.play(("confirm" if research == "aim" else "stamp") if ok else "deny", -5.0)
+	var settings: Dictionary = L._load_settings()
+	if not bool(settings.get("reduced_motion", false)) and not bool(settings.get("reduce_motion", false)):
+		receipt.modulate.a = 0.0
+		receipt.create_tween().tween_property(receipt, "modulate:a", 1.0, 0.25)
 
 func _lab(s: String, px: int, col: Color) -> Label:
 	var l := Label.new()

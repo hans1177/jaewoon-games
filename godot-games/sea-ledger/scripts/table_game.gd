@@ -84,7 +84,16 @@ static func stars(id: String) -> int:   # 이긴 판에 쓴 횟수 1 · 3 · 6 �
 	var n := int(GameState.saga.get("table", {}).get("stars", {}).get(id, 0))
 	return 3 if n >= 6 else (2 if n >= 3 else (1 if n >= 1 else 0))
 
-func hello(s: String, p: Vector2) -> void: say(L.t("TB_T_" + temper.to_upper()) + "  " + s, p)
+## No new relationship/reward state; this is the existing candle rival and local table.
+func light_motion() -> bool:
+	return bool(L._load_settings().get("reduce_motion", false))
+
+func hello(s: String, p: Vector2) -> void:
+	var intro := L.t("TB_STORY_" + game_kind().to_upper(), {"port": GameState.port_name(GameState.port_id)})
+	say(intro + "\n" + L.t("TB_T_" + temper.to_upper()) + "\n" + s, p, true)
+
+func story_end(w: int) -> String:
+	return L.t("TB_STORY_WIN" if w > 0 else ("TB_STORY_LOSE" if w < 0 else "TB_STORY_DRAW"))
 
 ## 숨죽이는 순간: 둘레가 어두워지고 심장이 두 번 뛴다
 func hush(secs := 1.1) -> void:
@@ -366,16 +375,21 @@ func sfx(n: String, db := 0.0) -> void:
 	var s := get_node_or_null("/root/Sfx")
 	if s: s.play(n, db)
 
-func say(s: String, p: Vector2) -> void:   # 상대의 한마디
+var say_tw: Tween
+func say(s: String, p: Vector2, wrap := false) -> void:   # 상대의 한마디
+	if say_tw and say_tw.is_valid(): say_tw.kill()
+	say_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	say_l.custom_minimum_size.x = minf(560 * u, size.x - 24) if wrap else 0.0
 	say_l.text = s
 	say_l.visible = s != ""
 	say_l.reset_size()
-	say_l.position = pt(p) - Vector2(0, say_l.size.y * 0.5)
-	say_l.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(say_l, "modulate:a", 1.0, 0.2)
-	tw.tween_interval(2.6 + s.length() * 0.05)
-	tw.tween_property(say_l, "modulate:a", 0.0, 0.4)
+	var pos := pt(p) - Vector2(0, say_l.size.y * 0.5)
+	say_l.position = Vector2(clampf(pos.x, 8, maxf(8.0, size.x - say_l.size.x - 8)), clampf(pos.y, 8, maxf(8.0, size.y - say_l.size.y - 8)))
+	say_l.modulate.a = 1.0 if light_motion() else 0.0
+	say_tw = create_tween()
+	say_tw.tween_property(say_l, "modulate:a", 1.0, 0.01 if light_motion() else 0.18)
+	say_tw.tween_interval(minf(4.8, 2.1 + s.length() * 0.028) if wrap else 2.6 + s.length() * 0.05)
+	say_tw.tween_property(say_l, "modulate:a", 0.0, 0.01 if light_motion() else 0.3)
 
 func pause(s: float) -> void:
 	while is_instance_valid(rules): await get_tree().process_frame   # 놀이 방법을 읽는 동안 기다린다
