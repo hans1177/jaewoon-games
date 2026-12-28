@@ -1,0 +1,998 @@
+{
+  "schema": 1,
+  "source_commit": "23123c6f192c529fbde7725170cdac85e4bd83df",
+  "source_glb_git": {
+    "m": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "f": "2b7e3ff5c5d743969c423d7745b479117c9f2201"
+  },
+  "original_reference_receipt": "tools/people/ref/active_garment_bake/wrinkle_receipt.json",
+  "reference_art_files": {
+    "leather_original_ref.jpg": "3c82fef2e82a632576e3240607ab1697a455bf1be4e1d58d9157d13546789188",
+    "linen_original_ref.jpg": "b5a44de5b9a93c87128f29a1377649ceccdb59ba879d968f191e84d2d4d1058b",
+    "satin_original_ref.jpg": "f7381c774abd378b64e04abc1aa1104917076522ad7fca0355c4b00721615f81",
+    "brocade_original_ref.jpg": "2f54a0c39d8da71e8c277f74901349970bc6d50791e2e4ede310330e6f7cdfad"
+  },
+  "atlas_measurements": [
+    {
+      "source": "human_f.glb",
+      "source_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+      "rig_positions": {
+        "pelvis": [
+          0.0,
+          0.8322900000000001,
+          0.0235
+        ],
+        "upperarm_l": [
+          0.1554125,
+          1.27421,
+          0.02088
+        ],
+        "lowerarm_l": [
+          0.31342375000000006,
+          1.10127375,
+          0.024751250000000002
+        ],
+        "hand_l": [
+          0.42380999999999996,
+          0.98048625,
+          0.160755
+        ],
+        "calf_l": [
+          0.1354025,
+          0.4489225000000001,
+          0.047875
+        ],
+        "foot_l": [
+          0.16612000000000002,
+          0.06813249999999993,
+          0.029715000000000005
+        ]
+      },
+      "reference_source": "Original project Godot fabric PBR and original generated reference; female/actual sailor UVs independently measured",
+      "pieces": [
+        {
+          "sex": "f",
+          "piece": "jerkin",
+          "material": "leather",
+          "variant": "",
+          "triangles": 1584,
+          "vertices": 1018,
+          "uv_min": [
+            0.13519999384880066,
+            -6.846399784088135
+          ],
+          "uv_max": [
+            7.860799789428711,
+            0.7864000201225281
+          ],
+          "shader_transform": [
+            -0.057940006256103516,
+            -7.037220001220703,
+            0.1232759952545166,
+            0.12477479130029678
+          ],
+          "occupancy": 0.3502006530761719,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 91803,
+          "physical_boundary_edges": 130,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_jerkin_f_dif.jpg",
+              "bytes": 108466,
+              "sha256": "f3e9065cc4fb60607f218a42d7f7db543c31ae8ea1190c1a628ca1a0a31ae0fe"
+            },
+            {
+              "file": "bake_jerkin_f_nor.jpg",
+              "bytes": 158288,
+              "sha256": "e41b2652d2fb744dc627dd40506e86835838143bf40ce49f5906657e30ef2b7f"
+            },
+            {
+              "file": "bake_jerkin_f_rou.jpg",
+              "bytes": 50400,
+              "sha256": "53a215ecaf4597f356c41a2271a74e3134bf453d011382600b469d065a2cbb78"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "jerkin_skirt",
+          "material": "leather",
+          "variant": "",
+          "triangles": 2354,
+          "vertices": 1296,
+          "uv_min": [
+            0.0,
+            -0.6931706070899963
+          ],
+          "uv_max": [
+            6.494701862335205,
+            1.0
+          ],
+          "shader_transform": [
+            -0.1623675525188446,
+            -0.7354998588562012,
+            0.14663967490196228,
+            0.5624837875366211
+          ],
+          "occupancy": 0.9026565551757812,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 236626,
+          "physical_boundary_edges": 236,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_jerkin_skirt_f_dif.jpg",
+              "bytes": 148843,
+              "sha256": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a"
+            },
+            {
+              "file": "bake_jerkin_skirt_f_nor.jpg",
+              "bytes": 211854,
+              "sha256": "60818b5765fd3e131871b607fba66410a9094d9781a7990da3872d150db19f43"
+            },
+            {
+              "file": "bake_jerkin_skirt_f_rou.jpg",
+              "bytes": 69774,
+              "sha256": "50ac9225ab9da50fa27320853101bbe9518da823b5f3971001df988f4ae83215"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "coat",
+          "material": "velvet",
+          "variant": "",
+          "triangles": 1248,
+          "vertices": 844,
+          "uv_min": [
+            0.1128000020980835,
+            -6.8856000900268555
+          ],
+          "uv_max": [
+            7.860799789428711,
+            0.7864000201225281
+          ],
+          "shader_transform": [
+            -0.08089999854564667,
+            -7.077400207519531,
+            0.12291960418224335,
+            0.1241372600197792
+          ],
+          "occupancy": 0.2740478515625,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 71840,
+          "physical_boundary_edges": 144,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_coat_f_dif.jpg",
+              "bytes": 52317,
+              "sha256": "fe78b8cbc6414cbc1ae68ec2ca8706ab54ee777d575de294de740a11537cc7eb"
+            },
+            {
+              "file": "bake_coat_f_nor.jpg",
+              "bytes": 52007,
+              "sha256": "0b980b752415b3a0fcfd7f96d76c11de4d56c1952e784c966ee48bd06955c1ec"
+            },
+            {
+              "file": "bake_coat_f_rou.jpg",
+              "bytes": 68839,
+              "sha256": "d10112d5ef3bbe4b2fe5ac2791ca152177b781b8d38a9bc263f2bf622ffae37b"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "coat_skirt",
+          "material": "velvet",
+          "variant": "",
+          "triangles": 3210,
+          "vertices": 1728,
+          "uv_min": [
+            0.0,
+            -1.750321626663208
+          ],
+          "uv_max": [
+            7.302295207977295,
+            1.0
+          ],
+          "shader_transform": [
+            -0.1825573891401291,
+            -1.8190796375274658,
+            0.13042214512825012,
+            0.3462798595428467
+          ],
+          "occupancy": 0.8891410827636719,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 233083,
+          "physical_boundary_edges": 244,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_coat_skirt_f_dif.jpg",
+              "bytes": 89560,
+              "sha256": "ddb4d0a03746584b3169e6d17d94d5a3fd4e72c0185e7f8baa2f6118f2167f47"
+            },
+            {
+              "file": "bake_coat_skirt_f_nor.jpg",
+              "bytes": 85440,
+              "sha256": "55f505bac332e57d3671129267317b631313031897d9402ea1dd1117555c9ed9"
+            },
+            {
+              "file": "bake_coat_skirt_f_rou.jpg",
+              "bytes": 121244,
+              "sha256": "a592f1de4f50477ca41f9340ccbd97a6931e6d6c7d392f4619f343834121b63d"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "doublet",
+          "material": "satin",
+          "variant": "",
+          "triangles": 3058,
+          "vertices": 1919,
+          "uv_min": [
+            0.00419999985024333,
+            0.007400000002235174
+          ],
+          "uv_max": [
+            0.9825999736785889,
+            0.9927999973297119
+          ],
+          "shader_transform": [
+            -0.020260000601410866,
+            -0.01723499968647957,
+            0.9734066128730774,
+            0.9664917588233948
+          ],
+          "occupancy": 0.36620330810546875,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 95998,
+          "physical_boundary_edges": 200,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_doublet_f_dif.jpg",
+              "bytes": 130614,
+              "sha256": "f2eddc95150a5ac3d65015362af639bc44511ec126e85eefa064e62c0822cf33"
+            },
+            {
+              "file": "bake_doublet_f_nor.jpg",
+              "bytes": 168568,
+              "sha256": "bd86ab6523cd905055014079639153fca81e1d023ee515fcc424232f913648b6"
+            },
+            {
+              "file": "bake_doublet_f_rou.jpg",
+              "bytes": 63612,
+              "sha256": "12b908e39a1da74651de6b470527042c94c22757c89127d62d9fa976562821ca"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "doublet_in",
+          "material": "satin",
+          "variant": "",
+          "triangles": 1106,
+          "vertices": 705,
+          "uv_min": [
+            0.04960000142455101,
+            0.5662000179290771
+          ],
+          "uv_max": [
+            0.9496999979019165,
+            0.9722999930381775
+          ],
+          "shader_transform": [
+            0.02709750086069107,
+            0.5560474991798401,
+            1.0580835342407227,
+            2.345188617706299
+          ],
+          "occupancy": 0.6135368347167969,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 160835,
+          "physical_boundary_edges": 114,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_doublet_in_f_dif.jpg",
+              "bytes": 146534,
+              "sha256": "3bf0091f635885938c556a5cd978c0570feef61877a842bd847473b5f4fc4c06"
+            },
+            {
+              "file": "bake_doublet_in_f_nor.jpg",
+              "bytes": 196824,
+              "sha256": "6b8b9aa69e78bdddaa9d2d76888fdc969d8e094ade34d5fb10345e5afa353d2a"
+            },
+            {
+              "file": "bake_doublet_in_f_rou.jpg",
+              "bytes": 60919,
+              "sha256": "e7df6c9762e47de98e9dd44c7b2542c137c7e45144f37734e310cee82835c80c"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "caftan",
+          "material": "brocade",
+          "variant": "",
+          "triangles": 1556,
+          "vertices": 1011,
+          "uv_min": [
+            0.1128000020980835,
+            -6.862400054931641
+          ],
+          "uv_max": [
+            7.860799789428711,
+            0.7864000201225281
+          ],
+          "shader_transform": [
+            -0.08089999854564667,
+            -7.053619861602783,
+            0.12291960418224335,
+            0.12451378256082535
+          ],
+          "occupancy": 0.3451881408691406,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 90489,
+          "physical_boundary_edges": 136,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_caftan_f_dif.jpg",
+              "bytes": 115595,
+              "sha256": "81f38ae5b5f38de20310c96f8f26f4d7bfcd11c24ee259db19d291f975b7d89d"
+            },
+            {
+              "file": "bake_caftan_f_nor.jpg",
+              "bytes": 116977,
+              "sha256": "cf9dd10ad43d74a5bab8f3751d106c1542c8c578018b03d029c2addc1f56f93a"
+            },
+            {
+              "file": "bake_caftan_f_rou.jpg",
+              "bytes": 289921,
+              "sha256": "cb3d8f75d8be6864c83502d00679931b37617dc0dcc8a5c4e80b24122dd7f59e"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "caftan_skirt",
+          "material": "brocade",
+          "variant": "",
+          "triangles": 3638,
+          "vertices": 1944,
+          "uv_min": [
+            0.0,
+            -2.227658748626709
+          ],
+          "uv_max": [
+            7.296097755432129,
+            1.0
+          ],
+          "shader_transform": [
+            -0.18240244686603546,
+            -2.3083503246307373,
+            0.13053292036056519,
+            0.2950686812400818
+          ],
+          "occupancy": 0.8982086181640625,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 235460,
+          "physical_boundary_edges": 248,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_caftan_skirt_f_dif.jpg",
+              "bytes": 167137,
+              "sha256": "18a719c3c27a00f640f151d257ad49e83764221de8417d304f4e3bd80ddc96d0"
+            },
+            {
+              "file": "bake_caftan_skirt_f_nor.jpg",
+              "bytes": 173550,
+              "sha256": "0e4f344b9d7e99e8bccf34eadec85100e7bc32ca6854084e6a7c908ba4503983"
+            },
+            {
+              "file": "bake_caftan_skirt_f_rou.jpg",
+              "bytes": 418879,
+              "sha256": "85fb136f7e20bbaa5452f5959a15ec3d8da6f8cd5d2c9561732ee7ba43bea18f"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "doublet",
+          "material": "linen",
+          "variant": "",
+          "triangles": 3058,
+          "vertices": 1919,
+          "uv_min": [
+            0.00419999985024333,
+            0.007400000002235174
+          ],
+          "uv_max": [
+            0.9825999736785889,
+            0.9927999973297119
+          ],
+          "shader_transform": [
+            -0.020260000601410866,
+            -0.01723499968647957,
+            0.9734066128730774,
+            0.9664917588233948
+          ],
+          "occupancy": 0.36620330810546875,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 95998,
+          "physical_boundary_edges": 200,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_doublet_f_linen_dif.jpg",
+              "bytes": 85954,
+              "sha256": "08858b6035b87df4e5dd083963f9790969bbd48c8207bbaf4715cecd51cb1462"
+            },
+            {
+              "file": "bake_doublet_f_linen_nor.jpg",
+              "bytes": 48099,
+              "sha256": "1233c25d9d5d4bfed4ce90cf468c34806cdf691249c558a5124517a2d4bb1071"
+            },
+            {
+              "file": "bake_doublet_f_linen_rou.jpg",
+              "bytes": 38122,
+              "sha256": "3a2067957d734b240e9609a252cdfbf912f980744bcd202f64ea55365f174ccb"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "doublet_in",
+          "material": "linen",
+          "variant": "",
+          "triangles": 1106,
+          "vertices": 705,
+          "uv_min": [
+            0.04960000142455101,
+            0.5662000179290771
+          ],
+          "uv_max": [
+            0.9496999979019165,
+            0.9722999930381775
+          ],
+          "shader_transform": [
+            0.02709750086069107,
+            0.5560474991798401,
+            1.0580835342407227,
+            2.345188617706299
+          ],
+          "occupancy": 0.6135368347167969,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 160835,
+          "physical_boundary_edges": 114,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_doublet_in_f_linen_dif.jpg",
+              "bytes": 96047,
+              "sha256": "4cd0c283fd80db6be5f2fee01f7a856f7a24d965501e8ddb3e4ea3e1b1bb4467"
+            },
+            {
+              "file": "bake_doublet_in_f_linen_nor.jpg",
+              "bytes": 48170,
+              "sha256": "9dab05f7517fd9885c17f9b2569e1d7214c0ea4f1a339505b5f69cf572a50aa3"
+            },
+            {
+              "file": "bake_doublet_in_f_linen_rou.jpg",
+              "bytes": 25846,
+              "sha256": "e01371cae9161022b444497c03f830d4804ea1e72aae48089005682c544a0c35"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "caftan",
+          "material": "brocade",
+          "variant": "plain",
+          "triangles": 1556,
+          "vertices": 1011,
+          "uv_min": [
+            0.1128000020980835,
+            -6.862400054931641
+          ],
+          "uv_max": [
+            7.860799789428711,
+            0.7864000201225281
+          ],
+          "shader_transform": [
+            -0.08089999854564667,
+            -7.053619861602783,
+            0.12291960418224335,
+            0.12451378256082535
+          ],
+          "occupancy": 0.3451881408691406,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 90489,
+          "physical_boundary_edges": 136,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_caftan_f_plain_dif.jpg",
+              "bytes": 40476,
+              "sha256": "ee4046e290fe781d077a20e6a2d0981fa890c0dc0aed84af93fa703f8255e473"
+            },
+            {
+              "file": "bake_caftan_f_plain_nor.jpg",
+              "bytes": 74523,
+              "sha256": "d34dbf9400a6f3d4e40d79f5cf0317f2dff516779242bc0f2dc434a936f8fb9b"
+            },
+            {
+              "file": "bake_caftan_f_plain_rou.jpg",
+              "bytes": 88943,
+              "sha256": "3ce55ea92dc7c742a39729a5469f31a5422d8c151d7b84e744bd744b3bd8617a"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "caftan_skirt",
+          "material": "brocade",
+          "variant": "plain",
+          "triangles": 3638,
+          "vertices": 1944,
+          "uv_min": [
+            0.0,
+            -2.227658748626709
+          ],
+          "uv_max": [
+            7.296097755432129,
+            1.0
+          ],
+          "shader_transform": [
+            -0.18240244686603546,
+            -2.3083503246307373,
+            0.13053292036056519,
+            0.2950686812400818
+          ],
+          "occupancy": 0.8982086181640625,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 235460,
+          "physical_boundary_edges": 248,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_caftan_skirt_f_plain_dif.jpg",
+              "bytes": 55971,
+              "sha256": "29f2a494bae1c5480776c81776334af5209f46d0643782d989559782f6dd0bce"
+            },
+            {
+              "file": "bake_caftan_skirt_f_plain_nor.jpg",
+              "bytes": 111893,
+              "sha256": "9e7d6514ac3154d229d6f6652d53a50f34b714f775c928b9b2c472512573b581"
+            },
+            {
+              "file": "bake_caftan_skirt_f_plain_rou.jpg",
+              "bytes": 129446,
+              "sha256": "aa2a47dfc45cbd2931aedd9a7b6318d8bcc3a4546bcb4154e3ddde4015bc002c"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "shirt",
+          "material": "linen",
+          "variant": "",
+          "triangles": 4164,
+          "vertices": 2386,
+          "uv_min": [
+            0.00419999985024333,
+            0.00739997997879982
+          ],
+          "uv_max": [
+            0.9825999736785889,
+            0.9927999973297119
+          ],
+          "shader_transform": [
+            -0.020260000601410866,
+            -0.01723502017557621,
+            0.9734066128730774,
+            0.9664917588233948
+          ],
+          "occupancy": 0.5987167358398438,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 156950,
+          "physical_boundary_edges": 94,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_shirt_f_linen_dif.jpg",
+              "bytes": 99534,
+              "sha256": "9374c4b7c40ea2bc4445f1cba6d3096bb26f687257a8487bda32957887a2fe9a"
+            },
+            {
+              "file": "bake_shirt_f_linen_nor.jpg",
+              "bytes": 50799,
+              "sha256": "195a72ccbba3a07194a028333eb71b5d23041b0b563fce85e19cb94a39b41935"
+            },
+            {
+              "file": "bake_shirt_f_linen_rou.jpg",
+              "bytes": 37104,
+              "sha256": "80722486446b8a8ee6ce6a71669b83e49339e9c5cc68507ea6b704f707da8d25"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "wide",
+          "material": "linen",
+          "variant": "",
+          "triangles": 8540,
+          "vertices": 5527,
+          "uv_min": [
+            0.00019999999494757503,
+            0.36410000920295715
+          ],
+          "uv_max": [
+            0.9998000264167786,
+            0.9998000264167786
+          ],
+          "shader_transform": [
+            -0.024790002033114433,
+            0.3482075035572052,
+            0.9527620673179626,
+            1.4981611967086792
+          ],
+          "occupancy": 0.5426368713378906,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 142249,
+          "physical_boundary_edges": 148,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_wide_f_linen_dif.jpg",
+              "bytes": 93538,
+              "sha256": "4c84787d4fc05a4efd9a9881d171dab618058f54848e50a1e80ef55a966a6ea4"
+            },
+            {
+              "file": "bake_wide_f_linen_nor.jpg",
+              "bytes": 49535,
+              "sha256": "31e9c4ce842e4048aeaed33303622e5bc202b2fd86a5d80a7a999cf6b50810ea"
+            },
+            {
+              "file": "bake_wide_f_linen_rou.jpg",
+              "bytes": 35054,
+              "sha256": "d39ada856410460395782418acbedba619292ba8eb796dbca0f46abed610bcf3"
+            }
+          ]
+        },
+        {
+          "sex": "f",
+          "piece": "sash",
+          "material": "linen",
+          "variant": "",
+          "triangles": 4332,
+          "vertices": 2521,
+          "uv_min": [
+            0.0,
+            -9.781940460205078
+          ],
+          "uv_max": [
+            10.664430618286133,
+            1.0
+          ],
+          "shader_transform": [
+            -0.2666107714176178,
+            -10.051488876342773,
+            0.08930443972349167,
+            0.08833112567663193
+          ],
+          "occupancy": 0.17023086547851562,
+          "overlap_conflict_pixels": 19032,
+          "occupied_pixels": 44625,
+          "physical_boundary_edges": 202,
+          "status": "HOLD_OVERLAPPING_UV_KEEP_ORIGINAL",
+          "files": []
+        }
+      ]
+    },
+    {
+      "source": "human_m.glb",
+      "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+      "rig_positions": {
+        "pelvis": [
+          0.0,
+          0.9389900000000001,
+          0.006750000000000001
+        ],
+        "upperarm_l": [
+          0.18817500000000004,
+          1.39981,
+          0.021417500000000006
+        ],
+        "lowerarm_l": [
+          0.35528625,
+          1.20819875,
+          0.019226250000000004
+        ],
+        "hand_l": [
+          0.48824749999999995,
+          1.08174875,
+          0.20682999999999999
+        ],
+        "calf_l": [
+          0.15252750000000004,
+          0.5074225,
+          0.03075
+        ],
+        "foot_l": [
+          0.19635750000000002,
+          0.07253250000000011,
+          0.018915
+        ]
+      },
+      "reference_source": "Original project Godot fabric PBR and original generated reference; female/actual sailor UVs independently measured",
+      "pieces": [
+        {
+          "sex": "m",
+          "piece": "shirt",
+          "material": "linen",
+          "variant": "",
+          "triangles": 4164,
+          "vertices": 2386,
+          "uv_min": [
+            0.00419999985024333,
+            0.00739997997879982
+          ],
+          "uv_max": [
+            0.9825999736785889,
+            0.9927999973297119
+          ],
+          "shader_transform": [
+            -0.020260000601410866,
+            -0.01723502017557621,
+            0.9734066128730774,
+            0.9664917588233948
+          ],
+          "occupancy": 0.5987167358398438,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 156950,
+          "physical_boundary_edges": 94,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_shirt_m_linen_dif.jpg",
+              "bytes": 99636,
+              "sha256": "5574fa99d9e2775754df7ef369d71f49b0faa379765037f384696d8928109a4a"
+            },
+            {
+              "file": "bake_shirt_m_linen_nor.jpg",
+              "bytes": 51108,
+              "sha256": "3b67769258038dd4aaf5237e26d039a9a519d5ea87bc8a9cf96832497b1c643c"
+            },
+            {
+              "file": "bake_shirt_m_linen_rou.jpg",
+              "bytes": 36878,
+              "sha256": "d81246d8063baf7efa80814995000945b77f2bb4048039cf038af00819ae34f5"
+            }
+          ]
+        },
+        {
+          "sex": "m",
+          "piece": "wide",
+          "material": "linen",
+          "variant": "",
+          "triangles": 8606,
+          "vertices": 5574,
+          "uv_min": [
+            0.00019999999494757503,
+            0.36410000920295715
+          ],
+          "uv_max": [
+            0.9998000264167786,
+            0.9998000264167786
+          ],
+          "shader_transform": [
+            -0.024790002033114433,
+            0.3482075035572052,
+            0.9527620673179626,
+            1.4981611967086792
+          ],
+          "occupancy": 0.5457572937011719,
+          "overlap_conflict_pixels": 0,
+          "occupied_pixels": 143067,
+          "physical_boundary_edges": 156,
+          "status": "READY_NATIVE_REVIEW",
+          "files": [
+            {
+              "file": "bake_wide_m_linen_dif.jpg",
+              "bytes": 93597,
+              "sha256": "339ab261a5cdcf5c94300f60caa22e5a11cdb0b68eadfeb0244e13b2f0bfebf6"
+            },
+            {
+              "file": "bake_wide_m_linen_nor.jpg",
+              "bytes": 51776,
+              "sha256": "a340e96dd8833d0754a78d1626982a1a3e117d170fe7e0819fa5b4a74b18d60e"
+            },
+            {
+              "file": "bake_wide_m_linen_rou.jpg",
+              "bytes": 35652,
+              "sha256": "088365407621a4513e1135c3b48cec201c436e3d91b6f6172ba6ee578a71ca0e"
+            }
+          ]
+        },
+        {
+          "sex": "m",
+          "piece": "sash",
+          "material": "linen",
+          "variant": "",
+          "triangles": 4332,
+          "vertices": 2521,
+          "uv_min": [
+            0.0,
+            -9.910353660583496
+          ],
+          "uv_max": [
+            10.783103942871094,
+            1.0
+          ],
+          "shader_transform": [
+            -0.26957759261131287,
+            -10.183112144470215,
+            0.08832159638404846,
+            0.08729148656129837
+          ],
+          "occupancy": 0.1668701171875,
+          "overlap_conflict_pixels": 18544,
+          "occupied_pixels": 43744,
+          "physical_boundary_edges": 202,
+          "status": "HOLD_OVERLAPPING_UV_KEEP_ORIGINAL",
+          "files": []
+        }
+      ]
+    }
+  ],
+  "reproduction_maps": {
+    "matched": 48,
+    "total": 48
+  },
+  "actual_worn_checks": {
+    "new_spain_female_final.log": [
+      "new_spain",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "ottoman_female_final.log": [
+      "ottoman",
+      "female_sailor",
+      "38",
+      "0"
+    ],
+    "malabar_female_final.log": [
+      "malabar",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "portugal_female_final.log": [
+      "portugal",
+      "female_sailor",
+      "26",
+      "0"
+    ],
+    "swahili_female_final.log": [
+      "swahili",
+      "female_sailor",
+      "38",
+      "0"
+    ],
+    "spain_female_final.log": [
+      "spain",
+      "female_sailor",
+      "34",
+      "0"
+    ],
+    "spain_female_mobile.log": [
+      "spain",
+      "female_sailor",
+      "34",
+      "0"
+    ],
+    "ottoman_female_mobile.log": [
+      "ottoman",
+      "female_sailor",
+      "38",
+      "0"
+    ],
+    "swahili_female_mobile.log": [
+      "swahili",
+      "female_sailor",
+      "38",
+      "0"
+    ],
+    "new_spain_female_mobile.log": [
+      "new_spain",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "malabar_female_mobile.log": [
+      "malabar",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "portugal_female_mobile.log": [
+      "portugal",
+      "female_sailor",
+      "26",
+      "0"
+    ],
+    "malabar_sailor_close.log": [
+      "malabar",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "new_spain_sailor_close.log": [
+      "new_spain",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "malabar_sailor_mobile.log": [
+      "malabar",
+      "female_sailor",
+      "24",
+      "0"
+    ],
+    "new_spain_sailor_mobile.log": [
+      "new_spain",
+      "female_sailor",
+      "24",
+      "0"
+    ]
+  },
+  "actual_pose_checks": {
+    "pose_spain_female.log": [
+      "289",
+      "0",
+      " min (0.000075, 0.000012) max (0.953346, 0.953339) max asymmetry 0.68739936500788"
+    ],
+    "pose_malabar.log": [
+      "179",
+      "0",
+      " min (0.000001, 0) max (0.947028, 0.946869) max asymmetry 0.72186875343323"
+    ],
+    "pose_malabar_female.log": [
+      "179",
+      "0",
+      " min (0.000075, 0.000012) max (0.953346, 0.953339) max asymmetry 0.68739936500788"
+    ]
+  },
+  "fixture_screenshot_sha256": {
+    "malabar_female_sailor_mobile.png": "85e80706aac4572b5969db5b749c73866ea75a626f446946011b358f8d1bdd49",
+    "new_spain_female_sailor_mobile_f.png": "ba312dcae96d77f510eab0b7b6a0d9332420e6ed9c0b9f13f11adb07178a2b5d",
+    "ottoman_female_sailor_close_f.png": "5a17e5e5307e472fe207bdb3eaab1345a5d325c0c27fedf82497e6763a741999",
+    "new_spain_female_sailor_close.png": "4784590458fac0355a81992befa4cf21f37170ffc65d6599255c2fb4abd032d3",
+    "malabar_female_sailor_mobile_f.png": "e260810e66cf1a9153708f4d68ef8cab092fd2ed2df1f28e25baa9cf2e57b5f1",
+    "malabar_female_sailor_close.png": "b93e6d3d2f07ca75e6c7cc2f10ba87ccaf3fb0f2c8a12d5ca35c5d1364367134",
+    "malabar_female_sailor_close_f.png": "09ac7ba6253ce0e8957dd8b99fbb3cfaf66263f5ec6d295faf1c21f1a0df821c",
+    "swahili_female_sailor_close_f.png": "b3a6a52263988b818b207c2884ee979ab30116730a601d3889beed1db6784105",
+    "new_spain_female_sailor_mobile.png": "380818ebcfda0d7996ca5b162d7d23b8f05b5deb2ecebdeba596eee13d5b04d6",
+    "ottoman_female_sailor_mobile_f.png": "ce88a95ca26d6a7511c115c20d280020405b7943556d530d62a35e53ece7d96c",
+    "spain_female_sailor_close_f.png": "72a6a98133314ed768943875af026d3481926c72eda05f3767e880509fd04986",
+    "portugal_female_sailor_close_f.png": "cc447d8efc62a3847a01f43abe2efe2ac3cd261f67784ef197fda47a9af3f481",
+    "spain_female_sailor_mobile_f.png": "e482b1819355c58ca547d6d28e6fa4b877137116dd7d46a618246239feb4fa94",
+    "new_spain_female_sailor_close_f.png": "09b661ac0e63c0b3bd943dfb54c6141289b38fd54edce1de7c5fc2a22607c837",
+    "swahili_female_sailor_mobile_f.png": "391a5557422fd45efed79fe31b9ab1032b43f037603ac2fc6240f1e58cff75e6",
+    "portugal_female_sailor_mobile_f.png": "6200801c0c7a75542beb125ad26c16baeff2f46eaf1508ecbc8339adaddb46b0"
+  },
+  "limitations": [
+    "Native Godot 4.3 isolated Human.build; full game and Android hardware not verified.",
+    "Sash UV overlap HOLD; original material route preserved.",
+    "Original caftan armhole, female sailor necklace and shirt hem fit flaws remain separate; source geometry/rig/material except listed maps unchanged.",
+    "Primary garment coverage not all trim, hats, pants, accessories or NPC occupations."
+  ]
+}

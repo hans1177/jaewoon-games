@@ -1,5 +1,72 @@
 {
   "presets": {
+    "loom_row_success": {
+      "duration": 0.56,
+      "event": "work.loom.reed_contact",
+      "layers": [
+        {
+          "colors": [
+            "#e4d3a4",
+            "#f5edcf",
+            "#cabb98"
+          ],
+          "count": {
+            "desktop": 6,
+            "minimum": 2,
+            "mobile": 4
+          },
+          "drift_factor": 1.0,
+          "minimum_scale": 1.35,
+          "mobile_scale": 1.25,
+          "motion": "sweep",
+          "perfect_extra": {
+            "desktop": 2,
+            "minimum": 0,
+            "mobile": 1
+          },
+          "perfect_only": false,
+          "reduced_count": 2,
+          "rise_factor": 0.85,
+          "scale": [
+            0.08,
+            0.16
+          ],
+          "shape": "thread",
+          "tint_mix": 0.7
+        },
+        {
+          "colors": [
+            "#e4bd79",
+            "#f1d49e"
+          ],
+          "count": {
+            "desktop": 2,
+            "minimum": 0,
+            "mobile": 1
+          },
+          "drift_factor": 0.7,
+          "motion": "sweep",
+          "perfect_extra": {
+            "desktop": 0,
+            "minimum": 0,
+            "mobile": 0
+          },
+          "perfect_only": true,
+          "reduced_count": 0,
+          "rise_factor": 1.2,
+          "scale": [
+            0.04,
+            0.065
+          ],
+          "shape": "sliver"
+        }
+      ],
+      "min_quality": 0.6,
+      "perfect_quality": 1.0,
+      "range": 0.42,
+      "reduced_duration": 0.27,
+      "rise": 0.075
+    },
     "net_haul_success": {
       "duration": 0.78,
       "event": "fish.net.haul",
@@ -68,6 +135,46 @@
       "range": 0.95,
       "reduced_duration": 0.32,
       "rise": 0.76
+    },
+    "orchard_ripe_catch": {
+      "duration": 0.52,
+      "event": "work.orchard.ripe_basket_contact",
+      "layers": [
+        {
+          "colors": [
+            "#ccb07b",
+            "#b99a63",
+            "#ecd3a0"
+          ],
+          "count": {
+            "desktop": 6,
+            "minimum": 2,
+            "mobile": 4
+          },
+          "drift_factor": 1.0,
+          "minimum_scale": 1.4,
+          "mobile_scale": 1.3,
+          "motion": "settle",
+          "perfect_extra": {
+            "desktop": 0,
+            "minimum": 0,
+            "mobile": 0
+          },
+          "perfect_only": false,
+          "reduced_count": 1,
+          "rise_factor": 1.0,
+          "scale": [
+            0.055,
+            0.09
+          ],
+          "shape": "chaff"
+        }
+      ],
+      "min_quality": 1.0,
+      "perfect_quality": 1.0,
+      "range": 0.24,
+      "reduced_duration": 0.27,
+      "rise": 0.18
     },
     "plant_success": {
       "duration": 0.78,

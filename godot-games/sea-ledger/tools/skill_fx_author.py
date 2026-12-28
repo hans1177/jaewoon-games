@@ -64,6 +64,38 @@ DEFAULT = {
              "colors": ["#e1eeea", "#a8cdd5", "#f0eee0"], "perfect_only": False},
         ],
     },
+    "loom_row_success": {
+        "event": "work.loom.reed_contact", "min_quality": 0.6, "perfect_quality": 1.0,
+        "duration": 0.56, "reduced_duration": 0.27, "range": 0.42, "rise": 0.075,
+        "layers": [
+            {"shape": "thread", "motion": "sweep",
+             "count": {"minimum": 2, "mobile": 4, "desktop": 6},
+             "perfect_extra": {"minimum": 0, "mobile": 1, "desktop": 2},
+             "reduced_count": 2, "scale": [0.080, 0.16],
+             "rise_factor": 0.85, "drift_factor": 1.0, "tint_mix": 0.70,
+             "mobile_scale": 1.25, "minimum_scale": 1.35,
+             "colors": ["#e4d3a4", "#f5edcf", "#cabb98"], "perfect_only": False},
+            {"shape": "sliver", "motion": "sweep",
+             "count": {"minimum": 0, "mobile": 1, "desktop": 2},
+             "perfect_extra": {"minimum": 0, "mobile": 0, "desktop": 0},
+             "reduced_count": 0, "scale": [0.040, 0.065],
+             "rise_factor": 1.2, "drift_factor": 0.7,
+             "colors": ["#e4bd79", "#f1d49e"], "perfect_only": True},
+        ],
+    },
+    "orchard_ripe_catch": {
+        "event": "work.orchard.ripe_basket_contact", "min_quality": 1.0, "perfect_quality": 1.0,
+        "duration": 0.52, "reduced_duration": 0.27, "range": 0.24, "rise": 0.18,
+        "layers": [
+            {"shape": "chaff", "motion": "settle",
+             "count": {"minimum": 2, "mobile": 4, "desktop": 6},
+             "perfect_extra": {"minimum": 0, "mobile": 0, "desktop": 0},
+             "reduced_count": 1, "scale": [0.055, 0.09],
+             "rise_factor": 1.0, "drift_factor": 1.0,
+             "mobile_scale": 1.3, "minimum_scale": 1.4,
+             "colors": ["#ccb07b", "#b99a63", "#ecd3a0"], "perfect_only": False},
+        ],
+    },
 }
 
 def number(v, lo, hi):
@@ -92,9 +124,9 @@ def compile_catalog(source):
         counts = {tier: 0 for tier in ("minimum", "mobile", "desktop")}
         reduced = 0
         for layer in p["layers"]:
-            if layer["shape"] not in {"leaf", "sliver", "drop", "foam"}:
+            if layer["shape"] not in {"leaf", "sliver", "drop", "foam", "thread", "chaff"}:
                 raise ValueError("unsupported authored shape")
-            if layer.get("motion", "drift") not in {"drift", "fall", "splash", "skim"}:
+            if layer.get("motion", "drift") not in {"drift", "fall", "splash", "skim", "sweep", "settle"}:
                 raise ValueError("unsupported authored motion")
             if not isinstance(layer["perfect_only"], bool):
                 raise ValueError("perfect_only must be boolean")
@@ -111,6 +143,7 @@ def compile_catalog(source):
             a, b = layer["scale"]; number(a, .01, .35); number(b, a, .35)
             number(layer.get("rise_factor", 1), .1, 2); number(layer.get("drift_factor", 1), .1, 2)
             number(layer.get("mobile_scale", 1), .5, 1.5); number(layer.get("minimum_scale", 1), .5, 1.5)
+            number(layer.get("tint_mix", 0), 0, 1)
             if not 1 <= len(layer["colors"]) <= 8 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in layer["colors"]):
                 raise ValueError("colors must be 1..8 RGB hex values")
         if counts["minimum"] > 6 or counts["mobile"] > 12 or counts["desktop"] > 24 or reduced > 4:

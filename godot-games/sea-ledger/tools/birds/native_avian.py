@@ -95,6 +95,13 @@ if args.hidden_reference:
    def hidden_pixels(box,shape,mask):
     rr=np.asarray(him.crop(box).resize(shape,Image.Resampling.LANCZOS)).astype('f4');er=nd.binary_erosion(mask,iterations=2);nn=nd.distance_transform_edt(~er,return_distances=False,return_indices=True);return rr[nn[0],nn[1]]
    rear_rgb=hidden_pixels(rear_b,(263,466),hidden_rear);under_rgb=hidden_pixels(under_b,(780,490),hidden_under)
+   # Ventral reference already displays tucked feet; these have real geometry and may not be painted twice.
+   uy0,ux0=np.mgrid[0:490,0:780]
+   foot_mask=(abs(ux0-390)<88)&(uy0>275)&(uy0<430)&(under_rgb[:,:,0]-under_rgb[:,:,1]>24)&(under_rgb[:,:,1]-under_rgb[:,:,2]>12)&hidden_under
+   foot_mask=nd.binary_dilation(foot_mask,iterations=3)&hidden_under
+   valid_under=hidden_under&(~foot_mask);under_indices=nd.distance_transform_edt(~valid_under,return_distances=False,return_indices=True)
+   under_body_rgb=under_rgb.copy();under_body_rgb[foot_mask]=under_rgb[under_indices[0][foot_mask],under_indices[1][foot_mask]]
+   METRICS['ventral_body_foot_pixels_removed']=int(foot_mask.sum())
 
    hidden_meta={'status':'ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD','sha256':hashlib.sha256(args.hidden_reference.read_bytes()).hexdigest(),'rear_bbox':rear_b,'underside_bbox':under_b,'rear_aspect_factor':rear_aspect_factor,'reason':'Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.'}
 def side_coords(p):return np.column_stack((45+(p[:,2]+.783)*811/1.481,840-(p[:,1]-.023)*718))
@@ -172,7 +179,14 @@ head_roi=(Y<322)&(X<360)&(X>35)
 head_ref=side_fg&head_roi&(~bill_mask)
 
 d=nd.gaussian_filter(nd.distance_transform_edt(core)-nd.distance_transform_edt(~core),2)
-L=.0055 if MASTER else ((.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009));lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
+L=.0055 if MASTER else ((.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009));lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73])
+# Extend grid when the measured silhouette actually exceeds its default anatomical envelope.
+# A fixed -0.68 longitudinal bound clipped the Muscovy breast and left eight open edges.
+cy0,cx0=np.nonzero(core);zz=-.783+(cx0+side_o[0]-45)*1.481/811;yy=.023+(840-cy0-side_o[1])/718
+lo[2]=min(lo[2],float(zz.min())-.025);hi[2]=max(hi[2],float(zz.max())+.025)
+lo[1]=min(lo[1],float(yy.min())-.025);hi[1]=max(hi[1],float(yy.max())+.025)
+METRICS['sdf_domain']={'min':lo.tolist(),'max':hi.tolist()}
+dims=np.ceil((hi-lo)/L).astype(int)+1
 x,y,z=np.meshgrid(*(lo[i]+np.arange(dims[i])*L for i in range(3)),indexing='ij');s=45+(z+.783)*811/1.481;q=840-(y-.023)*718
 dd=nd.map_coordinates(d,[q.ravel()-side_o[1],s.ravel()-side_o[0]],order=1,mode='constant',cval=-50).reshape(dims)
 fr=nd.gaussian_filter1d(np.array([np.count_nonzero(row) for row in front_fg],float),4);fy=np.clip(480-(y-.023)*464,0,len(fr)-1)
@@ -297,6 +311,15 @@ def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
 frgb=front;fy,fx=np.mgrid[0:front_fg.shape[0],0:front_fg.shape[1]];fx+=front_o[0];fy+=front_o[1]
 if SPEC['caruncle']:front_bill=front_fg&(fy>55)&(fy<126)&(abs(fx-1160)<35)
 else:front_bill=front_fg&(fy>52)&(fy<161)&(abs(fx-1160)<55)&(frgb[:,:,0]>(105 if BILL_REPAIR else 120))&(frgb[:,:,1]>(92 if BILL_REPAIR else 105))&(frgb[:,:,1]-frgb[:,:,2]>25)
+# The bill has its own mesh: inpaint the reference's bill pixels on the head-only front texture.
+# Otherwise the projected photograph produces a second false bill on the skinned head.
+front_excluded=front_fg&(abs(fx-1160)<40)&(fy>48)&(fy<160)
+# Muscovy facial caruncles are real skin and must not be inpainted as a bill.
+if SPEC['caruncle']:front_excluded&=(front[:,:,0]-np.maximum(front[:,:,1],front[:,:,2])<22)
+front_valid=front_fg&(~front_excluded)
+front_nn=nd.distance_transform_edt(~front_valid,return_distances=False,return_indices=True)
+front_body_tex=front.copy();front_body_tex[front_excluded]=front[front_nn[0][front_excluded],front_nn[1][front_excluded]]
+METRICS['front_body_bill_pixels_removed']=int(front_excluded.sum())
 fw=np.quantile(np.count_nonzero(front_bill,axis=1)[np.count_nonzero(front_bill,axis=1)>3],.85)
 bill_width=np.clip(fw*.52/263/2,.031,.055)
 cent=[];rxx=[];ryy=[];yc=[]
@@ -314,13 +337,13 @@ for k,u in enumerate(np.linspace(0,1,17 if BILL_REPAIR else 13)):
  # Broad flattened oval spatulate duck bill with round front; width remains visible into distal quarter then curves in.
  taper=np.sqrt(max(.005,1-((max(0,u-.82))/.18)**2))
  rxx.append(max(.004,bill_width*(.82+.29*smooth(u/.48))*taper))
- ryy.append(np.clip((y1-y0)/718/2,.004,.034))
+ ryy.append(np.clip((y1-y0)/718/2,.004,.034-.022*smooth(u/.74)))
 cent=np.asarray(cent);cent[0,2]+=.013;cent[0,1]+=0.003
 raw_bill_length=float(abs(cent[0,2]-cent[-1,2]));bill_axis_scale=min(1.,SPEC['bill_max_length']/raw_bill_length);cent[:,2]=cent[0,2]+(cent[:,2]-cent[0,2])*bill_axis_scale
 raw_center_y=cent[:,1].copy();root_y=np.clip(cent[0,1],.847,.878);u_axis=np.linspace(0,1,len(cent))
 # Anatomical bill centerline is a shallow spoon, not a steep down-curving pointed beak.
 # Reference exaggeration is bounded for both duck profiles; preserve measured local thickness and source pigment.
-drop=.027 if not SPEC['caruncle'] else .037
+drop=.021 if not SPEC['caruncle'] else .032
 cent[:,1]=root_y-drop*(.60*u_axis+.40*u_axis*u_axis)-.004*np.sin(np.pi*u_axis)
 corrected_y=cent[:,1].copy()
 # Resolve actual root attachment against the continuous head SDF rather than a guessed seam.
@@ -360,6 +383,9 @@ print('bill measurement',bill_x0,bill_x1,'front width',float(fw),'length',bill_l
 mask_no_dark=bill_mask&(side[:,:,0]>100 if not SPEC['caruncle'] else np.ones_like(bill_mask))
 if np.count_nonzero(mask_no_dark)<200:mask_no_dark=bill_mask
 bi=nd.distance_transform_edt(~mask_no_dark,return_distances=False,return_indices=True);bill_tex=side[bi[0],bi[1]]
+# Compute species pigment once instead of rescanning the source image per triangle.
+clean_keratin=front[front_bill&(front[:,:,0]>120)&(front[:,:,1]-front[:,:,2]>35)]
+bill_cap_color=np.median(clean_keratin,axis=0) if len(clean_keratin) else np.median(side[mask_no_dark],axis=0)
 
 def uv_ball(c,r,bn,tag,sides=18,lats=10):
  P=[];T=[]
@@ -462,13 +488,13 @@ for s,ch in [(-1,'L'),(1,'R')]:
   feather(f'Primary_{ch}_{k}','Wrist_'+ch,[s*xx,.552,z0+(z1-z0)*.38],[s*x2,.527,z2+.017],.034-.009*u,7)
 def color(p,n,tags,wing=False):
  sc=side_coords(p);fc=np.column_stack((1160+p[:,0]*510,480-(p[:,1]-.023)*464));dc=np.column_stack((1155+p[:,0]*280,516+(p[:,2]+.783)*490/1.481))
- cs=samp(side,side_o,sc);cf=samp(front,front_o,fc);cb=samp(back,back_o,dc)
- wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.07+.60*smooth((p[:,1]-.57)/.30) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
+ cs=samp(side,side_o,sc);cf=samp(front_body_tex,front_o,fc);cb=samp(back,back_o,dc)
+ wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.07+.60*smooth((p[:,1]-.57)/.30) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.08)/.65,0,1)**1.2*.98;wb*=np.clip((.73-p[:,1])/.13,0,1);wb*=np.clip((p[:,2]+.36)/.17,0,1);wf*=1-wb
  c=cs*(1-wf-wb)[:,None]+cf*wf[:,None]+cb*wb[:,None]
  if rear_rgb is not None and not wing:
   rc=np.column_stack((131.5-p[:,0]*510/rear_aspect_factor,448-(p[:,1]-.023)*464))
-  rear_c=samp(rear_rgb,(0,0),rc);wr=np.clip((n[:,2]-.25)/.75,0,1)**2*.70
-  vc=np.column_stack((390+p[:,0]*340,(p[:,2]+.783)*490/1.481));ventral_c=samp(under_rgb,(0,0),vc);wv=np.clip((-n[:,1]-.20)/.80,0,1)**2*.70*(1-wr)
+  rear_c=samp(rear_rgb,(0,0),rc);wr=np.clip((n[:,2]-.08)/.75,0,1)**1.2*.92*(1-wb);wr*=np.maximum(np.clip((p[:,2]-.04)/.38,0,1),np.clip((p[:,1]-.65)/.08,0,1))
+  vc=np.column_stack((390+p[:,0]*340,(p[:,2]+.783)*490/1.481));ventral_c=samp(under_body_rgb,(0,0),vc);wv=np.clip((-n[:,1]-.12)/.83,0,1)**1.5*.90*(1-wr)
   c=c*(1-wr-wv)[:,None]+rear_c*wr[:,None]+ventral_c*wv[:,None]
 
  if wing:
@@ -488,8 +514,13 @@ def color(p,n,tags,wing=False):
   axial=np.clip((bill_zroot-pp[:,2])/max(.001,bill_length),0,1)
   radial=np.abs(pp[:,0])/max(.001,bill_width)
   nost=np.exp(-((axial-.29)/.055)**2-((radial-.56)/.16)**2)*np.clip((nc[:,1]-.1)/.65,0,1)
-  nail=smooth((axial-.93)/.07)
-  bc=bc*(1-nost[:,None]*.60)*(1-nail[:,None]*.68)
+  nail=smooth((axial-.93)/.07)*np.clip((nc[:,1]-.35)/.65,0,1)
+  # The front-facing rounded tip is yellow keratin, not a dark oval projected across its whole cap.
+  bc=bc*(1-nost[:,None]*.55)*(1-nail[:,None]*.25)
+  if not SPEC['caruncle']:
+   # Reference chroma samples define a continuous rounded keratin cap; remove projected dark nail from the frontal cap.
+   tip_blend=smooth((axial-.69)/.24)*np.clip((-nc[:,2]+.18)/1.18,0,1)
+   bc=bc*(1-tip_blend[:,None])+bill_cap_color*tip_blend[:,None]
   c[bmk]=bc
  if SPEC['caruncle']:c[tags==2]*=.80
  c[tags==3]=[38,31,20]
