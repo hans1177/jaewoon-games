@@ -77,7 +77,7 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	rng.randomize()
-	_soft()   # 먼지 그림을 미리 만들어 첫 장이 검게 나오지 않게
+	_dust_assets()   # 먼지의 공용 메시·재질·곡선을 미리 준비한다(첫 타격 때 재생성하지 않는다)
 	var l: Dictionary = Look.clean(GameState.saga.get("look", {}))
 	if l.is_empty(): l = Human.for_nation(GameState.nation_id)
 	var sword: String = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
@@ -376,7 +376,7 @@ var resting := false
 var facts: Control
 func _facts() -> void:   # 위 가운데: 몇 번째 무리 / 남은 적 / 이번 목표
 	if is_instance_valid(facts): facts.queue_free()
-	var alive := foes.filter(func(e): return not e.ac.dead).size()
+	var alive := _alive_count()
 	var a: String = {"speed": "%ds" % int(aim.limit), "untouched": "70%+", "weak": "%d/5" % int(aim.weak), "boss": "1st"}[aim.kind]
 	facts = UISkin.facts([["swords", "%d/%d" % [wave, waves]], ["mask", "×%d" % alive], ["star", ""], [{"speed": "day", "untouched": "hull", "weak": "find", "boss": "flag"}[aim.kind], a]], true)
 	facts.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -386,8 +386,14 @@ func _facts() -> void:   # 위 가운데: 몇 번째 무리 / 남은 적 / 이�
 	facts.offset_right = 170
 	facts.offset_top = 8
 var _seen := []
+func _alive_count() -> int:
+	var n := 0
+	for e in foes:
+		if not e.ac.dead: n += 1
+	return n
+
 func _watch() -> void:
-	var now_ := [wave, foes.filter(func(e): return not e.ac.dead).size(), aim.weak]
+	var now_ := [wave, _alive_count(), aim.weak]
 	if now_ != _seen:
 		_seen = now_
 		_facts()
@@ -396,7 +402,12 @@ func _next_wave() -> void:
 	if over or not is_instance_valid(hero): return
 	resting = false
 	wave += 1
-	for e in foes: e.man.queue_free()
+	for e in foes:
+		# 이전 무리의 시체가 사라지면 발밑 그림자도 함께 거둔다.
+		var spot: MeshInstance3D = _spots.get(e.man)
+		if is_instance_valid(spot): spot.queue_free()
+		_spots.erase(e.man)
+		e.man.queue_free()
 	foes = []
 	target = {}
 	_spawn(port_, theme_)
@@ -1010,7 +1021,9 @@ func _finish(win: bool) -> void:
 ## 사람들을 치우고 카메라를 돌려준다
 func close() -> void:
 	fill.queue_free()
+	if is_instance_valid(glow): glow.queue_free()
 	for q in _spots.values(): q.queue_free()
+	_spots.clear()
 	hero.queue_free()
 	if not mate.is_empty(): mate.man.queue_free()
 	if not pet.is_empty(): pet.man.queue_free()
@@ -1141,8 +1154,7 @@ func _foe(e: Dictionary, d: float) -> void:
 		m.body.low = 0.55 if ac.state == "windup" else (0.3 if ac.state == "chase" and dist < 9.0 and m._state in ["walk", "guard", "idle"] else 0.0)
 		m.body.mood = "angry"
 	if not (e.cast as Dictionary).is_empty(): return
-	var live := foes.filter(func(x): return x.ac.state in ["windup", "active"] or not (x.cast as Dictionary).is_empty()).size()
-	var may: bool = live < R.MELEE_TOKENS and now >= next_turn and now >= e.turn and now >= e.react and now >= e.act
+	var may: bool = now >= next_turn and now >= e.turn and now >= e.react and now >= e.act and _melee_slot()
 	_chain(e)
 	var ev := R.step(ac, d, dist, may and (e.get("chain", []) as Array).is_empty())
 	if ev[0] == "telegraph":
@@ -1160,6 +1172,16 @@ func _foe(e: Dictionary, d: float) -> void:
 			_move(m, want * d)
 			if not m.is_act(m._state) or not m.anim.is_playing(): m.move(want.length())
 		elif m._state in ["walk", "run", "idle"]: m.guard()
+
+
+## 같은 순서로 현재 공격 수만 확인하고, 이미 한도에 닿으면 배열을 더 만들지 않는다.
+func _melee_slot() -> bool:
+	var live := 0
+	for x in foes:
+		if x.ac.state == "windup" or x.ac.state == "active" or not (x.cast as Dictionary).is_empty():
+			live += 1
+			if live >= R.MELEE_TOKENS: return false
+	return true
 
 
 ## 자리 잡기: 방패는 앞을 막고, 칼잡이는 좌우로 돌고, 돌격병은 바깥에서, 사수는 거리를 둔다. 같은 편끼리 겹치지 않는다
@@ -1198,7 +1220,8 @@ func _tactic(e: Dictionary, dist: float) -> Vector3:
 		if x == e or x.ac.dead: continue
 		var a: Vector3 = m.position - x.man.position
 		a.y = 0.0
-		if a.length() < 1.5: v += a.normalized() * (1.5 - a.length()) * 2.5
+		var gap := a.length()
+		if gap < 1.5: v += a.normalized() * (1.5 - gap) * 2.5
 	var h: Vector3 = m.position - hero.position
 	h.y = 0.0
 	if h.length() < 1.3: v += h.normalized() * 2.0
@@ -1636,16 +1659,22 @@ func _move(m: Node3D, v: Vector3) -> void:
 
 ## 발밑 그늘: 그림자를 끈 폰에서도 몸이 땅에 붙어 보이게
 var _spots := {}
+static var _shade_mesh: PlaneMesh
+static var _shade_mat: ShaderMaterial
+static func _shade_assets() -> void:
+	if _shade_mesh != null: return
+	_shade_mesh = PlaneMesh.new()
+	_shade_mesh.size = Vector2.ONE
+	_shade_mat = ShaderMaterial.new()
+	_shade_mat.shader = load("res://shaders/foot_shade.gdshader")
+
 func _spot(m: Node3D, r: float) -> void:
 	var q: MeshInstance3D = _spots.get(m)
 	if q == null:
 		q = MeshInstance3D.new()
-		var pm := PlaneMesh.new()
-		pm.size = Vector2.ONE
-		q.mesh = pm
-		var mt := ShaderMaterial.new()
-		mt.shader = load("res://shaders/foot_shade.gdshader")
-		q.material_override = mt
+		_shade_assets()
+		q.mesh = _shade_mesh
+		q.material_override = _shade_mat
 		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		world.add_child(q)
 		_spots[m] = q
@@ -1672,27 +1701,34 @@ func _dust(at: Vector3, n: int, v := 1.6) -> void:   # 발밑에서 이는 흙�
 	c.damping_max = 2.4
 	c.scale_amount_min = 0.25
 	c.scale_amount_max = 0.7
-	var cv := Curve.new()
-	cv.add_point(Vector2(0, 0.35))
-	cv.add_point(Vector2(1, 1.0))
-	c.scale_amount_curve = cv
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(0.52, 0.42, 0.30, 0.42), Color(0.55, 0.46, 0.34, 0.0)])
-	c.color_ramp = g
-	var qm := QuadMesh.new()
+	_dust_assets()
+	c.scale_amount_curve = _dust_curve
+	c.color_ramp = _dust_ramp
+	c.mesh = _dust_mesh
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(c)
+	c.position = at + Vector3(0, 0.12, 0)
+	c.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(c.queue_free)
+
+static var _dust_curve: Curve
+static var _dust_ramp: Gradient
+static var _dust_mesh: QuadMesh
+static func _dust_assets() -> void:
+	if _dust_mesh != null: return
+	_dust_curve = Curve.new()
+	_dust_curve.add_point(Vector2(0, 0.35))
+	_dust_curve.add_point(Vector2(1, 1.0))
+	_dust_ramp = Gradient.new()
+	_dust_ramp.colors = PackedColorArray([Color(0.52, 0.42, 0.30, 0.42), Color(0.55, 0.46, 0.34, 0.0)])
+	_dust_mesh = QuadMesh.new()
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mt.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mt.vertex_color_use_as_albedo = true
 	mt.albedo_texture = _soft()
-	qm.material = mt
-	c.mesh = qm
-	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	world.add_child(c)
-	c.position = at + Vector3(0, 0.12, 0)
-	c.emitting = true
-	get_tree().create_timer(1.6).timeout.connect(c.queue_free)
+	_dust_mesh.material = mt
 
 static var _puff: GradientTexture2D
 static func _soft() -> Texture2D:
