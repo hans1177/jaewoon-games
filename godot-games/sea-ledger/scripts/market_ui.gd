@@ -2530,7 +2530,7 @@ func _life_tab() -> void:
 					return _work({"kind": "craft", "good": str(p.output), "from": str(p.raw), "title": L.t("WS_LOCAL_MAKE"), "life": "craft", "lesson": 7, "done": func(): return Life.shop_go()})
 				return Life.shop_go()))
 		_card(L.t("LF_SHOP"), blurb, actions, UISkin.icon("crate"))
-		if not Life._shop_legacy() and str(Life.shop().get("stage", "")) == "":
+		if str(ws.key) != "WS_LOCAL_SAVE_BLOCK" and not Life._shop_legacy() and str(Life.shop().get("stage", "")) == "":
 			for p in Life.shop_local_options():
 				var txt := L.t("WS_LOCAL_MATERIALS", Life.shop_local_args(p)) + "\n" + Life.shop_local_note(p)
 				if str(p.extra) != "": txt += "\n" + L.t("WS_LOCAL_EXTRA", Life.shop_local_args(p))
