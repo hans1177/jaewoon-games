@@ -171,6 +171,8 @@ func _ready() -> void:
 	_build_hud()
 	_build_title()
 	_apply_quality()
+	add_to_group("sea_graphics")
+	_apply_sea_graphics()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shot-explore="):   # 촬영: 탐험 지형(아직 게임 메뉴에는 연결 안 됨)
 			_shot_explore(a.substr(15))
@@ -191,7 +193,8 @@ func _ready() -> void:
 var _back_t := -9999
 func _notification(w: int) -> void:
 	if w != NOTIFICATION_WM_GO_BACK_REQUEST: return
-	if is_instance_valid(_look_room): _look_room.closed.emit()
+	if is_instance_valid(graphics_panel): graphics_panel.queue_free()
+	elif is_instance_valid(_look_room): _look_room.closed.emit()
 	elif ledger_ui and ledger_ui.open and ledger_ui.is_visible_in_tree(): ledger_ui.set_open(false)
 	elif map_ui and map_ui.visible and map_ui.voyage.is_empty(): map_ui.visible = false
 	elif market and market.visible and market.go_back(): pass
@@ -1571,6 +1574,11 @@ func _build_hud() -> void:
 				p.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _hud_info(k))
 			hud_val[k] = p.get_node("V")
 			hb.add_child(p)
+		if row.has("coin"):
+			var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(76, 44))
+			settings.add_theme_font_size_override("font_size", 14)
+			settings.pressed.connect(open_graphics)
+			hb.add_child(settings)
 		vb.add_child(hb)
 	var face := TextureRect.new()
 	face.texture = load("res://scripts/faces.gd").hero()
@@ -1703,6 +1711,36 @@ func _on_arrived(pid: String) -> void:
 	_toggle_dock()
 
 # [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
+var graphics_panel: Control
+var sea_defaults := {}
+
+func open_graphics() -> void:
+	if is_instance_valid(graphics_panel): return
+	graphics_panel = load("res://scripts/gfx_panel.gd").new()
+	hud_panel.get_parent().add_child(graphics_panel)
+
+# 최저 설정은 글자·터치 좌표를 유지하고 3차원 화면만 줄인다.
+func _apply_sea_graphics() -> void:
+	var vp := get_viewport()
+	var grade := get_node_or_null("Grade") as CanvasLayer
+	if load("res://scripts/quiet.gd").gfx() == "minimum":
+		if not sea_defaults.is_empty(): return
+		sea_defaults = {"scale": vp.scaling_3d_scale, "msaa": vp.msaa_3d, "aa": vp.screen_space_aa, "shadow": local_sun.shadow_enabled, "fps": Engine.max_fps}
+		vp.scaling_3d_scale = 0.55
+		vp.msaa_3d = Viewport.MSAA_DISABLED
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		local_sun.shadow_enabled = false
+		if grade: grade.visible = false
+		Engine.max_fps = 30
+	elif not sea_defaults.is_empty():
+		vp.scaling_3d_scale = sea_defaults.scale
+		vp.msaa_3d = sea_defaults.msaa
+		vp.screen_space_aa = sea_defaults.aa
+		local_sun.shadow_enabled = sea_defaults.shadow
+		Engine.max_fps = sea_defaults.fps
+		if grade: grade.visible = true
+		sea_defaults.clear()
+
 func _apply_quality() -> void:
 	# 작은 화면(폰)에서는 글자·버튼이 반으로 줄지 않게 UI 배율을 올린다.
 	var vs := Vector2(DisplayServer.window_get_size())
@@ -1730,7 +1768,7 @@ var auto_tier := 0
 var _fps_t := -3.0
 var _fps_n := 0
 func _process(delta: float) -> void:
-	if (shot_path != "") or auto_tier >= 5:
+	if not sea_defaults.is_empty() or (shot_path != "") or auto_tier >= 5:
 		return
 	_fps_t += delta
 	if _fps_t < 0.0:

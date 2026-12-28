@@ -14,6 +14,11 @@ const GOLD := Color(1.0, 0.82, 0.35)
 const HIT := Color(0.55, 0.95, 0.55)
 const MISS := Color(0.95, 0.35, 0.25)
 
+# 한 묶음에 세 놀이가 한 번씩 나오며 경계에서도 연속 중복을 피한다.
+static var bag: Array = []
+static var last_mode := -1
+var mode := 0
+var marks := [-1.0, -1.0, -1.0]
 var gid := ""
 var pid := ""
 var strip_ids: Array = []      # 주문품 + 이 항구 다른 상품(원판: 최대 5종)
@@ -37,6 +42,12 @@ var debug_freeze := -1.0     # 촬영용: 이 경과시간에 화면을 멈춘�
 
 
 func setup(good_id: String, port_id: String) -> void:
+	if bag.is_empty():
+		bag = [0, 1, 2]
+		bag.shuffle()
+		if bag.back() == last_mode: bag.reverse()
+	mode = bag.pop_back()
+	last_mode = mode
 	gid = good_id
 	pid = port_id
 	strip_ids = [gid]
@@ -157,6 +168,9 @@ func _ready() -> void:
 		box.add_theme_stylebox_override("panel", sb)
 		reels.add_child(box)
 		reel_boxes.append(box)
+		if mode != 0:
+			box.draw.connect(func(): _draw_game(box, r))
+			continue
 		var tiles: Array = []
 		for i in 5:
 			var t := Panel.new()
@@ -200,9 +214,10 @@ func _ready() -> void:
 	payline.offset_top = -2
 	payline.offset_bottom = 2
 	payline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	payline.visible = mode == 0
 	win.add_child(payline)
 	var hint := Label.new()
-	hint.text = L.t("HAG_HINT")
+	hint.text = L.t(["HAG_HINT", "HAG_SCALE", "HAG_TARGET"][mode])
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 13 if nar else 16)
@@ -444,11 +459,34 @@ func _process(_d: float) -> void:
 	_paint_all(0.0)
 
 
+# 저울은 수평, 과녁은 중앙 고리가 기준이다. 할인은 같은 원판 판정식을 쓴다.
+func _draw_game(box: Control, r: int) -> void:
+	var c := box.size * 0.5
+	var radius := minf(c.x, c.y) * 0.82
+	var off := clampf(float(marks[r]) / 1.6, -1.0, 1.0)
+	var ink := HIT if absf(float(marks[r])) <= 0.78 else GOLD
+	if mode == 1:
+		box.draw_line(c - Vector2(radius, 0), c + Vector2(radius, 0), HIT, 3)
+		box.draw_line(c, c + Vector2(0, radius), GOLD, 4)
+		var arm := Vector2(radius * 0.82, 0).rotated(off * 0.94)
+		box.draw_line(c - arm, c + arm, ink, 5)
+		for side in [-1, 1]:
+			var end: Vector2 = c + arm * side
+			box.draw_circle(end, radius * 0.13, ink)
+	else:
+		for s in [1.0, 0.78 / 1.6, 0.47 / 1.6, 0.23 / 1.6]:
+			box.draw_arc(c, radius * float(s), 0, TAU, 48, GOLD if s == 1.0 else HIT, 2)
+		box.draw_circle(c + Vector2(off * radius, 0), 5, Color.WHITE)
+
 func _paint_all(_x: float) -> void:
 	for r in REELS:
 		var box: Control = reel_boxes[r]
 		var e := _elapsed(r)
 		var pos := TradeMath.reel_position(e)
+		if mode != 0:
+			marks[r] = pos - 24.0
+			box.queue_redraw()
+			continue
 		var spinning := started_at >= 0 and float(stops[r]) < 0.0
 		var th := box.size.y * 0.32
 		for i in 5:

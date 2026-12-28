@@ -1,5 +1,5 @@
 extends Control
-## 그림 설정 창: 세 가지 가운데 고르면 바로 바뀐다. 시작 화면·항구 메뉴에서 연다
+## 그림 설정 창: 네 가지 가운데 고르면 바로 바뀐다. 시작 화면·항구 메뉴에서 연다
 const Q = preload("res://scripts/quiet.gd")
 var row: HBoxContainer
 
@@ -24,7 +24,7 @@ func _ready() -> void:
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if L.title_font: h.add_theme_font_override("font", L.title_font)
 	hd.add_child(h)
-	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(84, 38) if nar else Vector2(110, 50))
+	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(84, 44) if nar else Vector2(110, 50))
 	x.pressed.connect(queue_free)
 	hd.add_child(x)
 	row = HBoxContainer.new()
@@ -48,12 +48,12 @@ func _fill() -> void:
 	var nar := UISkin.small()
 	var best := "balance" if nar else "sharp"
 	var i := 0
-	for k in ["smooth", "balance", "sharp"]:
+	for k in ["minimum", "smooth", "balance", "sharp"]:
 		i += 1
 		var on: bool = Q.gfx() == k
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(190, 128) if nar else Vector2(270, 190)
+		b.custom_minimum_size = Vector2(154, 128) if nar else Vector2(214, 190)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var f := StyleBoxFlat.new()
 			f.bg_color = Color(1.0, 0.92, 0.70) if on else Color(1.0, 0.97, 0.88)
@@ -69,8 +69,10 @@ func _fill() -> void:
 			for r in 2:   # 부드러움과 선명함을 칸으로 견준다
 				var y := (52.0 if nar else 76.0) + r * (22.0 if nar else 34.0)
 				b.draw_string(ThemeDB.fallback_font, Vector2(12, y + 4), L.t(["GF_FLOW", "GF_CLEAR"][r]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12 if nar else 17, Color(0.36, 0.25, 0.14))
-				for q in 3: b.draw_rect(Rect2(w - (3 - q) * (30.0 if nar else 44.0) - 8, y - 7, 26.0 if nar else 38.0, 11.0 if nar else 16.0), ([Color(0.30, 0.56, 0.28), Color(0.24, 0.44, 0.70)][r] if q < (4 - lv if r == 0 else lv) else Color(0.70, 0.62, 0.48, 0.5)))
-			if k == best: b.draw_string(tf, Vector2(0, b.size.y - (12 if nar else 18)), L.t("GF_BEST"), HORIZONTAL_ALIGNMENT_CENTER, w, 14 if nar else 20, Color(0.72, 0.34, 0.06)))
+				for q in 4: b.draw_rect(Rect2(w - (4 - q) * (16.0 if nar else 25.0) - 6, y - 7, 13.0 if nar else 21.0, 11.0 if nar else 16.0), ([Color(0.30, 0.56, 0.28), Color(0.24, 0.44, 0.70)][r] if q < (5 - lv if r == 0 else lv) else Color(0.70, 0.62, 0.48, 0.5)))
+			var pixels := int(Q.GFX[k][0]) if nar else int([480, 720, 900, 1080][lv - 1])
+			var caption: String = "%dp" % pixels + (" · 30 FPS" if k == "minimum" else (" · " + L.t("GF_BEST") if k == best else ""))
+			b.draw_string(tf, Vector2(0, b.size.y - (12 if nar else 18)), caption, HORIZONTAL_ALIGNMENT_CENTER, w, 14 if nar else 20, Color(0.72, 0.34, 0.06)))
 		b.pressed.connect(func():
 			Q.set_gfx(k)
 			Sfx.play("confirm", -2.0)

@@ -100,6 +100,10 @@ func _ready() -> void:
 	close_btn.offset_bottom = 78
 	close_btn.pressed.connect(func(): if voyage.is_empty(): closed.emit())
 	add_child(close_btn)
+	next_port = UISkin.button(L.t("MAP_NEXT_PORT"), "gold", Vector2(148, 48))
+	next_port.position = Vector2(90, 14)
+	next_port.pressed.connect(_next_port)
+	add_child(next_port)
 	var icons := VBoxContainer.new()
 	icons.anchor_left = 0.0
 	icons.anchor_right = 0.0
@@ -125,7 +129,11 @@ func _ready() -> void:
 	L.changed.connect(_refresh_text)
 	rng.seed = int(Time.get_unix_time_from_system())
 
+var next_port: Button
+var suggestions: Array = []
+
 func open_map() -> void:
+	suggestions.clear()
 	var p := GameState.port(GameState.port_id)
 	view_center = _port_frac(GameState.port_id) + Vector2(0.012, 0.006)
 	zone = -1
@@ -436,6 +444,31 @@ func _pick(at: Vector2) -> void:
 	_refresh_text()
 	queue_redraw()
 
+# 항구만 고른다. 보급 구매와 출항은 기존 확인 단추에서 한다.
+func _next_port() -> void:
+	if not voyage.is_empty(): return
+	var choices := suggestions
+	if choices.is_empty():
+		for id in GameState.data.get("Ports", {}):
+			if id == GameState.port_id or GameState.knowledge(id) not in ["visited", "known"]: continue
+			if not GameState.Saga.is_open(id, GameState.year()): continue
+			var plan := _plan_to(id)
+			var need := maxi(0, int(plan.supplies) - GameState.supplies)
+			if int(plan.supplies) > GameState.MAX_SUPPLIES or need * GameState.svc_cost(GameState.SUPPLY_COST) > GameState.coins: continue
+			choices.append([id, need > 0, float(plan.distance)])
+		choices.sort_custom(func(a,b): return not a[1] if a[1] != b[1] else a[2] < b[2])
+	if choices.is_empty():
+		log_label.text = L.t("MAP_NO_NEXT")
+		return
+	var i := choices.find_custom(func(q): return q[0] == selected)
+	selected = choices[(i + 1) % choices.size()][0]
+	zone = -1
+	zone_box.visible = false
+	log_label.text = ""
+	_go(_port_frac(selected), minf(view_span, 26.0))
+	_refresh_text()
+	queue_redraw()
+
 func _plan_to(pid: String) -> Dictionary:
 	var a := GameState.port(GameState.port_id)
 	var b := GameState.port(pid)
@@ -462,6 +495,8 @@ func _plan_to(pid: String) -> Dictionary:
 var facts: VBoxContainer
 var helm_btn: Button
 func _refresh_text() -> void:
+	next_port.text = L.t("MAP_NEXT_PORT")
+	next_port.visible = voyage.is_empty()
 	close_btn.text = L.t("CLOSE")
 	helm_btn.visible = false
 	for c in facts.get_children(): c.queue_free()
@@ -548,6 +583,7 @@ func _start_voyage() -> void:
 	log_label.text = ""
 	var dep: Array = []
 	Sfx.play("bell")
+	next_port.visible = false
 	GameState.voyage_depart(int(p.days), int(p.supplies), dep)
 	for m in dep:
 		log_label.text += L.t(m[0], m[1]) + "\n"
