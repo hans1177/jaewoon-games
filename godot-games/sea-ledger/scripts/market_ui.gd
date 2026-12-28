@@ -671,9 +671,14 @@ func _quest_tab() -> void:
 		if e.active:
 			return 2
 		return 3
-	board.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	# 첫 의뢰를 일반 의뢰 사이에 숨기지 않는다. 완료/보상 판정의 rank는 그대로.
+	board.sort_custom(func(a, b):
+		var ap: bool = str(a.q.kind) == "starter_pet"
+		var bp: bool = str(b.q.kind) == "starter_pet"
+		if ap != bp: return ap
+		return rank.call(a) < rank.call(b))
 	var shown := 0
-	var focus := board.filter(func(e): return rank.call(e) < 3 or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
+	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
 	if focus.is_empty(): focus = board.slice(0, 12)
 	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -899,6 +904,15 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 	scene_node = load("res://scripts/quest_scene.gd").new()
 	add_child(scene_node)
 	scene_node.play(q, mode, rewards)
+	if mode == "start" and str(q.kind) == "starter_pet":
+		scene_node.connect("continued", _puppy_after_story.bind(str(q.id)), CONNECT_ONE_SHOT)
+
+func _puppy_after_story(qid: String) -> void:
+	# 이야기를 끝까지 진행한 경우만 이어진다. 뒤로 닫기나 이미 얻은 개는 다시 열지 않는다.
+	if not is_visible_in_tree(): return
+	var q := Quests.by_id(qid)
+	if q.is_empty() or GameState.quest_visible(q) != "" or GameState.quest_progress(q) >= int(q.amount): return
+	_puppy.call_deferred()
 
 ## 아이콘 + 숫자 칩. 위험하면(돈 0·화물 가득·선체 40% 아래·선원 절반 아래·보급 20 아래) 붉게.
 func _chips(items: Array) -> void:
