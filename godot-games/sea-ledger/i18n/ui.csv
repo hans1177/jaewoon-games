@@ -504,6 +504,22 @@ KRP_FIND_SCHOLAR,이 항구의 학자는 {disc} 전공이 아니에요. 다른 �
 KRP_PAPER_READY,이 항구 학자와 {disc} 공동 논문을 발표할 수 있어요. 항구 서재의 학회에서 시작하세요.,A joint paper in {disc} is available here. Start it in the port academy.,この港で{disc}の共同論文を発表できます。書斎の学会から始めましょう。,本港可发表{disc}共同论文。请在港口书斋的学会开始。
 KRP_TECH_OPEN,관련 기술 후보: {tech} · 연구 단계가 올라야 기술 도입을 시도해요.,Related technology: {tech} · It requires a research-level increase.,関連技術候補：{tech}・研究段階の上昇が必要です。,相关技术候选：{tech} · 需要提升研究等级。
 KRP_TECH_BLOCK,관련 기술 후보: {tech} · 앞선 기술과 연구 단계가 더 필요해요.,Related technology: {tech} · Prerequisite technologies and a research-level increase are needed.,関連技術候補：{tech}・前提技術と研究段階がさらに必要です。,相关技术候选：{tech} · 还需前置技术和研究等级。
+KRQ_BOT,{name} 기록의 특징을 다른 식물 표본과 대조해 봅시다. 이름을 안다고 쓰임까지 확인된 것은 아니지요.,Let us compare the features recorded for {name} with other plants. A name does not establish a use.,{name}の記録をほかの植物標本と照らし合わせましょう。名前が分かっても用途まで確かとは限りません。,让我们将{name}的记录与其他植物标本比对。知道名称并不等于确认用途。
+KRQ_ZOO,{name}에 관한 관찰은 귀중하군요. 생김새와 관찰한 장소를 함께 기록해 다른 동물과 비교합시다.,The observations of {name} are valuable. Record its appearance and location together for comparison.,{name}についての観察は貴重ですね。姿と観察場所を併せて記録し、ほかの動物と比較しましょう。,关于{name}的观察很有价值。把外形和观察地点一并记录，与其他动物进行比较。
+KRQ_MIN,{name}을(를) 다른 광물 표본의 성질과 견주어 보지요. 빛깔이나 이름만으로 단정하지 맙시다.,Let us compare the properties of {name} with other mineral specimens. Colour or name alone is not enough.,{name}をほかの鉱物標本の性質と比べましょう。色や名前だけで断定してはいけません。,让我们将{name}与其他矿物标本的性质比较。不要仅凭颜色或名称下结论。
+KRQ_SITE,{name}의 기록은 잘 보관해 두시오. 어디서 발견됐는지와 직접 확인한 특징을 나누어 적어야 비교할 수 있소.,"Keep the record of {name} safe. Note its provenance separately from observed features, so we can compare it properly.",{name}の記録を大切に。発見場所と直接確かめた特徴を分けて記録すると比較できます。,请妥善保管{name}的记录。把发现地点与直接确认的特征分开记下，才能比较。
+KRQ_NAV,{name} 기록을 다른 관측과 차근차근 대조합시다. 그 차이가 다음 항해와 연구의 실마리가 될 수 있소.,Compare the record of {name} with other observations. The differences may guide another voyage or study.,{name}の記録をほかの観測と照らし合わせましょう。その違いが次の航海や研究の手がかりになります。,将{name}的记录与其他观测仔细比对。差异也许能为下次航行和研究提供线索。
+KRQ_MYTH,{name}은(는) 흥미로운 기록이군요. 전해 들은 것과 직접 확인한 사실을 구분해 두면 다음 조사에서 도움이 되겠소.,The record of {name} is intriguing. Separate what was heard from what was observed for the next investigation.,{name}は興味深い記録ですね。伝聞と直接確かめた事実を分けておくと、次の調査に役立ちます。,{name}的记录很有意思。把传闻与亲自确认的事实分开，有助于下一次调查。
+KRQ_TEST,{name} 기록에서 관찰과 해석을 나누어 보지요. 같은 결과를 다시 확인할 수 있을지 다음 연구에서 살펴봅시다.,Let us distinguish observation from interpretation in {name}. Further study should examine whether the result can be confirmed.,{name}の記録では観察と解釈を分けましょう。次の研究で同じ結果を確かめられるか調べます。,让我们在{name}的记录中区分观察与解释。后续研究应检查结果能否得到确认。
+KRQ_RARE,좀처럼 접하기 어려운 기록이군요. 출처를 잊지 않도록 잘 보관합시다.,A rare record indeed. Keep its provenance carefully.,なかなか出会えない記録ですね。出典を忘れないよう大切にしましょう。,这确实是难得的记录。请仔细保留其出处。
+KRQ_OFFER_HEAD,학자가 잇는 의뢰,Scholar’s suggested commission,学者からの紹介,学者推荐的委托
+KRQ_NO_OFFER,이 기록과 연결된 열린 의뢰는 없군요. 아래 연구 단서를 따라 다음 발견을 찾아봅시다.,No open commission is connected to this record. Follow the research leads below for the next discovery.,この記録につながる公開中の依頼はありません。下の研究の手がかりから次の発見へ進みましょう。,当前没有与此记录相连的开放委托。请循下方研究线索寻找下一项发现。
+KRQ_READY,“{name}” 의뢰의 조건을 채웠소. 의뢰판에서 결과를 확인하시오.,The requirements of “{name}” are met. Check the result on the commission board.,「{name}」の条件を満たしています。依頼板で結果を確かめましょう。,“{name}”的条件已经满足。请到委托板确认结果。
+KRQ_OFFER,“{name}”이라는 의뢰가 관련 있소. 기록을 들고 차근차근 이어가 보시오.,The commission “{name}” is related. Take your record and follow it step by step.,「{name}」という関連する依頼があります。記録を持って順に進めましょう。,“{name}”是相关委托。带上记录，按步骤继续吧。
+KRQ_PREREQ,“{next}”으로 이어지려면 먼저 “{name}”을(를) 마쳐야 하오.,"To continue to “{next}”, first finish “{name}”.",「{next}」へ進むには、まず「{name}」を終える必要があります。,要继续“{next}”，须先完成“{name}”。
+KRQ_PROGRESS,진행 {have}/{need},Progress {have}/{need},進捗 {have}/{need},进度 {have}/{need}
+KRQ_OPEN_QUEST,의뢰 이어가기,See quest,依頼を見る,查看委托
+KRQ_OPEN_ACADEMY,학회 연구,Academy,学会研究,学会研究
 TAB_EXPLORE,탐험,Explore,探検,探险
 EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
 EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%

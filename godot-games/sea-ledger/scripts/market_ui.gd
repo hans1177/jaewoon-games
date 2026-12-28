@@ -662,13 +662,42 @@ func _report_knowledge_scene() -> Array:
 	add_child(view)
 	view.closed.connect(func(): view.queue_free())
 	view.research_requested.connect(func(): _open_tree())
+	view.quest_requested.connect(_scholar_quest)
+	view.academy_requested.connect(_scholar_academy)
 	view.open(fresh, outcome, port_id)
 	return outcome
+
+## 학자의 안내는 기존 의뢰·학회 화면을 펼칠 뿐, 수락·완수·논문 발표는 플레이어가 원래 단추로 한다.
+func _scholar_quest(qid: String) -> void:
+	var q := Quests.by_id(qid)
+	if q.is_empty() or GameState.port_id != port_id or GameState.quest_visible(q) != "": return
+	scholar_jump = qid
+	recipe_jump = ""
+	q_only = "all"
+	tab = "quest"
+	page["quest"] = 0
+	picked["quest"] = ("★ " if q.get("strand") == "main" else "") + Quests.text(q, "name")
+	refresh()
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
+
+func _scholar_academy() -> void:
+	if GameState.port_id != port_id or not GameState.has_scholar(port_id) or not GameState.Race.live: return
+	if has_method("_focus_facility"):
+		call("_focus_facility", L.t("AC_HEAD"))
+		return
+	tab = "facilities" if CAT_OF.has("facilities") else "port"
+	page[tab] = 0
+	picked[tab] = L.t("AC_HEAD")
+	refresh()
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
 const QKIND := {"focus": [], "all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
 	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "home", "home_facility", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
 var q_only := "focus"
+var scholar_jump := ""
 func _quest_fight(q: Dictionary) -> void:
 	var nv = get_tree().current_scene.map_ui.naval
 	visible = false
@@ -701,6 +730,12 @@ func _quest_tab() -> void:
 		else:
 			board.erase(chosen[0])
 			board.push_front(chosen[0])
+	if scholar_jump != "":
+		var chosen := board.filter(func(e): return str(e.q.id) == scholar_jump)
+		if chosen.is_empty(): scholar_jump = ""
+		else:
+			board.erase(chosen[0])
+			board.push_front(chosen[0])
 	var shown := 0
 	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
 	if focus.is_empty(): focus = board.slice(0, 12)
@@ -717,6 +752,7 @@ func _quest_tab() -> void:
 		if n == 0 and f != q_only: continue
 		var fb0 := _btn("%s %d" % [L.t("QF_" + f.to_upper()), n], "ink" if f == q_only else "paper", true, func():
 			q_only = f
+			scholar_jump = ""
 			page["quest"] = 0
 			picked.erase("quest")
 			return ["", {}], 60)
@@ -2399,6 +2435,7 @@ func _room_act(what: String) -> void:
 		var q := Quests.by_id(qid)
 		if q.is_empty() or qid != "q_tavern_%s_recipe" % port_id or str(q.get("portId", "")) != port_id or GameState.quest_visible(q) != "": return
 		recipe_jump = qid
+		scholar_jump = ""
 		q_only = "focus"
 		page["quest"] = 0
 		picked["quest"] = Quests.text(q, "name")
