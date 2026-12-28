@@ -1,0 +1,127 @@
+--- market_before_trade.gd.txt	2026-12-28 18:40:38.325892305 +0900
++++ scripts/market_ui.gd	2026-12-28 18:40:38.359264614 +0900
+@@ -23,6 +23,8 @@
+ var tab := "goods"
+ # Scope read-only Theme reuse to life menus; other screens keep UISkin local overrides.
+ var _life_theme_pool = preload("res://scripts/life_ui_theme.gd").new()
++var _trade_theme_pool = preload("res://scripts/trade_ui_theme.gd").new()
++var _trade_bench_mode := "base"
+ var tab_btns := {}
+ var title: Label
+ var head_box: Control
+@@ -1455,6 +1457,7 @@
+ 
+ func refresh() -> void:
+ 	if tab != "life": _life_theme_pool.reset()
++	if tab != "goods": _trade_theme_pool.reset()
+ 	if port_id == "":
+ 		return
+ 	items = []
+@@ -1856,6 +1859,9 @@
+ 		fr.mid.add_child(t)
+ 	_detail_into(fr.info, gid, tag, false)
+ 
++func _trade_action_button(text: String, kind: String, size: Vector2) -> Button:
++	return _trade_theme_pool.market_button(text,kind,size) if tab == "goods" and fr != null and _trade_bench_mode in ["button","both"] and kind in ["gold","ink","paper"] else UISkin.button(text,kind,size)
++
+ ## 전화기 교역판: 그림·값·수량·사기/팔기가 한 화면에. 값은 두카트 그림으로
+ func _quick(gid: String, tag: String) -> void:
+ 	var GS = GameState
+@@ -1906,7 +1912,7 @@
+ 	q2.add_theme_constant_override("separation", 5)
+ 	fr.acts.add_child(q2)
+ 	var put := func(row: HBoxContainer, txt: String, kind: String, w: float, on: bool, f: Callable, grow := false) -> void:
+-		var b := UISkin.button(txt, kind if on else "paper", Vector2(w, 44))
++		var b := _trade_action_button(txt, kind if on else "paper", Vector2(w, 44))
+ 		b.add_theme_font_size_override("font_size", 14)
+ 		b.disabled = not on
+ 		if grow: b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+@@ -2029,17 +2035,20 @@
+ 	b.custom_minimum_size = Vector2(120, 122) if _narrow() else Vector2(142 if fr == null else 118, 150)
+ 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	b.focus_mode = Control.FOCUS_NONE
+-	var sb := StyleBoxFlat.new()
+ 	var chosen := gid == sel_gid
+-	sb.bg_color = Color(1.0, 0.97, 0.88, 0.55) if not chosen else Color(1.0, 0.90, 0.62, 0.85)
+-	sb.border_color = _tag_color(tag) if not chosen else Color(0.55, 0.32, 0.05)
+-	sb.set_border_width_all(3 if chosen else 1)
+-	sb.set_corner_radius_all(8)
+-	for k in ["normal", "hover", "pressed", "focus"]:
+-		var st := sb.duplicate() as StyleBoxFlat
+-		if k == "hover":
+-			st.bg_color = st.bg_color.lightened(0.15)
+-		b.add_theme_stylebox_override(k, st)
++	if tab == "goods" and fr != null and _trade_bench_mode in ["tile","both"]:
++		_trade_theme_pool.market_tile(b,chosen,_tag_color(tag))
++	else:
++		var sb := StyleBoxFlat.new()
++		sb.bg_color = Color(1.0, 0.97, 0.88, 0.55) if not chosen else Color(1.0, 0.90, 0.62, 0.85)
++		sb.border_color = _tag_color(tag) if not chosen else Color(0.55, 0.32, 0.05)
++		sb.set_border_width_all(3 if chosen else 1)
++		sb.set_corner_radius_all(8)
++		for k in ["normal", "hover", "pressed", "focus"]:
++			var st := sb.duplicate() as StyleBoxFlat
++			if k == "hover":
++				st.bg_color = st.bg_color.lightened(0.15)
++			b.add_theme_stylebox_override(k, st)
+ 	b.pressed.connect(func():
+ 		msg.text = ""
+ 		sel_gid = gid
+@@ -2135,7 +2144,7 @@
+ 	hv.add_child(nmrow)
+ 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	nmrow.add_child(nm)
+-	var xb := UISkin.button(L.t("CLOSE"), "paper", Vector2(104, 54))
++	var xb := _trade_action_button(L.t("CLOSE"), "paper", Vector2(104, 54))
+ 	xb.visible = fr == null
+ 	xb.add_theme_font_size_override("font_size", 15)
+ 	xb.pressed.connect(func():
+@@ -2207,7 +2216,7 @@
+ 	qrow.add_theme_constant_override("separation", 8)
+ 	qrow.alignment = BoxContainer.ALIGNMENT_CENTER
+ 	col.add_child(qrow)
+-	var minus := UISkin.button("-", "paper", Vector2(64 if fr == null else 52, 52))
++	var minus := _trade_action_button("-", "paper", Vector2(64 if fr == null else 52, 52))
+ 	minus.pressed.connect(func():
+ 		qty = maxi(1, qty - 1)
+ 		refresh())
+@@ -2216,12 +2225,12 @@
+ 	ql.custom_minimum_size = Vector2(70 if fr == null else 52, 0)
+ 	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 	qrow.add_child(ql)
+-	var plus := UISkin.button("+", "paper", Vector2(64 if fr == null else 52, 52))
++	var plus := _trade_action_button("+", "paper", Vector2(64 if fr == null else 52, 52))
+ 	plus.pressed.connect(func():
+ 		qty = mini(max_n, qty + 1)
+ 		refresh())
+ 	qrow.add_child(plus)
+-	var mx := UISkin.button(L.t("QTY_MAX"), "paper", Vector2(84, 52))
++	var mx := _trade_action_button(L.t("QTY_MAX"), "paper", Vector2(84, 52))
+ 	mx.add_theme_font_size_override("font_size", 15)
+ 	mx.pressed.connect(func():
+ 		qty = max_n
+@@ -2232,7 +2241,7 @@
+ 	var hblk: String = GS.haggle_block(gid)
+ 	if dpct > 0:
+ 		col.add_child(_label(L.t("HAG_DEAL_ON", {"n": dpct}), 16, Color(0.18, 0.45, 0.18)))
+-	var hb := UISkin.button(L.t("HAG_BTN") if hblk == "" else L.t(hblk), "ink" if hblk == "" else "paper", Vector2(160, 52))
++	var hb := _trade_action_button(L.t("HAG_BTN") if hblk == "" else L.t(hblk), "ink" if hblk == "" else "paper", Vector2(160, 52))
+ 	hb.add_theme_font_size_override("font_size", 15)
+ 	hb.disabled = hblk != ""
+ 	hb.pressed.connect(func(): _open_haggle(gid))
+@@ -2244,13 +2253,13 @@
+ 		act.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	else:
+ 		col.add_child(act)
+-	var bb := UISkin.button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160 if fr == null else 120, 60))
++	var bb := _trade_action_button(L.t("BUY_N", {"n": qty, "total": _commas(bp * qty)}), "gold" if lock.is_empty() else "paper", Vector2(160 if fr == null else 120, 60))
+ 	bb.add_theme_font_size_override("font_size", 16)
+ 	bb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	bb.disabled = not lock.is_empty() or max_buy <= 0
+ 	bb.pressed.connect(func(): _act(GS.buy(port_id, gid, qty)))
+ 	act.add_child(bb)
+-	var sbtn := UISkin.button(L.t("SELL_N", {"n": mini(qty, maxi(have, 1))}), "ink", Vector2(140 if fr == null else 110, 60))
++	var sbtn := _trade_action_button(L.t("SELL_N", {"n": mini(qty, maxi(have, 1))}), "ink", Vector2(140 if fr == null else 110, 60))
+ 	sbtn.add_theme_font_size_override("font_size", 16)
+ 	sbtn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	sbtn.disabled = have <= 0

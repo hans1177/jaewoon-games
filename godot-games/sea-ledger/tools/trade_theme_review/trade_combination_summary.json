@@ -1,0 +1,2037 @@
+{
+  "baseline_life_market_blob": "77f9002fae6c4beaafb5d7a302181a967dbe7dea",
+  "baseline_helper_blob": "44783e6ef4833b0e01d2118cf7680dedb9b282f6",
+  "baseline_commit": "406b29ba011b397a063138e44cb45a849696a0a6",
+  "engine": "Godot4.3 stable 77dcf97d8 OpenGL software, actual MarketUI with isolated host and exact salt/sugar model imported; model timing frozen only in fixture",
+  "cases": 32,
+  "comparisons": 72,
+  "pixel_exact": 72,
+  "effective_signature_comparisons": 3912,
+  "effective_signature_exact": 3912,
+  "warm_refresh_ms": {
+    "base": {
+      "p50": 132.8845,
+      "p95": 210.20409999999998,
+      "n": 24
+    },
+    "button": {
+      "p50": 128.833,
+      "p95": 179.20694999999995,
+      "n": 24
+    },
+    "tile": {
+      "p50": 144.481,
+      "p95": 163.49765000000002,
+      "n": 24
+    },
+    "both": {
+      "p50": 140.712,
+      "p95": 178.26764999999995,
+      "n": 24
+    }
+  },
+  "matrix": {
+    "ko_pc": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "base",
+        "native_pc_model": true,
+        "refresh_ms": [
+          377.353,
+          128.469,
+          119.716,
+          133.357
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "f59a87a24276ca13771f8aaca4faafcb9b14e4a58fb2169c5a0316b66413a5d7",
+          "signature_exact": true,
+          "image_sha256": "4fabfe21cfd5204012574c2116560be214d3e3ef2cff06c7dca7a5aed2b8811c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "6730745e6e51d21ea69334c48a6a74cfff8ad1d1d70a9ff9dd88c14545b3bd38",
+          "signature_exact": true,
+          "image_sha256": "e9e17504197de02a81cb0b499732cf371ade2e6568ac956a120900f9f848994c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "ca470b7070b072009a26c0f56bf660b274c0fe3f8cedb8c7a324b03ce3ba6520",
+          "signature_exact": true,
+          "image_sha256": "02d58af4647a45b8a0b7f4bf6fec4164a29512952cae71c8b32622492592c7ee",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "button",
+        "native_pc_model": true,
+        "refresh_ms": [
+          211.823,
+          130.199,
+          144.366,
+          127.467
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "f59a87a24276ca13771f8aaca4faafcb9b14e4a58fb2169c5a0316b66413a5d7",
+          "signature_exact": true,
+          "image_sha256": "4fabfe21cfd5204012574c2116560be214d3e3ef2cff06c7dca7a5aed2b8811c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "6730745e6e51d21ea69334c48a6a74cfff8ad1d1d70a9ff9dd88c14545b3bd38",
+          "signature_exact": true,
+          "image_sha256": "e9e17504197de02a81cb0b499732cf371ade2e6568ac956a120900f9f848994c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "ca470b7070b072009a26c0f56bf660b274c0fe3f8cedb8c7a324b03ce3ba6520",
+          "signature_exact": true,
+          "image_sha256": "02d58af4647a45b8a0b7f4bf6fec4164a29512952cae71c8b32622492592c7ee",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "tile",
+        "native_pc_model": true,
+        "refresh_ms": [
+          272.802,
+          120.71,
+          147.918,
+          150.045
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "f59a87a24276ca13771f8aaca4faafcb9b14e4a58fb2169c5a0316b66413a5d7",
+          "signature_exact": true,
+          "image_sha256": "4fabfe21cfd5204012574c2116560be214d3e3ef2cff06c7dca7a5aed2b8811c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "6730745e6e51d21ea69334c48a6a74cfff8ad1d1d70a9ff9dd88c14545b3bd38",
+          "signature_exact": true,
+          "image_sha256": "e9e17504197de02a81cb0b499732cf371ade2e6568ac956a120900f9f848994c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "ca470b7070b072009a26c0f56bf660b274c0fe3f8cedb8c7a324b03ce3ba6520",
+          "signature_exact": true,
+          "image_sha256": "02d58af4647a45b8a0b7f4bf6fec4164a29512952cae71c8b32622492592c7ee",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "both",
+        "native_pc_model": true,
+        "refresh_ms": [
+          247.638,
+          114.696,
+          148.41,
+          113.868
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "f59a87a24276ca13771f8aaca4faafcb9b14e4a58fb2169c5a0316b66413a5d7",
+          "signature_exact": true,
+          "image_sha256": "4fabfe21cfd5204012574c2116560be214d3e3ef2cff06c7dca7a5aed2b8811c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "6730745e6e51d21ea69334c48a6a74cfff8ad1d1d70a9ff9dd88c14545b3bd38",
+          "signature_exact": true,
+          "image_sha256": "e9e17504197de02a81cb0b499732cf371ade2e6568ac956a120900f9f848994c",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "ca470b7070b072009a26c0f56bf660b274c0fe3f8cedb8c7a324b03ce3ba6520",
+          "signature_exact": true,
+          "image_sha256": "02d58af4647a45b8a0b7f4bf6fec4164a29512952cae71c8b32622492592c7ee",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      }
+    },
+    "ko_mobile": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "base",
+        "native_pc_model": false,
+        "refresh_ms": [
+          273.583,
+          156.207,
+          115.089,
+          171.762
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 294,
+          "signature_sha256": "2f2e0eed56809889ea6631ad057509cc91b20c7c93fa7fb981814a77718ee087",
+          "signature_exact": true,
+          "image_sha256": "879414220bd6dbd0f3df01e3a679512c8cf5b61365f4def1df76c59dc966e522",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "17c57f3e3ed4f7a9d30ea3a60e48052cd686b44d868b335e04dc4f3d190fdfd9",
+          "signature_exact": true,
+          "image_sha256": "1b45fac3c19272427b4524dbb7321539869ca30a71870363ca00e43fe9831d0f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "172bc333694653e336cab554e1ab6b1e78e57e871695499d5b1772cee0abdc50",
+          "signature_exact": true,
+          "image_sha256": "ed1674b3c7eee9f61ebc1bb812e47c249988daf1817d2939cbe6dcd27c4ef5ca",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "button",
+        "native_pc_model": false,
+        "refresh_ms": [
+          220.074,
+          116.786,
+          181.176,
+          200.491
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 172,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 269,
+          "signature_sha256": "2f2e0eed56809889ea6631ad057509cc91b20c7c93fa7fb981814a77718ee087",
+          "signature_exact": true,
+          "image_sha256": "879414220bd6dbd0f3df01e3a679512c8cf5b61365f4def1df76c59dc966e522",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "17c57f3e3ed4f7a9d30ea3a60e48052cd686b44d868b335e04dc4f3d190fdfd9",
+          "signature_exact": true,
+          "image_sha256": "1b45fac3c19272427b4524dbb7321539869ca30a71870363ca00e43fe9831d0f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "172bc333694653e336cab554e1ab6b1e78e57e871695499d5b1772cee0abdc50",
+          "signature_exact": true,
+          "image_sha256": "ed1674b3c7eee9f61ebc1bb812e47c249988daf1817d2939cbe6dcd27c4ef5ca",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "tile",
+        "native_pc_model": false,
+        "refresh_ms": [
+          229.918,
+          162.805,
+          161.317,
+          163.544
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 150,
+          "signature_sha256": "2f2e0eed56809889ea6631ad057509cc91b20c7c93fa7fb981814a77718ee087",
+          "signature_exact": true,
+          "image_sha256": "879414220bd6dbd0f3df01e3a679512c8cf5b61365f4def1df76c59dc966e522",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "17c57f3e3ed4f7a9d30ea3a60e48052cd686b44d868b335e04dc4f3d190fdfd9",
+          "signature_exact": true,
+          "image_sha256": "1b45fac3c19272427b4524dbb7321539869ca30a71870363ca00e43fe9831d0f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "172bc333694653e336cab554e1ab6b1e78e57e871695499d5b1772cee0abdc50",
+          "signature_exact": true,
+          "image_sha256": "ed1674b3c7eee9f61ebc1bb812e47c249988daf1817d2939cbe6dcd27c4ef5ca",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ko",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "both",
+        "native_pc_model": false,
+        "refresh_ms": [
+          210.791,
+          151.743,
+          180.843,
+          157.542
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 28,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 125,
+          "signature_sha256": "2f2e0eed56809889ea6631ad057509cc91b20c7c93fa7fb981814a77718ee087",
+          "signature_exact": true,
+          "image_sha256": "879414220bd6dbd0f3df01e3a679512c8cf5b61365f4def1df76c59dc966e522",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "17c57f3e3ed4f7a9d30ea3a60e48052cd686b44d868b335e04dc4f3d190fdfd9",
+          "signature_exact": true,
+          "image_sha256": "1b45fac3c19272427b4524dbb7321539869ca30a71870363ca00e43fe9831d0f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "172bc333694653e336cab554e1ab6b1e78e57e871695499d5b1772cee0abdc50",
+          "signature_exact": true,
+          "image_sha256": "ed1674b3c7eee9f61ebc1bb812e47c249988daf1817d2939cbe6dcd27c4ef5ca",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      }
+    },
+    "en_pc": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "base",
+        "native_pc_model": true,
+        "refresh_ms": [
+          521.017,
+          203.212,
+          206.646,
+          210.832
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "b21e1d9e45175998289c7343ccc22b9693c1fe6051fe3768a7d0c23f40238b72",
+          "signature_exact": true,
+          "image_sha256": "3a35ee046c761e8d4becf9b8bf77467882b622b16fefa537b440b2f73fad47a4",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "59b3eb63bc452ce24dadca976a000c79fd71e933c1ee0ba18642af461f81e205",
+          "signature_exact": true,
+          "image_sha256": "87c99c92962b4acfa0c06fe3473862c9b813500dd723a2287b56e13162652b15",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "cd0ba0fc6a59728835a8ec8a0dde0f2feafc6b5db419042ad277df67ce640773",
+          "signature_exact": true,
+          "image_sha256": "269e639a25ca3884019602c4c7c484088a73b50b2f164d812ca87d7cbc2f449f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "button",
+        "native_pc_model": true,
+        "refresh_ms": [
+          310.711,
+          163.058,
+          105.919,
+          109.619
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "b21e1d9e45175998289c7343ccc22b9693c1fe6051fe3768a7d0c23f40238b72",
+          "signature_exact": true,
+          "image_sha256": "3a35ee046c761e8d4becf9b8bf77467882b622b16fefa537b440b2f73fad47a4",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "59b3eb63bc452ce24dadca976a000c79fd71e933c1ee0ba18642af461f81e205",
+          "signature_exact": true,
+          "image_sha256": "87c99c92962b4acfa0c06fe3473862c9b813500dd723a2287b56e13162652b15",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "cd0ba0fc6a59728835a8ec8a0dde0f2feafc6b5db419042ad277df67ce640773",
+          "signature_exact": true,
+          "image_sha256": "269e639a25ca3884019602c4c7c484088a73b50b2f164d812ca87d7cbc2f449f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "tile",
+        "native_pc_model": true,
+        "refresh_ms": [
+          180.485,
+          115.318,
+          125.959,
+          161.02
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "b21e1d9e45175998289c7343ccc22b9693c1fe6051fe3768a7d0c23f40238b72",
+          "signature_exact": true,
+          "image_sha256": "3a35ee046c761e8d4becf9b8bf77467882b622b16fefa537b440b2f73fad47a4",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "59b3eb63bc452ce24dadca976a000c79fd71e933c1ee0ba18642af461f81e205",
+          "signature_exact": true,
+          "image_sha256": "87c99c92962b4acfa0c06fe3473862c9b813500dd723a2287b56e13162652b15",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "cd0ba0fc6a59728835a8ec8a0dde0f2feafc6b5db419042ad277df67ce640773",
+          "signature_exact": true,
+          "image_sha256": "269e639a25ca3884019602c4c7c484088a73b50b2f164d812ca87d7cbc2f449f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "both",
+        "native_pc_model": true,
+        "refresh_ms": [
+          197.206,
+          102.593,
+          122.76,
+          131.676
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "b21e1d9e45175998289c7343ccc22b9693c1fe6051fe3768a7d0c23f40238b72",
+          "signature_exact": true,
+          "image_sha256": "3a35ee046c761e8d4becf9b8bf77467882b622b16fefa537b440b2f73fad47a4",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "59b3eb63bc452ce24dadca976a000c79fd71e933c1ee0ba18642af461f81e205",
+          "signature_exact": true,
+          "image_sha256": "87c99c92962b4acfa0c06fe3473862c9b813500dd723a2287b56e13162652b15",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "cd0ba0fc6a59728835a8ec8a0dde0f2feafc6b5db419042ad277df67ce640773",
+          "signature_exact": true,
+          "image_sha256": "269e639a25ca3884019602c4c7c484088a73b50b2f164d812ca87d7cbc2f449f",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      }
+    },
+    "en_mobile": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "base",
+        "native_pc_model": false,
+        "refresh_ms": [
+          299.31,
+          130.113,
+          102.697,
+          113.185
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 294,
+          "signature_sha256": "3d301c3e8338c1aac70ee84595ead6246220face4dbab2d2031a1073045bc038",
+          "signature_exact": true,
+          "image_sha256": "1b156c06145895f587a9f2cdc4d15e838ee581cf8cff0b08fbcfb0128988fc46",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "ac5c5a2493c87b6bd28f795e7742e3dae06d273d57445ef647932d2328f8eecd",
+          "signature_exact": true,
+          "image_sha256": "f0a2659e4175e21485416b62b017098adf4c8532060a9177a92bf55c2ce2a5f8",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "dc3cec47c58beff324bd221be435601f457ac0dfe32fc641c4469f6fcd19dea0",
+          "signature_exact": true,
+          "image_sha256": "2ab37753031073f3afe4d4e43ca9c4a00515724883d1df1152a427e34518fb40",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "button",
+        "native_pc_model": false,
+        "refresh_ms": [
+          187.952,
+          114.57,
+          113.54,
+          109.642
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 172,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 269,
+          "signature_sha256": "3d301c3e8338c1aac70ee84595ead6246220face4dbab2d2031a1073045bc038",
+          "signature_exact": true,
+          "image_sha256": "1b156c06145895f587a9f2cdc4d15e838ee581cf8cff0b08fbcfb0128988fc46",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "ac5c5a2493c87b6bd28f795e7742e3dae06d273d57445ef647932d2328f8eecd",
+          "signature_exact": true,
+          "image_sha256": "f0a2659e4175e21485416b62b017098adf4c8532060a9177a92bf55c2ce2a5f8",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "dc3cec47c58beff324bd221be435601f457ac0dfe32fc641c4469f6fcd19dea0",
+          "signature_exact": true,
+          "image_sha256": "2ab37753031073f3afe4d4e43ca9c4a00515724883d1df1152a427e34518fb40",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "tile",
+        "native_pc_model": false,
+        "refresh_ms": [
+          148.653,
+          101.789,
+          100.87,
+          105.15
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 150,
+          "signature_sha256": "3d301c3e8338c1aac70ee84595ead6246220face4dbab2d2031a1073045bc038",
+          "signature_exact": true,
+          "image_sha256": "1b156c06145895f587a9f2cdc4d15e838ee581cf8cff0b08fbcfb0128988fc46",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "ac5c5a2493c87b6bd28f795e7742e3dae06d273d57445ef647932d2328f8eecd",
+          "signature_exact": true,
+          "image_sha256": "f0a2659e4175e21485416b62b017098adf4c8532060a9177a92bf55c2ce2a5f8",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "dc3cec47c58beff324bd221be435601f457ac0dfe32fc641c4469f6fcd19dea0",
+          "signature_exact": true,
+          "image_sha256": "2ab37753031073f3afe4d4e43ca9c4a00515724883d1df1152a427e34518fb40",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "en",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "both",
+        "native_pc_model": false,
+        "refresh_ms": [
+          154.123,
+          112.915,
+          106.091,
+          111.3
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 28,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 125,
+          "signature_sha256": "3d301c3e8338c1aac70ee84595ead6246220face4dbab2d2031a1073045bc038",
+          "signature_exact": true,
+          "image_sha256": "1b156c06145895f587a9f2cdc4d15e838ee581cf8cff0b08fbcfb0128988fc46",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "ac5c5a2493c87b6bd28f795e7742e3dae06d273d57445ef647932d2328f8eecd",
+          "signature_exact": true,
+          "image_sha256": "f0a2659e4175e21485416b62b017098adf4c8532060a9177a92bf55c2ce2a5f8",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "dc3cec47c58beff324bd221be435601f457ac0dfe32fc641c4469f6fcd19dea0",
+          "signature_exact": true,
+          "image_sha256": "2ab37753031073f3afe4d4e43ca9c4a00515724883d1df1152a427e34518fb40",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      }
+    },
+    "ja_pc": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "base",
+        "native_pc_model": true,
+        "refresh_ms": [
+          377.765,
+          124.242,
+          132.412,
+          146.595
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "5641d5a08a3d250d51816b8e565c9753c8861a9dfeb1a9103d3e21ea47daf9bc",
+          "signature_exact": true,
+          "image_sha256": "08e6e1ebeb64863fe73c26176f172f36893e2d8d9fb9b6b6b13ee61a6b693747",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "88afcf4a1bd4eedd7462a8bb5521cdd54f5749166e195f135970123721f34bc7",
+          "signature_exact": true,
+          "image_sha256": "949982ac421f8f0f3f30d5c0e94520d2472bd2ba4bc0fd43819fb5f06d58ec16",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "45fc0dde86902bdbb8791bb23bed307d0b7896acd127ff859522afb937c492b8",
+          "signature_exact": true,
+          "image_sha256": "f4d8f16de1a16942faf94f6d6aa9d485259c4f4d4e12400506058722dae5c21e",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "button",
+        "native_pc_model": true,
+        "refresh_ms": [
+          265.221,
+          131.787,
+          125.808,
+          123.678
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "5641d5a08a3d250d51816b8e565c9753c8861a9dfeb1a9103d3e21ea47daf9bc",
+          "signature_exact": true,
+          "image_sha256": "08e6e1ebeb64863fe73c26176f172f36893e2d8d9fb9b6b6b13ee61a6b693747",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "88afcf4a1bd4eedd7462a8bb5521cdd54f5749166e195f135970123721f34bc7",
+          "signature_exact": true,
+          "image_sha256": "949982ac421f8f0f3f30d5c0e94520d2472bd2ba4bc0fd43819fb5f06d58ec16",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "45fc0dde86902bdbb8791bb23bed307d0b7896acd127ff859522afb937c492b8",
+          "signature_exact": true,
+          "image_sha256": "f4d8f16de1a16942faf94f6d6aa9d485259c4f4d4e12400506058722dae5c21e",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "tile",
+        "native_pc_model": true,
+        "refresh_ms": [
+          199.139,
+          163.235,
+          163.889,
+          128.436
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "5641d5a08a3d250d51816b8e565c9753c8861a9dfeb1a9103d3e21ea47daf9bc",
+          "signature_exact": true,
+          "image_sha256": "08e6e1ebeb64863fe73c26176f172f36893e2d8d9fb9b6b6b13ee61a6b693747",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "88afcf4a1bd4eedd7462a8bb5521cdd54f5749166e195f135970123721f34bc7",
+          "signature_exact": true,
+          "image_sha256": "949982ac421f8f0f3f30d5c0e94520d2472bd2ba4bc0fd43819fb5f06d58ec16",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "45fc0dde86902bdbb8791bb23bed307d0b7896acd127ff859522afb937c492b8",
+          "signature_exact": true,
+          "image_sha256": "f4d8f16de1a16942faf94f6d6aa9d485259c4f4d4e12400506058722dae5c21e",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "both",
+        "native_pc_model": true,
+        "refresh_ms": [
+          232.582,
+          163.674,
+          195.124,
+          139.624
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "5641d5a08a3d250d51816b8e565c9753c8861a9dfeb1a9103d3e21ea47daf9bc",
+          "signature_exact": true,
+          "image_sha256": "08e6e1ebeb64863fe73c26176f172f36893e2d8d9fb9b6b6b13ee61a6b693747",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "88afcf4a1bd4eedd7462a8bb5521cdd54f5749166e195f135970123721f34bc7",
+          "signature_exact": true,
+          "image_sha256": "949982ac421f8f0f3f30d5c0e94520d2472bd2ba4bc0fd43819fb5f06d58ec16",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "45fc0dde86902bdbb8791bb23bed307d0b7896acd127ff859522afb937c492b8",
+          "signature_exact": true,
+          "image_sha256": "f4d8f16de1a16942faf94f6d6aa9d485259c4f4d4e12400506058722dae5c21e",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      }
+    },
+    "ja_mobile": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "base",
+        "native_pc_model": false,
+        "refresh_ms": [
+          300.253,
+          121.294,
+          137.145,
+          114.159
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 294,
+          "signature_sha256": "9ab9052c6df7751a757e4e0a3b0405617b02f954f5cf8bb210285154315478a6",
+          "signature_exact": true,
+          "image_sha256": "1dd28670adbfb4d966119e41aff0b0d857c33e5c871796ab006ba11ee977005a",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "96d54b7be68571c93a84d0f434a5140d8c938757a5298021e96a8913e2395398",
+          "signature_exact": true,
+          "image_sha256": "9bc782205fe29947c6b2f94a1fde7a16926d0606a4f13642fbf8f1caa649d74d",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "2cdd1953b1e2c2fbf93113ebb72d731c600ad47abe0f3a0f427af8f13537a1c7",
+          "signature_exact": true,
+          "image_sha256": "dae66add8a05c0a5285cf8b8d669dfdac9c5dc4af30bffc9f56cd1579e5ec334",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "button",
+        "native_pc_model": false,
+        "refresh_ms": [
+          183.69,
+          133.699,
+          150.776,
+          117.7
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 172,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 269,
+          "signature_sha256": "9ab9052c6df7751a757e4e0a3b0405617b02f954f5cf8bb210285154315478a6",
+          "signature_exact": true,
+          "image_sha256": "1dd28670adbfb4d966119e41aff0b0d857c33e5c871796ab006ba11ee977005a",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "96d54b7be68571c93a84d0f434a5140d8c938757a5298021e96a8913e2395398",
+          "signature_exact": true,
+          "image_sha256": "9bc782205fe29947c6b2f94a1fde7a16926d0606a4f13642fbf8f1caa649d74d",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "2cdd1953b1e2c2fbf93113ebb72d731c600ad47abe0f3a0f427af8f13537a1c7",
+          "signature_exact": true,
+          "image_sha256": "dae66add8a05c0a5285cf8b8d669dfdac9c5dc4af30bffc9f56cd1579e5ec334",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "tile",
+        "native_pc_model": false,
+        "refresh_ms": [
+          167.72,
+          101.816,
+          110.835,
+          155.355
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 150,
+          "signature_sha256": "9ab9052c6df7751a757e4e0a3b0405617b02f954f5cf8bb210285154315478a6",
+          "signature_exact": true,
+          "image_sha256": "1dd28670adbfb4d966119e41aff0b0d857c33e5c871796ab006ba11ee977005a",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "96d54b7be68571c93a84d0f434a5140d8c938757a5298021e96a8913e2395398",
+          "signature_exact": true,
+          "image_sha256": "9bc782205fe29947c6b2f94a1fde7a16926d0606a4f13642fbf8f1caa649d74d",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "2cdd1953b1e2c2fbf93113ebb72d731c600ad47abe0f3a0f427af8f13537a1c7",
+          "signature_exact": true,
+          "image_sha256": "dae66add8a05c0a5285cf8b8d669dfdac9c5dc4af30bffc9f56cd1579e5ec334",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "ja",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "both",
+        "native_pc_model": false,
+        "refresh_ms": [
+          169.359,
+          112.316,
+          115.104,
+          157.343
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 28,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 125,
+          "signature_sha256": "9ab9052c6df7751a757e4e0a3b0405617b02f954f5cf8bb210285154315478a6",
+          "signature_exact": true,
+          "image_sha256": "1dd28670adbfb4d966119e41aff0b0d857c33e5c871796ab006ba11ee977005a",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "96d54b7be68571c93a84d0f434a5140d8c938757a5298021e96a8913e2395398",
+          "signature_exact": true,
+          "image_sha256": "9bc782205fe29947c6b2f94a1fde7a16926d0606a4f13642fbf8f1caa649d74d",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "2cdd1953b1e2c2fbf93113ebb72d731c600ad47abe0f3a0f427af8f13537a1c7",
+          "signature_exact": true,
+          "image_sha256": "dae66add8a05c0a5285cf8b8d669dfdac9c5dc4af30bffc9f56cd1579e5ec334",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      }
+    },
+    "zh_CN_pc": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "base",
+        "native_pc_model": true,
+        "refresh_ms": [
+          343.547,
+          106.431,
+          183.748,
+          213.347
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "641a196726d4a16b5ae0d817ace4a332c2293f35321249b89a289b455e75236b",
+          "signature_exact": true,
+          "image_sha256": "d3b626f9a2a16beaa290ee0c6291f06e5cd5f12a88cd7b5c5132b178844dabaa",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "40f0e3aa656b1afd53a920055b7a241e085168a2561a92797f7625b7290859ab",
+          "signature_exact": true,
+          "image_sha256": "0d892e4f9441c6c3843185cfada18f067648c3f4a3fcb8065daf5e63b6a53426",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 67,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 174,
+          "signature_sha256": "d359bfca4730552b2733a57ae3254f24ede97588f3e629c1d4116699feae1cf2",
+          "signature_exact": true,
+          "image_sha256": "5d57d35681fdaa68a184ccf187f56d2766980ab162be795d3dff3b90794ade58",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "button",
+        "native_pc_model": true,
+        "refresh_ms": [
+          266.938,
+          168.049,
+          136.586,
+          135.496
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "641a196726d4a16b5ae0d817ace4a332c2293f35321249b89a289b455e75236b",
+          "signature_exact": true,
+          "image_sha256": "d3b626f9a2a16beaa290ee0c6291f06e5cd5f12a88cd7b5c5132b178844dabaa",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "40f0e3aa656b1afd53a920055b7a241e085168a2561a92797f7625b7290859ab",
+          "signature_exact": true,
+          "image_sha256": "0d892e4f9441c6c3843185cfada18f067648c3f4a3fcb8065daf5e63b6a53426",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 57,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 164,
+          "signature_sha256": "d359bfca4730552b2733a57ae3254f24ede97588f3e629c1d4116699feae1cf2",
+          "signature_exact": true,
+          "image_sha256": "5d57d35681fdaa68a184ccf187f56d2766980ab162be795d3dff3b90794ade58",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "tile",
+        "native_pc_model": true,
+        "refresh_ms": [
+          265.196,
+          157.666,
+          126.083,
+          149.004
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "641a196726d4a16b5ae0d817ace4a332c2293f35321249b89a289b455e75236b",
+          "signature_exact": true,
+          "image_sha256": "d3b626f9a2a16beaa290ee0c6291f06e5cd5f12a88cd7b5c5132b178844dabaa",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "40f0e3aa656b1afd53a920055b7a241e085168a2561a92797f7625b7290859ab",
+          "signature_exact": true,
+          "image_sha256": "0d892e4f9441c6c3843185cfada18f067648c3f4a3fcb8065daf5e63b6a53426",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 43,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 150,
+          "signature_sha256": "d359bfca4730552b2733a57ae3254f24ede97588f3e629c1d4116699feae1cf2",
+          "signature_exact": true,
+          "image_sha256": "5d57d35681fdaa68a184ccf187f56d2766980ab162be795d3dff3b90794ade58",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": false,
+        "mode": "both",
+        "native_pc_model": true,
+        "refresh_ms": [
+          272.561,
+          161.506,
+          163.045,
+          141.8
+        ],
+        "initial": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "641a196726d4a16b5ae0d817ace4a332c2293f35321249b89a289b455e75236b",
+          "signature_exact": true,
+          "image_sha256": "d3b626f9a2a16beaa290ee0c6291f06e5cd5f12a88cd7b5c5132b178844dabaa",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "selected": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "40f0e3aa656b1afd53a920055b7a241e085168a2561a92797f7625b7290859ab",
+          "signature_exact": true,
+          "image_sha256": "0d892e4f9441c6c3843185cfada18f067648c3f4a3fcb8065daf5e63b6a53426",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        },
+        "quantity": {
+          "buttons": 39,
+          "scoped_buttons": 15,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 344064,
+          "unique_styles": 140,
+          "signature_sha256": "d359bfca4730552b2733a57ae3254f24ede97588f3e629c1d4116699feae1cf2",
+          "signature_exact": true,
+          "image_sha256": "5d57d35681fdaa68a184ccf187f56d2766980ab162be795d3dff3b90794ade58",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            1280,
+            720
+          ]
+        }
+      }
+    },
+    "zh_CN_mobile": {
+      "base": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "base",
+        "native_pc_model": false,
+        "refresh_ms": [
+          368.008,
+          142.366,
+          115.123,
+          181.345
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 294,
+          "signature_sha256": "661783315e8639116be17191bf2193740e60419821c479b5517659a9f90e9e9c",
+          "signature_exact": true,
+          "image_sha256": "d3eba0b2a86020be3bc292d933141419b371b912eb3d72e461985674da4ce373",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "d5d3da167b3a24a21a2986002c78408282bb87e046dfec78755dadf48260907a",
+          "signature_exact": true,
+          "image_sha256": "01bcc60440b3ab509f76f5e9aac56c38d54da7649cc0cbe22f9b9a9c57f09731",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 197,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 299,
+          "signature_sha256": "c94c9dfde913a6be91f3118f47dd8710bbe99545571311d0af4e9d9cca576f78",
+          "signature_exact": true,
+          "image_sha256": "10ac07394edd4addb81b765124e189e5cb3179eccd84dcf4135bed95bc2e1fdc",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "button": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "button",
+        "native_pc_model": false,
+        "refresh_ms": [
+          219.222,
+          126.848,
+          109.905,
+          151.435
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 172,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 269,
+          "signature_sha256": "661783315e8639116be17191bf2193740e60419821c479b5517659a9f90e9e9c",
+          "signature_exact": true,
+          "image_sha256": "d3eba0b2a86020be3bc292d933141419b371b912eb3d72e461985674da4ce373",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "d5d3da167b3a24a21a2986002c78408282bb87e046dfec78755dadf48260907a",
+          "signature_exact": true,
+          "image_sha256": "01bcc60440b3ab509f76f5e9aac56c38d54da7649cc0cbe22f9b9a9c57f09731",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 177,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 279,
+          "signature_sha256": "c94c9dfde913a6be91f3118f47dd8710bbe99545571311d0af4e9d9cca576f78",
+          "signature_exact": true,
+          "image_sha256": "10ac07394edd4addb81b765124e189e5cb3179eccd84dcf4135bed95bc2e1fdc",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "tile": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "tile",
+        "native_pc_model": false,
+        "refresh_ms": [
+          162.416,
+          147.171,
+          125.106,
+          141.791
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 150,
+          "signature_sha256": "661783315e8639116be17191bf2193740e60419821c479b5517659a9f90e9e9c",
+          "signature_exact": true,
+          "image_sha256": "d3eba0b2a86020be3bc292d933141419b371b912eb3d72e461985674da4ce373",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "d5d3da167b3a24a21a2986002c78408282bb87e046dfec78755dadf48260907a",
+          "signature_exact": true,
+          "image_sha256": "01bcc60440b3ab509f76f5e9aac56c38d54da7649cc0cbe22f9b9a9c57f09731",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 53,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 155,
+          "signature_sha256": "c94c9dfde913a6be91f3118f47dd8710bbe99545571311d0af4e9d9cca576f78",
+          "signature_exact": true,
+          "image_sha256": "10ac07394edd4addb81b765124e189e5cb3179eccd84dcf4135bed95bc2e1fdc",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      },
+      "both": {
+        "actual_game_save": false,
+        "actual_quantity_pointer": true,
+        "actual_tile_pointer": true,
+        "economic_unchanged": true,
+        "lang": "zh_CN",
+        "local_override_isolation": true,
+        "mobile": true,
+        "mode": "both",
+        "native_pc_model": false,
+        "refresh_ms": [
+          195.392,
+          146.512,
+          121.994,
+          143.168
+        ],
+        "initial": {
+          "buttons": 69,
+          "scoped_buttons": 47,
+          "scoped_styles": 28,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 125,
+          "signature_sha256": "661783315e8639116be17191bf2193740e60419821c479b5517659a9f90e9e9c",
+          "signature_exact": true,
+          "image_sha256": "d3eba0b2a86020be3bc292d933141419b371b912eb3d72e461985674da4ce373",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "selected": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "d5d3da167b3a24a21a2986002c78408282bb87e046dfec78755dadf48260907a",
+          "signature_exact": true,
+          "image_sha256": "01bcc60440b3ab509f76f5e9aac56c38d54da7649cc0cbe22f9b9a9c57f09731",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        },
+        "quantity": {
+          "buttons": 70,
+          "scoped_buttons": 47,
+          "scoped_styles": 33,
+          "scoped_texture_cpu_image_bytes": 86016,
+          "unique_styles": 135,
+          "signature_sha256": "c94c9dfde913a6be91f3118f47dd8710bbe99545571311d0af4e9d9cca576f78",
+          "signature_exact": true,
+          "image_sha256": "10ac07394edd4addb81b765124e189e5cb3179eccd84dcf4135bed95bc2e1fdc",
+          "pixel_identical_fraction": 1.0,
+          "image_size": [
+            800,
+            360
+          ]
+        }
+      }
+    }
+  },
+  "contact_sha256": "494095c8b5112f68a76898565cccad3a27589d68e729b3400879a24ed8860ca1",
+  "status": "NATIVE_EXACT_COMBINATION_FIXTURE; LIVE_APPLY_PENDING_SEPARATE_REVIEW"
+}
