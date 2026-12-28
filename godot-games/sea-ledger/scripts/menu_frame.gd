@@ -148,18 +148,19 @@ func place_all() -> void:
 	if nar:
 		var r := 62.0
 		top.position = Vector2.ZERO
-		top.size = Vector2(W, 44)
+		var top_h := 52.0 if H >= 367.0 else 46.0
+		top.size = Vector2(W, top_h)
 		crest.position = Vector2(12, 5)
 		crest.size = Vector2(32, 32)
 		place.visible = false
 		var rp0: Control = rail.get_parent()
-		rp0.position = Vector2(0, 44)
-		rp0.size = Vector2(r, H - 44)
+		rp0.position = Vector2(0, top_h)
+		rp0.size = Vector2(r, H - top_h)
 		var lw0 := list_w(W)
-		var sub_h := 52.0   # one stable submenu row, including personal items
-		subs.position = Vector2(r + 8, 44)
-		book.position = Vector2(r + 8, 44 + sub_h)
-		book.size = Vector2(lw0, H - (50 + sub_h))
+		var sub_h := 52.0 if now_cat in ["ship", "port"] else 44.0
+		subs.position = Vector2(r + 8, top_h)
+		book.position = Vector2(r + 8, top_h + sub_h)
+		book.size = Vector2(lw0, H - (top_h + 6 + sub_h))
 		var pw := minf(520.0, W * 0.66)
 		var ph := minf(330.0, H - 34.0)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
@@ -183,8 +184,8 @@ func place_all() -> void:
 	var lw := list_w(W)
 	var iw := clampf((W - rw) * 0.30, 362.0, 450.0)
 	subs.position = Vector2(x, 78)
-	book.position = Vector2(x, 126)
-	book.size = Vector2(lw, H - 126 - 16)
+	book.position = Vector2(x, 116)
+	book.size = Vector2(lw, H - 116 - 16)
 	right.position = Vector2(W - iw - 12, 82)
 	right.size = Vector2(iw, H - 82 - 16)
 	mid.position = Vector2(x + lw + 12, 82)
@@ -275,7 +276,7 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 	for c in subs.get_children(): c.queue_free()
 	for q in tabs:
 		var b := Button.new()
-		if nar: b.custom_minimum_size = Vector2(44, 52)
+		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["ship", "port"] else 44)
 		var hot: bool = q[0] == on
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
