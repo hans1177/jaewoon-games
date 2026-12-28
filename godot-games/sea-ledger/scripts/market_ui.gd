@@ -227,7 +227,7 @@ func _side_fill(it: Dictionary) -> void:
 		fr.info.add_child(b)
 	for bt in it.buttons:
 		if bt.get_parent(): bt.get_parent().remove_child(bt)
-		bt.custom_minimum_size = Vector2(0, (52 if tab in ["yard", "refit", "fleet", "ships", "port", "facilities", "visits"] else 44) if nar else 58)
+		bt.custom_minimum_size = Vector2(0, (52 if tab in ["yard", "refit", "fleet", "ships", "port", "facilities", "visits"] or bt.has_meta("cook_lab_open") else 44) if nar else 58)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bt.add_theme_font_size_override("font_size", 15 if nar else 19)
 		if nar and tab in ["yard", "refit", "fleet", "ships", "port", "facilities", "visits"]:
@@ -2980,28 +2980,50 @@ func _life_tab() -> void:
 
 func _life_cooking() -> void:
 	var GS = GameState
-	# 요리 개발: 뼈대 고르기 → 더하기·바꾸기·조리법 → 재료 고르기
 	var bases: Array = Life.bases()
-	if cook.base == "" and not bases.is_empty():
-		cook.base = str(bases[0].key)
 	var base: Dictionary = {}
-	for b in bases:
-		if str(b.key) == cook.base: base = b
-	_card(L.t("LF_COOK") + " · " + L.t("CK_BOOK", {"n": GS.saga.recipes.size()}), _rank_text("cook") + ("\n" + str(base.name) + ": " + " + ".join((base.ings as Array).map(func(i): return Life.ing_name(str(i)))) if not base.is_empty() else ""), [], UISkin.icon("food"))
-	_flow(bases.map(func(b): return [str(b.name) + (" " + "★".repeat(int(b.stars)) if int(b.stars) > 0 else ""), str(b.key) == cook.base, func(): cook.base = str(b.key); cook.slot = 0; return ["", {}]]))
-	var ops: Array = [[L.t("CK_ADD"), cook.op == "add", func(): cook.op = "add"; return ["", {}]], [L.t("CK_METHOD"), cook.op == "method", func(): cook.op = "method"; return ["", {}]]]
-	if not base.is_empty():
-		for i in (base.ings as Array).size():
-			ops.append([L.t("CK_SWAP", {"what": Life.ing_name(str(base.ings[i]))}), cook.op == "swap" and cook.slot == i, func(): cook.op = "swap"; cook.slot = i; return ["", {}]])
-	_flow(ops)
-	var picks: Array = []
-	if cook.op == "method":
-		picks = Life.data().methods.filter(func(m): return int(m.kitchen) == 0 and str(m.id) != str(base.get("method", ""))).map(func(m): return [str(m.name), false, func(): return _cook(str(m.id))])
-	else:
-		picks = Life.pantry().filter(func(i): return not base.is_empty() and not (base.ings as Array).has(i)).map(func(i): return [Life.ing_name(str(i)), false, func(): return _cook(str(i))])
-	_flow(picks)
-	if picks.is_empty():
-		list.add_child(_label(L.t("CK_EMPTY"), 15, INK_SOFT))
+	for r in bases:
+		if str(r.key) == cook.base: base = r
+	if base.is_empty():
+		for r in bases:
+			if str(r.key) == "base:" + port_id: base = r
+	if base.is_empty() and not bases.is_empty(): base = bases[0]
+	var body := _rank_text("cook")
+	if not base.is_empty(): body += "\n" + str(base.name) + ": " + " + ".join((base.ings as Array).map(func(i): return Life.ing_name(str(i))))
+	body += "\n" + L.t("CKX_RULE")
+	var open := _btn(L.t("CKX_OPEN"), "gold", not bases.is_empty(), func():
+		_open_cook_lab()
+		return ["", {}])
+	open.set_meta("cook_lab_open", true)
+	_card(L.t("LF_COOK") + " · " + L.t("CK_BOOK", {"n": GS.saga.recipes.size()}), body, [open], UISkin.icon("food"))
+
+
+func _open_cook_lab() -> void:
+	if port_id != GameState.port_id or is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return
+	var v: Control = load("res://scripts/cook_lab.gd").new()
+	v.initial = cook.duplicate()
+	sub_view = v
+	add_child(v)
+	v.closed.connect(func():
+		v.queue_free()
+		refresh())
+	v.start.connect(func(state: Dictionary, what: String):
+		v.queue_free()
+		cook = state
+		_cook(what))
+	v.tavern.connect(func():
+		v.queue_free()
+		open_room("tavern"))
+	v.trade.connect(func(gid: String):
+		v.queue_free()
+		if port_id != GameState.port_id or not _goods_for_port().any(func(r): return str(r[0]) == gid): return
+		tab = "goods"
+		sel_gid = gid
+		qty = 1
+		page["goods"] = 0
+		refresh()
+		if _narrow() and fr: fr.show_pop.call_deferred(true))
+
 
 ## 직접 하는 활동 화면. 끝까지 해야 done 이 불려 재료·값이 움직인다(그만두면 그대로)
 func _work(job: Dictionary) -> Array:

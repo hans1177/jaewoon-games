@@ -797,6 +797,35 @@ WS_LOCAL_FUTURE_MARKET,자료에 있는 수요처: {future}. 아직 주문할 �
 WS_LOCAL_NEXT,우선 알려진 가까운 항구 {next} 쪽으로 이동해 항로를 넓혀 보자.,First sail toward the nearby known port {next} to extend your routes.,まず既知の近い港{next}に向かい航路を広げよう。,先驶向附近已知港口{next}，逐步拓展航路。
 WS_LOCAL_NO_HOP,현재 보급과 알려진 실제 항로만으로는 안내할 수 있는 경유 항구가 없어.,No actionable waypoint is available within your known sea routes and supplies.,現在の補給と既知の実際の航路では案内できる経由港がない。,当前补给和已知实际航线不足以推荐可行的中转港。
 CK_BOOK,요리책 {n},{n} recipes,料理帳 {n},食谱 {n}
+"CKX_OPEN","요리 개발 시작","Open cooking","料理開発を始める","开始料理开发"
+"CKX_BASE","1. 배운 조리법 선택","1. Choose a learned recipe","1. 学んだ料理を選ぶ","1. 选择已学食谱"
+"CKX_CHANGE","2. 바꿀 재료나 조리법 선택","2. Choose an ingredient or method","2. 材料や調理法を選ぶ","2. 选择材料或做法"
+"CKX_START","요리 실습 시작","Start cooking","料理を始める","开始烹饪"
+"CKX_TAVERN","현지 주점 들어가기","Visit local tavern","地元の酒場へ","前往当地酒馆"
+"CKX_TRADE","교역소 재료 보기","View ingredient in market","交易所で材料を見る","在交易所查看材料"
+"CKX_LOCAL_LEARNED","{port} 조리법을 배웠습니다. 이곳의 기본 조리법을 선택할 수 있습니다.","You learned the {port} recipe. It is available here.","{port}の料理を学びました。基本料理を選べます。","已学会{port}的食谱，可在此选择。"
+"CKX_LOCAL_LESSON","{port} 주점의 조리법 의뢰를 진행하면 고장 음식을 배울 수 있습니다.","Complete the local recipe quest at the {port} tavern to learn its dish.","{port}の酒場の料理依頼を進めると郷土料理を学べます。","完成{port}酒馆的食谱任务即可学习当地菜肴。"
+"CKX_LOCAL_LOCKED","{port}에는 조리법 의뢰가 있으나 현재 조건이 열리지 않았습니다.","{port} has a recipe quest, but it is not available yet.","{port}には料理依頼がありますが、まだ条件を満たしていません。","{port}有食谱任务，但目前尚未开放。"
+"CKX_RULE","배운 조리법의 기본 재료는 지식입니다. 현재 규칙상 재료를 소모하지 않으며 새로 더하거나 바꿀 재료만 확보해야 합니다.","Base ingredients are recipe knowledge. Nothing is consumed; only newly added or swapped ingredients must be acquired.","基本材料は学んだ料理の知識です。消費はなく、新たに足す・替える材料だけを確保します。","基础材料是已学食谱的知识。不会消耗材料，只需取得新增或替换的食材。"
+"CKX_READY","사용 가능","Available","使用可","可使用"
+"CKX_MISSING","미확보","Not acquired","未入手","未取得"
+"CKX_CARGO","화물 {n}개","Cargo: {n}","船荷 {n}","货物 {n}"
+"CKX_RECORDED","직접 얻은 기록 있음","Gathering record","採集記録あり","有亲手获取记录"
+"CKX_HUNT_OWN","사냥 기록 {n}","Hunted: {n}","狩猟記録 {n}","狩猎记录 {n}"
+"CKX_NEW_ING","새 재료 {name} · {have} · {status}","New ingredient: {name} · {have} · {status}","新材料 {name} · {have} · {status}","新材料 {name} · {have} · {status}"
+"CKX_NEW_METHOD","새 조리법: {name}","New method: {name}","新しい調理法：{name}","新做法：{name}"
+"CKX_KITCHEN_SHORT","부엌 필요","Kitchen needed","台所が必要","需要厨房"
+"CKX_MARKET_HERE","현재 항구 교역소에서 취급합니다. 재료 보기로 이동할 수 있습니다.","Listed at this port's market. Open the ingredient to see trading details.","現在の港の交易所にあります。材料を見るから確認できます。","当前港口交易所经营此材料，可查看交易详情。"
+"CKX_MARKET_AWAY","알려진 취급 항구: {ports}","Known markets: {ports}","既知の取扱港：{ports}","已知交易港：{ports}"
+"CKX_MARKET_UNKNOWN","확인된 취급 항구가 없습니다. 조업·농사 또는 다른 항구에서 확보해 보세요.","No known market lists it yet. Try gathering or another port.","確認済みの取扱港がありません。採集や別の港を探しましょう。","未确认经营此材料的港口，请尝试采集或其他港口。"
+"CKX_HUNT_HERE","현재 지역 사냥에서 만나 직접 확보할 수 있습니다.","This animal can be hunted in the current region.","現在の地域で狩猟して入手できます。","可在当前地区通过狩猎获得。"
+"CKX_HUNT_AWAY","현재 지역 사냥 목록에는 없습니다. 해당 동물이 사는 다른 지역을 찾아보세요.","Not on the current region's hunt list. Find another region where the animal lives.","現在の地域の狩猟対象ではありません。生息地域を探しましょう。","不在当前地区狩猎名单中，请寻找其栖息地区。"
+"CKX_GAME_MEAT","{name} 고기","{name} meat","{name}の肉","{name}肉"
+"CKX_M_BOIL","끓이기","Boil","煮る","煮"
+"CKX_M_ROAST","굽기","Roast","焼く","烤"
+"CKX_M_SMOKE","훈제","Smoke","燻製","烟熏"
+"CKX_M_CURE","절이기","Cure","塩漬け","腌制"
+"CKX_M_FERMENT","발효","Ferment","発酵","发酵"
 CK_ADD,재료 더하기,Add,材料を足す,加料
 CK_METHOD,조리법 바꾸기,Change method,調理法を変える,换做法
 CK_SWAP,{what} 바꾸기,Swap {what},{what}を替える,替换{what}
