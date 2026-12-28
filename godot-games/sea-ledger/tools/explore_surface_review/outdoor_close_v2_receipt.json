@@ -1,0 +1,174 @@
+[
+	{
+		"bankWetVertices": 2374,
+		"biome": "temperate",
+		"buildMs": 2274.548,
+		"composeMs": 114.986,
+		"decision": "STAGED_OUTDOOR_SURFACE_ONLY",
+		"erosionVertices": 14834,
+		"form": "flat",
+		"geometryChanged": false,
+		"groundRouteStreamSamples": 24,
+		"low": false,
+		"maxGroundError": 0.00000746681532248772,
+		"maxNormalEncodingError": 0.0000736311922082677,
+		"metrics": [
+			{
+				"drawCalls": 2,
+				"mode": "original",
+				"primitives": 80000,
+				"softwareFrameMsMean3": 165.152333333333,
+				"view": "surface_close"
+			},
+			{
+				"drawCalls": 2,
+				"mode": "staged",
+				"primitives": 80000,
+				"softwareFrameMsMean3": 164.650333333333,
+				"view": "surface_close"
+			}
+		],
+		"newTextureFetches": 0,
+		"noActivation": true,
+		"placementChanged": false,
+		"port": "london",
+		"protectedClearingVertices": 112,
+		"site": "london_fields",
+		"sourceFingerprintsEqual": true,
+		"sourceNodes": 74,
+		"stream": true,
+		"targetScore": 1,
+		"triangles": 80000,
+		"vertices": 40401,
+		"wetOutsideBankVertices": 0
+	},
+	{
+		"bankWetVertices": 496,
+		"biome": "temperate",
+		"buildMs": 1111.417,
+		"composeMs": 29.258,
+		"decision": "STAGED_OUTDOOR_SURFACE_ONLY",
+		"erosionVertices": 3415,
+		"form": "flat",
+		"geometryChanged": false,
+		"groundRouteStreamSamples": 24,
+		"low": true,
+		"maxGroundError": 0.000000468981905754617,
+		"maxNormalEncodingError": 0.0000678119104122743,
+		"metrics": [
+			{
+				"drawCalls": 1,
+				"mode": "original",
+				"primitives": 16200,
+				"softwareFrameMsMean3": 46.8253333333333,
+				"view": "surface_close"
+			},
+			{
+				"drawCalls": 1,
+				"mode": "staged",
+				"primitives": 16200,
+				"softwareFrameMsMean3": 41.905,
+				"view": "surface_close"
+			}
+		],
+		"newTextureFetches": 0,
+		"noActivation": true,
+		"placementChanged": false,
+		"port": "london",
+		"protectedClearingVertices": 22,
+		"site": "london_fields",
+		"sourceFingerprintsEqual": true,
+		"sourceNodes": 74,
+		"stream": true,
+		"targetScore": 1,
+		"triangles": 16200,
+		"vertices": 8281,
+		"wetOutsideBankVertices": 0
+	},
+	{
+		"bankWetVertices": 0,
+		"biome": "desert",
+		"buildMs": 1247.676,
+		"composeMs": 79.96,
+		"decision": "STAGED_OUTDOOR_SURFACE_ONLY",
+		"erosionVertices": 18660,
+		"form": "mesa",
+		"geometryChanged": false,
+		"groundRouteStreamSamples": 24,
+		"low": false,
+		"maxGroundError": 0.00000490605831160451,
+		"maxNormalEncodingError": 0.0000706623322912492,
+		"metrics": [
+			{
+				"drawCalls": 2,
+				"mode": "original",
+				"primitives": 80000,
+				"softwareFrameMsMean3": 183.464666666667,
+				"view": "surface_close"
+			},
+			{
+				"drawCalls": 2,
+				"mode": "staged",
+				"primitives": 80000,
+				"softwareFrameMsMean3": 187.865333333333,
+				"view": "surface_close"
+			}
+		],
+		"newTextureFetches": 0,
+		"noActivation": true,
+		"placementChanged": false,
+		"port": "aden",
+		"protectedClearingVertices": 112,
+		"site": "aden_crater",
+		"sourceFingerprintsEqual": true,
+		"sourceNodes": 22,
+		"stream": false,
+		"targetScore": 0.269731819629669,
+		"triangles": 80000,
+		"vertices": 40401,
+		"wetOutsideBankVertices": 0
+	},
+	{
+		"bankWetVertices": 0,
+		"biome": "desert",
+		"buildMs": 773.85,
+		"composeMs": 26.389,
+		"decision": "STAGED_OUTDOOR_SURFACE_ONLY",
+		"erosionVertices": 4600,
+		"form": "mesa",
+		"geometryChanged": false,
+		"groundRouteStreamSamples": 24,
+		"low": true,
+		"maxGroundError": 0.000000854134558636588,
+		"maxNormalEncodingError": 0.0000658282588119619,
+		"metrics": [
+			{
+				"drawCalls": 1,
+				"mode": "original",
+				"primitives": 16200,
+				"softwareFrameMsMean3": 49.4573333333333,
+				"view": "surface_close"
+			},
+			{
+				"drawCalls": 1,
+				"mode": "staged",
+				"primitives": 16200,
+				"softwareFrameMsMean3": 43.6386666666667,
+				"view": "surface_close"
+			}
+		],
+		"newTextureFetches": 0,
+		"noActivation": true,
+		"placementChanged": false,
+		"port": "aden",
+		"protectedClearingVertices": 22,
+		"site": "aden_crater",
+		"sourceFingerprintsEqual": true,
+		"sourceNodes": 21,
+		"stream": false,
+		"targetScore": 0.279142081737518,
+		"triangles": 16200,
+		"vertices": 8281,
+		"wetOutsideBankVertices": 0
+	}
+]

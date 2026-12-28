@@ -1,0 +1,29 @@
+extends Node
+const Scene=preload("res://scripts/explore_scene.gd")
+const Land=preload("res://scripts/port_land.gd")
+const Composer=preload("res://tools/explore_outdoor_surface_composer.gd")
+func _ready():run.call_deferred()
+func run():
+	var data:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/explore.json"))
+	var rows:Array=[]
+	for sid in ["london_fields","canton_tea","aden_crater"]:
+		var site:Dictionary=data.sites.filter(func(q):return q.id==sid)[0]
+		for low in [false,true]:
+			var ex:=Scene.new();add_child(ex)
+			var stages:=clampi(int(site.days),1,3)
+			var ze:=8.0-(22.0/stages)*(stages-1)-9.0
+			ex.glade=Vector3(ex.path_x(ze),0,ze)
+			ex.build(site,Land.spec(str(site.port)),low,str(site.pool[0]))
+			ex.process_mode=Node.PROCESS_MODE_DISABLED
+			var t0:=Time.get_ticks_usec()
+			var result:=Composer.compose(ex,site,{"bankWetness":0.8,"erosion":0.65,"pathWear":0.0})
+			result["composeMs"]=float(Time.get_ticks_usec()-t0)/1000.0
+			if result.decision!="STAGED_OUTDOOR_SURFACE_ONLY":print("HOLD ",JSON.stringify(result));get_tree().quit(2);return
+			assert(Composer.compose(ex,{"id":"fake"},{}).decision=="HOLD_CANONICAL_SITE_UNVERIFIED")
+			assert(result.preview.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]==result.sourceNode.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+			result.preview.free();result.erase("preview");result.erase("sourceNode")
+			rows.append(result);print("OUTDOOR ",JSON.stringify(result))
+			ex.queue_free();await get_tree().process_frame
+	var f=FileAccess.open("res://proof/outdoor_cpu_receipt.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows,"\t"))
+	get_tree().quit()
