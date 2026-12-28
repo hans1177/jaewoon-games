@@ -2001,6 +2001,22 @@ func _quest_choice(q: Dictionary) -> void:
 			return {"ok": r[0] == "Q_CHOSEN", "result": str(r[1].get("text", "")), "msgs": [], "why": r}})
 
 
+## 기존 채무 결제는 한 번만 호출. 성공한 경우에만 장부 확인 이야기를 보여 준다.
+func _repay_debt() -> Array:
+	var result: Array = Saga.pay()
+	if not result.is_empty() and str(result[0]) in ["DR_PAID", "DR_LATE"]:
+		var n: Dictionary = Saga.nation()
+		var d: Dictionary = Saga.drama()
+		var late: bool = str(result[0]) == "DR_LATE"
+		var scene := {"title": L.t("DR_RECEIPT"), "chapter": GameState.port_name(GameState.port_id), "mood": "warm", "cine": "port",
+			"pages": [
+				{"who": str(n.creditor), "role": str(n.creditorTitle), "face": Faces.cast("creditor"), "mood": "warm", "sfx": "paper", "text": L.t("DR_RECEIPT_LATE" if late else "DR_RECEIPT_OK", {"n": _commas(int(d.debt))})},
+				{"who": "", "face": null, "mood": "dawn", "text": L.t(str(result[0]), result[1])}],
+			"choices": [], "last": L.t("CLOSE")}
+		_play.call_deferred(scene)
+	return result
+
+
 func _people_tab() -> void:
 	var GS = GameState
 	var d: Dictionary = Saga.drama()
@@ -2008,7 +2024,7 @@ func _people_tab() -> void:
 		var why: Array = Saga.pay_block()
 		var n: Dictionary = Saga.nation()
 		_card(L.t("DR_CARD", {"who": str(n.creditor), "n": _commas(int(d.debt))}), L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}) if why.is_empty() else L.t(why[0], why[1]) + "  " + L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}),
-			[_btn(L.t("DR_PAY"), "gold", why.is_empty(), func(): return Saga.pay())], Faces.cast("creditor"), Color(0.70, 0.20, 0.14))
+			[_btn(L.t("DR_PAY"), "gold", why.is_empty(), _repay_debt)], Faces.cast("creditor"), Color(0.70, 0.20, 0.14))
 	var h := str(GS.saga.history.pending)
 	if h != "":
 		var he: Dictionary = Saga.hist_event(h)
