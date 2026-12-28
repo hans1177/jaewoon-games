@@ -516,7 +516,7 @@ static func rocks(city: Node3D, sp: Dictionary, rng: RandomNumberGenerator, low:
 
 
 ## 갈매기 떼(날개짓은 셰이더)와 먼바다 돛배
-static func life(root: Node3D, center: Vector3, rng: RandomNumberGenerator, low: bool, wood_mat: Material, far_ship: Mesh) -> void:
+static func life(root: Node3D, center: Vector3, rng: RandomNumberGenerator, low: bool, wood_mat: Material, far_ship: Mesh, bird_limit := -1, sail_limit := -1) -> void:
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for sd: float in [-1.0, 1.0]:
@@ -533,13 +533,13 @@ static func life(root: Node3D, center: Vector3, rng: RandomNumberGenerator, low:
 	bm.shader = load("res://shaders/gull.gdshader")
 	var xf: Array = []
 	var tint: Array = []
-	for i in 10 if low else 26:
+	for i in (bird_limit if bird_limit >= 0 else (10 if low else 26)):
 		xf.append(Transform3D(Basis.from_scale(Vector3.ONE * rng.randf_range(1.0, 1.5)), center + Vector3(rng.randf_range(-90, 90), rng.randf_range(16, 40), rng.randf_range(10, 190))))
 		tint.append(Color(rng.randf(), rng.randf(), rng.randf()))
 	multi(root, s.commit(), xf, tint, bm, false)
 	xf = []
 	tint = []
-	for i in 3:
+	for i in (sail_limit if sail_limit >= 0 else 3):
 		xf.append(Transform3D(Basis(Vector3.UP, rng.randf_range(0.9, 2.2)) * Basis.from_scale(Vector3.ONE * rng.randf_range(1.7, 2.4)), center + Vector3((-1.0 if i % 2 else 1.0) * rng.randf_range(210, 420), 0, rng.randf_range(20, 130))))
 		tint.append(Color(1, 1, 1))
-	multi(root, far_ship, xf, tint, wood_mat)
+	if not xf.is_empty(): multi(root, far_ship, xf, tint, wood_mat)
