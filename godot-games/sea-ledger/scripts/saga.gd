@@ -38,7 +38,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "life_first": {}, "neighbors": {}, "neighbor_done": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "origin": "", "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -59,6 +59,7 @@ static func restore(v: Variant) -> Dictionary:
 		if k is String and k.length() < 32 and (x is float or x is int) and is_finite(float(x)): ms[k] = clampi(int(x), 0, 9999)
 	out.mastery = ms
 	if not load("res://scripts/post.gd").home().families.has(out.family): out.family = ""
+	if not load("res://scripts/origin.gd").valid(str(out.origin)): out.origin = ""
 	for k in ["xp", "day"]:
 		if not out.tongues.get(k) is Dictionary: out.tongues[k] = {}
 	if not out.look.is_empty(): out.look = load("res://scripts/captain_look.gd").pack(out.look)
@@ -114,7 +115,7 @@ static func strength(id: String) -> float:
 	return aff_mult(affinity(id)) * fit
 
 static func perk(key: String, field := "", fields_key := "") -> float:
-	var t := 0.0
+	var t: float = load("res://scripts/origin.gd").perk(str(GameState.saga.get("origin", "")), key, field, fields_key)
 	for id in GameState.saga.companions:
 		var p: Dictionary = comp(str(id)).get("perk", {})
 		if p.get(key) == null or (field != "" and not (p.get(fields_key) is Array and p[fields_key].has(field))):
