@@ -11,6 +11,8 @@ const Human = preload("res://scripts/human.gd")
 const Look = preload("res://scripts/captain_look.gd")
 const Folk = preload("res://scripts/port_folk.gd")
 const Detail = preload("res://scripts/life_detail.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const VfxQuality = preload("res://scripts/quiet.gd")
 const GAP := 1.05          # 포기 사이
 
 var job: Dictionary        # {kind: plant|tend|harvest|orchard|craft|cook, good, title, life: harvest|craft|cook, done: Callable}
@@ -222,12 +224,14 @@ func _effect(n: int, q: float) -> void:
 			c.position = _spot(i)
 			c.scale = Vector3.ONE * 0.05
 			c.create_tween().tween_property(c, "scale", Vector3.ONE * (0.85 + 0.35 * q), 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			_skill_vfx("plant_success", _spot(i) + Vector3(0, 0.10, 0), q, n)
 		"tend":
 			var c: Node3D = plants[i]
 			var tw := c.create_tween()
 			tw.tween_property(c, "scale", c.scale * Vector3(0.96, 1.10 + 0.08 * q, 0.96), 0.35)
 			tw.tween_property(c, "scale", c.scale * 1.07, 0.5).set_trans(Tween.TRANS_BACK)
 			_wet(_spot(i))
+			_skill_vfx("watering_success", _spot(i) + Vector3(0, 0.16, 0), q, n)
 		"harvest":
 			_dust(_spot(i), Color(0.42, 0.33, 0.18))
 			Sfx.play("whoosh", -8.0, 1.1 + 0.05 * combo)
@@ -242,6 +246,11 @@ func _effect(n: int, q: float) -> void:
 				Sfx.play("splash", -10.0, 1.3)
 				_toss(i)
 			else: Sfx.play("splash", -14.0, 0.9)
+
+func _skill_vfx(id: String, at_: Vector3, q: float, n: int) -> void:
+	var fx_settings := L._load_settings()
+	var reduced := bool(fx_settings.get("reduced_motion", false)) or bool(fx_settings.get("reduce_motion", false))
+	SkillVfx.spawn(stage, at_, id, q, small, VfxQuality.gfx(), reduced, hash(str(job.good) + ":" + str(n)))
 
 func _finish() -> void:
 	if over: return

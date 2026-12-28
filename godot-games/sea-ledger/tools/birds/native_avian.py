@@ -16,10 +16,15 @@ cli=argparse.ArgumentParser(description='Reference-only independent Godot duck f
 cli.add_argument('--reference',type=Path,required=True)
 cli.add_argument('--output',type=Path,required=True)
 cli.add_argument('--species',choices=['wildduck','duck'],required=True)
-cli.add_argument('--lod',choices=['pc','mobile'],default='pc')
+cli.add_argument('--lod',choices=['pc','mobile','master'],default='pc')
+cli.add_argument('--hidden-reference',type=Path,default=None,help='Optional image with separated rear on left and underside on right; absent keeps hidden surfaces HOLD')
+cli.add_argument('--core-master',type=Path,default=None,help='Exact producer-emitted high-resolution body core OBJ; PC/mobile only')
+cli.add_argument('--core-master-sha256',default='')
+cli.add_argument('--master-source-sha256',default='')
+
 cli.add_argument('--repair-pass',type=int,choices=[0,1,2],default=0)
 cli.add_argument('--repair-reason',default='initial')
-args=cli.parse_args();photo=args.reference.resolve();out=args.output.resolve();MOBILE=args.lod=='mobile';REPAIR=args.repair_pass;BILL_REPAIR=bool(REPAIR and ('bill' in args.repair_reason or 'head' in args.repair_reason));CORE_REPAIR=bool(REPAIR and ('core silhouette' in args.repair_reason or 'head retention' in args.repair_reason));METRICS={'repair_pass':REPAIR,'repair_reason':args.repair_reason}
+args=cli.parse_args();photo=args.reference.resolve();out=args.output.resolve();MOBILE=args.lod=='mobile';MASTER=args.lod=='master';REPAIR=args.repair_pass;BILL_REPAIR=bool(REPAIR and ('bill' in args.repair_reason or 'head' in args.repair_reason));CORE_REPAIR=bool(REPAIR and ('core silhouette' in args.repair_reason or 'head retention' in args.repair_reason));METRICS={'repair_pass':REPAIR,'repair_reason':args.repair_reason}
 # Species-specific derived shape proportions and original motion timings, documented game-authoring approximations.
 SPEC={'wildduck':{'name':'Mallard','wing_scale':1.,'walk':.82,'run':.50,'flap':.43,'stance':.61,'stride':.22,'caruncle':False,'bill_max_length':.166},'duck':{'name':'Wild Muscovy','wing_scale':1.03,'walk':.94,'run':.57,'flap':.53,'stance':.64,'stride':.23,'caruncle':True,'bill_max_length':.194}}[args.species]
 
@@ -66,13 +71,42 @@ side,side_fg,side_o=region(0,90,905,860);front,front_fg,front_o=region(1000,0,13
 def samp(img,o,p):
  xx=np.clip(p[:,0]-o[0],0,img.shape[1]-1); yy=np.clip(p[:,1]-o[1],0,img.shape[0]-1)
  return np.column_stack([nd.map_coordinates(img[:,:,i],[yy,xx],order=1) for i in range(3)])
+hidden_meta={'status':'HIDDEN_SURFACE_HOLD','reason':'Rear and underside not supplied; symmetrical cross-sectional inference only. Request exact rear and underside.'}
+hidden_rear=None;hidden_under=None;rear_rgb=None;under_rgb=None;rear_aspect_factor=1.
+if args.hidden_reference:
+ hi=np.array(Image.open(args.hidden_reference).convert('RGB')).astype(np.float32);hh,hw=hi.shape[:2]
+ hb=np.median(np.concatenate([hi[:10].reshape(-1,3),hi[:,:8].reshape(-1,3),hi[:,-8:].reshape(-1,3)]),0)
+ hm=nd.binary_opening((np.max(np.abs(hi-hb),axis=2)>30)|(np.ptp(hi,axis=2)>27),iterations=2);hm=nd.binary_fill_holes(nd.binary_closing(hm,iterations=4));hl,hn=nd.label(hm);hs=np.bincount(hl.ravel())
+ hc=[]
+ for k,bb in enumerate(nd.find_objects(hl),1):
+  if bb and hs[k]>hh*hw*.025:
+   yy,xx=bb;hc.append((int(hs[k]),(xx.start,yy.start,xx.stop,yy.stop),k))
+ if len(hc)!=2:hidden_meta['reason']='Additional image did not yield exactly two separate rear/underside silhouettes; request corrected references.'
+ else:
+  hc.sort(key=lambda x:x[1][0]); rear_b,under_b=hc[0][1],hc[1][1]
+  if (rear_b[0]+rear_b[2])/2>=hw*.39 or (under_b[0]+under_b[2])/2<hw*.54 or rear_b[2]>under_b[0]+hw*.02:hidden_meta['reason']='Ambiguous rear-left/underside-right orientation; request corrected reference.'
+  else:
+   rear_src=(hl==hc[0][2])[rear_b[1]:rear_b[3],rear_b[0]:rear_b[2]]
+   under_src=(hl==hc[1][2])[under_b[1]:under_b[3],under_b[0]:under_b[2]]
+   hidden_rear=np.asarray(Image.fromarray(rear_src.astype('u1')*255).resize((263,466),Image.Resampling.NEAREST))>0
+   hidden_under=np.asarray(Image.fromarray(under_src.astype('u1')*255).resize((780,490),Image.Resampling.NEAREST))>0
+   rear_aspect_factor=float(np.clip(((rear_b[2]-rear_b[0])/(rear_b[3]-rear_b[1]))/((front_box[2]-front_box[0])/(front_box[3]-front_box[1])),.80,1.18))
+   him=Image.fromarray(hi.astype('u1'))
+   def hidden_pixels(box,shape,mask):
+    rr=np.asarray(him.crop(box).resize(shape,Image.Resampling.LANCZOS)).astype('f4');er=nd.binary_erosion(mask,iterations=2);nn=nd.distance_transform_edt(~er,return_distances=False,return_indices=True);return rr[nn[0],nn[1]]
+   rear_rgb=hidden_pixels(rear_b,(263,466),hidden_rear);under_rgb=hidden_pixels(under_b,(780,490),hidden_under)
+
+   hidden_meta={'status':'ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD','sha256':hashlib.sha256(args.hidden_reference.read_bytes()).hexdigest(),'rear_bbox':rear_b,'underside_bbox':under_b,'rear_aspect_factor':rear_aspect_factor,'reason':'Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.'}
 def side_coords(p):return np.column_stack((45+(p[:,2]+.783)*811/1.481,840-(p[:,1]-.023)*718))
-def silhouette_iou(vertices,faces,mask,roi=None):
- px=side_coords(np.asarray(vertices));px[:,0]-=side_o[0];px[:,1]-=side_o[1]
+def raster_iou(vertices,faces,mask,xy,origin=(0,0),roi=None):
+ px=xy(np.asarray(vertices));px[:,0]-=origin[0];px[:,1]-=origin[1]
  outmask=Image.new('1',(mask.shape[1],mask.shape[0]));draw=ImageDraw.Draw(outmask)
  for f in faces:draw.polygon([tuple(p) for p in px[f]],fill=1)
- actual=np.asarray(outmask,dtype=bool);actual=actual&roi if roi is not None else actual;return float(np.count_nonzero(actual&mask)/max(1,np.count_nonzero(actual|mask)))
-
+ actual=np.asarray(outmask,dtype=bool);actual=actual&roi if roi is not None else actual
+ return float(np.count_nonzero(actual&mask)/max(1,np.count_nonzero(actual|mask)))
+def silhouette_iou(vertices,faces,mask,roi=None):return raster_iou(vertices,faces,mask,side_coords,side_o,roi)
+def front_coords(p):return np.column_stack((1160+p[:,0]*510,480-(p[:,1]-.023)*464))
+def wing_dorsal_coords(p):return np.column_stack((1155+p[:,0]*367,667+(p[:,2]+.22)*310))
 # Native hierarchy with identity bind axes, positions in reference measurement coordinate space.
 B=[];I={};GP=[];PARENT=[]
 def bone(name,parent,p):
@@ -86,7 +120,10 @@ for s,ch in [(-1,'L'),(1,'R')]:
 # Geometry builder, one body and one flight surface. Seam-safe actual per-face bake.
 parts=[[],[]];FACES=[[],[]];counter=[0,0]
 def put(p,t,weights,tag,which=0,norm=None):
- p=np.array(p,'f4');t=np.array(t,'u4');J=np.zeros((len(p),4),'<u2');W=np.zeros((len(p),4),'f4')
+ p=np.array(p,'f4');t=np.array(t,'u4')
+ f=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]]);ok=np.isfinite(f).all(axis=1)&(np.linalg.norm(f,axis=1)>1e-12)
+ METRICS['removed_degenerate_triangles']=METRICS.get('removed_degenerate_triangles',0)+int(np.count_nonzero(~ok));t=t[ok]
+ J=np.zeros((len(p),4),'<u2');W=np.zeros((len(p),4),'f4')
  if isinstance(weights,str):J[:,0]=I[weights];W[:,0]=1
  else:
   J[:],W[:]=weights
@@ -94,7 +131,15 @@ def put(p,t,weights,tag,which=0,norm=None):
   n=np.zeros_like(p);f=np.cross(p[t[:,1]]-p[t[:,0]],p[t[:,2]]-p[t[:,0]])
   for axis in range(3):np.add.at(n,t[:,axis],f)
   n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
- else:n=np.asarray(norm,'f4')
+ else:n=np.asarray(norm,'f4').copy()
+ bad=(~np.isfinite(n).all(axis=1))|(np.linalg.norm(np.nan_to_num(n),axis=1)<1e-6)
+ if bad.any():
+  from scipy.spatial import cKDTree
+  good=np.flatnonzero(~bad)
+  if not len(good):raise SystemExit('HOLD: no valid mesh normals')
+  _,ii=cKDTree(p[good]).query(p[bad],k=1);n[bad]=n[good[ii]]
+ METRICS['repaired_zero_or_nonfinite_normals']=METRICS.get('repaired_zero_or_nonfinite_normals',0)+int(bad.sum())
+ n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-8)
  parts[which].append((p,n,J,W,np.full(len(p),tag,dtype='i4')));FACES[which].append(t+counter[which]);counter[which]+=len(p)
 def smooth(x):x=np.clip(x,0,1);return x*x*(3-2*x)
 def core_skin(p):
@@ -127,15 +172,82 @@ head_roi=(Y<322)&(X<360)&(X>35)
 head_ref=side_fg&head_roi&(~bill_mask)
 
 d=nd.gaussian_filter(nd.distance_transform_edt(core)-nd.distance_transform_edt(~core),2)
-L=(.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009);lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
+L=.0055 if MASTER else ((.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009));lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
 x,y,z=np.meshgrid(*(lo[i]+np.arange(dims[i])*L for i in range(3)),indexing='ij');s=45+(z+.783)*811/1.481;q=840-(y-.023)*718
 dd=nd.map_coordinates(d,[q.ravel()-side_o[1],s.ravel()-side_o[0]],order=1,mode='constant',cval=-50).reshape(dims)
 fr=nd.gaussian_filter1d(np.array([np.count_nonzero(row) for row in front_fg],float),4);fy=np.clip(480-(y-.023)*464,0,len(fr)-1)
 cap=np.interp(fy.ravel(),np.arange(len(fr)),fr).reshape(dims)/max(fr)*.252
+if hidden_rear is not None:
+ rear_w=nd.gaussian_filter1d(hidden_rear.sum(axis=1).astype(float),4)
+ rear_shape=np.interp(fy.ravel(),np.arange(len(rear_w))+16,rear_w).reshape(dims)/max(1,rear_w.max())*.252*rear_aspect_factor
+ # Rear cross section constrains posterior width; do not distort front based on an unrelated panel.
+ discrepancy=float(np.mean(np.abs(rear_w/max(1,rear_w.max())-np.interp(np.arange(len(rear_w))+16,np.arange(len(fr)),fr)/max(fr))))
+ hidden_meta['rear_front_profile_discrepancy']=discrepancy
+ if discrepancy<.28:blend=smooth((z-.06)/.40)*.55;cap=cap*(1-blend)+rear_shape*blend
+ else:hidden_meta['status']='HIDDEN_SURFACE_HOLD';hidden_meta['reason']='Rear/front width profiles conflict; additional reference required.'
+if hidden_under is not None:
+ # Use only ventral rows that do not contain broad wing silhouettes; no invented underside width inside wing overlap.
+ under_rows=nd.gaussian_filter1d(hidden_under.sum(axis=1).astype(float),3)
+ valid=(under_rows>15)&(under_rows<under_rows.max()*.47)&(np.arange(len(under_rows))>len(under_rows)*.51)
+ hidden_meta['underside_body_only_rows_used']=int(valid.sum())
+ if valid.sum()>18:
+  rows=np.flatnonzero(valid);uz=np.clip((z+.783)/1.481*(len(under_rows)-1),0,len(under_rows)-1)
+  uw=np.interp(uz.ravel(),rows,under_rows[rows]).reshape(dims)/max(under_rows[rows])*.220
+  ok=(uz>=rows.min())&(uz<=rows.max())&(z>-.12)&(y<.57)
+  factor=.30*smooth((.57-y)/.20)*ok
+  cap=cap*(1-factor)+uw*factor
+ else:hidden_meta['status']='HIDDEN_SURFACE_HOLD';hidden_meta['reason']='Underside body/wing separation uncertain; need separate folded underside.'
+
+
 cap=np.where((z>-.26)&(y<.73),np.maximum(cap,.206),cap);cap=np.where((y>.72)&(z<-.22),np.minimum(cap,.105),cap)
 de=np.maximum(10,nd.maximum_filter1d(np.maximum(0,d.max(1)),size=11));den=nd.map_coordinates(de,[q.ravel()-side_o[1]],order=1,mode='nearest').reshape(dims)
 w=cap*np.sqrt(np.clip(dd/den,0,1));field=nd.gaussian_filter(np.minimum(dd*.0018,w-np.abs(x)),.8)
-v,t,_,_=marching_cubes(field,0,spacing=(L,L,L));v+=lo;v,t=fs.simplify(v.astype('f4'),t.astype('u4'),target_count=(1800 if 'budget' in args.repair_reason else 2100) if MOBILE else 5200)
+if args.core_master:
+ if MASTER:raise SystemExit('HOLD master may not derive from itself')
+ mb=args.core_master.read_bytes();actual_master_sha=hashlib.sha256(mb).hexdigest()
+ if actual_master_sha!=args.core_master_sha256 or args.master_source_sha256!=hashlib.sha256(photo.read_bytes()).hexdigest():
+  raise SystemExit('HOLD master core provenance mismatch; no alternate core substitution')
+ vv=[];ff=[]
+ for line in mb.decode().splitlines():
+  if line.startswith('v '):vv.append([float(a) for a in line.split()[1:]])
+  elif line.startswith('f '):ff.append([int(a)-1 for a in line.split()[1:]])
+  elif line.strip() and not line.startswith('#'):raise SystemExit('HOLD unsupported master core row')
+ v=np.array(vv,'f4');t=np.array(ff,'u4')
+ if len(v)<1000 or t.ndim!=2 or t.shape[1]!=3:raise SystemExit('HOLD invalid master core')
+ METRICS['core_master_sha256']=actual_master_sha;METRICS['core_master_triangles']=len(t);METRICS['core_derivation']='exact high-resolution emitted core decimated; wing/feather samples resampled from same measured planform'
+else:
+ v,t,_,_=marching_cubes(field,0,spacing=(L,L,L));v+=lo
+ METRICS['core_derivation']='reference SDF direct'
+# Lower simplifier aggressiveness on topology failure; same triangle target and exact master.
+agg=(5 if args.repair_pass==1 else 3) if 'core topology' in args.repair_reason else 7
+METRICS['core_simplifier_aggressiveness']=agg
+v,t=fs.simplify(v.astype('f4'),t.astype('u4'),target_count=28000 if MASTER else ((1800 if 'budget' in args.repair_reason else 2100) if MOBILE else 5200),agg=agg)
+
+# Repair microscopic degeneracies by topology-preserving edge collapse (two-manifold link condition),
+# not by deleting a surface face and leaving a hole. Master core stays volumetric.
+def repair_core_edges(vertices,faces):
+ vv=np.array(vertices,'f8');ff=np.array(faces,'i8');collapsed=0
+ for _ in range(100):
+  aa=np.linalg.norm(np.cross(vv[ff[:,1]]-vv[ff[:,0]],vv[ff[:,2]]-vv[ff[:,0]]),axis=1)
+  tiny=np.flatnonzero(aa<1e-9)
+  if not len(tiny):break
+  recovered=False
+  for ti in tiny:
+   tri=ff[ti];pairs=[(tri[k],tri[(k+1)%3]) for k in range(3)];pairs.sort(key=lambda q:np.linalg.norm(vv[q[0]]-vv[q[1]]))
+   for a,b in pairs:
+    star_a=ff[np.any(ff==a,axis=1)];star_b=ff[np.any(ff==b,axis=1)]
+    both=star_a[np.any(star_a==b,axis=1)]
+    if len(both)!=2:continue
+    neighbors_a=set(star_a.ravel())-{a,b};neighbors_b=set(star_b.ravel())-{a,b};opposite=set(both.ravel())-{a,b}
+    if neighbors_a&neighbors_b!=opposite or len(opposite)!=2:continue
+    vv[a]=(vv[a]+vv[b])*.5;ff[ff==b]=a;ff=ff[(ff[:,0]!=ff[:,1])&(ff[:,1]!=ff[:,2])&(ff[:,2]!=ff[:,0])]
+    collapsed+=1;recovered=True;break
+   if recovered:break
+  if not recovered:break
+ used,inv=np.unique(ff,return_inverse=True);return vv[used].astype('f4'),inv.reshape(-1,3).astype('u4'),collapsed
+v,t,core_collapses=repair_core_edges(v,t)
+METRICS['core_link_safe_edge_collapses']=core_collapses
+
 loc=((v-lo)/L).T;outward=-np.column_stack([nd.map_coordinates(gg,loc,order=1) for gg in np.gradient(field,L)]);outward/=np.maximum(np.linalg.norm(outward,axis=1,keepdims=True),1.e-8)
 fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])
 if np.mean(np.sum(fn*outward[t].mean(1),axis=1))<0:t=t[:,[0,2,1]]
@@ -143,12 +255,32 @@ if np.mean(np.sum(fn*outward[t].mean(1),axis=1))<0:t=t[:,[0,2,1]]
 if SPEC['caruncle']:
  px=side_coords(v);cc=samp(side,side_o,px);red=np.clip((cc[:,0]-np.maximum(cc[:,1],cc[:,2])-18)/70,0,1);red*=np.clip((v[:,1]-.79)/.08,0,1)
  disp=red*(.003+.005*(.5+.5*np.sin(v[:,2]*290)*np.sin(v[:,1]*230)));v=v+outward*disp[:,None]
+# Closed manifold core check on actual final body mesh (no inference of full assembly printability).
+edges=np.sort(np.concatenate((t[:,[0,1]],t[:,[1,2]],t[:,[2,0]])),axis=1);unique,counts=np.unique(edges,axis=0,return_counts=True)
+area=np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1)
+vol=float(np.sum(np.einsum('ij,ij->i',v[t[:,0]],np.cross(v[t[:,1]],v[t[:,2]])))/6)
+METRICS['core_topology']={'vertices':len(v),'triangles':len(t),'boundary_edges':int(np.count_nonzero(counts==1)),'nonmanifold_edges':int(np.count_nonzero(counts>2)),'degenerate_faces':int(np.count_nonzero(area<1e-12)),'near_degenerate_faces':int(np.count_nonzero(area<1e-9)),'signed_volume_units3':vol,'closed_manifold_edges':bool(np.all(counts==2))}
+if MASTER:
+ with out.with_suffix('.core_review.obj').open('w') as obj:
+  obj.write('# Continuous reference-derived core; uncertain hidden surfaces, not a print-certified animal.\n')
+  for pp in v:obj.write('v %.7f %.7f %.7f\n'%tuple(pp))
+  for ff in t+1:obj.write('f %d %d %d\n'%tuple(ff))
 METRICS['core_side_iou']=silhouette_iou(v,t,core)
+fyy,fxx=np.mgrid[0:front_fg.shape[0],0:front_fg.shape[1]];fyy+=front_o[1]
+front_roi=(fyy<390)&(fyy>10);front_expected=front_fg&front_roi
+METRICS['front_core_iou']=raster_iou(v,t,front_expected,front_coords,front_o,front_roi)
+if hidden_rear is not None:
+ rear_expected=hidden_rear[:374];rear_roi=np.ones_like(rear_expected,dtype=bool)
+ def rear_coords(p):return np.column_stack((131.5-p[:,0]*510,464-(p[:,1]-.023)*464))
+ hidden_meta['rear_core_iou']=raster_iou(v,t,rear_expected,rear_coords,(0,16),rear_roi)
+
 METRICS['head_retention_iou']=silhouette_iou(v,t,head_ref,head_roi)
 put(v,t,core_skin(v),0,norm=outward)
 def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
  P=[];T=[]
  if MOBILE:sides=max(8,sides//2)
+ # Master retains same existing weighted leg section counts; other single-joint curves can safely add radial resolution.
+ if MASTER and isinstance(bn,str):sides=max(24,sides*2)
  for k,cc in enumerate(centers):
   for n in range(sides):
    a=n*2*np.pi/sides;off=np.array([rx[k]*np.cos(a),rz[k]*np.sin(a),0]) if axis=='z' else np.array([rx[k]*np.cos(a),0,rz[k]*np.sin(a)])
@@ -263,7 +395,7 @@ def feather(name,parent,start,end,width,tag,which=1,hinge=True,curve=0):
  st=np.array(start,float);en=np.array(end,float);v=en-st;length=np.linalg.norm(v);dr=v/length;sidev=np.cross([0,1,0],dr);sidev/=max(np.linalg.norm(sidev),1e-9)
  bn=parent
  if hinge:bone(name,parent,st);bn=name
- P=[];T=[];steps=5 if MOBILE else 9;cols=3 if MOBILE else 5
+ P=[];T=[];steps=15 if MASTER else (5 if MOBILE else 9);cols=9 if MASTER else (3 if MOBILE else 5)
  for i in range(steps):
   u=i/(steps-1);center=st+u*v+np.array([0,np.sin(np.pi*u)*.005+curve*u*u,0]);half=width*(.07+.93*np.sin(np.pi*u)**.68)
   for k in range(cols):
@@ -300,7 +432,7 @@ def wing_chord(span):
  if len(yy)<2:return -.12,.04
  return (float(yy.min()+back_o[1]-667)/310-.22,float(yy.max()+back_o[1]-667)/310-.22)
 def wing_shell(s,ch):
- P=[];T=[];JS=[];WS=[];ns=15 if MOBILE else 25;nc=8 if MOBILE else 12
+ P=[];T=[];JS=[];WS=[];ns=51 if MASTER else (15 if MOBILE else 25);nc=24 if MASTER else (8 if MOBILE else 12)
  anchors=np.array([.18,.38,.60,.95,1.12]);bones=np.array([I['Wing_'+ch],I['Elbow_'+ch],I['Wrist_'+ch],I['Tip_'+ch],I['Tip_'+ch]])
  for i,span in enumerate(np.linspace(.18,1.12,ns)):
   z0,z1=wing_chord(span);z0+=.014;z1-=.014
@@ -313,9 +445,12 @@ def wing_shell(s,ch):
  for i in range(ns-1):
   for k in range(nc):
    a=i*nc+k;b=i*nc+(k+1)%nc;c=b+nc;d=a+nc;T.extend([(a,b,c),(a,c,d)])
+ # close the two shell ends; the independent thin feather overlays remain separate surfaces.
+ for k in range(1,nc-1):T.extend([(0,k+1,k),((ns-1)*nc,(ns-1)*nc+k,(ns-1)*nc+k+1)])
  P=np.array(P);T=np.array(T);fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
  if np.mean(np.sum(fn*(P[T].mean(1)-P.mean(0)),axis=1))<0:T=T[:,[0,2,1]]
  put(P,T,(np.array(JS),np.array(WS)),5,1)
+
 for s,ch in [(-1,'L'),(1,'R')]:
  wing_shell(s,ch)
  # Each physical trailing vane sits on the dorsal baked shell, covers edge without holes.
@@ -330,11 +465,22 @@ def color(p,n,tags,wing=False):
  cs=samp(side,side_o,sc);cf=samp(front,front_o,fc);cb=samp(back,back_o,dc)
  wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.07+.60*smooth((p[:,1]-.57)/.30) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
  c=cs*(1-wf-wb)[:,None]+cf*wf[:,None]+cb*wb[:,None]
+ if rear_rgb is not None and not wing:
+  rc=np.column_stack((131.5-p[:,0]*510/rear_aspect_factor,448-(p[:,1]-.023)*464))
+  rear_c=samp(rear_rgb,(0,0),rc);wr=np.clip((n[:,2]-.25)/.75,0,1)**2*.70
+  vc=np.column_stack((390+p[:,0]*340,(p[:,2]+.783)*490/1.481));ventral_c=samp(under_rgb,(0,0),vc);wv=np.clip((-n[:,1]-.20)/.80,0,1)**2*.70*(1-wr)
+  c=c*(1-wr-wv)[:,None]+rear_c*wr[:,None]+ventral_c*wv[:,None]
+
  if wing:
   # dorsal spread source alignment: shoulder x=.18 ↔ 1090, wingtip x=1.11 ↔ 750; leading z=-.22 ↔ 666
   xp=1155-np.abs(p[:,0])*367; yp=667+(p[:,2]+.22)*310; yp=np.clip(yp,664,800)
   c=samp(back,back_o,np.column_stack((xp,yp)))
-  c=np.where((n[:,1]<-.25)[:,None],c*.75,c);c*=.78
+  if under_rgb is not None:
+   uc=np.column_stack((390+p[:,0]*340,165+(p[:,2]+.22)*310));ventral=samp(under_rgb,(0,0),uc)
+   wv=np.clip((-n[:,1]-.12)/.88,0,1)**2;c=c*(1-wv[:,None])+ventral*wv[:,None]
+  else:c=np.where((n[:,1]<-.25)[:,None],c*.75,c)
+  c*=.84
+
  bmk=tags==1
  if bmk.any():
   pp=p[bmk];nc=n[bmk];ref_pp=pp.copy();ax0=np.clip((bill_zroot-ref_pp[:,2])/max(.001,bill_length),0,1);ref_pp[:,1]+=np.interp(ax0,u_axis,raw_center_y-corrected_y);ref_pp[:,2]=bill_zroot+(ref_pp[:,2]-bill_zroot)/bill_axis_scale;bc=samp(bill_tex,side_o,side_coords(ref_pp))
@@ -390,9 +536,26 @@ def fold_correct(p,n,bones,weights,tags):
  outer=np.sign(n[:,1]+.001);desired_n=np.column_stack((side*outer,.14*(.5-cv),-.10*(u-.5)))
  desired_n/=np.maximum(np.linalg.norm(desired_n,axis=1,keepdims=True),1e-8)
  local_n=np.einsum('nij,nj->ni',invm[:,:3,:3],desired_n);local_n/=np.maximum(np.linalg.norm(local_n,axis=1,keepdims=True),1e-8)
+ anti=np.sum(local_n*n,axis=1)<-.97
+ if anti.any():
+  axis=np.cross(n[anti],[0,0,1]);bad=np.linalg.norm(axis,axis=1)<1e-5;axis[bad]=np.cross(n[anti][bad],[0,1,0]);axis/=np.maximum(np.linalg.norm(axis,axis=1,keepdims=True),1e-8)
+  local_n[anti]+=.10*axis;local_n[anti]/=np.maximum(np.linalg.norm(local_n[anti],axis=1,keepdims=True),1e-8)
+ METRICS['fold_normal_antipodal_repairs']=int(anti.sum())
  return local-p,local_n-n
 def bake(which,size):
  P,N,J,W,tags=[np.concatenate(a) for a in zip(*parts[which])];T=np.concatenate(FACES[which]).astype('u4')
+ if which:
+  yy,xx=np.mgrid[0:back_fg.shape[0],0:back_fg.shape[1]];xx+=back_o[0];yy+=back_o[1]
+  outer=((xx<1090)|(xx>1220))&(yy>645)&(yy<845)
+  METRICS['dorsal_outer_wing_iou']=raster_iou(P,T,back_fg&outer,wing_dorsal_coords,back_o,outer)
+  if hidden_under is not None:
+   # Additional underside silhouette is compared independently, not treated as a color/shape substitute.
+   uy,ux=np.mgrid[0:hidden_under.shape[0],0:hidden_under.shape[1]];hu_roi=(abs(ux-390)>75)&(uy>115)&(uy<365)
+   def under_coords(p):return np.column_stack((390+p[:,0]*340,165+(p[:,2]+.22)*310))
+   hidden_meta['underside_outer_wing_iou']=raster_iou(P,T,hidden_under&hu_roi,under_coords,(0,0),hu_roi)
+   if hidden_meta['underside_outer_wing_iou']<.45:hidden_meta['status']='HIDDEN_SURFACE_HOLD';hidden_meta['reason']='Dorsal and ventral wing planforms do not agree sufficiently; additional calibrated view needed.'
+
+
  atlas=xatlas.Atlas();atlas.add_mesh(P,T,normals=N);pack=xatlas.PackOptions();pack.resolution=size;pack.padding=6 if 'uv' in args.repair_reason else 4;atlas.generate(pack_options=pack)
  vm,indices,uv=atlas[0];p=P[vm];norm=N[vm];bones=J[vm];weights=W[vm];tag=tags[vm];indices=indices.reshape(-1,3).astype('u4')
  img=np.zeros((size,size,3),np.float32);mask=np.zeros((size,size),bool);overlap=0
@@ -413,7 +576,7 @@ def bake(which,size):
  mat=len(j['materials']);j['materials'].append({'name':'Reference photograph projection','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':{'index':ti},'metallicFactor':0,'roughnessFactor':.89},'normalTexture':{'index':ni,'scale':.36}})
  print('surface',which,'triangles',len(indices),'coverage',mask.mean(),'vertices',len(vm))
  return {'attributes':at,'indices':idx,'material':mat,'mode':4,'targets':[{'POSITION':acc((delta*scale).astype('<f4'),5126,'VEC3',34962),'NORMAL':acc(n_delta.astype('<f4'),5126,'VEC3',34962)}]}
-j['meshes']=[{'name':'Original native bird','primitives':[bake(0,1024),bake(1,512 if MOBILE else 1024)],'weights':[1.0],'extras':{'targetNames':['FeatherFold']}}]
+j['meshes']=[{'name':'Original native bird','primitives':[bake(0,2048 if MASTER else 1024),bake(1,2048 if MASTER else (512 if MOBILE else 1024))],'weights':[1.0],'extras':{'targetNames':['FeatherFold']}}]
 scale=np.array([ratio_x,1.,ratio_z]);
 for k in range(len(B)):j['nodes'][1+k]['translation']=(np.asarray(j['nodes'][1+k]['translation'])*scale).tolist()
 ib=np.tile(np.eye(4,dtype='f4'),(len(B),1,1))
@@ -512,9 +675,12 @@ if METRICS['fold_nonroot_penetration_vertices']>max(3,.008*METRICS['fold_nonroot
 if METRICS['fold_span_units']>.42*METRICS['spread_span_units']:issues.append('fold span')
 if max(METRICS['uv_0']['overlap_fraction_of_atlas'],METRICS['uv_1']['overlap_fraction_of_atlas'])>.015:issues.append('uv overlap')
 if min(METRICS['uv_0']['coverage'],METRICS['uv_1']['coverage'])<.32:issues.append('uv coverage')
-if METRICS['triangles']>(6000 if MOBILE else 15000):issues.append('triangle budget')
+if METRICS['triangles']>(65000 if MASTER else (6000 if MOBILE else 15000)):issues.append('triangle budget')
+if not METRICS['core_topology']['closed_manifold_edges'] or METRICS['core_topology']['degenerate_faces'] or METRICS['core_topology']['near_degenerate_faces']:issues.append('core topology')
+if METRICS['front_core_iou']<.50:issues.append('front silhouette')
+if METRICS.get('dorsal_outer_wing_iou',1)<.55:issues.append('dorsal silhouette')
 if METRICS['analytic_stance_foot_span']>.025 or METRICS['analytic_swing_lift']<.025:issues.append('foot contact')
 if max_frame_rot>45 or max_loop_rot>5:issues.append('clip continuity')
-receipt={'status':'BUILD_UNREVIEWED_HOLD','species':args.species,'lod':args.lod,'source_reference_sha256':hashlib.sha256(photo.read_bytes()).hexdigest(),'producer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'source_geometry':'independent SDF and reference contour; no external model or motion','panels':{'side':side_box,'front':front_box,'dorsal':back_box},'shape_ratio':{'lateral':float(ratio_x),'length':float(ratio_z)},'bill_measurement':{'side_bounds':[int(bill_x0),int(bill_x1)],'front_width_px':float(fw),'length_units':bill_length,'halfwidth_units':float(bill_width),'source_mask':'keratin hue or documented dark silhouette fallback'},'triangles':sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives']),'joints':len(B),'clips':[a['name'] for a in j['animations']],'bytes':out.stat().st_size,'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'quality_metrics':METRICS,'measured_retry_reasons':issues,'approval':'none; requires native and visual evidence','failure_retry':'If panel count/order invalid, generate new exact side/front/dorsal separated reference. If folded/flight contours or contact fail, hold and revise geometry or motion.'}
+receipt={'status':'BUILD_UNREVIEWED_HOLD','species':args.species,'lod':args.lod,'source_reference_sha256':hashlib.sha256(photo.read_bytes()).hexdigest(),'producer_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),'source_geometry':'independent SDF and reference contour; no external model or motion','panels':{'side':side_box,'front':front_box,'dorsal':back_box},'shape_ratio':{'lateral':float(ratio_x),'length':float(ratio_z)},'bill_measurement':{'side_bounds':[int(bill_x0),int(bill_x1)],'front_width_px':float(fw),'length_units':bill_length,'halfwidth_units':float(bill_width),'source_mask':'keratin hue or documented dark silhouette fallback'},'triangles':sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives']),'joints':len(B),'clips':[a['name'] for a in j['animations']],'bytes':out.stat().st_size,'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'quality_metrics':METRICS,'hidden_surface_review':hidden_meta,'assembly_printability':'NOT_ASSESSED: articulated feathers are separate thin surfaces; core topology alone does not certify printing','measured_retry_reasons':issues,'approval':'none; requires native and visual evidence','failure_retry':'If panel count/order invalid, generate new exact side/front/dorsal separated reference. If folded/flight contours or contact fail, hold and revise geometry or motion.'}
 out.with_suffix('.receipt.json').write_text(json.dumps(receipt,indent=2))
 print('MEASURED_QA',json.dumps(METRICS),'retry_reasons',issues)

@@ -19,6 +19,7 @@ var roster: VBoxContainer
 var sm: bool
 var picked := ""
 var choices := {}
+var gear_preview: ColorRect
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -178,7 +179,7 @@ func _action(parent: Control, key: String, action: Callable, blocked: Array = []
 	b.pressed.connect(func(): _result(action))
 	parent.add_child(b)
 
-func _card(nm: String, note: String, art: Texture2D, host: Control = null) -> VBoxContainer:
+func _card(nm: String, note: String, art: Texture2D, host: Control = null, model_id := "") -> VBoxContainer:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var st := StyleBoxFlat.new()
@@ -194,15 +195,81 @@ func _card(nm: String, note: String, art: Texture2D, host: Control = null) -> VB
 	p.add_child(col)
 	var row := HBoxContainer.new()
 	col.add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = art
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(42,42) if sm else Vector2(56,56)
-	row.add_child(icon)
+	if _gear_model(model_id) != "":
+		var icon := Button.new()
+		icon.flat = true
+		icon.icon = art
+		icon.expand_icon = true
+		icon.custom_minimum_size = Vector2(52,52) if sm else Vector2(56,56)
+		icon.tooltip_text = "3D"
+		icon.pressed.connect(func(): _preview_gear(model_id))
+		row.add_child(icon)
+		var badge := Label.new()
+		badge.text = "3D"
+		badge.add_theme_font_size_override("font_size", 10 if sm else 12)
+		badge.add_theme_color_override("font_color", Color(0.42,0.22,0.08))
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		badge.offset_left = -20
+		badge.offset_top = -13
+		badge.offset_right = 0
+		badge.offset_bottom = 0
+		icon.add_child(badge)
+	else:
+		var icon := TextureRect.new()
+		icon.texture = art
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(42,42) if sm else Vector2(56,56)
+		row.add_child(icon)
 	row.add_child(_label(nm, 17 if sm else 23))
 	if note != "": col.add_child(_label(note, 15 if sm else 18))
 	return col
+
+# The existing card image opens the exact canonical item's own model, when present.
+# No fallback 3D model pretends to be a different gear item.
+func _gear_model(id: String) -> String:
+	if id == "" or Equipment.gear_def(id).is_empty(): return ""
+	var path := "res://assets/gear/%s.glb" % id
+	return path if ResourceLoader.exists(path) else ""
+
+func _preview_gear(id: String) -> void:
+	var path := _gear_model(id)
+	if path == "" or is_instance_valid(gear_preview): return
+	gear_preview = ColorRect.new()
+	gear_preview.color = Color(0.025,0.035,0.05,0.90)
+	gear_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gear_preview.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(gear_preview)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	gear_preview.add_child(center)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UISkin.card(sm))
+	center.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 6)
+	panel.add_child(content)
+	var name_ := _label(Equipment.gear_name(id) + " · 3D", 18 if sm else 24)
+	name_.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(name_)
+	var mv = load("res://scripts/model_view.gd").new()
+	content.add_child(mv)
+	var px := clampi(int(size.y) - (118 if sm else 135), 160, 420)
+	if not mv.show_model(path, px, true):
+		_close_gear_preview()
+		return
+	mv.yaw = 0.0 # keep the hourglass sand visible between the four upright posts
+	mv.cam.fov = 42.0
+	mv.cam.v_offset = 0.0
+	var close := UISkin.button(L.t("CLOSE"), "paper", Vector2(0,52))
+	close.pressed.connect(_close_gear_preview)
+	content.add_child(close)
+
+func _close_gear_preview() -> void:
+	if is_instance_valid(gear_preview): gear_preview.queue_free()
+	gear_preview = null
 
 func _percent(x: float) -> String:
 	return str(snappedf(x * 100.0, 0.1)).trim_suffix(".0")
@@ -267,7 +334,7 @@ func _equipment_panel(id: String) -> void:
 				var gid := str(gear_id)
 				var g := Equipment.gear_def(gid)
 				var on: bool = state.gear_equipped.has(gid)
-				var c := _card(Equipment.gear_name(gid) + " · " + L.t("EQ_EQUIPPED" if on else "EQ_OWNED"), _effects(g), _gear_icon(g))
+				var c := _card(Equipment.gear_name(gid) + " · " + L.t("EQ_EQUIPPED" if on else "EQ_OWNED"), _effects(g), _gear_icon(g), null, gid)
 				_action(c, "EQ_UNEQUIP" if on else "EQ_EQUIP", func(): return Equipment.toggle_gear(gid), ["EQ_SLOTS",{"n":Equipment.SLOTS}] if not on and state.gear_equipped.size() >= Equipment.SLOTS else [], {}, "paper" if on else "gold")
 		"weapon":
 			body.add_child(_label(L.t("EQ_ARM_NOTE"), 14 if sm else 17))
@@ -303,7 +370,7 @@ func _equipment_panel(id: String) -> void:
 				return str(a.id)<str(b.id))
 			for row in rows:
 				var gid := str(row.id)
-				var c := _card(Equipment.gear_name(gid), L.t("EQ_PRICE_INFO", {"n":int(row.price),"f":int(row.minFame)}) + "\n" + _effects(row), _gear_icon(row), grid)
+				var c := _card(Equipment.gear_name(gid), L.t("EQ_PRICE_INFO", {"n":int(row.price),"f":int(row.minFame)}) + "\n" + _effects(row), _gear_icon(row), grid, gid)
 				_action(c, "EQ_BUY", func(): return Equipment.buy_gear(gid,_dock()), Equipment.gear_purchase_block(gid,_dock()), {"n":int(row.price)})
 		"shop_weapon":
 			if not _dock(): body.add_child(_label(L.t("EQ_DOCK"), 16 if sm else 20))
@@ -328,6 +395,9 @@ func _equipment_panel(id: String) -> void:
 				_card(nm, L.t("EQ_RECEIPT", {"day":int(r.day)+1,"coins":int(r.coins)}), UISkin.icon("coin"))
 
 func go_back() -> void:
+	if is_instance_valid(gear_preview):
+		_close_gear_preview()
+		return
 	_close()
 
 func _close() -> void:
