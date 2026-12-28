@@ -31,6 +31,7 @@ var local_weather_day := -1
 var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
 var trail_timer := 0.0
 var bow_spray: CPUParticles3D
+var helm_visual := false    # 직접 몰기 화면의 시각 효과만 활성화
 var heave_vel := 0.0
 var cam: Camera3D
 var cam_yaw := 0.0
@@ -1879,6 +1880,9 @@ func _physics_process(delta: float) -> void:
 		trail.push_front([stern.x, stern.z, t, abs(ship_speed)])
 		if trail.size() > 24:
 			trail.resize(24)
+	var manual_fx := helm_visual or (not filming and not docked and (map_ui == null or not map_ui.visible) and shot_path == "")
+	var cruise := clampf(maxf(ship_speed, 0.0) / (22.0 if helm_visual else 14.0), 0.0, 1.0) if manual_fx else 0.0
+	var speed_fx := smoothstep(0.0, 1.0, cruise)
 	if ocean_mat:
 		var pts: Array = []
 		for i in 24:
@@ -1891,6 +1895,7 @@ func _physics_process(delta: float) -> void:
 		ocean_mat.set_shader_parameter("ship_pos", ship.position)
 		ocean_mat.set_shader_parameter("ship_fwd", Vector2(fwd.x, fwd.z))
 		ocean_mat.set_shader_parameter("ship_speed", abs(ship_speed))
+		ocean_mat.set_shader_parameter("manual_wake", speed_fx)
 		ocean_mat.set_shader_parameter("ship_len", ship_length)
 		ocean_mat.set_shader_parameter("ship_beam", ship_beam)
 	if bow_spray:
@@ -1898,14 +1903,21 @@ func _physics_process(delta: float) -> void:
 		var k: float = clamp(abs(ship_speed) / 14.0, 0.0, 1.0)
 		bow_spray.initial_velocity_min = 1.5 + 2.0 * k
 		bow_spray.initial_velocity_max = 2.5 + 4.5 * k
+		# 기존 물방울 수는 유지, 고속 수동 항해에만 분사 폭·보이는 크기를 늘린다.
+		bow_spray.spread = lerpf(35.0, 43.0, speed_fx)
+		bow_spray.scale_amount_min = lerpf(0.32, 0.46, speed_fx) if helm_visual else lerpf(0.5, 0.62, speed_fx)
+		bow_spray.scale_amount_max = lerpf(0.74, 0.94, speed_fx) if helm_visual else lerpf(1.3, 1.60, speed_fx)
+		bow_spray.lifetime = 0.8 if helm_visual else 1.1
 	if filming:
 		cinema.drive(delta)
 		_hide_hud()
 		return
 	# 카메라: 배 뒤 비스듬히 위에서 부드럽게 따라간다.
+	if shot_path == "":
+		cam.fov = lerpf(cam.fov, 55.0 + 8.0 * speed_fx, 1.0 - exp(-maxf(delta, 0.0) * 3.0))
 	cam_yaw = lerp_angle(cam_yaw, ship_heading, delta * 1.5)
 	var back := Vector3(sin(cam_yaw), 0, cos(cam_yaw))
-	var want := ship.position + back * ship_length * 1.6 + Vector3(0, ship_length * 0.44 + sin(t * 0.55) * 0.35, 0) + back.cross(Vector3.UP) * ship_length * 0.35
+	var want := ship.position + back * ship_length * lerpf(1.6, 1.45, speed_fx) + Vector3(0, ship_length * lerpf(0.44, 0.39, speed_fx) + sin(t * 0.55) * 0.35, 0) + back.cross(Vector3.UP) * ship_length * 0.35
 	cam.position = cam.position.lerp(want, clamp(delta * 3.0, 0.0, 1.0)) if cam.position.length() > 1.0 else want
 	cam.look_at(ship.position + Vector3(0, ship_length * 0.12, 0) - back * ship_length * 0.4, Vector3.UP)
 	var dist := 1e9

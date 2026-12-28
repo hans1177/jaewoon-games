@@ -673,8 +673,8 @@ func _quest_tab() -> void:
 		return 3
 	# 첫 의뢰를 일반 의뢰 사이에 숨기지 않는다. 완료/보상 판정의 rank는 그대로.
 	board.sort_custom(func(a, b):
-		var ap: bool = str(a.q.kind) == "starter_pet"
-		var bp: bool = str(b.q.kind) == "starter_pet"
+		var ap: bool = str(a.q.kind) == "starter_pet" or (str(a.q.kind) == "starter_home" and a.ready)
+		var bp: bool = str(b.q.kind) == "starter_pet" or (str(b.q.kind) == "starter_home" and b.ready)
 		if ap != bp: return ap
 		return rank.call(a) < rank.call(b))
 	var shown := 0
@@ -906,6 +906,12 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 	scene_node.play(q, mode, rewards)
 	if mode == "start" and str(q.kind) == "starter_pet":
 		scene_node.connect("continued", _puppy_after_story.bind(str(q.id)), CONNECT_ONE_SHOT)
+	elif mode == "end" and str(q.kind) == "starter_home":
+		scene_node.connect("continued", _home_after_story, CONNECT_ONE_SHOT)
+
+func _home_after_story() -> void:
+	if not is_visible_in_tree() or not GameState.quests_done.has("hm_noble_1") or port_id != GameState.start_port(GameState.nation_id): return
+	open_room.call_deferred("home")
 
 func _puppy_after_story(qid: String) -> void:
 	# 이야기를 끝까지 진행한 경우만 이어진다. 뒤로 닫기나 이미 얻은 개는 다시 열지 않는다.
@@ -1913,13 +1919,30 @@ func _guide_row() -> void:
 		return
 	var btns: Array = []
 	var to := str(g.tab)
-	if to != tab and tab_btns.has(to) and (str(g.port) == "" or str(g.port) == port_id):
+	var action := str(g.get("action", ""))
+	if action == "route":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			_guide_route.call_deferred(str(g.port))
+			return ["", {}], 110))
+	elif action == "creditor":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			tab = "people"
+			page["people"] = 0
+			var d: Dictionary = Saga.drama()
+			picked["people"] = L.t("DR_CARD", {"who": str(Saga.nation().creditor), "n": _commas(int(d.debt))})
+			if _narrow() and fr: fr.show_pop.call_deferred(true)
+			return ["", {}], 110))
+	elif action == "home_quest":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			_focus_home_quest()
+			return ["", {}], 110))
+	elif to != tab and tab_btns.has(to) and (str(g.port) == "" or str(g.port) == port_id):
 		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
 			tab = to
 			if g.has("good"):
 				sel_gid = str(g.good)
 			return ["", {}], 110))
-	if _narrow() and btns.is_empty() or fr and tab == "goods":   # 폰: 길잡이는 한 줄로 줄여 상품이 첫 화면에 보이게
+	if action == "" and not bool(g.get("debt", false)) and (_narrow() and btns.is_empty() or fr and tab == "goods"):   # 폰: 일반 길잡이는 한 줄로
 		var one := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14, INK)
 		one.autowrap_mode = TextServer.AUTOWRAP_OFF
 		one.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -1927,6 +1950,34 @@ func _guide_row() -> void:
 		list.add_child(one)
 		return
 	_card(L.t("GD_TITLE") + (" · " + str(g.who) if str(g.who) != "" else ""), str(g.text), btns, UISkin.icon("compass"), Color(0.86, 0.60, 0.16))
+
+
+## 항로 선택까지만. 출항은 기존 해도의 단추에서 선장이 직접 결정한다.
+func _guide_route(pid: String) -> void:
+	var m := get_tree().current_scene
+	if m == null or not m.has_method("_open_map"): return
+	var chart: Variant = m.get("map_ui")
+	if not is_instance_valid(chart) or not chart.has_method("select_guide_port"): return
+	if is_instance_valid(walk): _end_walk()
+	closed.emit()
+	m._open_map.call_deferred()
+	chart.call_deferred("select_guide_port", pid)
+
+
+func _focus_home_quest() -> void:
+	var q := Quests.by_id("hm_noble_1")
+	if q.is_empty() or str(q.kind) != "starter_home" or GameState.quest_visible(q) != "" or GameState.quest_progress(q) < int(q.amount): return
+	tab = "quest"
+	q_only = "focus"
+	page["quest"] = 0
+	picked["quest"] = Quests.text(q, "name")
+	if _narrow() and fr: fr.show_pop.call_deferred(true)
+
+
+func _after_debt_receipt() -> void:
+	# 아직 서막 중이면 기존 길잡이가 그 차례를 먼저 안내한다.
+	_focus_home_quest()
+	refresh()
 
 
 func _play(spec: Dictionary, after := Callable()) -> void:
@@ -2027,7 +2078,7 @@ func _repay_debt() -> Array:
 				{"who": str(n.creditor), "role": str(n.creditorTitle), "face": Faces.cast("creditor"), "mood": "warm", "sfx": "paper", "text": L.t("DR_RECEIPT_LATE" if late else "DR_RECEIPT_OK", {"n": _commas(int(d.debt))})},
 				{"who": "", "face": null, "mood": "dawn", "text": L.t(str(result[0]), result[1])}],
 			"choices": [], "last": L.t("CLOSE")}
-		_play.call_deferred(scene)
+		_play.call_deferred(scene, _after_debt_receipt)
 	return result
 
 
