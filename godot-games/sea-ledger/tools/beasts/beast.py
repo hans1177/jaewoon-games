@@ -440,7 +440,21 @@ LEGS=('fl','fr','hl','hr')
 K0=dict(root=(0,0,0),body=(0,0,0),flex=(0,),bend=(0,),neck=(0,0),head=(0,0,0),jaw=(0,),tail=(0,0,0),ear=(0,),lie=(0,),**{l:(0,0,0,0) for l in LEGS})
 class Rig:
     def __init__(s,J,P,N,S): s.J,s.P,s.N,s.S=J,P,N,S; s.stand=(0,0); s.ln={n:np.linalg.norm(J[n]-J[P[n]]) for n in N if P[n]}
-    def two(s,a,la,lb,t,pole):
+    def two(s,a,la,lb,t,pole,foot=None):
+        # 보행 중 손목·발목 목표가 도달 범위를 벗어나면 마지막 뼈 길이를 유지하면서 목표를 안쪽으로 돌린다.
+        limit=(la+lb)*.9985
+        if foot is not None and np.linalg.norm(t-a)>limit:
+            axis=a-foot
+            span=np.linalg.norm(axis)
+            tip=t-foot
+            length=np.linalg.norm(tip)
+            if span>1e-8 and length>1e-8:
+                axis=axis/span
+                along=np.clip((span*span+length*length-limit*limit)/(2*span),-length,length)
+                side=tip-axis*(tip@axis)
+                if np.linalg.norm(side)<1e-8: side=pole-axis*(pole@axis)
+                t=foot+axis*along+nrm(side)*np.sqrt(max(0.,length*length-along*along))
+
         d=t-a; L=np.linalg.norm(d); L2=np.clip(L,abs(la-lb)+1e-4,(la+lb)*.9985); u=d/max(L,1e-9); x=(la*la-lb*lb+L2*L2)/(2*L2); h=np.sqrt(max(0,la*la-x*x)); w=pole-u*(pole@u); w=nrm(w); return a+u*x+w*h,a+u*L2
     def pose(s,k):
         J,S=s.J,s.S; G={}; X={}; g=lambda n:np.array(k[n],float); by=g('body'); Bd=ry(by[1])@rx(-by[0])@rz(by[2]); fx=g('flex')[0]; bn=g('bend')[0]; lie=float(np.clip(g('lie')[0],0,1)); G['root']=np.eye(3); X['root']=np.zeros(3)
@@ -458,14 +472,22 @@ class Rig:
         for n in('neck1','neck2','head','jaw','nose','ear_l','ear_r','tail1','tail2','tail3','tail4','tail5'): X[n]=X[s.P[n]]+G[s.P[n]]@(J[n]-J[s.P[n]])
         for l in LEGS:
             sd='l' if l[1]=='l' else 'r'; f=g(l); fr=l[0]=='f'; paw=('fpaw_' if fr else 'hpaw_')+sd; T=J[paw]+f[:3]*S+V(0,0,s.stand[0] if fr else s.stand[1]); T=T*(1-lie)+(o+Bd@(T-J['pelvis']))*lie if lie>0 else T; pt=f[3]; pr='chest' if fr else 'pelvis'; Pb=G[pr]; Fy=ry(by[1]); D=Bd if lie>.5 else Fy
+            toe=paw.replace('paw','toe')
+            foot_rotation=D@rx(max(0,pt)*1.25+min(0,pt))
+            # 보행 중 뒤꿈치가 들릴 때 발끝을 축으로 회전한다. 발을 떼면 보정을 부드럽게 해제한다.
+            gait=k.get('gait',False)
+            if gait and pt>0:
+                offset=J[toe]-J[paw]
+                weight=1-sm(0.,.06,f[1])
+                T+=weight*(D@offset-foot_rotation@offset)
             if not fr:
                 hp=X['pelvis']+Pb@(J['hip_'+sd]-J['pelvis']); X['hip_'+sd]=hp; r0=J['hip_'+sd]-J[paw]; now=np.linalg.inv(D)@(hp-T); c0=np.linalg.norm(r0); cm=1-np.linalg.norm(now)/c0; sw=np.arctan2(now[2],now[1])-np.arctan2(r0[2],r0[1]); m0=J['hock_'+sd]-J[paw]; M=D@rx(sw*.55-np.clip(cm,-.12,.6)*1.55-pt*.6)@m0; hk=T+M
-                kn,hk2=s.two(hp,s.ln['knee_'+sd],s.ln['hock_'+sd],hk,D@V(0,0,1.)); X['knee_'+sd]=kn; X['hock_'+sd]=hk2; X[paw]=hk2-nrm(hk2-T)*s.ln[paw]; dirs=[('hip_'+sd,'knee_'+sd),('knee_'+sd,'hock_'+sd),('hock_'+sd,paw)]
+                kn,hk2=s.two(hp,s.ln['knee_'+sd],s.ln['hock_'+sd],hk,D@V(0,0,1.),T if gait else None); X['knee_'+sd]=kn; X['hock_'+sd]=hk2; X[paw]=hk2-nrm(hk2-T)*s.ln[paw]; dirs=[('hip_'+sd,'knee_'+sd),('knee_'+sd,'hock_'+sd),('hock_'+sd,paw)]
             else:
                 sc=X['chest']+Pb@(J['scap_'+sd]-J['chest']); X['scap_'+sd]=sc; r0=J['scap_'+sd]-J[paw]; now=np.linalg.inv(D)@(sc-T); sw=np.arctan2(now[2],now[1])-np.arctan2(r0[2],r0[1]); cm=1-np.linalg.norm(now)/np.linalg.norm(r0); SB=Pb@rx(sw*.42+np.clip(cm,-.05,.5)*.55); X['shl_'+sd]=sc+SB@(J['shl_'+sd]-J['scap_'+sd]); m0=J['wri_'+sd]-J[paw]; wr=T+D@rx(sw*.35+pt*1.1)@m0
-                el,wr2=s.two(X['shl_'+sd],s.ln['elb_'+sd],s.ln['wri_'+sd],wr,D@V(0,.0,-1.)); X['elb_'+sd]=el; X['wri_'+sd]=wr2; X[paw]=wr2-nrm(wr2-T)*s.ln[paw]; G['scap_'+sd]=SB; dirs=[('shl_'+sd,'elb_'+sd),('elb_'+sd,'wri_'+sd),('wri_'+sd,paw)]
+                el,wr2=s.two(X['shl_'+sd],s.ln['elb_'+sd],s.ln['wri_'+sd],wr,D@V(0,.0,-1.),T if gait else None); X['elb_'+sd]=el; X['wri_'+sd]=wr2; X[paw]=wr2-nrm(wr2-T)*s.ln[paw]; G['scap_'+sd]=SB; dirs=[('shl_'+sd,'elb_'+sd),('elb_'+sd,'wri_'+sd),('wri_'+sd,paw)]
             for a,b in dirs: G[a]=align(D@(J[b]-J[a]),X[b]-X[a])@D
-            G[paw]=D@rx(max(0,pt)*1.25+min(0,pt)); G[paw.replace('paw','toe')]=G[paw]@rx(-max(0,-pt)*.8); X[paw.replace('paw','toe')]=X[paw]+G[paw]@(J[paw.replace('paw','toe')]-J[paw])
+            G[paw]=foot_rotation; G[toe]=G[paw]@rx(-max(0,-pt)*.8); X[toe]=X[paw]+G[paw]@(J[toe]-J[paw])
         return G,X
     def bake(s,frames):
         out={n:[] for n in s.N if n!='root'}; R=[]
@@ -475,6 +497,21 @@ class Rig:
         for n in out:
             q=np.array(out[n])
             for i in range(1,len(q)): q[i]=-q[i] if q[i]@q[i-1]<0 else q[i]
+            # 순환 보행에서 급격히 꺾이는 관절만 앞뒤 프레임으로 완화한다.
+            joint,_,side=n.partition('_')
+            if side and joint in ('shl','elb','wri','fpaw','hip','knee','hock','hpaw') and frames[0].get('gait',False) and abs(q[0]@q[-1])>.99999:
+                leg=('f' if joint in ('shl','elb','wri','fpaw') else 'h')+side
+                clearance=.32*max(f[leg][1] for f in frames)
+                swing=np.array([f[leg][1]>clearance for f in frames[:-1]])
+                for _ in range(4):
+                    cur=q[:-1]
+                    prev=np.roll(cur,1,axis=0); nxt=np.roll(cur,-1,axis=0)
+                    dp=(cur*prev).sum(1); dn=(cur*nxt).sum(1)
+                    sharp=swing & (np.minimum(abs(dp),abs(dn))<.98)
+                    if not sharp.any(): break
+                    mid=2*cur+prev*np.sign(dp[:,None])+nxt*np.sign(dn[:,None])
+                    cur[sharp]=nrm(mid[sharp])
+                    q[-1]=q[0] if q[0]@q[-1]>=0 else -q[0]
             out[n]=q
         return out,np.array(R)
 FPS=30
@@ -499,6 +536,7 @@ def gait(kind,sp):
             k['flex'][0]=.10+A['fx']*np.cos(w-.35*2*np.pi*0-2.3); k['body'][0]=-.03+A['pit']*np.sin(w-1.2); k['root']=np.array([0,-.035+A['bob']*np.sin(w*1-2.6),0]); k['neck']=np.array([-.42-.10*np.sin(w-1.2),0]); k['head'][0]=.10*np.sin(w-1.); k['tail']=np.array([.95+.18*np.sin(w),.10*np.sin(w),-.15]); k['ear'][0]=.55; k['jaw'][0]=.22
         else:
             c=2 if kind!='run' else 1; k['root']=np.array([0,-.012+A['bob']*np.cos(c*w+(.6 if kind=='walk' else 2.2)),0]); k['bend'][0]=(.10 if kind=='walk' else .05)*np.sin(w+.4); k['body'][2]=.028*np.sin(w); k['neck']=np.array([-.22+.035*np.cos(2*w),-.03*np.sin(w)]); k['head']=np.array([.03*np.cos(2*w+.5),0,0]); k['tail']=np.array([.12 if kind=='walk' else .45,.16*np.sin(w+.8),0]); k['jaw'][0]=.03 if kind=='walk' else .14
+        k['gait']=True
         fr.append(k)
     return fr,A['T'],A['st']/(A['du']*A['T'])
 STALK=dict(root=(0,-.09,-.02),neck=(-.42,0),head=(.10,0,0),tail=(.35,0,0),ear=(.35,),flex=(.06,),jaw=(.10,),fl=(.02,0,.05,0),fr=(-.02,0,-.03,0),hl=(.02,0,-.02,0),hr=(-.02,0,.05,0))
