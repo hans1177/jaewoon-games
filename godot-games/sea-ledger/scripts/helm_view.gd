@@ -26,6 +26,9 @@ var was: Array = []
 var phase := "count"
 var guided_ship: Node3D
 var guided_bearing := 0.0
+var guided_origin := Vector3.ZERO
+var guided_aim_time := 0.0
+var guided_engaged := false
 var guided_warned := false
 
 func open(guided_battle := false) -> void:
@@ -68,7 +71,7 @@ func open(guided_battle := false) -> void:
 	q.pressed.connect(_end)
 	add_child(q)
 	if guided_battle: _spawn_guided_pirate()
-	_say(L.t("HM2_START"), 3.5)
+	_say(L.t("HM2_PIRATE_LOOKOUT" if is_instance_valid(guided_ship) else "HM2_START"), 4.0 if is_instance_valid(guided_ship) else 3.5)
 	Sfx.play("bell", 0.0)
 
 func _fwd(a: float) -> Vector3: return Vector3(-sin(a), 0, -cos(a))
@@ -239,22 +242,32 @@ func _spawn_guided_pirate() -> void:
 	flag.position = Vector3(0, bb.size.y * 0.90, -ln * 0.02)
 	guided_ship.add_child(flag)
 	guided_bearing = float(main.ship_heading)
+	guided_origin = main.ship.position
 	_update_guided_pirate(0.0)
 
 func _update_guided_pirate(d: float) -> void:
 	if not is_instance_valid(guided_ship): return
-	# 선수 방향으로 천천히 드러난다. 경로/조작을 바꾸지 않고 항상 충분한 시각적 거리를 둔다.
-	guided_bearing = lerp_angle(guided_bearing, float(main.ship_heading), 1.0 - exp(-d * 0.40))
+	# 처음 본 자리에서 바다 위로 다가온다. 사용자 배의 방향을 따라 회전시키지 않는다.
+	# 선수 방향이 아니라 실제 상대 위치로 접근해야 하며, 돌아가거나 키를 놓으면 그냥 지나친다.
 	var s: Vector3 = main.ship.position
 	var approach := smoothstep(0.0, 24.0, t)
 	var dist := lerpf(390.0, 145.0, approach)
-	var p := s + _fwd(guided_bearing + 0.27) * dist
+	var p := guided_origin + _fwd(guided_bearing + 0.27) * dist
 	p.y = _water(p.x, p.z)
 	guided_ship.position = p
 	guided_ship.rotation = Vector3(0.025 * sin(t * 1.1), guided_bearing + PI - 0.35, 0.045 * sin(t * 0.7))
-	if not done and not guided_warned and t >= 4.0 and msg_t <= 0.0:
+	if done: return
+	if not guided_warned and t >= 4.0 and msg_t <= 0.0:
 		guided_warned = true
 		_say(L.t("HM2_PIRATE_LOOKOUT"), 4.0)
+	var rel := Vector3(p.x - s.x, 0, p.z - s.z)
+	# 게임의 시각적 조우 범위: 가까운 배를 향한 방향이 한동안 유지될 때 한 번만 전투로 넘긴다.
+	var heading := _fwd(float(main.ship_heading))
+	var aiming := t >= 4.0 and rel.length() <= 155.0 and rel.length() > 1.0 and heading.dot(rel.normalized()) >= cos(deg_to_rad(12.0))
+	guided_aim_time = guided_aim_time + d if aiming else 0.0
+	if guided_aim_time >= 0.65 and not guided_engaged:
+		guided_engaged = true
+		_end()
 
 func _camera(d: float) -> void:
 	var cam: Camera3D = main.cam
@@ -273,7 +286,7 @@ func _end() -> void:
 	if done: return
 	done = true
 	var all := got >= GATES
-	_say(L.t("HM2_ALL") if all else L.t("HM2_SOME", {"n": got, "all": GATES}), 2.4)
+	_say(L.t("HM2_PIRATE_FIGHT") if guided_engaged else (L.t("HM2_PIRATE_AVOID") if is_instance_valid(guided_ship) else (L.t("HM2_ALL") if all else L.t("HM2_SOME", {"n": got, "all": GATES}))), 2.4)
 	Sfx.play("win" if all else "accept", 0.0)
 	pad.visible = false
 	await get_tree().create_timer(2.2).timeout
