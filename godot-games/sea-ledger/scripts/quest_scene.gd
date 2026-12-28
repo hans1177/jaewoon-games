@@ -15,6 +15,8 @@ var section: Label
 var progress: Label
 var go: Button
 var back: Button
+var controls: HBoxContainer
+var back_space: Control
 var raw_pages: Array = []
 var pages: Array = []
 var at := 0
@@ -166,13 +168,16 @@ func play(q: Dictionary, mode: String, rewards: Array = []) -> void:
 	body.add_theme_constant_override("line_separation",2 if _nar else 4)
 	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	col.add_child(body)
-	var controls:=HBoxContainer.new()
+	body.get_v_scroll_bar().mouse_filter=Control.MOUSE_FILTER_IGNORE
+	controls=HBoxContainer.new()
 	controls.add_theme_constant_override("separation",8)
 	controls.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	col.add_child(controls)
-	back=UISkin.button(L.t("NAR_PREV"),"paper",Vector2(108 if _nar else 140,52 if _nar else 56))
-	back.pressed.connect(_previous)
-	controls.add_child(back)
+	# 첫 읽기에는 돌아갈 페이지가 없다. 빈 자리를 남겨 중앙 진행 표시가 움직이지 않게 한다.
+	back_space=Control.new()
+	back_space.custom_minimum_size=Vector2(108 if _nar else 140,52 if _nar else 56)
+	back_space.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	controls.add_child(back_space)
 	progress=_label("",14 if _nar else 18,GOLD)
 	progress.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	progress.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -250,11 +255,12 @@ func _show_page(i: int) -> void:
 	StoryScene._write_emphasis(body,str(p.text),{"who":_who if kind=="story" else ""})
 	body.scroll_active=false
 	body.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	body.get_v_scroll_bar().mouse_filter=Control.MOUSE_FILTER_IGNORE
 	shown=0.0
 	full=false
 	_rest=0.0
 	body.visible_characters=0
-	back.disabled=i==0
+	_previous_control(i>0)
 	progress.text=L.t("NAR_PROGRESS",{"n":i+1,"all":pages.size()})
 	go.text=L.t("NAR_REVEAL")
 	if _transition and _transition.is_valid(): _transition.kill()
@@ -272,6 +278,7 @@ func _check_overflow(i: int) -> void:
 	if body.get_content_height()>body.size.y+3.0:
 		body.scroll_active=true
 		body.mouse_filter=Control.MOUSE_FILTER_STOP
+		body.get_v_scroll_bar().mouse_filter=Control.MOUSE_FILTER_STOP
 
 func _reveal() -> void:
 	if full or not _ready_pages: return
@@ -284,6 +291,15 @@ func _reveal() -> void:
 		_audio=create_tween()
 		_audio.tween_interval(0.18)
 		_audio.tween_callback(func(): Sfx.play("coin",-7.0))
+
+func _previous_control(on: bool) -> void:
+	if on and not is_instance_valid(back):
+		back=UISkin.button(L.t("NAR_PREV"),"paper",back_space.custom_minimum_size)
+		back.pressed.connect(_previous)
+		controls.add_child(back)
+		controls.move_child(back,0)
+	if is_instance_valid(back): back.visible=on
+	back_space.visible=not on
 
 func _previous() -> void:
 	if _ready_pages and at>0: _show_page(at-1)
