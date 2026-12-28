@@ -148,18 +148,19 @@ func place_all() -> void:
 	if nar:
 		var r := 62.0
 		top.position = Vector2.ZERO
-		top.size = Vector2(W, 44)
+		var top_h := 52.0 if H >= 367.0 else 46.0
+		top.size = Vector2(W, top_h)
 		crest.position = Vector2(12, 5)
 		crest.size = Vector2(32, 32)
 		place.visible = false
 		var rp0: Control = rail.get_parent()
-		rp0.position = Vector2(0, 44)
-		rp0.size = Vector2(r, H - 44)
+		rp0.position = Vector2(0, top_h)
+		rp0.size = Vector2(r, H - top_h)
 		var lw0 := list_w(W)
-		var sub_h := 52.0 if now_cat in ["ship", "port"] else 44.0
-		subs.position = Vector2(r + 8, 44)
-		book.position = Vector2(r + 8, 44 + sub_h)
-		book.size = Vector2(lw0, H - (50 + sub_h))
+		var sub_h := 52.0 if now_cat in ["trade", "ship", "port"] else 44.0
+		subs.position = Vector2(r + 8, top_h)
+		book.position = Vector2(r + 8, top_h + sub_h)
+		book.size = Vector2(lw0, H - (top_h + 6 + sub_h))
 		var pw := minf(520.0, W * 0.66)
 		var ph := minf(330.0, H - 34.0)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
@@ -265,17 +266,19 @@ func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 var unread := false
 
 func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름표, 글, 새 소식 수]…]
-	var resize_sub := nar and ((now_cat in ["ship", "port"]) != (id in ["ship", "port"]))
+	var resize_sub := nar and ((now_cat in ["trade", "ship", "port"]) != (id in ["trade", "ship", "port"]))
 	now_cat = id
 	if resize_sub: place_all()
 	for b in cat_btn.values(): b.queue_redraw()
 	for c in CATS:
 		if c[0] == id: bg.texture = UISkin.tex(c[3])
 	crest.texture = load("res://assets/ui/flags/%s.png" % GameState.nation_id) if ResourceLoader.exists("res://assets/ui/flags/%s.png" % GameState.nation_id) else null
-	for c in subs.get_children(): c.queue_free()
+	for c in subs.get_children():
+		subs.remove_child(c)
+		c.queue_free()
 	for q in tabs:
 		var b := Button.new()
-		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["ship", "port"] else 44)
+		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["trade", "ship", "port"] else 44)
 		var hot: bool = q[0] == on
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE

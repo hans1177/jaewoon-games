@@ -7,6 +7,7 @@ const Human = preload("res://scripts/human.gd")
 const Beast = preload("res://scripts/beast.gd")
 const Ogre = preload("res://scripts/ogre.gd")
 const Look = preload("res://scripts/captain_look.gd")
+const Origin = preload("res://scripts/origin.gd")
 const Hud = preload("res://scripts/battle_hud.gd")
 const Faces = preload("res://scripts/faces.gd")
 const STUD := 0.30                 # 원본 1스터드 = 화면 0.30 m
@@ -79,12 +80,14 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	rng.randomize()
 	_dust_assets()   # 먼지의 공용 메시·재질·곡선을 미리 준비한다(첫 타격 때 재생성하지 않는다)
 	var l: Dictionary = Look.clean(GameState.saga.get("look", {}))
-	if l.is_empty(): l = Human.for_nation(GameState.nation_id)
+	var saved_look := not l.is_empty()
+	if not saved_look: l = Human.for_nation(GameState.nation_id)
 	var sword: String = Human.NATION_SWORD.get(GameState.nation_id, "rapier")
 	var far_arm: String = Human.NATION_BOW.get(GameState.nation_id, "crossbow")
-	if not Human.FAMILY.has(l.arms) and not _far(l.arms): l.arms = sword   # 지팡이·관측기로는 싸우지 않는다
-	arms = l.arms
-	reserve = sword if _far(arms) else far_arm   # 원본 reserveWeapon: 쏘는 무기면 칼, 칼이면 활
+	var loadout := _origin_loadout(str(l.arms), saved_look, sword, far_arm, str(GameState.saga.get("origin", "")), GameState.nation_id, GameState.year())
+	arms = str(loadout[0])
+	reserve = str(loadout[1])
+	l.arms = arms
 	wpn = R.weapon(arms)
 	rank = Human.rank_of(int((GameState.saga.get("mastery", {}) as Dictionary).get(arms, 0)))
 	pl = R.new_player()
@@ -599,6 +602,26 @@ var reserve := ""
 var next_shot := 0.0
 var bolts: Array = []             # 날아갈 화살·탄: [닿을 때, 적, 피해 배수, 큰 기술인가, 평타인가]
 var swap_at := -1.0
+
+## 출신의 기존 시각/전투 장비만 쓴다. 사용자가 확정한 외형은 우선하며 이전 저장의 기본 장비도 유지한다.
+static func _origin_loadout(current: String, saved_look: bool, sword: String, far_arm: String, origin_id: String, nation: String, year_: int) -> Array:
+	var pair := Origin.gear(origin_id, year_)
+	var primary := ""
+	var secondary := ""
+	if not pair.is_empty():
+		primary = Origin.visual(str(pair[0]), nation, year_)
+		secondary = Origin.visual(str(pair[1]), nation, year_)
+		if not saved_look and _origin_arm_ok(primary, year_): current = primary
+	# Preserve old handling when the player chose an unsupported/empty hand appearance.
+	var active := current if Human.FAMILY.has(current) or _far(current) else sword
+	var spare := sword if _far(active) else far_arm
+	if not pair.is_empty():
+		var candidate := primary if secondary == active else secondary
+		if candidate != active and _origin_arm_ok(candidate, year_): spare = candidate
+	return [active, spare]
+
+static func _origin_arm_ok(a: String, year_: int) -> bool:
+	return a != "" and Human.ARMS.has(a) and int(Human.ARMS[a][4]) <= year_ and (Human.FAMILY.has(a) or _far(a))
 
 static func _far(a: String) -> bool:
 	return a != "" and bool(R.weapon(a)[1]) and Human.ARMS.has(a)

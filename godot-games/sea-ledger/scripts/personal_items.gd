@@ -2,6 +2,8 @@ extends Control
 ## Personal overview: saved cosmetic selections are not inventory or ownership.
 signal closed
 signal captain_look
+signal crew_stations(id: String)
+var character_mode := false
 const Faces = preload("res://scripts/faces.gd")
 const CaptainLook = preload("res://scripts/captain_look.gd")
 var body: VBoxContainer
@@ -32,13 +34,24 @@ func _ready() -> void:
 	shell.add_child(col)
 	var top := HBoxContainer.new()
 	col.add_child(top)
-	var title := _label(L.t("PI_TITLE"), 21 if sm else 30)
+	var title := _label(L.t("PI_CHAR_TITLE" if character_mode else "PI_TITLE"), 21 if sm else 30)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
+	if character_mode:
+		var stations := UISkin.button(L.t("CB_TITLE"), "gold", Vector2(156 if sm else 210, 52 if sm else 54))
+		stations.add_theme_font_size_override("font_size", 15 if sm else 18)
+		stations.pressed.connect(func():
+			var id := picked
+			_close()
+			crew_stations.emit(id))
+		top.add_child(stations)
 	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(96, 52 if sm else 54))
 	x.pressed.connect(_close)
 	top.add_child(x)
-	col.add_child(_label(L.t("PI_SUPPLIES", {"n": GameState.supplies, "max": GameState.MAX_SUPPLIES}), 15 if sm else 19))
+	if character_mode:
+		col.add_child(_label(L.t("CR_HEAD", {"n": GameState.saga.companions.size(), "max": GameState.Saga.slots()}), 15 if sm else 19))
+	else:
+		col.add_child(_label(L.t("PI_SUPPLIES", {"n": GameState.supplies, "max": GameState.MAX_SUPPLIES}), 15 if sm else 19))
 	col.add_child(HSeparator.new())
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -95,7 +108,18 @@ func _select(id: String) -> void:
 		child.queue_free()
 	(body.get_parent() as ScrollContainer).scroll_vertical = 0
 	var name_: String = GameState.captain_name() if id == "" else str(GameState.Saga.comp(id).name)
+	if character_mode:
+		var pic := TextureRect.new()
+		pic.texture = Faces.hero() if id == "" else Faces.crew(id)
+		pic.custom_minimum_size = Vector2(86, 86) if sm else Vector2(136, 136)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		body.add_child(pic)
 	body.add_child(_label(name_, 23 if sm else 30))
+	if character_mode and id != "":
+		var seat: String = GameState.Saga.seat_of(id)
+		body.add_child(_label(L.t("PI_CHAR_SEAT", {"seat": L.t("ST_" + seat.to_upper()) if seat != "" else L.t("PI_CHAR_UNASSIGNED"), "aff": GameState.Saga.affinity(id)}), 15 if sm else 19))
 	body.add_child(_label(L.t("PI_NO_OWNED"), 17 if sm else 21))
 	if id != "":
 		body.add_child(_label(L.t("PI_COMPANION_NOTE"), 15 if sm else 19))
