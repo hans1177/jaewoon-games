@@ -153,16 +153,24 @@ def run(job,jobpath,out,report,timeout):
         if digest(receipt)!=job.get("active_receipt_sha256"): raise ValueError("active receipt SHA mismatch")
         stage=out/"active_stage"
         args=["--receipt",receipt,"--out",stage]
+        if job.get("active_runtime_path"):
+            args.extend(["--runtime-path",str(job["active_runtime_path"])])
         if job.get("soft_normal_review") is True: args.append("--soft-normal-review")
         code=call(GAME/"tools/vibe_active_stage.py",args,out,timeout,report)
         if code!=0: raise ValueError("active-use stage refused real runtime receipt; see producer.log")
         m=within(stage,"manifest.json");actual=read_json(m)
         if actual.get("production_activation") is not False or actual.get("receipt_sha256")!=digest(receipt): raise ValueError("invalid stage receipt")
         rows=actual.get("rows",[])
+        if job.get("active_runtime_path"):
+            if actual.get("runtime_path")!=job["active_runtime_path"] or len(rows)!=1 or rows[0].get("runtime_path")!=job["active_runtime_path"]:
+                raise ValueError("active slot manifest identity mismatch")
+            report.update(runtime_path=job["active_runtime_path"],slot_scope_sha256=rows[0].get("slot_scope_sha256"))
         for row in rows:
             if row.get("candidate"):
                 p=within(stage,row["candidate"])
                 if digest(p)!=row.get("output_sha256"): raise ValueError("active stage output SHA mismatch")
+                if row.get("original_copy") and digest(within(stage,row["original_copy"]))!=row.get("runtime_sha256"):
+                    raise ValueError("retained active original SHA mismatch")
         report.update(status="REVIEW_HOLD" if any(r.get("candidate") for r in rows) else "NO_CHANGE_OR_HOLD",
                       stage_manifest=m.relative_to(out).as_posix(),stage_manifest_sha256=digest(m),
                       counts={s:sum(r.get("status")==s for r in rows) for s in ("REVIEW_ONLY","NO_CHANGE","HOLD")})
