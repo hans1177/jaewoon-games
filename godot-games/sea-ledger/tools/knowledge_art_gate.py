@@ -10,6 +10,9 @@ MARKER="knowledge_min_chalk_attempt_v1.json"
 DOC="godot-games/sea-ledger/docs/ART_REQUESTS.json"
 CARD="godot-games/sea-ledger/assets/cards/min_chalk.webp"
 SCHEMA="sea-ledger-knowledge-art-review-v1"
+CONFIG="godot-games/sea-ledger/tools/knowledge_art.json"
+RELEVANT=(CONFIG,"godot-games/sea-ledger/tools/char_design.py","godot-games/sea-ledger/tools/knowledge_art_gate.py",
+          "godot-games/sea-ledger/tools/ai_review_artifact.py",".github/workflows/sea-ledger-build.yml")
 
 def api(path):
     a.require(os.environ.get("GITHUB_REPOSITORY")==a.REPO,"wrong repository")
@@ -46,6 +49,29 @@ def current_missing(ref):
     a.require(status==404,"card already present or lookup not authoritative")
     return blob
 
+def git_blob(raw):
+    return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+
+def source_blobs(ref):
+    blobs={}
+    for path in RELEVANT:
+        obj=get("contents/"+path+"?ref="+ref)
+        blob=obj.get("sha")
+        a.require(obj.get("type")=="file" and isinstance(blob,str) and re.fullmatch("[0-9a-f]{40}",blob),
+                  "relevant producer source unavailable")
+        blobs[path]=blob
+    return blobs
+
+def compatible_source(source):
+    """A queued main run may survive drift only if all relevant source and request blobs are exact."""
+    live=main_ref()
+    blob=current_missing(source)
+    producer=source_blobs(source)
+    if live!=source:
+        a.require(current_missing(live)==blob and source_blobs(live)==producer,
+                  "current canonical or relevant producer source changed")
+    return live,blob,producer
+
 def release_assets():
     release=get("releases/tags/"+TAG)
     a.require(release.get("tag_name")==TAG and release.get("draft") is False and release.get("prerelease") is True,
@@ -81,18 +107,21 @@ def preflight(config,work,mode):
     try:
         a.public_repo()
         source,run,attempt=a.identity(os.environ["GITHUB_SHA"],os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_RUN_ATTEMPT"])
-        a.require(main_ref()==source,"queued source no longer current main")
         cfg=json.loads(Path(config).read_text())
         a.require(cfg.get("kind")=="knowledge_card" and cfg.get("per_run")==1 and cfg.get("model",{}).get("paid") is False and
                   len(cfg.get("subjects",[]))==1 and cfg["subjects"][0].get("id")==ID,"knowledge recipe unavailable")
-        blob=current_missing(source);rid,assets=release_assets()
+        live,blob,producer=compatible_source(source)
+        a.require(git_blob(Path(config).read_bytes())==producer[CONFIG],"local recipe not exact run source")
+        rid,assets=release_assets()
         a.require(not any(ID in str(x.get("name","")).lower() for x in assets),"card already attempted or pending review")
         # Serial workflow group + no-clobber unique existing release asset is a durable one-shot reservation.
         marker=work/MARKER
         proof={"id":ID,"sourceRef":source,"canonicalBlob":blob,"canonicalVerified":True,"asset404":True,"pendingReview":False,
-               "runId":run,"runAttempt":attempt,"runNumber":int(os.environ["GITHUB_RUN_NUMBER"]),"releaseId":rid}
+               "verifiedMainRef":live,"producerBlobs":producer,"runId":run,"runAttempt":attempt,"runNumber":int(os.environ["GITHUB_RUN_NUMBER"]),"releaseId":rid}
+        live2,blob2,producer2=compatible_source(source)
+        a.require(blob2==blob and producer2==producer,"source changed before reservation")
+        proof["verifiedMainRef"]=live2
         marker.write_bytes(json_bytes({**proof,"status":"ATTEMPT_RESERVED_REVIEW_ONLY","activation":False,"automaticRetry":False}))
-        a.require(main_ref()==source and current_missing(source)==blob,"source changed before reservation")
         put(marker)
         rid2,assets2=release_assets();a.require(rid==rid2,"review release changed")
         proof["reservation"]=asset_match(assets2,MARKER,file_receipt(marker))
@@ -137,7 +166,8 @@ def publish(out,proof_path,work,screened):
     proof,row,raw,webp,rr,wr=candidate(out,proof_path)
     work=Path(work);screen=json.loads((work/"screen-input.json").read_text())
     a.require(screen=={"raw":rr,"webp":wr,"decoded":file_receipt(work/"webp-screen.png")},"screen input changed")
-    current=main_ref();a.require(current_missing(current)==proof["canonicalBlob"],"canonical card changed during generation")
+    current,blob,producer=compatible_source(proof["sourceRef"])
+    a.require(blob==proof["canonicalBlob"] and producer==proof["producerBlobs"],"canonical or producer changed during generation")
     rid,assets=release_assets()
     a.require(rid==proof["releaseId"] and asset_match(assets,MARKER,proof["reservation"])==proof["reservation"],"reservation changed")
     a.require(all(ID not in str(x.get("name","")).lower() or x.get("name")==MARKER for x in assets),"another review appeared")
@@ -146,7 +176,10 @@ def publish(out,proof_path,work,screened):
     shutil.copyfile(raw,raw_out);shutil.copyfile(webp,final_out)
     put(raw_out,final_out)
     rid2,assets2=release_assets();a.require(rid2==rid,"release changed")
+    current,blob,producer=compatible_source(proof["sourceRef"])
+    a.require(blob==proof["canonicalBlob"] and producer==proof["producerBlobs"],"card or producer changed before review receipt")
     receipt={"schema":SCHEMA,"id":ID,"sourceRef":proof["sourceRef"],"canonicalBlob":proof["canonicalBlob"],"proof":proof,
+             "verifiedMainRef":proof["verifiedMainRef"],"verifiedPublishMainRef":current,"producerBlobs":producer,
              "runId":proof["runId"],"runAttempt":proof["runAttempt"],"runNumber":proof["runNumber"],"releaseId":rid,
              "raw":asset_match(assets2,raw_out.name,rr),"finalWebp":asset_match(assets2,final_out.name,wr),
              "exposure":{"raw":"NO","webp":"NO"},"modelHashes":row["modelHashes"],"runtimeSha256":row["runtimeSha256"],

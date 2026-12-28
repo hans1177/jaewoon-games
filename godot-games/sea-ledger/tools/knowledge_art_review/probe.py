@@ -14,6 +14,7 @@ class Test(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.work=self.root/"work";self.work.mkdir()
   self.assets=[];self.calls=[]
+  self.producer={n:"e"*40 for n in k.RELEVANT};self.producer[k.CONFIG]=k.git_blob(CFG.read_bytes())
   self.env={"GITHUB_REPOSITORY":a.REPO,"GITHUB_SHA":SOURCE,"GITHUB_RUN_ID":"123","GITHUB_RUN_ATTEMPT":"1","GITHUB_RUN_NUMBER":"456","GITHUB_OUTPUT":str(self.root/"output"),"GITHUB_ENV":str(self.root/"env")}
  def tearDown(self):self.tmp.cleanup()
  def put(self,*paths):
@@ -21,7 +22,7 @@ class Test(unittest.TestCase):
    p=Path(p);self.assertFalse(any(x["name"]==p.name for x in self.assets));self.calls.append(p.name)
    self.assets.append({"name":p.name,"id":len(self.assets)+1,"state":"uploaded","digest":"sha256:"+a.sha(p.read_bytes()),"size":p.stat().st_size})
  def preflight(self,mode):
-  with patch.dict(os.environ,self.env),patch.object(a,"public_repo"),patch.object(k,"main_ref",return_value=SOURCE),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"release_assets",side_effect=lambda:(77,list(self.assets))),patch.object(k,"put",side_effect=self.put):
+  with patch.dict(os.environ,self.env),patch.object(a,"public_repo"),patch.object(k,"main_ref",return_value=SOURCE),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"source_blobs",return_value=self.producer),patch.object(k,"release_assets",side_effect=lambda:(77,list(self.assets))),patch.object(k,"put",side_effect=self.put):
    k.preflight(CFG,self.work,mode)
  def fixture(self):
   self.preflight("schedule");proof=self.work/"knowledge_missing_proof.json";out=self.root/"concepts";raw=out/"_raw";raw.mkdir(parents=True)
@@ -37,6 +38,17 @@ class Test(unittest.TestCase):
    self.assertEqual(k.current_missing(SOURCE),blob)
   with patch.object(k,"api",side_effect=[(200,{"encoding":"base64","content":base64.b64encode(raw).decode(),"sha":blob}),(200,{})]):
    with self.assertRaises(a.Hold):k.current_missing(SOURCE)
+ def test_disjoint_main_drift_allowed(self):
+  live="f"*40
+  with patch.object(k,"main_ref",return_value=live),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"source_blobs",return_value=self.producer):
+   self.assertEqual(k.compatible_source(SOURCE),(live,BLOB,self.producer))
+ def test_relevant_producer_drift_hold(self):
+  modified=dict(self.producer);modified[k.CONFIG]="c"*40
+  with patch.object(k,"main_ref",return_value="f"*40),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"source_blobs",side_effect=[self.producer,modified]):
+   with self.assertRaises(a.Hold):k.compatible_source(SOURCE)
+ def test_current_canonical_drift_hold(self):
+  with patch.object(k,"main_ref",return_value="f"*40),patch.object(k,"current_missing",side_effect=[BLOB,"c"*40]),patch.object(k,"source_blobs",return_value=self.producer):
+   with self.assertRaises(a.Hold):k.compatible_source(SOURCE)
  def test_authoritative_preflight_once(self):
   self.preflight("schedule");self.assertEqual(self.calls,[k.MARKER]);self.assertIn("knowledge_selected=true",(self.root/"output").read_text())
   self.preflight("manual");self.assertEqual(self.calls,[k.MARKER]);self.assertTrue((self.root/"output").read_text().endswith("run_creator=false\n"))
@@ -60,7 +72,7 @@ class Test(unittest.TestCase):
   self.assertEqual(self.calls,[k.MARKER])
  def test_exact_raw_webp_receipt_no_framed_or_artifact(self):
   proof,out=self.fixture();k.screen_prepare(out,proof,self.work)
-  with patch.object(k,"main_ref",return_value=SOURCE),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"release_assets",side_effect=lambda:(77,list(self.assets))),patch.object(k,"put",side_effect=self.put),patch.object(k.subprocess,"run") as post:
+  with patch.object(k,"main_ref",return_value=SOURCE),patch.object(k,"current_missing",return_value=BLOB),patch.object(k,"source_blobs",return_value=self.producer),patch.object(k,"release_assets",side_effect=lambda:(77,list(self.assets))),patch.object(k,"put",side_effect=self.put),patch.object(k.subprocess,"run") as post:
    k.publish(out,proof,self.work,"both-NO")
   self.assertEqual(self.calls,[k.MARKER,"r456_min_chalk_raw.png","r456_min_chalk.webp","r456_min_chalk_receipt.json"])
   receipt=json.loads((self.work/"r456_min_chalk_receipt.json").read_text());self.assertFalse(receipt["activation"]);self.assertEqual(receipt["decision"],"HOLD_REVIEW")
