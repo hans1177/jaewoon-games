@@ -1296,20 +1296,45 @@ func _side(it: Dictionary) -> void:
 	_side_fill(it)
 	if _narrow(): fr.show_pop(true)
 
-func open_post() -> void:
+func open_post(focus := {}) -> void:
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return
 	var p: Control = load("res://scripts/post_ui.gd").new()
+	p.focus = focus
 	sub_view = p
 	add_child(p)
 	p.closed.connect(func():
 		p.queue_free()
-		refresh())
+		refresh()
+		if _arrival_walk_pending: _step_out.call_deferred())
 	p.scene.connect(func(sp):
+		var read: Dictionary = p.sel
 		p.queue_free()
-		_play(sp, open_post))
-	p.go_quests.connect(func():
+		_play(sp, open_post.bind(read)))
+	p.go_route.connect(func(pid):
 		p.queue_free()
+		_guide_route.call_deferred(pid))
+	p.go_quests.connect(func(qid):
+		p.queue_free()
+		# Explicit mail-to-board choice takes precedence over the optional arrival walk.
+		_arrival_walk_pending = false
+		dim.visible = true
+		panel_box.visible = true
 		tab = "quest"
-		refresh())
+		recipe_jump = qid    # 기존 의뢰판의 정확한 ID 우선 표시
+		q_only = "all"
+		page["quest"] = 0
+		picked["quest"] = Quests.text(Quests.by_id(qid), "name")
+		refresh()
+		if _narrow() and fr: fr.show_pop.call_deferred(true))
+
+## 기존 도착 이야기의 마지막 단계에서만 열며 실제 편지를 한 번 추적한다.
+func _focus_arrival_mail() -> bool:
+	var mail: Dictionary = GameState.Post.tracked_mail(port_id)
+	if mail.is_empty(): return false
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return false
+	GameState.Post.clear_mail_track(port_id)
+	open_post(mail)
+	return true
 
 func refresh() -> void:
 	if port_id == "":
@@ -2338,6 +2363,7 @@ func _step_out() -> void:
 		return
 	var m := get_tree().current_scene
 	if m == null or str(m.get("shot_path")) != "" or GameState.no_save: return
+	if _arrival_walk_pending and _focus_arrival_mail(): return
 	_stepped = "%s|%d" % [port_id, GameState.day]
 	open_walk()
 	if is_instance_valid(walk): _arrival_walk_pending = false
