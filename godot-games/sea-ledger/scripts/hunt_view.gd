@@ -61,6 +61,13 @@ var stamp := ""
 var stamp_t := 0.0
 var over := false
 var hunted0: Dictionary
+var dog: Node3D
+var dog_speed := 0.0
+var dog_next_hint := 3.0
+var dog_hint_end := 0.0
+var dog_dir := Vector2.ZERO
+var dog_sniff_pending := false
+var foot_y := INF
 
 
 func open(r: Dictionary) -> void:
@@ -72,6 +79,7 @@ func open(r: Dictionary) -> void:
 	var nar := UISkin.small()
 	vp = View.world(self)
 	ex = Scene.new()
+	ex.hunt_wading = true
 	vp.add_child(ex)
 	var land := {}
 	for g in GROUND:
@@ -98,7 +106,7 @@ func open(r: Dictionary) -> void:
 	pad = Pad.new()
 	pad.keys = [{"id": "shoot", "label": "PP_SHOOT", "icon": "shoot", "at": Vector2(92, 104), "r": 56, "axis": JOY_AXIS_TRIGGER_RIGHT},
 		{"id": "crouch", "label": "PP_CROUCH", "icon": "crouch", "at": Vector2(214, 72), "r": 38, "joy": JOY_BUTTON_B, "key": KEY_C, "toggle": true}]
-	pad.keys.append({"id": "dodge", "label": "LB_DODGE", "icon": "dodge", "at": Vector2(82, 229), "r": 38, "joy": JOY_BUTTON_X, "key": KEY_R})
+	pad.keys.append({"id": "dodge", "label": "LB_DODGE", "icon": "dodge", "plate": true, "at": Vector2(82, 229), "r": 38, "joy": JOY_BUTTON_X, "key": KEY_R})
 	var ok_arms := unlocked()
 	arm = str(L._load_settings().get("hunt_arm", "")) if not run.get("lesson", false) else "bow"
 	if not ok_arms.has(arm): arm = ok_arms[-1]
@@ -128,6 +136,7 @@ func open(r: Dictionary) -> void:
 	ask.pressed.connect(_teach)
 	add_child(ask)
 	px = ex.path_x(z)
+	_open_dog(nar)
 	_gun()
 	_arm_key()
 	for q in ["crossbow", "gun"]:   # 새 무기를 물려받은 첫날
@@ -858,6 +867,7 @@ func _process(d: float) -> void:
 		load_t = maxf(0.0, load_t - d)
 		hold = hold + d if aiming else 0.0
 		_move(d)
+		_tick_dog(d)
 		_bow_tick()
 		_fly(d)
 		for b in beasts:
@@ -882,6 +892,77 @@ func _process(d: float) -> void:
 				ex.wild.part(i + 1, beasts[i].n.global_position, maxf(0.8, float(beasts[i].len) * 0.8), 0.9)
 
 
+## 입양한 실제 동료가 곁에서 냄새를 맡는다. 사냥감 추가·피해·보상·저장은 건드리지 않는다.
+func _open_dog(nar: bool) -> void:
+	if GameState.saga.get("pet", {}).is_empty() or not Beast.has("dog"): return
+	dog = load("res://scripts/puppy_view.gd").make(ex, 5 if nar else 10)
+	dog.body.ground = ex.ground
+	dog.body.mood = "happy"
+	dog.position = Vector3(px - 1.6, ex.ground(px - 1.6, z - 2.2), z - 2.2)
+	dog.rotation.y = PI
+
+
+static func scent_direction(dir: Vector2, angle: float) -> String:
+	var front := dir.dot(Vector2(-sin(angle), -cos(angle)))
+	var side := dir.dot(Vector2(cos(angle), -sin(angle)))
+	if front > 0.707: return "FRONT"
+	if front < -0.707: return "BACK"
+	return "RIGHT" if side > 0.0 else "LEFT"
+
+
+func _scent() -> Vector2:
+	var best := 32.0
+	var found := Vector2.ZERO
+	for b in beasts:
+		if b.st not in ["graze", "walk", "alert"] or not is_instance_valid(b.n): continue
+		var at: Vector3 = b.n.position
+		var to := Vector2(at.x - px, at.z - z)
+		# 공중의 새·죽은 짐승·맹수 공격은 땅의 흔적으로 거짓 안내하지 않는다.
+		if float(b.get("up", 0.0)) > 1.0 or to.length() < 5.0 or to.length() >= best: continue
+		best = to.length()
+		found = to.normalized()
+	return found
+
+
+func _tick_dog(d: float) -> void:
+	if not is_instance_valid(dog): return
+	var me := Vector2(px, z)
+	var front := Vector2(-sin(yaw), -cos(yaw))
+	var side := Vector2(cos(yaw), -sin(yaw))
+	if t >= dog_next_hint and not aiming and not coach.active() and msg_t <= 0.0 and vel.length() < 1.7:
+		dog_next_hint = t + 8.0
+		var scent := _scent()
+		if scent != Vector2.ZERO:
+			dog_dir = scent
+			dog_hint_end = t + 3.4
+			dog_sniff_pending = true
+			_say(L.t("HV_DOG_" + scent_direction(scent, yaw)))
+			if Sfx.streams.has("dog_bark"): Sfx.play("dog_bark", -12.0)
+	var tracking := t < dog_hint_end and not aiming
+	var target := me + (dog_dir * 3.1 - side * 1.2 if tracking else front * (1.6 if aiming else 2.4) - side * 1.9)
+	target.x = clampf(target.x, -FAR, FAR)
+	target.y = clampf(target.y, DEEP, 18.0)
+	var from := Vector2(dog.position.x, dog.position.z)
+	var to := target - from
+	if not tracking: dog_sniff_pending = false
+	# 따라가야 할 땐 냄새 맡기 동작을 자연스럽게 걷기로 이어 준다.
+	if dog.busy() and to.length() <= 1.1: return
+	dog_speed = move_toward(dog_speed, clampf(to.length() * 1.6, 0.0, 5.2) if to.length() > 0.45 else 0.0, d * 6.0)
+	if dog_speed > 0.12 and to.length() > 0.30:
+		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(to.x, to.y), 1.0 - exp(-6.0 * d))
+		var step := to.limit_length(dog_speed * d * (0.70 if ex.stream_depth(from.x, from.y) > 0.08 else 1.0))
+		var pos := from + step
+		dog.position = Vector3(pos.x, ex.ground(pos.x, pos.y), pos.y)
+		dog.move(step.length() / maxf(d, 0.001))
+	elif tracking and dog_sniff_pending:
+		dog_sniff_pending = false
+		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(dog_dir.x, dog_dir.y), 1.0 - exp(-6.0 * d))
+		dog.play("sniff", 0.28)
+	elif not dog.busy():
+		dog.move(0.0)
+	dog.gaze = Vector3(me.x + dog_dir.x * 5.0, dog.position.y + 0.45, me.y + dog_dir.y * 5.0) if tracking else Vector3(px, dog.position.y + 1.2, z)
+
+
 func _move(d: float) -> void:
 	var vs := size
 	if pad.dev == "mouse":
@@ -902,22 +983,27 @@ func _move(d: float) -> void:
 	if Input.is_action_pressed("throttle_up"): mv.y = maxf(mv.y, 1.0)
 	var low: bool = pad.held("crouch")
 	var top := (1.5 if low else 3.6) * (0.25 if aiming else 1.0)
+	# 실제 물 깊이에 맞춰 발걸음만 무거워진다. 강제 벽·순간이동 없음.
+	top *= lerpf(1.0, 0.64, smoothstep(0.04, 0.34, ex.stream_depth(px, z)))
 	var want := (Vector2(-sin(yaw), -cos(yaw)) * mv.y + Vector2(cos(yaw), -sin(yaw)) * mv.x).limit_length(1.0) * top
 	if t - dodge_at < DODGE.invuln: want = dodge_dir * 9.0
 	vel = vel.lerp(want, 1.0 - exp(-13.0 * d))
 	var was := Vector2(px, z)
 	px = clampf(px + vel.x * d, -FAR, FAR)
 	z = clampf(z + vel.y * d, DEEP, 18.0)
-	if ex.has_stream() and absf(px - ex.stream_x(z)) < 1.7: px = ex.stream_x(z) + 1.7 * signf(was.x - ex.stream_x(was.y))   # 개울은 건너지 않는다
 	walked += was.distance_to(Vector2(px, z))
 	creep = move_toward(creep, clampf(vel.length() / 3.6, 0.0, 1.0) * (0.45 if low else 1.0), d * 5.0)
 	stoop = lerpf(stoop, 0.55 if low else 0.0, 1.0 - exp(-7.0 * d))
 	var b0 := bob
 	bob += vel.length() * d * 2.6
-	if floori(bob / PI) != floori(b0 / PI): Sfx.play("rustle", (-22.0 if low else -11.0), randf_range(0.8, 1.15))
+	if floori(bob / PI) != floori(b0 / PI) and was.distance_to(Vector2(px, z)) > 0.01:
+		var wet: bool = ex.stream_depth(px, z) > 0.08
+		Sfx.play("splash" if wet else "rustle", (-22.0 if low else -11.0), randf_range(0.8, 1.15))
 	var x := px
 	var y: float = maxf(ex.ground(x, z), ex.ground(x, z - 1.0))
-	cam.position = Vector3(x, y + 1.58 - stoop + sin(bob) * 0.035 * creep, z)
+	# 급한 둑에서도 눈높이는 부드럽게 연결하되 지면 속으로 내려가지 않는다.
+	foot_y = y if is_inf(foot_y) else clampf(lerpf(foot_y, y, 1.0 - exp(-12.0 * d)), y - 0.12, y + 0.20)
+	cam.position = Vector3(x, foot_y + 1.58 - stoop + sin(bob) * 0.035 * creep, z)
 	cam.rotation = Vector3(pitch + flash * 0.03 + randf_range(-1, 1) * shake * 0.012, yaw + randf_range(-1, 1) * shake * 0.012, sin(t * 0.8) * 0.004)
 	cam.fov = lerpf(cam.fov, 34.0 if aiming else 62.0, clampf(d * 7.0, 0, 1))
 	gun.visible = true
