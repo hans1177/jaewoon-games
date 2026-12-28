@@ -34,14 +34,14 @@ func _ready() -> void:
 		_scoreboard(w)
 	peek_b = UISkin.button(L.t("TB_PEEK"), "ink", Vector2(176, 50) * maxf(u, 0.72))
 	peek_b.add_theme_font_size_override("font_size", int(16 * maxf(u, 0.75)))
-	peek_b.position = Vector2(size.x - peek_b.custom_minimum_size.x - 12, size.y - peek_b.custom_minimum_size.y - 12)
+	peek_b.position = Vector2(size.x - peek_b.custom_minimum_size.x - 12, size.y - peek_b.custom_minimum_size.y - (6 if u < 0.7 else 12))
 	peek_b.pressed.connect(_peek)
 	top.add_child(peek_b)
 	_play.call_deferred()
 
 # ---------- 화첩: 왼쪽 = 나, 오른쪽 = 상대 ----------
 func _slot_rect(w: int, i: int) -> Rect2:
-	return at(Rect2(18 if w == 0 else 1082, 172 + i * 118, 180, 110))
+	return at(Rect2(18 if w == 0 else 1082, (183 if u < 0.7 else 172) + i * 118, 180, 110))
 
 func _album(w: int) -> void:
 	for i in 4:
@@ -71,7 +71,7 @@ func _album(w: int) -> void:
 		album[w][k] = p
 	if w == 0:   # 몇 장이면 몇 점인지 늘 보이게
 		var how := text(L.t("TR_SCORE"), 15, Color(1.0, 0.90, 0.66))
-		how.position = pt(Vector2(18, 172 + 4 * 118 + 2))
+		how.position = pt(Vector2(18, (183 if u < 0.7 else 172) + 4 * 118 + 2))
 		how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		how.size.x = 186 * u if u > 0.7 else 158 * u
 		how.add_theme_constant_override("line_spacing", -3)
@@ -79,34 +79,51 @@ func _album(w: int) -> void:
 
 ## Actual rules points: threshold score first; stop value shows bonuses/multipliers separately.
 func _scoreboard(w: int) -> void:
-	var r := at(Rect2(18 if w == 0 else 1082, 70, 180, 100))
+	var narrow := u < 0.7
+	var r := at(Rect2(18 if w == 0 else 1082, 77 if narrow else 70, 180, 100))
 	var panel := _panel(r.size, Color(0.06, 0.10, 0.13, 0.96), Color(0.84, 0.67, 0.34), 2)
 	panel.position = r.position
 	add_child(panel)
 	var who := text(L.t("TB_MY_SCORE" if w == 0 else "TB_RIVAL_SCORE"), 18, CREAM, true)
-	who.position = Vector2(0, 0)
-	who.size = Vector2(r.size.x, 22 * u)
+	who.clip_text = true
 	who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(who)
 	var points := text("0", 38, Color(1.0, 0.86, 0.42), true)
 	points.add_theme_font_size_override("font_size", maxi(24, int(38 * u)))
-	points.position = Vector2(0, 26 * u)
-	points.size = Vector2(r.size.x, 46 * u)
+	points.clip_text = true
 	points.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	points.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	panel.add_child(points)
 	totals.append(points)
 	var final := text("", 15, CREAM)
-	final.position = Vector2(0, 75 * u)
-	final.size = Vector2(r.size.x, 23 * u)
+	final.clip_text = true
 	final.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	final.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	panel.add_child(final)
 	stop_totals.append(final)
+	# The native font minimum heights, not scaled nominal y positions, determine the two rows.
+	var head_h := who.get_minimum_size().y
+	var row_y := head_h + 1.0
+	panel.size.y = maxf(r.size.y, row_y + points.get_minimum_size().y)
+	who.position = Vector2.ZERO
+	who.size = Vector2(r.size.x, head_h)
+	var half := r.size.x * 0.46
+	points.position = Vector2(0, row_y)
+	points.size = Vector2(half, panel.size.y - row_y)
+	final.position = Vector2(half, row_y)
+	final.size = Vector2(r.size.x - half, panel.size.y - row_y)
+
+func _stop_fit(l: Label) -> void:
+	var fs := maxi(12, int(15 * maxf(u, 0.66)))
+	var w := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > l.size.x - 2.0: fs = maxi(10, int(float(fs) * (l.size.x - 2.0) / w))
+	l.add_theme_font_size_override("font_size", fs)
 
 func _score() -> void:
 	for w in 2:
 		totals[w].text = str(R.points(st.got[w]))
 		stop_totals[w].text = L.t("TB_IF_STOP", {"n": R.final(st, w)})
+		_stop_fit(stop_totals[w])
 		var ks := R.kans(st.got[w])
 		for k in album[w]:
 			var on := ks.has(k)
@@ -143,7 +160,7 @@ func _tile(c: int, up: bool) -> Control:
 	return t
 
 func _hand_at(i: int, n: int) -> Vector2:
-	return pt(Vector2(640 + (i - (n - 1) * 0.5) * 134, 606))
+	return pt(Vector2(640 + (i - (n - 1) * 0.5) * 134, 600))
 
 func _floor_slot(c: int) -> int:
 	if not slot.has(c):
@@ -156,11 +173,11 @@ func _floor_rows() -> int:
 	return maxi(2, 1 + int(slot.values().max()) / 5) if not slot.is_empty() else 2
 
 func _floor_scale() -> float:
-	return minf(FLOOR_SZ.x / HAND_SZ.x, 325.0 / float(_floor_rows()) / HAND_SZ.y)
+	return minf(FLOOR_SZ.x / HAND_SZ.x, 315.0 / float(_floor_rows()) / HAND_SZ.y)
 
 func _floor_at(c: int) -> Vector2:
 	var s := _floor_slot(c)
-	var h := 325.0 / float(_floor_rows())
+	var h := 315.0 / float(_floor_rows())
 	return pt(Vector2(282 + (s % 5) * 140, 155 + (float(s / 5) + 0.5) * h))
 
 func _lay() -> void:
