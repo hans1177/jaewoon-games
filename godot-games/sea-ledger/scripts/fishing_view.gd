@@ -4,7 +4,7 @@ extends Control
 signal finished(result: Dictionary)
 
 const Net = preload("res://scripts/net_cloth.gd")
-const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_herring", "대구": "zoo_cod_original", "고등어": "zoo_mackerel_original", "연어": "zoo_salmon", "참치": "zoo_tuna", "가다랑어": "zoo_tuna", "만새기": "zoo_mahi", "도미": "zoo_mackerel", "농어": "zoo_cod", "조기": "zoo_mackerel"}
+const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_herring", "대구": "zoo_cod_original", "고등어": "zoo_mackerel_original", "연어": "zoo_salmon_original", "참치": "zoo_tuna_original", "가다랑어": "zoo_tuna", "만새기": "zoo_mahi_original", "도미": "zoo_mackerel", "농어": "zoo_cod", "조기": "zoo_mackerel"}
 const HAUL := 3.3
 const Pad = preload("res://scripts/play_pad.gd")
 const Coach = preload("res://scripts/coach.gd")
@@ -282,7 +282,7 @@ func _model(kind: String, long: float) -> Node3D:
 	n.position = -bb.get_center() * k
 	for a in n.find_children("*", "AnimationPlayer", true, false):
 		if not a.get_animation_list().is_empty():
-			var original_fish: bool = kind in ["청어", "대구", "고등어"] and a.has_animation("Swim_Slow")
+			var original_fish: bool = kind in ["청어", "대구", "고등어", "연어", "참치", "만새기"] and a.has_animation("Swim_Slow")
 			var nm: String = "Swim_Slow" if original_fish else a.get_animation_list()[0]
 			a.get_animation(nm).loop_mode = Animation.LOOP_LINEAR
 			a.play(nm, -1, 1.0 if original_fish else 2.0)

@@ -1,0 +1,205 @@
+{
+  "renderer": "Godot 4.3 OpenGL compatibility isolated native fixture",
+  "approval": "HOLD",
+  "producer_sha256": "6bd718f9765f4839c19da2fa310ab342af815b203668b5ab10eaeccf392a8345",
+  "results": [
+    {
+      "species": "wildduck",
+      "lod": "master",
+      "sha256": "2b7216e22ea0ba53ef69852658d0425a0f043c2a44ff638127dd7a47045803ec",
+      "triangles": 45448,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04420466721058..0.04499999061227 swing_max=0.08807326108217 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.73676, 14.2141)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.03107, 6.371796)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.403656, 3.916336)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.54648, 27.93536)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.64496, 12.52264)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.5506, 7.696869)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.47351, 28.42819)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.06213, 12.74359)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.80731, 7.832672)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(105.093, 55.87073)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.28992, 25.04529)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.1012, 15.39374)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=45448 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    },
+    {
+      "species": "wildduck",
+      "lod": "pc",
+      "sha256": "fb412d1b97af39a412d270d047f0f24c6360ac9f345402c1a01fdedbf508618c",
+      "triangles": 10884,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04420466721058..0.04499999061227 swing_max=0.08807326108217 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.73654, 14.2253)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.03107, 6.378021)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.403656, 3.920395)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.54605, 27.95736)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.64496, 12.53488)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.5506, 7.704849)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.47308, 28.45059)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.06213, 12.75604)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.80731, 7.84079)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(105.0921, 55.91472)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.28992, 25.06976)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.1012, 15.4097)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=10884 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    },
+    {
+      "species": "wildduck",
+      "lod": "mobile",
+      "sha256": "e40759078ad414554eb1794c3766cb16038ea7786b1ec71c6486f93ae82808d0",
+      "triangles": 4424,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04420466721058..0.04499999061227 swing_max=0.08807326108217 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(26.73654, 14.2381)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(12.03107, 6.385544)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(7.403656, 3.925369)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(52.54605, 27.98251)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(23.64496, 12.54967)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(14.5506, 7.714615)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(53.47308, 28.4762)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(24.06213, 12.77109)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(14.80731, 7.850739)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(105.0921, 55.96503)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(47.28992, 25.09933)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(29.1012, 15.42923)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=4424 morph=1 flap_wrist_delta=0.3817158639431"
+      ]
+    },
+    {
+      "species": "duck",
+      "lod": "master",
+      "sha256": "5ee98026c9e5d28d20be395edd753943372b57f1f30296c5ca2faf863ce89936",
+      "triangles": 45314,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04335179179907..0.0460648573935 swing_max=0.09238337725401 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(31.34668, 14.32816)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(14.10532, 6.42218)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(8.680084, 3.947159)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(61.60648, 28.15953)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(27.72156, 12.62169)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(17.05917, 7.757446)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(62.69336, 28.65631)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(28.21063, 12.84436)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(17.36017, 7.894318)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(123.213, 56.31906)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(55.44312, 25.24338)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(34.11835, 15.51489)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=45314 morph=1 flap_wrist_delta=0.37482693791389"
+      ]
+    },
+    {
+      "species": "duck",
+      "lod": "pc",
+      "sha256": "fe19ad8d12e45d66e54e1c994e953f2a6d1f6cdf55d733c38b26954d8737ceee",
+      "triangles": 10756,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04335179179907..0.0460648573935 swing_max=0.09238337725401 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(31.34668, 14.34929)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(14.10526, 6.432022)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(8.680084, 3.953278)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(61.60645, 28.20106)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(27.72147, 12.64102)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(17.05917, 7.76947)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(62.69336, 28.69858)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(28.21051, 12.86404)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(17.36017, 7.906555)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(123.2129, 56.40211)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(55.44293, 25.28204)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(34.11835, 15.53894)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=10756 morph=1 flap_wrist_delta=0.37482693791389"
+      ]
+    },
+    {
+      "species": "duck",
+      "lod": "mobile",
+      "sha256": "e0cec4018e2654bc03e8da0df2abf2e533605e65cb4297c365b86684a17632bc",
+      "triangles": 4296,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04335179179907..0.0460648573935 swing_max=0.09238337725401 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(31.3461, 14.31558)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(14.10526, 6.414215)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(8.680084, 3.941803)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(61.60532, 28.1348)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(27.72147, 12.60602)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(17.05917, 7.746933)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(62.6922, 28.63116)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(28.21051, 12.82843)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(17.36017, 7.883606)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(123.2106, 56.26959)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(55.44293, 25.21204)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(34.11835, 15.49387)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=4296 morph=1 flap_wrist_delta=0.37482693791389"
+      ]
+    },
+    {
+      "species": "goose",
+      "lod": "master",
+      "sha256": "604bb8636ede70ef6c3d5f485fda5f2c6215932aab01680a7988c4b5526af1f7",
+      "triangles": 45320,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04204312339425..0.05576429516077 swing_max=0.0811672359705 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(34.69577, 18.96126)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(15.61255, 8.501404)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(9.607605, 5.225555)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(68.18854, 37.26507)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(30.68375, 16.70804)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(18.88208, 10.26996)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(69.39154, 37.92252)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(31.2251, 17.00281)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(19.21521, 10.45111)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(136.3771, 74.53014)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(61.36749, 33.41608)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(37.76416, 20.53992)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=45320 morph=1 flap_wrist_delta=0.32982754707336"
+      ]
+    },
+    {
+      "species": "goose",
+      "lod": "pc",
+      "sha256": "e50ef532dabb7cedc80405e93ed1d79307918dd6beddbff3aa07192d828c702f",
+      "triangles": 10756,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04204312339425..0.05576429516077 swing_max=0.0811672359705 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(34.69577, 18.97728)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(15.61255, 8.511276)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(9.607605, 5.232147)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(68.18854, 37.29655)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(30.68375, 16.72742)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(18.88208, 10.28288)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(69.39154, 37.95456)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(31.2251, 17.02255)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(19.21521, 10.46429)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(136.3771, 74.59311)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(61.36749, 33.45483)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(37.76416, 20.56577)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=10756 morph=1 flap_wrist_delta=0.32982754707336"
+      ]
+    },
+    {
+      "species": "goose",
+      "lod": "mobile",
+      "sha256": "57108c91967ceb7052f3234d0a7fd982bf83abfeb9a344ac3f58635c033f02b3",
+      "triangles": 4296,
+      "native_lines": [
+        "WALK_FEET stance_y_range=0.04204312339425..0.05576429516077 swing_max=0.0811672359705 normalized units",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=7.2 px=(34.69577, 18.97728)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=16 px=(15.61255, 8.511276)",
+        "ACTUAL_CAMERA (800, 360) fov=62 dist=26 px=(9.607605, 5.232147)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=7.2 px=(68.18854, 37.29655)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=16 px=(30.68375, 16.72742)",
+        "ACTUAL_CAMERA (800, 360) fov=34 dist=26 px=(18.88208, 10.28288)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=7.2 px=(69.39154, 37.95456)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=16 px=(31.2251, 17.02255)",
+        "ACTUAL_CAMERA (1280, 720) fov=62 dist=26 px=(19.21521, 10.46429)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=7.2 px=(136.3771, 74.59311)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=16 px=(61.36749, 33.45483)",
+        "ACTUAL_CAMERA (1280, 720) fov=34 dist=26 px=(37.76416, 20.56577)",
+        "NATIVE_AVIAN_PASS joints=58 clips=14 tris=4296 morph=1 flap_wrist_delta=0.32982754707336"
+      ]
+    }
+  ]
+}

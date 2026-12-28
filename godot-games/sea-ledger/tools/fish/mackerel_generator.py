@@ -161,25 +161,8 @@ eye(1);eye(-1)
 from mesh_repair import repair_parts
 meshes, mesh_repair_receipt=repair_parts(meshes,len(bones))
 # Write exact standalone glTF binary + native animations.
-class GLB:
- def __init__(self):
-  self.raw=bytearray();self.j={"asset":{"version":"2.0","generator":"Sea Ledger independent mackerel reference loft/skin bake 1"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[],"meshes":[],"materials":[],"skins":[],"animations":[],"accessors":[],"bufferViews":[],"buffers":[{}],"images":[],"textures":[],"samplers":[{"wrapS":33071,"wrapT":33071,"magFilter":9729,"minFilter":9987}]}
- def view(self,b,t=None):
-  while len(self.raw)%4:self.raw.append(0)
-  o=len(self.raw);self.raw.extend(b);v={"buffer":0,"byteOffset":o,"byteLength":len(b)}
-  if t:v["target"]=t
-  self.j["bufferViews"].append(v);return len(self.j["bufferViews"])-1
- def acc(self,a,ty,ct,t=None,mm=False):
-  a=np.ascontiguousarray(a);v=self.view(a.tobytes(),t);d={"bufferView":v,"componentType":ct,"count":len(a),"type":ty}
-  if mm:d.update(min=np.atleast_1d(a.min(0)).tolist(),max=np.atleast_1d(a.max(0)).tolist())
-  self.j["accessors"].append(d);return len(self.j["accessors"])-1
- def tx(self,p,mt):
-  v=self.view(open(p,"rb").read());self.j["images"].append({"bufferView":v,"mimeType":mt,"name":os.path.basename(p)});self.j["textures"].append({"source":len(self.j["images"])-1,"sampler":0});return len(self.j["textures"])-1
- def save(self,p):
-  while len(self.raw)%4:self.raw.append(0)
-  self.j["buffers"][0]["byteLength"]=len(self.raw);b=json.dumps(self.j,separators=(",",":")).encode();b+=b" "*(-len(b)%4)
-  open(p,"wb").write(struct.pack("<4sII",b"glTF",2,12+8+len(b)+8+len(self.raw))+struct.pack("<I4s",len(b),b"JSON")+b+struct.pack("<I4s",len(self.raw),b"BIN\0")+self.raw)
-g=GLB();j=g.j
+from fish_gltf import GLB
+g=GLB('Sea Ledger independent mackerel reference loft/skin bake 1');j=g.j
 bodytex=g.tx(D+"/mackerel_skin_bake.jpg","image/jpeg");fintex=g.tx(D+"/mackerel_fin_bake.jpg","image/jpeg");normaltex=g.tx(D+"/mackerel_skin_normal.png","image/png")
 j["materials"]=[{"name":"Baked Atlantic mackerel scales","pbrMetallicRoughness":{"baseColorTexture":{"index":bodytex},"metallicFactor":0,"roughnessFactor":.37},"normalTexture":{"index":normaltex,"scale":.35}},{"name":"Reference baked fins","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.64}},{"name":"Reference baked glossy eyes","doubleSided":True,"pbrMetallicRoughness":{"baseColorTexture":{"index":fintex},"metallicFactor":0,"roughnessFactor":.28}}]
 j["nodes"].append({"name":"zoo_mackerel","children":[1]})
@@ -204,33 +187,13 @@ for mat in range(3):
  primitives.append({"attributes":att,"indices":g.acc(t.reshape(-1).astype("<u2"),"SCALAR",5123,34963),"material":mat})
 j["meshes"].append({"name":"Herring skinned batched","primitives":primitives})
 j["nodes"].append({"name":"Herring mesh","mesh":0,"skin":0});j["nodes"][0]["children"].append(len(j["nodes"])-1)
-def quat_axis(a,axis):
- v=np.zeros(4);v[axis]=math.sin(a/2);v[3]=math.cos(a/2);return v
-# Loop clips use an integer cycle count with identical endpoint. Nonloops add envelope and turn/pitch.
+from swim_motion import add_swim_clips
 clips={"Idle":(3.0,2,.10,0,0,True),"Idle_Look":(2.0,1,.12,.10,0,True),"Swim_Slow":(.95,2,.24,0,0,True),"Swim_Fast":(.65,2,.39,0,0,True),"Swim_Start":(1.0,2,.32,0,0,False),"Swim_Stop":(1.0,2,.26,0,0,False),"Turn_L":(1.2,2,.25,.35,0,False),"Turn_R":(1.2,2,.25,-.35,0,False),"Feed":(1.5,2,.15,0,.10,True),"Alert":(.8,1,.28,0,.07,False),"Flee_Start":(.55,2,.60,.16,0,False),"Surface":(.95,2,.24,0,-.20,False),"Dive":(.95,2,.24,0,.20,False)}
-for name,(dur,cycles,amp,turn,pitch,loop) in clips.items():
- tt=np.linspace(0,dur,int(dur*30)+1,dtype=np.float32);u=tt/dur
- an={"name":name,"samplers":[],"channels":[]};ti=g.acc(tt,"SCALAR",5126,mm=True)
- for bi,bone in enumerate(bones):
-  bname=bone[0];arr=[]
-  for z in u:
-   envelope=1.0
-   if name=="Swim_Start":envelope=.12+.88*z
-   elif name=="Swim_Stop":envelope=1-.88*z
-   elif not loop:envelope=max(0.0,math.sin(math.pi*float(z)))**.65
-   wave=2*math.pi*cycles*z
-   if 1<=bi<=7:
-    ratio=max(0,(bi-1)/6);ang=amp*ratio**1.4*math.sin(wave-ratio*2.3)*envelope+(turn*ratio*.35*envelope)
-    arr.append(quat_axis(ang,1))
-   elif bi==0:arr.append(quat_axis(pitch*(math.sin(math.pi*z) if not loop else math.sin(wave)),0))
-   else:
-    sign=-1 if bname.endswith("_r") else 1;ang=sign*(.045+.09*amp)*math.sin(wave+bi*.45)*envelope
-    arr.append(quat_axis(ang,2 if bname.startswith(("pectoral","pelvic")) else 1))
-  ai=g.acc(np.array(arr,dtype="<f4"),"VEC4",5126);an["samplers"].append({"input":ti,"output":ai,"interpolation":"LINEAR"});an["channels"].append({"sampler":len(an["samplers"])-1,"target":{"node":bi+1,"path":"rotation"}})
- j["animations"].append(an)
+add_swim_clips(g,j,bones,clips,1.4)
 g.save(D+"/zoo_mackerel_original.glb")
 receipt={"species":"Scomber scombrus (Atlantic mackerel)","sourceReferenceSha256":hashlib.sha256(raw_ref).hexdigest(),"sourceReferenceLibrary":"libfile_d463d454575881919f0bbf2e4c81458e","created":"Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions","license":"PROJECT_ORIGINAL_ART","aiDisclosure":"Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required","noRobloxSource":True,"triangles":sum(len(m[2]) for m in meshes),"meshes":1,"materialSurfaces":3,"sourceMeshParts":len(meshes),"bones":len(bones),"clips":list(clips),"bodyTexture":"1024x512 circumferential side/top bake","finTexture":"1024x418 nearest-filled side projection","normalTexture":"512x256 band-limited source scale detail","status":"REVIEW_ONLY"}
 receipt["numericRepair"]=mesh_repair_receipt
+receipt["motionRecipe"]={"fps":30,"axialStiffnessPower":1.4,"swimSlowSeconds":clips["Swim_Slow"][0],"swimFastSeconds":clips["Swim_Fast"][0],"source":"own parametric bone rotations; runtime displacement not implied"}
 receipt["glbSha256"]=hashlib.sha256(open(D+"/zoo_mackerel_original.glb","rb").read()).hexdigest();receipt["bytes"]=os.path.getsize(D+"/zoo_mackerel_original.glb")
 json.dump(receipt,open(D+"/mackerel_receipt.json","w"),indent=2);print(json.dumps(receipt,ensure_ascii=False))
 

@@ -28,6 +28,11 @@ var local_environment: Environment
 var local_sun: DirectionalLight3D
 var local_weather_port := ""
 var local_weather_day := -1
+var local_weather_id := "clear"
+var helm_weather_id := "clear"
+var weather_visual: Node3D
+var _weather_settings_t := 0.0
+var _weather_reduced := false
 var trail: Array = []        # 항적 점 [x, z, 생성 시각, 속도]
 var trail_timer := 0.0
 var bow_spray: CPUParticles3D
@@ -1113,6 +1118,7 @@ func _refresh_local_weather() -> void:
 	if local_weather_day == day and local_weather_port == pid:
 		return
 	var w := Voyage.weather(day,pid)
+	local_weather_id = str(w.id)
 	LocalWeatherVisual.apply(str(w.id),local_environment,local_sun,ocean_mat)
 	sea_state = {"calm": 0.45, "storm": 1.75, "rain": 1.2, "head": 1.15}.get(str(w.id), 0.9)
 	ocean_mat.set_shader_parameter("sea_state", sea_state)
@@ -1773,11 +1779,34 @@ func _apply_quality() -> void:
 		(n as DirectionalLight3D).directional_shadow_max_distance = 120.0
 	Engine.max_fps = 30
 
+## Visual weather follows the actual local/helm/cinema state, not an extra weather roll.
+func _tick_weather_visual(delta: float) -> void:
+	if not is_instance_valid(cam): return
+	var fx = preload("res://scripts/continuous_vfx.gd")
+	var cinematic: String = str(cinema.kind) if is_instance_valid(cinema) and cinema.active() else ""
+	var event: String = fx.route(local_weather_id, cinematic, helm_visual, helm_weather_id)
+	if (is_instance_valid(title_ui) and title_ui.visible and not shot_title) or (is_instance_valid(map_ui) and map_ui.visible):
+		event = ""
+	if not is_instance_valid(weather_visual):
+		if event == "": return
+		weather_visual = fx.new()
+		weather_visual.name = "ContinuousWeatherVisual"
+		cam.add_child(weather_visual)
+		_weather_settings_t = 0.0
+	_weather_settings_t -= delta
+	if _weather_settings_t <= 0.0:
+		var settings := L._load_settings()
+		_weather_reduced = bool(settings.get("reduced_motion",false)) or bool(settings.get("reduce_motion",false))
+		_weather_settings_t = 0.5
+	weather_visual.configure(event, quality == "low" or UISkin.small(), load("res://scripts/quiet.gd").gfx(), _weather_reduced)
+	if event != "": weather_visual.camera_frustum(cam)
+
 # [자동 화질] 느린 기기(내장 그래픽)에서 2초 평균이 45 아래면 티가 덜 나는 것부터 한 단계씩 끈다. 노트북 실측(인텔 UHD 20프레임)으로 만든 순서.
 var auto_tier := 0
 var _fps_t := -3.0
 var _fps_n := 0
 func _process(delta: float) -> void:
+	_tick_weather_visual(delta)
 	if not sea_defaults.is_empty() or (shot_path != "") or auto_tier >= 5:
 		return
 	_fps_t += delta

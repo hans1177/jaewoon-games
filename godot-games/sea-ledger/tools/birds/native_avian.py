@@ -15,7 +15,7 @@ import xatlas
 cli=argparse.ArgumentParser(description='Reference-only independent Godot duck family creator')
 cli.add_argument('--reference',type=Path,required=True)
 cli.add_argument('--output',type=Path,required=True)
-cli.add_argument('--species',choices=['wildduck','duck'],required=True)
+cli.add_argument('--species',choices=['wildduck','duck','goose'],required=True)
 cli.add_argument('--lod',choices=['pc','mobile','master'],default='pc')
 cli.add_argument('--hidden-reference',type=Path,default=None,help='Optional image with separated rear on left and underside on right; absent keeps hidden surfaces HOLD')
 cli.add_argument('--core-master',type=Path,default=None,help='Exact producer-emitted high-resolution body core OBJ; PC/mobile only')
@@ -26,7 +26,8 @@ cli.add_argument('--repair-pass',type=int,choices=[0,1,2],default=0)
 cli.add_argument('--repair-reason',default='initial')
 args=cli.parse_args();photo=args.reference.resolve();out=args.output.resolve();MOBILE=args.lod=='mobile';MASTER=args.lod=='master';REPAIR=args.repair_pass;BILL_REPAIR=bool(REPAIR and ('bill' in args.repair_reason or 'head' in args.repair_reason));CORE_REPAIR=bool(REPAIR and ('core silhouette' in args.repair_reason or 'head retention' in args.repair_reason));METRICS={'repair_pass':REPAIR,'repair_reason':args.repair_reason}
 # Species-specific derived shape proportions and original motion timings, documented game-authoring approximations.
-SPEC={'wildduck':{'name':'Mallard','wing_scale':1.,'walk':.82,'run':.50,'flap':.43,'stance':.61,'stride':.22,'caruncle':False,'bill_max_length':.166},'duck':{'name':'Wild Muscovy','wing_scale':1.03,'walk':.94,'run':.57,'flap':.53,'stance':.64,'stride':.23,'caruncle':True,'bill_max_length':.194}}[args.species]
+SPEC={'wildduck':{'name':'Mallard','wing_scale':1.,'walk':.82,'run':.50,'flap':.43,'stance':.61,'stride':.22,'caruncle':False,'bill_max_length':.166},'duck':{'name':'Wild Muscovy','wing_scale':1.03,'walk':.94,'run':.57,'flap':.53,'stance':.64,'stride':.23,'caruncle':True,'bill_max_length':.194},'goose':{'name':'Greylag goose','wing_scale':1.10,'walk':1.04,'run':.64,'flap':.65,'stance':.66,'stride':.25,'caruncle':False,'bill_max_length':.20}}[args.species]
+GOOSE=args.species=='goose'
 
 j={'asset':{'version':'2.0','generator':'Sea Ledger original avian reference SDF+bake'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'name':SPEC['name'],'children':[1]}], 'meshes':[],'materials':[],'skins':[],'animations':[],'accessors':[],'bufferViews':[],'buffers':[{}],'images':[],'textures':[],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}]}
 views=[]
@@ -50,6 +51,15 @@ comps=[]
 for i,bb in enumerate(nd.find_objects(labels),1):
  if bb and sizes[i]>h*w*.025:
   y,x=bb;comps.append((int(sizes[i]),(x.start,y.start,x.stop,y.stop)))
+if len(comps)!=3:
+ # Lower contrast grayscale original: recover complete objects, not disconnected breast/leg fragments.
+ for aa,bb0 in [(22,19),(18,15),(14,12)]:
+  alt=nd.binary_opening((np.max(np.abs(raw_im-bg),axis=2)>aa)|(np.ptp(raw_im,axis=2)>bb0),iterations=2);alt=nd.binary_fill_holes(nd.binary_closing(alt,iterations=4));lab,n=nd.label(alt);counts=np.bincount(lab.ravel());cand=[]
+  for ii,bb in enumerate(nd.find_objects(lab),1):
+   if bb and counts[ii]>h*w*.025:
+    yy,xx=bb;cand.append((int(counts[ii]),(xx.start,yy.start,xx.stop,yy.stop)))
+  if len(cand)==3:
+   comps=cand;METRICS['panel_contrast_fallback']=[aa,bb0];break
 if len(comps)!=3:raise SystemExit('HOLD: expected exactly three major separated orthographic panels; got '+str(comps))
 side_box=min(comps,key=lambda a:a[1][0])[1];rest=sorted([b for _,b in comps if b!=side_box],key=lambda b:b[1]);front_box,back_box=rest
 if not (side_box[0]<w*.15 and front_box[0]>w*.50 and back_box[1]>h*.35 and front_box[1]<h*.20):raise SystemExit('HOLD: orthographic panel order unresolved')
@@ -63,7 +73,7 @@ print('measured panels',side_box,front_box,back_box,'body axis ratios',ratio_x,r
 
 def region(x0,y0,x1,y1):
  a=im[y0:y1,x0:x1].copy();bg=np.median(np.concatenate((a[:10].reshape(-1,3),a[:,:8].reshape(-1,3),a[:,-8:].reshape(-1,3))),axis=0)
- fg=nd.binary_opening((np.max(np.abs(a-bg),axis=2)>23)|(np.ptp(a,axis=2)>21),iterations=1)
+ fg=nd.binary_opening((np.max(np.abs(a-bg),axis=2)>(14 if GOOSE else 23))|(np.ptp(a,axis=2)>(12 if GOOSE else 21)),iterations=1)
  lab,c=nd.label(fg);fg=lab==(1+np.argmax(np.bincount(lab.ravel())[1:]));fg=nd.binary_fill_holes(nd.binary_closing(fg,iterations=2))
  near=nd.distance_transform_edt(~nd.binary_erosion(fg,iterations=2),return_distances=False,return_indices=True)
  return a[near[0],near[1]],fg,(x0,y0)
@@ -98,6 +108,11 @@ if args.hidden_reference:
    # Ventral reference already displays tucked feet; these have real geometry and may not be painted twice.
    uy0,ux0=np.mgrid[0:490,0:780]
    foot_mask=(abs(ux0-390)<88)&(uy0>275)&(uy0<430)&(under_rgb[:,:,0]-under_rgb[:,:,1]>24)&(under_rgb[:,:,1]-under_rgb[:,:,2]>12)&hidden_under
+   if SPEC['caruncle']:
+    lum=under_rgb.mean(2);roi=(abs(ux0-390)>8)&(abs(ux0-390)<58)&(uy0>240)&(uy0<400)&hidden_under
+    foot_mask=roi&(lum>np.median(lum[roi])+12)&((lum-nd.gaussian_filter(lum,10))>4)
+   ur=hidden_under.sum(1);body_start=np.flatnonzero(ur>ur.max()*.27);under_body_start=float(body_start[0]+5) if len(body_start) else 145.
+   METRICS['ventral_projection_body_start_row']=under_body_start
    foot_mask=nd.binary_dilation(foot_mask,iterations=3)&hidden_under
    valid_under=hidden_under&(~foot_mask);under_indices=nd.distance_transform_edt(~valid_under,return_distances=False,return_indices=True)
    under_body_rgb=under_rgb.copy();under_body_rgb[foot_mask]=under_rgb[under_indices[0][foot_mask],under_indices[1][foot_mask]]
@@ -120,7 +135,11 @@ def bone(name,parent,p):
  p=np.array(p,float);k=len(B);I[name]=k;GP.append(p);B.append(name);PARENT.append(parent);o={'name':name,'translation':(p-GP[I[parent]] if parent else p).tolist()};j['nodes'].append(o)
  if parent:j['nodes'][1+I[parent]].setdefault('children',[]).append(k+1)
  return k
-bone('Root',None,[0,.42,0]);bone('Body','Root',[0,.43,.04]);bone('Breast','Body',[0,.49,-.34]);bone('NeckA','Breast',[0,.65,-.39]);bone('NeckB','NeckA',[0,.79,-.44]);bone('Head','NeckB',[0,.89,-.49]);bone('Bill','Head',[0,.855,-.59]);bone('Tail','Body',[0,.405,.52])
+def side_neck_anchor(y, fallback):
+ row=int(round(840-(y-.023)*718-side_o[1]));xs=np.flatnonzero(side_fg[max(0,row-4):row+5].sum(0)>2)+side_o[0];xs=xs[(xs>125)&(xs<410)]
+ return float(-.783+(np.median(xs)-45)*1.481/811) if len(xs)>8 else fallback
+bone('Root',None,[0,.42,0]);bone('Body','Root',[0,.43,.04]);bone('Breast','Body',[0,.49,-.34]);bone('NeckA','Breast',[0,.65,side_neck_anchor(.65,-.39) if GOOSE else -.39]);bone('NeckB','NeckA',[0,.79,side_neck_anchor(.79,-.44) if GOOSE else -.44]);bone('Head','NeckB',[0,.89,side_neck_anchor(.89,-.49) if GOOSE else -.49]);bone('Bill','Head',[0,.91 if GOOSE else .855,-.59]);bone('Tail','Body',[0,.405,.52])
+if GOOSE:METRICS['reference_neck_anchors']=[GP[I[k]].tolist() for k in ['NeckA','NeckB','Head']]
 for s,ch in [(-1,'L'),(1,'R')]:
  bone('Wing_'+ch,'Body',[s*.18,.555,-.19]);bone('Elbow_'+ch,'Wing_'+ch,[s*.38,.55,.02]);bone('Wrist_'+ch,'Elbow_'+ch,[s*.60,.54,-.14]);bone('Tip_'+ch,'Wrist_'+ch,[s*.95,.53,-.10])
  bone('Hip_'+ch,'Body',[s*.105,.25,-.10]);bone('Knee_'+ch,'Hip_'+ch,[s*.11,.16,-.035]);bone('Ankle_'+ch,'Knee_'+ch,[s*.11,.073,-.08]);bone('Foot_'+ch,'Ankle_'+ch,[s*.11,.045,-.12])
@@ -158,7 +177,10 @@ def core_skin(p):
  return ids[order],ww
 # Measure the actual reference bill profile. Mallard bright keratin segmentation, dark Muscovy silhouette fallback.
 sy,sx=np.mgrid[0:side_fg.shape[0],0:side_fg.shape[1]];sx=sx+side_o[0];sy=sy+side_o[1]
-if SPEC['caruncle']:
+if GOOSE:
+ rgb=side;bill_mask=side_fg&(sx<215)&(sy<305)&(sy>120)&(rgb[:,:,0]>120)&(rgb[:,:,0]-rgb[:,:,1]>20)&(rgb[:,:,1]-rgb[:,:,2]>8)
+ bill_mask=nd.binary_fill_holes(nd.binary_closing(bill_mask,iterations=3))
+elif SPEC['caruncle']:
  red=(side[:,:,0]-side[:,:,1]>24)&(side[:,:,0]-side[:,:,2]>20)
  bill_mask=side_fg&(sx<171)&(sy<321)&(sy>182+(171-sx)*.44)&(~red)
 else:
@@ -171,12 +193,22 @@ bill_mask=lab==(1+np.argmax(np.bincount(lab.ravel())[1:]));bill_mask=nd.binary_f
 if bill_x1-bill_x0<55:raise SystemExit('HOLD: uncertain bill length')
 
 Y,X=np.mgrid[0:side_fg.shape[0],0:side_fg.shape[1]];X=X+side_o[0];Y=Y+side_o[1]
-core=side_fg & (Y<691)&(X<815)&(~(bill_mask if 'head retention' in args.repair_reason else nd.binary_dilation(bill_mask,iterations=2)))
+core_cut=691
+if GOOSE:
+ counts=side_fg.sum(1);ys=np.arange(len(counts))+side_o[1];ix=np.flatnonzero((ys>600)&(counts<counts.max()*.25))
+ if len(ix):core_cut=int(ys[ix[0]])-3
+ METRICS['reference_body_leg_separation_row']=core_cut
+core=side_fg & (Y<core_cut)&(X<815)&(~(bill_mask if 'head retention' in args.repair_reason else nd.binary_dilation(bill_mask,iterations=2)))
 # Preserve actual forehead/red caruncle silhouette. The removed area is the measured bill, never a vertical plane.
 core=nd.binary_fill_holes(nd.binary_closing(core,iterations=5))
 lg,nlg=nd.label(core);core=lg==(1+np.argmax(np.bincount(lg.ravel())[1:]))
 head_roi=(Y<322)&(X<360)&(X>35)
 head_ref=side_fg&head_roi&(~bill_mask)
+# Register lower-body longitudinal coordinates to actual body-only reference region,
+# not a clipped constant texel row (which rendered vertical stripes).
+body_points=core&(Y>340);bx=X[body_points]
+body_z_range=[float(-.783+(np.quantile(bx,.005)-45)*1.481/811),float(-.783+(np.quantile(bx,.995)-45)*1.481/811)]
+METRICS['torso_longitudinal_projection_range']=body_z_range
 
 d=nd.gaussian_filter(nd.distance_transform_edt(core)-nd.distance_transform_edt(~core),2)
 L=.0055 if MASTER else ((.011 if CORE_REPAIR else .012) if MOBILE else (.008 if CORE_REPAIR else .009));lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73])
@@ -309,11 +341,12 @@ def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
 # Bill profile mask already measured before body extraction.
 # Front bill width measured from same keratin hue or dark silhouette central region; not inferred from the whole head.
 frgb=front;fy,fx=np.mgrid[0:front_fg.shape[0],0:front_fg.shape[1]];fx+=front_o[0];fy+=front_o[1]
-if SPEC['caruncle']:front_bill=front_fg&(fy>55)&(fy<126)&(abs(fx-1160)<35)
+if GOOSE:front_bill=front_fg&(fy>20)&(fy<160)&(abs(fx-1160)<60)&(frgb[:,:,0]>120)&(frgb[:,:,0]-frgb[:,:,1]>18)
+elif SPEC['caruncle']:front_bill=front_fg&(fy>55)&(fy<126)&(abs(fx-1160)<35)
 else:front_bill=front_fg&(fy>52)&(fy<161)&(abs(fx-1160)<55)&(frgb[:,:,0]>(105 if BILL_REPAIR else 120))&(frgb[:,:,1]>(92 if BILL_REPAIR else 105))&(frgb[:,:,1]-frgb[:,:,2]>25)
 # The bill has its own mesh: inpaint the reference's bill pixels on the head-only front texture.
 # Otherwise the projected photograph produces a second false bill on the skinned head.
-front_excluded=front_fg&(abs(fx-1160)<40)&(fy>48)&(fy<160)
+front_excluded=nd.binary_dilation(front_bill,iterations=4)&front_fg if GOOSE else front_fg&(abs(fx-1160)<40)&(fy>48)&(fy<160)
 # Muscovy facial caruncles are real skin and must not be inpainted as a bill.
 if SPEC['caruncle']:front_excluded&=(front[:,:,0]-np.maximum(front[:,:,1],front[:,:,2])<22)
 front_valid=front_fg&(~front_excluded)
@@ -336,14 +369,14 @@ for k,u in enumerate(np.linspace(0,1,17 if BILL_REPAIR else 13)):
  cent.append([0,.023+(840-cy)/718,zc])
  # Broad flattened oval spatulate duck bill with round front; width remains visible into distal quarter then curves in.
  taper=np.sqrt(max(.005,1-((max(0,u-.82))/.18)**2))
- rxx.append(max(.004,bill_width*(.82+.29*smooth(u/.48))*taper))
- ryy.append(np.clip((y1-y0)/718/2,.004,.034-.022*smooth(u/.74)))
+ rxx.append(max(.004,bill_width*((1-.68*u)*taper if GOOSE else (.82+.29*smooth(u/.48))*taper)))
+ ryy.append(np.clip((y1-y0)/718/2,.004,(.052-.036*u if GOOSE else .034-.022*smooth(u/.74))))
 cent=np.asarray(cent);cent[0,2]+=.013;cent[0,1]+=0.003
 raw_bill_length=float(abs(cent[0,2]-cent[-1,2]));bill_axis_scale=min(1.,SPEC['bill_max_length']/raw_bill_length);cent[:,2]=cent[0,2]+(cent[:,2]-cent[0,2])*bill_axis_scale
-raw_center_y=cent[:,1].copy();root_y=np.clip(cent[0,1],.847,.878);u_axis=np.linspace(0,1,len(cent))
+raw_center_y=cent[:,1].copy();root_y=np.clip(cent[0,1],.86,.99) if GOOSE else np.clip(cent[0,1],.847,.878);u_axis=np.linspace(0,1,len(cent))
 # Anatomical bill centerline is a shallow spoon, not a steep down-curving pointed beak.
 # Reference exaggeration is bounded for both duck profiles; preserve measured local thickness and source pigment.
-drop=.021 if not SPEC['caruncle'] else .032
+drop=.030 if GOOSE else (.021 if not SPEC['caruncle'] else .032)
 cent[:,1]=root_y-drop*(.60*u_axis+.40*u_axis*u_axis)-.004*np.sin(np.pi*u_axis)
 corrected_y=cent[:,1].copy()
 # Resolve actual root attachment against the continuous head SDF rather than a guessed seam.
@@ -402,7 +435,7 @@ def uv_ball(c,r,bn,tag,sides=18,lats=10):
 # anatomical toe/foot web mesh, actual joint independent
 for s,ch in [(-1,'L'),(1,'R')]:
  cx=s*.105
- leg_centers=[[cx,.285,-.10],[cx,.225,-.08],[cx,.183,-.035],[cx,.165,-.037],[cx,.132,-.05],[cx,.093,-.08],[cx,.076,-.081],[cx,.057,-.105],[cx,.044,-.12]]
+ leg_centers=[[cx,.315 if GOOSE else .285,-.10],[cx,.225,-.08],[cx,.183,-.035],[cx,.165,-.037],[cx,.132,-.05],[cx,.093,-.08],[cx,.076,-.081],[cx,.057,-.105],[cx,.044,-.12]]
  leg_weights=[(1,0,0),(1,0,0),(.55,.45,0),(.15,.85,0),(0,1,0),(0,.70,.30),(0,.30,.70),(0,0,1),(0,0,1)]
  sided=16 if not MOBILE else 8
  ji=np.tile([I['Hip_'+ch],I['Knee_'+ch],I['Ankle_'+ch],0],(len(leg_centers)*sided,1));ww=np.repeat(np.column_stack((leg_weights,np.zeros(len(leg_weights)))),sided,axis=0)
@@ -433,12 +466,17 @@ def feather(name,parent,start,end,width,tag,which=1,hinge=True,curve=0):
  if fn[:,1].mean()<0:t=t[:,[0,2,1]]
  put(p,t,bn,tag,which)
 # Tail contour and two drake curls, independent quill shapes.
+tail_end_z=.724;tail_end_y=.435
+if GOOSE:
+ ty,tx=np.nonzero(side_fg&(X>720)&(Y>400)&(Y<680));last=np.quantile(tx+side_o[0],.975);end_rows=ty[(tx+side_o[0])>last-12]+side_o[1]
+ if len(end_rows)>3:tail_end_z=float(np.clip(-.783+(last-45)*1.481/811,.64,.76));tail_end_y=float(np.clip(.023+(840-np.median(end_rows))/718,.32,.57))
+ METRICS['tail_endpoint_from_reference']=[tail_end_y,tail_end_z]
 for n in range(7):
  q=(n-3)/3
- feather('tail'+str(n),'Tail',[q*.075,.415,.49],[q*.11,.435,.724-abs(q)*.06],.029,4,0,False,.012)
+ feather('tail'+str(n),'Tail',[q*.075,.415,.49],[q*.11,tail_end_y,tail_end_z-abs(q)*.06],.029,4,0,False,.012)
 for sign in [-1,1]:
  # Anatomical drake upturned curled quill; Muscovy does not get mallard curl.
- if SPEC['caruncle']:continue
+ if SPEC['caruncle'] or GOOSE:continue
  P=[];T=[];ns=9;nc=5
  for i,theta in enumerate(np.linspace(0,np.pi*1.15,ns)):
   u=i/(ns-1);center=np.array([sign*.028,.438+.032*(1-np.cos(theta)),.571+.041*np.sin(theta)])
@@ -455,6 +493,14 @@ def wing_chord(span):
  xx=int(round(1155-span*367))-back_o[0]
  yy=np.flatnonzero(back_fg[:,np.clip(xx,0,back_fg.shape[1]-1)])
  yy=yy[(yy+back_o[1]>645)&(yy+back_o[1]<845)]
+ if GOOSE and (span>1.04 or len(yy)<2):
+  # Outermost goose feather silhouette ends in a rounded taper, never a fallback square chord.
+  for xc in range(max(0,xx),min(back_fg.shape[1],max(0,xx)+22)):
+   yc=np.flatnonzero(back_fg[:,xc]);yc=yc[(yc+back_o[1]>645)&(yc+back_o[1]<845)]
+   if len(yc)>1:yy=yc;break
+  if len(yy)>1:
+   mid=float((yy.min()+yy.max())/2+back_o[1]-667)/310-.22;half=max(.006,float(yy.max()-yy.min())/620*(1-.93*smooth((span-1.045)/.075)))
+   return mid-half,mid+half
  if len(yy)<2:return -.12,.04
  return (float(yy.min()+back_o[1]-667)/310-.22,float(yy.max()+back_o[1]-667)/310-.22)
 def wing_shell(s,ch):
@@ -489,12 +535,15 @@ for s,ch in [(-1,'L'),(1,'R')]:
 def color(p,n,tags,wing=False):
  sc=side_coords(p);fc=np.column_stack((1160+p[:,0]*510,480-(p[:,1]-.023)*464));dc=np.column_stack((1155+p[:,0]*280,516+(p[:,2]+.783)*490/1.481))
  cs=samp(side,side_o,sc);cf=samp(front_body_tex,front_o,fc);cb=samp(back,back_o,dc)
- wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.07+.60*smooth((p[:,1]-.57)/.30) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.08)/.65,0,1)**1.2*.98;wb*=np.clip((.73-p[:,1])/.13,0,1);wb*=np.clip((p[:,2]+.36)/.17,0,1);wf*=1-wb
+ wf=np.clip((-n[:,2]-.25)/.75,0,1)**1.5*(.84 if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.08)/.65,0,1)**1.2*.98;wb*=np.clip((.73-p[:,1])/.13,0,1);wb*=np.clip((p[:,2]+.36)/.17,0,1);wf*=1-wb
  c=cs*(1-wf-wb)[:,None]+cf*wf[:,None]+cb*wb[:,None]
  if rear_rgb is not None and not wing:
   rc=np.column_stack((131.5-p[:,0]*510/rear_aspect_factor,448-(p[:,1]-.023)*464))
   rear_c=samp(rear_rgb,(0,0),rc);wr=np.clip((n[:,2]-.08)/.75,0,1)**1.2*.92*(1-wb);wr*=np.maximum(np.clip((p[:,2]-.04)/.38,0,1),np.clip((p[:,1]-.65)/.08,0,1))
-  vc=np.column_stack((390+p[:,0]*340,(p[:,2]+.783)*490/1.481));ventral_c=samp(under_body_rgb,(0,0),vc);wv=np.clip((-n[:,1]-.12)/.83,0,1)**1.5*.90*(1-wr)
+  vc=np.column_stack((390+p[:,0]*340,(p[:,2]+.783)*490/1.481))
+  # Torso cannot sample neck/head pigments from a differently posed glide photo.
+  torso=smooth((.76-p[:,1])/.17);body_u=np.clip((p[:,2]-body_z_range[0])/max(.1,body_z_range[1]-body_z_range[0]),0,1);body_v=under_body_start+body_u*(455-under_body_start);vc[:,1]=vc[:,1]*(1-torso)+body_v*torso
+  ventral_c=samp(under_body_rgb,(0,0),vc);wv=np.clip((-n[:,1]-.12)/.83,0,1)**1.5*.90*(1-wr)
   c=c*(1-wr-wv)[:,None]+rear_c*wr[:,None]+ventral_c*wv[:,None]
 
  if wing:
@@ -656,8 +705,8 @@ def pose(kind,u):
   elif flight:
    q['Hip_'+ch][0]=-(62*spread);q['Knee_'+ch][0]=110*spread;q['Ankle_'+ch][0]=-48*spread
  q['Head'][0]=2*np.sin(phase) if kind in ('Idle','Walk','Waddle') else (24 if kind in ('Peck','Graze') else -6*spread)
- q['NeckA'][0]=3*np.sin(phase-.4) if kind=='Idle' else (35*np.sin(np.pi*u) if kind in ('Peck','Graze') else -10*spread)
- q['NeckB'][0]= -20*np.sin(np.pi*u) if kind in ('Peck','Graze') else 0
+ q['NeckA'][0]=3*np.sin(phase-.4) if kind=='Idle' else ((50 if GOOSE else 35)*np.sin(np.pi*u) if kind in ('Peck','Graze') else (-22 if GOOSE else -10)*spread)
+ q['NeckB'][0]=(-28 if GOOSE else -20)*np.sin(np.pi*u) if kind in ('Peck','Graze') else (-8*spread if GOOSE else 0)
  q['Head'][1]=12*np.sin(phase) if kind in ('Idle_Look','Alert') else 0
  q['Root'][0]=-11*spread+3*np.sin(phase)*spread*(kind=='Fly_Flap');q['Tail'][0]=2*np.sin(phase)-q['Root'][0]*.35
  if kind=='Death':q['Root'][2]=80*smooth(u);q['Head'][0]=18*smooth(u)

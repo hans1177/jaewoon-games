@@ -11,13 +11,16 @@ func run():
 	var mat:=StandardMaterial3D.new();mat.albedo_color=Color(.25,.28,.24);mat.roughness=.95;plane.material_override=mat;plane.position.y=-.01;vp.add_child(plane)
 	var cam:=Camera3D.new();vp.add_child(cam);cam.current=true;cam.near=.01;cam.fov=39;cam.position=Vector3(.78,.45,.86);cam.look_at(Vector3(0,.23,0))
 	var holder:=Node3D.new();vp.add_child(holder)
-	var gd:=GLTFDocument.new();var st:=GLTFState.new();assert(gd.append_from_file(f[0],st)==OK);var model:=gd.generate_scene(st);holder.add_child(model);model.scale=Vector3.ONE*(.468 if f.size()>2 and f[2]=="duck" else .432)
+	var gd:=GLTFDocument.new();var st:=GLTFState.new();assert(gd.append_from_file(f[0],st)==OK);var model:=gd.generate_scene(st);holder.add_child(model);model.scale=Vector3.ONE*(.64 if f.size()>2 and f[2]=="goose" else (.468 if f.size()>2 and f[2]=="duck" else .432))
 	holder.rotation.y=PI
 	var ap:AnimationPlayer=model.find_children("*","AnimationPlayer",true,false)[0]
 	for clip in ["Idle","Fly_Glide","Fly_Flap"]:
 		ap.play(clip);ap.seek(.18,true);ap.advance(0);ap.pause()
 		holder.position=Vector3(0,0 if clip=="Idle" else .12,0)
 		cam.position=Vector3(.78,.45,.86) if clip=="Idle" else Vector3(.98,.55,1.06);cam.look_at(Vector3(0,.24 if clip=="Idle" else .30,0))
+		if f.size()>2 and f[2]=="goose":
+			cam.position*=1.30
+			cam.look_at(Vector3(0,.33 if clip=="Idle" else .38,0))
 		for k in 5:await process_frame
 		await RenderingServer.frame_post_draw
 		assert(vp.get_texture().get_image().save_png(f[1]+"_"+clip+".png")==OK)
