@@ -45,7 +45,7 @@ def column(fg,x,y=None):
         r=[z for z in runs(fg[:,int(np.clip(x/1000*w,0,w-1))]) if z[0]*500/h<=y<=z[1]*500/h]
         if r: return r[0][0]*500/h,r[0][1]*500/h
     c=np.where(fg[:,int(np.clip(x/1000*w,0,w-1))])[0]; q=np.split(c,np.where(np.diff(c)>4)[0]+1)[0] if len(c) else [0]; return q[0]*500/h,q[-1]*500/h
-def marks(fg,hand,front=None):
+def marks(fg,hand,front=None,*,hoof=False):
     """hand = 머리·꼬리(nose eye ear head neck2 neck1 tail1 tail5 …), m. 나머지를 채워 돌려준다"""
     L=legs(fg)
     split=2 if len(L)==4 else 1+int(np.argmax(np.diff([q['tr'][0,1] for q in L])))
@@ -66,9 +66,32 @@ def marks(fg,hand,front=None):
         if 0<edge<belly: belly=max(min(yf,yb),edge)
     leg=g-belly; P=lambda x,y:(round(float(x)),round(float(y)))
     xf,xb=at(f['tr'],belly+leg*.12),at(b['tr'],belly+leg*.12); D=xb-xf; tf,_=column(fg,xf+.10*D,belly-12); tb,_=column(fg,xb-.10*D,belly-12); df,db=belly-tf,belly-tb
-    o['ftoe']=P(f['toe']+10,g-12); o['fpaw']=P(at(f['tr'],g-leg*.20),g-leg*.20); o['wri']=P(at(f['tr'],g-leg*.56),g-leg*.56); o['elb']=P(xf+.07*D,belly-.03*df); o['shl']=P(xf-.05*D,belly-.26*df); o['scap']=P(xf+.03*D,tf+.14*df)
-    t=b['tr']; s=t[(t[:,0]>g-leg*.72)&(t[:,0]<g-leg*.42)]; k=s[np.argmax(s[:,1]+.10*(s[:,0]-s[:,0].mean()))] if len(s) else t[len(t)//2]; o['htoe']=P(b['toe']+10,g-12); o['hpaw']=P(at(t,g-leg*.20),g-leg*.20); o['hock']=P(k[1]+k[2]*.10,k[0]); o['knee']=P(o['hock'][0]-.17*D,belly-.02*db); o['hip']=P(o['knee'][0]-.02*D,tb+.46*db); o['pelvis']=P(o['hip'][0]-.03*D,tb+.32*db)
-    o['chest']=P(o['elb'][0],tf+.42*df); c,p=np.array(o['chest'],float),np.array(o['pelvis'],float)
+    # 팔꿈치와 무릎은 몸통 안쪽에 둔다. 다리 길이와 몸통 깊이 중 짧은 쪽에 맞춘다.
+    reach=min(leg,df,db)
+    o['ftoe']=P(f['toe']+10,g-12)
+    o['fpaw']=P(at(f['tr'],g-leg*.20),g-leg*.20)
+    o['wri']=P(at(f['tr'],g-leg*.56),g-leg*.56)
+    o['elb']=P(xf+.07*D,belly-.03*df-.15*reach)
+    o['shl']=P(xf-.09*D,belly-.26*df-.15*reach)
+    o['scap']=P(xf+.03*D,tf+.14*df)
+
+    # 뒷발목은 가장 뒤로 튀어나온 한 점 대신 관절 주변 단면의 중앙값으로 잡는다.
+    t=b['tr']
+    ankle=g-.68*leg
+    band=t[np.abs(t[:,0]-ankle)<=.08*leg]
+    if not len(band): band=t[[np.argmin(np.abs(t[:,0]-ankle))]]
+    hx=float(np.median(band[:,1]+.1*band[:,2]))
+    o['htoe']=P(b['toe']+10,g-12)
+    o['hpaw']=P(at(t,g-leg*.20),g-leg*.20)
+    o['hock']=P(hx,ankle)
+    # 앞쪽으로 굽은 무릎과 엉덩이 위치를 분리해 무릎 오차가 척추까지 전파되지 않게 한다.
+    # 발굽 동물은 정강이가 더 수직이고, 발바닥으로 딛는 동물은 무릎이 더 앞으로 나온다.
+    hip_x=hx-(.17 if hoof else .19)*D
+    o['knee']=P(hip_x-(.03 if hoof else .09)*D,belly-.02*db-.17*reach)
+    o['hip']=P(hip_x,tb+(.44 if hoof else .33)*db)
+    o['pelvis']=P(hip_x-.03*D,tb+(.32 if hoof else .22)*db)
+    o['chest']=P(o['elb'][0],tf+(.40 if hoof else .32)*df)
+    c,p=np.array(o['chest'],float),np.array(o['pelvis'],float)
     for i,n in((1,'spine2'),(2,'spine1')): q=c+(p-c)*i/3; o[n]=P(*q)
     o['tz']=P(o['elb'][0]+.10*D,o['knee'][0]-.10*D)
     fw=f['tr'][(f['tr'][:,0]>g-leg*.50)&(f['tr'][:,0]<g-leg*.24)][:,2]
@@ -81,7 +104,7 @@ if __name__=='__main__':
     import beast as B; keys='elb shl scap wri fpaw ftoe hip knee hock hpaw htoe pelvis chest spine1 spine2'.split(); al=[]
     for n in 'cow goat sheep cat dog wolf tiger'.split():
         r=B.REF[n]; fg=B.outline(n)[1]
-        try: a=marks(fg,{k:r[k] for k in r if k not in keys})
+        try: a=marks(fg,{k:r[k] for k in r if k not in keys},hoof=B.SPEC[n].get("hoof",False))
         except SystemExit as e: print(n,e); continue
         d={k:np.hypot(a[k][0]-r[k][0],a[k][1]-r[k][1]) for k in keys}; al+=list(d.values()); print(n,'평균 %.0f/1000'%np.mean(list(d.values())),{k:int(v) for k,v in d.items() if v>28},'다리 반폭 %.3f'%a['_leg'],a['_neck'])
     print('전체 평균 오차 %.1f/1000'%np.mean(al))

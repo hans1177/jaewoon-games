@@ -129,7 +129,7 @@ def autoset(s):   # 그림에서 잰 값을 종 숫자로
     n=s['name']
     
     if n not in REF:
-        try: REF[n]=auto.marks(outline(n)[1],dict(HAND[n]),s.get('front'))
+        try: REF[n]=auto.marks(outline(n)[1],dict(HAND[n]),s.get('front'),hoof=s.get('hoof',False))
         except BaseException:
             if n not in MARK: raise
             REF[n]=dict(HAND[n],_neck=[.2,.2],_cneck1=1.,_cneck2=1.)
