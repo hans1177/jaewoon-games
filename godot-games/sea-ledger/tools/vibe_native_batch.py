@@ -41,8 +41,15 @@ def job_key(job,jobpath,source_commit):
         r=(jobpath.parent/str(job["active_receipt"])).resolve()
         actual=native.digest(r)
         if actual!=job.get("active_receipt_sha256"):raise ValueError("active receipt SHA mismatch")
-        key.update(active_receipt_sha256=actual,source_commit=source_commit,soft_normal_review=bool(job.get("soft_normal_review")),
-                   stage=source_sha("vibe_active_stage.py"))
+        key.update(soft_normal_review=bool(job.get("soft_normal_review")),stage=source_sha("vibe_active_stage.py"))
+        if job.get("active_runtime_path"):
+            import vibe_active_stage as active
+            row,rel,path,raw,proof,scope_sha=active.active_slot(native.read_json(r),source_commit,job["active_runtime_path"])
+            key.update(runtime_path=row["runtime_path"],runtime_sha256=active.sha(raw),slot_scope_sha256=scope_sha,
+                       neutral_refine_sha256=native.digest(ROOT/"tools/vibe_refine.py"),
+                       neutral_material_sha256=native.digest(ROOT/"tools/vibe_material_audit.py"))
+        else:
+            key.update(active_receipt_sha256=actual,source_commit=source_commit)
     elif kind=="missing_knowledge":
         r=native.validate_reference(job,jobpath)
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
@@ -98,11 +105,27 @@ def candidate_records(stage,receipt):
     return out
 
 def reusable_artifacts(stage,receipt):
+    if receipt.get("runtime_path") and receipt.get("status") not in ("REVIEW_HOLD","NO_CHANGE_OR_HOLD"):return False
     records=candidate_records(stage,receipt)
-    if not records:return False
+    if not records:
+        # Exact slot NO_CHANGE is terminal until source or observed material scope changes.
+        if receipt.get("runtime_path") and receipt.get("status")=="NO_CHANGE_OR_HOLD" and receipt.get("stage_manifest"):
+            p=resolved_file(stage,receipt["stage_manifest"])
+            if native.digest(p)!=receipt.get("stage_manifest_sha256"):return False
+            rows=native.read_json(p).get("rows",[])
+            return len(rows)==1 and rows[0].get("status")=="NO_CHANGE" and rows[0].get("runtime_path")==receipt["runtime_path"] and rows[0].get("slot_scope_sha256")==receipt.get("slot_scope_sha256")
+        return False
     if "original_reference_copy" in receipt:
         p=resolved_file(stage,receipt["original_reference_copy"])
         if native.digest(p)!=receipt["reference_sha256"]:raise ValueError("retained reference changed")
+    if receipt.get("runtime_path") and receipt.get("stage_manifest"):
+        p=resolved_file(stage,receipt["stage_manifest"])
+        for row in native.read_json(p).get("rows",[]):
+            if row.get("candidate"):
+                try:
+                    original=resolved_file(p.parent,row["original_copy"])
+                    if native.digest(original)!=row.get("runtime_sha256"):return False
+                except (ValueError,OSError,KeyError):return False
     for rel,sha in records:
         try:
             if native.digest(resolved_file(stage,rel))!=sha:return False
@@ -235,10 +258,11 @@ def main():
     try:lock.mkdir()
     except FileExistsError:raise SystemExit("queue already running or interrupted; preserve lock/history for review")
     try:
-        path=base/"history.jsonl";history=history_read(path);latest={};training={}
+        path=base/"history.jsonl";history=history_read(path);latest={};training={};attempts={}
         for event in history:
             if event.get("event")=="completed":
                 latest[event.get("key")]=event
+                attempts[event.get("key")]=attempts.get(event.get("key"),0)+1
                 if not event.get("learning_replay") and event.get("status")=="READY_FOR_NATIVE_VISUAL_REVIEW":training[event.get("key")]=event
         source_commit=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
         run_id=uuid.uuid4().hex;run=base/"runs"/run_id;run.mkdir(parents=True);results=[];items=[];seen={}
@@ -255,6 +279,10 @@ def main():
                     artifact_ok=reusable_artifacts(stage,r)
                     if artifact_ok and not entry.get("replay_learned"):
                         event={"event":"duplicate_verified","run":run_id,"index":index,"key":k,"prior_receipt":previous["job_receipt"],"status":"DUPLICATE_VERIFIED_REVIEW_ONLY"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key.get("runtime_path") and attempts.get(k,0)>=2:
+                        event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"two attempts for exact slot/source/recipe; wait for changed observation or recipe"}
                         results.append(event);history_append(path,history,event);continue
                     if key["species"] in native.BIRDS and key["kind"]=="missing_knowledge":
                         teacher=training.get(k)

@@ -208,25 +208,78 @@ def polish(raw, row, normal=False):
     return output, ops, sorted(selected)
 
 
+def validate_capture(receipt, commit):
+    """Same production capture requirements as the original stage, no fixture promotion."""
+    if receipt.get("schema") != SCHEMA or receipt.get("capture_mode") != "native_main_play" or receipt.get("main_scene") != "res://scenes/main.tscn" or not str(receipt.get("engine", "")).startswith("4.3"):
+        raise ValueError("actual main-game native observation receipt required; test or synthetic receipt not eligible")
+    if not re.fullmatch("[0-9a-f]{40}", str(commit)) or receipt.get("source_commit") != commit:
+        raise ValueError("receipt checkout mismatch; re-capture current game")
+    if not isinstance(receipt.get("assets"), list) or not 0 < int(receipt.get("samples", 0)):
+        raise ValueError("no actual runtime observation")
+    if len(receipt["assets"]) > 4096: raise ValueError("bounded active inventory exceeded")
+
+
+def slot_scope(row):
+    """Content identity of exact observed surfaces; repeated samples do not affect recipe identity."""
+    rel,path=runtime_file(row)
+    if int(row.get("sample_count",0))<1 or not isinstance(row.get("meshes"),dict) or not row["meshes"]:
+        raise ValueError("no observed mesh")
+    raw=path.read_bytes()
+    if sha(raw)!=row.get("runtime_sha256") or len(raw)!=row.get("bytes"):
+        raise ValueError("runtime bytes changed")
+    meshes=[]
+    for path_key,m in sorted(row["meshes"].items()):
+        if not isinstance(path_key,str) or not isinstance(m,dict) or int(m.get("observations",0))<1:
+            raise ValueError("invalid observed mesh evidence")
+        name=m.get("node_name")
+        if not isinstance(name,str) or not isinstance(m.get("source_surfaces"),list):raise ValueError("invalid observed material evidence")
+        surfaces=set()
+        for v in m["source_surfaces"]:
+            if not isinstance(v,dict) or type(v.get("surface")) is not int or not isinstance(v.get("material_name"),str):
+                raise ValueError("invalid source surface evidence")
+            surfaces.add((v["surface"],v["material_name"]))
+        meshes.append({"path":path_key,"node_name":name,"surfaces":sorted(surfaces)})
+    scope={"runtime_path":row["runtime_path"],"runtime_sha256":sha(raw),"bytes":len(raw),"meshes":meshes}
+    return rel,path,raw,scope
+
+
+def active_slot(receipt,commit,runtime_path):
+    """Require original full native capture and committed provenance; never synthesize subreceipts."""
+    validate_capture(receipt,commit)
+    matches=[r for r in receipt["assets"] if isinstance(r,dict) and r.get("runtime_path")==runtime_path]
+    if len(matches)!=1:raise ValueError("runtime slot absent or duplicated in capture")
+    row=matches[0];rel,path,raw,scope=slot_scope(row)
+    if rel.parts[1]=="shared":raise ValueError("shared runtime asset is managed only by existing native shared sync")
+    provenance,reason=committed_provenance(commit,rel,raw)
+    if provenance is None:raise ValueError(reason)
+    scope.update(source_git_blob=provenance["source_git_blob"],asset_sources_sha256=provenance["asset_sources_sha256"],
+                 proof_path=provenance["proof_path"],proof_sha256=provenance.get("proof_sha256",provenance["asset_sources_sha256"]))
+    scope_sha=sha(json.dumps(scope,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode())
+    return row,rel,path,raw,provenance,scope_sha
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--receipt", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True, help="new external staging directory")
     ap.add_argument("--dry", action="store_true", help="report observed identity and candidate operations only")
+    ap.add_argument("--runtime-path", help="process one exact visible slot from the original full capture")
     ap.add_argument("--soft-normal-review", action="store_true", help="optional review-only derived normal; never activates")
     args = ap.parse_args()
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))
-    if receipt.get("schema") != SCHEMA or receipt.get("capture_mode") != "native_main_play" or receipt.get("main_scene") != "res://scenes/main.tscn" or not str(receipt.get("engine", "")).startswith("4.3"):
-        raise SystemExit("HOLD: actual main-game native observation receipt required; test or synthetic receipt not eligible")
-    commit = str(receipt.get("source_commit", ""))
-    if not re.fullmatch("[0-9a-f]{40}", commit): raise SystemExit("HOLD: missing exact source commit")
-    actual = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
-    if commit != actual: raise SystemExit("HOLD: receipt checkout mismatch; re-capture current game")
+    commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    try:
+        validate_capture(receipt,commit)
+        if args.runtime_path:
+            active_slot(receipt,commit,args.runtime_path)
+    except (ValueError,KeyError,TypeError,OSError) as e:
+        raise SystemExit("HOLD: "+str(e))
     out = args.out.resolve()
     if out.is_relative_to(ROOT.resolve()) or out.exists(): raise SystemExit("HOLD: new external staging directory required")
     rows = []
     seen = set()
-    for row in receipt.get("assets", []):
+    for row in receipt["assets"]:
+        if args.runtime_path and (not isinstance(row,dict) or row.get("runtime_path")!=args.runtime_path):continue
         if not isinstance(row, dict):
             rows.append({"status": "HOLD", "reason": "malformed_observation_row"})
             continue
@@ -247,6 +300,8 @@ def main():
             data, ops, selected = polish(raw, row, args.soft_normal_review and rel.parts[1] in ("goods3d_glb", "ships"))
             rec.update(provenance=provenance, observed_source_materials=selected, operations=ops,
                        runtime_sha256=sha(raw), geometry_rig_animation_unchanged=True)
+            if args.runtime_path:
+                rec["slot_scope_sha256"]=active_slot(receipt,commit,args.runtime_path)[-1]
             if not data:
                 rec.update(status="NO_CHANGE" if selected else "HOLD", reason="no_eligible_operations" if selected else "no_exact_unambiguous_visible_source_material")
             else:
@@ -255,13 +310,18 @@ def main():
                     dest = out / "candidates" / rel
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(data)
+                    original = out / "originals" / rel
+                    original.parent.mkdir(parents=True,exist_ok=True)
+                    original.write_bytes(raw)
+                    if sha(original.read_bytes())!=sha(raw):raise ValueError("retained original mismatch")
+                    rec["original_copy"]=original.relative_to(out).as_posix()
                     rec["candidate"] = dest.relative_to(out).as_posix()
         except (ValueError, KeyError, TypeError, OSError, IndexError, AssertionError, struct.error) as e:
             rec["reason"] = str(e)[:240]
         rows.append(rec)
     result = {"schema": "sea-ledger-godot-active-vibe-stage-v1", "source_commit": commit,
               "receipt_sha256": sha(args.receipt.read_bytes()), "status": "REVIEW_ONLY", "dry": args.dry,
-              "production_activation": False, "rows": rows}
+              "production_activation": False, "runtime_path": args.runtime_path, "rows": rows}
     if not args.dry:
         out.mkdir(parents=True, exist_ok=True)
         (out / "manifest.json").write_text(json.dumps(result, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
