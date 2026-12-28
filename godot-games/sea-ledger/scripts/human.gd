@@ -143,6 +143,7 @@ var skel: Skeleton3D
 var anim: AnimationPlayer
 var gait := {}               # 이름 → 원본 이동 속도(m/s): 발이 미끄러지지 않게 재생 속도를 맞춘다
 var _state := ""
+var combat_motion := false   # 전투에서만 보행 전환의 짧은 흔들림을 막는다
 
 static func tex(n: String) -> Texture2D:
 	if not _res.has(n):
@@ -1370,7 +1371,17 @@ func move(speed: float) -> void:
 		play("idle")
 		anim.speed_scale = 1.0
 		return
-	var s := "walk" if speed < (float(gait.walk.speed) + float(gait.run.speed)) * 0.5 else ("run" if speed < 4.5 or not gait.has("sprint") or str(look.arms) != "" else "sprint")
+	var edge_speed := (float(gait.walk.speed) + float(gait.run.speed)) * 0.5
+	var can_sprint := gait.has("sprint") and str(look.arms) == ""
+	var s := "walk" if speed < edge_speed else ("run" if speed < 4.5 or not can_sprint else "sprint")
+	# 이동 속도 자체·공격·피격 시간은 그대로. 경계 부근 모션만 유지해 불필요한 교차 전환을 막는다.
+	if combat_motion:
+		var band := minf(0.18, edge_speed * 0.08)
+		if _state == "walk" and s == "run" and speed < edge_speed + band: s = "walk"
+		elif _state == "run" and s == "walk" and speed > edge_speed - band: s = "run"
+		if can_sprint:
+			if _state == "run" and s == "sprint" and speed < 4.68: s = "run"
+			elif _state == "sprint" and s == "run" and speed > 4.32: s = "sprint"
 	var ph := -1.0
 	if _state in ["walk", "run", "sprint"] and _state != s: ph = anim.current_animation_position / maxf(0.01, anim.current_animation_length)
 	play(s, 0.3)
