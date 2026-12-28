@@ -1654,6 +1654,47 @@ CAT_SHIP,배,Ships,船,船只
 CAT_PORT,항구,Harbor,港,港口
 CAT_BOOK,책장,Bookshelf,本棚,书架
 SUB_TRADE,사고팔기,Buy & Sell,売買,买卖货物
+SUB_YARD_MAINT,정비,Service,整備,整备
+SUB_REFIT,개조,Refit,改装,改装
+SUB_FLEET,선단,Fleet,船団,船队
+SUB_SHIPS,선박 구입,Buy ships,船の購入,购船
+SUB_FACILITIES,시설 업무,Services,施設業務,设施事务
+SUB_VISITS,방문,Visits,訪問,造访
+FAC_REFIT_HELP,현재 배의 대포와 선체 보강을 비교하고 장착한다.,Compare and fit cannon and hull upgrades for the current ship.,現在の船の大砲と船体補強を比較して装着する。,比较并安装当前船只的火炮与船体加固。
+FAC_REFIT_NOW,장착 대포: {gun} · 선체 보강 {lv}/{max},Fitted cannon: {gun} · hull bracing {lv}/{max},装着砲：{gun}・船体補強 {lv}/{max},已装火炮：{gun} · 船体加固 {lv}/{max}
+FAC_PLATING,선체 보강,Hull bracing,船体補強,船体加固
+FAC_FLEET_HELP,동료 선박과 호위함의 상태·진형을 확인한다.,"Manage your companion ships, escorts and formation.",僚船・護衛船と陣形を管理する。,管理僚船、护卫船与编队。
+FAC_FLEET_BUY,기함 외 새 배는 선박 구입에서 선단에 들일 수 있다.,Add extra vessels to the fleet from Buy ships.,追加の船は船の購入から船団に加えられる。,可在购船中将额外船只加入船队。
+FAC_NO_SHIPS,현재 등급·지역에 맞는 판매 선박이 없다.,No ships for sale in the current class and region.,現在の等級・地域に合う販売船がない。,当前等级与地区暂无出售船只。
+FAC_ADMIN_HELP,왕궁 알현 · 항만청 면허 · 학자 보고 · 길드 · 공공시설 건설,Audience · licenses · scholar reports · guild · public construction,謁見・免許・学者への報告・ギルド・公共施設建設,觐见、执照、学者报告、行会、公共设施建设
+FAC_VISIT_HELP,항구 거리와 실제 주점·집·축제에 직접 들어간다.,"Enter the port streets, tavern, home or festival.",港の通り・酒場・家・祭りに入る。,进入港口街道、酒馆、家宅或节庆。
+FAC_MENU_ONLY,이 업무는 메뉴에서 진행한다. 전용 내부 장면은 아직 없다.,This service runs through the menu. No dedicated interior yet.,この業務はメニューで行う。専用の内部場面はまだない。,此事务通过菜单办理，尚无专用室内场景。
+FAC_NO_INTERIOR,효과·상태는 실제로 반영되지만 전용 내부 방문은 아직 없다.,Effects and status are implemented; no dedicated interior visit yet.,効果と状態は実装済み。専用の内部訪問はまだない。,效果和状态已实现，尚无专用室内访问。
+FAC_PALACE,왕궁·총독 관저,Palace or residence,王宮・総督官邸,王宫或总督府
+FAC_PALACE_LV,이 항구는 발전도 5단계에 관저가 열린다.,A residence opens here at harbor level 5.,この港では発展度5で官邸が開く。,本港发展度达5级时开放官邸。
+FAC_SCHOLAR_LV,이 항구의 서재는 발전도 {n}단계에 열린다.,The local study opens at harbor level {n}.,この港の書斎は発展度{n}で開く。,本港书斋于发展度{n}级开放。
+FAC_KNOWN_NEAR,알고 있는 가까운 항구: {port} (해도에서 항로 확인),Nearest known port: {port} (check route on chart),近くの既知の港：{port}（海図で航路を確認）,最近的已知港口：{port}（在海图查看航线）
+FAC_NO_KNOWN,현재 알고 있는 실제 항로 중 연결 시설을 찾지 못했다.,No matching facility on a known charted route yet.,既知の実航路に対応施設はまだ見つからない。,已知实际航线中尚未找到相应设施。
+FAC_MAP_GO,해도에서 보기,View on chart,海図で見る,海图查看
+FAC_RETURN_STREET,거리로 돌아가기,Back to street,通りに戻る,返回街道
+FAC_PROLOGUE,서막을 마치면 나라 연구와 공공시설 기능이 열린다.,National research and public facilities open after the prologue.,序章を終えると国家研究と公共施設が開く。,完成序章后开放国家研究与公共设施。
+FAC_CIVIC,일반 공공시설 현황,Civic facilities,一般公共施設,一般公共设施
+FAC_CIVIC_READY,조건 충족,Conditions met,条件達成,条件已满足
+FAC_CIVIC_TECH,기술 필요: {tech},Needs {tech},技術が必要：{tech},需要技术：{tech}
+FAC_CIVIC_EMPTY,현재 발전도·기술에 맞는 일반 공공시설이 아직 없다.,No civic facilities match the current level and technology yet.,現在の発展度・技術に合う一般公共施設はまだない。,当前发展度与技术尚无相应一般公共设施。
+FAC_CIVIC_public_49,우물·급수 시설,Wells and waterworks,井戸・給水設備,水井与供水设施
+FAC_CIVIC_public_50,공중목욕탕,Public baths,公衆浴場,公共浴场
+FAC_CIVIC_public_51,하수·배수로,Drains and sewers,排水路・下水道,下水与排水渠
+FAC_CIVIC_public_52,병원·검역소,Hospital and quarantine,病院・検疫所,医院与检疫所
+FAC_CIVIC_public_53,시청·관청,Town hall and offices,市庁・官庁,市政厅与官署
+FAC_CIVIC_public_54,재판소·감옥,Court and prison,裁判所・牢獄,法院与监狱
+FAC_CIVIC_public_55,소방대·물탱크,Fire watch and cistern,消防隊・貯水槽,消防队与蓄水池
+FAC_CIVIC_public_56,구빈원·고아원,Poorhouse and orphanage,救貧院・孤児院,济贫院与孤儿院
+FAC_CIVIC_public_57,학교·서원·마드라사,School and academy,学校・書院・マドラサ,学校、书院与马德拉萨
+FAC_CIVIC_public_58,도서관·박물관,Library and museum,図書館・博物館,图书馆与博物馆
+FAC_CIVIC_public_59,등대·부표,Lighthouse and buoys,灯台・浮標,灯塔与浮标
+FAC_CIVIC_public_60,시장 광장,Market square,市場広場,市场广场
+FAC_CIVIC_public_61,묘지·성지,Cemetery and sacred site,墓地・聖地,墓地与圣地
 SUB_MAIL,우편함,Mailbox,郵便箱,信箱
 SUB_ALBUM,대륙 화첩,Continent Album,大陸画帖,大陆画册
 SUB_RACE,나라와 기술,Nations & Crafts,国と技術,各国技术

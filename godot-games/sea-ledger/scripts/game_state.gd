@@ -1102,8 +1102,8 @@ func next_license() -> Dictionary:
 	var lics: Array = data.get("Licenses", [])
 	return lics[license] if license < lics.size() else {}
 
-func buy_license() -> Array:
-	if not has_harbormaster(port_id):
+func license_block(pid: String) -> Array:
+	if not has_harbormaster(pid):
 		return ["LIC_NO_OFFICE", {}]
 	var lic := next_license()
 	if lic.is_empty():
@@ -1112,6 +1112,13 @@ func buy_license() -> Array:
 		return ["LIC_FAME", {"need": int(lic.fame), "now": fame}]
 	if coins < int(lic.fee):
 		return ["LIC_FEE", {"fee": int(lic.fee)}]
+	return []
+
+
+func buy_license() -> Array:
+	var b := license_block(port_id)
+	if not b.is_empty(): return b
+	var lic := next_license()
 	coins -= int(lic.fee)
 	license += 1
 	save_game()
@@ -1135,17 +1142,24 @@ func next_title() -> Dictionary:
 	var ts: Array = data.get("Titles", [])
 	return ts[title] if title < ts.size() else {}
 
-func audience() -> Array:
-	if not has_palace(port_id):
+func audience_block(pid: String) -> Array:
+	if not has_palace(pid):
 		return ["AUD_NO_PALACE", {}]
 	var nt := next_title()
 	if nt.is_empty():
 		return ["AUD_MAX", {}]
 	var need_inv: Array = data.get("TitleInvestment", {}).get("value", [])
-	var merit := title < need_inv.size() and nation_paid(str(port(port_id).get("country", ""))) >= int(need_inv[title])
-	merit = merit or (title == 0 and nation_patrolled(str(port(port_id).get("country", ""))))  # 원판 courtMerit: 첫 작위는 그 나라 항구 순찰로도
+	var merit := title < need_inv.size() and nation_paid(str(port(pid).get("country", ""))) >= int(need_inv[title])
+	merit = merit or (title == 0 and nation_patrolled(str(port(pid).get("country", ""))))  # 원판 courtMerit: 첫 작위는 그 나라 항구 순찰로도
 	if fame < int(nt.fame) and not merit:
 		return ["AUD_NEED", {"fame": int(nt.fame), "inv": int(need_inv[title]) if title < need_inv.size() else 0}]
+	return []
+
+
+func audience() -> Array:
+	var b := audience_block(port_id)
+	if not b.is_empty(): return b
+	var nt := next_title()
 	title += 1
 	coins += int(nt.coins)
 	save_game()
