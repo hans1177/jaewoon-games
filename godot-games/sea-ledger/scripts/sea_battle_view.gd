@@ -42,6 +42,8 @@ var reload := {"L": 0.0, "R": 0.0}
 var foe_reload := {"L": 1.6, "R": 1.6}
 var hold := ""             # 조준 중인 기술("-" 이면 보통 포격)
 var aim := 0.0
+var auto_side := ""
+var auto_aim := 0.0
 var evade_t := 0.0
 var counter_t := 0.0
 var warn: Dictionary = {}
@@ -543,6 +545,7 @@ func _broadside(mine: bool, skill: String, q: float) -> void:
 	var to: Node3D = foe if mine else main.ship
 	var g: Array = gun if mine else foe_gun
 	var b := beam_of(h, flat(to.position - from.position))
+	if mine and (reload[b[0]] > 0.0 or flat(to.position - from.position).length() > float(g[0]) * M): return
 	if float(b[1]) > ARC and mine:
 		hud.say(L.t("NB_TURN"), Color(1.0, 0.86, 0.5), 1.0)
 		return
@@ -850,16 +853,24 @@ func _duel(d: float) -> void:
 	for k in ["L", "R"]:
 		reload[k] = maxf(0.0, reload[k] - d * (2.5 if special.id == "rapid" and spec_t > 0.0 else 1.0))   # 원판 연사: 재장전 0.4배
 		foe_reload[k] = maxf(0.0, foe_reload[k] - d)
-	# 내 배: 좌우 = 키, 위아래 = 돛. 키를 놓으면 옆면을 대도록 살짝 도와준다(원판 조종 보조)
-	var st: Vector2 = hud.stick
-	throttle = clampf(throttle + st.y * d * 0.8, 0.0, 1.0)
-	# 키를 돌리면 배가 무게를 싣고 천천히 따라 돌고, 놓으면 스르르 멎는다(전에는 뚝뚝 꺾였다)
-	turn_v = lerpf(turn_v, (-1.0 if daze_t > 0.0 else 1.0) * st.x * Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0) * (1.35 if helm_t > 0.0 else 1.0) if absf(st.x) > 0.12 else 0.0, 1.0 - exp(-d * 3.6))   # 원판 2.6 : 1.5
-	main.ship_heading -= turn_v * d
+	# 패드 방향은 화면 기준. 입력이 있을 때는 자동 조타보다 우선한다.
+	var st: Vector2 = hud.stick.limit_length(1.0)
+	var steering := st.length() > 0.12
+	throttle = st.length() if steering else 0.0
+	turn_v = 0.0
+	if steering:
+		var right := flat(main.cam.global_basis.x).normalized()
+		if daze_t > 0.0: st.x = -st.x
+		var wish: Vector3 = right * st.x + Vector3.UP.cross(right) * st.y
+		var rate: float = Feel.turn(my_id) * (1.73 if evade_t > 0.0 else 1.0) * (1.35 if helm_t > 0.0 else 1.0)
+		var delta_h := angle_difference(main.ship_heading, head(wish))
+		turn_v = -clampf(delta_h / maxf(d, 0.0001), -rate, rate)
+		main.ship_heading -= turn_v * d
+		throttle *= maxf(0.0, cos(delta_h))
 	main.lean = turn_v
 	helm_t -= d
 	_mates(d)
-	if absf(st.x) > 0.12: pass
+	if steering: pass
 	elif dash:   # 돌진: 뱃머리를 적에게
 		main.ship_heading = rotate_toward(main.ship_heading, head(gap), d * 1.4)
 	elif dist < 80.0:
@@ -900,8 +911,23 @@ func _duel(d: float) -> void:
 	if ring_n.visible:
 		_mark(ring_n, warn.p, RING if legend == "" else _hit_r(), 1.0 - float(warn.t) / WINDUP)
 	# 조준
-	var mb := beam_of(main.ship_heading, gap)
-	var ready: bool = reload[mb[0]] <= 0.0
+	var ready: bool
+	# 기본 포격은 같은 포대가 조준을 마치면 발사. 수동 기술과 반격이 우선.
+	var target := _gap()
+	var mb := beam_of(main.ship_heading, target)
+	ready = reload[mb[0]] <= 0.0
+	if hold == "" and ready and gone_t <= 0.0 and float(mb[1]) < ARC and target.length() < float(gun[0]) * M:
+		if auto_side != mb[0]:
+			auto_side = mb[0]
+			auto_aim = 0.0
+		auto_aim = minf(1.0, auto_aim + d / 1.1)
+		if auto_aim >= 1.0 or counter_t > 0.0:
+			_broadside(true, "", 1.0)
+			counter_t = 0.0
+			auto_aim = 0.0
+			ready = false
+	else:
+		auto_aim = 0.0
 	if hold != "":
 		aim = minf(1.0, aim + d / 1.1)
 		if float(mb[1]) > ARC:
@@ -909,7 +935,7 @@ func _duel(d: float) -> void:
 	aim_n.visible = hold != ""
 	if aim_n.visible:
 		_mark(aim_n, flat(foe.position + fwd(foe_h) * foe_v * 0.8), maxf(5.0, dist * lerpf(0.17, 0.032, aim) * 1.7), aim)
-	hud.gauge = aim if hold != "" else 0.0
+	hud.gauge = aim if hold != "" else auto_aim
 	arc_n.position = Vector3(ship.position.x, _water(ship.position) + 0.6, ship.position.z)
 	arc_n.rotation.y = main.ship_heading
 	var fullr := float(gun[4]) * RELOAD
