@@ -2242,12 +2242,62 @@ func _guide_row() -> void:
 		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
 			_focus_home_quest()
 			return ["", {}], 110))
+	elif action == "growth_crew":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			tab = "people"
+			page[tab] = 0
+			picked[tab] = str(g.crew_name)
+			if _narrow() and fr: fr.show_pop.call_deferred(true)
+			return ["", {}], 110))
+	elif action == "growth_board":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			_board().chosen = str(g.crew_id)
+			return ["", {}], 110))
+	elif action == "growth_refit":
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			tab = "refit"
+			page[tab] = 0
+			if bool(g.get("plate", false)):
+				var plates: Array = Combat.load_data().get("Plating", [])
+				if not plates.is_empty(): picked[tab] = L.t("RP_1") + "  " + L.t("RF_HULL", {"n": roundi(float(plates[0].hull) * 100.0)})
+			else: picked[tab] = L.t("SUB_REFIT")
+			if _narrow() and fr: fr.show_pop.call_deferred(true)
+			return ["", {}], 110))
+	elif action in ["growth_good", "growth_goods"]:
+		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+			tab = "goods"
+			page[tab] = 0
+			sel_gid = str(g.get("good", ""))
+			qty = 1
+			if _narrow() and fr and sel_gid != "": fr.show_pop.call_deferred(true)
+			return ["", {}], 110))
 	elif to != tab and tab_btns.has(to) and (str(g.port) == "" or str(g.port) == port_id):
 		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
 			tab = to
 			if g.has("good"):
 				sel_gid = str(g.good)
 			return ["", {}], 110))
+	# 틀 교역판은 상품 설명만 오른쪽에 그린다. 길잡이를 상품 칸으로 만들면 행동 단추가 가려진다.
+	# 실행 가능한 목표는 모든 탭/쪽에서 하나의 작은 직접 행동 줄로 둔다.
+	if fr and action != "" and not btns.is_empty():
+		var box := PanelContainer.new()
+		box.set_meta("pin", true)
+		box.add_theme_stylebox_override("panel", UISkin.card(_narrow()))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		box.add_child(row)
+		var t := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14 if _narrow() else 16, INK)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		t.max_lines_visible = 3
+		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		t.tooltip_text = str(g.text)
+		row.add_child(t)
+		for b0 in btns:
+			b0.custom_minimum_size.y = 52
+			row.add_child(b0)
+		list.add_child(box)
+		return
 	if action == "" and not bool(g.get("debt", false)) and (_narrow() and btns.is_empty() or fr and tab == "goods"):   # 폰: 일반 길잡이는 한 줄로
 		var one := _label("%s · %s" % [L.t("GD_TITLE"), str(g.text)], 14, INK)
 		one.autowrap_mode = TextServer.AUTOWRAP_OFF

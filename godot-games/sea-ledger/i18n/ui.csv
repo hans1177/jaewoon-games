@@ -1855,6 +1855,8 @@ LB_AIMED,숨 멈춘 한 발,Held Breath,息を止めた一矢,屏息一击
 LB_STRAY,빗나감,Miss,外れ,未中
 SUB_TREE,발전 나무,Tree of Growth,発展の木,发展之树
 GT_TITLE,발전 나무,Tree of Growth,発展の木,发展之树
+GT_AIM_SET,"「{tech}」 연구를 권했다. 아직 기술을 익힌 것은 아니다.","Research into “{tech}” has been encouraged. The technology is not yet mastered.","「{tech}」の研究を勧めた。まだ技術を会得したわけではない。","已建议研究「{tech}」。技术尚未掌握。"
+GT_AIM_CLEAR,"「{tech}」 연구 권장을 거두었다.","Research encouragement for “{tech}” was withdrawn.","「{tech}」の研究の勧めを取り消した。","已撤回对「{tech}」的研究建议。"
 GT_ST,{n}단계,Stage {n},{n}段階,第{n}阶
 GT_LATER,앞으로 자랄 가지,A branch yet to grow,これから伸びる枝,尚未长出的枝
 GT_HELP,왼쪽 뿌리는 학문이고 오른쪽으로 기술이 자란다. 금빛은 우리 나라가 아는 기술이다. 기술을 눌러 이어진 길을 보자.,Roots at the left are studies; crafts grow to the right. Gold marks what our nation knows. Press a craft to see its path.,左の根は学問、右へ技術が育つ。金色は自国が知っている技術。技術を押すとつながりが見える。,左边的根是学问，技术向右生长。金色是本国已掌握的技术。点按技术查看其脉络。
@@ -2385,3 +2387,52 @@ PO_CHAPTER_PENDING,위 목표를 달성하면 이 장의 결말이 열립니다.
 PO_DECIDE,어떤 방법으로 돕겠어요? 하나를 고르세요.,How will you help? Choose one.,どの方法で助けますか？一つ選んでください。,你会如何帮助？请选择一种。
 PO_COST,소요: {cost},Cost: {cost},所要：{cost},耗费：{cost}
 PO_QUEST_LOCKED,아직 맡을 조건을 충족하지 못했습니다.,The conditions for this request are not met yet.,まだ依頼を受ける条件を満たしていません。,尚未满足接受委托的条件。
+TB_DRAW_STACK,더미 {n}장,Deck {n},山札 {n}枚,牌堆 {n}张
+TB_IF_STOP,정지 {n},Stop {n},止める {n},停止 {n}
+TB_STORY_PAIRS,{port}의 촛불 곁에서 상대가 여러 나라의 그림을 펼칩니다.,By candlelight in {port}, your rival spreads pictures of distant lands.,{port}の灯のそばで相手が各地の絵を並べます。,在{port}的烛光旁，对手铺开各地的图画。
+TB_STORY_DUEL,{port}의 촛불 아래 상대가 두 장의 패를 내밉니다.,By candlelight in {port}, your rival offers a two-card contest.,{port}の灯の下で相手が二枚の勝負を申し出ます。,在{port}的烛光下，对手提出两张牌的较量。
+TB_STORY_LINEUP,{port}의 한 판. 상대와 그림을 잇는 이야기를 만들어 봅니다.,At the table in {port}, link the pictures into a tale with your rival.,{port}の一局。相手と絵をつないで物語を作ります。,在{port}的牌桌上，与对手将图画连成故事。
+TB_STORY_WIN,상대가 고개를 끄덕이며 패를 거둡니다. 오늘의 판은 오래 기억될 것입니다.,Your rival nods and gathers the cards. This game will be remembered.,相手はうなずき札を集めます。今日の一局は心に残るでしょう。,对手点头收牌。今天这一局会令人难忘。
+TB_STORY_LOSE,상대가 패를 정리합니다. 다음 판에는 오늘 놓친 짝을 기억하세요.,Your rival gathers the cards. Remember what you missed for the next game.,相手は札を片付けます。次の一局では今日の見落としを思い出しましょう。,对手收起牌。下一局记住今天错过的机会。
+TB_STORY_DRAW,서로 고개를 끄덕입니다. 승부는 다음 만남으로 남겨 둡니다.,You nod to each other. The contest waits for another meeting.,互いにうなずきます。勝負は次の機会に持ち越しです。,双方互相点头，胜负留待下次再见。
+TB_MY_SCORE,내 점수,My score,自分の点,我的分数
+TB_RIVAL_SCORE,상대 점수,Rival score,相手の点,对手分数
+"GD_GROW_CREW","집을 되찾았으니 이제 {name}와(과) 함께 항해해 보자. 영입 비용 {n} 두카트.","Your home is restored. Recruit {name} to sail together (fee: {n} ducats).","家を取り戻した。{name}を仲間に迎えよう（費用{n}ダカット）。","家宅已恢复。邀请{name}一起航行（招募费{n}杜卡特）。"
+"GD_GROW_SEAT","{name}의 추천 직책은 {seat}야. 배치판에서 자리를 확인하자.","{name}'s recommended station is {seat}. Check the crew board.","{name}の推奨職は{seat}。乗組員配置を確認しよう。","{name}推荐岗位是{seat}。查看船员分配板。"
+"GD_GROW_REFIT","다음 항해 전에 조선소의 첫 선체 보강을 살펴보자. 비용 {n} 두카트, 화물칸도 확인해.","Review the first hull reinforcement before sailing: {n} ducats. Check cargo space too.","次の航海前に造船所の船体補強を確認しよう。費用{n}ダカット、船倉も確認。","下一次航行前查看船厂的初级船体加固。费用{n}杜卡特，也要检查货舱。"
+"GD_GROW_REFIT_GO","{port} 조선소로 갈 수 있어. 첫 보강 {n} 두카트, 추가 보급 {bill} 두카트.","A shipyard is reachable in {port}. Reinforcement {n} ducats; extra supplies {bill}.","{port}の造船所へ行ける。補強{n}ダカット、追加補給{bill}ダカット。","可前往{port}的船厂。加固{n}杜卡特，额外补给{bill}杜卡特。"
+"GD_GROW_REFIT_ROUTE_BLOCK","현재 보급·예산으로 갈 수 있는 알려진 실제 항로의 조선소가 없어요.","No known charted shipyard route fits current supplies and budget.","現在の補給・予算で行ける既知の実航路の造船所がありません。","当前补给和预算内没有可达的已知实际航线船厂。"
+"GD_GROW_REFIT_BLOCK","첫 개조는 아직 어려워요: {why}","First refit is not ready: {why}","最初の改装はまだ難しい：{why}","首次改装暂不可行：{why}"
+"GD_GROW_CARGO","화물칸을 살펴보고 여유를 만들자. 판매할지는 선장이 결정해.","Review your cargo space. You choose whether to sell anything.","船倉を確認して空きを作ろう。売るかどうかは自分で決める。","查看货舱并腾出空间。是否出售由船长决定。"
+NAR_STAGE,{n}번째 이야기,Part {n},第{n}話,第{n}段
+NAR_OBJECTIVE,이번에 해야 할 일,Your task,今回の目標,本次目标
+NAR_PREVIOUS,앞서 마친 이야기,Previously completed,これまでに終えた話,此前已完成
+NAR_STAKES,지금 벌어진 문제,What is at stake,いま起きている問題,眼前的问题
+NAR_WHY,그 이유,Why it matters,その理由,其中原因
+NAR_BRIEF,이야기의 실마리,Story briefing,物語の手がかり,故事线索
+NAR_STORY,이야기,The story,物語,故事
+NAR_REFERENCE,관련 기록,Reference record,関連記録,相关记录
+NAR_RESULT,이야기의 결과,What this changed,物語の結果,故事的结果
+NAR_REWARD,확정된 보상,Earned rewards,獲得した報酬,已获得奖励
+NAR_NEXT,다음으로 이어지는 이야기,What comes next,次につながる物語,接下来的故事
+NAR_PREV,이전,Previous,前へ,上一页
+NAR_REVEAL,대사 모두 보기,Reveal text,全文を表示,显示全文
+NAR_PROGRESS,{n}/{all},{n}/{all},{n}/{all},{n}/{all}
+NAR_DECISION,어떤 선택을 할까?,Make your decision,どの道を選ぶ？,作出选择
+NAR_PORT_CONTEXT,{chapter} · {port},{chapter} · {port},{chapter}・{port},{chapter} · {port}
+NAR_DELIVER,{port}에 {good} {n}개 납품,Deliver {n} × {good} to {port},{port}へ{good}を{n}個納品,向{port}交付{n}件{good}
+NAR_VISIT,{port} 방문,Visit {port},{port}を訪れる,前往{port}
+NAR_VISITS,서로 다른 항구 {n}곳 방문,Visit {n} different ports,異なる港を{n}か所訪れる,访问{n}个不同港口
+NAR_UNDERSTAND,발견 지식 {n}개를 학자에게 보고해 이해,Report and understand {n} discoveries,学者に発見{n}件を報告し理解する,向学者报告并理解{n}项发现
+NAR_DISCOVER,발견 카드 {n}장 모으기,Discover {n} cards,発見カードを{n}枚集める,收集{n}张发现卡
+NAR_INVESTIGATE,{port}의 {site} 조사,Investigate {site} in {port},{port}の{site}を調査する,调查{port}的{site}
+NAR_INVESTIGATE_SITE,{site} 조사,Investigate {site},{site}を調査する,调查{site}
+NAR_PRESENT,학회에서 연구 발표 {n}번,Present research {n} time(s) at the academy,学会で研究を{n}回発表する,在学会发表研究{n}次
+NAR_WINS,해전에서 {n}번 승리,Win {n} sea battles,海戦で{n}回勝利する,赢得{n}场海战
+NAR_FLEET_PORT,{port}의 이야기 함대전 완수,Complete the story fleet battle at {port},{port}の物語艦隊戦を完遂する,完成{port}的故事舰队战
+NAR_FLEET,이야기 함대전 완수,Complete the story fleet battle,物語艦隊戦を完遂する,完成故事舰队战
+NAR_DUEL_PORT,{port}에서 상대 지도자 카드 대결 승리,Win the leader’s card duel at {port},{port}で指導者カード対決に勝つ,在{port}赢得领袖卡牌对决
+NAR_DUEL,상대 지도자 카드 대결 승리,Win the leader’s card duel,指導者カード対決に勝つ,赢得领袖卡牌对决
+NAR_CHOOSE_PORT,{port}에서 이야기의 선택 결정,Make the story decision at {port},{port}で物語の選択を決める,在{port}作出故事选择
+NAR_CHOOSE,이야기에서 선택을 결정,Make the story decision,物語の選択を決める,作出故事选择
+NAR_GO_PORT,이야기를 이어가려면 {port}로 이동,Go to {port} to continue,物語を続けるには{port}へ移動する,前往{port}继续故事
