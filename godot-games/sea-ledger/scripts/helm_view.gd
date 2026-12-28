@@ -6,8 +6,7 @@ signal finished(all: bool)
 const Kit = preload("res://scripts/sea_kit.gd")
 const BASE_GATES := 5
 var gate_count := BASE_GATES
-var gate_flash := 0.0
-var ring_streak := 0
+var checkpoint_streak := 0
 const WIDE := 13.0
 var main: Node3D
 var stage: Node3D
@@ -34,16 +33,22 @@ var guided_aim_time := 0.0
 var guided_engaged := false
 var guided_preview_ready := false
 var guided_warned := false
+var pennant_textures: Dictionary = {}
+var offshore: Node3D
+var horizon_origin := Vector3.ZERO
+var horizon_heading := 0.0
 
-func open(guided_battle := false, distance_km := 0.0) -> void:
+func open(guided_battle := false, distance_km := 0.0, weather_id := "clear") -> void:
 	gate_count = course_gates(distance_km)
 	left = 75.0 + float(gate_count - BASE_GATES) * 13.0
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	main = get_tree().current_scene
-	main.cine("fish")
+	main.cine({"rain": "battle_rain", "storm": "battle_storm"}.get(weather_id, "fish"))
 	main.cinema.director = _drive
 	main.helm_visual = true
+	# 물보라는 시네마가 숨겼으므로 직접 몰기에서만 실제 선체 주변에 되살린다.
+	if is_instance_valid(main.bow_spray): main.bow_spray.visible = true
 	tree_exiting.connect(func():
 		if is_instance_valid(main): main.helm_visual = false)
 	load("res://scripts/quiet.gd").hush(self, get_tree().root, true)
@@ -80,7 +85,8 @@ func open(guided_battle := false, distance_km := 0.0) -> void:
 	q.pressed.connect(_end)
 	add_child(q)
 	if guided_battle: _spawn_guided_pirate()
-	_say(L.t("HM2_PIRATE_LOOKOUT" if is_instance_valid(guided_ship) else "HM2_START"), 4.0 if is_instance_valid(guided_ship) else 3.5)
+	_spawn_offshore(distance_km, weather_id, guided_battle)
+	_say(L.t("HM2_PIRATE_LOOKOUT" if guided_preview_ready else "HM2_START"), 4.0 if guided_preview_ready else 3.5)
 	Sfx.play("bell", 0.0)
 
 # 실제 항로 거리로 체험 길이만 조절한다. 원판 항해 일수·보상은 그대로.
@@ -100,6 +106,32 @@ func _mat(c: Color, glow := 0.0) -> StandardMaterial3D:
 		m.emission_energy_multiplier = glow
 	return m
 
+## 낡은 목통·금속 고리·천 깃발: 화면 위 링 대신 실제 물 위 두 표지를 통과한다.
+func _pennant_tex(state: int, side: int) -> Texture2D:
+	var key := "%d:%d" % [state, side]
+	if pennant_textures.has(key): return pennant_textures[key]
+	var im := Image.create(96, 48, false, Image.FORMAT_RGBA8)
+	var navy := Color("2e4967")
+	var brass := Color("c7a660")
+	var base := brass if side < 0 else navy
+	if state == 1: base = Color("82947c")
+	elif state == -1: base = Color("74726a")
+	for y in 48:
+		for x in 96:
+			var u := float(x) / 95.0
+			var v := float(y) / 47.0
+			# 제비꼬리 천과 두 줄의 박음질, 미세한 옷감 결. 기존 flag_wave가 바람에 움직인다.
+			if u > 0.80 + 0.20 * absf(v * 2.0 - 1.0): continue
+			var edge := y < 3 or y > 44 or x < 5
+			var stripe := x > 12 and x < 18
+			var col := brass.darkened(0.17) if edge or stripe else base
+			var grain := 0.95 + 0.07 * sin(float(x) * 2.4) * cos(float(y) * 2.1)
+			im.set_pixel(x, y, Color(col.r * grain, col.g * grain, col.b * grain, 1.0))
+	im.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(im)
+	pennant_textures[key] = tex
+	return tex
+
 func _gate(p: Vector3, dir: float) -> void:
 	var l: Array = []
 	for sd: float in [-1.0, 1.0]:
@@ -111,20 +143,41 @@ func _gate(p: Vector3, dir: float) -> void:
 		n.add_child(b)
 		var pole := MeshInstance3D.new()
 		var cy := CylinderMesh.new()
-		cy.top_radius = 0.10
-		cy.bottom_radius = 0.16
+		cy.top_radius = 0.11
+		cy.bottom_radius = 0.17
 		cy.height = 8.0
+		cy.radial_segments = 10
 		pole.mesh = cy
-		pole.material_override = _mat(Color(0.42, 0.28, 0.16))
+		pole.material_override = Kit.mat("wood")
 		pole.position.y = 4.5
 		n.add_child(pole)
+		for y in [2.0, 6.2, 8.3]:
+			var band := MeshInstance3D.new()
+			var ring := CylinderMesh.new()
+			ring.top_radius = 0.22
+			ring.bottom_radius = 0.22
+			ring.height = 0.16
+			ring.radial_segments = 10
+			band.mesh = ring
+			band.material_override = Kit.mat("bronze")
+			band.position.y = y
+			n.add_child(band)
 		var fl := MeshInstance3D.new()
-		var qm := BoxMesh.new()
-		qm.size = Vector3(2.8, 1.7, 0.06)
-		fl.mesh = qm
-		fl.material_override = _mat(Color(0.82, 0.16, 0.10) if sd < 0 else Color(0.12, 0.40, 0.78), 0.5)
-		fl.position = Vector3(1.4, 7.4, 0)
+		var cloth := PlaneMesh.new()
+		cloth.size = Vector2(5.4, 3.1)
+		cloth.orientation = PlaneMesh.FACE_Z
+		cloth.subdivide_width = 10
+		cloth.subdivide_depth = 3
+		cloth.center_offset = Vector3(2.7, 0, 0)
+		fl.mesh = cloth
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/flag_wave.gdshader")
+		mat.set_shader_parameter("tex", _pennant_tex(0, int(sd)))
+		fl.material_override = mat
+		fl.position = Vector3(0, 7.2, 0)
+		fl.rotation.y = dir + clampf(wrapf(wind - dir, -PI, PI), -0.42, 0.42)
 		fl.name = "Flag"
+		fl.set_meta("side", int(sd))
 		n.add_child(fl)
 		l.append(n)
 	gates.append({"p": p, "dir": dir, "n": l, "state": 0})
@@ -169,7 +222,6 @@ func _drive(d: float) -> void:
 	d = minf(d, 0.05)
 	t += d
 	msg_t -= d
-	gate_flash = maxf(0.0, gate_flash - d)
 	var ship: Node3D = main.ship
 	var st: Vector2 = pad.move if is_instance_valid(pad) else Vector2.ZERO
 	if not done:
@@ -202,20 +254,22 @@ func _drive(d: float) -> void:
 				at += 1
 				_say(L.t("HM2_OK") if ok else L.t("HM2_MISS"), 1.0)
 				if ok:
-					ring_streak += 1
-					gate_flash = 0.65
+					checkpoint_streak += 1
 					Sfx.play("whoosh", -8.0, 1.15)
-					Sfx.play("ring", 3.0, 1.0 + 0.05 * float(mini(ring_streak - 1, 4)))
+					Sfx.play("ring", 3.0, 1.0 + 0.05 * float(mini(checkpoint_streak - 1, 4)))
 				else:
-					ring_streak = 0
+					checkpoint_streak = 0
 					Sfx.play("drop", 3.0)
-				for n in g.n: (n.get_node("Flag") as MeshInstance3D).material_override = _mat(Color(0.95, 0.76, 0.26) if ok else Color(0.35, 0.35, 0.36), 1.0 if ok else 0.0)
+				for n in g.n:
+					var flag := n.get_node("Flag") as MeshInstance3D
+					(flag.material_override as ShaderMaterial).set_shader_parameter("tex", _pennant_tex(1 if ok else -1, int(flag.get_meta("side", 1))))
 		if at >= gates.size() or left <= 0.0: _end()
 	for g in gates:
 		for n in g.n:
 			n.position.y = _water(n.position.x, n.position.z) - 0.2
 			n.rotation.z = 0.10 * sin(t * 1.3 + n.position.x)
 	_update_guided_pirate(d)
+	_update_offshore()
 	_camera(d)
 	if is_instance_valid(hud): hud.queue_redraw()
 
@@ -231,17 +285,21 @@ func _spawn_guided_pirate() -> void:
 	elif lo > 40.0: id = "sambuk"
 	var path := "res://assets/ships/%s.glb" % id
 	if not ResourceLoader.exists(path): path = "res://assets/ships/caravel.glb"
-	if not ResourceLoader.exists(path): return  # 예고 외형이 없어도 원래 지도 조우는 진행한다.
+	if not ResourceLoader.exists(path): return  # 배가 보이지 않으면 전투를 강제하지 않는다.
 	var scene := load(path) as PackedScene
 	if scene == null: return
-	guided_ship = Node3D.new()
-	stage.add_child(guided_ship)
 	var model := scene.instantiate() as Node3D
 	if model == null: return
+	guided_ship = Node3D.new()
+	stage.add_child(guided_ship)
 	guided_ship.add_child(model)
-	guided_preview_ready = true
 	main._fix_roblox_colors(model)
 	var bb: AABB = main._aabb(model)
+	if maxf(bb.size.x, bb.size.z) < 0.01:
+		guided_ship.queue_free()
+		guided_ship = null
+		return
+	guided_preview_ready = true
 	var ln := 31.0
 	model.scale = Vector3.ONE * (ln / maxf(0.01, maxf(bb.size.x, bb.size.z)))
 	bb = main._aabb(model)
@@ -269,7 +327,7 @@ func _spawn_guided_pirate() -> void:
 	_update_guided_pirate(0.0)
 
 func _update_guided_pirate(d: float) -> void:
-	if not is_instance_valid(guided_ship): return
+	if not guided_preview_ready or not is_instance_valid(guided_ship): return
 	# 처음 본 자리에서 바다 위로 다가온다. 사용자 배의 방향을 따라 회전시키지 않는다.
 	# 선수 방향이 아니라 실제 상대 위치로 접근해야 하며, 돌아가거나 키를 놓으면 그냥 지나친다.
 	var s: Vector3 = main.ship.position
@@ -292,15 +350,53 @@ func _update_guided_pirate(d: float) -> void:
 		guided_engaged = true
 		_end()
 
+## 기존 항구 원경의 갈매기·돛배를 이용해 실제 세계 좌표에 소량만 둔다.
+## 가까운 항로에서만 갈매기, 맑은 일반 항해에서만 멀리 지나는 배 하나. 해적 예고와 혼동되지 않는다.
+func _spawn_offshore(km: float, weather_id: String, guided_battle: bool) -> void:
+	if weather_id in ["storm", "rain"]: return
+	var City = load("res://scripts/port_city.gd")
+	var Land = City.Land
+	offshore = Node3D.new()
+	stage.add_child(offshore)
+	horizon_origin = main.ship.position
+	horizon_heading = float(main.ship_heading)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(GameState.port_id) + ":helm:" + str(int(km)))
+	var low: bool = str(main.quality) == "low"
+	if km > 0.0 and km <= 1500.0:
+		Land.life(offshore, _fwd(horizon_heading) * 185.0, rng, low, City._arch_mat(), City._far_ship(), 2 if low else 4, 0)
+	if not guided_battle:
+		var distant := MeshInstance3D.new()
+		distant.name = "DistantSail"
+		distant.mesh = City._far_ship()
+		distant.material_override = City._arch_mat()
+		distant.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		distant.scale = Vector3.ONE * 1.6
+		distant.rotation.y = horizon_heading + PI * 0.45
+		offshore.add_child(distant)
+	_update_offshore()
+
+func _update_offshore() -> void:
+	if not is_instance_valid(offshore): return
+	offshore.position = horizon_origin
+	var distant := offshore.get_node_or_null("DistantSail") as MeshInstance3D
+	if distant:
+		var forward := _fwd(horizon_heading)
+		var side := _fwd(horizon_heading + PI * 0.5)
+		var x := side * (155.0 - t * 2.0)
+		var pos := horizon_origin + forward * 520.0 + x
+		pos.y = _water(pos.x, pos.z)
+		distant.position = pos - horizon_origin
+
 func _camera(d: float) -> void:
 	var cam: Camera3D = main.cam
 	var s: Vector3 = main.ship.position
 	var f := _fwd(main.ship_heading)
 	var speed_fx := smoothstep(0.0, 1.0, clampf((float(main.ship_speed) - 6.0) / 16.0, 0.0, 1.0))
-	var eye := s - f * float(main.ship_length) * lerpf(1.15, 1.0, speed_fx) + Vector3(0, float(main.ship_length) * lerpf(0.52, 0.41, speed_fx), 0) + _fwd(main.ship_heading + PI * 0.5) * turn_v * 6.0
+	var eye := s - f * float(main.ship_length) * lerpf(1.15, 1.07, speed_fx) + Vector3(0, float(main.ship_length) * lerpf(0.52, 0.46, speed_fx), 0) + _fwd(main.ship_heading + PI * 0.5) * (float(main.ship_length) * 0.25 + turn_v * 6.0)
 	cam.position = cam.position.lerp(eye, 1.0 - exp(-d * 3.4)) if cam.position.distance_to(eye) < 80.0 else eye
 	cam.look_at(s + f * 34.0 + Vector3(0, 3.0, 0), Vector3.UP)
-	cam.fov = lerpf(cam.fov, 60.0 + 14.0 * speed_fx, 1.0 - exp(-d * 3.0))
+	cam.fov = lerpf(cam.fov, 60.0 + 8.0 * speed_fx, 1.0 - exp(-d * 3.0))
 
 func _say(s: String, secs: float) -> void:
 	msg = s
@@ -330,53 +426,22 @@ func _txt(p: Vector2, s: String, fs: int, c: Color, mid := false) -> void:
 	hud.draw_string_outline(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(0.05, 0.04, 0.03, 0.9 * c.a))
 	hud.draw_string(f, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
 
-## Screen-space ring projected from the actual gate plane; it is not an extra collider.
-func _draw_gate_ring(nar: bool) -> void:
-	if at >= gates.size(): return
-	var g: Dictionary = gates[at]
-	var cam: Camera3D = main.cam
-	var p: Vector3 = g.p
-	var distance: float = p.distance_to(main.ship.position)
-	if distance < 22.0 or distance > 175.0: return
-	var side := _fwd(float(g.dir) + PI * 0.5)
-	var center := p + Vector3.UP * 10.0
-	var scale_ui := size / get_viewport_rect().size
-	var points := PackedVector2Array()
-	var count := 24 if nar else 40
-	for j in count + 1:
-		var a := TAU * float(j) / float(count)
-		var w := center + side * cos(a) * WIDE + Vector3.UP * sin(a) * 10.0
-		if cam.is_position_behind(w): return
-		points.append(cam.unproject_position(w) * scale_ui)
-	var alpha := 0.62 + 0.16 * sin(t * 4.0)
-	hud.draw_polyline(points, Color(0.6, 0.38, 0.10, alpha * 0.38), 7.0 if nar else 9.0, true)
-	hud.draw_polyline(points, Color(1.0, 0.83, 0.38, alpha), 2.8 if nar else 3.5, true)
-
 func _draw_hud() -> void:
 	var nar := UISkin.small()
 	var w := size.x
-	# 가장자리 얇은 물안개 흐름: 고속에서만, 중앙 시야를 가리지 않는다.
-	var speed_fx := smoothstep(0.0, 1.0, clampf((float(main.ship_speed) - 10.0) / 12.0, 0.0, 1.0))
-	if speed_fx > 0.01:
-		for j in 8:
-			var side := -1.0 if j % 2 == 0 else 1.0
-			var flow := fposmod(t * (1.4 + speed_fx * 2.4) + j * 0.271, 1.0)
-			var x := w * lerpf(0.14, 0.01, flow)
-			var y := size.y * (0.34 + fposmod(j * 0.173, 0.28))
-			var a := Vector2(x if side < 0.0 else w - x, y)
-			var b := a + Vector2(side * w * (0.012 + speed_fx * 0.025), (y - size.y * 0.5) * 0.09)
-			hud.draw_line(a, b, Color(0.78, 0.93, 1.0, 0.12 * speed_fx * sin(flow * PI)), 1.5, true)
-	_draw_gate_ring(nar)
-	if gate_flash > 0.0:
-		var p := 1.0 - gate_flash / 0.65
-		var center := size * Vector2(0.5, 0.42)
-		hud.draw_arc(center, size.y * lerpf(0.08, 0.28, p), 0.0, TAU, 36, Color(1.0, 0.83, 0.38, (1.0 - p) * 0.65), 3.0, true)
-		if ring_streak > 1: _txt(center, "×%d" % ring_streak, 19 if nar else 26, Color(1.0, 0.85, 0.45, 1.0 - p), true)
-	for i in gates.size():   # 부표 문 다섯 칸
-		var c := Vector2(w * 0.5 + (float(i) - float(gates.size() - 1) * 0.5) * (34.0 if nar else 48.0), 28 if nar else 38)
-		hud.draw_circle(c, 13 if nar else 18, Color(0.08, 0.06, 0.04, 0.8))
+	# 항해 장부 느낌의 작은 금속 테두리와 진행 칸. 중앙 바다·파도 시야는 가리지 않는다.
+	var step_w := 26.0 if nar else 36.0
+	var left_x := (w - float(gates.size()) * step_w) * 0.5
+	var y := 15.0 if nar else 22.0
+	var box := Rect2(left_x - 7.0, y - 5.0, float(gates.size()) * step_w + 14.0, 23.0 if nar else 30.0)
+	hud.draw_rect(box, Color(0.055, 0.10, 0.16, 0.82))
+	hud.draw_rect(box, Color(0.63, 0.48, 0.25, 0.92), false, 1.0)
+	for i in gates.size():
+		var r := Rect2(left_x + float(i) * step_w + 2.0, y, step_w - 4.0, 13.0 if nar else 20.0)
 		var stt: int = gates[i].state
-		hud.draw_circle(c, 10 if nar else 14, Color(1.0, 0.78, 0.28) if stt == 1 else (Color(0.42, 0.40, 0.40) if stt == -1 else (Color(0.30, 0.55, 0.80) if i == at else Color(0.24, 0.22, 0.20))))
+		var fill := Color("c8a75e") if stt == 1 else (Color("665f58") if stt == -1 else (Color("52748c") if i == at else Color("263b51")))
+		hud.draw_rect(r, fill)
+		hud.draw_rect(r, Color(0.82, 0.66, 0.36, 0.8) if i == at else Color(0.42, 0.34, 0.22, 0.7), false, 1.0)
 	_txt(Vector2(18, 38), "%d" % ceili(maxf(0.0, left)), 26 if nar else 36, Color(1, 0.88, 0.55))
 	# 바람: 배 머리를 위로 놓고 불어 가는 쪽 화살표, 빛깔 = 지금 돛이 받는 정도
 	var o := Vector2(46, 92 if nar else 122)
@@ -398,9 +463,7 @@ func _draw_hud() -> void:
 			var rel := (gates[at].p - main.ship.position) as Vector3
 			var side: float = signf(rel.dot(_fwd(main.ship_heading - PI * 0.5)))
 			p = Vector2(w - 54 if side > 0 else 54, size.y * 0.42)
-			hud.draw_colored_polygon(PackedVector2Array([p + Vector2(18 * side, 0), p + Vector2(-8 * side, -14), p + Vector2(-8 * side, 14)]), Color(1, 0.82, 0.36))
+			hud.draw_polyline(PackedVector2Array([p + Vector2(-7 * side, -8), p + Vector2(3 * side, 0), p + Vector2(-7 * side, 8)]), Color(0.93, 0.78, 0.45), 3.0, true)
 		else:
-			var b := 5.0 * sin(t * 5.0)
-			hud.draw_colored_polygon(PackedVector2Array([p + Vector2(0, 12 + b), p + Vector2(-13, -8 + b), p + Vector2(13, -8 + b)]), Color(1, 0.82, 0.36))
-			_txt(p + Vector2(0, -16 + b), "%dm" % int((gates[at].p - main.ship.position).length()), 14 if nar else 18, Color(1, 0.92, 0.7), true)
+			_txt(p + Vector2(0, -9), "%dm" % int((gates[at].p - main.ship.position).length()), 14 if nar else 18, Color(1, 0.92, 0.7), true)
 	if msg_t > 0.0: _txt(Vector2(w * 0.5, size.y * 0.24), msg, 21 if nar else 34, Color(1, 0.92, 0.66, clampf(msg_t * 2.0, 0, 1)), true)
