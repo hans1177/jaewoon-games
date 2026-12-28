@@ -566,7 +566,7 @@ func _start_voyage() -> void:
 	var guided_battle: bool = by_hand and str(GameState.Saga.guide().get("intro_stage", "")) == "battle"
 	var ev := {"kind": "pirates", "amount": 0} if guided_battle else Voyage.roll_event(func() -> float: return rng.randf(), int(p.days), str(p.weather.id), GameState.Legends.kraken_route(GameState.port_id, selected))
 	voyage = {"from": GameState.port_id, "to": selected, "days": int(p.days), "day_f": 0.0, "event": ev,
-		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies), "guided_battle": guided_battle, "distance_km": float(p.distance)}
+		"event_day": rng.randi_range(1, max(1, int(p.days))), "applied": false, "supplies": int(p.supplies), "guided_battle": guided_battle, "distance_km": float(p.distance), "weather_id": str(p.weather.id)}
 	log_label.text = ""
 	var dep: Array = []
 	Sfx.play("bell")
@@ -586,18 +586,18 @@ func _take_helm() -> void:   # 직접 몰기: 다섯 부표를 모두 지나면 
 	visible = false
 	var h = load("res://scripts/helm_view.gd").new()
 	get_parent().add_child(h)
-	h.open(bool(voyage.get("guided_battle", false)), float(voyage.get("distance_km", 0.0)))
+	h.open(bool(voyage.get("guided_battle", false)), float(voyage.get("distance_km", 0.0)), str(voyage.get("weather_id", "clear")))
 	h.finished.connect(func(all: bool):
 		visible = true
 		if all: voyage.days = maxi(1, int(voyage.days) - 1)
 		voyage.event_day = mini(int(voyage.event_day), int(voyage.days))
 		var guided: bool = bool(voyage.get("guided_battle", false))
-		if guided and h.guided_preview_ready and not h.guided_engaged:
+		if guided and not h.guided_engaged:
 			# 조우는 보았지만 싸우지 않았다. 승리·보상 없이 기존 항해를 마친다.
 			voyage.event = {"kind": "none", "amount": 0}
 			voyage["guided_battle"] = false
 		log_label.text = L.t("HM2_ALL" if all else "HM2_LOG")
-		if guided: log_label.text += "\n" + L.t("HM2_PIRATE_FIGHT" if h.guided_engaged or not h.guided_preview_ready else "HM2_PIRATE_AVOID")
+		if guided: log_label.text += "\n" + L.t("HM2_PIRATE_FIGHT" if h.guided_engaged else ("HM2_PIRATE_AVOID" if h.guided_preview_ready else "HM2_PIRATE_RETRY"))
 		voyage.erase("paused"))
 
 func _fast_text() -> void:
