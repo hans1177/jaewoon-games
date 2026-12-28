@@ -450667,14 +450667,107 @@
       "learningCandidate": true,
       "createdAt": "2026-12-28T07:25:35.697Z",
       "updatedAt": "2026-12-28T07:25:35.697Z"
+    },
+    {
+      "id": "sys-qa-source-sync-6beed423459f6f3eddbf2c15",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/personal_items.gd",
+        "godot-games/sea-ledger/scripts/skill_vfx.gd",
+        "godot-games/sea-ledger/scripts/work_view.gd",
+        "godot-games/sea-ledger/tools/birds/build_birds.py",
+        "godot-games/sea-ledger/tools/birds/core_review_export.py",
+        "godot-games/sea-ledger/tools/birds/native_avian.py",
+        "godot-games/sea-ledger/tools/birds/native_multiview.gd",
+        "godot-games/sea-ledger/tools/gear/hourglass_blender.py",
+        "godot-games/sea-ledger/tools/gear/make_hourglass.py",
+        "godot-games/sea-ledger/tools/people/active_garment_wrinkle.py",
+        "godot-games/sea-ledger/tools/vibe_native_batch.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6b9a88387e3c97ab1188289ee5248a57fbe1c493",
+        "qa-auto-source-head:aeecbc5f6c8cd760291873ed9bcceda557ae8585",
+        "qa-auto-source-blob:19c6adcbb070bcf60134dd688bd295c5205392e2:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:3a9b6c4deb2f3e125f093de063efeb9fe1600ae6:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:12c165d6064d4fd6189a164a91a4e1061e5ea30d:godot-games/sea-ledger/scripts/personal_items.gd",
+        "qa-auto-source-blob:f070a209a3077466c2b77ab3796be01caadcb3aa:godot-games/sea-ledger/scripts/skill_vfx.gd",
+        "qa-auto-source-blob:d8f9314ed5f8c40e6f9bcadab6166d239822ede4:godot-games/sea-ledger/scripts/work_view.gd",
+        "qa-auto-source-blob:f1886076d5ecafc46352f939bb7d193992b89c1d:godot-games/sea-ledger/tools/birds/build_birds.py",
+        "qa-auto-source-blob:3d202f809bb57a113fc5ba29d5c3bd37fff414b1:godot-games/sea-ledger/tools/birds/core_review_export.py",
+        "qa-auto-source-blob:72a06d97a18044fda13b280314c94c4cedeb0cf9:godot-games/sea-ledger/tools/birds/native_avian.py",
+        "qa-auto-source-blob:17e293d50df6dbc433fd04e8ad28b6400d18a3e8:godot-games/sea-ledger/tools/birds/native_multiview.gd",
+        "qa-auto-source-blob:6ab2bfc92c597b11689996e886261ef0765c52d6:godot-games/sea-ledger/tools/gear/hourglass_blender.py",
+        "qa-auto-source-blob:b5eb348805975ba789ba46d5779cd01ca6f72132:godot-games/sea-ledger/tools/gear/make_hourglass.py",
+        "qa-auto-source-blob:ea92281519cf7830d9ec3ae6fc5f16f2bb1a5e2e:godot-games/sea-ledger/tools/people/active_garment_wrinkle.py",
+        "qa-auto-source-blob:abbec4b6c73a77beb360c16ffeb2cae7d0d3b458:godot-games/sea-ledger/tools/vibe_native_batch.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-694fb95dfd44c25af5f34331",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/gfx_panel.gd",
+        "godot-games/sea-ledger/scripts/haggle_ui.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d26091d483ca8bcf2f8db473e96196b09ff25106",
+        "qa-auto-source-head:f37df6eabc6c4f540df0e83954c339b2f291971c",
+        "qa-auto-source-blob:c44e4798f4146611bebeb7ae7e6368267b7d8b0c:godot-games/sea-ledger/scripts/gfx_panel.gd",
+        "qa-auto-source-blob:21dbf9166a11f8cf18986ca81a1e276c7a802ece:godot-games/sea-ledger/scripts/haggle_ui.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50752381128",
-      "head": "2cacd653cf9176763a84508ceed5c1e8f2074539",
-      "createdAt": "2026-12-21T07:34:27.000Z"
-    },
     {
       "runId": "50758783572",
       "head": "aaa4fc873e15f6a153c1a585b674b4d2fd5bb6ae",
@@ -454521,6 +454614,11 @@
       "createdAt": "2026-12-28T01:23:18.000Z"
     },
     {
+      "runId": "52203598460",
+      "head": "f37df6eabc6c4f540df0e83954c339b2f291971c",
+      "createdAt": "2026-12-28T01:37:59.000Z"
+    },
+    {
       "runId": "52207662907",
       "head": "6b95b04fa908427d8890a947cd3401241fac3794",
       "createdAt": "2026-12-28T02:11:52.000Z"
@@ -454574,6 +454672,11 @@
       "runId": "52245170508",
       "head": "a7624d678ca486324a0a143e753f12b35f597ddb",
       "createdAt": "2026-12-28T07:08:01.000Z"
+    },
+    {
+      "runId": "52252370347",
+      "head": "aeecbc5f6c8cd760291873ed9bcceda557ae8585",
+      "createdAt": "2026-12-28T07:58:44.000Z"
     }
   ]
 }
