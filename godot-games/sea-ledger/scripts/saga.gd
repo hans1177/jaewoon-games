@@ -701,13 +701,89 @@ static func guide() -> Dictionary:
 		elif row.here: score = 20
 		if score > int(pick.get("score", 0)):
 			pick = {"score": score, "row": row}
+	var growth := _growth_goal(_guide_person(str(n.keeper)))
+	if not growth.is_empty() and not growth.has("blocked"):
+		return growth
 	if pick.is_empty():
-		return {}
-	return _guide_quest(pick.row)
+		return growth.get("fallback", {})
+	var next := _guide_quest(pick.row)
+	if growth.has("blocked"):
+		next.text = str(growth.blocked) + "\n" + str(next.text)
+	return next
 
-static func _guide_stage(id: String, who: String) -> Dictionary:
+## 첫 집에서 본편 첫 장까지, 이미 있는 실제 행동만 한 가지씩 연결한다.
+## 이전에 완료한 상태(동료·추천 직책·개조·교역 이익)는 다시 강제하지 않는다.
+static func _growth_goal(who: String) -> Dictionary:
+	if not GameState.quests_done.has("hm_noble_1") or not GameState.quests_done.has("pr_%s_4" % GameState.nation_id) or GameState.quests_done.has("sc_%s_1" % GameState.nation_id):
+		return {}
+	# 선장이 편지에서 직접 지정한 목적지는 다른 추천으로 빼앗지 않는다.
+	var tracked: Variant = GameState.saga.get("post", {}).get("route_mail", {})
+	if tracked is Dictionary and not tracked.is_empty():
+		return {}
+	var pid: String = GameState.port_id
+	if GameState.saga.companions.is_empty():
+		var choices: Array = []
+		for c in data().companions:
+			if str(c.get("scholarId", "")) != "" or (c.get("nation") != null and str(c.nation) != GameState.nation_id): continue
+			if recruit_block(c).is_empty(): choices.append(c)
+		choices.sort_custom(func(a, b): return int(a.fee) < int(b.fee) or (int(a.fee) == int(b.fee) and str(a.id) < str(b.id)))
+		if not choices.is_empty():
+			var c: Dictionary = choices[0]
+			return {"who": who, "text": L.t("GD_GROW_CREW", {"name": str(c.name), "n": int(c.fee)}), "port": pid, "tab": "people", "quest": "", "action": "growth_crew", "crew_name": str(c.name)}
+		return {}
+	var good_seat := false
+	for id in GameState.saga.companions:
+		if seat_of(str(id)) != "" and seat_of(str(id)) == str(data().seat.get(str(id), "")):
+			good_seat = true
+			break
+	if not good_seat:
+		for id in GameState.saga.companions:
+			var want := str(data().seat.get(str(id), ""))
+			if want == "": continue
+			var c := comp(str(id))
+			if c.is_empty(): continue
+			return {"who": who, "text": L.t("GD_GROW_SEAT", {"name": str(c.name), "seat": station_name(want)}), "port": pid, "tab": "people", "quest": "", "action": "growth_board", "crew_id": str(id)}
+	var rf = GameState.Refit
+	var fitted: Dictionary = rf.st()
+	if int(fitted.plating) == 0 and str(fitted.cannon) == "basic":
+		var plates: Array = Combat.load_data().get("Plating", [])
+		if not plates.is_empty():
+			var plate: Dictionary = plates[0]
+			var price := int(plate.price)
+			var over: bool = rf._over(str(fitted.cannon), 1)
+			var why: Array = rf.plate_block()
+			if why.is_empty() and not over:
+				return {"who": who, "text": L.t("GD_GROW_REFIT", {"n": price}), "port": pid, "tab": "refit", "quest": "", "action": "growth_refit", "plate": true}
+			var rows := _near(true)
+			if not over and plate.get("techReq") == null and not bool(GameState.port(pid).get("shipyard", false)):
+				for row in rows:
+					var dst: String = row.port
+					if dst == pid or not bool(GameState.port(dst).get("shipyard", false)) or price + int(row.bill) > GameState.coins: continue
+					return {"who": who, "text": L.t("GD_GROW_REFIT_GO", {"port": GameState.port_name(dst), "n": price, "bill": int(row.bill)}), "port": dst, "tab": "map", "quest": "", "action": "route"}
+			var reason := ""
+			if over: reason = L.t("FL_CARGO")
+			elif plate.get("techReq") != null: reason = L.t("RF_TECH")
+			elif price > GameState.coins: reason = L.t("FL_COINS", {"n": price})
+			elif not bool(GameState.port(pid).get("shipyard", false)):
+				reason = L.t("GD_GROW_REFIT_ROUTE_BLOCK")
+			elif not why.is_empty(): reason = L.t(why[0], why[1])
+			var note := L.t("GD_GROW_REFIT_BLOCK", {"why": reason})
+			var trade := _guide_stage("trade", who, rows)
+			if trade.get("trade", false):
+				trade.text = note + "\n" + str(trade.text)
+				return trade
+			if over:
+				return {"who": who, "text": note + "\n" + L.t("GD_GROW_CARGO"), "port": pid, "tab": "goods", "quest": "", "action": "growth_goods"}
+			return {"blocked": note, "fallback": {"who": who, "text": note, "port": pid, "tab": "refit", "quest": "", "action": "growth_refit"}}
+	var first := Quests.by_id("intro_guild_2")
+	if not first.is_empty() and not GameState.quests_done.has(str(first.id)) and GameState.total_profit() < int(first.amount):
+		var trade := _guide_stage("trade", who, _near(true))
+		if trade.get("trade", false): return trade
+	return {}
+
+static func _guide_stage(id: String, who: String, rows_: Array = []) -> Dictionary:
 	if id == "trade":
-		var rows := _near()
+		var rows := _near(true) if rows_.is_empty() else rows_
 		var sale_choices: Array = []
 		for gid in GameState.cargo:
 			var b := best_sale(str(gid), rows)
@@ -718,12 +794,12 @@ static func _guide_stage(id: String, who: String) -> Dictionary:
 			var b: Dictionary = choice.sale
 			if not b.is_empty() and int(b.gain) > 0:
 				var here: bool = str(b.port) == GameState.port_id
-				return {"who": who, "text": L.t("GD_SELL_HERE" if here else "GD_SELL_GO", {"good": GameState.good_name(str(gid)), "port": GameState.port_name(str(b.port))}), "port": str(b.port), "tab": "goods", "quest": ""}
+				return {"who": who, "text": L.t("GD_SELL_HERE" if here else "GD_SELL_GO", {"good": GameState.good_name(str(gid)), "port": GameState.port_name(str(b.port))}), "port": str(b.port), "tab": "goods" if here else "map", "quest": "", "action": "growth_good" if here else "route", "good": gid, "trade": true}
 		if GameState.cargo_used() >= GameState.cargo_cap():
 			return {"who": who, "text": L.t("ERR_CARGO"), "port": GameState.port_id, "tab": "goods", "quest": ""}
 		var p := best_trade(rows)
 		if not p.is_empty():
-			return {"who": who, "text": L.t("GD_BUY", {"good": p.good_name, "port": GameState.port_name(str(p.port))}), "port": GameState.port_id, "tab": "goods", "quest": "", "good": p.good}
+			return {"who": who, "text": L.t("GD_BUY", {"good": p.good_name, "port": GameState.port_name(str(p.port))}), "port": GameState.port_id, "tab": "goods", "quest": "", "good": p.good, "action": "growth_good", "trade": true}
 		if rows.size() < 2:
 			return {"who": who, "text": L.t("MAP_NO_NEXT"), "port": "", "tab": "map", "quest": ""}
 		return {"who": who, "text": L.t("GD_LOOK"), "port": str(rows[1].port), "tab": "map", "quest": ""}
@@ -806,11 +882,12 @@ static func route_plan(pid: String) -> Dictionary:
 	return p
 
 ## 알려진 항구만, 보급 한도·예산 안에서 가까운 길부터. 현재 항구도 판매/납품에 포함한다.
-static func _near() -> Array:
+static func _near(native_only := false) -> Array:
 	var rows: Array = [{"port": GameState.port_id, "distance": 0.0, "bill": 0}]
 	for pid in GameState.data.Ports:
 		if pid == GameState.port_id or not is_open(pid, GameState.year()): continue
 		if GameState.knowledge(pid) not in ["visited", "known"]: continue
+		if native_only and not SeaRoutes.has_native_route(GameState.port_id, str(pid)): continue
 		var plan := route_plan(str(pid))
 		var need := maxi(0, int(plan.supplies) - GameState.supplies)
 		var bill: int = need * GameState.svc_cost(GameState.SUPPLY_COST)
