@@ -336,7 +336,7 @@ static func shop_slots() -> int:
 	return n
 
 ## 지금 할 공방 일 하나 {key, port, ok, why} (정식 허가 뒤에는 빈 값)
-static func shop_step() -> Dictionary:
+static func _shop_legacy_step() -> Dictionary:
 	var s := shop()
 	var st := str(s.get("stage", ""))
 	if st == "licensed":
@@ -347,8 +347,8 @@ static func shop_step() -> Dictionary:
 	var ok: bool = here_ and (st != "order" or int(GameState.cargo.get("wool", 0)) >= 4) and (st in ["order", "packed", "reported"] or GameState.has_scholar(port))
 	return {"key": key, "port": port, "ok": ok}
 
-static func shop_go() -> Array:
-	var step := shop_step()
+static func _shop_legacy_go() -> Array:
+	var step := _shop_legacy_step()
 	if step.is_empty() or not step.ok:
 		return ["Q_CANT", {}]
 	var s := shop()
@@ -370,6 +370,164 @@ static func shop_go() -> Array:
 	GameState.save_game()
 	return [str(step.key) + "_OK", {}]
 
+## 신규 지역 공방은 원판 가공법, 현지 원료, 기존 지식 발견과 실제 열린 주문처만 이용한다.
+## 예전 London→Amsterdam 연습을 진행한 저장(견본 포함)은 원래 경로로 끝낸다.
+static func _shop_legacy() -> bool:
+	var s := shop()
+	return GameState.nation_id == "england" or (str(s.get("stage", "")) != "" and not s.get("local_plan") is Dictionary) or (str(s.get("stage", "")) == "" and GameState.port_id == "london")
+
+static func _shop_distance(a: String, b: String) -> float:
+	var km := SeaRoutes.length_km(a, b, GameState.data.get("Ports", {}))
+	if km > 0.0: return km
+	var pa := GameState.port(a)
+	var pb := GameState.port(b)
+	return Voyage.distance_km(float(pa.lat), float(pa.lon), float(pb.lat), float(pb.lon))
+
+## 주문처는 현재 알려진, 실제로 그 상품을 수요하는 항구. 선박의 보급 한도를 넘는 추천은 제외.
+static func _shop_market(home: String, output: String) -> String:
+	var best := ""
+	var bd := INF
+	var sd := GameState.ship_def()
+	var a := GameState.port(home)
+	var w := Voyage.weather(GameState.day, home)
+	var speed: float = GameState.Fleet.speed(float(sd.get("speed", 7))) * float(GameState.data.get("Nations", {}).get(GameState.nation_id, {}).get("speedMult", 1.0)) * GameState.Saga.speed_mult()
+	speed *= 1.0 + GameState.Academy.speed()
+	for pid in GameState.data.get("Ports", {}):
+		if pid == home or not GameState.Saga.is_open(pid, GameState.year()) or GameState.knowledge(pid) not in ["visited", "known"]: continue
+		var b := GameState.port(pid)
+		if not (b.get("demands", []) as Array).has(output): continue
+		var km := _shop_distance(home, str(pid))
+		if km >= bd: continue
+		var band := Voyage.route_wind_mult(float(a.lat), float(a.lon), float(b.lat), float(b.lon))
+		var p: Dictionary
+		if bool(sd.get("rowed", false)) or bool(sd.get("steam", false)):
+			p = Voyage.plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind) * band)
+		else:
+			p = Voyage.ship_plan(speed, GameState.crew + GameState.Fleet.crew(), km, float(w.wind), band, sd.get("trait", {}))
+		if int(p.supplies) > GameState.MAX_SUPPLIES: continue
+		best = str(pid)
+		bd = km
+	return best
+
+static func _shop_card_site(home: String, card: String) -> Dictionary:
+	var best := {}
+	var bd := INF
+	for site in GameState.Explore.data().get("sites", []):
+		var pid := str(site.port)
+		if not GameState.data.Ports.has(pid) or not (site.pool as Array).has(card) or not GameState.Saga.is_open(pid, GameState.year()): continue
+		if site.get("fromYear") != null and GameState.year() < int(site.fromYear): continue
+		var km := 0.0 if pid == home else _shop_distance(home, pid)
+		if km < bd:
+			best = {"port": pid, "km": km}
+			bd = km
+	return best
+
+## 메뉴의 지역별 선택지. 조회만 하며 저장·지식·경제를 바꾸지 않는다.
+static func shop_local_options() -> Array:
+	var home := GameState.start_port(GameState.nation_id)
+	var pr: Array = GameState.port(home).get("produces", [])
+	var out: Array = []
+	for r in data().workshop:
+		var raw := ""
+		var need := int(r.units) * 2
+		for g in r.inputs:
+			if not pr.has(g) or not GameState.data.Goods.has(g): continue
+			if raw == "": raw = str(g)
+			if GameState.buy_lock(home, str(g)).is_empty() or int(GameState.cargo.get(g, 0)) >= need:
+				raw = str(g)
+				break
+		if raw == "" or not GameState.data.Goods.has(str(r.output)): continue
+		var extra := ""
+		if r.get("extra") is Array:
+			for g in r.extra:
+				if (pr.has(g) and GameState.buy_lock(home, str(g)).is_empty()) or int(GameState.cargo.get(g, 0)) >= 2:
+					extra = str(g)
+					break
+		var known: bool = GameState.discovered.has(str(r.cardId))
+		var site := _shop_card_site(home, str(r.cardId)) if not known else {}
+		var dst := _shop_market(home, str(r.output))
+		var why := ""
+		if not known: why = "WS_LOCAL_NEED_CARD"
+		elif not GameState.buy_lock(home, raw).is_empty() and int(GameState.cargo.get(raw, 0)) < need: why = "WS_LOCAL_NEED_RAW"
+		elif r.get("extra") is Array and extra == "": why = "WS_LOCAL_NEED_EXTRA"
+		elif dst == "": why = "WS_LOCAL_NEED_MARKET"
+		out.append({"recipe": str(r.id), "home": home, "market": dst, "raw": raw, "extra": extra, "need": need, "output": str(r.output), "card": str(r.cardId), "site": str(site.get("port", "")), "site_km": float(site.get("km", INF)), "extra_options": (r.get("extra", []) as Array).duplicate(), "why": why, "ok": why == ""})
+	out.sort_custom(func(a, b):
+		if a.ok != b.ok: return a.ok
+		if a.why != b.why and (a.why == "WS_LOCAL_NEED_CARD" or b.why == "WS_LOCAL_NEED_CARD"): return a.why != "WS_LOCAL_NEED_CARD"
+		if a.site_km != b.site_km: return a.site_km < b.site_km
+		return str(a.recipe) < str(b.recipe))
+	return out
+
+static func shop_local_args(p: Dictionary) -> Dictionary:
+	return {"port": GameState.port_name(str(p.get("home", GameState.start_port(GameState.nation_id)))),
+		"market": GameState.port_name(str(p.get("market", ""))), "raw": GameState.good_name(str(p.get("raw", ""))),
+		"good": GameState.good_name(str(p.get("output", ""))), "n": int(p.get("need", 0)),
+		"name": GameState.card_name(str(p.get("card", ""))), "site": GameState.port_name(str(p.get("site", ""))),
+		"extra": GameState.good_name(str(p.get("extra", ""))), "extras": " / ".join((p.get("extra_options", []) as Array).map(func(g): return GameState.good_name(str(g))))}
+
+static func shop_local_note(p: Dictionary) -> String:
+	var args := shop_local_args(p)
+	if str(p.get("why", "")) == "WS_LOCAL_NEED_CARD" and str(p.get("site", "")) == "":
+		return L.t("WS_NEED_CARD", args)
+	if str(p.get("why", "")) != "": return L.t(str(p.why), args)
+	return L.t("WS_LOCAL_ROUTE", args)
+
+static func _shop_local_plan(recipe := "") -> Dictionary:
+	var s := shop()
+	if s.get("local_plan") is Dictionary: return s.local_plan
+	for p in shop_local_options():
+		if recipe == "" or str(p.recipe) == recipe: return p
+	return {}
+
+static func shop_step(recipe := "") -> Dictionary:
+	if str(shop().get("stage", "")) == "licensed": return {}
+	if _shop_legacy(): return _shop_legacy_step()
+	var p := _shop_local_plan(recipe)
+	if p.is_empty():
+		return {"key": "WS_LOCAL_NONE", "port": GameState.start_port(GameState.nation_id), "ok": false, "args": {"port": GameState.port_name(GameState.start_port(GameState.nation_id))}}
+	var st := str(shop().get("stage", ""))
+	var home := str(p.home)
+	var pid := str(p.market) if st == "packed" else home
+	var key: String = {"": "WS_LOCAL_STUDY", "studied": "WS_REPORT", "reported": "WS_LOCAL_ORDER", "order": "WS_LOCAL_MAKE", "packed": "WS_DELIVER"}[st]
+	var args := shop_local_args(p)
+	args.port = GameState.port_name(pid)
+	if st == "" and not bool(p.get("ok", false)):
+		return {"key": "WS_LOCAL_WAIT", "port": pid, "ok": false, "args": args, "note": shop_local_note(p), "plan": p}
+	var ok: bool = GameState.port_id == pid
+	if st in ["", "studied"]: ok = ok and GameState.has_scholar(home) and GameState.discovered.has(str(p.card))
+	if st == "order": ok = ok and int(GameState.cargo.get(str(p.raw), 0)) >= int(p.need) and (str(p.extra) == "" or int(GameState.cargo.get(str(p.extra), 0)) >= 2)
+	if st == "packed": ok = ok and GameState.Saga.is_open(pid, GameState.year())
+	return {"key": key, "port": pid, "ok": ok, "args": args, "plan": p, "trial": st == "order", "note": L.t("WS_LOCAL_EXTRA", args) if st == "order" and str(p.extra) != "" else ""}
+
+static func shop_go(recipe := "") -> Array:
+	if _shop_legacy(): return _shop_legacy_go()
+	var step := shop_step(recipe)
+	if step.is_empty() or not step.ok: return ["Q_CANT", {}]
+	var s := shop()
+	var p: Dictionary = step.plan
+	match str(s.get("stage", "")):
+		"":
+			s["local_plan"] = {"recipe": str(p.recipe), "home": str(p.home), "market": str(p.market), "raw": str(p.raw), "extra": str(p.extra), "need": int(p.need), "output": str(p.output), "card": str(p.card)}
+			s["stage"] = "studied"
+		"studied": s["stage"] = "reported"
+		"reported": s["stage"] = "order"
+		"order":
+			take(str(p.raw), int(p.need))
+			if str(p.extra) != "": take(str(p.extra), 2)
+			s["stage"] = "packed"
+		"packed":
+			s["stage"] = "licensed"
+			s["ports"] = [str(p.home)]
+			s["xp"] = 0
+			s["studies"] = {str(p.home): {str(p.recipe): true}}
+	GameState.save_game()
+	var key := str(step.key) + "_OK"
+	if key == "WS_DELIVER_OK": key = "WS_LOCAL_DELIVER_OK"
+	var args: Dictionary = step.args.duplicate()
+	args.port = GameState.port_name(str(p.home))
+	return [key, args]
+
 static func shop_recipe(id: String) -> Dictionary:
 	for r in data().workshop:
 		if str(r.id) == id:
@@ -389,6 +547,11 @@ static func shop_list() -> Array:
 	for r in data().workshop:
 		if GameState.discovered.has(str(r.cardId)) or shop_knows(str(r.id)) or (r.inputs as Array).any(func(g): return pr.has(g) or GameState.cargo.has(g)):
 			out.append(r)
+	out.sort_custom(func(a, b):
+		var al: bool = (a.inputs as Array).any(func(g): return pr.has(g))
+		var bl: bool = (b.inputs as Array).any(func(g): return pr.has(g))
+		if al != bl: return al
+		return str(a.id) < str(b.id))
 	return out
 
 static func shop_study(id: String) -> Array:
