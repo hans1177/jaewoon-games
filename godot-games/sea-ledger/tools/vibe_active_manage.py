@@ -165,7 +165,14 @@ def inventory(receipt,commit,base,run,soft_normal,max_slots,fish_refs=None):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--receipt",type=Path,required=True)
+    mode=ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--receipt",type=Path,help="actual active-use capture (existing route)")
+    mode.add_argument("--original-art-receipt",type=Path,help="explicit original art intake (review-only or exact source reproduction)")
+    mode.add_argument("--apply-plan",type=Path,help="existing exact manager result; disposable application only")
+    ap.add_argument("--art-source",type=Path,help="exact review candidate WebP or canonical source reference")
+    ap.add_argument("--art-raw",type=Path,help="exact original PNG for pending 2D card intake")
+    ap.add_argument("--apply-disposable-root",type=Path,help="explicit detached external review checkout")
+    ap.add_argument("--apply-runtime-path",help="one exact existing path for disposable application")
     ap.add_argument("--history-dir",type=Path,required=True)
     ap.add_argument("--workers",type=int,default=2)
     ap.add_argument("--timeout",type=int,default=900)
@@ -178,6 +185,29 @@ def main():
     if base.is_relative_to(native.ROOT.resolve()) or not 1<=args.workers<=batch.MAX_WORKERS or not 1<=args.timeout<=900 or not 1<=args.max_slots<=MAX_SLOTS:
         raise SystemExit("external history, workers 1..4, timeout 1..900, slots 1..64 required")
     commit=subprocess.check_output(["git","-C",str(native.ROOT),"rev-parse","HEAD"],text=True).strip()
+    if args.original_art_receipt or args.apply_plan:
+        import vibe_art_bridge as art
+        try:
+            verify_installed_recipe(commit)
+            rel="godot-games/sea-ledger/tools/vibe_art_bridge.py"
+            if not active.tracked(commit,rel,(native.ROOT/rel).read_bytes()):
+                raise ValueError("art bridge differs from committed source")
+            if (base/"queue.lock").exists():raise ValueError("existing queue running/interrupted")
+            ledger_index(base)
+            if args.original_art_receipt:
+                result=art.source_intake(args.original_art_receipt,args.art_source,args.art_raw,commit,base,
+                                         args.workers,args.timeout,args.dry,args.apply_disposable_root)
+            else:
+                if args.dry or not args.accepted_review or not args.apply_disposable_root or not args.apply_runtime_path:
+                    raise ValueError("explicit accepted review, target path and disposable checkout required")
+                result=art.apply_existing(args.apply_plan,base,commit,committed_review(commit,args.accepted_review),
+                                          args.apply_disposable_root,args.apply_runtime_path,prior_state,replacement_proposal)
+        except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+            raise SystemExit("HOLD: "+str(e))
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        return
+    if args.art_source or args.art_raw or args.apply_disposable_root or args.apply_runtime_path:
+        raise SystemExit("HOLD: art/application options require explicit art or disposable mode")
     raw=args.receipt.read_bytes()
     if len(raw)>32*1024*1024:raise SystemExit("capture too large")
     receipt=json.loads(raw)

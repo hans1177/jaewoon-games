@@ -1,0 +1,378 @@
+{
+  "head": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+  "originalArt": {
+    "schema": "sea-ledger-native-original-art-v1",
+    "kind": "original_3d_reference",
+    "id": "cod",
+    "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+    "source_path": "godot-games/sea-ledger/tools/fish/references/cod_reference.png",
+    "source_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+    "source_git_blob": "c18a1bd234e151863009bb965371f55a5643ace3",
+    "approval_basis": "existing_exact_committed_recipe",
+    "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+    "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+    "activation": false
+  },
+  "checks": [
+    {
+      "label": "actual_cod_first",
+      "exit": 0,
+      "elapsed": 3.725792081999998,
+      "result": {
+        "status": "NO_CHANGE_EXACT_SOURCE_REPRODUCTION",
+        "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+        "id": "cod",
+        "recipe_id": "99193afcfc1dcbfde7137ac6680735ea94e4511da4c3b717fa0dcc385635a273",
+        "recipe_identity": {
+          "kind": "source_fish",
+          "species": "cod",
+          "dispatcher": "ce64fd16f96505c5af76cfd9e57689801f683cc007f1a733c51b7697e2a3bcda",
+          "batch_version": "2c65b8d33c6ddf88679fa540314ca79155ed28e00342b55e1c79fb8a3b783563",
+          "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+          "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+          "slot_scope_sha256": "af665c3e1744f7dc928baf55249814a5e43f999c5073dd3181939a57938beb93",
+          "reference_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+          "recipe_files": {
+            "tools/fish/vibe_adapter.py": "60c0737da314c339a196ca547eaf7e04995cf4b2037c2e5e897195cd99bae999",
+            "tools/fish/batch_original_fish.py": "20123943b6e040a00f4c87659fa938b32822e5cd690961d4544353b1fb6683d8",
+            "tools/fish/cod_generator.py": "5f53057aa3fa098e9f0432b74ed43ee9054cd3b9d67e19c27edc6042f921b00f",
+            "tools/fish/mesh_repair.py": "99a521c5a1682704e887c5dec21dbddb825bdc02afefd72b39d4d8de17e2b749",
+            "tools/fish/fish_gltf.py": "48709842053b104899c5f29ad1f6e96b96237e7eb85f50d70e9d36689b28715c",
+            "tools/fish/swim_motion.py": "13d05dbeaefaffe1b84503058838a019cd6b0ffd5427c5ee4bf6b799d9e36a77",
+            "tools/fish/body_master_check.py": "1fb95857654597225d4c5fb53a7cf4c8d6a336171b7d4380f6b3f401a0446eab",
+            "tools/fish/multiview_infer.py": "6591593f2671a6fd0d1ea795d44ead6c2e038affed0bc525a41076eb5b487741",
+            "scripts/fishing_view.gd": "cc79054a16b0e58a934d333ce84d3acf13fe6aa160fa11a50c08d48cc0b0f3b1"
+          },
+          "requested_quality": "exact_source_mapping_reproduction"
+        },
+        "original_art_receipt_sha256": "9953348934b86361fd66fc869f85392ef759d660c48d75dcfb0e4c5c66ee41bb",
+        "production_activation": false,
+        "actual_game_observed": false,
+        "batch_exit": 0,
+        "job_receipt": "runs/1feb756c45154835af2059146bc8d841/job_000/job_receipt.json",
+        "job_receipt_sha256": "66e5125867f495525e1ab430f98037fdcee04c2d9cb11ceaf64f96efbef891d5",
+        "candidate_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+        "deduplicated": false,
+        "attempts": 1,
+        "stage_manifest_sha256": "233e4cd1cacc75b18cba5d820e1f6c2d88494a5c9c34533e46e8eff9fa7eb8a7",
+        "result": "art_intake/96a9126f907e453ca280ff8a1f1ec482/result.json"
+      },
+      "stderr": ""
+    },
+    {
+      "label": "actual_cod_dedup_disposable_no_write",
+      "exit": 0,
+      "elapsed": 0.6960612620000575,
+      "result": {
+        "status": "NO_CHANGE_EXACT_SOURCE_REPRODUCTION",
+        "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+        "id": "cod",
+        "recipe_id": "99193afcfc1dcbfde7137ac6680735ea94e4511da4c3b717fa0dcc385635a273",
+        "recipe_identity": {
+          "kind": "source_fish",
+          "species": "cod",
+          "dispatcher": "ce64fd16f96505c5af76cfd9e57689801f683cc007f1a733c51b7697e2a3bcda",
+          "batch_version": "2c65b8d33c6ddf88679fa540314ca79155ed28e00342b55e1c79fb8a3b783563",
+          "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+          "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+          "slot_scope_sha256": "af665c3e1744f7dc928baf55249814a5e43f999c5073dd3181939a57938beb93",
+          "reference_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+          "recipe_files": {
+            "tools/fish/vibe_adapter.py": "60c0737da314c339a196ca547eaf7e04995cf4b2037c2e5e897195cd99bae999",
+            "tools/fish/batch_original_fish.py": "20123943b6e040a00f4c87659fa938b32822e5cd690961d4544353b1fb6683d8",
+            "tools/fish/cod_generator.py": "5f53057aa3fa098e9f0432b74ed43ee9054cd3b9d67e19c27edc6042f921b00f",
+            "tools/fish/mesh_repair.py": "99a521c5a1682704e887c5dec21dbddb825bdc02afefd72b39d4d8de17e2b749",
+            "tools/fish/fish_gltf.py": "48709842053b104899c5f29ad1f6e96b96237e7eb85f50d70e9d36689b28715c",
+            "tools/fish/swim_motion.py": "13d05dbeaefaffe1b84503058838a019cd6b0ffd5427c5ee4bf6b799d9e36a77",
+            "tools/fish/body_master_check.py": "1fb95857654597225d4c5fb53a7cf4c8d6a336171b7d4380f6b3f401a0446eab",
+            "tools/fish/multiview_infer.py": "6591593f2671a6fd0d1ea795d44ead6c2e038affed0bc525a41076eb5b487741",
+            "scripts/fishing_view.gd": "cc79054a16b0e58a934d333ce84d3acf13fe6aa160fa11a50c08d48cc0b0f3b1"
+          },
+          "requested_quality": "exact_source_mapping_reproduction"
+        },
+        "original_art_receipt_sha256": "9953348934b86361fd66fc869f85392ef759d660c48d75dcfb0e4c5c66ee41bb",
+        "production_activation": false,
+        "actual_game_observed": false,
+        "batch_exit": 0,
+        "job_receipt": "runs/1feb756c45154835af2059146bc8d841/job_000/job_receipt.json",
+        "job_receipt_sha256": "66e5125867f495525e1ab430f98037fdcee04c2d9cb11ceaf64f96efbef891d5",
+        "candidate_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+        "deduplicated": true,
+        "attempts": 1,
+        "stage_manifest_sha256": "233e4cd1cacc75b18cba5d820e1f6c2d88494a5c9c34533e46e8eff9fa7eb8a7",
+        "disposable": {
+          "status": "NO_CHANGE_NO_WRITE",
+          "target_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d"
+        },
+        "result": "art_intake/87135fc16c2d47da808bb59de7716f9b/result.json"
+      },
+      "stderr": ""
+    },
+    {
+      "label": "wrong_art_hash_rejected",
+      "exit": 1,
+      "elapsed": 0.2774473320000652,
+      "result": null,
+      "stderr": "HOLD: original-art receipt does not match the exact committed fish reference"
+    },
+    {
+      "label": "direct_source_checkout_rejected",
+      "exit": 1,
+      "elapsed": 0.6001005329999316,
+      "result": null,
+      "stderr": "HOLD: explicit external disposable checkout required"
+    },
+    {
+      "label": "missing_committed_approval_rejected",
+      "exit": 1,
+      "elapsed": 0.22979208400010975,
+      "result": null,
+      "stderr": "HOLD: review file is not committed at current head"
+    },
+    {
+      "label": "retained_original_tamper_held",
+      "exit": 0,
+      "elapsed": 0.7283995820000655,
+      "result": {
+        "status": "HOLD_BATCH_OR_RECIPE_NOT_VERIFIED",
+        "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+        "id": "cod",
+        "recipe_id": "99193afcfc1dcbfde7137ac6680735ea94e4511da4c3b717fa0dcc385635a273",
+        "recipe_identity": {
+          "kind": "source_fish",
+          "species": "cod",
+          "dispatcher": "ce64fd16f96505c5af76cfd9e57689801f683cc007f1a733c51b7697e2a3bcda",
+          "batch_version": "2c65b8d33c6ddf88679fa540314ca79155ed28e00342b55e1c79fb8a3b783563",
+          "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+          "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+          "slot_scope_sha256": "af665c3e1744f7dc928baf55249814a5e43f999c5073dd3181939a57938beb93",
+          "reference_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+          "recipe_files": {
+            "tools/fish/vibe_adapter.py": "60c0737da314c339a196ca547eaf7e04995cf4b2037c2e5e897195cd99bae999",
+            "tools/fish/batch_original_fish.py": "20123943b6e040a00f4c87659fa938b32822e5cd690961d4544353b1fb6683d8",
+            "tools/fish/cod_generator.py": "5f53057aa3fa098e9f0432b74ed43ee9054cd3b9d67e19c27edc6042f921b00f",
+            "tools/fish/mesh_repair.py": "99a521c5a1682704e887c5dec21dbddb825bdc02afefd72b39d4d8de17e2b749",
+            "tools/fish/fish_gltf.py": "48709842053b104899c5f29ad1f6e96b96237e7eb85f50d70e9d36689b28715c",
+            "tools/fish/swim_motion.py": "13d05dbeaefaffe1b84503058838a019cd6b0ffd5427c5ee4bf6b799d9e36a77",
+            "tools/fish/body_master_check.py": "1fb95857654597225d4c5fb53a7cf4c8d6a336171b7d4380f6b3f401a0446eab",
+            "tools/fish/multiview_infer.py": "6591593f2671a6fd0d1ea795d44ead6c2e038affed0bc525a41076eb5b487741",
+            "scripts/fishing_view.gd": "cc79054a16b0e58a934d333ce84d3acf13fe6aa160fa11a50c08d48cc0b0f3b1"
+          },
+          "requested_quality": "exact_source_mapping_reproduction"
+        },
+        "original_art_receipt_sha256": "9953348934b86361fd66fc869f85392ef759d660c48d75dcfb0e4c5c66ee41bb",
+        "production_activation": false,
+        "actual_game_observed": false,
+        "batch_exit": 0,
+        "result": "art_intake/5ad8776bcae94a759b82c6853b6ed769/result.json"
+      },
+      "stderr": ""
+    },
+    {
+      "label": "restored_original_dedup",
+      "exit": 0,
+      "elapsed": 0.4991473430000042,
+      "result": {
+        "status": "NO_CHANGE_EXACT_SOURCE_REPRODUCTION",
+        "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+        "id": "cod",
+        "recipe_id": "99193afcfc1dcbfde7137ac6680735ea94e4511da4c3b717fa0dcc385635a273",
+        "recipe_identity": {
+          "kind": "source_fish",
+          "species": "cod",
+          "dispatcher": "ce64fd16f96505c5af76cfd9e57689801f683cc007f1a733c51b7697e2a3bcda",
+          "batch_version": "2c65b8d33c6ddf88679fa540314ca79155ed28e00342b55e1c79fb8a3b783563",
+          "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+          "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+          "slot_scope_sha256": "af665c3e1744f7dc928baf55249814a5e43f999c5073dd3181939a57938beb93",
+          "reference_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+          "recipe_files": {
+            "tools/fish/vibe_adapter.py": "60c0737da314c339a196ca547eaf7e04995cf4b2037c2e5e897195cd99bae999",
+            "tools/fish/batch_original_fish.py": "20123943b6e040a00f4c87659fa938b32822e5cd690961d4544353b1fb6683d8",
+            "tools/fish/cod_generator.py": "5f53057aa3fa098e9f0432b74ed43ee9054cd3b9d67e19c27edc6042f921b00f",
+            "tools/fish/mesh_repair.py": "99a521c5a1682704e887c5dec21dbddb825bdc02afefd72b39d4d8de17e2b749",
+            "tools/fish/fish_gltf.py": "48709842053b104899c5f29ad1f6e96b96237e7eb85f50d70e9d36689b28715c",
+            "tools/fish/swim_motion.py": "13d05dbeaefaffe1b84503058838a019cd6b0ffd5427c5ee4bf6b799d9e36a77",
+            "tools/fish/body_master_check.py": "1fb95857654597225d4c5fb53a7cf4c8d6a336171b7d4380f6b3f401a0446eab",
+            "tools/fish/multiview_infer.py": "6591593f2671a6fd0d1ea795d44ead6c2e038affed0bc525a41076eb5b487741",
+            "scripts/fishing_view.gd": "cc79054a16b0e58a934d333ce84d3acf13fe6aa160fa11a50c08d48cc0b0f3b1"
+          },
+          "requested_quality": "exact_source_mapping_reproduction"
+        },
+        "original_art_receipt_sha256": "9953348934b86361fd66fc869f85392ef759d660c48d75dcfb0e4c5c66ee41bb",
+        "production_activation": false,
+        "actual_game_observed": false,
+        "batch_exit": 0,
+        "job_receipt": "runs/1feb756c45154835af2059146bc8d841/job_000/job_receipt.json",
+        "job_receipt_sha256": "66e5125867f495525e1ab430f98037fdcee04c2d9cb11ceaf64f96efbef891d5",
+        "candidate_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+        "deduplicated": true,
+        "attempts": 1,
+        "stage_manifest_sha256": "233e4cd1cacc75b18cba5d820e1f6c2d88494a5c9c34533e46e8eff9fa7eb8a7",
+        "result": "art_intake/7dd230e8b0bb4973a40cc07c7906f665/result.json"
+      },
+      "stderr": ""
+    },
+    {
+      "label": "unsupported_category_hold",
+      "exit": 0,
+      "elapsed": 0.22108226799991826,
+      "result": {
+        "status": "HOLD_NO_EXACT_INSTALLED_ART_ADAPTER_OR_REVIEW",
+        "production_activation": false
+      },
+      "stderr": ""
+    },
+    {
+      "label": "pending_card_missing_files_rejected",
+      "exit": 1,
+      "elapsed": 0.25246190600000773,
+      "result": null,
+      "stderr": "HOLD: exact candidate WebP and raw PNG files required"
+    },
+    {
+      "label": "atomic_mechanics_only_not_approval_or_asset",
+      "status": "PASS",
+      "restored": true,
+      "tempCleanup": true
+    }
+  ],
+  "actualProducerReceipt": {
+    "schema": "sea-ledger-godot-vibe-job-receipt-v1",
+    "status": "NO_CHANGE_OR_HOLD",
+    "production_activation": false,
+    "visual_approval": false,
+    "native_render_verified": false,
+    "source_commit": "26d295892379f0d5f8b5d58f9b97fd417c1f4161",
+    "job_sha256": "b6e7d5d03573d6778ca412d6470fd462cb5339fe6ae32fbc971ae217ad1b6107",
+    "recipe_family": "source_fish",
+    "source_mapping_only": true,
+    "runtime_path": "res://assets/animals/zoo_cod_original.glb",
+    "runtime_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+    "slot_scope_sha256": "af665c3e1744f7dc928baf55249814a5e43f999c5073dd3181939a57938beb93",
+    "reference_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+    "original_reference_copy": "references/cod_reference.png",
+    "active_original_copy": "original_active.glb",
+    "recipe_source_sha256": "60c0737da314c339a196ca547eaf7e04995cf4b2037c2e5e897195cd99bae999",
+    "recipe": "godot-games/sea-ledger/tools/fish/vibe_adapter.py",
+    "producer_exit": 0,
+    "stage_manifest": "fish_active_stage/fish_stage_manifest.json",
+    "stage_manifest_sha256": "233e4cd1cacc75b18cba5d820e1f6c2d88494a5c9c34533e46e8eff9fa7eb8a7",
+    "adapter_decision": "READY_FOR_NATIVE_VISUAL_REVIEW",
+    "outputs": [
+      {
+        "file": "zoo_cod_original.glb",
+        "sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+        "bytes": 698208,
+        "triangles": 1724,
+        "joints": 18,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 1724,
+          "welded_boundary_edges": 168,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "Herring skinned batched",
+              "primitive": 0,
+              "triangles": 1400,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "Herring skinned batched",
+              "primitive": 1,
+              "triangles": 164,
+              "welded_boundary_edges": 136,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "Herring skinned batched",
+              "primitive": 2,
+              "triangles": 160,
+              "welded_boundary_edges": 32,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "candidate": "fish_active_stage/cod/zoo_cod_original.glb"
+      }
+    ],
+    "exact_reproduction": true,
+    "reason": "reproduced bytes equal active original; no improvement or replacement claimed",
+    "began_unix": 1798451777.4699068,
+    "finished_unix": 1798451780.6041393
+  },
+  "actualAdapterManifest": [
+    {
+      "schemaVersion": 1,
+      "category": "fish",
+      "species": "cod",
+      "runId": "b6464877a5414b43b524b67c33b7aa22",
+      "noActivation": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "elapsedSeconds": 2.866,
+          "status": "EXACT_REPRODUCTION_SUCCESS"
+        }
+      ],
+      "kind": "대구",
+      "runtimePath": "assets/animals/zoo_cod_original.glb",
+      "expectedReferenceSha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+      "expectedCandidateSha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+      "activeInputSha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+      "sourceReferenceSha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+      "decision": "READY_FOR_NATIVE_VISUAL_REVIEW",
+      "candidateSha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+      "candidatePath": "cod/zoo_cod_original.glb",
+      "triangles": 1724,
+      "bones": 18,
+      "clips": 13,
+      "exactReviewedBytes": true,
+      "bodyMaster": {
+        "file": "zoo_cod_original.glb",
+        "bodyWeldedVertices": 702,
+        "bodyTriangles": 1400,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.015262357890605927,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "temporarySuccessCopyRemoved": true
+    }
+  ],
+  "disposableBeforeAfterEqual": true,
+  "sourceOriginalUnchanged": true,
+  "positiveAcceptedReplacementTested": false,
+  "actualGameObserved": false,
+  "productionActivation": false
+}
