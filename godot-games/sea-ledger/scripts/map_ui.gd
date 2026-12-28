@@ -586,7 +586,7 @@ func _take_helm() -> void:   # 직접 몰기: 다섯 부표를 모두 지나면 
 	visible = false
 	var h = load("res://scripts/helm_view.gd").new()
 	get_parent().add_child(h)
-	h.open()
+	h.open(bool(voyage.get("guided_battle", false)))
 	h.finished.connect(func(all: bool):
 		visible = true
 		if all: voyage.days = maxi(1, int(voyage.days) - 1)
