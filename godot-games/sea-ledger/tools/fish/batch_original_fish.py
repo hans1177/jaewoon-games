@@ -31,7 +31,7 @@ def produce(spec, refs, output):
  return {"species":spec,"referenceSha256":ref_hash,"glbSha256":actual,"expectedSha256":expected,"matchesReviewedBytes":actual==expected,"triangles":receipt["triangles"],"bones":receipt["bones"],"clips":len(receipt["clips"])}
 def main():
  p=argparse.ArgumentParser()
- p.add_argument("--references",type=Path,required=True)
+ p.add_argument("--references",type=Path,default=Path(__file__).resolve().parent/"references")
  p.add_argument("--output",type=Path,required=True)
  p.add_argument("--jobs",type=int,default=2)
  p.add_argument("--species",nargs="+",choices=list(RECIPES),default=list(RECIPES))
