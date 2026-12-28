@@ -248,6 +248,26 @@ const ACTIVE_GARMENT_BAKES := {
 	"doublet_in:linen": ["bake_doublet_in_m_linen_", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
 	"caftan:brocade:plain": ["bake_caftan_m_plain_", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
 	"caftan_skirt:brocade:plain": ["bake_caftan_skirt_m_plain_", Vector4(-0.1921746433, -2.5434067249, 0.1238952428, 0.2754949033)],
+	"shirt:linen": ["bake_shirt_m_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"wide:linen": ["bake_wide_m_linen_", Vector4(-0.0247900020, 0.3482075036, 0.9527620673, 1.4981611967)],
+}
+## Female geometry has the same rig names but distinct mesh/UV/anatomical
+## measurements. Its own maps are never borrowed from the male wardrobe.
+const ACTIVE_GARMENT_BAKES_F := {
+	"jerkin:leather": ["bake_jerkin_f_", Vector4(-0.0579400063, -7.0372200012, 0.1232759953, 0.1247747913)],
+	"jerkin_skirt:leather": ["bake_jerkin_skirt_f_", Vector4(-0.1623675525, -0.7354998589, 0.1466396749, 0.5624837875)],
+	"coat:velvet": ["bake_coat_f_", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
+	"coat_skirt:velvet": ["bake_coat_skirt_f_", Vector4(-0.1825573891, -1.8190796375, 0.1304221451, 0.3462798595)],
+	"doublet:satin": ["bake_doublet_f_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:satin": ["bake_doublet_in_f_", Vector4(0.0270975009, 0.5560474992, 1.0580835342, 2.3451886177)],
+	"caftan:brocade": ["bake_caftan_f_", Vector4(-0.0808999985, -7.0536198616, 0.1229196042, 0.1245137826)],
+	"caftan_skirt:brocade": ["bake_caftan_skirt_f_", Vector4(-0.1824024469, -2.3083503246, 0.1305329204, 0.2950686812)],
+	"doublet:linen": ["bake_doublet_f_linen_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:linen": ["bake_doublet_in_f_linen_", Vector4(0.0270975009, 0.5560474992, 1.0580835342, 2.3451886177)],
+	"caftan:brocade:plain": ["bake_caftan_f_plain_", Vector4(-0.0808999985, -7.0536198616, 0.1229196042, 0.1245137826)],
+	"caftan_skirt:brocade:plain": ["bake_caftan_skirt_f_plain_", Vector4(-0.1824024469, -2.3083503246, 0.1305329204, 0.2950686812)],
+	"shirt:linen": ["bake_shirt_f_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"wide:linen": ["bake_wide_f_linen_", Vector4(-0.0247900020, 0.3482075036, 0.9527620673, 1.4981611967)],
 }
 var _fold_materials: Array[ShaderMaterial] = []
 var _fold_bones: Array[int] = []
@@ -255,11 +275,12 @@ var _fold_tension := Vector2.ZERO
 var _fold_elapsed := 0.0
 
 func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
-	if look.sex != "m": return
+	if look.sex not in ["m", "f"]: return
+	var bakes: Dictionary = ACTIVE_GARMENT_BAKES_F if look.sex == "f" else ACTIVE_GARMENT_BAKES
 	var key := "%s:%s" % [n, kind]
 	if kind == "brocade" and n in ["caftan", "caftan_skirt"] and str(look.get("nation", "")) != "ottoman": key += ":plain"
-	if not ACTIVE_GARMENT_BAKES.has(key): return
-	var entry: Array = ACTIVE_GARMENT_BAKES[key]
+	if not bakes.has(key): return
+	var entry: Array = bakes[key]
 	var prefix: String = entry[0]
 	var d := tex(prefix + "dif.jpg")
 	var no := tex(prefix + "nor.jpg")
@@ -273,7 +294,7 @@ func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
 		fm.set_shader_parameter("brocade_k", 0.0 if key.ends_with(":plain") else 1.0)
 	if not n.ends_with("_skirt"):
 		fm.set_shader_parameter("own_k", 0.0)
-		if n in ["doublet", "doublet_in"] and kind in ["satin", "linen"]:
+		if n in ["doublet", "doublet_in", "shirt"] and kind in ["satin", "linen"]:
 			fm.set_shader_parameter("fold_k", 1.0)
 			fm.set_shader_parameter("fold_tension", _fold_tension)
 			_fold_materials.append(fm)
