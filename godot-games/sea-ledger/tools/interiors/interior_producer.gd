@@ -153,6 +153,19 @@ func _face(key: String,a:Vector3,b:Vector3,c:Vector3,d:Vector3,n:Vector3, scale_
 		st.add_vertex(pts[i])
 	triangle_count += 2
 
+func _rock_face(key:String,a:Vector3,b:Vector3,c:Vector3,d:Vector3) -> void:
+	var st:=_batch(key)
+	for p in [a,b,c,a,c,d]:
+		var n:=Vector3(-p.x,-maxf(0.,p.y-2.15)*1.72,.10*sin(p.z*1.3)).normalized()
+		var angle:=atan2(maxf(0.,p.y-2.55),p.x)
+		var uv_y:float=p.y if p.y<=2.55 else 2.55+angle*1.35
+		st.set_normal(n)
+		st.set_uv(Vector2(p.z*1.28,uv_y*1.28))
+		var tone:=.92+.075*sin(p.z*.48+p.y*1.7)*cos(p.x*.65)
+		st.set_color(Color(tone,tone,tone))
+		st.add_vertex(p)
+	triangle_count+=2
+
 func _box(key: String, center: Vector3, sz: Vector3, block:=false, yaw:=0.0, shade:=Color.WHITE) -> void:
 	if sz.x <= .001 or sz.y <= .001 or sz.z <= .001:return
 	var h := sz*.5
@@ -266,6 +279,10 @@ func _archive() -> void:
 	var sid:=_table(Vector3(w*.5-1.35,0,side_z),Vector2(1.45,2.20))
 	var main_id:=_table(Vector3(0,0,-d+1.9),Vector2(2.5,.95))
 	_anchored("open_ledger","paper",main_id,Vector2(-.48,-d+1.82),Vector3(.82,.04,.46),.04)
+	_box("wood_dark",Vector3(-.48,.948,-d+1.82),Vector3(.022,.012,.43))
+	for k in (4 if low else 8):
+		var zz:=-d+1.64+.046*k
+		for side in [-1.,1.]:_box("wood_dark",Vector3(-.48+side*.20,.95,zz),Vector3(.32,.005,.008))
 	_anchored("folded_chart","paper",main_id,Vector2(.50,-d+1.75),Vector3(.60,.025,.33),-.10)
 	_anchored("candle_base","brass",main_id,Vector2(1.0,-d+1.8),Vector3(.14,.036,.14))
 	_candle(Vector3(1.0,.905,-d+1.8))
@@ -289,6 +306,19 @@ func _archive() -> void:
 	for zz in [-1.0,-5.0,-9.0]:
 		for s in [-1.0,1.0]: _box("wood_dark",Vector3(s*(w*.5-.13),h*.5,zz),Vector3(.15,h,.19))
 	_light(Vector3(0,3.2,-2.4),true,.82,6.1)
+	# Wall-hung study sheets in timber frames, simple chart lines are intentionally fictional.
+	for i in 3:
+		var xx:=-2.3+i*2.25
+		_box("wood_dark",Vector3(xx,2.15,-d+.15),Vector3(1.30,1.04,.095))
+		_box("paper",Vector3(xx,2.15,-d+.21),Vector3(1.19,.92,.017))
+		if not low:
+			for k in range(6):
+				var yy:=1.79+k*.12
+				_box("wood_dark",Vector3(xx+.03,yy,-d+.225),Vector3(.88-.07*(k%3),.012,.008))
+	# Structural braces add a tapered wood silhouette above, not collision in passage.
+	for s in [-1.,1.]:
+		for zz in [-1.3,-5.0,-9.0]:
+			_box("wood_dark",Vector3(s*(w*.5-.32),h-.48,zz),Vector3(.16,.58,.20),false,0.0)
 
 func _shelf(at:Vector3,height:float,width:float) -> void:
 	var depth:=.68
@@ -307,11 +337,24 @@ func _shelf(at:Vector3,height:float,width:float) -> void:
 			var bh:=rng.randf_range(.25,.46)
 			var spine:=width/float(nz)*.75
 			var col:String=["book_red","book_blue","book_green","paper","wood_dark"][rng.randi()%5]
-			_anchored("book",col,sid,Vector2(at.x+.17,at.z+z),Vector3(.24,bh,spine))
-			if not low and k%3==0:
-				_box("brass",at+Vector3(.294,y+.11,z),Vector3(.009,.018,spine*.70))
+			_book(col,sid,Vector2(at.x+.17,at.z+z),bh,spine)
+			
 	# Whole shelf volume blocks movement even where book gaps exist.
 	_block(at+Vector3(0,height*.5,0),Vector3(depth,height,width))
+
+func _book(col:String,sid:String,c:Vector2,bh:float,spine:float) -> void:
+	var sy:float=supports[sid].y
+	placed.append({"role":"bound_book","support":sid,"footprint":Rect2(c-Vector2(.12,spine*.5),Vector2(.24,spine)),"bottom":sy,"block":false})
+	if low:
+		_box(col,Vector3(c.x,sy+bh*.5,c.y),Vector3(.24,bh,spine))
+		_box("paper",Vector3(c.x-.09,sy+bh*.5,c.y),Vector3(.025,bh*.92,spine*.74))
+		return
+	_box("paper",Vector3(c.x-.017,sy+bh*.5,c.y),Vector3(.202,bh*.92,spine*.78))
+	# Covers, page block and rounded leather band on each actual book.
+	for s in [-1.,1.]:_box(col,Vector3(c.x,sy+bh*.5,c.y+s*(spine*.5-.007)),Vector3(.24,bh,.014))
+	_box(col,Vector3(c.x+.104,sy+bh*.5,c.y),Vector3(.032,bh,spine))
+	for q in [.18,.74]:_box("wood_dark",Vector3(c.x+.123,sy+bh*q,c.y),Vector3(.007,.014,spine*.83))
+	if rng.randi()%4==0:_box("brass",Vector3(c.x+.124,sy+bh*.56,c.y),Vector3(.006,.018,spine*.5))
 
 func _table(at:Vector3,sz:Vector2) -> String:
 	_record_floor("work_table",Vector2(at.x,at.z),sz)
@@ -362,7 +405,7 @@ func _lathe(key:String,at:Vector3,r:Array,y:Array,segments:int) -> void:
 
 func _mine() -> void:
 	var w:float=profile.width;var d:float=profile.depth;var h:float=profile.height
-	_floor(w,d,"stone_dark")
+	_floor(w+.60,d,"stone_dark")
 	semantics.merge({"wall":"rough stone tunnel surface", "ceiling":"continuous polygonal stone vault", "door":"existing tunnel mouth", "lighting":"warm shoring lamps", "furniture":"anchored inspection bench"},true)
 	# Continuous adjacent rock sections use shared sampled vertices (no panel seams/flat wall slabs).
 	var n:=20 if low else 38
@@ -392,8 +435,7 @@ func _mine() -> void:
 			var a:Vector3=pts[i][j];var b:Vector3=pts[i+1][j];var c:Vector3=pts[i+1][j+1];var q:Vector3=pts[i][j+1]
 			var inward:Vector3=(b-a).cross(q-a).normalized()
 			if inward.dot(Vector3(-a.x,-maxf(0.,a.y-1.2),0))<0:inward=-inward
-			var tone:=rng.randf_range(.80,1.05)
-			_face("stone" if j%5!=0 else "stone_dark",a,b,c,q,inward,2.1,Color(tone,tone,tone))
+			_rock_face("stone",a,b,c,q)
 		# collision stays on conservative inner envelope, safe despite ornamental irregularity
 		for side in [-1.,1.]:_block(Vector3(side*(half-.02),1.4,-seg*(i+.5)),Vector3(.42,2.8,seg+.03))
 	_box("stone_dark",Vector3(0,h*.5,-d),Vector3(w,h,.4),true)
