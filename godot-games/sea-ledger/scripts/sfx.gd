@@ -118,8 +118,23 @@ func sting(id: String) -> void:
 ## 음악 하나, 자연 소리 하나. 앞 곡이 다 사라진 뒤에 다음 곡을 튼다: 두 곡이 겹쳐 울리던 것(오너 21:43 "오디오 충돌")
 var _new := ["", ""]
 var _calm := [0.0, 0.0]
+var _candidate := ["", ""]
+var _mute_latched := false
 func _process(d: float) -> void:
-	if muted: return
+	if muted:
+		if not _mute_latched:
+			_mute_latched = true
+			for player in decks + pool:
+				if player.playing: player.stop()
+			if _voice and _voice.playing: _voice.stop()
+			now = ["", ""]
+			_new = ["", ""]
+			_candidate = ["", ""]
+			_calm = [0.0, 0.0]
+			_hold = 0.0
+			_click = false
+		return
+	_mute_latched = false
 	if _click:   # 단추 소리는 그 틀에 다른 소리가 없을 때만
 		_click = false
 		if Time.get_ticks_msec() - _last > 40: _emit("click", -8.0, 1.0)
@@ -127,11 +142,12 @@ func _process(d: float) -> void:
 	for k in 2:
 		var a: AudioStreamPlayer = decks[k]
 		var talk: bool = _voice != null and _voice.playing
-		var full := (vol_music * (0.35 if talk else 1.0) if k == 0 else vol_sfx * 0.8 * (0.5 if talk else 1.0)) * db_to_linear(float(LEVEL.get(now[k], 0.0)))
+		var reading := views.any(func(v): return is_instance_valid(v) and v.is_inside_tree() and v.has_method("scene_audio") and v.is_visible_in_tree() and bool(v.get("typing")))
+		var full := (vol_music * (0.35 if talk else (0.78 if reading else 1.0)) if k == 0 else vol_sfx * 0.8 * (0.5 if talk else (0.85 if reading else 1.0))) * db_to_linear(float(LEVEL.get(now[k], 0.0)))
 		if _new[k] != now[k] or now[k] == "": full = 0.0
-		var v := move_toward(db_to_linear(a.volume_db), full, d * maxf(full, 0.35) / FADE)
+		var v := move_toward(db_to_linear(a.volume_db), full, d / FADE)
 		a.volume_db = linear_to_db(maxf(v, 0.0001))
-		if v <= 0.002 and full == 0.0:
+		if v <= 0.002 and full == 0.0 and (_new[k] != now[k] or now[k] == ""):
 			if a.playing: a.stop()
 			if _new[k] != now[k]: _start(k, _new[k], true)
 	_t -= d
@@ -140,11 +156,17 @@ func _process(d: float) -> void:
 	var w := want()
 	for k in 2:
 		if k == 0 and _hold > 0.0: continue
-		if str(w[k]) == _new[k]: _calm[k] = 0.0
+		var wanted := str(w[k])
+		if wanted == _new[k]:
+			_calm[k] = 0.0
+			_candidate[k] = wanted
 		else:
+			if wanted != _candidate[k]:
+				_candidate[k] = wanted
+				_calm[k] = 0.0
 			_calm[k] += 0.2
 			if _calm[k] >= CALM or now[k] == "":
-				_new[k] = str(w[k])
+				_new[k] = wanted
 				_calm[k] = 0.0
 
 
@@ -173,6 +195,7 @@ func want() -> Array:
 		if v.has_meta("bgm"): return [str(v.get_meta("bgm")), base[1]]
 		var k: String = v.get_script().resource_path.get_file().get_basename()
 		if k == "story_scene":
+			if v.has_method("scene_audio"): return v.scene_audio(base)
 			var s: String = STORY.get(str(v.get("mood")), "")
 			if s != "": return [s, base[1]]
 			continue
