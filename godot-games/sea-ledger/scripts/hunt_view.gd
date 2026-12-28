@@ -8,6 +8,9 @@ const View = preload("res://scripts/explore_view.gd")
 const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Beast = preload("res://scripts/beast.gd")
+const FLYING_BIRDS := ["cflamingo", "duck", "flamingo", "goose", "guineafowl", "macaw", "peafowl", "pelican", "pheasant", "pigeon", "quail", "seaeagle", "toucan", "turkey", "wildduck"]
+# 타조는 날지 않는다. 꿩/자고새/칠면조/뿔닭/공작은 낮고 짧은 비행.
+const SHORT_BIRDS := ["pheasant", "quail", "turkey", "guineafowl", "peafowl"]
 const M := 0.36            # 원판 스터드 → 미터
 # 사냥터 이름 → 땅 모양(항구 풍경보다 사냥터가 먼저)
 const GROUND := [["습지", {"veg": "temperate", "form": "flat"}], ["사구", {"veg": "heath", "form": "dune"}], ["관목", {"veg": "med", "form": "hills"}], ["툰드라", {"veg": "boreal", "form": "flat"}], ["침엽수", {"veg": "boreal", "form": "hills"}],
@@ -65,6 +68,7 @@ var hunted0: Dictionary
 
 func open(r: Dictionary) -> void:
 	run = r
+	_prepare_birds()
 	left = float(r.duration)
 	hunted0 = GameState.saga.hunted.duplicate()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -138,7 +142,12 @@ func open(r: Dictionary) -> void:
 	ptr = get_viewport_rect().size * Vector2(0.5, 0.45)
 	for i in 3:
 		_spawn()
-	_say(str(r.ground))
+	var glimpse := ""
+	for b in beasts:
+		if b.fly and b.ap != null:
+			glimpse = str(b.sp.name)
+			break
+	_say(str(r.ground) + (" · " + glimpse if glimpse != "" else ""))
 	if not Coach.seen("hunt") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
 
 
@@ -521,6 +530,56 @@ func _aimed(o: Vector3, dir: Vector3, far := 1e9) -> Dictionary:
 
 
 # ---------- 짐승 ----------
+## 지역표·오너 승인 모델 목록·실제 존재하는 GLB 이외에는 사용하지 않는다.
+## 보상은 이 조우의 실제 run.spawns 그대로 계산. 희귀 당첨분은 바꾸지 않고 중복 일반 한 칸만 새로 채운다.
+static func bird_first_wave(rolled: Array, common: Array, rare: Array, ready: Array, seed_n: int) -> Array:
+	var out := rolled.duplicate()
+	if out.is_empty(): return out
+	var common_birds := common.filter(func(id): return FLYING_BIRDS.has(id) and ready.has(id))
+	var any_birds := common_birds + rare.filter(func(id): return FLYING_BIRDS.has(id) and ready.has(id))
+	var bird_at := -1
+	for i in out.size():
+		if any_birds.has(out[i]):
+			bird_at = i
+			break
+	if bird_at < 0 and not common_birds.is_empty():
+		# 6칸과 희귀 조우를 유지한다; 기존 일반 중복부터 교체.
+		for i in out.size():
+			if common.has(out[i]) and out.count(out[i]) > 1:
+				bird_at = i
+				break
+		if bird_at < 0:
+			for i in out.size():
+				if common.has(out[i]):
+					bird_at = i
+					break
+		if bird_at >= 0: out[bird_at] = common_birds[posmod(seed_n, common_birds.size())]
+	if bird_at >= 3:
+		var at := 1
+		var other = out[at]
+		out[at] = out[bird_at]
+		out[bird_at] = other
+	return out
+
+
+func _prepare_birds() -> void:
+	var f := FileAccess.open("res://data/animal_ready.json", FileAccess.READ)
+	var approved = JSON.parse_string(f.get_as_text()) if f else []
+	if not approved is Array: return
+	var ready: Array = approved.filter(func(id): return FLYING_BIRDS.has(id) and ResourceLoader.exists("res://assets/animals/%s.glb" % id))
+	if ready.is_empty(): return
+	var port: Dictionary = GameState.Life.here()
+	run.spawns = bird_first_wave(run.spawns, port.get("common", []), port.get("rare", []), ready, hash(GameState.port_id + str(run.spawns)))
+
+
+func _has_clip(ap: AnimationPlayer, names: Array) -> bool:
+	if ap == null: return false
+	for want in names:
+		for a in ap.get_animation_list():
+			if a.to_lower().ends_with(str(want).to_lower()): return true
+	return false
+
+
 func _spawn() -> void:
 	if next_i >= run.spawns.size():
 		return
@@ -555,16 +614,24 @@ func _spawn() -> void:
 	var p := Vector3.ZERO
 	for k2 in 12:   # 앞쪽 부채꼴 안, 땅 끝에서 떨어진 곳
 		var aa := yaw + randf_range(-0.75, 0.75)
-		var far := randf_range(20.0, 46.0)
+		var far := randf_range(16.0, 26.0) if FLYING_BIRDS.has(id) and _has_clip(ap, ["Fly_Flap", "FlyFlap"]) else randf_range(20.0, 46.0)
 		p = Vector3(px - sin(aa) * far, 0, z - cos(aa) * far)
 		if absf(p.x) < 76.0 and p.z > -140.0 and p.z < 24.0: break
 	p.x = clampf(p.x, -76.0, 76.0)
 	p.z = clampf(p.z, -140.0, 24.0)
 	p.y = ex.ground(p.x, p.z)
 	holder.position = p
-	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false, "beast": beast, "v": 0.0}
+	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": FLYING_BIRDS.has(id), "up": 0.0, "near": false, "beast": beast, "v": 0.0}
 	beasts.append(b)
-	_anim(b, ["Graze", "Peck", "Idle"])
+	if b.fly and _has_clip(b.ap, ["Fly_Flap", "FlyFlap"]):
+		# 처음부터 앞을 가로질러 낮게 나는 새: 짧은 비행의 꿩과 수조류를 구별.
+		b.up = 1.25 if SHORT_BIRDS.has(id) else 2.5
+		b.dir = yaw + (PI * 0.5 if next_i % 2 == 0 else -PI * 0.5)
+		holder.position.y = ex.ground(p.x, p.z) + b.up
+		holder.rotation.y = b.dir
+		_state(b, "airborne", 4.6 if SHORT_BIRDS.has(id) else 7.0)
+	else:
+		_anim(b, ["Graze", "Peck", "Idle"])
 	next_i += 1
 
 
@@ -624,7 +691,11 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
 		"alert": _anim(b, ["Alert", "Idle_Look", "Idle"])
-		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and b.ap != null else ["Gallop", "Run", "Walk"], 1.25)
+		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and _has_clip(b.ap, ["Fly_Flap", "FlyFlap"]) else ["Gallop", "Run", "Walk"], 1.25)
+		"airborne": _anim(b, ["Fly_Flap", "FlyFlap"])
+		"land":
+			if _has_clip(b.ap, ["Fly_Land", "Land"]): _anim(b, ["Fly_Land", "Land"], 1.0, false)
+			else: _anim(b, ["Fly_Flap", "FlyFlap"])
 		"threat": _anim(b, ["Threat", "Roar", "Alert"])
 		"charge": _anim(b, ["Gallop", "Run", "Trot"], 1.35)
 		"dead": _anim(b, ["Death"], 1.0, false)
@@ -638,6 +709,29 @@ func _think(b: Dictionary, d: float) -> void:
 	b.t -= d
 	var speed := 0.0
 	match str(b.st):
+		"airborne":
+			b.dir += sin(t * 0.6 + b.i) * d * 0.28
+			speed = clampf(float(b.sp.speed) * M * 0.6, 2.6, 5.5)
+			b.up = move_toward(float(b.up), 1.35 if SHORT_BIRDS.has(b.id) else 2.7, d * 0.8)
+			if _has_clip(b.ap, ["Fly_Glide", "FlyGlide"]) and fmod(b.t, 2.6) > 1.2:
+				_anim(b, ["Fly_Glide", "FlyGlide"])
+			else:
+				_anim(b, ["Fly_Flap", "FlyFlap"])
+			if absf(n.position.x) > 63.0 or n.position.z < -116.0 or n.position.z > 15.0:
+				var center := Vector3(0.0, 0.0, -40.0) - n.position
+				b.dir = rotate_toward(b.dir, atan2(center.x, center.z), d * 1.2)
+			if dist < 9.0 + creep * 8.0:
+				_run(b)
+			elif b.t <= 0.0:
+				b["land_from"] = float(b.up)
+				_state(b, "land", 0.78)
+		"land":
+			var u := clampf(float(b.t) / 0.78, 0.0, 1.0)
+			b.up = float(b.get("land_from", b.up)) * u * u
+			speed = 2.6 * u
+			if b.t <= 0.0:
+				b.up = 0.0
+				_state(b, "graze", randf_range(2.5, 6.0))
 		"graze":
 			if b.t <= 0.0:
 				b.goal = n.position + Vector3(randf_range(-7, 7), 0, randf_range(-5, 5))
@@ -713,7 +807,8 @@ func _think(b: Dictionary, d: float) -> void:
 				_state(b, "alert", 1.3)
 				return
 			if b.fly and way(b.id, "foot"):   # 달리다가 급하면 낮게 푸드덕
-				b.up = maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
+				var low_flight := maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else 0.0
+				b.up = move_toward(float(b.up), low_flight, d * 2.6)
 			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
 				b.up = maxf(0.0, b.up - d * 2.6)
 				if b.up <= 0.0 and dist > 14.0:
