@@ -1,0 +1,83 @@
+extends Node
+const PortCity=preload("res://scripts/port_city.gd")
+const Near=preload("res://tools/port_near_surface_composer.gd")
+func _ready():run.call_deferred()
+func run():
+	var rows:Array=[]
+	var pset:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json")).Ports
+	var kits:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/port_kits.json")).kits
+	for pid in ["lisbon","amsterdam"]:
+		for low in [false,true]:
+			var vp:=SubViewport.new()
+			vp.size=Vector2i(800,360) if low else Vector2i(1280,720)
+			vp.own_world_3d=true
+			vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+			add_child(vp)
+			var scene:=Node3D.new()
+			vp.add_child(scene)
+			var light:=DirectionalLight3D.new()
+			light.rotation_degrees=Vector3(-42,-34,0)
+			light.light_energy=1.1
+			light.shadow_enabled=not low
+			scene.add_child(light)
+			var en:=WorldEnvironment.new()
+			en.environment=Environment.new()
+			en.environment.background_mode=Environment.BG_COLOR
+			en.environment.background_color=Color("8fabc2")
+			en.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+			en.environment.ambient_light_color=Color("c1ccd5")
+			en.environment.ambient_light_energy=0.56
+			scene.add_child(en)
+			var ports:=Node3D.new()
+			scene.add_child(ports)
+			ports.set_meta("lv",3)
+			PortCity.build(ports,pid,str(pset[pid].country),str(kits[pid].region),Vector3.ZERO,low,3)
+			var t0:=Time.get_ticks_usec()
+			var result:=Near.compose(ports,pid,3,{"detail":1.0,"damp":0.85})
+			result["composeMs"]=float(Time.get_ticks_usec()-t0)/1000.0
+			if result.decision!="STAGED_NEAR_MATERIAL_ONLY":print("NEARHOLD ",JSON.stringify(result));get_tree().quit(2);return
+			var old:MeshInstance3D=result.sourceNode
+			var candidate:MeshInstance3D=result.preview
+			var arr:=candidate.mesh.surface_get_arrays(0)
+			var v:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
+			var uv:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV2]
+			var idx:=-1
+			var score:=0.0
+			for i in v.size():
+				var q:=v[i]
+				if -q.z>25.0 and -q.z<165.0 and absf(q.x)<200.0:
+					var s:float=uv[i].y if pid=="amsterdam" else uv[i].x
+					if s>score:score=s;idx=i
+			assert(idx>=0)
+			var at:=old.to_global(v[idx])
+			var cam:=Camera3D.new()
+			cam.far=2500.0
+			cam.fov=55.0
+			scene.add_child(cam)
+			cam.position=at+Vector3(18,27,29)
+			cam.look_at(at)
+			cam.current=true
+			var base="res://proof/near_calibrated_%s_%s" % [pid,"mobile" if low else "pc"]
+			for i in 3: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_png(base+"_before.png")
+			assert(result.roadDecision=="STAGED_EXACT_ROAD_MATERIAL_ONLY" and result.roadSameMesh)
+			var city:=old.get_parent()
+			var count:=city.get_child_count()
+			old.visible=false
+			city.add_child(candidate)
+			result.roadSource.visible=false
+			city.add_child(result.roadPreview)
+			assert(city.get_child_count()==count+2)
+			for i in 3: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			vp.get_texture().get_image().save_png(base+"_after.png")
+			result.erase("sourceNode");result.erase("preview");result.erase("roadSource");result.erase("roadPreview")
+			result["low"]=low;result["targetScore"]=score;result["targetGlobal"]=str(at)
+			rows.append(result)
+			print("NEARVIS ",JSON.stringify(result))
+			vp.queue_free()
+			await get_tree().process_frame
+	var f=FileAccess.open("res://proof/near_calibrated_visual_receipt.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows,"\t"))
+	get_tree().quit()
