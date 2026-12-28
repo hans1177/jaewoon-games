@@ -23,6 +23,33 @@ var supports: Dictionary = {}
 var placed: Array[Dictionary] = []
 var semantics: Dictionary = {}
 var expected_collisions: int = 0
+var atlas_color: Image
+var atlas_normal: Image
+var material_layers: Dictionary = {}
+const ATLAS_COLOR_SHA := "72d59b5aa4ce352e8b6b1ba1a5ad145a8e3615a00d957ebeb8a13babed04c95c"
+const ATLAS_NORMAL_SHA := "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a"
+
+func configure_existing_atlas(color_path: String,normal_path: String) -> bool:
+	# Optional authorized existing Sea Ledger CC0-baked atlas only, exact bytes. No downloads.
+	if not receipt.is_empty() or get_child_count()!=0:return false
+	if not FileAccess.file_exists(color_path) or not FileAccess.file_exists(normal_path):return false
+	if FileAccess.get_sha256(color_path)!=ATLAS_COLOR_SHA or FileAccess.get_sha256(normal_path)!=ATLAS_NORMAL_SHA:return false
+	var a:=Image.load_from_file(color_path)
+	var b:=Image.load_from_file(normal_path)
+	if a==null or b==null or a.get_size()!=Vector2i(2048,2048) or b.get_size()!=Vector2i(2048,2048):return false
+	atlas_color=a;atlas_normal=b
+	return true
+
+func _layer_for(key:String,kind:String) -> int:
+	if atlas_color==null:return -1
+	if key=="wood_dark":return 15
+	if kind=="wood":return 2
+	if kind=="plaster":return 0
+	if kind=="cloth":return 14
+	if key=="stone_dark" and profile.kind=="mine":return 10
+	if kind=="stone" and key not in ["ceramic"]:return 9 if profile.kind=="mine" else 6
+	return -1
+
 
 
 func build(site: Dictionary, is_low: bool) -> bool:
@@ -41,7 +68,7 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	_add_colliders()
 	var checks := _check_route()
 	var placement_check := _check_placement()
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_color!=null else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_color!=null else [], "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
 	return checks.clear and placement_check.valid
 
 func _make_materials() -> void:
@@ -81,6 +108,11 @@ func _make_materials() -> void:
 
 func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.0) -> void:
 	var size := 256 if low else 512
+	var layer:=_layer_for(key,kind)
+	if layer>=0:
+		_photo_material(key,tint,rough,metal,layer,size)
+		return
+	material_layers[key]="procedural:"+kind
 	var tex := Image.create(size,size,false,Image.FORMAT_RGB8)
 	var normal := Image.create(size,size,false,Image.FORMAT_RGB8)
 	var rough_img := Image.create(size,size,false,Image.FORMAT_RGB8)
@@ -132,6 +164,35 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 	mat.texture_repeat = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	materials[key] = mat
+
+func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,size:int) -> void:
+	var x:=posmod(layer,4)*512;var y:=int(layer/4)*512
+	var rect:=Rect2i(x,y,512,512)
+	var source:=atlas_color.get_region(rect)
+	var ns:=atlas_normal.get_region(rect)
+	source.resize(size,size,Image.INTERPOLATE_LANCZOS);ns.resize(size,size,Image.INTERPOLATE_LANCZOS)
+	var tex:=Image.create(size,size,false,Image.FORMAT_RGB8)
+	var normal:=Image.create(size,size,false,Image.FORMAT_RGB8)
+	var rough_img:=Image.create(size,size,false,Image.FORMAT_RGB8)
+	for yy in size:
+		for xx in size:
+			var c:=source.get_pixel(xx,yy)
+			var lum:=c.r*.30+c.g*.59+c.b*.11
+			var gain:=clampf(lum/.67,.25,1.45)
+			tex.set_pixel(xx,yy,Color(clampf(tint.r*gain,0,1),clampf(tint.g*gain,0,1),clampf(tint.b*gain,0,1)))
+			var n:=ns.get_pixel(xx,yy)
+			var nx:float=(n.r*2.-1.)*.78;var ny:float=(n.g*2.-1.)*.78
+			var vec:=Vector3(nx,ny,sqrt(maxf(.04,1.-nx*nx-ny*ny))).normalized()
+			normal.set_pixel(xx,yy,Color(vec.x*.5+.5,vec.y*.5+.5,vec.z*.5+.5))
+			var rr:=clampf(lerpf(rough,n.b,.65),.25,.99)
+			rough_img.set_pixel(xx,yy,Color(rr,rr,rr))
+	tex.generate_mipmaps();normal.generate_mipmaps();rough_img.generate_mipmaps()
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_texture=ImageTexture.create_from_image(tex)
+	mat.normal_enabled=true;mat.normal_texture=ImageTexture.create_from_image(normal);mat.normal_scale=.72
+	mat.roughness=rough;mat.roughness_texture=ImageTexture.create_from_image(rough_img);mat.metallic=metal
+	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC;mat.texture_repeat=true;mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	materials[key]=mat;material_layers[key]="existing_CC0_atlas_layer_%d" % layer
 
 func _batch(key: String) -> SurfaceTool:
 	if not batches.has(key):
