@@ -1,0 +1,859 @@
+{
+  "species": "Thunnus thynnus (Atlantic bluefin tuna representative)",
+  "sourceReferenceSha256": "2c9043444eaeb1ef76c569760d5cdcf7bd9d14955d93b13b3ef20253bbf2290b",
+  "sourceReferenceGitBlob": "06d0a6bfdec5f47b91184a4f53679fe8661fc2e4",
+  "created": "Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions",
+  "license": "PROJECT_ORIGINAL_ART",
+  "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
+  "noRobloxSource": true,
+  "triangles": 2727,
+  "meshes": 1,
+  "materialSurfaces": 3,
+  "sourceMeshParts": 27,
+  "bones": 15,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "bodyTexture": "1024x512 circumferential side/top and landmark-aligned frontal oral bake",
+  "finTexture": "1024x418 nearest-filled side projection",
+  "normalTexture": "512x256 band-limited source scale detail",
+  "status": "REVIEW_ONLY",
+  "multiViewFinRepair": {
+    "mode": "top_silhouette_bounded_fin_spread",
+    "sourceWidthPx": 422,
+    "sourceLengthPx": 1221,
+    "targetWidth": 0.35398488243510584,
+    "beforeWidth": 0.3312364184499644,
+    "afterWidth": 0.35398488243510584,
+    "maxFinScale": 1.8
+  },
+  "visibleProfileInference": {
+    "mode": "bounded_visible_profile",
+    "accepted": 53,
+    "anchors": 80,
+    "maxCorrectionPixels": 5.0,
+    "rows": [
+      {
+        "boundary": "side_up",
+        "x": 18.0,
+        "prior": 249.0,
+        "observed": 247.0,
+        "medianAbsDev": 4.0,
+        "used": true,
+        "result": 247.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 40.0,
+        "prior": 233.0,
+        "observed": 230.0,
+        "medianAbsDev": 2.0,
+        "used": true,
+        "result": 230.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 80.0,
+        "prior": 205.0,
+        "observed": 205.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 205.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 120.0,
+        "prior": 185.0,
+        "observed": 183.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 183.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 170.0,
+        "prior": 164.0,
+        "observed": 161.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 161.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 230.0,
+        "prior": 145.0,
+        "observed": 142.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 142.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 300.0,
+        "prior": 128.0,
+        "observed": 122.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 123.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 360.0,
+        "prior": 110.0,
+        "observed": 100.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 110.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 420.0,
+        "prior": 102.0,
+        "observed": 24.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 102.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 500.0,
+        "prior": 99.0,
+        "observed": 69.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 99.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 580.0,
+        "prior": 107.0,
+        "observed": 93.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 107.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 660.0,
+        "prior": 118.0,
+        "observed": 116.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 116.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 740.0,
+        "prior": 141.0,
+        "observed": 76.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 141.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 820.0,
+        "prior": 164.0,
+        "observed": 161.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 161.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 900.0,
+        "prior": 196.0,
+        "observed": 191.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 192.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 970.0,
+        "prior": 227.0,
+        "observed": 219.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 222.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1030.0,
+        "prior": 250.0,
+        "observed": 241.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 245.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1070.0,
+        "prior": 252.0,
+        "observed": 235.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 252.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1100.0,
+        "prior": 257.0,
+        "observed": 194.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 257.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_up",
+        "x": 1130.0,
+        "prior": 260.0,
+        "observed": 157.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 260.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 18.0,
+        "prior": 302.0,
+        "observed": 315.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 302.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 40.0,
+        "prior": 337.0,
+        "observed": 330.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 332.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 80.0,
+        "prior": 352.0,
+        "observed": 352.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 352.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 120.0,
+        "prior": 367.0,
+        "observed": 368.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 367.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 170.0,
+        "prior": 383.0,
+        "observed": 383.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 383.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 230.0,
+        "prior": 398.0,
+        "observed": 397.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 397.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 300.0,
+        "prior": 410.0,
+        "observed": 408.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 408.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 360.0,
+        "prior": 416.0,
+        "observed": 431.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 416.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 420.0,
+        "prior": 420.0,
+        "observed": 483.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 420.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 500.0,
+        "prior": 420.0,
+        "observed": 420.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 420.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 580.0,
+        "prior": 411.0,
+        "observed": 412.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 411.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 660.0,
+        "prior": 397.0,
+        "observed": 397.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 397.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 740.0,
+        "prior": 378.0,
+        "observed": 404.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 378.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 820.0,
+        "prior": 356.0,
+        "observed": 361.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 359.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 900.0,
+        "prior": 327.0,
+        "observed": 331.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 330.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 970.0,
+        "prior": 295.0,
+        "observed": 303.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 300.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1030.0,
+        "prior": 285.0,
+        "observed": 288.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 287.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1070.0,
+        "prior": 282.0,
+        "observed": 301.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 282.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1100.0,
+        "prior": 284.0,
+        "observed": 343.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 284.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "side_down",
+        "x": 1130.0,
+        "prior": 282.0,
+        "observed": 382.0,
+        "medianAbsDev": 3.0,
+        "used": false,
+        "result": 282.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 18.0,
+        "prior": 690.0,
+        "observed": 684.0,
+        "medianAbsDev": 4.0,
+        "used": true,
+        "result": 685.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 40.0,
+        "prior": 680.0,
+        "observed": 665.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 680.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 80.0,
+        "prior": 645.0,
+        "observed": 639.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 640.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 120.0,
+        "prior": 616.0,
+        "observed": 615.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 615.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 170.0,
+        "prior": 600.0,
+        "observed": 599.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 599.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 230.0,
+        "prior": 585.0,
+        "observed": 581.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 582.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 300.0,
+        "prior": 570.0,
+        "observed": 569.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 569.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 360.0,
+        "prior": 565.0,
+        "observed": 554.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 565.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 420.0,
+        "prior": 565.0,
+        "observed": 509.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 565.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 500.0,
+        "prior": 570.0,
+        "observed": 565.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 566.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 580.0,
+        "prior": 580.0,
+        "observed": 573.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 575.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 660.0,
+        "prior": 596.0,
+        "observed": 589.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 591.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 740.0,
+        "prior": 616.0,
+        "observed": 613.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 613.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 820.0,
+        "prior": 640.0,
+        "observed": 636.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 637.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 900.0,
+        "prior": 658.0,
+        "observed": 659.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 658.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 970.0,
+        "prior": 674.0,
+        "observed": 675.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 674.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1030.0,
+        "prior": 682.0,
+        "observed": 681.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 681.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1070.0,
+        "prior": 683.0,
+        "observed": 669.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 683.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1100.0,
+        "prior": 685.0,
+        "observed": 649.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 685.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_left",
+        "x": 1130.0,
+        "prior": 690.0,
+        "observed": 628.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 690.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 18.0,
+        "prior": 714.0,
+        "observed": 711.0,
+        "medianAbsDev": 3.0,
+        "used": true,
+        "result": 711.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 40.0,
+        "prior": 729.0,
+        "observed": 728.0,
+        "medianAbsDev": 2.0,
+        "used": true,
+        "result": 728.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 80.0,
+        "prior": 749.0,
+        "observed": 750.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 749.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 120.0,
+        "prior": 771.0,
+        "observed": 767.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 768.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 170.0,
+        "prior": 786.0,
+        "observed": 782.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 783.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 230.0,
+        "prior": 800.0,
+        "observed": 799.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 799.25,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 300.0,
+        "prior": 808.0,
+        "observed": 810.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 809.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 360.0,
+        "prior": 813.0,
+        "observed": 826.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 813.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 420.0,
+        "prior": 814.0,
+        "observed": 877.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 814.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 500.0,
+        "prior": 808.0,
+        "observed": 813.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 811.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 580.0,
+        "prior": 799.0,
+        "observed": 804.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 802.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 660.0,
+        "prior": 783.0,
+        "observed": 787.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 786.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 740.0,
+        "prior": 766.0,
+        "observed": 766.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 766.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 820.0,
+        "prior": 746.0,
+        "observed": 746.0,
+        "medianAbsDev": 1.0,
+        "used": true,
+        "result": 746.0,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 900.0,
+        "prior": 726.0,
+        "observed": 727.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 726.75,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 970.0,
+        "prior": 710.0,
+        "observed": 716.0,
+        "medianAbsDev": 0.0,
+        "used": true,
+        "result": 714.5,
+        "reason": "visible_near_anchor"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1030.0,
+        "prior": 704.0,
+        "observed": 714.0,
+        "medianAbsDev": 0.0,
+        "used": false,
+        "result": 704.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1070.0,
+        "prior": 703.0,
+        "observed": 727.0,
+        "medianAbsDev": 1.0,
+        "used": false,
+        "result": 703.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1100.0,
+        "prior": 701.0,
+        "observed": 748.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 701.0,
+        "reason": "occluded_or_uncertain"
+      },
+      {
+        "boundary": "top_right",
+        "x": 1130.0,
+        "prior": 700.0,
+        "observed": 769.0,
+        "medianAbsDev": 2.0,
+        "used": false,
+        "result": 700.0,
+        "reason": "occluded_or_uncertain"
+      }
+    ]
+  },
+  "runtimeSpeciesNote": "Representative Atlantic bluefin for generic tuna kind; not an assertion of global species distribution.",
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
+  "glbSha256": "020b93d2fc942561768746e4e87a021e5dd72609c86be9fa49b41cbd262cb7ed",
+  "bytes": 656448
+}
