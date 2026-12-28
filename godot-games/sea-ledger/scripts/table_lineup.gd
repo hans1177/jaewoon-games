@@ -221,7 +221,7 @@ func _play() -> void:
 	over = true
 	if win: await gift()
 	if auto: return
-	if await ask(L.t("TB_L_LEN", {"n": st.line.size()}) if solo else L.t("TB_WIN" if win else "TB_LOSE"), L.t("TB_L_END"), [L.t("TB_AGAIN"), L.t("CLOSE")]) == 1: closed.emit()
+	if await ask(L.t("TB_L_LEN", {"n": st.line.size()}) if solo else L.t("TB_WIN" if win else "TB_LOSE"), L.t("TB_L_END") + "\n\n" + story_end(1 if win else -1), [L.t("TB_AGAIN"), L.t("CLOSE")]) == 1: closed.emit()
 	else: again("table_lineup")
 
 func _best() -> int: return int(GameState.saga.get("table", {}).get("line", 0))
