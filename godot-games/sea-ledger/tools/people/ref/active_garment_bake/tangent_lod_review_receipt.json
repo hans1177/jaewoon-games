@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "status": "HOLD_RUNTIME_REVIEW_ONLY",
+  "source": {
+    "commit": "5bc2a094d14d0db92e6c79f06e21e68fb3b04db2",
+    "model": "assets/people/human_m.glb",
+    "git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+    "import_blob": "92a83508e87ffc30584944cc5e3451fcab72cc62",
+    "cloth_shader_blob": "9a47c73c510040c4eda110b3ff74b047d9018067",
+    "wear_include_blob": "441d84595a6f5a0b86a759d7bf7e3a65af3b965a",
+    "maps_git_blobs": [
+      "77aafad94a2fedc279af934c6eb3144e7ab0662d",
+      "e61ca410fed16921e8b9bdeadcf87827c884df5f",
+      "41d15ef780fadb200a2d32ccaa3ce2ca75784cbe"
+    ]
+  },
+  "engine": "4.3.stable.official.77dcf97d8",
+  "renderer": "OpenGL compatibility llvmpipe",
+  "audit": {
+    "male_four_garments": {
+      "doublet": {
+        "base_vertices": 1894,
+        "imported_vertices": 2734,
+        "bad_base": 0,
+        "bad_lod": 836
+      },
+      "loose_top": {
+        "base_vertices": 2511,
+        "imported_vertices": 3002,
+        "bad_base": 0,
+        "bad_lod": 488
+      },
+      "gambeson": {
+        "base_vertices": 2386,
+        "imported_vertices": 4601,
+        "bad_base": 0,
+        "bad_lod": 2207
+      },
+      "pirate_shirt": {
+        "base_vertices": 2386,
+        "imported_vertices": 4418,
+        "bad_base": 0,
+        "bad_lod": 2012
+      }
+    },
+    "original_raw_tangent_attributes": 0,
+    "degenerate_source_uv_triangles": 0,
+    "degenerate_source_position_triangles": 0,
+    "root_cause": "Godot generated LOD-only tangent entries; base indices reference no suspect tangents. Exact serialized ArrayMesh LOD index buffers expose all 5543 bad entries at distance. Native base-only regenerate zeros on LOD-only vertices; do not use wholesale."
+  },
+  "engine_caveat": {
+    "source": [
+      "https://github.com/godotengine/godot/blob/4.3-stable/servers/rendering_server.cpp#L1709-L1740",
+      "https://github.com/godotengine/godot/blob/4.3-stable/servers/rendering_server.cpp#L1997-L2030",
+      "https://github.com/godotengine/godot/blob/4.3-stable/scene/resources/mesh.cpp#L1496-L1568"
+    ],
+    "finding": "4.3 native C++ mesh_surface_get_lods index loop uses rptr[i] not rptr[j]; GDScript mesh_get_surface wrapper pushes the containing lods array into itself. Review uses bound ArrayMesh._get_surfaces() serialization data and exact 16/32-bit decode, version guarded. No engine files modified."
+  },
+  "repair": {
+    "scope": "pirate_shirt male exact source (other three part names optional review-only, not yet repaired or verified)",
+    "method": "Native SurfaceTool MikkTSpace each exact original LOD; repair only suspect LOD-exclusive vertices where all 9 blend-shape tangents also valid; reject altered base or non-tangent arrays. Create packed temporary native surface to get engine encoded bytes; copy only four tangent bytes per accepted LOD/morph, preserve raw original index/attribute/skin/AABB/material/name/LOD/morph data. No direct asset changes.",
+    "bad_lod_slots": 2012,
+    "valid_all_shapes": 1958,
+    "unresolved": 54,
+    "postpack_base_bad_of_accepted": 0,
+    "postpack_shape_bad_of_accepted": 0,
+    "base_tangent_changes": 0,
+    "original_other_arrays_equal": true,
+    "shape_position_normal_arrays_equal": true,
+    "lods_equal": true,
+    "bones": 69,
+    "clips": 132,
+    "original_and_candidate_vertex_bytes": 88360,
+    "failed_naive_repack": {
+      "base_tangent_changes": 431,
+      "changed_shape_normal_arrays": 9,
+      "status": "REJECTED"
+    }
+  },
+  "visual": {
+    "pairs": 6,
+    "base_pairs_byte_identical": 2,
+    "forced_actual_lod_pairs": 4,
+    "max_channel_delta": 1,
+    "max_actor_mae": 0.0028785218752657195,
+    "pose": "actual original idle/hammer, 0.35s, same .35 shape weight; existing production cloth shader + 3 maps; isolated garment (not full game), forced original LOD indices as review-only base",
+    "decision": "No visible material or quality benefit with the tested material. Keep current runtime GLB/import/shader untouched. No mobile hardware/FPS claim."
+  },
+  "run": "In disposable project with exact source and graphical Godot4.3: godot --path <fixture> --script res://tools/people/ref/active_garment_bake/tangent_lod_review.gd -- pirate_shirt. Default output user:// JSON; optional --emit-review-resource writes only isolated user:// .res after invariant pass. Export writer actually ran and produced review .res; no activation, reload unverified.",
+  "evidence": {
+    "commit": "9bbcf5a9f80c6664e37a8e1501d422b6a6f881a9",
+    "path": "docs/sea-ledger/native-lod-tangent-20261228/",
+    "raw_audit": "tangent_probe.json",
+    "repair": "tangent_repair.json",
+    "visual": "visual_metrics.json and 12 exact PNGs",
+    "producer_log": "producer_probe.log"
+  },
+  "mandatory_checks_added": 0,
+  "paid_services": 0
+}
