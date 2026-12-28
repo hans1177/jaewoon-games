@@ -450491,14 +450491,77 @@
       "learningCandidate": true,
       "createdAt": "2026-12-28T07:10:37.729Z",
       "updatedAt": "2026-12-28T07:10:37.729Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d28952ae0b4bbb55ed8d20ba",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/beast.gd",
+        "godot-games/sea-ledger/scripts/explore_life.gd",
+        "godot-games/sea-ledger/scripts/explore_view.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/herd_view.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/menu_frame.gd",
+        "godot-games/sea-ledger/scripts/personal_equipment.gd",
+        "godot-games/sea-ledger/scripts/personal_items.gd",
+        "godot-games/sea-ledger/scripts/quests.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/ui_skin.gd",
+        "godot-games/sea-ledger/tools/sync_shared_assets.py",
+        "godot-games/sea-ledger/tools/vibe_active_capture.gd",
+        "godot-games/sea-ledger/tools/vibe_active_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a37b2928430ab542296632b05faf292d450f7699",
+        "qa-auto-source-head:a7624d678ca486324a0a143e753f12b35f597ddb",
+        "qa-auto-source-blob:8d3d45ff77b075e8b703c7077594f98bb288724e:godot-games/sea-ledger/scripts/beast.gd",
+        "qa-auto-source-blob:c1fabe849b4356869c59c2552835c97d989df176:godot-games/sea-ledger/scripts/explore_life.gd",
+        "qa-auto-source-blob:3ddd8dbe553a59084c2b1f30041884a16d471ab0:godot-games/sea-ledger/scripts/explore_view.gd",
+        "qa-auto-source-blob:d01665744b64c0298d88ff004f4c706638d7fab1:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:ab57612989b14256cbb74b2301bf74e70065ee31:godot-games/sea-ledger/scripts/herd_view.gd",
+        "qa-auto-source-blob:5bcd144e2e4d6d6d3c99a505af2dbd61046335e1:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:69a7d33151e46cfa2401d6a1ffe048c8d10fac8d:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:1f1003c65fc2bb38efcfacb197bfb643af6abbb9:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:c41c760441b2da09138cf444294bb3e16a6e9a0e:godot-games/sea-ledger/scripts/menu_frame.gd",
+        "qa-auto-source-blob:1064c93b6938cbddb391c8e69bbb2cb8dd33038a:godot-games/sea-ledger/scripts/personal_equipment.gd",
+        "qa-auto-source-blob:5861a7dc59ddf1c383945fdf9b596cbd49533e97:godot-games/sea-ledger/scripts/personal_items.gd",
+        "qa-auto-source-blob:9f2042f48dd7ee062cd874c3d299aee22efe59fd:godot-games/sea-ledger/scripts/quests.gd",
+        "qa-auto-source-blob:1da732656bebb8e41ac301718dc59383fbdfeb53:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:f9294998e5580fa578459b891247f4355acf4677:godot-games/sea-ledger/scripts/ui_skin.gd",
+        "qa-auto-source-blob:2aa7affe8d4e99a0a6e6ad041f3f816406a7c743:godot-games/sea-ledger/tools/sync_shared_assets.py",
+        "qa-auto-source-blob:6d9b9262b1d285a809ef531291d32cde68febd28:godot-games/sea-ledger/tools/vibe_active_capture.gd",
+        "qa-auto-source-blob:17cf4c772e498f534b0548187af18d4b3fb42e1a:godot-games/sea-ledger/tools/vibe_active_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50749008051",
-      "head": "30101720dd709d475487ebf84248879b629aa0d0",
-      "createdAt": "2026-12-21T07:10:55.000Z"
-    },
     {
       "runId": "50752381128",
       "head": "2cacd653cf9176763a84508ceed5c1e8f2074539",
@@ -453560,6 +453623,11 @@
       "createdAt": "2026-12-25T08:14:44.000Z"
     },
     {
+      "runId": "51755246056",
+      "head": "1e27ff0b992acde074b943520f2c520be671fca3",
+      "createdAt": "2026-12-25T08:27:45.000Z"
+    },
+    {
       "runId": "51757502115",
       "head": "8a884dcfd8dfbcdbb67166eb80942bd04b5de280",
       "createdAt": "2026-12-25T08:45:14.000Z"
@@ -454383,6 +454451,11 @@
       "runId": "52240734552",
       "head": "476aec3f156bc23d7b4ac3bbb7167cd1c6173548",
       "createdAt": "2026-12-28T06:36:08.000Z"
+    },
+    {
+      "runId": "52245170508",
+      "head": "a7624d678ca486324a0a143e753f12b35f597ddb",
+      "createdAt": "2026-12-28T07:08:01.000Z"
     }
   ]
 }
