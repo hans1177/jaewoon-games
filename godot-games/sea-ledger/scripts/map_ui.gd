@@ -445,6 +445,19 @@ func _pick(at: Vector2) -> void:
 	queue_redraw()
 
 # 항구만 고른다. 보급 구매와 출항은 기존 확인 단추에서 한다.
+## 길잡이가 이미 알려진 실제 목적지만 해도에 선택한다. 출항/비용 처리는 건드리지 않는다.
+func select_guide_port(pid: String) -> void:
+	if not is_visible_in_tree() or not voyage.is_empty() or pid == GameState.port_id or not GameState.data.get("Ports", {}).has(pid): return
+	if GameState.knowledge(pid) not in ["visited", "known"] or not GameState.Saga.is_open(pid, GameState.year()): return
+	selected = pid
+	zone = -1
+	zone_box.visible = false
+	log_label.text = ""
+	_go(_port_frac(selected), minf(view_span, 26.0))
+	_refresh_text()
+	queue_redraw()
+
+
 func _next_port() -> void:
 	if not voyage.is_empty(): return
 	var choices := suggestions
