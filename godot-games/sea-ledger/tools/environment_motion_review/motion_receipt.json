@@ -1,0 +1,182 @@
+[
+	{
+		"families": {
+			"res://shaders/foliage.gdshader": 7,
+			"res://shaders/photo_leaf.gdshader": 50,
+			"res://shaders/photo_tree.gdshader": 4,
+			"res://shaders/stream.gdshader": 1
+		},
+		"groundRouteStreamSamples": 24,
+		"instances": 6883,
+		"low": true,
+		"materialCount": 56,
+		"metrics": [
+			{
+				"drawCalls": 82,
+				"mode": "original",
+				"primitives": 657230,
+				"softwareFrameMsMean2": 699.321,
+				"view": "route"
+			},
+			{
+				"drawCalls": 82,
+				"mode": "phase0",
+				"primitives": 657230,
+				"softwareFrameMsMean2": 699.014,
+				"view": "route"
+			},
+			{
+				"drawCalls": 82,
+				"mode": "phase1",
+				"primitives": 657230,
+				"softwareFrameMsMean2": 405.198,
+				"view": "route"
+			},
+			{
+				"drawCalls": 64,
+				"mode": "original",
+				"primitives": 643176,
+				"softwareFrameMsMean2": 324.444,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 64,
+				"mode": "phase0",
+				"primitives": 643176,
+				"softwareFrameMsMean2": 292.863,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 64,
+				"mode": "phase1",
+				"primitives": 643176,
+				"softwareFrameMsMean2": 370.0225,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 58,
+				"mode": "phase0",
+				"primitives": 476634,
+				"softwareFrameMsMean2": 347.516,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 58,
+				"mode": "phase1",
+				"primitives": 476634,
+				"softwareFrameMsMean2": 283.4775,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 58,
+				"mode": "reduced0",
+				"primitives": 476634,
+				"softwareFrameMsMean2": 308.0535,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 58,
+				"mode": "reduced1",
+				"primitives": 476634,
+				"softwareFrameMsMean2": 396.746,
+				"view": "ambient_only"
+			}
+		],
+		"newDraws": 0,
+		"newTextureFetches": 0,
+		"newTriangles": 0,
+		"nodeCount": 62,
+		"site": "london_fields",
+		"sourceFingerprintsEqual": true
+	},
+	{
+		"families": {
+			"res://shaders/foliage.gdshader": 7,
+			"res://shaders/photo_leaf.gdshader": 50,
+			"res://shaders/photo_tree.gdshader": 4,
+			"res://shaders/stream.gdshader": 1
+		},
+		"groundRouteStreamSamples": 24,
+		"instances": 19148,
+		"low": false,
+		"materialCount": 56,
+		"metrics": [
+			{
+				"drawCalls": 125,
+				"mode": "original",
+				"primitives": 1880113,
+				"softwareFrameMsMean2": 1762.5295,
+				"view": "route"
+			},
+			{
+				"drawCalls": 125,
+				"mode": "phase0",
+				"primitives": 1880113,
+				"softwareFrameMsMean2": 2220.0915,
+				"view": "route"
+			},
+			{
+				"drawCalls": 125,
+				"mode": "phase1",
+				"primitives": 1880113,
+				"softwareFrameMsMean2": 2268.993,
+				"view": "route"
+			},
+			{
+				"drawCalls": 93,
+				"mode": "original",
+				"primitives": 1860922,
+				"softwareFrameMsMean2": 1870.682,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 93,
+				"mode": "phase0",
+				"primitives": 1860922,
+				"softwareFrameMsMean2": 1734.717,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 93,
+				"mode": "phase1",
+				"primitives": 1860922,
+				"softwareFrameMsMean2": 1482.0355,
+				"view": "bank_close"
+			},
+			{
+				"drawCalls": 89,
+				"mode": "phase0",
+				"primitives": 1292556,
+				"softwareFrameMsMean2": 1123.867,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 89,
+				"mode": "phase1",
+				"primitives": 1292556,
+				"softwareFrameMsMean2": 1202.5235,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 89,
+				"mode": "reduced0",
+				"primitives": 1292556,
+				"softwareFrameMsMean2": 1041.447,
+				"view": "ambient_only"
+			},
+			{
+				"drawCalls": 89,
+				"mode": "reduced1",
+				"primitives": 1292556,
+				"softwareFrameMsMean2": 1143.4355,
+				"view": "ambient_only"
+			}
+		],
+		"newDraws": 0,
+		"newTextureFetches": 0,
+		"newTriangles": 0,
+		"nodeCount": 62,
+		"site": "london_fields",
+		"sourceFingerprintsEqual": true
+	}
+]
