@@ -453006,109 +453006,47 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-f347545a4b0a9980a4144d09",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9e10fb005132a8a69066306adf63c6e61f9c9c7d",
+        "qa-auto-source-head:45004a73abb21766c20052526375526c1aaf672a",
+        "qa-auto-source-blob:a6710d05eb8c6ba59ee98dabd1a7857eb3569f9f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau",
+        "qa-auto-source-blob:94d7b83fc25fe14dbb3896ba79dc261ea4375cff:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "50911918672",
-      "head": "30e26f23481a1b69c3cc7d54715121a335554fb2",
-      "createdAt": "2026-12-21T22:13:57.000Z"
-    },
-    {
-      "runId": "50911930783",
-      "head": "436d308a91b8fe19a1597fab051bddfe9b0ac73b",
-      "createdAt": "2026-12-21T22:14:01.000Z"
-    },
-    {
-      "runId": "50913233348",
-      "head": "b829c66547eb60653424ed28d3256f741fb79765",
-      "createdAt": "2026-12-21T22:21:00.000Z"
-    },
-    {
-      "runId": "50914428056",
-      "head": "482411f580ffa3a9508c17e08c80d9d7cdbadb58",
-      "createdAt": "2026-12-21T22:27:21.000Z"
-    },
-    {
-      "runId": "50915633685",
-      "head": "f597a33d99160349305552de7e10abee56284000",
-      "createdAt": "2026-12-21T22:33:57.000Z"
-    },
-    {
-      "runId": "50915642549",
-      "head": "a09f5faca1eecbe468a943a8006bbc136e2321a3",
-      "createdAt": "2026-12-21T22:34:00.000Z"
-    },
-    {
-      "runId": "50915652242",
-      "head": "e25ad20bb1e83ac956c937dfcb110232fde5b07e",
-      "createdAt": "2026-12-21T22:34:03.000Z"
-    },
-    {
-      "runId": "50916236727",
-      "head": "d9d2b9a73ca6099fccb50a21626906fb6e664a00",
-      "createdAt": "2026-12-21T22:37:10.000Z"
-    },
-    {
-      "runId": "50916438018",
-      "head": "a1056e89ae2c974eb0d3d0f869270d8ef7796b19",
-      "createdAt": "2026-12-21T22:38:20.000Z"
-    },
-    {
-      "runId": "50916445790",
-      "head": "85eb49dcd8d3c99ec3ea4d3259355afb3718bcf6",
-      "createdAt": "2026-12-21T22:38:22.000Z"
-    },
-    {
-      "runId": "50919934996",
-      "head": "04e172e135581af44af799a03fad6e8d16348c58",
-      "createdAt": "2026-12-21T22:58:02.000Z"
-    },
-    {
-      "runId": "50921095642",
-      "head": "9ca21ae7acaba8a07c0fb5084333ceb110101d71",
-      "createdAt": "2026-12-21T23:04:37.000Z"
-    },
-    {
-      "runId": "50921110850",
-      "head": "f300952c74ecc395806b4c58913d968c53559df0",
-      "createdAt": "2026-12-21T23:04:42.000Z"
-    },
-    {
-      "runId": "50921375598",
-      "head": "2707fd7b0c338fa9a0722e7b41177ebeb44ca925",
-      "createdAt": "2026-12-21T23:06:10.000Z"
-    },
-    {
-      "runId": "50923685299",
-      "head": "de5b49a5954e42983af81c69e910987d6d21ffa3",
-      "createdAt": "2026-12-21T23:18:56.000Z"
-    },
-    {
-      "runId": "50923700439",
-      "head": "60592850d97d23b8f8ce8e9fc128ab81bf383def",
-      "createdAt": "2026-12-21T23:19:01.000Z"
-    },
-    {
-      "runId": "50924433451",
-      "head": "8cb20599654bd108a0e4df2ed97513656a2a18f5",
-      "createdAt": "2026-12-21T23:23:11.000Z"
-    },
-    {
-      "runId": "50924453484",
-      "head": "f670c39e7c3876674c4955b4543afcd0602ceffc",
-      "createdAt": "2026-12-21T23:23:18.000Z"
-    },
-    {
-      "runId": "50927151779",
-      "head": "dc478f07041bb0b3b0a88d52545b11c75b0bc001",
-      "createdAt": "2026-12-21T23:38:54.000Z"
-    },
-    {
-      "runId": "50927607681",
-      "head": "6518a228b2f6940c8845823c910036824b5c532f",
-      "createdAt": "2026-12-21T23:41:36.000Z"
-    },
     {
       "runId": "50928345399",
       "head": "d4fabd479877d384950e5a9f82c95f6bda89681d",
@@ -454723,6 +454661,11 @@
       "runId": "51522745216",
       "head": "aba855984bf99dd550cab71b1b982b3741ecd7fa",
       "createdAt": "2026-12-24T06:01:24.000Z"
+    },
+    {
+      "runId": "51522752409",
+      "head": "950ad9ecab93505ca5ff3e8fc2c72e7b1754098b",
+      "createdAt": "2026-12-24T06:01:27.000Z"
     },
     {
       "runId": "51523166965",
@@ -456663,6 +456606,11 @@
       "runId": "52294002709",
       "head": "dc0a5036b0f665c011270057114305c386d49cf9",
       "createdAt": "2026-12-28T12:22:17.000Z"
+    },
+    {
+      "runId": "52409491133",
+      "head": "45004a73abb21766c20052526375526c1aaf672a",
+      "createdAt": "2026-12-28T23:34:59.000Z"
     }
   ]
 }
