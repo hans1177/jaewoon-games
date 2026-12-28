@@ -23,6 +23,8 @@ var supports: Dictionary = {}
 var placed: Array[Dictionary] = []
 var semantics: Dictionary = {}
 var expected_collisions: int = 0
+var actual_triangle_count:=0
+var geometry_fingerprint:=""
 var atlas_color: Image
 var atlas_normal: Image
 var material_layers: Dictionary = {}
@@ -68,13 +70,14 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	_add_colliders()
 	var checks := _check_route()
 	var placement_check := _check_placement()
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_color!=null else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_color!=null else [], "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
-	return checks.clear and placement_check.valid
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_color!=null else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_color!=null else [], "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	return checks.clear and placement_check.valid and actual_triangle_count==triangle_count
 
 func _make_materials() -> void:
 	var w: Color = profile.wood
 	var s: Color = profile.stone
 	_material("wood", w, "wood", .83)
+	_material("floor_wood", w.darkened(.04), "wood", .86)
 	_material("wood_dark", w.darkened(.32), "wood", .87)
 	_material("stone", s, "stone", .91)
 	_material("stone_dark", s.darkened(.35), "stone", .94)
@@ -179,6 +182,10 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 			var c:=source.get_pixel(xx,yy)
 			var lum:=c.r*.30+c.g*.59+c.b*.11
 			var gain:=clampf(lum/.67,.25,1.45)
+			if layer==0:
+				# Smooth historic plaster carries broad age variation, not flat gray or procedural speckle.
+				var u:=float(xx)/size;var v:=float(yy)/size
+				gain*=.96+.035*sin(u*TAU*2.0+sin(v*TAU))+.025*cos(v*TAU*3.0+u*TAU)
 			tex.set_pixel(xx,yy,Color(clampf(tint.r*gain,0,1),clampf(tint.g*gain,0,1),clampf(tint.b*gain,0,1)))
 			var n:=ns.get_pixel(xx,yy)
 			var nx:float=(n.r*2.-1.)*.78;var ny:float=(n.g*2.-1.)*.78
@@ -203,13 +210,16 @@ func _batch(key: String) -> SurfaceTool:
 
 func _face(key: String,a:Vector3,b:Vector3,c:Vector3,d:Vector3,n:Vector3, scale_uv:=1.0, shade:=Color.WHITE) -> void:
 	var st := _batch(key)
-	var w := a.distance_to(b)*scale_uv
-	var h := a.distance_to(d)*scale_uv
+	var us:=scale_uv
+	if atlas_color!=null and material_layers.get(key,"").begins_with("existing_CC0_atlas_layer_"):
+		us=.34 if key in ["wood","wood_dark","floor_wood","trim"] else (.23 if key in ["stone","stone_dark","mortar","ore"] else (.17 if key=="wall" else .80))
+	var w := a.distance_to(b)*us
+	var h := a.distance_to(d)*us
 	var pts := [a,b,c,a,c,d]
 	var uv := [Vector2(0,0),Vector2(w,0),Vector2(w,h),Vector2(0,0),Vector2(w,h),Vector2(0,h)]
 	for i in 6:
 		st.set_normal(n)
-		st.set_uv(uv[i])
+		st.set_uv(Vector2(uv[i].y,uv[i].x) if atlas_color!=null and key=="wood_dark" and w>h*2.0 else uv[i])
 		st.set_color(shade)
 		st.add_vertex(pts[i])
 	triangle_count += 2
@@ -219,9 +229,11 @@ func _rock_face(key:String,a:Vector3,b:Vector3,c:Vector3,d:Vector3) -> void:
 	for p in [a,b,c,a,c,d]:
 		var n:=Vector3(-p.x,-maxf(0.,p.y-2.15)*1.72,.10*sin(p.z*1.3)).normalized()
 		var angle:=atan2(maxf(0.,p.y-2.55),p.x)
-		var uv_y:float=p.y if p.y<=2.55 else 2.55+angle*1.35
+		var uv_y:float=2.55+angle*1.35
+		if p.y<=2.55:uv_y=p.y if p.x>=0 else 2.55+PI*1.35+(2.55-p.y)
 		st.set_normal(n)
-		st.set_uv(Vector2(p.z*1.28,uv_y*1.28))
+		var us:=.55 if atlas_color!=null else 1.28
+		st.set_uv(Vector2(p.z*us,uv_y*us))
 		var tone:=.92+.075*sin(p.z*.48+p.y*1.7)*cos(p.x*.65)
 		st.set_color(Color(tone,tone,tone))
 		st.add_vertex(p)
@@ -294,8 +306,8 @@ func _candle(at:Vector3) -> void:
 
 func _archive() -> void:
 	var w:float=profile.width; var d:float=profile.depth; var h:float=profile.height
-	_floor(w,d,"wood_dark")
-	var rows := 14 if low else 25
+	_floor(w,d,"floor_wood" if atlas_color!=null else "wood_dark")
+	var rows := 0 if atlas_color!=null else (14 if low else 25)
 	for i in rows:
 		var plank := w/rows
 		_box("wood",Vector3(-w*.5+plank*(i+.5),.012,-d*.5),Vector3(plank-.014,.026,d-.04),false,0,Color.WHITE)
@@ -544,17 +556,26 @@ func _rock(at:Vector3,r:float,key:String) -> void:
 			triangle_count+=1
 
 func _finish_meshes() -> void:
+	var digest:=HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
 	for key: String in batches:
 		var st: SurfaceTool = batches[key]
 		st.generate_tangents()
 		var mi := MeshInstance3D.new()
 		mi.name = "Material_"+key
 		mi.mesh=st.commit()
+		var arrays:=mi.mesh.surface_get_arrays(0)
+		var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
+		actual_triangle_count+=int((indices.size() if not indices.is_empty() else verts.size())/3)
+		digest.update(key.to_utf8_buffer());digest.update(verts.to_byte_array())
+		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV];digest.update(uv.to_byte_array())
 		var mat: StandardMaterial3D = materials[key]
 		mat.vertex_color_use_as_albedo=true
 		mi.material_override=mat
 		add_child(mi)
 		draw_batches+=1
+	geometry_fingerprint=digest.finish().hex_encode()
 
 func _add_colliders() -> void:
 	for i in blockers.size():
