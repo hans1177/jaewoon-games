@@ -1229,22 +1229,30 @@ func _chips(items: Array) -> void:
 		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
 
-func _personal_items() -> Control:
+func _personal_items(character_mode := false) -> Control:
 	var v: Control = load("res://scripts/personal_items.gd").new()
+	v.character_mode = character_mode
 	sub_view = v
 	add_child(v)
 	v.captain_look.connect(func(): captain_look.emit())
+	v.crew_stations.connect(func(id: String):
+		_open_character_stations.call_deferred(id))
 	v.closed.connect(func():
 		if sub_view == v: sub_view = null
 		refresh.call_deferred())
 	return v
 
+func _open_character_stations(id: String) -> void:
+	if not is_visible_in_tree() or is_instance_valid(sub_view): return
+	var board := _board()
+	if id != "" and GameState.saga.companions.has(id): board.chosen = id
+
 var was_coins := -1
-## 위쪽 칸: 선원은 동료 배치, 보급은 선장·동료의 소지 기록, 선체는 배 정비.
+## 위쪽 칸: 사람은 인물 창, 보급은 소지품, 선체는 배 정비.
 func chip_info(k: String) -> void:
 	Sfx.play("confirm", -4.0)
 	if k == "crew":
-		_board()
+		_personal_items(true)
 		return
 	if k == "food":
 		_personal_items()
