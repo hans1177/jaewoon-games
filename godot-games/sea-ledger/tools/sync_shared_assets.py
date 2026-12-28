@@ -168,6 +168,242 @@ def approved_refine(group, name):
         return stem, raw
     return None
 
+# Godot-native approval is separate from the optional Roblox registered bridge.
+# It accepts only committed, source-authorized bytes with an exact Godot import and
+# visual review receipt. The central rejection/repair set remains authoritative.
+GODOT_RECEIPTS = 'godot-games/sea-ledger/data/native_vibe_receipts.json'
+_native_receipts = None
+
+def committed_bytes(rel):
+    r = subprocess.run(['git', '-C', root, 'show', 'HEAD:' + rel], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+def byte_identity(raw):
+    return (hashlib.sha256(raw).hexdigest(),
+            hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest(), len(raw))
+
+_native_active = None
+
+def godot_native_active_keys():
+    """Current visible runtime bindings only; do not treat the shared shelf as usage.
+    Town houses and plaza kits are intentionally excluded: PortCity generates houses
+    and main._build_port hides the legacy plaza. No new placements are inferred.
+    The same result is available to the producer without copying or processing assets.
+    """
+    global _native_active
+    if _native_active is not None: return _native_active
+    _native_active = set()
+    cm = repo_json('godot-games/sea-ledger/asset_manifest.json')
+    kits = repo_json('godot-games/sea-ledger/data/port_kits.json')
+    catalog = repo_json('godot-games/sea-ledger/data/ports.json')
+    goods = repo_json('godot-games/sea-ledger/data/goods3d.json')
+    if not all(isinstance(x, dict) for x in (cm, kits, catalog)): return _native_active
+    ports = catalog.get('Ports', {})
+    catalog_goods = catalog.get('Goods', {})
+    if not isinstance(ports, dict) or not isinstance(catalog_goods, dict): return _native_active
+    main = (committed_bytes('godot-games/sea-ledger/scripts/main.gd') or b'').decode('utf-8', errors='replace')
+    # main._build_port: only landmark from the legacy town kit is visibly placed.
+    if '_place(T % kit.landmark' in main and not re.search(r'landmark\.visible\s*=\s*false', main):
+        for pid, kit in kits.get('kits', {}).items():
+            if pid not in ports or not isinstance(kit, dict): continue
+            name = kit.get('landmark')
+            if isinstance(name, str) and name in cm.get('town', []): _native_active.add(('town', name))
+    # main._build_port / _refresh_port_growth existing visible naval props.
+    for name, call in (('dock-side', 'N % "dock-side"'), ('crate', 'res://assets/shared/naval/crate.glb'),
+                       ('buoy', 'res://assets/shared/naval/buoy.glb')):
+        if name in cm.get('naval', []) and call in main: _native_active.add(('naval', name))
+    # Current GoodIcon.model_path prefers the native adopted model (including KIN
+    # aliases). Shared Cargo is active only if at least one actual good falls back.
+    icon = (committed_bytes('godot-games/sea-ledger/scripts/good_icon.gd') or b'').decode('utf-8', errors='replace')
+    kin = re.search(r'const KIN := (\{[\s\S]*?\})', icon)
+    if isinstance(goods, dict) and kin and 'res://assets/shared/cargo/%s.glb' in icon:
+        try: aliases = json.loads(kin.group(1))
+        except (ValueError, TypeError): aliases = None
+        ls = subprocess.run(['git', '-C', root, 'ls-tree', '-r', '--name-only', 'HEAD',
+                             'godot-games/sea-ledger/assets/goods3d_glb/'], capture_output=True, text=True)
+        if isinstance(aliases, dict) and ls.returncode == 0:
+            made = {os.path.basename(p)[:-4] for p in ls.stdout.splitlines() if p.endswith('.glb')}
+            for gid, name in goods.items():
+                if gid in catalog_goods and gid not in made and aliases.get(gid, gid) not in made and isinstance(name, str):
+                    _native_active.add(('cargo', name))
+    return _native_active
+
+# Producer can consume the exact same active route, with no build, registration,
+# file copy, or new asset placement. Future semantic bindings require audited code here.
+if '--godot-native-active' in sys.argv[2:]:
+    print(json.dumps({'scope': 'sea-ledger-current-visible-runtime', 'keys': [f'{g}/{n}' for g, n in sorted(godot_native_active_keys())]}, ensure_ascii=False))
+    sys.exit(0)
+
+def approved_native_refine(group, name):
+    global _native_receipts
+    if _native_receipts is None:
+        _native_receipts = repo_json(GODOT_RECEIPTS) or {}
+    receipt = _native_receipts
+    if not isinstance(receipt, dict) or receipt.get('schema') != 1 or receipt.get('scope') != 'sea-ledger-godot-native':
+        return None
+    entry = receipt.get('entries', {}).get(f'{group}/{name}', {})
+    if not isinstance(entry, dict) or entry.get('status') != 'APPROVED': return None
+    if (group, name) not in godot_native_active_keys(): return None
+    ctx = refine_context(group)
+    if ctx is None: return None
+    rows, reg, denied_keys, denied_hashes, denied_paths, denied_ids = ctx
+    licence = entry.get('license')
+    # The project-owned route requires an explicit original ownership receipt; never
+    # infer project ownership from a Vibe revision's PROJECT_ORIGINAL_ART label.
+    if licence not in ('CC0-1.0', 'PROJECT_ORIGINAL_ART'): return None
+    base_key = f'{KINDS[group]}/{name}'
+    base_rel = f'{MARE}/assets/{group}/{name}.glb'
+    base = entry.get('base', {})
+    chain = entry.get('revisions', [])
+    if not isinstance(base, dict) or not isinstance(chain, list) or not chain: return None
+    if base.get('path') != base_rel: return None
+
+    def allowed(rel, digest, key, legacy_id=''):
+        known_id = str(reg.get(key, {}).get('assetId', '')) if isinstance(reg.get(key), dict) else ''
+        return (rel not in denied_paths and digest not in denied_hashes and key not in denied_keys
+                and (not known_id or known_id not in denied_ids)
+                and (not legacy_id or str(legacy_id) not in denied_ids))
+
+    def read_model(rel, meta, key, legacy_id=''):
+        raw = committed_bytes(rel)
+        if not raw or raw[:4] != b'glTF' or len(raw) > 20_000_000: return None
+        digest, blob, size = byte_identity(raw)
+        if ((digest, blob, size) != (meta.get('sha256'), meta.get('gitBlobSha1'), meta.get('bytes'))
+                or not allowed(rel, digest, key, legacy_id)): return None
+        return raw
+
+    def read_proof(rel, expected):
+        raw = committed_bytes(rel + '.license.json')
+        if not raw or hashlib.sha256(raw).hexdigest() != expected: return None
+        try: data = json.loads(raw)
+        except (ValueError, TypeError): return None
+        if not isinstance(data, dict) or data.get('license') != licence: return None
+        if data.get('commercialUseAllowed') is False or data.get('derivativesAllowed') is False: return None
+        if any('HOLD' in str(data.get(k, '')).upper() or 'REJECT' in str(data.get(k, '')).upper()
+               for k in ('registrationStatus', 'reviewStatus', 'status')): return None
+        visual = data.get('sourceVisualContentReview', {})
+        if isinstance(visual, dict) and (visual.get('contentSafe') is False or visual.get('uncertain') is True
+                                         or visual.get('visualQuality') is False): return None
+        return data
+
+    raw = read_model(base_rel, base, base_key)
+    proof = read_proof(base_rel, base.get('proofSha256'))
+    if not raw or not proof or proof.get('sha256', proof.get('sourceSha256')) != base.get('sha256'):
+        return None
+    if proof.get('sourceSha256', base.get('sha256')) != base.get('sha256'): return None
+    if not isinstance(proof.get('author'), str) or not proof['author']: return None
+
+    if licence == 'CC0-1.0':
+        # Existing source proof is the original licence authority, not an asset ID.
+        donors = proof.get('originalFiles', [])
+        if not donors and proof.get('derived') is True: return None
+        if not isinstance(donors, list) or not proof.get('source'): return None
+        for donor in donors:
+            if not isinstance(donor, dict) or donor.get('license') != 'CC0-1.0': return None
+            rel = donor.get('repositoryPath', '')
+            if not isinstance(rel, str) or not re.fullmatch(re.escape(MARE) + r'/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.glb', rel) or '..' in rel: return None
+            dk = rel.split('/')[-2].capitalize() + '/' + os.path.basename(rel)[:-4]
+            dr = committed_bytes(rel)
+            if not dr or dr[:4] != b'glTF': return None
+            dh, dg, _ = byte_identity(dr)
+            if (dh != donor.get('sha256') or dg != donor.get('gitBlobSha1')
+                    or not donor.get('originalUrl') or not donor.get('author')
+                    or not allowed(rel, dh, dk, donor.get('assetId', ''))): return None
+            donor_proof = committed_bytes(rel + '.license.json')
+            if donor_proof:
+                try: dp = json.loads(donor_proof)
+                except (ValueError, TypeError): return None
+                if not isinstance(dp, dict) or dp.get('license') != 'CC0-1.0' or dp.get('commercialUseAllowed') is False or dp.get('derivativesAllowed') is False: return None
+                if dp.get('sourceSha256', dp.get('sha256', dh)) != dh: return None
+                if any('HOLD' in str(dp.get(k, '')).upper() or 'REJECT' in str(dp.get(k, '')).upper() for k in ('registrationStatus', 'reviewStatus', 'status')): return None
+    else:
+        # A committed original ownership proof must exist before any Vibe processing.
+        # This is deliberately not inferred from the Roblox registry or a revision label.
+        own = proof.get('originalOwnershipEvidence', {})
+        opath = own.get('repositoryPath', '') if isinstance(own, dict) else ''
+        if not isinstance(opath, str) or not opath.startswith('godot-games/sea-ledger/') or '..' in opath: return None
+        oraw = committed_bytes(opath)
+        if not oraw or hashlib.sha256(oraw).hexdigest() != own.get('sha256'): return None
+        try: owner = json.loads(oraw)
+        except (ValueError, TypeError): return None
+        if (proof.get('projectOriginal') is not True or proof.get('derived') is not False
+                or proof.get('commercialUseAllowed') is not True or proof.get('derivativesAllowed') is not True
+                or not isinstance(owner, dict) or owner.get('scope') != 'sea-ledger-original-ownership'
+                or owner.get('sourcePath') != base_rel or owner.get('sourceSha256') != base.get('sha256')
+                or owner.get('license') != licence or owner.get('ownerAuthorized') is not True
+                or not owner.get('owner') or owner.get('commercialUseAllowed') is not True
+                or owner.get('derivativesAllowed') is not True): return None
+
+    original_author = proof['author']
+    previous, previous_sha, previous_n = name, base['sha256'], 1
+    for revision in chain:
+        if not isinstance(revision, dict): return None
+        stem = revision.get('stem', '')
+        match = re.fullmatch(re.escape(name) + r'_r([2-9][0-9]*|1[0-9]+)', stem) if isinstance(stem, str) else None
+        if not match or int(match.group(1)) <= previous_n: return None
+        rel = f'{MARE}/assets/{group}/{stem}.glb'
+        key = f'{KINDS[group]}/{stem}'
+        if revision.get('path') != rel: return None
+        raw = read_model(rel, revision, key)
+        proof = read_proof(rel, revision.get('proofSha256'))
+        exact = [x for x in rows if isinstance(x, dict) and x.get('file') == stem + '.glb']
+        if not raw or not proof or len(exact) != 1: return None
+        row = exact[0]
+        qa = proof.get('automatedQa', {})
+        ops = proof.get('operations')
+        if (proof.get('source') != 'vibe-refine' or proof.get('derived') is not True
+                or proof.get('sourceScript') != 'tools/vibe_refine.py' or proof.get('revisionOf') != base_key
+                or proof.get('ownerDirective') != '2026-12-22-vibe-refine-all'
+                or proof.get('author') != original_author
+                or not isinstance(proof.get('original'), dict) or proof['original'].get('license') != licence
+                or proof['original'].get('author') != original_author
+                or proof.get('refinedFrom') != previous + '.glb' or proof.get('originalSha256') != previous_sha
+                or proof.get('commercialUseAllowed') is not True
+                or not isinstance(qa, dict) or qa.get('result') != 'PASS' or qa.get('rigAndMeshUnchanged') is not True
+                or not isinstance(ops, list) or not ops or not all(isinstance(op,str) and re.fullmatch(r'color|shrink:[1-9][0-9]*|normal:[1-9][0-9]*', op) for op in ops)
+                or proof.get('operations') != row.get('operations') or proof.get('workflowRun') != row.get('workflowRun')
+                or row.get('qa') != 'PASS' or row.get('revisionOf') != base_key
+                or (proof.get('sourceSha256'), proof.get('sourceGitBlobSha1'), proof.get('bytes')) != (revision['sha256'], revision['gitBlobSha1'], revision['bytes'])
+                or (row.get('sha256'), row.get('gitBlobSha1'), row.get('bytes')) != (revision['sha256'], revision['gitBlobSha1'], revision['bytes'])
+                or qa.get('bytes') != revision['bytes']): return None
+        previous, previous_sha, previous_n = stem, revision['sha256'], int(match.group(1))
+
+    qa = entry.get('nativeQa', {})
+    # The result must be reviewed at the exact stable application path and actual
+    # prepared output, not merely a model preview or a Vibe automated PASS.
+    if (not isinstance(qa, dict) or qa.get('engine') != 'Godot 4.3'
+            or qa.get('engineVersion') != '4.3.stable.official.77dcf97d8'
+            or qa.get('result') != 'PASS' or qa.get('visual') != 'PASS' or qa.get('placement') != 'PASS'
+            or qa.get('reviewedSourceSha256') != previous_sha or qa.get('maxTexture') != MAX_TEX
+            or qa.get('stablePath') != f'res://assets/shared/{group}/{name}.glb'
+            or not re.fullmatch(r'[0-9a-f]{64}', str(qa.get('preparedSha256', '')))
+            or not isinstance(qa.get('evidence'), dict)): return None
+
+    def evidence_bytes(meta):
+        if not isinstance(meta, dict): return None
+        path = meta.get('path', '')
+        if not isinstance(path, str) or not path.startswith('godot-games/sea-ledger/') or '..' in path: return None
+        data = committed_bytes(path)
+        if not data or hashlib.sha256(data).hexdigest() != meta.get('sha256'): return None
+        return data
+
+    proof_raw = evidence_bytes(qa['evidence'].get('report'))
+    if not proof_raw: return None
+    try: review = json.loads(proof_raw)
+    except (ValueError, TypeError): return None
+    if not isinstance(review, dict) or any(review.get(k) != qa.get(k) for k in (
+            'engine', 'engineVersion', 'result', 'visual', 'placement', 'reviewedSourceSha256',
+            'preparedSha256', 'stablePath', 'maxTexture')): return None
+    frames = qa['evidence'].get('frames', [])
+    if not isinstance(frames, list) or len(frames) < 2: return None
+    modes = set()
+    for frame in frames:
+        image = evidence_bytes(frame)
+        if not image or image[:8] != b'\x89PNG\r\n\x1a\n': return None
+        modes.add(frame.get('view'))
+    if not {'pc', 'mobile'}.issubset(modes): return None
+    return previous, raw, qa['preparedSha256']
+
 need_fix, copied, missing = 0, 0, []
 def required(p):
     d = open(p, 'rb').read(4096 * 64)
@@ -197,11 +433,22 @@ for group, k in jobs:
     s = os.path.join(src, k + '.glb'); t = os.path.join(dst, k + '.glb')
     # Stable game key; original source is never overwritten. Hidden marker forces rollback if a prior approval disappears.
     marker = os.path.join(dst, '.' + k + '.refine-source')
+    selected = None
+    native_digest = None
     try:
-        selected = approved_refine(group, k)
+        native = approved_native_refine(group, k)
+        if native:
+            stem, raw, native_digest = native
+            selected = (stem, raw)
     except (OSError, ValueError, TypeError, AttributeError, KeyError):
-        # A malformed or unavailable approval record cannot select a revision.
-        selected = None
+        # Malformed committed native approval cannot select a revision.
+        native_digest = None
+    if not selected:
+        try:
+            selected = approved_refine(group, k)
+        except (OSError, ValueError, TypeError, AttributeError, KeyError):
+            # A malformed or unavailable registered approval cannot select a revision.
+            selected = None
     if selected:
         stem, raw = selected
         tmp = os.path.join(dst, '.' + k + '.refine.src.glb')
@@ -209,9 +456,13 @@ for group, k in jobs:
         try:
             with open(tmp, 'wb') as f: f.write(raw)
             if sync_model(tmp, prepared, stem):
-                with open(marker, 'w') as f: f.write(stem)
+                if native_digest is not None:
+                    with open(prepared, 'rb') as f: digest = hashlib.sha256(f.read()).hexdigest()
+                    if digest != native_digest:
+                        raise ValueError('native reviewed output hash mismatch')
+                with open(marker, 'w') as f: f.write(('native:' if native_digest else '') + stem)
                 os.replace(prepared, t)
-                print('SHARED_REFINE_SELECTED', group, k, stem)
+                print('GODOT_NATIVE_REFINE_SELECTED' if native_digest else 'SHARED_REFINE_SELECTED', group, k, stem)
                 copied += 1
                 continue
         except Exception as e:

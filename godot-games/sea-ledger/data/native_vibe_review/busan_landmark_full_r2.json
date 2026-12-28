@@ -1,0 +1,51 @@
+{
+  "scope": "actual Godot4.3 headless stable-path placement and material comparison, not screenshot/full harbor or device",
+  "sourceCommit": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb",
+  "candidate": "Town/busan_landmark_full_r2",
+  "stablePath": "res://assets/shared/town/busan_landmark_full.glb",
+  "engineVersion": "4.3.stable.official.77dcf97d8",
+  "maxTexture": 256,
+  "sourceSha256": "b4874abdc954449384f111595f4a55f930b67e9ec5f31e09fa513adbf4fef1a1",
+  "preparedSha256": "b4874abdc954449384f111595f4a55f930b67e9ec5f31e09fa513adbf4fef1a1",
+  "originalSha256": "0542a879d8950bd6753246eed8d033296c5440bc33d9864e1cc7ab70e8661afa",
+  "original": {
+    "meshes": 36,
+    "surfaces": 37,
+    "triangles": 3548,
+    "normalSurfaces": 37,
+    "triplanarSurfaces": 37,
+    "albedoSize": [
+      512,
+      512
+    ]
+  },
+  "candidateStats": {
+    "meshes": 36,
+    "surfaces": 37,
+    "triangles": 3548,
+    "normalSurfaces": 0,
+    "triplanarSurfaces": 0,
+    "albedoSize": [
+      8,
+      8
+    ],
+    "embeddedColorTextures": 6,
+    "uniquePixelColorsPerTexture": 1
+  },
+  "identicalPlacement": {
+    "position": [
+      75.9126205444336,
+      2.5,
+      -39.1700057983398
+    ],
+    "size": [
+      44.1747589111328,
+      14.3614234924316,
+      18.3400096893311
+    ],
+    "yaw": 200
+  },
+  "result": "HOLD",
+  "reason": "Vibe color bake removes old runtime grain and normal routing. Candidate has no material detail improvement. The original visible source is retained.",
+  "visualEvidence": "No native screenshots: local dummy Xorg unable to establish local/unix sockets. Native material resources and exact placement were inspected under actual Godot 4.3. No visual PASS claimed."
+}
