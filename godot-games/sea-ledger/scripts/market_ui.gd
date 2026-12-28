@@ -177,6 +177,17 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	var c: String = CAT_OF.get(tab, "trade")
 	fr.unread = GameState.Post.fresh_count() > 0
 	fr.set_cat(c, (SUBS[c] as Array).map(func(q): return [q[0], L.t(q[1]), GameState.Post.fresh_count() if q[0] == "mail" else 0]), tab)
+	# Dedicated personal-items shortcut, not cargo or ship provisions. Reuse the actual existing overview.
+	var personal := UISkin.button(L.t("PI_MENU"), "ink", Vector2(90, 52) if _narrow() else Vector2(136, 44))
+	personal.name = "PersonalItemsMenu"
+	personal.icon = UISkin.icon("personal_items")
+	personal.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	personal.add_theme_constant_override("icon_max_width", 28 if _narrow() else 34)
+	personal.add_theme_font_size_override("font_size", 13 if _narrow() else 15)
+	personal.tooltip_text = L.t("PI_TITLE")
+	personal.pressed.connect(func():
+		if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _personal_items())
+	fr.subs.add_child(personal)
 	title.text = L.t({"trade": "CAT_TRADE", "story": "CAT_STORY", "quest": "CAT_ADVENTURE", "life": "CAT_LIFE", "ship": "CAT_SHIP", "port": "CAT_PORT", "book": "CAT_BOOK"}[c])
 	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
 	var nar := _narrow()

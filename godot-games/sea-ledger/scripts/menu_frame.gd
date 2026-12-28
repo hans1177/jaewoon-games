@@ -156,7 +156,7 @@ func place_all() -> void:
 		rp0.position = Vector2(0, 44)
 		rp0.size = Vector2(r, H - 44)
 		var lw0 := list_w(W)
-		var sub_h := 52.0 if now_cat in ["ship", "port"] else 44.0
+		var sub_h := 52.0   # one stable submenu row, including personal items
 		subs.position = Vector2(r + 8, 44)
 		book.position = Vector2(r + 8, 44 + sub_h)
 		book.size = Vector2(lw0, H - (50 + sub_h))
@@ -183,8 +183,8 @@ func place_all() -> void:
 	var lw := list_w(W)
 	var iw := clampf((W - rw) * 0.30, 362.0, 450.0)
 	subs.position = Vector2(x, 78)
-	book.position = Vector2(x, 116)
-	book.size = Vector2(lw, H - 116 - 16)
+	book.position = Vector2(x, 126)
+	book.size = Vector2(lw, H - 126 - 16)
 	right.position = Vector2(W - iw - 12, 82)
 	right.size = Vector2(iw, H - 82 - 16)
 	mid.position = Vector2(x + lw + 12, 82)
@@ -275,7 +275,7 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 	for c in subs.get_children(): c.queue_free()
 	for q in tabs:
 		var b := Button.new()
-		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["ship", "port"] else 44)
+		if nar: b.custom_minimum_size = Vector2(44, 52)
 		var hot: bool = q[0] == on
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
