@@ -1,0 +1,66 @@
+{
+  "schema": "sea-ledger-native-transition-guard-v1",
+  "source_sha256": "567d57c80f5f48e8950967ce3c4c949b2210ac20d3ed00f86570a22189c2fea6",
+  "threshold_mps": 0.05,
+  "phase_radius": 0.045,
+  "fallback": {
+    "m": {
+      "run_to_walk": [
+        0.665060781349535,
+        0.0400607813495345
+      ]
+    },
+    "f": {
+      "walk_to_run": [
+        0.0548099424378955
+      ],
+      "run_to_walk": [
+        0.471346762665208,
+        0.0463467626652065
+      ]
+    }
+  },
+  "observed_failures": [
+    {
+      "sex": "m",
+      "initial": 0,
+      "transition": "run_to_walk",
+      "source_phase": 0.665060781349535,
+      "foot_delta_mps": 0.14337122440337957,
+      "pelvis_delta_mps": 0.04423990845680992
+    },
+    {
+      "sex": "m",
+      "initial": 0.41,
+      "transition": "run_to_walk",
+      "source_phase": 0.0400607813495345,
+      "foot_delta_mps": 3.31876605749131,
+      "pelvis_delta_mps": 0.5613163858652097
+    },
+    {
+      "sex": "f",
+      "initial": 0,
+      "transition": "walk_to_run",
+      "source_phase": 0.0548099424378955,
+      "foot_delta_mps": 0.15947330743073995,
+      "pelvis_delta_mps": 0.0026504695415501267
+    },
+    {
+      "sex": "f",
+      "initial": 0.17,
+      "transition": "run_to_walk",
+      "source_phase": 0.471346762665208,
+      "foot_delta_mps": 0.1538680493831599,
+      "pelvis_delta_mps": -0.37468504160642
+    },
+    {
+      "sex": "f",
+      "initial": 0.73,
+      "transition": "run_to_walk",
+      "source_phase": 0.0463467626652065,
+      "foot_delta_mps": 1.5743677318096196,
+      "pelvis_delta_mps": 0.7692521810531598
+    }
+  ],
+  "production_activation": false
+}

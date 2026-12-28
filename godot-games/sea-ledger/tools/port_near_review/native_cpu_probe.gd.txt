@@ -1,0 +1,37 @@
+extends Node
+const PortCity=preload("res://scripts/port_city.gd")
+const Near=preload("res://tools/port_near_surface_composer.gd")
+func _ready():run.call_deferred()
+func run():
+	var rows:Array=[]
+	var pset:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json")).Ports
+	var kits:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/port_kits.json")).kits
+	for pid in ["lisbon","amsterdam"]:
+		for level in [1,3,5]:
+			for low in [false,true]:
+				var root3:=Node3D.new()
+				add_child(root3)
+				root3.set_meta("lv",level)
+				PortCity.build(root3,pid,str(pset[pid].country),str(kits[pid].region),Vector3.ZERO,low,level)
+				var t0:=Time.get_ticks_usec()
+				var a:=Near.compose(root3,pid,level,{"detail":0.85,"damp":0.75})
+				a["composeMs"]=float(Time.get_ticks_usec()-t0)/1000.0
+				if a.decision!="STAGED_NEAR_MATERIAL_ONLY":
+					print("NEAR_HOLD ",pid," ",level," ",low," ",JSON.stringify(a))
+					get_tree().quit(3);return
+				var b:=Near.compose(root3,pid,level+1,{})
+				assert(b.decision=="HOLD_CURRENT_LEVEL_UNVERIFIED")
+				var c:=Near.compose(root3,"osaka",level,{})
+				assert(c.decision=="HOLD_CANONICAL_LAYOUT_MISMATCH")
+				assert(a.preview.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]==a.sourceNode.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX])
+				assert(a.roadDecision=="STAGED_EXACT_ROAD_MATERIAL_ONLY" and a.roadSameMesh)
+				a.roadPreview.free();a.erase("roadPreview");a.erase("roadSource")
+				a.preview.free();a.erase("preview");a.erase("sourceNode")
+				a["low"]=low
+				rows.append(a)
+				print("NEAR ",JSON.stringify(a))
+				root3.queue_free()
+				await get_tree().process_frame
+	var f=FileAccess.open("res://proof/near_calibrated_cpu_receipt.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows,"\t"))
+	get_tree().quit()

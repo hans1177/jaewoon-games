@@ -1,0 +1,937 @@
+{
+  "actual_sha256": "c8d15a055e63472235e2b551a6af42f07bc71269e84e6393af35df529e36b538",
+  "engine": "Godot 4.3 stable",
+  "cases": 32,
+  "production_activation": false,
+  "status": "HOLD_FULL_VISUAL_AND_DEVICE",
+  "switches": [
+    {
+      "cpu_us_mean": 256.891891891892,
+      "cpu_us_p95": 345,
+      "enabled": false,
+      "initial": 0,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.01912017166615,
+            1.24008882790804
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.27221012115479,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.44517996907234,
+            4.61878940463066
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.46297106146812,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 250.33386327504,
+      "cpu_us_p95": 367,
+      "enabled": false,
+      "initial": 0.09,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.10220265388489,
+            1.2453705444932
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.20021940767765,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.50093191862106,
+            5.73278456926346
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.9124561548233,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 239.845786963434,
+      "cpu_us_p95": 324,
+      "enabled": false,
+      "initial": 0.17,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.29773926734924,
+            1.26091137528419
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.2169440984726,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.27420255541801,
+            6.53048694133759
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.31531791388988,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 261.038155802862,
+      "cpu_us_p95": 389,
+      "enabled": false,
+      "initial": 0.29,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.92124742269516,
+            1.37043926864862
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.37414345145226,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.41109579801559,
+            8.89602810144424
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.93233841657639,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 260.572337042925,
+      "cpu_us_p95": 369,
+      "enabled": false,
+      "initial": 0.41,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.43604252487421,
+            1.86830431222916
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50021621584892,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.87670353055,
+            1.82801004499197
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.43854999542236,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 246.836248012719,
+      "cpu_us_p95": 333,
+      "enabled": false,
+      "initial": 0.57,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.24754760414362,
+            4.48697939515114
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.23966732621193,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.50367116928101,
+            2.54087068140507
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.99543476104736,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 298.440381558029,
+      "cpu_us_p95": 436,
+      "enabled": false,
+      "initial": 0.73,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.27783007919788,
+            4.35150504112244
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.26541385054588,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            7.14209049940109,
+            1.86744913458824
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.94151850044727,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 246.81240063593,
+      "cpu_us_p95": 377,
+      "enabled": false,
+      "initial": 0.88,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.73924345523119,
+            1.64865307509899
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50251665711403,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.7788587808609,
+            3.01384337246418
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.46438302099705,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 256.422893481717,
+      "cpu_us_p95": 374,
+      "enabled": true,
+      "initial": 0,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.01912017166615,
+            1.24008882790804
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.27221012115479,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.44517996907234,
+            4.61878940463066
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.46297106146812,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 270.43720190779,
+      "cpu_us_p95": 386,
+      "enabled": true,
+      "initial": 0.09,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.10220265388489,
+            1.2453705444932
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.20021940767765,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.50093191862106,
+            5.73278456926346
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.9124561548233,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 276.527821939587,
+      "cpu_us_p95": 385,
+      "enabled": true,
+      "initial": 0.17,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            4.29773926734924,
+            1.26091137528419
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.2169440984726,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.27420255541801,
+            6.53048694133759
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.31531791388988,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 240.034976152623,
+      "cpu_us_p95": 298,
+      "enabled": true,
+      "initial": 0.29,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.92124742269516,
+            1.37043926864862
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.37414345145226,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.41109579801559,
+            8.89602810144424
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.93233841657639,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 280.019077901431,
+      "cpu_us_p95": 429,
+      "enabled": true,
+      "initial": 0.41,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.43604252487421,
+            1.86830431222916
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50021621584892,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.87670353055,
+            1.82801004499197
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.43854999542236,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 337.019077901431,
+      "cpu_us_p95": 510,
+      "enabled": true,
+      "initial": 0.57,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.24754760414362,
+            4.48697939515114
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.23966732621193,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.50367116928101,
+            2.54087068140507
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.99543476104736,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 279.806041335453,
+      "cpu_us_p95": 418,
+      "enabled": true,
+      "initial": 0.73,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.27783007919788,
+            4.35150504112244
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.26541385054588,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            7.14209049940109,
+            1.86744913458824
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.94151850044727,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 242.922098569157,
+      "cpu_us_p95": 305,
+      "enabled": true,
+      "initial": 0.88,
+      "sex": "m",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.73924345523119,
+            1.64865307509899
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.50251665711403,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.7788587808609,
+            3.01384337246418
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.46438302099705,
+          "t": 8.4,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 296.984101748808,
+      "cpu_us_p95": 448,
+      "enabled": false,
+      "initial": 0,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53630327433348,
+            1.59355312585831
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.11726225912571,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            11.9488030672073,
+            2.78492242097855
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.56407156586647,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 232.56279809221,
+      "cpu_us_p95": 320,
+      "enabled": false,
+      "initial": 0.09,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.46546669304371,
+            1.78761888295412
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.09510542452335,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            1.62981301546097,
+            2.95645974576473
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.16260969638824,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 264.739268680445,
+      "cpu_us_p95": 439,
+      "enabled": false,
+      "initial": 0.17,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.47943407297134,
+            3.18319268524647
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.00916543602943,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.44994597136974,
+            5.67674830555916
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.21339419484138,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 234.826709062003,
+      "cpu_us_p95": 333,
+      "enabled": false,
+      "initial": 0.29,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.48259852081537,
+            3.23167204856873
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.9656553119421,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.48498277366161,
+            5.60419633984566
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.50103837251663,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 226.658187599364,
+      "cpu_us_p95": 301,
+      "enabled": false,
+      "initial": 0.41,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53010368347168,
+            3.07663321495056
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.04785272479057,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.78685383498669,
+            7.17993780970573
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.51325465738773,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 230.248012718601,
+      "cpu_us_p95": 313,
+      "enabled": false,
+      "initial": 0.57,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.74828875809908,
+            1.49567663669586
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.12976559996605,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.53699086606503,
+            3.03018271923065
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.15390861034393,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 228.378378378378,
+      "cpu_us_p95": 311,
+      "enabled": false,
+      "initial": 0.73,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.1286059319973,
+            1.48185253143311
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.95149101316929,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.64284652471542,
+            3.64018343389034
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.74996413290501,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 254.325914149444,
+      "cpu_us_p95": 413,
+      "enabled": false,
+      "initial": 0.88,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.43733422458172,
+            1.52114991098642
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.03160881996155,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            6.54338210821152,
+            2.9619949311018
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.24963262677193,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 356.131955484897,
+      "cpu_us_p95": 661,
+      "enabled": true,
+      "initial": 0,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53630327433348,
+            1.59355312585831
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.11726225912571,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            11.9488030672073,
+            2.78492242097855
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.56407156586647,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 357.980922098569,
+      "cpu_us_p95": 494,
+      "enabled": true,
+      "initial": 0.09,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.46546669304371,
+            1.78761888295412
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.09510542452335,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            1.62981301546097,
+            2.95645974576473
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.16260969638824,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 255.836248012719,
+      "cpu_us_p95": 328,
+      "enabled": true,
+      "initial": 0.17,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.47943407297134,
+            3.18319268524647
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.00916543602943,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.44994597136974,
+            5.67674830555916
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.21339419484138,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 271.774244833068,
+      "cpu_us_p95": 413,
+      "enabled": true,
+      "initial": 0.29,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.48259852081537,
+            3.23167204856873
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.9656553119421,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            3.48498277366161,
+            5.60419633984566
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.50103837251663,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 323.473767885533,
+      "cpu_us_p95": 513,
+      "enabled": true,
+      "initial": 0.41,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.53010368347168,
+            3.07663321495056
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.04785272479057,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.78685383498669,
+            7.17993780970573
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.51325465738773,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 289.365659777424,
+      "cpu_us_p95": 405,
+      "enabled": true,
+      "initial": 0.57,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            1.74828875809908,
+            1.49567663669586
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.12976559996605,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            2.53699086606503,
+            3.03018271923065
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.15390861034393,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 314.306836248013,
+      "cpu_us_p95": 512,
+      "enabled": true,
+      "initial": 0.73,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.1286059319973,
+            1.48185253143311
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 1.95149101316929,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            5.64284652471542,
+            3.64018343389034
+          ],
+          "from": "run",
+          "pelvis3d_mps": 1.74996413290501,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    },
+    {
+      "cpu_us_mean": 281.717011128776,
+      "cpu_us_p95": 419,
+      "enabled": true,
+      "initial": 0.88,
+      "sex": "f",
+      "switches": [
+        {
+          "foot3d_mps": [
+            3.43733422458172,
+            1.52114991098642
+          ],
+          "from": "walk",
+          "pelvis3d_mps": 2.03160881996155,
+          "t": 5,
+          "to": "run"
+        },
+        {
+          "foot3d_mps": [
+            6.54338210821152,
+            2.9619949311018
+          ],
+          "from": "run",
+          "pelvis3d_mps": 2.24963262677193,
+          "t": 8.55,
+          "to": "walk"
+        }
+      ]
+    }
+  ]
+}

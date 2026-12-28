@@ -68,11 +68,15 @@ cfg, shots, mdir, out = sys.argv[1:5]
 team = json.load(open(cfg))
 cli = os.path.join(mdir, 'bin', 'llama-mtmd-cli')
 env = dict(os.environ, LD_LIBRARY_PATH=os.path.join(mdir, 'bin'))
-sha = os.environ.get('GITHUB_SHA', '')[:12]
+sha = os.environ.get('AI_REVIEW_SOURCE_SHA', os.environ.get('GITHUB_SHA', ''))[:12]
 repo = os.environ.get('GITHUB_REPOSITORY', '')
+source_url = os.environ.get('AI_REVIEW_SOURCE_URL', f'https://github.com/{repo}/releases/tag/sea-ledger-latest')
+model_id = team['model']['id']
+if os.environ.get('AI_REVIEW_MODEL_DIR'):
+    model_id = 'Qwen2.5-VL-7B-Instruct-Q4_K_M' if os.path.basename(os.environ['AI_REVIEW_MODEL_DIR']) == 'qwen' else 'Gemma 3 4B Q4_K_M'
 lines = [f"## [무료 AI 부서 회의] 바다의 장부 빌드 {sha}",
-         f"총괄 {team['governance']['director']} · 대행 {team['governance']['deputy']} · 모델 {team['model']['id']}(공개·무료, 빌드 서버 CPU) · "
-         f"화면: [미리보기 출시](https://github.com/{repo}/releases/tag/sea-ledger-latest)", ""]
+         f"총괄 {team['governance']['director']} · 대행 {team['governance']['deputy']} · 모델 {model_id}(공개·무료, CPU) · "
+         f"화면: [원본 촬영 실행]({source_url})", ""]
 
 
 def past_lessons(dep):
