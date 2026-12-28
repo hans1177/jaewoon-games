@@ -67,11 +67,11 @@ def samp(img,o,p):
  xx=np.clip(p[:,0]-o[0],0,img.shape[1]-1); yy=np.clip(p[:,1]-o[1],0,img.shape[0]-1)
  return np.column_stack([nd.map_coordinates(img[:,:,i],[yy,xx],order=1) for i in range(3)])
 def side_coords(p):return np.column_stack((45+(p[:,2]+.783)*811/1.481,840-(p[:,1]-.023)*718))
-def silhouette_iou(vertices,faces,mask):
+def silhouette_iou(vertices,faces,mask,roi=None):
  px=side_coords(np.asarray(vertices));px[:,0]-=side_o[0];px[:,1]-=side_o[1]
  outmask=Image.new('1',(mask.shape[1],mask.shape[0]));draw=ImageDraw.Draw(outmask)
  for f in faces:draw.polygon([tuple(p) for p in px[f]],fill=1)
- actual=np.asarray(outmask,dtype=bool);return float(np.count_nonzero(actual&mask)/max(1,np.count_nonzero(actual|mask)))
+ actual=np.asarray(outmask,dtype=bool);actual=actual&roi if roi is not None else actual;return float(np.count_nonzero(actual&mask)/max(1,np.count_nonzero(actual|mask)))
 
 # Native hierarchy with identity bind axes, positions in reference measurement coordinate space.
 B=[];I={};GP=[];PARENT=[]
@@ -104,8 +104,28 @@ def core_skin(p):
  body=np.maximum(0,1-h-n2-n1-breast)
  w=np.column_stack((h,n2,n1,breast,body));order=np.argsort(-w,axis=1)[:,:4];ids=np.array([I[a] for a in ['Head','NeckB','NeckA','Breast','Body']]);ww=np.take_along_axis(w,order,axis=1);ww/=np.maximum(ww.sum(1,keepdims=True),1e-8)
  return ids[order],ww
+# Measure the actual reference bill profile. Mallard bright keratin segmentation, dark Muscovy silhouette fallback.
+sy,sx=np.mgrid[0:side_fg.shape[0],0:side_fg.shape[1]];sx=sx+side_o[0];sy=sy+side_o[1]
+if SPEC['caruncle']:
+ red=(side[:,:,0]-side[:,:,1]>24)&(side[:,:,0]-side[:,:,2]>20)
+ bill_mask=side_fg&(sx<171)&(sy<321)&(sy>182+(171-sx)*.44)&(~red)
+else:
+ rgb=side
+ bill_mask=side_fg&(sx<205)&(sy<315)&(sy>175)&(rgb[:,:,0]>(105 if REPAIR else 120))&(rgb[:,:,1]>(92 if REPAIR else 105))&(rgb[:,:,1]-rgb[:,:,2]>25)&(rgb[:,:,0]-rgb[:,:,1]>-8)
+ bill_mask=nd.binary_fill_holes(nd.binary_closing(bill_mask,iterations=4));bill_mask|=side_fg&(sx<80)&(sy>225)&(sy<315)
+lab,k=nd.label(bill_mask)
+if not k:raise SystemExit('HOLD: bill region could not be segmented')
+bill_mask=lab==(1+np.argmax(np.bincount(lab.ravel())[1:]));bill_mask=nd.binary_fill_holes(nd.binary_closing(bill_mask,iterations=2));yy,xx=np.nonzero(bill_mask);bill_x0=xx.min()+side_o[0];bill_x1=xx.max()+side_o[0]
+if bill_x1-bill_x0<55:raise SystemExit('HOLD: uncertain bill length')
+
 Y,X=np.mgrid[0:side_fg.shape[0],0:side_fg.shape[1]];X=X+side_o[0];Y=Y+side_o[1]
-core=side_fg & (Y<691)&(X<815)&((Y>305)|(X>155));core=nd.binary_fill_holes(nd.binary_closing(core,iterations=8))
+core=side_fg & (Y<691)&(X<815)&(~(bill_mask if 'head retention' in args.repair_reason else nd.binary_dilation(bill_mask,iterations=2)))
+# Preserve actual forehead/red caruncle silhouette. The removed area is the measured bill, never a vertical plane.
+core=nd.binary_fill_holes(nd.binary_closing(core,iterations=5))
+lg,nlg=nd.label(core);core=lg==(1+np.argmax(np.bincount(lg.ravel())[1:]))
+head_roi=(Y<322)&(X<360)&(X>35)
+head_ref=side_fg&head_roi&(~bill_mask)
+
 d=nd.gaussian_filter(nd.distance_transform_edt(core)-nd.distance_transform_edt(~core),2)
 L=(.011 if REPAIR==2 else .012) if MOBILE else (.008 if REPAIR==2 else .009);lo=np.array([-.29,.14,-.68]);hi=np.array([.29,1.055,.73]);dims=np.ceil((hi-lo)/L).astype(int)+1
 x,y,z=np.meshgrid(*(lo[i]+np.arange(dims[i])*L for i in range(3)),indexing='ij');s=45+(z+.783)*811/1.481;q=840-(y-.023)*718
@@ -124,6 +144,7 @@ if SPEC['caruncle']:
  px=side_coords(v);cc=samp(side,side_o,px);red=np.clip((cc[:,0]-np.maximum(cc[:,1],cc[:,2])-18)/70,0,1);red*=np.clip((v[:,1]-.79)/.08,0,1)
  disp=red*(.003+.005*(.5+.5*np.sin(v[:,2]*290)*np.sin(v[:,1]*230)));v=v+outward*disp[:,None]
 METRICS['core_side_iou']=silhouette_iou(v,t,core)
+METRICS['head_retention_iou']=silhouette_iou(v,t,head_ref,head_roi)
 put(v,t,core_skin(v),0,norm=outward)
 def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
  P=[];T=[]
@@ -139,18 +160,7 @@ def rings(centers,rx,rz,bn,tag,sides=16,which=0,axis='z'):
  P=np.array(P);T=np.array(T);fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
  if np.mean(np.sum(fn*(P[T].mean(1)-P.mean(0)),axis=1))<0:T=T[:,[0,2,1]]
  put(P,T,bn,tag,which)
-# Measure the actual reference bill profile. Mallard bright keratin segmentation, dark Muscovy silhouette fallback.
-sy,sx=np.mgrid[0:side_fg.shape[0],0:side_fg.shape[1]];sx=sx+side_o[0];sy=sy+side_o[1]
-if SPEC['caruncle']:
- bill_mask=side_fg&(sx<161)&(sy<321)&(sy>167)
-else:
- rgb=side
- bill_mask=side_fg&(sx<205)&(sy<315)&(sy>175)&(rgb[:,:,0]>(105 if REPAIR else 120))&(rgb[:,:,1]>(92 if REPAIR else 105))&(rgb[:,:,1]-rgb[:,:,2]>25)&(rgb[:,:,0]-rgb[:,:,1]>-8)
- bill_mask=nd.binary_fill_holes(nd.binary_closing(bill_mask,iterations=4))
-lab,k=nd.label(bill_mask)
-if not k:raise SystemExit('HOLD: bill region could not be segmented')
-bill_mask=lab==(1+np.argmax(np.bincount(lab.ravel())[1:]));yy,xx=np.nonzero(bill_mask);bill_x0=xx.min()+side_o[0];bill_x1=xx.max()+side_o[0]
-if bill_x1-bill_x0<55:raise SystemExit('HOLD: uncertain bill length')
+# Bill profile mask already measured before body extraction.
 # Front bill width measured from same keratin hue or dark silhouette central region; not inferred from the whole head.
 frgb=front;fy,fx=np.mgrid[0:front_fg.shape[0],0:front_fg.shape[1]];fx+=front_o[0];fy+=front_o[1]
 if SPEC['caruncle']:front_bill=front_fg&(fy>55)&(fy<126)&(abs(fx-1160)<35)
@@ -302,7 +312,7 @@ for s,ch in [(-1,'L'),(1,'R')]:
 def color(p,n,tags,wing=False):
  sc=side_coords(p);fc=np.column_stack((1160+p[:,0]*510,480-(p[:,1]-.023)*464));dc=np.column_stack((1155+p[:,0]*280,516+(p[:,2]+.783)*490/1.481))
  cs=samp(side,side_o,sc);cf=samp(front,front_o,fc);cb=samp(back,back_o,dc)
- wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*.80;wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
+ wf=np.clip((-n[:,2]-.25)/.75,0,1)**2*(.35+.35*smooth((p[:,1]-.62)/.28) if SPEC['caruncle'] else .80);wb=np.clip((n[:,1]-.55)/.45,0,1)**2*.06;wb*=np.clip((.72-p[:,1])/.2,0,1);wf*=1-wb
  c=cs*(1-wf-wb)[:,None]+cf*wf[:,None]+cb*wb[:,None]
  if wing:
   # dorsal spread source alignment: shoulder x=.18 ↔ 1090, wingtip x=1.11 ↔ 750; leading z=-.22 ↔ 666
@@ -319,6 +329,7 @@ def color(p,n,tags,wing=False):
   nail=smooth((axial-.93)/.07)
   bc=bc*(1-nost[:,None]*.60)*(1-nail[:,None]*.68)
   c[bmk]=bc
+ if SPEC['caruncle']:c[tags==2]*=.80
  c[tags==3]=[38,31,20]
  return c
 # Native deformation correction: compute exact local-space morph deltas under the folded skeleton,
@@ -478,6 +489,7 @@ METRICS['analytic_stance_foot_span']=float(np.ptp(support));METRICS['analytic_sw
 METRICS['triangles']=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'])
 issues=[]
 if METRICS['core_side_iou']<.83:issues.append('core silhouette')
+if METRICS['head_retention_iou']<.84:issues.append('head retention')
 if METRICS['bill_side_iou_measured_frame']<.52:issues.append('bill silhouette')
 if METRICS['fold_nonroot_penetration_vertices']>max(3,.008*METRICS['fold_nonroot_vertex_count']):issues.append('fold clearance')
 if METRICS['fold_span_units']>.42*METRICS['spread_span_units']:issues.append('fold span')
