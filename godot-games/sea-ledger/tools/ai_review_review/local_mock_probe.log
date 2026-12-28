@@ -1,0 +1,24 @@
+test_bad_asset_digest (__main__.ReviewTest.test_bad_asset_digest) ... ok
+test_clobber_asset_id (__main__.ReviewTest.test_clobber_asset_id) ... ok
+test_clobber_during_download (__main__.ReviewTest.test_clobber_during_download) ... ok
+test_exact_manifest_roundtrip (__main__.ReviewTest.test_exact_manifest_roundtrip) ... ok
+test_exact_release_snapshot (__main__.ReviewTest.test_exact_release_snapshot) ... ok
+test_exact_selection_and_dedup (__main__.ReviewTest.test_exact_selection_and_dedup) ... ok
+test_extra_log_or_private_entry (__main__.ReviewTest.test_extra_log_or_private_entry) ... ok
+test_missing_image (__main__.ReviewTest.test_missing_image) ... ok
+test_paid_config (__main__.ReviewTest.test_paid_config) ... ok
+test_post_clobber_hold (__main__.ReviewTest.test_post_clobber_hold) ... ok
+test_post_marker_no_ping (__main__.ReviewTest.test_post_marker_no_ping) ... ok
+test_publication_step (__main__.ReviewTest.test_publication_step) ... ok
+test_tampered_local_image (__main__.ReviewTest.test_tampered_local_image) ... ok
+test_workflow_preserved (__main__.ReviewTest.test_workflow_preserved) ... ok
+test_wrong_dimensions (__main__.ReviewTest.test_wrong_dimensions) ... ok
+test_wrong_repo (__main__.ReviewTest.test_wrong_repo) ... ok
+test_wrong_source (__main__.ReviewTest.test_wrong_source) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.923s
+
+OK
+REVIEW_EXACT_CAPTURE aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 123 1 a1daa8700c44738968fe0c442137be06b7fcb99d3171037a3beb170a17ca2080 15
+REVIEW_POSTED aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa a1daa8700c44738968fe0c442137be06b7fcb99d3171037a3beb170a17ca2080
