@@ -374,7 +374,8 @@ static func _shop_legacy_go() -> Array:
 ## 예전 London→Amsterdam 연습을 진행한 저장(견본 포함)은 원래 경로로 끝낸다.
 static func _shop_legacy() -> bool:
 	var s := shop()
-	return GameState.nation_id == "england" or (str(s.get("stage", "")) != "" and not s.get("local_plan") is Dictionary) or (str(s.get("stage", "")) == "" and GameState.port_id == "london")
+	if s.has("local_plan"): return false
+	return GameState.nation_id == "england" or str(s.get("stage", "")) != "" or GameState.port_id == "london"
 
 static func _shop_distance(a: String, b: String) -> float:
 	var km := SeaRoutes.length_km(a, b, GameState.data.get("Ports", {}))
@@ -448,6 +449,7 @@ static func shop_local_options() -> Array:
 		var dst := _shop_market(home, str(r.output))
 		var why := ""
 		if not known: why = "WS_LOCAL_NEED_CARD"
+		elif not GameState.has_scholar(home): why = "WS_LOCAL_NEED_SCHOLAR"
 		elif not GameState.buy_lock(home, raw).is_empty() and int(GameState.cargo.get(raw, 0)) < need: why = "WS_LOCAL_NEED_RAW"
 		elif r.get("extra") is Array and extra == "": why = "WS_LOCAL_NEED_EXTRA"
 		elif dst == "": why = "WS_LOCAL_NEED_MARKET"
@@ -480,9 +482,33 @@ static func _shop_local_plan(recipe := "") -> Dictionary:
 		if recipe == "" or str(p.recipe) == recipe: return p
 	return {}
 
+## 구버전 저장에는 local_plan이 없다. 새 저장의 계획이 깨져 있으면 견본이나 단계를 지우지 않고 안내만 멈춘다.
+## 이미 받은 주문은 후속 자료의 수요/생산 목록이 달라져도 원래 항구·견본을 유지한다.
+static func _shop_saved_plan_valid(p: Variant) -> bool:
+	if not p is Dictionary: return false
+	for k in ["recipe", "home", "market", "raw", "extra", "output", "card"]:
+		if not p.get(k) is String: return false
+	if not (p.get("need") is int or p.get("need") is float) or not is_finite(float(p.need)): return false
+	if not GameState.data.get("Ports", {}).has(p.home) or not GameState.data.get("Ports", {}).has(p.market) or p.home == p.market: return false
+	var r := shop_recipe(p.recipe)
+	if r.is_empty(): return false
+	if not (r.inputs as Array).has(p.raw) or str(r.output) != p.output or str(r.cardId) != p.card or float(p.need) != float(r.units) * 2.0: return false
+	return (r.extra as Array).has(p.extra) if r.get("extra") is Array else p.extra == ""
+
+static func _shop_saved_block() -> Dictionary:
+	return {"key": "WS_LOCAL_SAVE_BLOCK", "port": GameState.port_id, "ok": false, "args": {}}
+
 static func shop_step(recipe := "") -> Dictionary:
-	if str(shop().get("stage", "")) == "licensed": return {}
-	if _shop_legacy(): return _shop_legacy_step()
+	var s := shop()
+	var stored_stage: Variant = s.get("stage", "")
+	if not stored_stage is String or str(stored_stage) not in ["", "studied", "reported", "order", "packed", "licensed"]: return _shop_saved_block()
+	if str(stored_stage) == "licensed": return {}
+	if s.has("local_plan") and (str(stored_stage) == "" or not _shop_saved_plan_valid(s.local_plan)): return _shop_saved_block()
+	if _shop_legacy():
+		var legacy := _shop_legacy_step()
+		if str(stored_stage) in ["", "studied"] and not GameState.has_scholar(str(legacy.port)):
+			legacy["note"] = L.t("WS_LOCAL_NEED_SCHOLAR", {"port": GameState.port_name(str(legacy.port))})
+		return legacy
 	var p := _shop_local_plan(recipe)
 	if p.is_empty():
 		return {"key": "WS_LOCAL_NONE", "port": GameState.start_port(GameState.nation_id), "ok": false, "args": {"port": GameState.port_name(GameState.start_port(GameState.nation_id))}}
@@ -498,12 +524,15 @@ static func shop_step(recipe := "") -> Dictionary:
 	if st in ["", "studied"]: ok = ok and GameState.has_scholar(home) and GameState.discovered.has(str(p.card))
 	if st == "order": ok = ok and int(GameState.cargo.get(str(p.raw), 0)) >= int(p.need) and (str(p.extra) == "" or int(GameState.cargo.get(str(p.extra), 0)) >= 2)
 	if st == "packed": ok = ok and GameState.Saga.is_open(pid, GameState.year())
-	return {"key": key, "port": pid, "ok": ok, "args": args, "plan": p, "trial": st == "order", "note": L.t("WS_LOCAL_EXTRA", args) if st == "order" and str(p.extra) != "" else ""}
+	var note := L.t("WS_LOCAL_EXTRA", args) if st == "order" and str(p.extra) != "" else ""
+	if st in ["", "studied"] and not GameState.has_scholar(home): note = L.t("WS_LOCAL_NEED_SCHOLAR", args)
+	elif st in ["", "studied"] and not GameState.discovered.has(str(p.card)): note = L.t("WS_NEED_CARD", args)
+	return {"key": key, "port": pid, "ok": ok, "args": args, "plan": p, "trial": st == "order", "note": note}
 
 static func shop_go(recipe := "") -> Array:
-	if _shop_legacy(): return _shop_legacy_go()
 	var step := shop_step(recipe)
 	if step.is_empty() or not step.ok: return ["Q_CANT", {}]
+	if _shop_legacy(): return _shop_legacy_go()
 	var s := shop()
 	var p: Dictionary = step.plan
 	match str(s.get("stage", "")):
