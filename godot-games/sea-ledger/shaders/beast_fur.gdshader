@@ -10,6 +10,7 @@ uniform float wet = 0.0;
 uniform float gone = 0.0;       // 흩어짐 0…1
 uniform vec3 aura : source_color = vec3(0.0);   // 정예·보스 고유 빛, 상태 이상 빛
 uniform vec3 tint : source_color = vec3(1.0);
+uniform float white_coat = 0.0; // 입양 흰빛만: 원래 털결·명암과 코/눈을 보존
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, hint_default_white;   // 참고 시트의 옆모습 털 무늬
 uniform vec4 skin_uv = vec4(0.0);      // x0, x배율, y0, y배율 (쉬는 자세의 앞뒤·높이 → 그림 자리)
 uniform float skin_k = 0.0;
@@ -67,6 +68,12 @@ void fragment() {
 			s = mix(s, mix(ha, hb, fr), max(front_only, smoothstep(0.02, 0.75, COLOR.a)));
 		}
 		c = mix(c, s * s * 0.25 + s * 0.52, skin_k);
+	}
+	if (white_coat > 0.0) {
+		float tone = dot(c, vec3(0.2126, 0.7152, 0.0722));
+		vec3 cream = mix(vec3(0.67, 0.63, 0.56), vec3(0.98, 0.96, 0.91), clamp(tone * 1.85, 0.0, 1.0));
+		float dark_face = smoothstep(0.60, 0.95, COLOR.a) * (1.0 - front_only) * (1.0 - smoothstep(0.016, 0.078, tone));
+		c = mix(c, mix(cream, c, max(wet_eye, dark_face)), white_coat);
 	}
 	c *= tint;
 	float deep = mix(mix(0.52, 0.72, skin_k), 1.10, pow(shell, 0.8)) * mix(1.0, 0.62 + 0.38, step(len, 0.006));
