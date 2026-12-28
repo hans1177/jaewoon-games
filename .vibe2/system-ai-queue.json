@@ -449845,6 +449845,100 @@
       "impactComponents": null,
       "createdAt": "2026-12-28T05:52:06.874Z",
       "updatedAt": "2026-12-28T05:52:06.874Z"
+    },
+    {
+      "id": "sys-qa-source-sync-d1fd42a6a70f8727ed3f0596",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/growth_tree.gd",
+        "godot-games/sea-ledger/scripts/land_battle.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/narrative_context.gd",
+        "godot-games/sea-ledger/scripts/quest_scene.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/story_scene.gd",
+        "godot-games/sea-ledger/scripts/table_duel.gd",
+        "godot-games/sea-ledger/scripts/table_game.gd",
+        "godot-games/sea-ledger/scripts/table_lineup.gd",
+        "godot-games/sea-ledger/scripts/table_pairs.gd",
+        "godot-games/sea-ledger/tools/sync_shared_assets.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d0201bd691352e322b09b30e9937b9fe77a67c6c",
+        "qa-auto-source-head:8196526d342d3a6429eae819755a05260ad01dea",
+        "qa-auto-source-blob:5c5ad888750bc0d933114dd94a9338fee81fbe5f:godot-games/sea-ledger/scripts/growth_tree.gd",
+        "qa-auto-source-blob:3720644d2e1f6b062f6f95300cbe137b7f6d2e2c:godot-games/sea-ledger/scripts/land_battle.gd",
+        "qa-auto-source-blob:32ac55234d5c632ff5ee167243a607ee2c09da9d:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:3c20adf556ee722af62e7a1e0f116a54642f6397:godot-games/sea-ledger/scripts/narrative_context.gd",
+        "qa-auto-source-blob:f5321cd5fad1688eee28b7cd64531081f8f99ae9:godot-games/sea-ledger/scripts/quest_scene.gd",
+        "qa-auto-source-blob:e7c0066d7413676bf6963326c4fbb3fc25bcc394:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:3700ad06a000d4f431e72c0f8808947d462e1d51:godot-games/sea-ledger/scripts/story_scene.gd",
+        "qa-auto-source-blob:cbeec6d7d13d481d08139bcffe5c8515ecf79930:godot-games/sea-ledger/scripts/table_duel.gd",
+        "qa-auto-source-blob:4b62269276242d253befda2a5e1510e417da5526:godot-games/sea-ledger/scripts/table_game.gd",
+        "qa-auto-source-blob:495dce3e288688c476326ee9bc74cb43248ff908:godot-games/sea-ledger/scripts/table_lineup.gd",
+        "qa-auto-source-blob:3bad22538c222e29d9d43d50aea3aa563e806b01:godot-games/sea-ledger/scripts/table_pairs.gd",
+        "qa-auto-source-blob:66f8d9d177de670db2d8390421c919f8838b3d3d:godot-games/sea-ledger/tools/sync_shared_assets.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-236347e4d5c0872b125fc5b7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6ffc5006ae574f23864f89a7fafcb4209d489199",
+        "qa-auto-source-head:934807f9143f42b7fabdf22e44d73e94f531f122",
+        "qa-auto-source-blob:c7206b8eeab11f8c0e981b41d0bc2e5d23eab997:roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -452704,6 +452798,11 @@
       "createdAt": "2026-12-25T03:41:53.000Z"
     },
     {
+      "runId": "51720335258",
+      "head": "934807f9143f42b7fabdf22e44d73e94f531f122",
+      "createdAt": "2026-12-25T03:54:11.000Z"
+    },
+    {
       "runId": "51722619510",
       "head": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
       "createdAt": "2026-12-25T04:12:35.000Z"
@@ -453722,6 +453821,11 @@
       "runId": "52232533533",
       "head": "3f755a7cec9d8379b00a763a3fff5a20dfd82e92",
       "createdAt": "2026-12-28T05:33:53.000Z"
+    },
+    {
+      "runId": "52236464291",
+      "head": "8196526d342d3a6429eae819755a05260ad01dea",
+      "createdAt": "2026-12-28T06:04:34.000Z"
     }
   ]
 }
