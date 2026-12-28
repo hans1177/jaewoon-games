@@ -732,6 +732,27 @@ WS_NEED_CARD,「{name}」 지식이 필요해,Needs knowledge: {name},知識「{
 WS_NEED_SLOT,공방을 더 열려면 숙련이 더 필요해,More craft experience needed for another workshop,工房を増やすには経験が必要,经验不足，无法再开工坊
 WS_NEED_GOODS,원료나 가공비가 모자라,Not enough materials or money,材料か加工費が足りない,原料或加工费不足
 WS_NEED_ROOM,화물칸이 모자라,No cargo room,船倉が足りない,货舱不足
+WS_LOCAL_NONE,지역 공방 준비,Local workshop preparation,地域工房の準備,本地工坊准备
+WS_LOCAL_NONE_DESC,{port}의 현지 원료에 맞는 기존 가공법을 아직 찾지 못했어.,No existing local recipe is available in {port} yet.,{port}の原料に合う既存の加工法がまだ見つからない。,尚未找到适合{port}本地原料的现有工艺。
+WS_LOCAL_WAIT,지역 공방 준비,Prepare local workshop,地域工房の準備,准备本地工坊
+WS_LOCAL_WAIT_DESC,{port}의 {good} 가공법을 준비하자.,Prepare the {good} craft in {port}.,{port}で{good}の加工法を準備しよう。,在{port}准备{good}工艺。
+WS_LOCAL_STUDY,현지 가공 연구,Study local craft,現地加工研究,研究本地工艺
+WS_LOCAL_STUDY_DESC,{port} 서재에서 이미 발견한 {name} 지식을 활용해 {good} 가공을 연구하자.,Study {good} in {port} using your discovered knowledge of {name}.,{port}の書斎で発見済みの{name}を使い{good}の加工を研究しよう。,在{port}书房利用已发现的{name}知识研究{good}加工。
+WS_LOCAL_STUDY_OK,현지 원료와 가공 견본을 대조했어.,Compared the local material and craft samples.,現地の原料と加工見本を照らし合わせた。,已对照本地原料和加工样品。
+WS_LOCAL_ORDER,첫 지역 주문,Take sample order,最初の地域注文,接本地订单
+WS_LOCAL_ORDER_DESC,{port}에서 {market}으로 보낼 {good} 견본 주문을 받자.,Take a {good} sample order from {port} for {market}.,{port}で{market}向け{good}の見本注文を受けよう。,在{port}接受发往{market}的{good}样品订单。
+WS_LOCAL_ORDER_OK,주문을 받았어. {raw} {n}개를 준비하자.,Order taken. Prepare {n} {raw}.,注文を受けた。{raw}を{n}個用意しよう。,已接单。准备{n}个{raw}。
+WS_LOCAL_MAKE,지역 견본 제작,Make local sample,地域見本を作る,制作本地样品
+WS_LOCAL_MAKE_DESC,{port}에서 {raw} {n}개로 {good} 견본 두 상자를 만들자.,Make two sealed {good} samples in {port} with {n} {raw}.,{port}で{raw}{n}個から{good}の見本二箱を作ろう。,在{port}使用{n}个{raw}制作两箱{good}样品。
+WS_LOCAL_MAKE_OK,견본 두 상자를 봉인했어. {market}으로 가져가자.,Two samples sealed. Deliver them to {market}.,見本二箱を封印した。{market}へ運ぼう。,两箱样品已封存。运往{market}。
+WS_LOCAL_DELIVER_OK,납품 완료! {port}에 내 공방이 열렸어.,Delivered! Your workshop in {port} is open.,納品完了！{port}の工房が開いた。,交付完成！{port}工坊已开张。
+WS_LOCAL_NEED_CARD,"{name} 지식이 필요해. 발견처: {site}.","Needs {name} knowledge. Discovery site: {site}.","{name}の知識が必要。発見先：{site}。","需要{name}知识。发现地：{site}。"
+WS_LOCAL_NEED_RAW,{raw} 특산품 구매 조건을 충족하거나 원료를 확보하자.,Meet the purchase conditions for {raw} or obtain the material.,{raw}の購入条件を満たすか原料を確保しよう。,满足{raw}购买条件或取得原料。
+WS_LOCAL_NEED_EXTRA,보조 재료가 필요해: {extras}.,Additional material required: {extras}.,補助材料が必要：{extras}。,需要辅助材料：{extras}。
+WS_LOCAL_NEED_MARKET,아직 이 견본을 주문할 수 있는 알려진 항구가 없어. 새로운 항로를 알아보자.,No known eligible market for this sample yet. Discover more routes.,まだ見本の注文先となる既知の港がない。新しい航路を調べよう。,尚无已知合适的样品订单港口。探索更多航路。
+WS_LOCAL_ROUTE,주문처: {market}.,Sample market: {market}.,注文先：{market}。,订单港：{market}。
+WS_LOCAL_MATERIALS,{raw} ×{n} (견본용),{raw} ×{n} (sample materials),{raw} ×{n}（見本材料）,{raw} ×{n}（样品原料）
+WS_LOCAL_EXTRA,보조 재료: {extra} ×2.,Extra material: {extra} ×2.,補助材料：{extra} ×2。,辅助材料：{extra} ×2。
 CK_BOOK,요리책 {n},{n} recipes,料理帳 {n},食谱 {n}
 CK_ADD,재료 더하기,Add,材料を足す,加料
 CK_METHOD,조리법 바꾸기,Change method,調理法を変える,换做法
