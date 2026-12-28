@@ -9,8 +9,16 @@ func _material_sig(mat:Material)->Array:
 	var sig:Array=[mat.get_instance_id()]
 	if mat is ShaderMaterial and mat.shader:
 		sig.append(mat.shader.code.sha256_text())
-		for u in mat.shader.get_shader_uniform_list():
+		var uniforms:Array=mat.shader.get_shader_uniform_list()
+		uniforms.sort_custom(func(a,b):return str(a.name)<str(b.name))
+		for u in uniforms:
 			var v:Variant=mat.get_shader_parameter(u.name)
+			# Godot lazily resolves unset uniform defaults. Compare effective values.
+			if v==null and RenderingServer.has_method("shader_get_parameter_default"):
+				v=RenderingServer.call("shader_get_parameter_default",mat.shader.get_rid(),u.name)
+			if v==null and mat.shader.resource_path=="res://shaders/terrain.gdshader":
+				if str(u.name)=="near_detail":v=0.0
+				elif str(u.name)=="road_layer":v=7.0
 			sig.append([u.name,v.get_instance_id() if v is Resource else str(v)])
 	return sig
 
@@ -64,6 +72,10 @@ func run():
 			ports.process_mode=Node.PROCESS_MODE_DISABLED
 			var city:Node3D=ports.get_node("ProceduralCity")
 			var originals:=city.get_children()
+			# Material defaults and MultiMesh GPU buffers settle after actual draw.
+			var initcam:=Camera3D.new();initcam.far=3500;scene.add_child(initcam);initcam.position=Vector3(210,155,145);initcam.look_at(Vector3(0,42,-385));initcam.current=true
+			for i in 4:await get_tree().process_frame
+			await RenderingServer.frame_post_draw
 			var fingerprint:=_fingerprint(originals)
 			var land:Variant=ports.get_meta("land")
 			var layout_hash:=JSON.stringify(land.data).sha256_text()
@@ -75,7 +87,11 @@ func run():
 			var combo:=Combo.stage(ports,pid,3,RECIPE)
 			if combo.decision!="STAGED_COMBINED_REVIEW_ONLY":
 				print("COMBO_HOLD ",JSON.stringify(combo));get_tree().quit(2);return
-			assert(_fingerprint(originals)==fingerprint)
+			var check:=_fingerprint(originals)
+			if check!=fingerprint:
+				for i in check.size():
+					if check[i]!=fingerprint[i]:print("SOURCE_DIFF ",i," ",fingerprint[i]," → ",check[i])
+				get_tree().quit(4);return
 			assert(city.get_child_count()==combo.sourceChildCount)
 			assert(Combo.stage(ports,pid,4,RECIPE).decision=="HOLD_CURRENT_NATIVE_PORT_UNVERIFIED")
 			# Caller-owned display fixture only. The composition tool never
@@ -101,6 +117,7 @@ func run():
 			cam.fov=55.0
 			cam.look_at(target)
 			cam.current=true
+			initcam.queue_free()
 			var metrics:Array=[]
 			for mode in ["baseline","far","near","both"]:
 				var show_far:bool=mode in ["far","both"]

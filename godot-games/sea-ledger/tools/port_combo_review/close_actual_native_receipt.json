@@ -1,0 +1,200 @@
+{
+	"recipe": {
+		"far": {
+			"brushes": [
+				{
+					"height": 26,
+					"radius": 200,
+					"x": -140,
+					"z": 690
+				},
+				{
+					"height": -17,
+					"radius": 190,
+					"x": 115,
+					"z": 710
+				},
+				{
+					"height": 14,
+					"radius": 160,
+					"x": 280,
+					"z": 850
+				}
+			],
+			"density": 0.85,
+			"erosion": 0.85,
+			"relief": 1.12,
+			"slope": 1.35,
+			"weathering": 1.2,
+			"wetness": 0.7
+		},
+		"near": {
+			"damp": 0.85,
+			"detail": 1
+		}
+	},
+	"rows": [
+		{
+			"buildMs": 1537.101,
+			"combinedMs": 411.213,
+			"existingLots": 99,
+			"far": {
+				"changedVertices": 10146,
+				"clearanceRejected": 0,
+				"decision": "STAGED_GEOMETRY_REVIEW_ONLY",
+				"erosion": 0.85,
+				"existingForest": 1683,
+				"materialReady": true,
+				"maxGroundOffsetError": 0.000003814697265625,
+				"maxHeightDelta": 33.8228199863434,
+				"noActivation": true,
+				"protectedChangedVertices": 0,
+				"retainedForest": 1432,
+				"triangles": 31200,
+				"vertices": 15921,
+				"wetness": 0.7
+			},
+			"farMs": 279.241,
+			"flowRoadHash": "4a38ffb1ac40a6ea611a119ae64fd2d55ccdd1391a58d65415beee0720ca73c0",
+			"layoutHash": "b311cee53907efa7db5e29d6bd3a72cdf378f2252557baa27630967783918c26",
+			"level": 3,
+			"low": false,
+			"metrics": [
+				{
+					"drawCalls": 152,
+					"mode": "baseline",
+					"objects": 152,
+					"primitives": 158311,
+					"softwareFrameMsMean4": 164.50775
+				},
+				{
+					"drawCalls": 152,
+					"mode": "far",
+					"objects": 152,
+					"primitives": 157307,
+					"softwareFrameMsMean4": 158.3995
+				},
+				{
+					"drawCalls": 152,
+					"mode": "near",
+					"objects": 152,
+					"primitives": 158311,
+					"softwareFrameMsMean4": 176.404
+				},
+				{
+					"drawCalls": 152,
+					"mode": "both",
+					"objects": 152,
+					"primitives": 157307,
+					"softwareFrameMsMean4": 158.84175
+				}
+			],
+			"near": {
+				"bankMaskVertices": 93,
+				"decision": "STAGED_NEAR_MATERIAL_ONLY",
+				"geometryChanged": false,
+				"level": 3,
+				"lots": 99,
+				"maxGroundError": 0.0000124729084021169,
+				"maxNormalEncodingError": 0.0000710268577677198,
+				"noActivation": true,
+				"occupiedMaskVertices": 265,
+				"placementChanged": false,
+				"port": "lisbon",
+				"roadDecision": "STAGED_EXACT_ROAD_MATERIAL_ONLY",
+				"roadMaskVertices": 1058,
+				"roadSameMesh": true,
+				"roadVertices": 1188,
+				"triangles": 24480,
+				"vertices": 12483
+			},
+			"nearMs": 131.929,
+			"pid": "lisbon",
+			"protectedGroundSamples": 12,
+			"sourceChildCount": 79,
+			"sourceGeometryMaterialFingerprintsEqual": true,
+			"sourceIntersections": 0
+		},
+		{
+			"buildMs": 968.277,
+			"combinedMs": 144.514,
+			"existingLots": 99,
+			"far": {
+				"changedVertices": 1530,
+				"clearanceRejected": 0,
+				"decision": "STAGED_GEOMETRY_REVIEW_ONLY",
+				"erosion": 0.85,
+				"existingForest": 375,
+				"materialReady": true,
+				"maxGroundOffsetError": 0.000003814697265625,
+				"maxHeightDelta": 32.3354198694229,
+				"noActivation": true,
+				"protectedChangedVertices": 0,
+				"retainedForest": 320,
+				"triangles": 4840,
+				"vertices": 2553,
+				"wetness": 0.7
+			},
+			"farMs": 40.003,
+			"flowRoadHash": "4a38ffb1ac40a6ea611a119ae64fd2d55ccdd1391a58d65415beee0720ca73c0",
+			"layoutHash": "b311cee53907efa7db5e29d6bd3a72cdf378f2252557baa27630967783918c26",
+			"level": 3,
+			"low": true,
+			"metrics": [
+				{
+					"drawCalls": 39,
+					"mode": "baseline",
+					"objects": 39,
+					"primitives": 83887,
+					"softwareFrameMsMean4": 64.57675
+				},
+				{
+					"drawCalls": 39,
+					"mode": "far",
+					"objects": 39,
+					"primitives": 83667,
+					"softwareFrameMsMean4": 39.78625
+				},
+				{
+					"drawCalls": 39,
+					"mode": "near",
+					"objects": 39,
+					"primitives": 83887,
+					"softwareFrameMsMean4": 47.50625
+				},
+				{
+					"drawCalls": 39,
+					"mode": "both",
+					"objects": 39,
+					"primitives": 83667,
+					"softwareFrameMsMean4": 43.74425
+				}
+			],
+			"near": {
+				"bankMaskVertices": 34,
+				"decision": "STAGED_NEAR_MATERIAL_ONLY",
+				"geometryChanged": false,
+				"level": 3,
+				"lots": 99,
+				"maxGroundError": 0.0000112872178092971,
+				"maxNormalEncodingError": 0.0000663436367176473,
+				"noActivation": true,
+				"occupiedMaskVertices": 114,
+				"placementChanged": false,
+				"port": "lisbon",
+				"roadDecision": "STAGED_EXACT_ROAD_MATERIAL_ONLY",
+				"roadMaskVertices": 470,
+				"roadSameMesh": true,
+				"roadVertices": 1188,
+				"triangles": 10560,
+				"vertices": 5439
+			},
+			"nearMs": 104.461,
+			"pid": "lisbon",
+			"protectedGroundSamples": 12,
+			"sourceChildCount": 68,
+			"sourceGeometryMaterialFingerprintsEqual": true,
+			"sourceIntersections": 0
+		}
+	]
+}
