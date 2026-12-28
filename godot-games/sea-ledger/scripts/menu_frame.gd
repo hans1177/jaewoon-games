@@ -58,6 +58,8 @@ func _ready() -> void:
 	top = PanelContainer.new()
 	top.add_theme_stylebox_override("panel", _plate(Color(0.12, 0.066, 0.036, 0.97), EDGE, [0, 0, 0, 2]))
 	add_child(top)
+	# The background underlays the left rail; modal shade still stays above both.
+	move_child(top, 2)
 	crest = TextureRect.new()
 	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -148,14 +150,17 @@ func place_all() -> void:
 	if nar:
 		var r := 62.0
 		top.position = Vector2.ZERO
-		var top_h := 52.0 if H >= 367.0 else 46.0
+		var top_h := 60.0   # 52px status row + visible horizontal scroll grip
 		top.size = Vector2(W, top_h)
 		crest.position = Vector2(12, 5)
 		crest.size = Vector2(32, 32)
 		place.visible = false
 		var rp0: Control = rail.get_parent()
-		rp0.position = Vector2(0, top_h)
-		rp0.size = Vector2(r, H - top_h)
+		# Left categories keep their original vertical budget; only x>=140 needs the status grip.
+		var rail_top := 52.0 if H >= 367.0 else 46.0
+		rp0.position = Vector2(0, rail_top)
+		rp0.size = Vector2(r, H - rail_top)
+
 		var lw0 := list_w(W)
 		var sub_h := 52.0 if now_cat in ["trade", "ship", "port"] else 44.0
 		subs.position = Vector2(r + 8, top_h)
