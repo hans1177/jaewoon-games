@@ -5,6 +5,9 @@ extends SceneTree
 var receipt_path := ""
 var source_commit := ""
 var fixture := false
+var scenario_capture := false
+var duration_ms := 0
+var finish_reason := "running"
 var observed := {}
 var elapsed_ms := 0
 var last_sample := 0
@@ -21,6 +24,15 @@ func _start() -> void:
 		if arg.begins_with("--active-use-receipt="): receipt_path = arg.trim_prefix("--active-use-receipt=")
 		elif arg.begins_with("--source-commit="): source_commit = arg.trim_prefix("--source-commit=")
 		elif arg == "--active-use-fixture": fixture = true
+		elif arg.begins_with("--active-use-seconds="):
+			var seconds := arg.trim_prefix("--active-use-seconds=")
+			if not seconds.is_valid_int() or int(seconds) < 1 or int(seconds) > 900:
+				push_error("VIBE_ACTIVE_USE duration must be 1..900 seconds")
+				quit(2)
+				return
+			duration_ms = int(seconds) * 1000
+		elif arg.begins_with("--shot") or arg.begins_with("--port=") or arg.begins_with("--gallery") or arg.begins_with("--test") or arg == "--playtest":
+			scenario_capture = true
 	var rx := RegEx.new()
 	rx.compile("^[0-9a-f]{40}$")
 	if receipt_path == "" or receipt_path.begins_with("res://") or not receipt_path.is_absolute_path() or rx.search(source_commit) == null:
@@ -61,7 +73,10 @@ func _sample_tick() -> void:
 	last_sample = now
 	samples += 1
 	_scan()
+	if duration_ms > 0 and now - elapsed_ms >= duration_ms:
+		finish_reason = "duration_elapsed"
 	_write_receipt()
+	if finish_reason == "duration_elapsed": quit()
 
 func _visible_canvas(n: Node) -> bool:
 	var p := n
@@ -70,16 +85,35 @@ func _visible_canvas(n: Node) -> bool:
 		p = p.get_parent()
 	return true
 
+func _visible_control(n: Variant) -> bool:
+	return is_instance_valid(n) and n is CanvasItem and (n as CanvasItem).is_visible_in_tree()
+
+func _live_root_view() -> bool:
+	# Existing Quiet.live is the actual declaration that the scene uses the
+	# main camera/world (port walking, manual helm, fishing). Never infer from
+	# an arbitrary cinema name or an unused resource.
+	for q in get_nodes_in_group("quiet"):
+		if not is_instance_valid(q) or q.is_queued_for_deletion(): continue
+		if q.get("live") == true and q.get("vp") == root and _visible_canvas(q):
+			return true
+	return false
+
 func _modal_world_hidden(main: Node) -> bool:
 	if fixture: return false
-	# Existing full-screen menus cover the world. The separate visible 3D item viewport is still sampled.
-	if main.has_method("_quay_other_modal") and main.call("_quay_other_modal"): return true
+	if root.disable_3d: return true
+	# Preserve explicit UI blockers before consulting a visible live gameplay view.
+	for name in ["title_ui", "wardrobe_router", "map_ui", "choice_ui", "graphics_panel"]:
+		if _visible_control(main.get(name)): return true
+	if is_instance_valid(main.get("_look_room")): return true
+	var ledger: Variant = main.get("ledger_ui")
+	if _visible_control(ledger) and ledger.get("open") == true: return true
 	var market: Variant = main.get("market")
-	if is_instance_valid(market) and market.visible:
-		var panel: Variant = market.get("panel_box")
-		var view: Variant = market.get("sub_view")
-		if is_instance_valid(panel) and panel.visible: return true
-		if is_instance_valid(view) and view.is_visible_in_tree(): return true
+	if _visible_control(market):
+		if _visible_control(market.get("panel_box")) or _visible_control(market.get("sub_view")): return true
+	# Cinema and market scene flags also describe actual live camera scenes.
+	# Do not blanket-hide their root meshes when Quiet confirms the live viewport.
+	if _live_root_view(): return false
+	if main.has_method("_quay_other_modal") and main.call("_quay_other_modal"): return true
 	return false
 
 func _in_active_view(mi: MeshInstance3D, block_world: bool) -> bool:
@@ -156,7 +190,9 @@ func _scan() -> void:
 		_record(mi, src)
 
 func _write_receipt() -> void:
-	var out := {"schema": "sea-ledger-godot-active-use-v1", "capture_mode": "fixture" if fixture else "native_main_play",
+	var out := {"schema": "sea-ledger-godot-active-use-v1", "capture_mode": "fixture" if fixture else ("native_main_scenario" if scenario_capture else "native_main_play"),
+		"capture_context": "developer_fixture" if fixture else ("existing_debug_scene_not_stage_eligible" if scenario_capture else "interactive_main_game"),
+		"finish_reason": finish_reason,
 		"source_commit": source_commit, "main_scene": main_path, "engine": Engine.get_version_info().string,
 		"samples": samples, "unattributed_visible_mesh_samples": unknown,
 		"scope": "active camera frustum + visible scene and UI ancestry; occlusion not guaranteed; unobserved assets held",
