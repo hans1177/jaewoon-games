@@ -11,6 +11,8 @@ const Human = preload("res://scripts/human.gd")
 const Look = preload("res://scripts/captain_look.gd")
 const Folk = preload("res://scripts/port_folk.gd")
 const Detail = preload("res://scripts/life_detail.gd")
+const SkillVfx = preload("res://scripts/skill_vfx.gd")
+const VfxQuality = preload("res://scripts/quiet.gd")
 const GAP := 1.05          # 포기 사이
 
 var job: Dictionary        # {kind: plant|tend|harvest|orchard|craft|cook, good, title, life: harvest|craft|cook, done: Callable}
@@ -222,6 +224,10 @@ func _effect(n: int, q: float) -> void:
 			c.position = _spot(i)
 			c.scale = Vector3.ONE * 0.05
 			c.create_tween().tween_property(c, "scale", Vector3.ONE * (0.85 + 0.35 * q), 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			# Existing planting contact: only actual successful quality gets a shaped visual accent.
+			var fx_settings := L._load_settings()
+			var reduced_fx := bool(fx_settings.get("reduced_motion", false)) or bool(fx_settings.get("reduce_motion", false))
+			SkillVfx.spawn(stage, _spot(i) + Vector3(0, 0.10, 0), "plant_success", q, small, VfxQuality.gfx(), reduced_fx, hash(str(job.good) + ":" + str(n)))
 		"tend":
 			var c: Node3D = plants[i]
 			var tw := c.create_tween()

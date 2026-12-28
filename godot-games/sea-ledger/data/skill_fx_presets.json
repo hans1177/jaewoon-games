@@ -1,0 +1,67 @@
+{
+  "presets": {
+    "plant_success": {
+      "duration": 0.78,
+      "event": "work.plant.contact",
+      "layers": [
+        {
+          "colors": [
+            "#90b769",
+            "#b7cb82",
+            "#668e54"
+          ],
+          "count": {
+            "desktop": 8,
+            "minimum": 3,
+            "mobile": 5
+          },
+          "drift_factor": 1.0,
+          "perfect_extra": {
+            "desktop": 2,
+            "minimum": 0,
+            "mobile": 1
+          },
+          "perfect_only": false,
+          "reduced_count": 2,
+          "rise_factor": 0.85,
+          "scale": [
+            0.06,
+            0.105
+          ],
+          "shape": "leaf"
+        },
+        {
+          "colors": [
+            "#edc477",
+            "#f5dfa1"
+          ],
+          "count": {
+            "desktop": 3,
+            "minimum": 0,
+            "mobile": 2
+          },
+          "drift_factor": 0.75,
+          "perfect_extra": {
+            "desktop": 1,
+            "minimum": 0,
+            "mobile": 0
+          },
+          "perfect_only": true,
+          "reduced_count": 0,
+          "rise_factor": 1.55,
+          "scale": [
+            0.055,
+            0.09
+          ],
+          "shape": "sliver"
+        }
+      ],
+      "min_quality": 0.6,
+      "perfect_quality": 1.0,
+      "range": 0.46,
+      "reduced_duration": 0.32,
+      "rise": 0.44
+    }
+  },
+  "schema": 1
+}
