@@ -1284,6 +1284,10 @@ func _build_port(pid: String) -> void:
 	folk.setup(pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), quality == "low", auto_tier)
 	folk.position = port_center + Vector3(0, top, 0)
 	port_root.add_child(folk)
+	var street: Node3D = load("res://scripts/port_street_life.gd").new()
+	street.name = "PortStreetLife"
+	folk.add_child(street)
+	street.setup(pid, str(GameState.port(pid).get("country", "")), str(kit.get("region", "atlantic_europe")), int(port_root.get_meta("lv")), quality == "low", auto_tier, folk, self, str(PortCity.growth(pid).get("road", "")))
 	var T := "res://assets/shared/town/%s.glb"
 	# 가운데 광장(노점은 발전도에 맞춰 _refresh_port_growth 에서)
 	if kit.get("plaza"):
