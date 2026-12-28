@@ -307,19 +307,29 @@ func _entry(it: Dictionary, strip: Color) -> void:
 	for x in it.buttons: hold.add_child(x)
 	list.add_child(b)
 
-func open(pid: String) -> void:
+func open(pid: String, voyage_arrival := false) -> void:
 	var changed_port := port_id != pid
 	port_id = pid
 	msg.text = ""
-	if changed_port:
+	_arrival_walk_pending = voyage_arrival
+	if changed_port or voyage_arrival:
 		sel_gid = ""
 		qty = 1
 		tab = "goods"
+	if voyage_arrival:
+		# A completed voyage is a new visit even on the same day or a return to this port.
+		# Hide the old book before it can become visible beneath arrival dialogue.
+		picked.clear()
+		page.clear()
+		_swipe = Vector2.INF
+		if fr: fr.show_pop(false)
+		dim.visible = false
+		panel_box.visible = false
 	refresh()
 	_story_queue.call_deferred()
 	_hail.call_deferred()
 	# A new exchange starts at its first goods; same-port refresh/reopen keeps reading position.
-	if changed_port:
+	if changed_port or voyage_arrival:
 		scroll.scroll_vertical = 0
 
 func _hail() -> void:   # 이야기나 마을 수업이 펼쳐진 때는 말을 걸지 않는다
@@ -2013,13 +2023,13 @@ func _play(spec: Dictionary, after := Callable()) -> void:
 	scene_node = sc
 	add_child(sc)
 	var stage: bool = str(spec.get("cine", "port")) != ""   # 3D 무대가 보이게 창을 잠시 치운다
-	dim.visible = not stage
-	panel_box.visible = not stage
+	dim.visible = not stage and not _arrival_walk_pending
+	panel_box.visible = not stage and not _arrival_walk_pending
 	sc.play(spec)
 	sc.closed.connect(func(_i):
 		scene_node = null
-		dim.visible = true
-		panel_box.visible = true
+		dim.visible = not _arrival_walk_pending
+		panel_box.visible = not _arrival_walk_pending
 		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
 		refresh()
 		if not add.is_empty():
@@ -2044,7 +2054,9 @@ func _story_queue() -> void:
 		_play(StoryScene.of_debt(id), _story_queue)
 		return
 	if GameState.Post.prologue_done() and str(GameState.saga.family) == "":   # 서막이 끝나면: 어린 시절 한 장면에서 집안을 고르고 본편이 열린다
-		_play(load("res://scripts/opening_ui.gd").family_spec(), refresh)
+		_play(load("res://scripts/opening_ui.gd").family_spec(), func():
+			refresh()
+			if _arrival_walk_pending: _step_out())
 		return
 	var Lead = load("res://scripts/lead.gd")   # 동료가 다음 할 일을 말로 이끈다
 	var ld: String = Lead.due()
@@ -2071,14 +2083,19 @@ func _story_queue() -> void:
 		return
 	_step_out()
 
-## 항구에 처음 발을 디디면 걷기로 시작한다(설정에서 끌 수 있다)
+## 정상 항해를 마치면 반드시 실제 부두에 내린다. 일반 정박은 기존 걷기 설정을 따른다.
 var _stepped := ""
+var _arrival_walk_pending := false
 func _step_out() -> void:
-	if _stepped == "%s|%d" % [port_id, GameState.day] or is_instance_valid(walk) or not bool(L._load_settings().get("walk", true)): return
+	if not _arrival_walk_pending and (_stepped == "%s|%d" % [port_id, GameState.day] or not bool(L._load_settings().get("walk", true))): return
+	if is_instance_valid(walk):
+		_arrival_walk_pending = false
+		return
 	var m := get_tree().current_scene
 	if m == null or str(m.get("shot_path")) != "" or GameState.no_save: return
 	_stepped = "%s|%d" % [port_id, GameState.day]
 	open_walk()
+	if is_instance_valid(walk): _arrival_walk_pending = false
 
 
 func _quest_choice(q: Dictionary) -> void:
@@ -2360,8 +2377,8 @@ func open_village() -> Control:
 	village_node.closed.connect(func():
 		village_node.queue_free()
 		village_node = null
-		dim.visible = true
-		panel_box.visible = true
+		dim.visible = not _arrival_walk_pending
+		panel_box.visible = not _arrival_walk_pending
 		refresh()
 		_story_queue.call_deferred())
 	return village_node

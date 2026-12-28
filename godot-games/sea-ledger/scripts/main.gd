@@ -1699,7 +1699,7 @@ func _open_map() -> void:
 	map_ui.visible = true
 	map_ui.open_map()
 
-# 먼 바다 항해를 마치고 새 항구에 닿으면: 배를 항구 앞바다에 두고 교역소를 연다.
+# 항해를 마치면 도착항에 정박하고, 이야기 뒤 실제 부두에 내린다.
 func _on_arrived(pid: String) -> void:
 	map_ui.visible = false
 	near_port = pid
@@ -1708,8 +1708,11 @@ func _on_arrived(pid: String) -> void:
 	ship.position = Vector3(0, 0, -200)
 	ship_heading = 0.0
 	ship_speed = 0.0
-	docked = false
-	_toggle_dock()
+	docked = true
+	GameState.mark_visit(pid)
+	GameState.remember_prices(pid)
+	market.open(pid, true)
+	market.visible = true
 
 # [모바일 대비] 품질 단계: 폰(안드로이드·iOS)이나 --quality=low 면 그림자·파도 격자·안개를 낮춘다.
 var graphics_panel: Control
