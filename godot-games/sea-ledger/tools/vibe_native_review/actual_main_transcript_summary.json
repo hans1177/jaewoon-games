@@ -1,0 +1,141 @@
+{
+  "schema": "sea-ledger-observed-native-transcript-summary-v1",
+  "stage_eligible": false,
+  "source": "verified tool outputs; raw screenshot/capture/results lost on cloud reset",
+  "raw_capture_available": false,
+  "raw_screenshot_available": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "game_base_commit": "dd06a8305959e257a3ceea7322ed79329bf0e7db",
+  "local_test_commit": "d8dbb58095ccda288a829e6342e7e8a5f82f4c6d",
+  "runtime_game_files_unchanged": true,
+  "native_engine": "4.3.stable.official.77dcf97d8",
+  "rendering": "Compatibility llvmpipe 1280x720 explicit low graphics",
+  "native_main": true,
+  "interactive_actions": [
+    "New Voyage",
+    "Portugal default",
+    "existing repayment dialogue branch",
+    "normal sailing HUD",
+    "W approach 8m",
+    "E dock",
+    "Trade Salt",
+    "Daily Life",
+    "Cast nets"
+  ],
+  "existing_shared_lisbon_sync": {
+    "copied": 5,
+    "converted": 0,
+    "missing": 0,
+    "goods_hd": "not prepared",
+    "prepared_sha256": {
+      "town/lisbon_plaza_center": "ebd925f4b354fb1b987940494b556cc17a883ec470083fbcdc9beac5e9de8621",
+      "town/lisbon_landmark_full": "950f976595973b389b52f6594e69e88f803f75994b2de5367a23e8b17be1f8a5",
+      "naval/crate": "915c292bb3de464da941ad2bc8f5a996a0c560276474ca78dc1488ad1d356737",
+      "naval/buoy": "7637def7d5a181129bfc88d94cfacddfc685c43e9a501d505152f69aecd37e77",
+      "naval/dock-side": "769893a4f572a1c9725f303de8499915777aeffecaa693df6d7cfeedbc0b03dc"
+    }
+  },
+  "intermediate_observation": [
+    {
+      "samples": 17,
+      "visible_slots": 0,
+      "state": "title/country choice"
+    },
+    {
+      "samples": 58,
+      "visible_slots": 0,
+      "state": "modal story"
+    },
+    {
+      "samples": 125,
+      "visible_slots": 5,
+      "state": "sailing actual root camera"
+    },
+    {
+      "samples": 276,
+      "visible_slots": 13,
+      "state": "actual live fishing"
+    }
+  ],
+  "observed_paths_at_sample276": [
+    {
+      "runtime_path": "res://assets/shared/naval/buoy.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/shared/naval/crate.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/shared/naval/dock-side.glb",
+      "source_surfaces": 2
+    },
+    {
+      "runtime_path": "res://assets/shared/town/lisbon_landmark_full.glb",
+      "source_surfaces": 4
+    },
+    {
+      "runtime_path": "res://assets/ships/caravel.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/people/arm_broom.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/people/human_m.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/people/human_f.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/people/arm_rod.glb",
+      "source_surfaces": 0
+    },
+    {
+      "runtime_path": "res://assets/goods3d_glb/salt.glb",
+      "source_surfaces": 1
+    },
+    {
+      "runtime_path": "res://assets/animals/zoo_herring.glb",
+      "source_surfaces": 1
+    },
+    {
+      "runtime_path": "res://assets/animals/zoo_mackerel.glb",
+      "source_surfaces": 1
+    },
+    {
+      "runtime_path": "res://assets/animals/zoo_tuna_original.glb",
+      "source_surfaces": 3
+    }
+  ],
+  "final_capture": {
+    "capture_mode": "native_main_play",
+    "capture_context": "interactive_main_game",
+    "main_scene": "res://scenes/main.tscn",
+    "finish_reason": "duration_elapsed",
+    "exit_code": 0,
+    "samples": 312,
+    "slots": 13,
+    "raw_observed_bytes": 103816972,
+    "source_surfaces": 12,
+    "unattributed_visible_mesh_samples": 4019,
+    "sha256": "06d99f599608321ec4ff91bf7bbdc18f905e4cb74febef3d7be3833a4fd4438b",
+    "elapsed_seconds": 424.517,
+    "peak_sampled_tree_rss_bytes": 2721689600,
+    "rss_samples": 1686,
+    "timed_out": false
+  },
+  "stage_manager": {
+    "status": "MANAGEMENT_CYCLE",
+    "cycles": 2,
+    "production_activation": false,
+    "exact_tuna_ref_sha256": "2c9043444eaeb1ef76c569760d5cdcf7bd9d14955d93b13b3ef20253bbf2290b",
+    "per_job_results_and_timings": "not read before reset; no claim"
+  },
+  "hidden_plaza_observed": false,
+  "actual_screens_seen": "Title, modal story, sailing rain HUD, Lisbon dock approach, salt rotating trade detail, normal fishing with fish shadows; raw screenshots unavailable after reset"
+}

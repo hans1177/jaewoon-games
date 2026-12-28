@@ -113,6 +113,8 @@ def main():
     p.add_argument("--receipt",type=Path,help="consume an existing finalized actual interactive capture instead of starting a game")
     p.add_argument("--review-scenario",choices=("port","fish-deck","fish-haul"),help="existing native debug scene, explicitly not eligible for active processing")
     p.add_argument("--seconds",type=int,default=120)
+    p.add_argument("--quality",choices=("low","high"),help="explicit existing game quality; default unchanged")
+    p.add_argument("--window",choices=("pc","mobile-preview"),help="optional window size, not a physical device")
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--max-slots",type=int,default=8)
     p.add_argument("--timeout",type=int,default=120)
@@ -144,8 +146,12 @@ def main():
         env=os.environ.copy()
         for name,folder in [("XDG_DATA_HOME","data"),("XDG_CONFIG_HOME","config"),("XDG_CACHE_HOME","cache"),("APPDATA","appdata"),("LOCALAPPDATA","localappdata"),("HOME","home"),("USERPROFILE","home")]:
             loc=profile/folder;loc.mkdir(exist_ok=True);env[name]=str(loc)
-        args=[engine,"--path",native.GAME,"--audio-driver","Dummy","--script","res://tools/vibe_active_capture.gd","--",
-              "--source-commit="+commit,"--active-use-receipt="+str(capture),"--active-use-seconds="+str(a.seconds)]
+        args=[engine,"--path",native.GAME,"--audio-driver","Dummy"]
+        if a.window:args+=["--resolution","1280x720" if a.window=="pc" else "800x360","--windowed"]
+        args+=["--script","res://tools/vibe_active_capture.gd","--",
+               "--source-commit="+commit,"--active-use-receipt="+str(capture),"--active-use-seconds="+str(a.seconds)]
+        if a.quality:args+=["--quality="+a.quality]
+        result.update(requested_quality=a.quality,window_profile=a.window)
         if a.review_scenario:
             args+=["--shot="+str(run/"existing_scene.png")]
             args+=["--shot-port"] if a.review_scenario=="port" else ["--shot-ui="+("fish_deck" if a.review_scenario=="fish-deck" else "fish_haul")]
