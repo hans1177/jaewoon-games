@@ -1,0 +1,47 @@
+diff --git a/godot-games/sea-ledger/scripts/market_ui.gd b/godot-games/sea-ledger/scripts/market_ui.gd
+index 1f1003c..a5b518c 100644
+--- a/godot-games/sea-ledger/scripts/market_ui.gd
++++ b/godot-games/sea-ledger/scripts/market_ui.gd
+@@ -21,6 +21,8 @@ var msg: Label
+ # 탭 3개(오너 2026-12-26 "버튼 쓸데없이 많이… 직관 버튼"): 교역 · 조선소 · 항구.
+ # 시설 버튼을 한 줄에 늘어놓지 않고, 탭 안에서 시설마다 카드(제목·지금 상태·할 일 버튼 하나)로 보여 준다.
+ var tab := "goods"
++var _ui_bench_mode := "base"
++var _ui_bench_pool = preload("res://ui_pool_candidate.gd").new()
+ var tab_btns := {}
+ var title: Label
+ var head_box: Control
+@@ -335,13 +337,16 @@ func _entry(it: Dictionary, strip: Color) -> void:
+ 	b.custom_minimum_size = Vector2(0, 100)
+ 	b.focus_mode = Control.FOCUS_NONE
+ 	b.set_meta("item", it.head)
+-	for st in ["normal", "hover", "pressed", "focus"]:
+-		var f := StyleBoxFlat.new()
+-		f.bg_color = Color(1.0, 0.965, 0.86) if on else (Color(1.0, 0.95, 0.82, 0.9) if st == "hover" else Color(0.985, 0.935, 0.80, 0.75))
+-		f.border_color = Color(0.80, 0.52, 0.16) if on else Color(0.74, 0.60, 0.38)
+-		f.set_border_width_all(3 if on else 1)
+-		f.set_corner_radius_all(8)
+-		b.add_theme_stylebox_override(st, f)
++	if tab == "life" and _ui_bench_mode in ["entry","both"]:
++		_ui_bench_pool.market_entry(b,on)
++	else:
++		for st in ["normal", "hover", "pressed", "focus"]:
++			var f := StyleBoxFlat.new()
++			f.bg_color = Color(1.0, 0.965, 0.86) if on else (Color(1.0, 0.95, 0.82, 0.9) if st == "hover" else Color(0.985, 0.935, 0.80, 0.75))
++			f.border_color = Color(0.80, 0.52, 0.16) if on else Color(0.74, 0.60, 0.38)
++			f.set_border_width_all(3 if on else 1)
++			f.set_corner_radius_all(8)
++			b.add_theme_stylebox_override(st, f)
+ 	b.pressed.connect(func():
+ 		if tab == "book":
+ 			it.buttons[0].pressed.emit()
+@@ -596,7 +601,8 @@ func _card(head: String, body: String, buttons: Array, art: Texture2D = null, st
+ 	list.add_child(bg)
+ 
+ func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 150) -> Button:
+-	var b := UISkin.button(text, style if enabled else "paper", Vector2(w, 58))
++	var b := _ui_bench_pool.market_button(text, style if enabled else "paper", Vector2(w, 58)) if tab == "life" and _ui_bench_mode in ["button","both"] else UISkin.button(text, style if enabled else "paper", Vector2(w, 58))
++	b.set_meta("vibe_scope","action")
+ 	b.add_theme_font_size_override("font_size", 16)
+ 	b.disabled = not enabled
+ 	b.pressed.connect(func():
