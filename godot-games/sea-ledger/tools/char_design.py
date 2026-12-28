@@ -23,10 +23,10 @@ budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
 left = lambda: budget - (time.time() - t0)
 
 
-def draw(prompt, seed, w, h, png, init=None):
+def draw(prompt, seed, w, h, png, init=None, threads=None):
     cmd = [cli, '--diffusion-model', os.path.join(mdir, 'dit.gguf'), '--llm', os.path.join(mdir, 'llm.gguf'), '--vae', os.path.join(mdir, 'vae.safetensors'),
            '-p', prompt, '-n', d['negative'], '--cfg-scale', '1.0', '--steps', '8', '-W', str(w), '-H', str(h), '-s', str(seed),
-           '-t', str(os.cpu_count() or 4), '-o', png] + (['--init-img', init, '--strength', '0.6'] if init else [])
+           '-t', str(threads if threads is not None else (os.cpu_count() or 4)), '-o', png] + (['--init-img', init, '--strength', '0.6'] if init else [])
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(60, left()))
     except subprocess.TimeoutExpired:
@@ -35,6 +35,97 @@ def draw(prompt, seed, w, h, png, init=None):
         print('CHAR_ENGINE_FAIL code', r.returncode, (r.stderr or r.stdout)[-800:].strip()); return False
     return True
 
+
+
+def knowledge_card():
+    """Opt-in current missing card only. Existing concept producer, one direct draw, no adoption."""
+    import hashlib
+    import pathlib
+    import resource
+    from PIL import Image, ImageDraw
+
+    def sha(path):
+        digest = hashlib.sha256()
+        with open(path, "rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        return digest.hexdigest()
+
+    if shard != 0 or shards != 1 or len(subs) != 1 or d.get("per_run") != 1:
+        raise SystemExit("CARD_REQUIRES_ONE_SHARD_ONE_SUBJECT")
+    subject = subs[0]
+    card_id = subject["id"]
+    if card_id != "min_chalk" or subject.get("field") != "Mineral":
+        raise SystemExit("CARD_UNAPPROVED_ID")
+    proof_path = os.environ.get("CARD_MISSING_PROOF_FILE")
+    if not proof_path:
+        raise SystemExit("CARD_MISSING_PROOF_REQUIRED")
+    proof = json.loads(pathlib.Path(proof_path).read_text())
+    # Preflight must query the exact current canonical source and authenticated review catalog.
+    # Local output absence alone is not proof (hosted checkout is sparse).
+    source_ref = proof.get("sourceRef", "")
+    canonical_blob = proof.get("canonicalBlob", "")
+    if not all(isinstance(x, str) and len(x) == 40 and all(c in "0123456789abcdef" for c in x)
+               for x in (source_ref, canonical_blob)):
+        raise SystemExit("CARD_PROOF_SOURCE_INVALID")
+    if (proof.get("id") != card_id or proof.get("canonicalVerified") is not True
+            or proof.get("asset404") is not True or proof.get("pendingReview") is not False):
+        raise SystemExit("CARD_NOT_MISSING_OR_ALREADY_PENDING")
+    project = pathlib.Path(cfg).resolve().parent.parent
+    if (project / "assets/cards" / (card_id + ".webp")).exists():
+        raise SystemExit("CARD_ALREADY_ACTIVE")
+    final = pathlib.Path(out) / (card_id + ".png")
+    raw_dir = pathlib.Path(out) / "_raw"
+    raw = raw_dir / (card_id + ".png")
+    meta_path = pathlib.Path(out) / "meta.json"
+    webp = raw_dir / (card_id + ".webp")
+    if final.exists() or raw.exists() or meta_path.exists():
+        raise SystemExit("CARD_EXISTING_LOCAL_REVIEW_NOT_OVERWRITTEN")
+    expected = d["modelHashes"]
+    models = {name: sha(pathlib.Path(mdir) / name) for name in expected}
+    if models != expected:
+        raise SystemExit("CARD_MODEL_HASH_MISMATCH")
+    if left() < 300:
+        raise SystemExit("CARD_INSUFFICIENT_BUDGET")
+    raw_dir.mkdir(parents=True, exist_ok=False)
+    prompt = subject["text"] + ", " + d["always"]
+    seed = int(d["seed"])
+    begin = time.monotonic()
+    # Exactly one attempt; no retry, no automatic approval, no quality score.
+    ok = draw(prompt, seed, 512, 384, str(raw), threads=min(4, os.cpu_count() or 2))
+    elapsed = time.monotonic() - begin
+    row = {
+        "id": card_id, "field": "Mineral", "nation": subject["nation"],
+        "prompt": prompt, "negative": d["negative"], "seed": seed, "ok": False,
+        "way": "direct-card-single", "sec": round(elapsed, 3), "drafts": [],
+        "score": None, "model": d["model"], "modelHashes": models,
+        "runtimeSha256": sha(cli), "runtimeCommit": d["runtimeCommit"],
+        "maxChildRssKiB": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
+        "imageSize": [512, 384], "cfgScale": 1.0, "steps": 8,
+        "proof": proof, "decision": "HOLD_REVIEW", "activation": False
+    }
+    if ok:
+        with Image.open(raw) as source:
+            if source.size != (512, 384):
+                raise SystemExit("CARD_UNEXPECTED_OUTPUT_SIZE")
+            frame = source.convert("RGB")
+        # Match actual Mineral card convention: thin muted-gold inset frame, never ask model to draw it.
+        ImageDraw.Draw(frame).rectangle((7, 7, 504, 376), outline=(181, 155, 91), width=2)
+        frame.save(final, format="PNG")
+        frame.save(webp, format="WEBP", quality=86, method=6)
+        row.update(ok=True, rawSha256=sha(raw), finalSha256=sha(final),
+                   candidateWebpSha256=sha(webp), candidateWebpBytes=webp.stat().st_size,
+                   candidateWebpPath="_raw/" + card_id + ".webp")
+    meta_path.write_text(json.dumps([row], ensure_ascii=False, indent=2))
+    print(f"CHAR {card_id} ok={row['ok']} score=None way=direct-card-single sec={elapsed:.1f}", flush=True)
+    print(f"CHAR_DONE {int(row['ok'])} / 1", flush=True)
+    if not row["ok"]:
+        raise SystemExit("CARD_GENERATION_FAILED")
+
+
+if d.get("kind") == "knowledge_card":
+    knowledge_card()
+    raise SystemExit(0)
 
 
 def item_score(png):

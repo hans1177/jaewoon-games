@@ -1,0 +1,28 @@
+{
+  "kind": "knowledge_card",
+  "per_run": 1,
+  "model": {
+    "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
+    "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "vae": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/main/vae/diffusion_pytorch_model.safetensors",
+    "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
+    "paid": false
+  },
+  "modelHashes": {
+    "dit.gguf": "4b44bdaa7814f20d7cf144e3939bd93aa32f50660204dd0c2aea5c5376232980",
+    "llm.gguf": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "vae.safetensors": "f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3"
+  },
+  "runtimeCommit": "0a45f1ec4c4dde81ac8fe1b231bed42756498649",
+  "seed": 151728,
+  "negative": "text, lettering, labels, watermark, logo, border, frame, collage, multiple panels, cartoon, stylized fantasy, exaggerated shapes, glossy plastic, oversaturated colors, modern machinery, buildings, road, people, duplicated cliffs, snowy mountains, tropical palms",
+  "always": "one uninterrupted edge-to-edge naturalistic mineral field-guide scene, photorealistic geological detail, no lettering or frame; muted historical colors",
+  "subjects": [
+    {
+      "id": "min_chalk",
+      "field": "Mineral",
+      "nation": "England",
+      "text": "A single naturalistic historical geographical illustration of the white chalk cliffs of southern England, as seen from a low boat on the English Channel in 1517. Wide landscape, tall continuous pale ivory and white layered chalk cliff face with vertical weathering grooves, visible thin darker flint seams, green grass on the flat clifftop, irregular chalk rubble and narrow shingle beach at the base, subdued slate blue sea with small foamy waves under soft overcast coastal daylight. Geological detail realistic and clear, restrained natural colors, photographic-like fine texture, believable depth, no human figures, no buildings, no ships, no modern infrastructure. One uninterrupted scene with nothing obscuring the cliff, main subject readable at small collectible mineral field-guide card scale. Fill image edge to edge, no text, no typography, no labels, no border."
+    }
+  ]
+}
