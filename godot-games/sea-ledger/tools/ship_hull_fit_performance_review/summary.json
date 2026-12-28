@@ -1,0 +1,190 @@
+{
+  "pc": {
+    "modes": {
+      "baseline": {
+        "pooled_frames": 240,
+        "frame_median_ms": 115.851,
+        "frame_p10_p90_ms": [
+          59.6959,
+          177.8285
+        ],
+        "frame_q25_q75_ms": [
+          78.91725,
+          149.26675
+        ],
+        "block_median_ms": 125.68599999999999,
+        "block_min_max_ms": [
+          59.558,
+          154.7845
+        ],
+        "calls": [
+          59
+        ],
+        "primitives": [
+          55696
+        ]
+      },
+      "candidate": {
+        "pooled_frames": 240,
+        "frame_median_ms": 90.6155,
+        "frame_p10_p90_ms": [
+          57.2177,
+          158.61049999999997
+        ],
+        "frame_q25_q75_ms": [
+          65.03975,
+          130.19050000000001
+        ],
+        "block_median_ms": 88.19425,
+        "block_min_max_ms": [
+          58.419,
+          135.2175
+        ],
+        "calls": [
+          59
+        ],
+        "primitives": [
+          55696
+        ]
+      }
+    },
+    "paired_blocks": [
+      {
+        "pair": 0,
+        "baseline_median_ms": 59.558,
+        "candidate_median_ms": 58.419,
+        "candidate_pct": -1.9124215050874804
+      },
+      {
+        "pair": 1,
+        "baseline_median_ms": 148.8365,
+        "candidate_median_ms": 92.477,
+        "candidate_pct": -37.866719521085216
+      },
+      {
+        "pair": 2,
+        "baseline_median_ms": 154.7845,
+        "candidate_median_ms": 111.0255,
+        "candidate_pct": -28.2709185997306
+      },
+      {
+        "pair": 3,
+        "baseline_median_ms": 134.99599999999998,
+        "candidate_median_ms": 135.2175,
+        "candidate_pct": 0.164078935672185
+      },
+      {
+        "pair": 4,
+        "baseline_median_ms": 116.376,
+        "candidate_median_ms": 69.378,
+        "candidate_pct": -40.38461538461539
+      },
+      {
+        "pair": 5,
+        "baseline_median_ms": 83.416,
+        "candidate_median_ms": 83.91149999999999,
+        "candidate_pct": 0.594010741344575
+      }
+    ],
+    "paired_pct_median": -15.09167005240904,
+    "paired_pct_range": [
+      -40.38461538461539,
+      0.594010741344575
+    ],
+    "candidate_slower_pairs": 2
+  },
+  "mobile": {
+    "modes": {
+      "baseline": {
+        "pooled_frames": 240,
+        "frame_median_ms": 46.682500000000005,
+        "frame_p10_p90_ms": [
+          35.8729,
+          66.773
+        ],
+        "frame_q25_q75_ms": [
+          39.44,
+          54.811
+        ],
+        "block_median_ms": 46.4355,
+        "block_min_max_ms": [
+          37.1015,
+          58.286500000000004
+        ],
+        "calls": [
+          59
+        ],
+        "primitives": [
+          50678
+        ]
+      },
+      "candidate": {
+        "pooled_frames": 240,
+        "frame_median_ms": 43.58,
+        "frame_p10_p90_ms": [
+          35.9237,
+          58.2478
+        ],
+        "frame_q25_q75_ms": [
+          39.91225,
+          49.214
+        ],
+        "block_median_ms": 42.119,
+        "block_min_max_ms": [
+          40.714,
+          53.6405
+        ],
+        "calls": [
+          59
+        ],
+        "primitives": [
+          50686
+        ]
+      }
+    },
+    "paired_blocks": [
+      {
+        "pair": 0,
+        "baseline_median_ms": 55.727999999999994,
+        "candidate_median_ms": 53.6405,
+        "candidate_pct": -3.745872810795281
+      },
+      {
+        "pair": 1,
+        "baseline_median_ms": 37.1015,
+        "candidate_median_ms": 41.205,
+        "candidate_pct": 11.06019972238319
+      },
+      {
+        "pair": 2,
+        "baseline_median_ms": 37.285,
+        "candidate_median_ms": 41.1255,
+        "candidate_pct": 10.300388896339019
+      },
+      {
+        "pair": 3,
+        "baseline_median_ms": 44.378,
+        "candidate_median_ms": 45.308,
+        "candidate_pct": 2.095632971292072
+      },
+      {
+        "pair": 4,
+        "baseline_median_ms": 48.492999999999995,
+        "candidate_median_ms": 43.033,
+        "candidate_pct": -11.259357020600902
+      },
+      {
+        "pair": 5,
+        "baseline_median_ms": 58.286500000000004,
+        "candidate_median_ms": 40.714,
+        "candidate_pct": -30.148490645346705
+      }
+    ],
+    "paired_pct_median": -0.8251199197516046,
+    "paired_pct_range": [
+      -30.148490645346705,
+      11.06019972238319
+    ],
+    "candidate_slower_pairs": 3
+  }
+}
