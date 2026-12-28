@@ -1,0 +1,66 @@
+extends Node
+const PortCity=preload("res://scripts/port_city.gd")
+const Combo=preload("res://tools/port_composition_combo.gd")
+const RECIPE:Dictionary={"far":{"relief":1.12,"slope":1.35,"erosion":0.85,"wetness":0.7,"weathering":1.2,"density":0.85,"brushes":[{"x":-140,"z":690,"radius":200,"height":26},{"x":115,"z":710,"radius":190,"height":-17},{"x":280,"z":850,"radius":160,"height":14}]},"near":{"detail":1,"damp":0.85}}
+func _ready():run.call_deferred()
+func run():
+	var rows:Array=[]
+	Engine.time_scale=0.0001
+	for low in [false,true]:
+		var vp:=SubViewport.new()
+		vp.size=Vector2i(800,360) if low else Vector2i(1280,720)
+		vp.own_world_3d=true
+		vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+		add_child(vp)
+		var scene:=Node3D.new();vp.add_child(scene)
+		var light:=DirectionalLight3D.new()
+		light.rotation_degrees=Vector3(-40,-33,0);light.light_energy=1.1;light.shadow_enabled=not low;scene.add_child(light)
+		var en:=WorldEnvironment.new();en.environment=Environment.new()
+		en.environment.background_mode=Environment.BG_COLOR;en.environment.background_color=Color("8fabc2")
+		en.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;en.environment.ambient_light_color=Color("c1ccd5");en.environment.ambient_light_energy=0.56
+		scene.add_child(en)
+		var ports:=Node3D.new();scene.add_child(ports);ports.set_meta("lv",3)
+		PortCity.build(ports,"lisbon","portugal","atlantic_europe",Vector3.ZERO,low,3)
+		ports.process_mode=Node.PROCESS_MODE_DISABLED
+		var city:Node3D=ports.get_node("ProceduralCity")
+		var combo:=Combo.stage(ports,"lisbon",3,RECIPE)
+		assert(combo.decision=="STAGED_COMBINED_REVIEW_ONLY")
+		for n in combo.farPreviews+combo.nearPreviews:
+			n.visible=false;city.add_child(n)
+		var far_mesh:MeshInstance3D=combo.farPreviews[0].get_child(0)
+		var far_mat:Material=far_mesh.material_override
+		var far_original:Material=combo.farSources[0].material_override
+		var near_mat:ShaderMaterial=combo.nearPreviews[0].material_override
+		var road_mat:ShaderMaterial=combo.nearPreviews[1].material_override
+		var cam:=Camera3D.new();cam.far=3500;cam.fov=58;scene.add_child(cam);cam.position=Vector3(210,155,145);cam.look_at(Vector3(0,42,-385));cam.current=true
+		var modes:=["baseline","far_geometry","far_full","near_ground","road","near_full","both","both_no_extra_normals"]
+		for round in 3:
+			var order:Array=modes.duplicate()
+			if round==1:order.reverse()
+			if round==2:
+				for i in 3:order.push_back(order.pop_front())
+			for mode in order:
+				var show_far:bool=mode in ["far_geometry","far_full","both","both_no_extra_normals"]
+				var show_near:bool=mode in ["near_ground","near_full","both","both_no_extra_normals"]
+				var show_road:bool=mode in ["road","near_full","both","both_no_extra_normals"]
+				for n in combo.farSources:n.visible=not show_far
+				for n in combo.farPreviews:n.visible=show_far
+				combo.nearSources[0].visible=not show_near;combo.nearPreviews[0].visible=show_near
+				combo.nearSources[1].visible=not show_road;combo.nearPreviews[1].visible=show_road
+				far_mesh.material_override=far_original if mode=="far_geometry" else far_mat
+				near_mat.set_shader_parameter("vibe_dense_normals",not low and mode!="both_no_extra_normals")
+				road_mat.set_shader_parameter("vibe_road_high",not low and mode!="both_no_extra_normals")
+				for i in 3:await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var t0:=Time.get_ticks_usec()
+				for i in 6:
+					await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+				var ms:=float(Time.get_ticks_usec()-t0)/6000.0
+				var row:Dictionary={"low":low,"round":round,"mode":mode,"meanFrameMs6":ms,"drawCalls":vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"primitives":vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME)}
+				rows.append(row);print("COST ",JSON.stringify(row))
+				if round==0 and mode in ["both","both_no_extra_normals"]:
+					vp.get_texture().get_image().save_png("res://proof/combo_cost_%s_%s.png"%["low" if low else "high",mode])
+		vp.queue_free();await get_tree().process_frame
+	var f=FileAccess.open("res://proof/combo_cost_receipt.json",FileAccess.WRITE);f.store_string(JSON.stringify(rows,"\t"))
+	get_tree().quit()

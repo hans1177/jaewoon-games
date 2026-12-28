@@ -1,0 +1,154 @@
+extends Node
+const PortCity=preload("res://scripts/port_city.gd")
+const Combo=preload("res://tools/port_composition_combo.gd")
+const RECIPE:Dictionary={"far":{"relief":1.12,"slope":1.35,"erosion":0.85,"wetness":0.7,"weathering":1.2,"density":0.85,"brushes":[{"x":-140,"z":690,"radius":200,"height":26},{"x":115,"z":710,"radius":190,"height":-17},{"x":280,"z":850,"radius":160,"height":14}]},"near":{"detail":1,"damp":0.85}}
+func _ready():run.call_deferred()
+
+func _material_sig(mat:Material)->Array:
+	if mat==null:return []
+	var sig:Array=[mat.get_instance_id()]
+	if mat is ShaderMaterial and mat.shader:
+		sig.append(mat.shader.code.sha256_text())
+		var uniforms:Array=mat.shader.get_shader_uniform_list()
+		uniforms.sort_custom(func(a,b):return str(a.name)<str(b.name))
+		for u in uniforms:
+			var v:Variant=mat.get_shader_parameter(u.name)
+			# Godot lazily resolves unset uniform defaults. Compare effective values.
+			if v==null and RenderingServer.has_method("shader_get_parameter_default"):
+				v=RenderingServer.call("shader_get_parameter_default",mat.shader.get_rid(),u.name)
+			if v==null and mat.shader.resource_path=="res://shaders/terrain.gdshader":
+				if str(u.name)=="near_detail":v=0.0
+				elif str(u.name)=="road_layer":v=7.0
+			sig.append([u.name,v.get_instance_id() if v is Resource else str(v)])
+	return sig
+
+func _fingerprint(nodes:Array)->Array:
+	var rows:Array=[]
+	for n in nodes:
+		if n is MeshInstance3D:
+			rows.append([n.get_instance_id(),n.transform,n.mesh.get_instance_id(),_material_sig(n.material_override),var_to_bytes(n.mesh.surface_get_arrays(0)).hex_encode().sha256_text()])
+		elif n is MultiMeshInstance3D:
+			rows.append([n.get_instance_id(),n.transform,n.multimesh.get_instance_id(),n.multimesh.instance_count,_material_sig(n.material_override),var_to_bytes(n.multimesh.buffer).hex_encode().sha256_text()])
+	return rows
+
+func _clean(d:Dictionary)->Dictionary:
+	var out:=d.duplicate()
+	for k in ["preview","sourceNode","roadPreview","roadSource","mesh"]:out.erase(k)
+	return out
+
+func run():
+	var rows:Array=[]
+	var pset:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/ports.json")).Ports
+	var kits:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/port_kits.json")).kits
+	Engine.time_scale=0.0001
+	for pid in ["lisbon"]:
+		for low in [false,true]:
+			var vp:=SubViewport.new()
+			vp.size=Vector2i(800,360) if low else Vector2i(1280,720)
+			vp.own_world_3d=true
+			vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+			add_child(vp)
+			var scene:=Node3D.new()
+			vp.add_child(scene)
+			var light:=DirectionalLight3D.new()
+			light.rotation_degrees=Vector3(-40,-33,0)
+			light.light_energy=1.1
+			light.shadow_enabled=not low
+			scene.add_child(light)
+			var en:=WorldEnvironment.new()
+			en.environment=Environment.new()
+			en.environment.background_mode=Environment.BG_COLOR
+			en.environment.background_color=Color("8fabc2")
+			en.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+			en.environment.ambient_light_color=Color("c1ccd5")
+			en.environment.ambient_light_energy=0.56
+			scene.add_child(en)
+			var ports:=Node3D.new()
+			scene.add_child(ports)
+			ports.set_meta("lv",3)
+			var b0:=Time.get_ticks_usec()
+			PortCity.build(ports,pid,str(pset[pid].country),str(kits[pid].region),Vector3.ZERO,low,3)
+			var build_ms:=float(Time.get_ticks_usec()-b0)/1000.0
+			ports.process_mode=Node.PROCESS_MODE_DISABLED
+			var city:Node3D=ports.get_node("ProceduralCity")
+			var originals:=city.get_children()
+			# Material defaults and MultiMesh GPU buffers settle after actual draw.
+			var initcam:=Camera3D.new();initcam.far=3500;scene.add_child(initcam);initcam.position=Vector3(210,155,145);initcam.look_at(Vector3(0,42,-385));initcam.current=true
+			for i in 4:await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var fingerprint:=_fingerprint(originals)
+			var land:Variant=ports.get_meta("land")
+			var layout_hash:=JSON.stringify(land.data).sha256_text()
+			var flow_hash:=JSON.stringify([land.flows,land.roads]).sha256_text()
+			var hf:Callable=ports.get_meta("ground")
+			var ground:Array=[]
+			for x in [-120,0,120]:
+				for z in [20,75,140,200]:ground.append(hf.call(x,z))
+			var combo:=Combo.stage(ports,pid,3,RECIPE)
+			if combo.decision!="STAGED_COMBINED_REVIEW_ONLY":
+				print("COMBO_HOLD ",JSON.stringify(combo));get_tree().quit(2);return
+			var check:=_fingerprint(originals)
+			if check!=fingerprint:
+				for i in check.size():
+					if check[i]!=fingerprint[i]:print("SOURCE_DIFF ",i," ",fingerprint[i]," → ",check[i])
+				get_tree().quit(4);return
+			assert(city.get_child_count()==combo.sourceChildCount)
+			assert(Combo.stage(ports,pid,4,RECIPE).decision=="HOLD_CURRENT_NATIVE_PORT_UNVERIFIED")
+			# Caller-owned display fixture only. The composition tool never
+			# modifies visibility or scene; this toggles the four review states.
+			for n in combo.farPreviews+combo.nearPreviews:
+				n.visible=false
+				city.add_child(n)
+			var cam:=Camera3D.new()
+			cam.far=3500.0
+			cam.fov=58.0
+			scene.add_child(cam)
+			var near_mesh:MeshInstance3D=combo.nearPreviews[0]
+			var arr:=near_mesh.mesh.surface_get_arrays(0)
+			var verts:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
+			var uv:PackedVector2Array=arr[Mesh.ARRAY_TEX_UV2]
+			var best:=-1
+			var score:=0.0
+			for i in verts.size():
+				if -verts[i].z>25.0 and -verts[i].z<165.0 and absf(verts[i].x)<200.0 and uv[i].x>score:score=uv[i].x;best=i
+			assert(best>=0)
+			var target:Vector3=combo.nearSources[0].to_global(verts[best])
+			cam.position=target+Vector3(18,27,29)
+			cam.fov=55.0
+			cam.look_at(target)
+			cam.current=true
+			initcam.queue_free()
+			var metrics:Array=[]
+			for mode in ["baseline","far","near","both"]:
+				var show_far:bool=mode in ["far","both"]
+				var show_near:bool=mode in ["near","both"]
+				for n in combo.farSources:n.visible=not show_far
+				for n in combo.nearSources:n.visible=not show_near
+				for n in combo.farPreviews:n.visible=show_far
+				for n in combo.nearPreviews:n.visible=show_near
+				for i in 3:await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				var t0:=Time.get_ticks_usec()
+				for i in 4:
+					await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+				var frame_ms:=float(Time.get_ticks_usec()-t0)/4000.0
+				var record:Dictionary={"mode":mode,"softwareFrameMsMean4":frame_ms,"drawCalls":vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME),"primitives":vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME),"objects":vp.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_OBJECTS_IN_FRAME)}
+				metrics.append(record)
+				vp.get_texture().get_image().save_png("res://proof/combo_close_%s_%s_%s.png"%[pid,"mobile" if low else "pc",mode])
+				print("COMBO_FRAME ",pid," ",low," ",JSON.stringify(record))
+			var after:Array=[]
+			for x in [-120,0,120]:
+				for z in [20,75,140,200]:after.append(hf.call(x,z))
+			assert(after==ground)
+			assert(layout_hash==JSON.stringify(land.data).sha256_text())
+			assert(flow_hash==JSON.stringify([land.flows,land.roads]).sha256_text())
+			assert(_fingerprint(originals)==fingerprint)
+			var row:Dictionary={"pid":pid,"level":3,"low":low,"existingLots":PortCity.plots(pid,3).size(),"sourceChildCount":combo.sourceChildCount,"sourceIntersections":combo.sourceIntersections,"sourceGeometryMaterialFingerprintsEqual":true,"protectedGroundSamples":ground.size(),"layoutHash":layout_hash,"flowRoadHash":flow_hash,"buildMs":build_ms,"farMs":combo.farMs,"nearMs":combo.nearMs,"combinedMs":combo.totalMs,"far":_clean(combo.far),"near":_clean(combo.near),"metrics":metrics}
+			rows.append(row)
+			print("COMBO_ROW ",JSON.stringify(row))
+			vp.queue_free()
+			await get_tree().process_frame
+	var f=FileAccess.open("res://proof/combo_close_receipt.json",FileAccess.WRITE)
+	f.store_string(JSON.stringify({"recipe":RECIPE,"rows":rows},"\t"))
+	get_tree().quit()
