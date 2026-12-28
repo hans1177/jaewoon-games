@@ -485,6 +485,25 @@ KN_ERA,"★ 시대가 바뀌었다: {name}! {story} (명성 +{fame}, +{coins}코
 KN_BLOCKED,아직 이어 설명할 수 없네. {name}: 먼저 {need}을(를) 이해해야 해요,Can't explain yet. {name}: first understand {need},まだ説明できない。{name}：先に{need}を理解する必要があります,还无法说明。{name}：需先理解{need}
 KN_CLOSED,{name}: 이 학문은 아직 열리지 않았어요(뿌리 학문 지식이 더 필요),{name}: this field isn't open yet (needs more root knowledge),{name}：この学問はまだ開かれていません,{name}：该学科尚未开放（需更多基础知识）
 KN_NONE,새로 보고할 발견이 없네. 더 탐험하고 오게.,Nothing new to report. Explore more.,新しく報告する発見はない。もっと探検してきなさい。,没有新的发现可报告。再去探索吧。
+KRP_EXAMINE,학자가 발견 기록을 살펴봅니다,The scholar examines your findings,学者が発見の記録を調べています,学者正在查阅发现记录
+KRP_ACCEPTED,보고 인정 · 지식 이해,Report accepted · Knowledge understood,報告を承認・知識を理解,报告获认可 · 理解知识
+KRP_PREV,이전,Previous,前へ,上一项
+KRP_NEXT,다음 발견,Next finding,次の発見,下一项发现
+KRP_SKIP,연출 건너뛰기,Skip reveal,演出をスキップ,跳过演出
+KRP_PAGE,발견 기록 {n}/{all},Finding {n}/{all},発見の記録 {n}/{all},发现记录 {n}/{all}
+KRP_REACTION,학자의 소견,Scholar’s assessment,学者の所見,学者意见
+KRP_SCHOLAR,“{name}” 기록은 {disc} 연구에 도움이 되겠군요.,Your record of {name} will aid our studies in {disc}.,「{name}」の記録は{disc}の研究に役立ちそうです。,“{name}”的记录将有助于{disc}研究。
+KRP_EVIDENCE,발견 경위,Discovery record,発見の経緯,发现经过
+KRP_NEXT_STUDY,이어서 탐구할 지식,Related lines of inquiry,次に探究できる知識,后续探究
+KRP_NO_NEXT,이 기록을 선행 조건으로 삼는 미완료 지식은 없어요. 다른 발견이나 학회 연구도 확인해 보세요.,No unfinished knowledge needs this finding. Explore other findings or academy research.,この記録を前提とする未習得の知識はありません。他の発見や学会研究も見てみましょう。,没有以此记录为前提的未完成知识。可以看看其他发现或学会研究。
+KRP_READY,{name} · 지금 보고 가능,{name} · Ready to report,{name}・今すぐ報告可能,{name} · 现可报告
+KRP_FIND_AT,{name} · {port} / {site}에서 탐험할 수 있어요.,{name} · Explore at {site} in {port}.,{name}・{port}の{site}を探索できます。,{name} · 可前往{port}的{site}探索。
+KRP_FIND,{name} · 아직 미발견. 지식 계통에서 조건을 확인하세요.,{name} · Not yet discovered. Check the knowledge tree for requirements.,{name}・未発見。知識系統で条件を確認しましょう。,{name} · 尚未发现。请在知识树查看条件。
+KRP_RESEARCH,{disc} · 학회 연구,{disc} · Academy research,{disc}・学会研究,{disc} · 学会研究
+KRP_FIND_SCHOLAR,이 항구의 학자는 {disc} 전공이 아니에요. 다른 항구의 학자를 찾아보세요.,The scholar here does not specialise in {disc}. Seek one at another port.,この港には{disc}の専門の学者がいません。他港で探しましょう。,本港没有专攻{disc}的学者。请前往其他港口寻找。
+KRP_PAPER_READY,이 항구 학자와 {disc} 공동 논문을 발표할 수 있어요. 항구 서재의 학회에서 시작하세요.,A joint paper in {disc} is available here. Start it in the port academy.,この港で{disc}の共同論文を発表できます。書斎の学会から始めましょう。,本港可发表{disc}共同论文。请在港口书斋的学会开始。
+KRP_TECH_OPEN,관련 기술 후보: {tech} · 연구 단계가 올라야 기술 도입을 시도해요.,Related technology: {tech} · It requires a research-level increase.,関連技術候補：{tech}・研究段階の上昇が必要です。,相关技术候选：{tech} · 需要提升研究等级。
+KRP_TECH_BLOCK,관련 기술 후보: {tech} · 앞선 기술과 연구 단계가 더 필요해요.,Related technology: {tech} · Prerequisite technologies and a research-level increase are needed.,関連技術候補：{tech}・前提技術と研究段階がさらに必要です。,相关技术候选：{tech} · 还需前置技术和研究等级。
 TAB_EXPLORE,탐험,Explore,探検,探险
 EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
 EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%

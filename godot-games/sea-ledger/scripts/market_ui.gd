@@ -613,7 +613,7 @@ func _port_tab() -> void:
 	if GS.has_scholar(port_id):
 		var kr: Array = GS.knowledge_ready()
 		_card(L.t("KN_CARD"), L.t("KN_CARD_DESC", {"ready": kr.size(), "done": Knowledge.understood_count(GS.reported), "era": str(Knowledge.data().eras[GS.era - 1].name)}),
-			[_btn(L.t("KN_BTN"), "gold", true, func(): return GS.report_knowledge())])
+			[_btn(L.t("KN_BTN"), "gold", true, _report_knowledge_scene)], UISkin.icon("book"))
 		# 학회: 이 항구 학자와 논문 공동 발표(원판 JointPresent)
 		if GS.Race.live: _academy_card()
 	# 박람회(원판 Expo): 찾은 것들을 내놓고 심사를 받는다
@@ -647,6 +647,23 @@ func _port_tab() -> void:
 		var nt: Dictionary = GS.next_title()
 		_card(L.t("PALACE_" + port_id) + ("" if GS.title == 0 else " · " + GS.title_name(GS.title - 1)), L.t("AUD_MAX") if nt.is_empty() else L.t("CARD_AUD_DESC", {"name": GS.title_name(GS.title), "fame": int(nt.fame), "coins": _commas(int(nt.coins))}),
 			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
+
+## 원래 보고를 딱 한 번 호출한다. 저장된 새 지식과 정확한 응답을 연출에 넘긴다.
+func _report_knowledge_scene() -> Array:
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return [["", {}]]
+	var before := GameState.reported.duplicate()
+	var outcome: Array = GameState.report_knowledge()
+	var fresh: Array = []
+	for id in GameState.reported:
+		if GameState.reported[id] == true and before.get(id) != true: fresh.append(str(id))
+	if fresh.is_empty(): return outcome
+	var view: Control = load("res://scripts/scholar_report.gd").new()
+	sub_view = view
+	add_child(view)
+	view.closed.connect(func(): view.queue_free())
+	view.research_requested.connect(func(): _open_tree())
+	view.open(fresh, outcome, port_id)
+	return outcome
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
 const QKIND := {"focus": [], "all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
