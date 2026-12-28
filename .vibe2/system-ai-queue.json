@@ -450951,6 +450951,202 @@
       "learningCandidate": true,
       "createdAt": "2026-12-28T08:30:06.601Z",
       "updatedAt": "2026-12-28T08:30:06.601Z"
+    },
+    {
+      "id": "sys-qa-source-sync-7f80518440e0fc4b401d8510",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/continuous_vfx.gd",
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/helm_view.gd",
+        "godot-games/sea-ledger/scripts/main.gd",
+        "godot-games/sea-ledger/scripts/sea_scene.gd",
+        "godot-games/sea-ledger/tools/birds/build_birds.py",
+        "godot-games/sea-ledger/tools/birds/core_review_export.py",
+        "godot-games/sea-ledger/tools/birds/native_avian.py",
+        "godot-games/sea-ledger/tools/birds/native_multiview.gd",
+        "godot-games/sea-ledger/tools/birds/native_proof.gd",
+        "godot-games/sea-ledger/tools/birds/native_screenshot.gd",
+        "godot-games/sea-ledger/tools/fish/batch_original_fish.py",
+        "godot-games/sea-ledger/tools/fish/body_master_check.py",
+        "godot-games/sea-ledger/tools/fish/cod_generator.py",
+        "godot-games/sea-ledger/tools/fish/fish_gltf.py",
+        "godot-games/sea-ledger/tools/fish/head_cap.py",
+        "godot-games/sea-ledger/tools/fish/herring_generator.py",
+        "godot-games/sea-ledger/tools/fish/mackerel_generator.py",
+        "godot-games/sea-ledger/tools/fish/mahi_generator.py",
+        "godot-games/sea-ledger/tools/fish/multiview_infer.py",
+        "godot-games/sea-ledger/tools/fish/native_motion_report.gd",
+        "godot-games/sea-ledger/tools/fish/salmon_generator.py",
+        "godot-games/sea-ledger/tools/fish/swim_motion.py",
+        "godot-games/sea-ledger/tools/fish/tuna_generator.py",
+        "godot-games/sea-ledger/tools/fish/vibe_adapter.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9c4318ab6157c1d9a9e2e99f4019b967f18e7de3",
+        "qa-auto-source-head:50abcde7232427bf1d755d23ed5febc16c9c01ee",
+        "qa-auto-source-blob:149cc78278e75f9fdd6992fac738cd5f81f1b665:godot-games/sea-ledger/scripts/continuous_vfx.gd",
+        "qa-auto-source-blob:93af046590e5c0ce4629c79f88b36b05c53f00fa:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:0ab525166acf0b8193abe02a8b339d33ae675542:godot-games/sea-ledger/scripts/helm_view.gd",
+        "qa-auto-source-blob:aff98377e9bd3e6d92d11aa542da68288c1f54cc:godot-games/sea-ledger/scripts/main.gd",
+        "qa-auto-source-blob:f0e8dbe4331114a3b9818a87bf7768b0e0e2b1b8:godot-games/sea-ledger/scripts/sea_scene.gd",
+        "qa-auto-source-blob:7d67de6438d13ecf6f65691786b1ec3cafef4e35:godot-games/sea-ledger/tools/birds/build_birds.py",
+        "qa-auto-source-blob:d449465fdf495f550667f0957fa4e8dc846eaa62:godot-games/sea-ledger/tools/birds/core_review_export.py",
+        "qa-auto-source-blob:4e77d7688f55f72836404eaabfb353212f1efd62:godot-games/sea-ledger/tools/birds/native_avian.py",
+        "qa-auto-source-blob:e27202ab84c3c51400df200705a6122154f802a5:godot-games/sea-ledger/tools/birds/native_multiview.gd",
+        "qa-auto-source-blob:13ad9a7553089d6af2f421f278ea9856a4056c6a:godot-games/sea-ledger/tools/birds/native_proof.gd",
+        "qa-auto-source-blob:7a31a30450d0a3deb6d02aaaa0e1d1ffe30c0e3b:godot-games/sea-ledger/tools/birds/native_screenshot.gd",
+        "qa-auto-source-blob:cfbe711d4f468fa02c1b426897a380af31987adc:godot-games/sea-ledger/tools/fish/batch_original_fish.py",
+        "qa-auto-source-blob:7f433395d2c946cbc7b64f2a98bf48ce547a833f:godot-games/sea-ledger/tools/fish/body_master_check.py",
+        "qa-auto-source-blob:af3a531df551b38b04881d61901c8c13f754633b:godot-games/sea-ledger/tools/fish/cod_generator.py",
+        "qa-auto-source-blob:5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3:godot-games/sea-ledger/tools/fish/fish_gltf.py",
+        "qa-auto-source-blob:4765e986cf0d475b7fbe73bdff957fac5fc332b8:godot-games/sea-ledger/tools/fish/head_cap.py",
+        "qa-auto-source-blob:082d775a88c66e6fed5e172c0f347a05f173d9e1:godot-games/sea-ledger/tools/fish/herring_generator.py",
+        "qa-auto-source-blob:eaff7adf0461f96fd639f0967942fedb1b6960ff:godot-games/sea-ledger/tools/fish/mackerel_generator.py",
+        "qa-auto-source-blob:09b7995ee926652ee4224e299be0350d2a0d3e07:godot-games/sea-ledger/tools/fish/mahi_generator.py",
+        "qa-auto-source-blob:ec4defdaef994ec45eb69ab137d59a129168b528:godot-games/sea-ledger/tools/fish/multiview_infer.py",
+        "qa-auto-source-blob:7e20add50ac0e38c76af26115821530f82000e89:godot-games/sea-ledger/tools/fish/native_motion_report.gd",
+        "qa-auto-source-blob:02704fe07c82303c70704caa26a25a62e2513ae9:godot-games/sea-ledger/tools/fish/salmon_generator.py",
+        "qa-auto-source-blob:f15406672ec298d1e9eb8aaffc802c578cc4a4fd:godot-games/sea-ledger/tools/fish/swim_motion.py",
+        "qa-auto-source-blob:54f771ee4f98639e9a6676a114c0255fd0587eff:godot-games/sea-ledger/tools/fish/tuna_generator.py",
+        "qa-auto-source-blob:e821a9d88da3f6b4343b0a40c47756f0fcf7876f:godot-games/sea-ledger/tools/fish/vibe_adapter.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-e725297fc8c1ec28b75b0137",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmChoreScene.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeDetail.luau",
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:94deb7bd0bf4c0c296f788b74c629e6255ce81ce",
+        "qa-auto-source-head:6ffc5006ae574f23864f89a7fafcb4209d489199",
+        "qa-auto-source-blob:b0204bd2824f1e77106d728142e1bd00ce119c83:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FarmChoreScene.luau",
+        "qa-auto-source-blob:e4f88fc07017aa0a276619d456d33ada799dd7c4:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/LifeDetail.luau",
+        "qa-auto-source-blob:8dc3af9ce559e12057c9259252826033a1f786e8:roblox-games/mare-essentia/src/ServerScriptService/Services/Perk.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-bfab52ddabd51696f0082ca9",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-dedicated-experience.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:94deb7bd0bf4c0c296f788b74c629e6255ce81ce",
+        "qa-auto-source-head:6ffc5006ae574f23864f89a7fafcb4209d489199",
+        "qa-auto-source-blob:a1cd23688d1180441f081f3dbe4cc6960ff93f1f:roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-51be999e6e183499b52ac84b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:94deb7bd0bf4c0c296f788b74c629e6255ce81ce",
+        "qa-auto-source-head:6ffc5006ae574f23864f89a7fafcb4209d489199",
+        "qa-auto-source-blob:ed594b786673391791f26bb1aad104d35a2d9b45:roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -453790,6 +453986,11 @@
       "createdAt": "2026-12-25T03:41:53.000Z"
     },
     {
+      "runId": "51720264997",
+      "head": "6ffc5006ae574f23864f89a7fafcb4209d489199",
+      "createdAt": "2026-12-25T03:53:35.000Z"
+    },
+    {
       "runId": "51720335258",
       "head": "934807f9143f42b7fabdf22e44d73e94f531f122",
       "createdAt": "2026-12-25T03:54:11.000Z"
@@ -454873,6 +455074,11 @@
       "runId": "52252370347",
       "head": "aeecbc5f6c8cd760291873ed9bcceda557ae8585",
       "createdAt": "2026-12-28T07:58:44.000Z"
+    },
+    {
+      "runId": "52257469059",
+      "head": "50abcde7232427bf1d755d23ed5febc16c9c01ee",
+      "createdAt": "2026-12-28T08:32:20.000Z"
     }
   ]
 }
