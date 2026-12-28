@@ -60,7 +60,20 @@
   "limitations": [
     "Previous results observed in isolated real native Human.build, not Android device or complete game.",
     "Nearest signed triangle surface diagnostic; not exact collision count. Minor adjacent layer tear remained in both idle/flex review. No zero-exposure claim.",
-    "Cloud scratch reset erased native screenshots, pose dump, and exact file bytes before delivery. This source-only reconstruction is based on the previously run source commands; re-run is required. No screenshots are claimed or fabricated.",
+    "Cloud reset erased previous native screenshots and scratch. Source reconstructed from those commands, then independently recovered exact canonical files and reran native pose capture twice; exact capture and candidate bytes match within the recovered run and prior numerical metrics match exactly. No screenshots claimed preserved.",
     "No runtime or asset activation; no mandatory checks."
-  ]
+  ],
+  "recovered_native_reverification": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "current_human_gd_git": "598a22203ba62a7398a35046b8e3cb65031cee10",
+    "source_commit": "9c4318ab6157c1d9a9e2e99f4019b967f18e7de3",
+    "native_pose_count": 120,
+    "pose_capture_byte_equal": true,
+    "fit_candidate_byte_equal": true,
+    "pose_sha256": "71d61c568141842956afc76089d001786ee3a5f5b8d82b6e7a155ccdd3e77ced",
+    "female_candidate_sha256": "f68b4401b47147070fe2b074bcfa34e0d9a1e92278b0b5914bb7ef14bc53ff2b",
+    "male_candidate_sha256": "47868a84c548379fa3576d748fc804cbbad59807ec17ae87c3a33f2b13a64f40",
+    "all_prior_numeric_metrics_match_exactly": true,
+    "scope": "Exact current native Human.build in isolated minimal fixture, original GLBs/gait/palette/actual scripts, texture images omitted for numeric extraction. Godot dummy renderer resource-disposal messages; no GDScript parse error in restored final import. No new visual claim."
+  }
 }
