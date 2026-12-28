@@ -716,7 +716,7 @@ static func _guide_stage(id: String, who: String) -> Dictionary:
 		return {"who": who, "text": L.t("GD_GATHER"), "port": "", "tab": "life", "quest": ""}
 	if id == "make":
 		return {"who": who, "text": L.t("GD_MAKE"), "port": "", "tab": "life", "quest": ""}
-	return {"who": who, "text": L.t("GD_BATTLE"), "port": "", "tab": "map", "quest": ""}
+	return {"who": who, "text": L.t("GD_BATTLE"), "port": "", "tab": "map", "quest": "", "intro_stage": id}
 
 static func _guide_quest(row: Dictionary) -> Dictionary:
 	var q: Dictionary = row.q
