@@ -6,11 +6,23 @@
 사용: python3 goods3d_gen.py <TripoSR 폴더> <원화 폴더> <출력 폴더> [상품 id ...]
   상품 id 를 안 주면 data/goods3d_queue.json 의 순서대로(SHARD/SHARDS 환경변수로 나눠 돌림).
 각 상품: out/<id>.glb, out/<id>.json(원화 sha256·모델·설정·삼각형 수·걸린 시간).
+선택: GOODS3D_SOURCE_MODE=rgb_white GOODS3D_MATTE_REVIEW=검수표.json; 새 원화 직행 ID, 미검수는 HOLD.
 """
 import hashlib, json, os, sys, time
 
 tsr_dir, art_dir, out_dir = sys.argv[1], sys.argv[2], sys.argv[3]
 ids = sys.argv[4:]
+SOURCE_MODE = os.environ.get('GOODS3D_SOURCE_MODE', 'legacy_alpha')
+if SOURCE_MODE not in ('legacy_alpha', 'rgb_white'):
+    raise ValueError('Unknown GOODS3D_SOURCE_MODE: ' + SOURCE_MODE)
+# Opt-in only: new RGB sources require explicit per-image reviewed matte receipts.
+# Legacy default does not import or execute the new adapter.
+if SOURCE_MODE == 'rgb_white':
+    from goods3d_source import resolve_art, prepared_rgba, MatteHold
+    review_path = os.environ.get('GOODS3D_MATTE_REVIEW', '')
+    MATTE_REVIEW = json.load(open(review_path, encoding='utf-8')) if review_path else {}
+    if not isinstance(MATTE_REVIEW, dict):
+        raise ValueError('GOODS3D_MATTE_REVIEW must map exact goods IDs to reviewed receipts')
 proj = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, tsr_dir)
 os.makedirs(out_dir, exist_ok=True)
@@ -36,9 +48,12 @@ if not ids:
     ids = [g for i, g in enumerate(q) if i % shards == shard]
 
 torch.set_num_threads(max(1, os.cpu_count() or 1))
-model = TSR.from_pretrained('stabilityai/TripoSR', config_name='config.yaml', weight_name='model.ckpt')
-model.renderer.set_chunk_size(8192)
-model.to('cpu')
+if SOURCE_MODE == 'legacy_alpha':
+    model = TSR.from_pretrained('stabilityai/TripoSR', config_name='config.yaml', weight_name='model.ckpt')
+    model.renderer.set_chunk_size(8192)
+    model.to('cpu')
+else:
+    model = None  # an unreviewed RGB batch must HOLD without loading the model
 
 
 def art_key(gid):
@@ -292,15 +307,23 @@ _pp = os.path.join(proj, 'data/goods3d_params.json')
 PRIOR = json.load(open(_pp)) if os.path.isfile(_pp) else {}
 
 
-def build(gid, src, cand):
-    im = resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])
-    rgba = np.array(im).astype(np.float32) / 255.0
+def input_rgba(src, cand, prepared=None):
+    # Both inference and bake use this exact resize path; legacy expression unchanged.
+    im = resize_foreground(Image.open(src).convert('RGBA') if prepared is None else prepared.copy(), cand['fg'])
+    return np.array(im).astype(np.float32) / 255.0
+
+
+def build(gid, src, cand, prepared=None):
+    rgba = input_rgba(src, cand, prepared)
     a = rgba[:, :, :3] * rgba[:, :, 3:4] + (1 - rgba[:, :, 3:4]) * 0.5
     with torch.no_grad():
         codes = model([Image.fromarray((a * 255.0).astype(np.uint8))], device='cpu')
     mesh = model.extract_mesh(codes, True, resolution=MC_RES)[0]
     info = {'tris_raw': len(mesh.faces), 'backdrop_faces_removed': 0, 'art_projected_vertices': 0}
-    if cand['strip']:
+    if prepared is not None:
+        info['input_rgba_sha256'] = hashlib.sha256(rgba.tobytes()).hexdigest()
+    # Legacy strip keeps only largest part; explicit RGB mode never runs it.
+    if cand['strip'] and prepared is None:
         mesh, info['backdrop_faces_removed'] = strip_backdrop(mesh)
     if SMOOTH > 0:   # 울퉁불퉁한 표면 결 줄이기(Taubin: 부피 줄어듦 없이)
         import trimesh
@@ -313,25 +336,49 @@ def build(gid, src, cand):
 
 done = []
 for gid in ids:
-    src = os.path.join(art_dir, art_key(gid) + '.png')
+    prepared, source_meta = None, None
+    src = os.path.join(art_dir, art_key(gid) + '.png') if SOURCE_MODE == 'legacy_alpha' else str(resolve_art(art_dir, gid, art_key, SOURCE_MODE))
     if not os.path.isfile(src):
         print('GOODS3D_NO_ART', gid); continue
+    if SOURCE_MODE == 'rgb_white':
+        try:
+            prepared, source_meta = prepared_rgba(src, SOURCE_MODE, MATTE_REVIEW.get(gid))
+        except (MatteHold, OSError, ValueError) as e:
+            print('GOODS3D_MATTE_HOLD', gid, str(e), flush=True); continue
+        if model is None:
+            model = TSR.from_pretrained('stabilityai/TripoSR', config_name='config.yaml', weight_name='model.ckpt')
+            model.renderer.set_chunk_size(8192)
+            model.to('cpu')
     t0 = time.time()
-    order = ([PRIOR[gid]] if gid in PRIOR else []) + [c for c in CANDS if c != PRIOR.get(gid)]
+    if SOURCE_MODE == 'legacy_alpha':
+        order = ([PRIOR[gid]] if gid in PRIOR else []) + [c for c in CANDS if c != PRIOR.get(gid)]
+    else:
+        # Legacy tuning receipts were evaluated on different alpha source/strip semantics.
+        # Do not reuse them or drop detached ingredients via largest-mesh filtering.
+        order = [{'fg': x, 'strip': False} for x in dict.fromkeys([FG, 0.75, 0.95])]
     tried = []; best = None
     for k, cand in enumerate(order):
-        mesh, info = build(gid, src, cand)
+        mesh, info = build(gid, src, cand, prepared)
         tried.append({'id': f"fg{cand['fg']}-strip{int(bool(cand['strip']))}", 'params': cand, 'score': info['score'], 'iou': info['iou']})
         if best is None or info['score'] > best[1]['score']:
             best = (mesh, info, cand)
         if info['score'] >= TUNE_BELOW:
             break
     mesh, info, cand = best
+    if source_meta is not None and hashlib.sha256(open(src, 'rb').read()).hexdigest() != source_meta['source_sha256']:
+        print('GOODS3D_MATTE_HOLD', gid, 'RGB source changed during inference', flush=True); continue
     high = mesh.copy()
     mesh = decimate(mesh, MAX_TRIS)
     if TEX > 0:
+        if prepared is not None:
+            art_rgba = input_rgba(src, cand, prepared)
+            bake_sha = hashlib.sha256(art_rgba.tobytes()).hexdigest()
+            if bake_sha != info['input_rgba_sha256']:
+                print('GOODS3D_MATTE_HOLD', gid, 'RGB inference/bake input mismatch', flush=True); continue
+            info['bake_input_rgba_sha256'] = bake_sha
         try:
-            art_rgba = np.array(resize_foreground(Image.open(src).convert('RGBA'), cand['fg'])).astype(np.float32) / 255.0
+            if prepared is None:
+                art_rgba = input_rgba(src, cand, prepared)
             mesh = bake_texture(mesh, high, art_rgba, TEX, roughness_of(gid), HINTS.get(gid, {}).get('back'))
             info['roughness'] = roughness_of(gid)
             info['texture'] = TEX
@@ -342,9 +389,11 @@ for gid in ids:
     mesh.export(os.path.join(out_dir, gid + '.glb'))
     meta = {'good': gid, 'art': os.path.basename(src), 'art_sha256': hashlib.sha256(open(src, 'rb').read()).hexdigest(),
             'model': 'stabilityai/TripoSR (MIT)', 'mc_resolution': MC_RES, 'smooth': SMOOTH, 'tris': len(mesh.faces),
-            'chosen': cand, 'candidates': tried, 'used_prior': gid in PRIOR, **info,
+            'chosen': cand, 'candidates': tried, 'used_prior': gid in PRIOR if SOURCE_MODE == 'legacy_alpha' else False, **info,
             'seconds': round(time.time() - t0, 1),
             'license_note': 'AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상'}
+    if source_meta is not None:
+        meta.update(source_meta)
     json.dump(meta, open(os.path.join(out_dir, gid + '.json'), 'w'), ensure_ascii=False, indent=1)
     done.append(gid)
     print('GOODS3D_OK', gid, meta['tris'], meta['score'], len(tried), meta['seconds'], flush=True)
