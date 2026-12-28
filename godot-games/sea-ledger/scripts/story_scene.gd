@@ -362,16 +362,17 @@ func _show(i: int) -> void:
 	rest = 0.0
 	for c in opts.get_children():
 		c.queue_free()
-	hint.text = ""
+	hint.text = L.t("NAR_PROGRESS", {"n": at + 1, "all": pages.size()})
 
 
 func _finish_line() -> void:
 	typing = false
 	body.visible_characters = -1
 	if at < pages.size() - 1:
-		hint.text = L.t("QS_TAP_NEXT") + "  %d / %d" % [at + 1, pages.size()]
+		hint.text = L.t("QS_TAP_NEXT") + "  ·  " + L.t("NAR_PROGRESS", {"n": at + 1, "all": pages.size()})
 		return
 	if picked < 0 and not (spec.get("choices", []) as Array).is_empty():
+		hint.text = L.t("NAR_DECISION")
 		var into: Container = opts
 		if int(spec.get("cols", 1)) > 1:   # 고를 것이 많으면 여러 칸으로
 			into = GridContainer.new()
@@ -536,7 +537,9 @@ func _next() -> void:
 static func of_story(e: Dictionary) -> Dictionary:
 	var F = load("res://scripts/faces.gd")
 	var f: Texture2D = F.npc(str(e.npc), str(e.port), " ".join(e.lines))
-	var out := {"title": str(e.title), "chapter": str(e.get("chapter", "")) if e.get("chapter") != null else GameState.port_name(GameState.port_id), "mood": ART.get(str(e.art), "calm"), "cine": "port", "pages": [], "choices": []}
+	var place := GameState.port_name(str(e.port)) if e.get("port") != null else GameState.port_name(GameState.port_id)
+	var chapter := str(e.chapter) if e.get("chapter") != null else ""
+	var out := {"title": str(e.title), "chapter": L.t("NAR_PORT_CONTEXT", {"chapter": chapter, "port": place}) if chapter != "" else place, "mood": ART.get(str(e.art), "calm"), "cine": "port", "pages": [], "choices": []}
 	for l in e.lines:
 		var said: bool = str(l).contains("\"")
 		out.pages.append({"who": str(e.npc), "role": "", "face": f, "text": str(l)} if said or out.pages.size() > 0 else {"who": "", "face": null, "text": str(l)})
