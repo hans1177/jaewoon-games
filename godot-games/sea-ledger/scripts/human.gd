@@ -232,6 +232,37 @@ const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "
 func _worn() -> float:
 	return clampf(float(look.get("wear", WEAR.get(look.outfit, 0.6))), 0.0, 1.0)
 
+## Exact existing Godot male garment UV ranges, derived from original skinned mesh.
+## Only these six active pieces use unique diffuse/normal/roughness maps; dyes,
+## wear, drape, all source geometry/UV/skin/animations unchanged. The old shared
+## maps remain for every other piece and material (including female garments).
+const ACTIVE_GARMENT_BAKES := {
+	"jerkin": ["leather", Vector4(-0.0579400063, -7.0774002075, 0.1232759953, 0.1241372600)],
+	"jerkin_skirt": ["leather", Vector4(-0.1659180820, -0.8535983562, 0.1435016990, 0.5266461968)],
+	"coat": ["velvet", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
+	"coat_skirt": ["velvet", Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900)],
+	"doublet": ["satin", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in": ["satin", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
+}
+func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
+	if look.sex != "m" or not ACTIVE_GARMENT_BAKES.has(n):
+		return
+	var entry: Array = ACTIVE_GARMENT_BAKES[n]
+	if entry[0] != kind:
+		return
+	var prefix := "bake_%s_m_" % n
+	var d := tex(prefix + "dif.jpg")
+	var no := tex(prefix + "nor.jpg")
+	var r := tex(prefix + "rou.jpg")
+	if d == null or no == null or r == null:
+		return
+	fm.set_shader_parameter("tex", d)
+	fm.set_shader_parameter("nor", no)
+	fm.set_shader_parameter("rou", r)
+	fm.set_shader_parameter("bake_uv", entry[1])
+	if not n.ends_with("_skirt"):
+		fm.set_shader_parameter("own_k", 0.0)
+
 func _cloth_mat(kind: String, c: Color, scale_: float) -> Material:
 	if kind == "mesh": return fabric(kind, c, scale_)
 	var m := _shader("cloth")
@@ -496,14 +527,18 @@ func apply() -> void:
 			_mat(n, metal(on[n]))
 		else:
 			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson", "loose_top"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
-			if n.ends_with("_skirt") or str(on[n][0]).contains(":"): _mat(n, _sway_mat(n, on[n][0], dc, on[n][2]))
+			var fm: Material
+			if n.ends_with("_skirt") or str(on[n][0]).contains(":"):
+				fm = _sway_mat(n, on[n][0], dc, on[n][2])
 			else:
-				var fm := _cloth_mat(on[n][0], dc, on[n][2])
+				fm = _cloth_mat(on[n][0], dc, on[n][2])
 				var own := tex("%s_%s_nor.jpg" % [str(n).trim_suffix("_in"), look.sex])   # 그 옷만의 주름 노멀맵(1024)이 있으면 쓴다
 				if own != null and fm is ShaderMaterial:
 					fm.set_shader_parameter("own", own)
 					fm.set_shader_parameter("own_k", 1.0)
-				_mat(n, fm)
+			if fm is ShaderMaterial:
+				_active_garment_bake(n, str(on[n][0]), fm)
+			_mat(n, fm)
 	var sk: Array = SKINS[int(look.skin)]
 	var b := _shader("human_skin")
 	b.set_shader_parameter("light_tex", tex("skin_%s_%s.jpg" % [sx, "asia" if float(w.get("asian", 0.0)) > 0.5 else "light"]))

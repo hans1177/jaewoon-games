@@ -1,0 +1,41 @@
+{
+  "species": "Scomber scombrus (Atlantic mackerel)",
+  "sourceReferenceSha256": "4d941f1c3c5a2077cf2c9f08c5329ff30e30e277739dc586e243546718c4c88c",
+  "sourceReferenceLibrary": "libfile_d463d454575881919f0bbf2e4c81458e",
+  "created": "Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions",
+  "license": "PROJECT_ORIGINAL_ART",
+  "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
+  "noRobloxSource": true,
+  "triangles": 1823,
+  "meshes": 1,
+  "materialSurfaces": 3,
+  "sourceMeshParts": 21,
+  "bones": 15,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "bodyTexture": "1024x512 circumferential side/top bake",
+  "finTexture": "1024x418 nearest-filled side projection",
+  "normalTexture": "512x256 band-limited source scale detail",
+  "status": "REVIEW_ONLY",
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
+  "glbSha256": "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350",
+  "bytes": 633960
+}
