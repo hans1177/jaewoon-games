@@ -2240,8 +2240,8 @@ CI_COIN,"내 돈","My money","所持金","我的钱"
 CI_CRATE,"내 화물칸","My hold","積荷","我的货舱"
 CI_DAY,"날짜와 기한","Date and deadlines","日付と期限","日期与期限"
 CI_HULL,"배 상태","Ship condition","船の状態","船况"
-CI_CREW,"배 상태","Ship condition","船の状態","船况"
-CI_FOOD,"배 상태","Ship condition","船の状態","船况"
+CI_CREW,"동료 배치","Crew stations","仲間の配置","伙伴岗位"
+CI_FOOD,"선장·동료 소지품","Captain & crew items","船長と仲間の持ち物","船长与伙伴物品"
 CI_DEBT,"빚","Debt","借金","债务"
 CI_NOTRADE,"여기서 남는 장사가 안 보여. 가까운 항구로 가 보자.","No good trade here. Try a nearby port.","ここでは儲からない。近くの港へ行こう。","这里没有赚头，去附近的港口看看。"
 CI_SHIP,"선체가 낮으면 싸움에서 위험하고, 보급이 떨어지면 멀리 못 가.","A weak hull is risky in battle; without supplies you cannot sail far.","船体が低いと戦いで危険、補給がないと遠くへ行けない。","船体低战斗危险，补给不足走不远。"
@@ -2286,3 +2286,9 @@ FV_END_EDGE,투척 판정 절반 {n}회,Half catch from cast: {n},投網判定�
 FV_END_TENSION,초록 유지 부족 {n}회,Low green time: {n},緑維持不足 {n}回,绿色区维持不足 {n}次
 FT_SWAP_BUSY,회수를 마친 뒤 도구를 바꿔!,Finish hauling before switching!,回収後に道具を替えよう！,收网后再换工具！
 FT_AIM_WATER,물 위를 눌러 던져!,Tap the water to cast!,水面を押して投げよう！,点击水面投掷！
+PI_TITLE,선장·동료 소지품,Captain & crew items,船長と仲間の持ち物,船长与伙伴物品
+PI_SUPPLIES,선박 보급 {n}/{max},Ship supplies {n}/{max},船の補給 {n}/{max},船舶补给 {n}/{max}
+PI_NO_OWNED,개인 장비 보유 기록 없음,No personal equipment ownership recorded,個人装備の所持記録なし,没有个人装备持有记录
+PI_COMPANION_NOTE,동료별 장비 보유 및 교체는 아직 지원되지 않습니다.,Companion item ownership and changing gear are not available yet.,仲間ごとの装備所持・変更はまだ利用できません。,暂不支持伙伴装备持有及更换。
+PI_APPEARANCE,저장된 외형 설정 (소유 아이템 아님),Saved appearance (not owned items),保存済み外観（所持品ではない）,已保存外观（非持有物品）
+PI_NO_LOOK,표시할 수 있는 저장된 외형 설정이 없습니다.,No saved appearance can be shown here.,表示できる保存済み外観がありません。,没有可在此显示的已保存外观。
