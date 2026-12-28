@@ -23,7 +23,7 @@ on:
       art_cfg:
         description: '그림 부서가 그릴 목록: char_design.json(문화권 의상) / goods_art.json(교역품 원화) / creature_art.json(괴물·들짐승 참고 시트) / humanoid_art.json(사람형 괴물 정면) / sea_art.json(바다 전설 괴수)'
         type: choice
-        options: [char_design.json, goods_art.json, creature_art.json, humanoid_art.json, sea_art.json]
+        options: [char_design.json, goods_art.json, creature_art.json, humanoid_art.json, sea_art.json, knowledge_art.json]
         default: char_design.json
       goods3d:
         description: '교역품 3D 제작부(무료 공개 모델 TripoSR, CPU)로 원화→3D 재제작'
@@ -679,15 +679,18 @@ jobs:
     if: ${{ !inputs.review_only && (github.event_name == 'schedule' || inputs.char_design) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 130
+    concurrency:
+      group: ${{ (github.event_name == 'schedule' || inputs.art_cfg == 'knowledge_art.json') && 'sea-ledger-knowledge-art-slot' || format('sea-ledger-char-{0}-{1}', github.run_id, matrix.shard) }}
+      cancel-in-progress: false
     strategy:   # 수동 실행은 6대로 나눠 서로 다른 것을 그린다(공개 저장소라 무료), 정기 실행은 1대
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.char_design && '[0,1,2,3,4,5]' || '[0]') }}
+        shard: ${{ fromJSON(inputs.char_design && inputs.art_cfg != 'knowledge_art.json' && '[0,1,2,3,4,5]' || '[0]') }}
     env:
       PROJ: godot-games/sea-ledger
       ART_CFG: ${{ inputs.art_cfg || 'creature_art.json' }}
       CHAR_SHARD: ${{ matrix.shard }}
-      CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
+      CHAR_SHARDS: ${{ inputs.char_design && inputs.art_cfg != 'knowledge_art.json' && 6 || 1 }}
       SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
     steps:
       - uses: actions/checkout@v4
@@ -695,13 +698,30 @@ jobs:
           persist-credentials: false
           sparse-checkout: godot-games/sea-ledger/tools
           sparse-checkout-cone-mode: true
+      - name: Authoritative one-shot missing card preflight (schedule fallback creature)
+        id: knowledge_preflight
+        if: ${{ github.event_name == 'schedule' || inputs.art_cfg == 'knowledge_art.json' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=manual; if [ "$GITHUB_EVENT_NAME" = schedule ]; then mode=schedule; fi
+          python3 "$PROJ/tools/knowledge_art_gate.py" preflight --config "$PROJ/tools/knowledge_art.json" --work "$RUNNER_TEMP/knowledge-min-chalk" --mode "$mode"
       - name: Restore image model cache
+        if: ${{ steps.knowledge_preflight.outputs.run_creator != 'false' && steps.knowledge_preflight.outputs.knowledge_selected != 'true' }}
         uses: actions/cache@v4
         with:
           path: ~/sdcpp
           key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v2-portable
           restore-keys: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
+      - name: Restore existing image model cache for one-shot knowledge (read only)
+        if: ${{ steps.knowledge_preflight.outputs.knowledge_selected == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/sdcpp
+          key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v2-portable
+          restore-keys: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
       - name: Build stable-diffusion.cpp (CPU) and fetch free models
+        if: ${{ steps.knowledge_preflight.outputs.run_creator != 'false' }}
         run: |
           set -euo pipefail
           D=~/sdcpp; mkdir -p "$D"; cd "$D"
@@ -723,10 +743,13 @@ jobs:
           [ -s vae.safetensors ] || curl -fsSL --retry 3 -o vae.safetensors "$3"
           sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
       - name: Generate concept sheets
+        id: concept_generate
+        if: ${{ steps.knowledge_preflight.outputs.run_creator != 'false' }}
         run: |
           pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3 || echo "채점 도구 설치 실패 → 한 장만 뽑음"
           CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fetch exposure-check model (Gemma 3 4B)
+        if: ${{ steps.knowledge_preflight.outputs.run_creator != 'false' }}
         run: |
           # 저장 공간에서 밀려나면 검사를 못 해 전부 보류되던 문제 → 없으면 그 자리에서 받는다
           set -euo pipefail
@@ -737,6 +760,7 @@ jobs:
           curl -fsSL --retry 3 -o model.gguf "$H/gemma-3-4b-it-Q4_K_M.gguf"; curl -fsSL --retry 3 -o mmproj.gguf "$H/mmproj-model-f16.gguf"
           ls -la bin/llama-mtmd-cli model.gguf mmproj.gguf
       - name: Exposure check, publish, report to board
+        if: ${{ steps.knowledge_preflight.outputs.run_creator != 'false' && steps.knowledge_preflight.outputs.knowledge_selected != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -782,8 +806,32 @@ jobs:
           body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 통과분 프롬프트·시드: meta.json(Actions 결과물)_"
           printf '%s\n' "$body" > char_board.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@char_board.md -q .html_url
+      - name: Existing exposure check for raw and exact WebP pixels; publish review-only
+        id: knowledge_exposure_publish
+        if: ${{ steps.knowledge_preflight.outputs.knowledge_selected == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          V=~/openai-local
+          W="$RUNNER_TEMP/knowledge-min-chalk"
+          python3 "$PROJ/tools/knowledge_art_gate.py" screen-prepare --out concepts --proof "$CARD_MISSING_PROOF_FILE" --work "$W"
+          for img in concepts/_raw/min_chalk.png "$W/webp-screen.png"; do
+            [ -x "$V/bin/llama-mtmd-cli" ] && [ -s "$V/model.gguf" ] && [ -s "$V/mmproj.gguf" ]
+            env -u GH_TOKEN -u GITHUB_TOKEN LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$img" \
+              -p "Does this image show any person nude, topless, in underwear, or with an exposed chest? Answer only YES or NO." -n 4 -t "$(nproc)" --temp 0 2>/dev/null |
+              python3 -c 'import sys; raise SystemExit(0 if sys.stdin.buffer.read().strip() == b"NO" else 1)'
+          done
+          python3 "$PROJ/tools/knowledge_art_gate.py" publish --out concepts --proof "$CARD_MISSING_PROOF_FILE" --work "$W" --screened both-NO
+      - name: Record terminal one-shot HOLD without retry
+        if: ${{ always() && steps.knowledge_preflight.outputs.knowledge_selected == 'true' && (steps.concept_generate.outcome != 'success' || steps.knowledge_exposure_publish.outcome != 'success') }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 "$PROJ/tools/knowledge_art_gate.py" finish --proof "$CARD_MISSING_PROOF_FILE" --work "$RUNNER_TEMP/knowledge-min-chalk" --generation "${{ steps.concept_generate.outcome }}" --exposure "${{ steps.knowledge_exposure_publish.outcome }}"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && steps.knowledge_preflight.outputs.knowledge_selected != 'true' && steps.knowledge_preflight.outputs.run_creator != 'false' }}
         with:
           name: char-design-${{ github.run_number }}-${{ matrix.shard }}
           path: |
