@@ -42,6 +42,10 @@ const JOBS := {
 ## 손 모양: down 손바닥 아래 · in 안쪽 · up 위 · pen 붓 쥠 · high 손 들기 · pray 합장
 const HANDS := {
 	"knead": [1.3, Vector3(0, 0.90, 0.44), [[0, -0.09, 0.06, -0.06], [0.45, -0.07, 0.0, 0.14], [0.6, -0.07, 0.01, 0.13]], "same", "down", "down", [[0, 0.30, 0, 0], [0.5, 0.50, 0, 0]], {}],
+	# 강아지에게 내민 손은 움직이지 않고 기다렸다가, 손바닥을 펴고 천천히 머리를 쓰다듬는다.
+	"pet_offer": [3.2, Vector3(-0.08, 0.54, 0.48), [[0, 0, 0, 0], [0.5, 0.0, 0.004, 0.003]], "same", "up", "down", [[0, 0.64, 0.04, 0.0], [0.5, 0.66, 0.025, 0.0]], {"hip": Vector3(0, -0.46, -0.14)}],
+	"pet_stroke": [2.1, Vector3(-0.06, 0.54, 0.46), [[0, 0, 0.020, -0.025], [0.28, 0.01, 0.005, 0.035], [0.55, 0, 0.013, -0.02], [0.82, -0.008, 0.038, -0.045]], "same", "down", "down", [[0, 0.67, 0.04, 0.0], [0.5, 0.69, 0.025, 0.0]], {"hip": Vector3(0, -0.46, -0.14)}],
+	"pet_rest": [3.6, Vector3(-0.16, 0.49, 0.24), [[0, 0, 0, 0], [0.5, 0.002, 0.004, 0]], "same", "down", "down", [[0, 0.52, 0.03, 0], [0.5, 0.54, 0.025, 0]], {"hip": Vector3(0, -0.43, -0.14)}],
 	"scrub": [0.95, Vector3(0, 0.44, 0.52), [[0, -0.16, 0.0, -0.06], [0.25, -0.05, 0.0, 0.04], [0.5, 0.05, 0.0, -0.02], [0.75, -0.06, 0.0, -0.12]], [[0, 0.20, 0.01, -0.02]], "down", "down", [[0, 0.58, 0.10, 0], [0.5, 0.60, -0.10, 0]], {"hip": Vector3(0, -0.40, -0.16)}],
 	"stir": [1.7, Vector3(0, 1.02, 0.42), [[0, -0.12, 0.06, 0.0], [0.25, -0.03, 0.06, 0.09], [0.5, 0.06, 0.06, 0.0], [0.75, -0.03, 0.06, -0.09]], [[0, 0.24, -0.06, -0.12]], "down", "down", [[0, 0.22, 0.06, 0], [0.5, 0.24, -0.06, 0]], {"prop": "ladle"}],
 	"write": [2.6, Vector3(0, 1.10, 0.33), [[0, -0.05, 0.035, 0.04], [0.10, -0.04, 0.045, 0.06], [0.20, -0.02, 0.035, 0.03], [0.30, 0.0, 0.045, 0.05], [0.42, 0.02, 0.035, 0.03], [0.55, 0.05, 0.04, 0.05], [0.70, 0.02, 0.08, 0.02], [0.85, -0.10, 0.07, 0.0]], [[0, 0.09, -0.02, 0.0], [0.5, 0.09, -0.015, 0.0]], "pen", "up", [[0, 0.14, 0, 0], [0.5, 0.16, 0, 0]], {"prop": "book"}],
@@ -130,6 +134,7 @@ var out_ := {}
 var tool_x := Transform3D.IDENTITY   # 도구 자리(골격 기준)
 var tool_on := false
 var aim := Vector3.INF      # 닿을 곳을 따로 정할 때(몸 기준)
+var pet_gaze := Vector3.INF   # 입양 장면만: 손의 목표와 눈길을 따로 둔다
 static var _lines := {}
 signal struck(name: String)
 
@@ -211,7 +216,7 @@ func tick(d: float) -> void:
 	elif ph >= 1.0:
 		ph -= 1.0
 		laps += 1
-		if laps > 5 and not job.has("fl") and randf() < 0.16 and not jname.begins_with("fish"):   # 허리를 펴고 숨을 고른다
+		if laps > 5 and not job.has("fl") and randf() < 0.16 and not jname.begins_with("fish") and not jname.begins_with("pet_"):   # 허리를 펴고 숨을 고른다
 			laps = -1
 			_rest_t = randf_range(1.6, 3.0)
 	var at: Vector3 = aim if aim != Vector3.INF else job.aim
@@ -228,6 +233,7 @@ func tick(d: float) -> void:
 	_stand_legs()
 	_body(d)
 	gaze = man.global_transform * (at + (Vector3(0, -0.1, 0.1) if not (jname.begins_with("fish") or job.get("far", false)) else Vector3(0, -0.05, 6.0))) if breath < 0.3 else Vector3.INF
+	if jname.begins_with("pet_") and pet_gaze != Vector3.INF: gaze = pet_gaze
 	_torso(d, "idle")
 	_hands(at, d)
 	for s in ["l", "r"]: _arm(s)
@@ -298,6 +304,14 @@ func _put(s: String, at: Vector3, f: Vector3, p: Vector3) -> void:
 	pole[s] = _side(s, Vector3(0.72, -0.62, -0.30))
 
 func _hands(at: Vector3, d: float) -> void:
+	if jname.begins_with("pet_"):
+		# 왼손은 무릎 가까이에서 몸을 받치고, 오른손의 손바닥만 실제 목표에 닿게 한다.
+		var f: Vector3 = _side("r", GRIPS[job.rg][0]).normalized()
+		var p: Vector3 = _side("r", GRIPS[job.rg][1])
+		var point := at + _soft("pet_r", _val("r", ph), d)
+		_put("r", point - f * float(hand0.rlen) * 0.80, f, p)
+		_put("l", Vector3(0.21, 0.49, 0.22), Vector3(0.02, -0.24, 0.97).normalized(), Vector3(0, -1, -0.08))
+		return
 	if job.has("tool"):
 		var tl: Array = job.tool
 		var tip := _soft("tip", _val("tip", ph), d)

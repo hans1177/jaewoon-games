@@ -169,7 +169,8 @@ func _pet() -> void:
 	if not Beast.has("dog") or own.is_empty(): return   # 첫 의뢰에서 친해진 강아지만 함께 싸운다(오너 2026-12-27 22:31)
 	var b: Node3D = Beast.new()
 	world.add_child(b)
-	b.build("dog", 5 if low else 12, Color(load("res://scripts/puppy_view.gd").COATS[clampi(int(own.get("coat", 0)), 0, 3)]))
+	b.build("dog", 5 if low else 12)
+	load("res://scripts/puppy_view.gd").apply_coat(b, int(own.get("coat", 0)))
 	b.fx = hero
 	b.body.ground = ex.ground
 	b.position = hero.position + Vector3(-1.4, 0, 0.8)

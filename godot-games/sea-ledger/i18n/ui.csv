@@ -485,6 +485,25 @@ KN_ERA,"★ 시대가 바뀌었다: {name}! {story} (명성 +{fame}, +{coins}코
 KN_BLOCKED,아직 이어 설명할 수 없네. {name}: 먼저 {need}을(를) 이해해야 해요,Can't explain yet. {name}: first understand {need},まだ説明できない。{name}：先に{need}を理解する必要があります,还无法说明。{name}：需先理解{need}
 KN_CLOSED,{name}: 이 학문은 아직 열리지 않았어요(뿌리 학문 지식이 더 필요),{name}: this field isn't open yet (needs more root knowledge),{name}：この学問はまだ開かれていません,{name}：该学科尚未开放（需更多基础知识）
 KN_NONE,새로 보고할 발견이 없네. 더 탐험하고 오게.,Nothing new to report. Explore more.,新しく報告する発見はない。もっと探検してきなさい。,没有新的发现可报告。再去探索吧。
+KRP_EXAMINE,학자가 발견 기록을 살펴봅니다,The scholar examines your findings,学者が発見の記録を調べています,学者正在查阅发现记录
+KRP_ACCEPTED,보고 인정 · 지식 이해,Report accepted · Knowledge understood,報告を承認・知識を理解,报告获认可 · 理解知识
+KRP_PREV,이전,Previous,前へ,上一项
+KRP_NEXT,다음 발견,Next finding,次の発見,下一项发现
+KRP_SKIP,연출 건너뛰기,Skip reveal,演出をスキップ,跳过演出
+KRP_PAGE,발견 기록 {n}/{all},Finding {n}/{all},発見の記録 {n}/{all},发现记录 {n}/{all}
+KRP_REACTION,학자의 소견,Scholar’s assessment,学者の所見,学者意见
+KRP_SCHOLAR,“{name}” 기록은 {disc} 연구에 도움이 되겠군요.,Your record of {name} will aid our studies in {disc}.,「{name}」の記録は{disc}の研究に役立ちそうです。,“{name}”的记录将有助于{disc}研究。
+KRP_EVIDENCE,발견 경위,Discovery record,発見の経緯,发现经过
+KRP_NEXT_STUDY,이어서 탐구할 지식,Related lines of inquiry,次に探究できる知識,后续探究
+KRP_NO_NEXT,이 기록을 선행 조건으로 삼는 미완료 지식은 없어요. 다른 발견이나 학회 연구도 확인해 보세요.,No unfinished knowledge needs this finding. Explore other findings or academy research.,この記録を前提とする未習得の知識はありません。他の発見や学会研究も見てみましょう。,没有以此记录为前提的未完成知识。可以看看其他发现或学会研究。
+KRP_READY,{name} · 지금 보고 가능,{name} · Ready to report,{name}・今すぐ報告可能,{name} · 现可报告
+KRP_FIND_AT,{name} · {port} / {site}에서 탐험할 수 있어요.,{name} · Explore at {site} in {port}.,{name}・{port}の{site}を探索できます。,{name} · 可前往{port}的{site}探索。
+KRP_FIND,{name} · 아직 미발견. 지식 계통에서 조건을 확인하세요.,{name} · Not yet discovered. Check the knowledge tree for requirements.,{name}・未発見。知識系統で条件を確認しましょう。,{name} · 尚未发现。请在知识树查看条件。
+KRP_RESEARCH,{disc} · 학회 연구,{disc} · Academy research,{disc}・学会研究,{disc} · 学会研究
+KRP_FIND_SCHOLAR,이 항구의 학자는 {disc} 전공이 아니에요. 다른 항구의 학자를 찾아보세요.,The scholar here does not specialise in {disc}. Seek one at another port.,この港には{disc}の専門の学者がいません。他港で探しましょう。,本港没有专攻{disc}的学者。请前往其他港口寻找。
+KRP_PAPER_READY,이 항구 학자와 {disc} 공동 논문을 발표할 수 있어요. 항구 서재의 학회에서 시작하세요.,A joint paper in {disc} is available here. Start it in the port academy.,この港で{disc}の共同論文を発表できます。書斎の学会から始めましょう。,本港可发表{disc}共同论文。请在港口书斋的学会开始。
+KRP_TECH_OPEN,관련 기술 후보: {tech} · 연구 단계가 올라야 기술 도입을 시도해요.,Related technology: {tech} · It requires a research-level increase.,関連技術候補：{tech}・研究段階の上昇が必要です。,相关技术候选：{tech} · 需要提升研究等级。
+KRP_TECH_BLOCK,관련 기술 후보: {tech} · 앞선 기술과 연구 단계가 더 필요해요.,Related technology: {tech} · Prerequisite technologies and a research-level increase are needed.,関連技術候補：{tech}・前提技術と研究段階がさらに必要です。,相关技术候选：{tech} · 还需前置技术和研究等级。
 TAB_EXPLORE,탐험,Explore,探検,探险
 EX_HEAD,{port} 둘레의 탐험지 {n}곳 · 모험 레벨 {lv},{n} sites around {port} · Adventure Lv.{lv},{port}周辺の探検地 {n}か所 · 冒険Lv.{lv},{port}周边探险地 {n}处 · 冒险等级{lv}
 EX_LINE,{days}일 · 보급품 {need} · 아직 못 찾은 것 {left}가지 · 발견 확률 {pct}%,{days} day(s) · {need} supplies · {left} left to find · {pct}% chance,{days}日 · 補給品{need} · 未発見{left}種 · 発見率{pct}%,{days}天 · 补给{need} · 尚有{left}种未发现 · 发现率{pct}%
@@ -732,6 +751,34 @@ WS_NEED_CARD,「{name}」 지식이 필요해,Needs knowledge: {name},知識「{
 WS_NEED_SLOT,공방을 더 열려면 숙련이 더 필요해,More craft experience needed for another workshop,工房を増やすには経験が必要,经验不足，无法再开工坊
 WS_NEED_GOODS,원료나 가공비가 모자라,Not enough materials or money,材料か加工費が足りない,原料或加工费不足
 WS_NEED_ROOM,화물칸이 모자라,No cargo room,船倉が足りない,货舱不足
+WS_LOCAL_NONE,지역 공방 준비,Local workshop preparation,地域工房の準備,本地工坊准备
+WS_LOCAL_NONE_DESC,{port}의 현지 원료에 맞는 기존 가공법을 아직 찾지 못했어.,No existing local recipe is available in {port} yet.,{port}の原料に合う既存の加工法がまだ見つからない。,尚未找到适合{port}本地原料的现有工艺。
+WS_LOCAL_WAIT,지역 공방 준비,Prepare local workshop,地域工房の準備,准备本地工坊
+WS_LOCAL_WAIT_DESC,{port}의 {good} 가공법을 준비하자.,Prepare the {good} craft in {port}.,{port}で{good}の加工法を準備しよう。,在{port}准备{good}工艺。
+WS_LOCAL_STUDY,현지 가공 연구,Study local craft,現地加工研究,研究本地工艺
+WS_LOCAL_STUDY_DESC,{port} 서재에서 이미 발견한 {name} 지식을 활용해 {good} 가공을 연구하자.,Study {good} in {port} using your discovered knowledge of {name}.,{port}の書斎で発見済みの{name}を使い{good}の加工を研究しよう。,在{port}书房利用已发现的{name}知识研究{good}加工。
+WS_LOCAL_STUDY_OK,현지 원료와 가공 견본을 대조했어.,Compared the local material and craft samples.,現地の原料と加工見本を照らし合わせた。,已对照本地原料和加工样品。
+WS_LOCAL_ORDER,첫 지역 주문,Take sample order,最初の地域注文,接本地订单
+WS_LOCAL_ORDER_DESC,{port}에서 {market}으로 보낼 {good} 견본 주문을 받자.,Take a {good} sample order from {port} for {market}.,{port}で{market}向け{good}の見本注文を受けよう。,在{port}接受发往{market}的{good}样品订单。
+WS_LOCAL_ORDER_OK,주문을 받았어. {raw} {n}개를 준비하자.,Order taken. Prepare {n} {raw}.,注文を受けた。{raw}を{n}個用意しよう。,已接单。准备{n}个{raw}。
+WS_LOCAL_MAKE,지역 견본 제작,Make local sample,地域見本を作る,制作本地样品
+WS_LOCAL_MAKE_DESC,{port}에서 {raw} {n}개로 {good} 견본 두 상자를 만들자.,Make two sealed {good} samples in {port} with {n} {raw}.,{port}で{raw}{n}個から{good}の見本二箱を作ろう。,在{port}使用{n}个{raw}制作两箱{good}样品。
+WS_LOCAL_MAKE_OK,견본 두 상자를 봉인했어. {market}으로 가져가자.,Two samples sealed. Deliver them to {market}.,見本二箱を封印した。{market}へ運ぼう。,两箱样品已封存。运往{market}。
+WS_LOCAL_DELIVER_OK,납품 완료! {port}에 내 공방이 열렸어.,Delivered! Your workshop in {port} is open.,納品完了！{port}の工房が開いた。,交付完成！{port}工坊已开张。
+WS_LOCAL_NEED_CARD,"{name} 지식이 필요해. 발견처: {site}.","Needs {name} knowledge. Discovery site: {site}.","{name}の知識が必要。発見先：{site}。","需要{name}知识。发现地：{site}。"
+WS_LOCAL_NEED_RAW,{raw} 특산품 구매 조건을 충족하거나 원료를 확보하자.,Meet the purchase conditions for {raw} or obtain the material.,{raw}の購入条件を満たすか原料を確保しよう。,满足{raw}购买条件或取得原料。
+WS_LOCAL_NEED_EXTRA,보조 재료가 필요해: {extras}.,Additional material required: {extras}.,補助材料が必要：{extras}。,需要辅助材料：{extras}。
+WS_LOCAL_NEED_MARKET,아직 이 견본을 주문할 수 있는 알려진 항구가 없어. 새로운 항로를 알아보자.,No known eligible market for this sample yet. Discover more routes.,まだ見本の注文先となる既知の港がない。新しい航路を調べよう。,尚无已知合适的样品订单港口。探索更多航路。
+WS_LOCAL_ROUTE,주문처: {market}.,Sample market: {market}.,注文先：{market}。,订单港：{market}。
+WS_LOCAL_MATERIALS,{raw} ×{n} (견본용),{raw} ×{n} (sample materials),{raw} ×{n}（見本材料）,{raw} ×{n}（样品原料）
+WS_LOCAL_EXTRA,보조 재료: {extra} ×2.,Extra material: {extra} ×2.,補助材料：{extra} ×2。,辅助材料：{extra} ×2。
+WS_LOCAL_NEED_SCHOLAR,{port}의 학자가 연구를 도울 수 있을 때 다시 오자.,Return when a scholar in {port} can help with research.,{port}の学者が研究を手伝える時に戻ろう。,待{port}的学者可以协助研究时再来。
+WS_LOCAL_SAVE_BLOCK,공방 진행 확인,Workshop progress review,工房進行の確認,核查工坊进度
+WS_LOCAL_SAVE_BLOCK_DESC,공방 진행 기록을 확인해야 해. 기존 견본과 진행 상태는 그대로 보존했어.,The workshop record needs review. Existing samples and progress are preserved.,工房の進行記録を確認する必要がある。見本と進行状態は保持している。,需要核查工坊进度记录。现有样品与进度已保留。
+WS_LOCAL_LEVEL,이 발견처는 모험 레벨 {lv} 이상이 필요해.,The site requires adventure level {lv}.,この発見先には冒険レベル{lv}以上が必要。,该发现地需要冒险等级{lv}以上。
+WS_LOCAL_FUTURE_MARKET,자료에 있는 수요처: {future}. 아직 주문할 수는 없어.,Recorded demand: {future}. Not yet available for orders.,資料にある需要先：{future}。まだ注文は受けられない。,资料记载的需求港：{future}。暂时无法接单。
+WS_LOCAL_NEXT,우선 알려진 가까운 항구 {next} 쪽으로 이동해 항로를 넓혀 보자.,First sail toward the nearby known port {next} to extend your routes.,まず既知の近い港{next}に向かい航路を広げよう。,先驶向附近已知港口{next}，逐步拓展航路。
+WS_LOCAL_NO_HOP,현재 보급과 알려진 실제 항로만으로는 안내할 수 있는 경유 항구가 없어.,No actionable waypoint is available within your known sea routes and supplies.,現在の補給と既知の実際の航路では案内できる経由港がない。,当前补给和已知实际航线不足以推荐可行的中转港。
 CK_BOOK,요리책 {n},{n} recipes,料理帳 {n},食谱 {n}
 CK_ADD,재료 더하기,Add,材料を足す,加料
 CK_METHOD,조리법 바꾸기,Change method,調理法を変える,换做法
@@ -1967,6 +2014,7 @@ PU_COAT_0,얼룩,Patched,ぶち,花斑
 PU_COAT_1,밤빛,Chestnut,栗色,栗色
 PU_COAT_2,꿀빛,Honey,はちみつ色,蜜色
 PU_COAT_3,먹빛,Slate,墨色,墨色
+PU_COAT_4,흰빛,White,白色,白色
 PU_OK,같이 가자!,Come with me!,一緒に行こう!,一起走吧!
 PU_JOIN,{name}가 따라나섰다!,{name} joins you!,{name}がついて来た!,{name}跟你走了!
 CB_TITLE,동료 배치판,Crew stations,仲間の配置,伙伴岗位

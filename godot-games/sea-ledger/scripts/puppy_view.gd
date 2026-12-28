@@ -8,7 +8,7 @@ const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Beast = preload("res://scripts/beast.gd")
 const Work = preload("res://scripts/work_view.gd")
-const COATS := ["ffffff", "8a6a52", "e8c48c", "6a6a74"]   # 얼룩 · 밤빛 · 꿀빛 · 먹빛
+const COATS := ["ffffff", "8a6a52", "e8c48c", "6a6a74", "fffdf5"]   # 기존 색 번호 보존 · 흰빛 추가
 const FAR := [5.6, 3.9, 2.5, 1.25]                        # 네 걸음에 걸쳐 다가온다
 var small := false
 var auto := false
@@ -36,6 +36,9 @@ var say := ""
 var say_t := 0.0
 var coat := 0
 var box: Control
+var stroke := 0.0
+var pet_aim := Vector3.INF
+var petting_t := 0.0
 
 
 static func pet() -> Dictionary: return GameState.saga.get("pet", {})
@@ -45,8 +48,16 @@ static func pet() -> Dictionary: return GameState.saga.get("pet", {})
 static func make(parent: Node3D, layers: int) -> Node3D:
 	var b: Node3D = Beast.new()
 	parent.add_child(b)
-	b.build("dog", layers, Color(COATS[clampi(int(pet().get("coat", 0)), 0, 3)]))
+	b.build("dog", layers)
+	apply_coat(b, int(pet().get("coat", 0)))
 	return b
+
+
+static func apply_coat(b: Node3D, index: int) -> void:
+	var i := clampi(index, 0, COATS.size() - 1)
+	for material in b.fur:
+		material.set_shader_parameter("tint", Color(COATS[i]))
+		material.set_shader_parameter("white_coat", 1.0 if i == 4 else 0.0)
 
 
 func open(_j: Dictionary) -> void:
@@ -79,6 +90,8 @@ func open(_j: Dictionary) -> void:
 	dog.position = _spot(0) + Vector3(0.9, 0, 0)
 	dog.position.y = ex.ground(dog.position.x, dog.position.z)
 	dog.body.mood = "afraid"
+	dog.ended.connect(func(clip: String):
+		if clip == "sit" and step_ >= 1 and dog.clips.has("sit_loop"): dog.play("sit_loop", 0.35))
 	treat = MeshInstance3D.new()
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -101,12 +114,14 @@ func open(_j: Dictionary) -> void:
 	man = load("res://scripts/human.gd").new()   # 간식을 내민 나
 	ex.add_child(man)
 	man.build(l)
-	man.position = o + Vector3(-1.15, 0, 0.35)
+	man.position = o + Vector3(-0.92, 0, 0.65)
 	man.position.y = ex.ground(man.position.x, man.position.z)
-	man.rotation.y = 2.05   # 옆모습: 쪼그려 앉아 손을 내민다
+	var facing := _spot(3) - man.position
+	man.rotation.y = atan2(facing.x, facing.z)   # 발은 고정하고 눈길만 강아지를 따라간다
 	man.alive(ex.ground, true)
-	man.play("scrub", 0.0)
-	man.pace = 0.0
+	man.play("pet_offer", 0.35)
+	man.body.speed = 0.65
+	process_priority = 30   # 두 골격이 놓인 뒤 손과 머리 위치를 읽는다
 	cam.look_at(o + Vector3(0, 0.30, -1.6))
 	for q in vp.find_children("*", "", true, false):
 		if q is DirectionalLight3D: q.light_energy *= 1.5
@@ -133,7 +148,8 @@ func open(_j: Dictionary) -> void:
 
 
 func _spot(i: int) -> Vector3:
-	var p := o + Vector3([0.7, -0.45, 0.30, 0.0][i], 0, 0.9 - FAR[i])
+	var p := o + Vector3([0.7, -0.45, 0.30, -0.31][i], 0, 0.9 - FAR[i])
+	if i == 3: p.z = o.z + 0.215
 	p.y = ex.ground(p.x, p.z)
 	return p
 
@@ -149,6 +165,37 @@ func _word(k: String) -> void:
 	say_t = 2.0
 
 
+## 실제 관절 위치에서 손바닥과 머리 위쪽을 읽는다(모형 위치를 추측하지 않는다).
+func _palm_world() -> Vector3:
+	var h: Transform3D = man.skel.get_bone_global_pose(man.skel.find_bone("hand_r"))
+	var q: Basis = man.body.hand0.r
+	return man.skel.global_transform * (h.origin + h.basis * (q.y * float(man.body.hand0.rlen) * 0.82 + q.z * 0.027))
+
+
+func _dog_crown() -> Vector3:
+	var h: Transform3D = dog.skel.get_bone_global_pose(dog.skel.find_bone("head"))
+	return dog.skel.global_transform * (h.origin + Vector3(0, 0.090, 0.015))
+
+
+func _affection(d: float) -> void:
+	stroke = move_toward(stroke, 0.0, d * 1.7)
+	var head := _dog_crown()
+	man.body.pet_gaze = head
+	if step_ == 0:
+		man.body.aim = Vector3(-0.08, 0.54, 0.48)
+	elif step_ == 1:
+		var goal := man.to_local(head + Vector3.UP * 0.025)
+		if pet_aim == Vector3.INF: pet_aim = Vector3(-0.08, 0.54, 0.48)
+		pet_aim = pet_aim.lerp(goal, 1.0 - exp(-14.0 * d))
+		man.body.aim = pet_aim
+		man.body.speed = lerpf(0.30, 0.78, stroke)
+	else:
+		man.body.aim = Vector3(-0.16, 0.49, 0.24)
+		man.body.speed = 0.40
+	treat.global_position = _palm_world() + Vector3.UP * 0.024
+	dog.gaze = _palm_world() if step_ < 2 else man.global_position + Vector3.UP * 0.95
+
+
 func _process(d: float) -> void:
 	if dog == null: return
 	d = minf(d, 0.05)
@@ -156,31 +203,39 @@ func _process(d: float) -> void:
 	say_t -= d
 	jerk = maxf(0.0, jerk - d * 1.6)
 	treat.visible = step_ == 0
-	treat.position = o + Vector3(-0.62, 0.47 + 0.006 * sin(t * 2.0), 0.08)
-	treat.rotation.y = 0.6
+	_affection(d)
+	treat.rotation.y = man.rotation.y
 	if go < 1.0:   # 걸어서 자리 옮기기
 		var far := from.distance_to(to)
-		go = minf(1.0, go + d * (2.6 if dog.body.mood == "afraid" else 0.9) / maxf(0.2, far))
-		var p := from.lerp(to, go)
+		var old_go := go
+		var rate := 1.45 if dog.body.mood == "afraid" else 0.82
+		go = minf(1.0, go + d * rate / maxf(0.2, far))
+		var eased := smoothstep(0.0, 1.0, go)
+		var p := from.lerp(to, eased)
 		p.y = ex.ground(p.x, p.z)
 		var dir := to - from
 		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-9.0 * d))
 		dog.position = p
-		dog.move(2.4 if dog.body.mood == "afraid" else 0.8)
+		dog.move(maxf(0.18, far * (eased - smoothstep(0.0, 1.0, old_go)) / maxf(d, 0.001)))
 		if go >= 1.0:
 			dog.play("idle", 0.3)
 			dog.body.mood = "calm" if near < 3 else "happy"
 			if near in [1, 2]: dog.play("sniff", 0.3)
 	else:
-		var me := o + Vector3(-0.3, 0, 1.6) - dog.position
+		var me := man.position - dog.position
 		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(me.x, me.z), 1.0 - exp(-4.0 * d))
-		dog.gaze = cam.global_position if fmod(t, 5.0) > 1.4 else treat.global_position
-	cam.look_at(o + Vector3(0, 0.30, -1.6).lerp(Vector3(0, 0.34, -0.3), smoothstep(0.0, 3.0, near)))
-	cam.fov = lerpf(cam.fov, [38.0, 35.0, 33.0, 30.0][near], 1.0 - exp(-1.5 * d))
+	cam.look_at(o + Vector3(0, 0.30, -1.6).lerp(Vector3(-0.38, 0.42, 0.1), smoothstep(0.0, 3.0, near)))
+	cam.fov = lerpf(cam.fov, [38.0, 35.0, 33.0, 34.0][near], 1.0 - exp(-1.5 * d))
 	match step_:
 		0:
+			if near == 3 and go >= 1.0:
+				step_ = 1
+				held = false
+				_word("PU_ATE")
+				dog.body.mood = "happy"
+				man.play("pet_stroke", 0.35)
 			if auto: held = true
-			if held and go >= 1.0:
+			if step_ == 0 and held and go >= 1.0:
 				trust += d * 0.42
 				if trust >= 1.0:
 					trust = 0.0
@@ -189,18 +244,15 @@ func _process(d: float) -> void:
 					Sfx.play("ui_ok" if Sfx.streams.has("ui_ok") else "catch", -8.0, 1.0 + near * 0.12)
 					if near == 1: _word("PU_LOOK")
 					elif near == 2: _word("PU_SNIFF")
-					else:
-						step_ = 1
-						held = false
-						_word("PU_ATE")
-						dog.body.mood = "happy"
-						man.play("idle", 0.3)
 			elif not held: trust = maxf(0.0, trust - d * 0.15)
 		1:
+			petting_t += d
 			if auto: _rub(d * 900.0)
-			if love >= 1.0 and box == null:
+			if love >= 1.0 and petting_t >= 1.4 and box == null:
 				step_ = 2
-				dog.body.act("shake")
+				dog.body.mood = "happy"
+				if dog.clips.has("sit"): dog.play("sit", 0.4)
+				man.play("pet_rest", 0.35)
 				_naming()
 	for h in hearts:
 		h[1] += d
@@ -220,15 +272,15 @@ func _spook() -> void:   # 갑자기 움직이면 한 걸음 물러난다
 
 
 func _rub(px: float) -> void:
+	stroke = 1.0
 	love = minf(1.0, love + px / size.x * 0.22)
 	if hearts.size() < 9 and randf() < 0.18:
 		hearts.append([_head() + Vector2(randf_range(-60, 60), randf_range(-20, 20)), 0.0])
 		if randf() < 0.4: Sfx.play("wear", -14.0, 1.3)
-	if love > 0.55 and dog._state != "sit" and dog.clips.has("sit"): dog.play("sit", 0.4)
 
 
 func _head() -> Vector2:
-	return cam.unproject_position(dog.position + Vector3(0, 0.42, 0)) * size / Vector2(vp.size)
+	return cam.unproject_position(_dog_crown()) * size / Vector2(vp.size)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -336,13 +388,5 @@ func _naming() -> void:
 
 
 func _recoat() -> void:
-	var p := dog.position
-	var r := dog.rotation
-	dog.queue_free()
-	dog = Beast.new()
-	ex.add_child(dog)
-	dog.build("dog", 6 if small else 14, Color(COATS[coat]))
-	dog.scale = Vector3.ONE * 0.72
-	dog.position = p
-	dog.rotation = r
-	dog.body.mood = "happy"
+	# 같은 골격에 털 셰이더만 바꾼다. 접지·동작·눈길을 잃지 않는다.
+	apply_coat(dog, coat)
