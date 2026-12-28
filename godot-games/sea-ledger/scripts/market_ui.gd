@@ -649,9 +649,9 @@ func _port_tab() -> void:
 			[] if nt.is_empty() else [_btn(L.t("CARD_AUD_GO"), "gold", true, func(): return GS.audience())])
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
-const QKIND := {"all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
+const QKIND := {"focus": [], "all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
 	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "home", "home_facility", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
-var q_only := "all"
+var q_only := "focus"
 func _quest_fight(q: Dictionary) -> void:
 	var nv = get_tree().current_scene.map_ui.naval
 	visible = false
@@ -673,7 +673,8 @@ func _quest_tab() -> void:
 		return 3
 	board.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
 	var shown := 0
-	var others := 0
+	var focus := board.filter(func(e): return rank.call(e) < 3 or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
+	if focus.is_empty(): focus = board.slice(0, 12)
 	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(head)
@@ -683,7 +684,7 @@ func _quest_tab() -> void:
 	row.set_meta("pin", true)
 	list.add_child(row)
 	for f in QKIND:
-		var n: int = board.filter(func(e): return f == "all" or (QKIND[f] as Array).has(str(e.q.kind))).size()
+		var n: int = focus.size() if f == "focus" else board.filter(func(e): return f == "all" or (QKIND[f] as Array).has(str(e.q.kind))).size()
 		if n == 0 and f != q_only: continue
 		var fb0 := _btn("%s %d" % [L.t("QF_" + f.to_upper()), n], "ink" if f == q_only else "paper", true, func():
 			q_only = f
@@ -694,14 +695,11 @@ func _quest_tab() -> void:
 		fb0.custom_minimum_size = Vector2(0, 28 if _narrow() else 34)
 		fb0.add_theme_font_size_override("font_size", 12 if _narrow() else 14)
 		row.add_child(fb0)
-	if q_only != "all": board = board.filter(func(e): return (QKIND[q_only] as Array).has(str(e.q.kind)))
+	if q_only == "focus": board = focus
+	elif q_only != "all": board = board.filter(func(e): return (QKIND[q_only] as Array).has(str(e.q.kind)))
 	for e in board:
 		var q: Dictionary = e.q
 		var r: int = rank.call(e)
-		if r == 3:
-			others += 1
-			if others > 30:
-				continue
 		var qid := str(q.id)
 		var k := str(q.kind)
 		var goal := ""
@@ -784,8 +782,6 @@ func _quest_tab() -> void:
 			art = load("res://scripts/faces.gd").npc(str(q.get("speaker", q.get("guide", q.name))), str(q.portId) if q.get("portId") != null else port_id, str(q.name) + " " + str(q.get("summary", "")))
 		_card(tag + Quests.text(q, "name"), body, btns, art, [Color(0.86, 0.60, 0.16), Color(0.20, 0.33, 0.52), Color(0.42, 0.52, 0.30), Color(0.66, 0.54, 0.38)][r], fa)
 		shown += 1
-	if others > 30:
-		list.add_child(_label(L.t("Q_MORE", {"n": others - 30}), 15, INK_SOFT))
 	if shown == 0:
 		list.add_child(_label(L.t("Q_NONE"), 16, INK_SOFT))
 
@@ -1540,6 +1536,7 @@ func _cargo_bar() -> void:
 		for k in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(k, tsb)
 		b.pressed.connect(func():
+			msg.text = ""
 			sel_gid = gid
 			qty = int(GameState.cargo.get(gid, 1))
 			refresh()
@@ -1600,6 +1597,7 @@ func _tile(gid: String, tag: String) -> Control:
 			st.bg_color = st.bg_color.lightened(0.15)
 		b.add_theme_stylebox_override(k, st)
 	b.pressed.connect(func():
+		msg.text = ""
 		sel_gid = gid
 		qty = 1
 		refresh()
@@ -1875,6 +1873,9 @@ func _act(err: String) -> void:
 		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
 	for m in GameState.Saga.settle():
 		msg.text += ("\n" if msg.text != "" else "") + L.t(m[0], m[1])
+	if _narrow() and fr and err == "" and msg.text != "":
+		fr.toast(msg.text)
+		msg.text = ""
 	refresh()
 
 func _commas(n: int) -> String:

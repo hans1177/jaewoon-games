@@ -226,6 +226,7 @@ func _forest(leaves: ShaderMaterial) -> void:
 func _undergrowth(leaves: ShaderMaterial) -> void:
 	var veg: Dictionary = Land.VEG[sp.veg]
 	var k := 0.35 if low else 1.0
+	if low and load("res://scripts/quiet.gd").gfx() == "minimum": k = 0.14
 	var dry := 0.25 if sp.veg == "desert" else 1.0
 	_put(_grass_mesh(), _scatter(int(9500 * k * dry), 0.95, 16.0, -70.0, 1.4), 0.28, 0.95, leaves, false, 0.15)
 	_put(_grass_mesh(), _scatter(int(4500 * k * dry), 8.0, 50.0, -140.0), 0.6, 1.3, leaves, false, 0.15)

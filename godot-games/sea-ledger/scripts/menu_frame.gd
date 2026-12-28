@@ -208,13 +208,14 @@ func toast(s: String) -> void:   # 팝업이 닫힌 뒤의 짧은 알림
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.text = s
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 15)
 	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
 	p.add_child(l)
 	add_child(p)
 	p.reset_size()
-	p.position = Vector2((size.x - p.size.x) * 0.5, size.y - p.size.y - 46)
+	p.position = Vector2((size.x - p.size.x) * 0.5, 10.0 if pop else size.y - p.size.y - 46)
 	var tw := p.create_tween()
 	tw.tween_interval(1.0 + s.length() * 0.05)
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
