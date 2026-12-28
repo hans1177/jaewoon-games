@@ -8,13 +8,14 @@ uniform sampler2D own : hint_normal, repeat_enable, filter_linear_mipmap_anisotr
 uniform sampler2D rou : hint_default_white, repeat_enable, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(0.3);
 uniform float gain = 1.25;
+uniform vec4 bake_uv = vec4(0.0); // exact active garment UV atlas origin and inverse span; unset retains tiled cloth
 uniform float uvs = 5.0;
 uniform float rough = 1.0;
 uniform float rim = 0.0;
 uniform float own_k = 0.0;    // 1 = 그 옷만의 주름 노멀맵을 쓴다
 void vertex() { lift = VERTEX.y; }
 void fragment() {
-	vec2 u = UV * uvs;
+	vec2 u = (bake_uv.z > 0.0) ? (UV - bake_uv.xy) * bake_uv.zw : UV * uvs;
 	vec4 w = worn(texture(tex, u).rgb * tint * gain, texture(rou, u).r * rough, UV);
 	ALBEDO = w.rgb;
 	ROUGHNESS = w.a;
