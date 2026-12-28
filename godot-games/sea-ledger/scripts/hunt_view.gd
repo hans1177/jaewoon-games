@@ -68,6 +68,9 @@ var dog_hint_end := 0.0
 var dog_dir := Vector2.ZERO
 var dog_sniff_pending := false
 var foot_y := INF
+var intro_bird_shown := false
+var intro_bird_name := ""
+const SHORT_BIRDS := ["pheasant", "quail", "guineafowl", "peafowl", "turkey"]
 
 
 func open(r: Dictionary) -> void:
@@ -147,7 +150,7 @@ func open(r: Dictionary) -> void:
 	ptr = get_viewport_rect().size * Vector2(0.5, 0.45)
 	for i in 3:
 		_spawn()
-	_say(str(r.ground))
+	_say(str(r.ground) + (" · " + L.t("HV_FIRST_BIRD", {"name": intro_bird_name}) if intro_bird_name != "" else ""))
 	if not Coach.seen("hunt") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
 
 
@@ -530,6 +533,30 @@ func _aimed(o: Vector3, dir: Vector3, far := 1e9) -> Dictionary:
 
 
 # ---------- 짐승 ----------
+func _has_clip(ap: AnimationPlayer, names: Array) -> bool:
+	if ap == null: return false
+	for want in names:
+		for a in ap.get_animation_list():
+			if a.to_lower().ends_with(str(want).to_lower()): return true
+	return false
+
+## First actual bird crosses the player's view at real authored scale, closer than the old invisible 16–26m pass.
+static func bird_intro_point(px_: float, z_: float, yaw_: float, side: float, distance: float) -> Vector3:
+	return Vector3(px_ - sin(yaw_) * distance - cos(yaw_) * side * 2.0, 0, z_ - cos(yaw_) * distance + sin(yaw_) * side * 2.0)
+
+func _bird_intro_position(side: float) -> Vector3:
+	var eye := maxf(ex.ground(px, z), ex.ground(px, z - 1.0)) + 1.58
+	var p := bird_intro_point(px, z, yaw, side, 7.2)
+	for dist in [7.2, 8.4, 9.6]:
+		var q := bird_intro_point(px, z, yaw, side, dist)
+		if absf(q.x) > 76.0 or q.z < -140.0 or q.z > 24.0: continue
+		p = q
+		if absf(ex.ground(q.x, q.z) - eye) < 1.6: break
+	p.x = clampf(p.x, -76.0, 76.0)
+	p.z = clampf(p.z, -140.0, 24.0)
+	p.y = ex.ground(p.x, p.z)
+	return p
+
 func _spawn() -> void:
 	if next_i >= run.spawns.size():
 		return
@@ -561,6 +588,9 @@ func _spawn() -> void:
 		k = h / maxf(0.01, bb.size.y)
 	n.scale = Vector3.ONE * k
 	n.position.y = -bb.position.y * k
+	var bird := GameState.Life.FLYING_BIRDS.has(id)
+	var first_bird := bird and not intro_bird_shown and GameState.Life.approved_hunt_birds().has(id) and _has_clip(ap, ["Fly_Flap", "FlyFlap"])
+	var side := 1.0 if next_i % 2 == 0 else -1.0
 	var p := Vector3.ZERO
 	for k2 in 12:   # 앞쪽 부채꼴 안, 땅 끝에서 떨어진 곳
 		var aa := yaw + randf_range(-0.75, 0.75)
@@ -570,10 +600,22 @@ func _spawn() -> void:
 	p.x = clampf(p.x, -76.0, 76.0)
 	p.z = clampf(p.z, -140.0, 24.0)
 	p.y = ex.ground(p.x, p.z)
+	if first_bird: p = _bird_intro_position(side)
 	holder.position = p
-	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false, "beast": beast, "v": 0.0}
+	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": bird, "up": 0.0, "near": false, "beast": beast, "v": 0.0}
 	beasts.append(b)
-	_anim(b, ["Graze", "Peck", "Idle"])
+	if first_bird:
+		intro_bird_shown = true
+		intro_bird_name = str(sp.name)
+		var eye := maxf(ex.ground(px, z), ex.ground(px, z - 1.0)) + 1.58
+		b.up = clampf(eye + 0.30 - p.y, 1.05, 3.4)
+		b["flight_y"] = p.y + b.up
+		b["intro_left"] = 2.0
+		b.dir = yaw + side * PI * 0.5
+		holder.position.y = b.flight_y
+		holder.rotation.y = b.dir
+		_state(b, "airborne", 3.7 if SHORT_BIRDS.has(id) else 5.0)
+	else: _anim(b, ["Graze", "Peck", "Idle"])
 	next_i += 1
 
 
@@ -633,7 +675,11 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
 		"alert": _anim(b, ["Alert", "Idle_Look", "Idle"])
-		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and b.ap != null else ["Gallop", "Run", "Walk"], 1.25)
+		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and _has_clip(b.ap, ["Fly_Flap", "FlyFlap"]) else ["Gallop", "Run", "Walk"], 1.25)
+		"airborne": _anim(b, ["Fly_Flap", "FlyFlap"])
+		"land":
+			if _has_clip(b.ap, ["Fly_Land", "Land"]): _anim(b, ["Fly_Land", "Land"], 1.0, false)
+			else: _anim(b, ["Fly_Flap", "FlyFlap"])
 		"threat": _anim(b, ["Threat", "Roar", "Alert"])
 		"charge": _anim(b, ["Gallop", "Run", "Trot"], 1.35)
 		"dead": _anim(b, ["Death"], 1.0, false)
@@ -647,6 +693,35 @@ func _think(b: Dictionary, d: float) -> void:
 	b.t -= d
 	var speed := 0.0
 	match str(b.st):
+		"airborne":
+			var flyby := float(b.get("intro_left", 0.0)) > 0.0
+			if flyby:
+				b.intro_left = maxf(0.0, float(b.intro_left) - d)
+				speed = clampf(float(b.sp.speed) * M * 0.65, 2.5, 4.2)
+				# Move across the field at a smooth world altitude; never inflate the model for mobile.
+				b.up = maxf(0.65, float(b.flight_y) - ex.ground(n.position.x, n.position.z))
+			else:
+				b.dir += sin(t * 0.6 + b.i) * d * 0.28
+				speed = clampf(float(b.sp.speed) * M * 0.6, 2.6, 5.5)
+				b.up = move_toward(float(b.up), 1.35 if SHORT_BIRDS.has(b.id) else 2.7, d * 0.8)
+			if not SHORT_BIRDS.has(b.id) and _has_clip(b.ap, ["Fly_Glide", "FlyGlide"]) and fmod(b.t, 2.6) > 1.2:
+				_anim(b, ["Fly_Glide", "FlyGlide"])
+			else: _anim(b, ["Fly_Flap", "FlyFlap"])
+			if absf(n.position.x) > 63.0 or n.position.z < -116.0 or n.position.z > 15.0:
+				var center := Vector3(0, 0, -40) - n.position
+				b.dir = rotate_toward(b.dir, atan2(center.x, center.z), d * 1.2)
+			if dist < (3.5 if flyby else 9.0 + creep * 8.0):
+				_run(b)
+			elif b.t <= 0.0:
+				b["land_from"] = float(b.up)
+				_state(b, "land", 0.78)
+		"land":
+			var u := clampf(float(b.t) / 0.78, 0.0, 1.0)
+			b.up = float(b.get("land_from", b.up)) * u * u
+			speed = 2.6 * u
+			if b.t <= 0.0:
+				b.up = 0.0
+				_state(b, "graze", randf_range(2.5, 6.0))
 		"graze":
 			if b.t <= 0.0:
 				b.goal = n.position + Vector3(randf_range(-7, 7), 0, randf_range(-5, 5))
@@ -722,7 +797,8 @@ func _think(b: Dictionary, d: float) -> void:
 				_state(b, "alert", 1.3)
 				return
 			if b.fly and way(b.id, "foot"):   # 달리다가 급하면 낮게 푸드덕
-				b.up = maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
+				var low_flight := maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else 0.0
+				b.up = move_toward(float(b.up), low_flight, d * 2.6)
 			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
 				b.up = maxf(0.0, b.up - d * 2.6)
 				if b.up <= 0.0 and dist > 14.0:
