@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_6d53cddac0725305007d5883",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8232",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "a57913073af11c611081da03e8823358133511a7",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8232,
-        "baseBranch": "main",
-        "headBranch": "fix/web3d-queue-throughput-owner-hold-20261017",
-        "baseSha": "a57913073af11c611081da03e8823358133511a7",
-        "headSha": "32a7cf66f6bb75f30294c8039e58e13d9aadb7ab",
-        "mergeCommitSha": "508f336fb24486ee40a0fa9cadc596010ddedb86",
-        "mergedAt": "2026-10-17T03:27:51Z",
-        "authorLogin": "hans1177",
-        "titleHash": "47af08125833194ba6395d981f15e8028b8647feab7110f3ab14e87c95927492",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/web3d-queue-throughput-owner-hold-20261017",
-        "candidateSha": "32a7cf66f6bb75f30294c8039e58e13d9aadb7ab"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 47,
-        "deletedLineCount": 5,
-        "changedFiles": [
-          "homepage-platform-exposure.json",
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "codingRelevantFiles": [
-          "homepage-platform-exposure.json",
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8232",
-        "merge-commit:508f336fb24486ee40a0fa9cadc596010ddedb86",
-        "base-main:a57913073af11c611081da03e8823358133511a7"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_8a3c72153d019d7f676dcd7c",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709627,6 +709507,157 @@
         "pull-request:22529",
         "merge-commit:6b95b04fa908427d8890a947cd3401241fac3794",
         "base-main:4d366fd8456684c7826f0d1ef5dded89b0024587"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0d97a5d3c2b5066a684a35fe",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22528",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f25a3433ad2799b0449c35de0601d4780b8ec44d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22528,
+        "baseBranch": "main",
+        "headBranch": "claude/wiki-auto-52201904060",
+        "baseSha": "f25a3433ad2799b0449c35de0601d4780b8ec44d",
+        "headSha": "c8a13be18022bdb8b464d657bd32ef25e4f94b9a",
+        "mergeCommitSha": "35d3531eddc3b2ef04efbfa52cd1353f70a03137",
+        "mergedAt": "2026-12-28T02:57:55Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "e296d0f1a749e8b73dc9de268ea569129d0658bb9e05d2f516fe9160be0d86ce",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/wiki-auto-52201904060",
+        "candidateSha": "c8a13be18022bdb8b464d657bd32ef25e4f94b9a"
+      },
+      "changeStats": {
+        "changedFileCount": 26,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 633,
+        "deletedLineCount": 314,
+        "changedFiles": [
+          "godot-games/sea-ledger/data/base_resources.json",
+          "godot-games/sea-ledger/data/bosses.json",
+          "godot-games/sea-ledger/data/catalog.json",
+          "\"godot-games/sea-ledger/data/catalog//354/236/220/354/233/220.txt\"",
+          "godot-games/sea-ledger/data/explore.json",
+          "godot-games/sea-ledger/data/goods_info_i18n.json",
+          "godot-games/sea-ledger/data/port_specialty.json",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/data/quests.json",
+          "godot-games/sea-ledger/data/story.json",
+          "godot-games/sea-ledger/docs/CATALOG.md",
+          "godot-games/sea-ledger/docs/COUNTRIES.md",
+          "godot-games/sea-ledger/docs/FAITH.md",
+          "godot-games/sea-ledger/docs/RESOURCES.md",
+          "godot-games/sea-ledger/docs/SPECIALTIES.md",
+          "godot-games/sea-ledger/i18n/ui.csv",
+          "godot-games/sea-ledger/scripts/explore_scene.gd",
+          "godot-games/sea-ledger/scripts/explore_view.gd",
+          "godot-games/sea-ledger/scripts/land_battle.gd",
+          "godot-games/sea-ledger/scripts/map_ui.gd",
+          "godot-games/sea-ledger/scripts/market_ui.gd",
+          "godot-games/sea-ledger/scripts/menu_frame.gd",
+          "godot-games/sea-ledger/scripts/port_walk.gd",
+          "godot-games/sea-ledger/store/glossary.csv",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/data/base_resources.json",
+          "godot-games/sea-ledger/data/bosses.json",
+          "godot-games/sea-ledger/data/catalog.json",
+          "godot-games/sea-ledger/data/explore.json",
+          "godot-games/sea-ledger/data/goods_info_i18n.json",
+          "godot-games/sea-ledger/data/port_specialty.json",
+          "godot-games/sea-ledger/data/ports.json",
+          "godot-games/sea-ledger/data/quests.json",
+          "godot-games/sea-ledger/data/story.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22528",
+        "merge-commit:35d3531eddc3b2ef04efbfa52cd1353f70a03137",
+        "base-main:f25a3433ad2799b0449c35de0601d4780b8ec44d"
       ],
       "capabilityDomains": [],
       "safety": {
