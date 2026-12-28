@@ -25,6 +25,14 @@ var semantics: Dictionary = {}
 var expected_collisions: int = 0
 var actual_triangle_count:=0
 var geometry_fingerprint:=""
+var texture_cpu_payload_bytes:=0
+var mesh_cpu_payload_bytes:=0
+var vertex_count:=0
+var material_build_ms:=0
+var atlas_prepare_ms:=0
+var atlas_source_image_bytes:=0
+var atlas_used:=false
+var material_recipes: Dictionary={}
 var atlas_color: Image
 var atlas_normal: Image
 var material_layers: Dictionary = {}
@@ -32,6 +40,7 @@ const ATLAS_COLOR_SHA := "72d59b5aa4ce352e8b6b1ba1a5ad145a8e3615a00d957ebeb8a13b
 const ATLAS_NORMAL_SHA := "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a"
 
 func configure_existing_atlas(color_path: String,normal_path: String) -> bool:
+	var start:=Time.get_ticks_msec()
 	# Optional authorized existing Sea Ledger CC0-baked atlas only, exact bytes. No downloads.
 	if not receipt.is_empty() or get_child_count()!=0:return false
 	if not FileAccess.file_exists(color_path) or not FileAccess.file_exists(normal_path):return false
@@ -40,6 +49,9 @@ func configure_existing_atlas(color_path: String,normal_path: String) -> bool:
 	var b:=Image.load_from_file(normal_path)
 	if a==null or b==null or a.get_size()!=Vector2i(2048,2048) or b.get_size()!=Vector2i(2048,2048):return false
 	atlas_color=a;atlas_normal=b
+	atlas_used=true
+	atlas_source_image_bytes=a.get_data().size()+b.get_data().size()
+	atlas_prepare_ms=Time.get_ticks_msec()-start
 	return true
 
 func _layer_for(key:String,kind:String) -> int:
@@ -55,6 +67,7 @@ func _layer_for(key:String,kind:String) -> int:
 
 
 func build(site: Dictionary, is_low: bool) -> bool:
+	var build_start:=Time.get_ticks_msec()
 	if not receipt.is_empty() or get_child_count() != 0: return false
 	site_id = str(site.get("id", ""))
 	if not PROFILES.has(site_id) or str(site.get("port", "")) != str(PROFILES[site_id].port):
@@ -64,37 +77,45 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	low = is_low
 	rng.seed = hash("exploration-interior-v1:" + site_id)
 	_make_materials()
+	var geometry_start:=Time.get_ticks_msec()
 	if profile.kind == "mine": _mine()
 	else: _archive()
+	var geometry_ms:=Time.get_ticks_msec()-geometry_start
+	var mesh_start:=Time.get_ticks_msec()
 	_finish_meshes()
+	var mesh_ms:=Time.get_ticks_msec()-mesh_start
+	var collider_start:=Time.get_ticks_msec()
 	_add_colliders()
+	var collision_ms:=Time.get_ticks_msec()-collider_start
+	# Baked per-material textures own their image data; source atlas need not remain resident.
+	atlas_color=null;atlas_normal=null
 	var checks := _check_route()
 	var placement_check := _check_placement()
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_color!=null else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_color!=null else [], "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_used else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_used else [],"timings_ms":{"atlas_prepare":atlas_prepare_ms,"geometry_authoring":geometry_ms,"material_bake":material_build_ms,"mesh_commit_including_materials":mesh_ms,"collision_setup":collision_ms,"total_build":Time.get_ticks_msec()-build_start},"density":{"floor_area_m2":float(profile.width)*float(profile.depth),"triangles_per_m2":float(actual_triangle_count)/(float(profile.width)*float(profile.depth)),"vertices":vertex_count},"payload_bytes":{"texture_cpu_image_data":texture_cpu_payload_bytes,"mesh_cpu_arrays":mesh_cpu_payload_bytes,"source_atlas_cpu_image_data_before_release":atlas_source_image_bytes,"gpu_or_device_peak":"NOT MEASURED"}, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
 	return checks.clear and placement_check.valid and actual_triangle_count==triangle_count
 
 func _make_materials() -> void:
 	var w: Color = profile.wood
 	var s: Color = profile.stone
-	_material("wood", w, "wood", .83)
-	_material("floor_wood", w.darkened(.04), "wood", .86)
-	_material("wood_dark", w.darkened(.32), "wood", .87)
-	_material("stone", s, "stone", .91)
-	_material("stone_dark", s.darkened(.35), "stone", .94)
-	_material("wall", profile.wall, str(profile.material), .9)
-	_material("mortar", s.darkened(.53), "stone", .96)
-	_material("iron", Color("4a4840"), "metal", .62, .55)
-	_material("paper", Color("d5c496"), "paper", .88)
-	_material("cloth", Color("795144"), "cloth", .94)
-	_material("book_red", Color("794039"), "cloth", .87)
-	_material("book_blue", Color("465d66"), "cloth", .87)
-	_material("book_green", Color("555e3b"), "cloth", .87)
-	_material("ore", Color("80835a"), "stone", .79, .12)
-	_material("trim", profile.trim, "wood", .72)
-	_material("brass", Color("95804d"), "metal", .52, .55)
-	_material("candle", Color("d3bd88"), "paper", .8)
-	_material("ceramic", Color("b7a17c"), "stone", .58)
-	_material("copper", Color("967655"), "metal", .64,.35)
+	_register("wood", w, "wood", .83)
+	_register("floor_wood", w.darkened(.04), "wood", .86)
+	_register("wood_dark", w.darkened(.32), "wood", .87)
+	_register("stone", s, "stone", .91)
+	_register("stone_dark", s.darkened(.35), "stone", .94)
+	_register("wall", profile.wall, str(profile.material), .9)
+	_register("mortar", s.darkened(.53), "stone", .96)
+	_register("iron", Color("4a4840"), "metal", .62, .55)
+	_register("paper", Color("d5c496"), "paper", .88)
+	_register("cloth", Color("795144"), "cloth", .94)
+	_register("book_red", Color("794039"), "cloth", .87)
+	_register("book_blue", Color("465d66"), "cloth", .87)
+	_register("book_green", Color("555e3b"), "cloth", .87)
+	_register("ore", Color("80835a"), "stone", .79, .12)
+	_register("trim", profile.trim, "wood", .72)
+	_register("brass", Color("95804d"), "metal", .52, .55)
+	_register("candle", Color("d3bd88"), "paper", .8)
+	_register("ceramic", Color("b7a17c"), "stone", .58)
+	_register("copper", Color("967655"), "metal", .64,.35)
 	var pane:=StandardMaterial3D.new()
 	pane.albedo_color=Color(.62,.70,.71)
 	pane.emission_enabled=true
@@ -109,11 +130,18 @@ func _make_materials() -> void:
 	lit.emission_energy_multiplier = 1.4
 	materials["flame"] = lit
 
+func _register(key:String,tint:Color,kind:String,rough:float,metal:=0.0) -> void:
+	material_recipes[key]={"tint":tint,"kind":kind,"rough":rough,"metal":metal}
+	var layer:=_layer_for(key,kind)
+	material_layers[key]="existing_CC0_atlas_layer_%d" % layer if layer>=0 else "procedural:"+kind
+
 func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.0) -> void:
+	var material_start:=Time.get_ticks_msec()
 	var size := 256 if low else 512
 	var layer:=_layer_for(key,kind)
 	if layer>=0:
 		_photo_material(key,tint,rough,metal,layer,size)
+		material_build_ms+=Time.get_ticks_msec()-material_start
 		return
 	material_layers[key]="procedural:"+kind
 	var tex := Image.create(size,size,false,Image.FORMAT_RGB8)
@@ -167,6 +195,8 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 	mat.texture_repeat = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	materials[key] = mat
+	texture_cpu_payload_bytes+=tex.get_data().size()+normal.get_data().size()+rough_img.get_data().size()
+	material_build_ms+=Time.get_ticks_msec()-material_start
 
 func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,size:int) -> void:
 	var x:=posmod(layer,4)*512;var y:=int(layer/4)*512
@@ -200,6 +230,7 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 	mat.roughness=rough;mat.roughness_texture=ImageTexture.create_from_image(rough_img);mat.metallic=metal
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC;mat.texture_repeat=true;mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	materials[key]=mat;material_layers[key]="existing_CC0_atlas_layer_%d" % layer
+	texture_cpu_payload_bytes+=tex.get_data().size()+normal.get_data().size()+rough_img.get_data().size()
 
 func _batch(key: String) -> SurfaceTool:
 	if not batches.has(key):
@@ -568,8 +599,16 @@ func _finish_meshes() -> void:
 		var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 		var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX]!=null else PackedInt32Array()
 		actual_triangle_count+=int((indices.size() if not indices.is_empty() else verts.size())/3)
+		vertex_count+=verts.size()
+		mesh_cpu_payload_bytes+=verts.size()*12+indices.size()*4
+		var normals:PackedVector3Array=arrays[Mesh.ARRAY_NORMAL];mesh_cpu_payload_bytes+=normals.size()*12
+		var tangents:PackedFloat32Array=arrays[Mesh.ARRAY_TANGENT];mesh_cpu_payload_bytes+=tangents.size()*4
+		var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR];mesh_cpu_payload_bytes+=colors.size()*16
 		digest.update(key.to_utf8_buffer());digest.update(verts.to_byte_array())
-		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV];digest.update(uv.to_byte_array())
+		var uv:PackedVector2Array=arrays[Mesh.ARRAY_TEX_UV];digest.update(uv.to_byte_array());mesh_cpu_payload_bytes+=uv.size()*8
+		if not materials.has(key):
+			var recipe:Dictionary=material_recipes[key]
+			_material(key,recipe.tint,recipe.kind,recipe.rough,recipe.metal)
 		var mat: StandardMaterial3D = materials[key]
 		mat.vertex_color_use_as_albedo=true
 		mi.material_override=mat
