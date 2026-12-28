@@ -180,7 +180,7 @@ func _pet() -> void:
 	b.rotation.y = PI
 	b.guard()
 	b.glide.connect(func(z): _glide(b, z, _near(b)))
-	pet = {"man": b, "next": 1.5, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
+	pet = {"man": b, "profile": load("res://scripts/dog_companion.gd").profile(own), "next": 1.5, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
 
 ## 개: 스스로 판단해 싸운다. 피해는 없고(원본에 수치가 없다) 상대를 잠깐 비틀거리게 할 뿐이다.
 ## 덮치기 · 물고 흔들기 · 발목 물기 · 위험 알리기 · 주인 지키기 · 협공(비틀거리는 적에게 바로 달려든다)
@@ -196,14 +196,17 @@ func _dog(d: float) -> void:
 			pet.next = minf(pet.next, now + 0.15)
 	if b.busy(): return
 	if foe.is_empty():
+		b.body.mood = "calm"
 		b.guard()
 		return
 	var weak: bool = pl.hp / pl.max < 0.35
 	if not cast.is_empty() and now >= pet.get("bark", 0.0):   # 큰 기술을 먼저 알아채고 짖는다
-		pet.bark = now + 9.0
+		pet.bark = now + float(pet.get("profile", ["", 8.0, 9.0])[2])
+		b.body.mood = "angry"
 		b.rotation.y = _yaw_to(b.position, cast.man.position)
 		b.play("snap", 0.06)
 		_dog_say("WARN")
+		if float(pet.get("profile", ["", 8.0, 9.0])[2]) < 9.0: pet.line = L.t("DOG_SKILL_GUARD") + " · " + str(pet.line)
 		return
 	var fp: Vector3 = foe.man.position
 	var girth: float = 0.55 + 0.45 * foe.man.scale.x
@@ -227,6 +230,7 @@ func _dog(d: float) -> void:
 		var want := atan2(v.x, v.z)
 		if not go and v.length() < 1.6: want = _yaw_to(b.position, fp)
 		b.rotation.y = lerp_angle(b.rotation.y, want, 1.0 - exp(-d * 9.0))
+		b.body.mood = "calm"
 		b.move(v.length())
 	else:
 		b.guard()
@@ -243,6 +247,7 @@ func _dog_act(b: Node3D, foe: Dictionary, weak: bool) -> void:
 	b.rotation.y = _yaw_to(b.position, foe.man.position)
 	var far: bool = b.position.distance_to(foe.man.position) > 1.9 + 0.45 * foe.man.scale.x
 	var kind := "pounce" if far else ("bite" if n % 2 == 0 else "claw")
+	b.body.mood = "angry"
 	b.play(kind, 0.07)
 	_dog_say("GUARD" if weak else {"pounce": "POUNCE", "bite": "BITE", "claw": "CLAW"}[kind])
 	_dog_land(b, foe, float(Beast.HIT_AT[kind]))

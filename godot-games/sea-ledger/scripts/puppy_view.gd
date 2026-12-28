@@ -7,6 +7,7 @@ const View = preload("res://scripts/explore_view.gd")
 const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Beast = preload("res://scripts/beast.gd")
+const Dog = preload("res://scripts/dog_companion.gd")
 const Work = preload("res://scripts/work_view.gd")
 const COATS := ["ffffff", "8a6a52", "e8c48c", "6a6a74", "fffdf5"]   # 기존 색 번호 보존 · 흰빛 추가
 const FAR := [5.6, 3.9, 2.5, 1.25]                        # 네 걸음에 걸쳐 다가온다
@@ -233,6 +234,7 @@ func _process(d: float) -> void:
 				held = false
 				_word("PU_ATE")
 				dog.body.mood = "happy"
+				Dog.affection(dog)
 				man.play("pet_stroke", 0.35)
 			if auto: held = true
 			if step_ == 0 and held and go >= 1.0:
@@ -372,12 +374,24 @@ func _naming() -> void:
 			coat = i
 			_recoat())
 		h2.add_child(b)
+	var breeds := Dog.options(GameState.port_id)
+	var choice := OptionButton.new()
+	if breeds.size() > 1:
+		lab.call(L.t("DOG_BREED"), 14 if small else 18)
+		for id in breeds: choice.add_item(Dog.label(id))
+		choice.select(0)
+		choice.custom_minimum_size.y = 52
+		v.add_child(choice)
+	else: choice.free()
 	var ok := UISkin.button(L.t("PU_OK"), "gold", Vector2(200, 52 if small else 58))
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(func():
 		var nm := line.text.strip_edges()
 		if nm == "": nm = names[0]
 		GameState.saga["pet"] = {"name": nm, "coat": coat, "day": GameState.day}
+		if is_instance_valid(choice) and choice.selected > 0 and choice.selected < breeds.size():
+			var breed: String = breeds[choice.selected]
+			if Dog.options(GameState.port_id).has(breed): GameState.saga.pet["breed"] = breed
 		GameState.save_game()
 		Sfx.play("win")
 		finished.emit({"name": nm})

@@ -2504,3 +2504,27 @@ FO_VISUAL_INFO,문화권별 기존 3D 장비로 미리봅니다. 확인한 장�
 FO_OLD_SAVE,이전 저장에는 출신 선택 기록이 없어요. 기존 가족 이야기와 장비는 유지합니다.,This older save has no starting family record. Your existing family story and gear are unchanged.,旧セーブに出身記録はありません。家の物語と装備は維持されます。,旧存档无出身记录。现有家族故事和装备保持不变。
 FO_BARE_FALLBACK,빈손은 외형 미리보기만 지원됩니다. 지상전에서는 기존 기본 검을 사용합니다.,Unarmed is a visual preview only. Land battles retain the existing default sword.,素手は外見の試着のみです。地上戦では既存の基本剣を使います。,空手仅支持外观预览。陆战使用既有默认剑。
 PI_MENU,소지품,Items,持ち物,物品
+DOG_GENERAL,기본 동료,General companion,通常の相棒,普通伙伴
+DOG_BREED,품종 유형 (공통 3D 외형),Breed type (shared 3D model),犬種タイプ（共通3D外見）,犬种类型（共享3D外形）
+DOG_TRAIN,훈련 유형,Training,訓練タイプ,训练类型
+DOG_TRAIN_NOTE,구조한 개는 품종을 바꾸지 않습니다. 해금한 품종의 훈련 방식을 익힐 수 있습니다.,A rescued dog stays itself. Teach it an unlocked breed's training style.,保護犬の犬種は変わりません。解放済みの犬種の訓練を学べます。,获救犬的犬种不变。可学习已解锁犬种的训练方式。
+DOG_REQUIRE,이 집의 견사 {k}단계 · 사냥 성공 {n}회,Local kennel Lv. {k} · hunt successes {n},この家の犬舎Lv.{k} · 狩猟成功{n}回,本地犬舍 {k} 级 · 狩猎成功 {n} 次
+DOG_TRAIN_APPLY,훈련 적용,Apply training,訓練を適用,应用训练
+DOG_TRAIN_DONE,훈련 유형이 저장되었습니다.,Training saved.,訓練を保存しました。,训练已保存。
+DOG_SKILL_TRACK,흔적 추적,Tracking,痕跡追跡,踪迹追踪
+DOG_SKILL_GUARD,경계,Guard alert,警戒,警戒
+DOG_SKILL_SIGHT,시야 탐색,Sight search,視覚探索,视觉搜索
+DOG_SKILL_POINT,방향 지시,Pointing,獲物の方向を指示,指示方向
+DOG_SKILL_BIRD,조류 흔적,Bird trail,鳥の痕跡,鸟类踪迹
+RM_PET,강아지,Dog,愛犬,爱犬
+DOG_NAME_HOUND,사냥개,Hound,猟犬,猎犬
+DOG_NAME_MASTIFF,마스티프,Mastiff,マスティフ,獒犬
+DOG_NAME_GREYHOUND,그레이하운드,Greyhound,グレーハウンド,灵缇
+DOG_NAME_BLOODHOUND,블러드하운드,Bloodhound,ブラッドハウンド,寻血猎犬
+DOG_NAME_POINTER,포인터,Pointer,ポインター,波音达犬
+DOG_NAME_SPANIEL,스패니얼,Spaniel,スパニエル,西班牙猎犬
+DOG_NAME_SALUKI,살루키,Saluki,サルーキ,萨路基犬
+DOG_NAME_BORZOI,보르조이,Borzoi,ボルゾイ,苏俄猎狼犬
+DOG_NAME_JINDO,진돗개,Jindo,珍島犬,珍岛犬
+DOG_NAME_AKITA,아키타,Akita,秋田犬,秋田犬
+DOG_NEXT,다음 해금: {name} · 견사 {k}단계 · 사냥 {n}회,Next unlock: {name} · kennel Lv. {k} · {n} hunts,次の解放: {name} · 犬舎Lv.{k} · 狩猟{n}回,下次解锁: {name} · 犬舍 {k} 级 · 狩猎 {n} 次

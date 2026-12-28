@@ -67,6 +67,11 @@ var dog_next_hint := 3.0
 var dog_hint_end := 0.0
 var dog_dir := Vector2.ZERO
 var dog_sniff_pending := false
+const Dog = preload("res://scripts/dog_companion.gd")
+var dog_profile: Array = ["", 8.0, 9.0]
+var dog_rest_at := 0.0
+var dog_rest_beat := 0
+var dog_found_bird := false
 var foot_y := INF
 
 
@@ -898,6 +903,8 @@ func _open_dog(nar: bool) -> void:
 	dog = load("res://scripts/puppy_view.gd").make(ex, 5 if nar else 10)
 	dog.body.ground = ex.ground
 	dog.body.mood = "happy"
+	dog_profile = Dog.profile(GameState.saga.get("pet", {}))
+	dog_rest_at = t + 6.0
 	dog.position = Vector3(px - 1.6, ex.ground(px - 1.6, z - 2.2), z - 2.2)
 	dog.rotation.y = PI
 
@@ -913,13 +920,17 @@ static func scent_direction(dir: Vector2, angle: float) -> String:
 func _scent() -> Vector2:
 	var best := 32.0
 	var found := Vector2.ZERO
+	dog_found_bird = false
 	for b in beasts:
 		if b.st not in ["graze", "walk", "alert"] or not is_instance_valid(b.n): continue
 		var at: Vector3 = b.n.position
 		var to := Vector2(at.x - px, at.z - z)
 		# 공중의 새·죽은 짐승·맹수 공격은 땅의 흔적으로 거짓 안내하지 않는다.
-		if float(b.get("up", 0.0)) > 1.0 or to.length() < 5.0 or to.length() >= best: continue
-		best = to.length()
+		if float(b.get("up", 0.0)) > 1.0 or to.length() < 5.0 or to.length() >= 32.0: continue
+		var score := Dog.hint_score(str(dog_profile[0]), to.length(), bool(b.get("fly", false)))
+		if score >= best: continue
+		best = score
+		dog_found_bird = bool(b.get("fly", false))
 		found = to.normalized()
 	return found
 
@@ -930,13 +941,16 @@ func _tick_dog(d: float) -> void:
 	var front := Vector2(-sin(yaw), -cos(yaw))
 	var side := Vector2(cos(yaw), -sin(yaw))
 	if t >= dog_next_hint and not aiming and not coach.active() and msg_t <= 0.0 and vel.length() < 1.7:
-		dog_next_hint = t + 8.0
+		dog_next_hint = t + float(dog_profile[1])
 		var scent := _scent()
 		if scent != Vector2.ZERO:
 			dog_dir = scent
 			dog_hint_end = t + 3.4
 			dog_sniff_pending = true
-			_say(L.t("HV_DOG_" + scent_direction(scent, yaw)))
+			var direction := L.t("HV_DOG_" + scent_direction(scent, yaw))
+			var role := str(dog_profile[0])
+			if role == "BIRD" and not dog_found_bird: role = ""
+			_say(direction if role == "" else L.t("DOG_SKILL_" + role) + " · " + direction)
 			if Sfx.streams.has("dog_bark"): Sfx.play("dog_bark", -12.0)
 	var tracking := t < dog_hint_end and not aiming
 	var target := me + (dog_dir * 3.1 - side * 1.2 if tracking else front * (1.6 if aiming else 2.4) - side * 1.9)
@@ -946,20 +960,34 @@ func _tick_dog(d: float) -> void:
 	var to := target - from
 	if not tracking: dog_sniff_pending = false
 	# 따라가야 할 땐 냄새 맡기 동작을 자연스럽게 걷기로 이어 준다.
-	if dog.busy() and to.length() <= 1.1: return
+	if dog.busy() and to.length() <= 1.1 and not (aiming and dog._state == "sit"): return
 	dog_speed = move_toward(dog_speed, clampf(to.length() * 1.6, 0.0, 5.2) if to.length() > 0.45 else 0.0, d * 6.0)
 	if dog_speed > 0.12 and to.length() > 0.30:
 		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(to.x, to.y), 1.0 - exp(-6.0 * d))
 		var step := to.limit_length(dog_speed * d * (0.70 if ex.stream_depth(from.x, from.y) > 0.08 else 1.0))
 		var pos := from + step
 		dog.position = Vector3(pos.x, ex.ground(pos.x, pos.y), pos.y)
+		dog.body.act_n = ""
+		dog.body.mood = "happy" if not tracking else "calm"
+		dog_rest_at = t + 6.0
 		dog.move(step.length() / maxf(d, 0.001))
 	elif tracking and dog_sniff_pending:
 		dog_sniff_pending = false
 		dog.rotation.y = lerp_angle(dog.rotation.y, atan2(dog_dir.x, dog_dir.y), 1.0 - exp(-6.0 * d))
-		dog.play("sniff", 0.28)
-	elif not dog.busy():
-		dog.move(0.0)
+		Dog.signal_motion(dog, str(dog_profile[0]) if dog_found_bird or str(dog_profile[0]) != "BIRD" else "")
+		dog_rest_at = t + 6.0
+	elif tracking and dog._state in ["walk", "trot", "run"]:
+		Dog.signal_motion(dog, str(dog_profile[0]) if dog_found_bird or str(dog_profile[0]) != "BIRD" else "")
+	elif not dog.busy() and not tracking:
+		if aiming:
+			dog.body.act_n = ""
+			dog.guard()
+		elif dog._state in ["walk", "trot", "run", "sniff"]:
+			dog.play("idle", 0.3)
+		elif t >= dog_rest_at and dog.body.act_n == "":
+			Dog.rest_motion(dog, dog_rest_beat)
+			dog_rest_beat += 1
+			dog_rest_at = t + 5.0
 	dog.gaze = Vector3(me.x + dog_dir.x * 5.0, dog.position.y + 0.45, me.y + dog_dir.y * 5.0) if tracking else Vector3(px, dog.position.y + 1.2, z)
 
 

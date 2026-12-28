@@ -50,6 +50,10 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 	_leap = _unroot("pounce")
 	anim.animation_finished.connect(func(c):
 		ended.emit(str(c))
+		if id == "dog" and _state != str(c): return # a caller may have selected the next clip
+		if id == "dog" and c == "sit":
+			play("sit_loop", 0.35)
+			return
 		if c == "knock_down": play("get_up", 0.0)
 		elif c != "die" and c != "sit": play("guard" if c in ["bite", "snap", "claw", "pounce", "growl", "hit", "stagger", "get_up", "howl"] else "idle", 0.25))
 	process_priority = 10   # 녹화 자세가 놓인 다음에 몸놀림을 얹는다

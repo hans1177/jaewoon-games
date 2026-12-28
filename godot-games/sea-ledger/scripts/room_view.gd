@@ -7,6 +7,11 @@ const Human = preload("res://scripts/human.gd")
 const Folk = preload("res://scripts/port_folk.gd")
 const Arch = preload("res://scripts/port_arch.gd")
 const Homes = preload("res://scripts/homes.gd")
+const Dog = preload("res://scripts/dog_companion.gd")
+var home_dog: Node3D
+var dog_rest_at := 0.0
+var dog_rest_beat := 0
+var dog_panel: ColorRect
 const Z := 3.1   # 방의 반깊이(m)
 ## 고장 열두 꼴. floor/wall = [감, 빛, 배율] · seat 걸상|방석 · fire 난로|부뚜막|화로|놋화로|모닥불 · jar 통|독|박 · lamp 쇠등|종이등|놋등|붉은등 · win 유리|살창|격자|트임
 const THEME := {
@@ -627,11 +632,15 @@ func _home() -> void:
 	gl.metallic = 0.85
 	box(gl, Vector3(X - 0.34, 0.6 if low else 0.75, 0.30), Vector3(X - 0.31, 1.2 if low else 1.75, 0.72))
 	_rug(Vector3(0, 0, 0.3), 1.7, 1.05)
-	if not GameState.saga.get("pet", {}).is_empty():   # 친해진 내 강아지
+	home_dog = null
+	if not GameState.saga.get("pet", {}).is_empty() and ResourceLoader.exists("res://assets/beasts/dog.glb"):   # 친해진 내 강아지
 		var b = load("res://scripts/puppy_view.gd").make(vp, 4 if nar else 10)
 		b.position = Vector3(-X + 2.6, 0.02, -1.35)
 		b.rotation.y = 0.9
 		b.play("lie" if b.clips.has("lie") else "idle")
+		home_dog = b
+		dog_rest_at = t + 8.0
+		dog_rest_beat = 0
 	_props()
 	_facilities()
 	_decor()
@@ -640,6 +649,10 @@ func _home() -> void:
 		{"k": "album", "p": Vector3(-X + 0.95, 0, -0.65), "at": Vector3(-X + 0.3, 1.9, -0.6), "face": -PI / 2, "i": "book"},
 		{"k": "look", "p": Vector3(X - 0.95, 0, 0.4), "at": Vector3(X - 0.35, 1.9, 0.4), "face": PI / 2, "i": "crew"},
 		{"k": "save", "p": Vector3(bx - 0.35, 0, -1.7), "at": Vector3(X - 1.0, 1.15, -2.1), "face": PI / 2, "i": "day"}]
+	if is_instance_valid(home_dog):
+		var spot := home_dog.position + Vector3(0.7, 0, 0.6)
+		spot.y = 0.0
+		spots.append({"k": "pet", "p": _clear(spot), "at": home_dog.position + Vector3.UP * 0.8, "face": atan2(home_dog.position.x - spot.x, home_dog.position.z - spot.z), "i": "crew"})
 
 
 func _shelf_books(w: Material, d: Material) -> void:
@@ -1222,6 +1235,9 @@ func _arrive() -> void:
 		GameState.save_game()
 		_say(L.t("RM_SAVED"))
 		return
+	if k == "pet" and is_instance_valid(home_dog):
+		_dog_open()
+		return
 	if k == "menu":
 		_menu()
 		return
@@ -1387,6 +1403,9 @@ func _keeper_tick(d: float) -> void:
 
 
 func close_conversation() -> bool:
+	if is_instance_valid(dog_panel):
+		_dog_close()
+		return true
 	if not is_instance_valid(keeper_overlay): return false
 	keeper_overlay.queue_free()
 	keeper_overlay = null
@@ -1453,7 +1472,7 @@ func _say(s: String) -> void:
 var _tap := Vector2.ZERO
 var _tap_t := 0.0
 func _gui_input(e: InputEvent) -> void:
-	if is_instance_valid(keeper_overlay): return
+	if is_instance_valid(keeper_overlay) or is_instance_valid(dog_panel): return
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
 	if e.pressed:
 		_tap = e.position
@@ -1575,6 +1594,66 @@ func _walk_to(target: Vector3, action: String) -> void:
 
 ## 스틱·글쇠로 걷기(오너 2026-12-27 22:36). 벽과 가구는 미끄러지듯 비켜 간다
 var pad: Control
+func _dog_open() -> void:
+	if is_instance_valid(dog_panel): return
+	home_dog.gaze = man.position + Vector3.UP * 0.7
+	Dog.affection(home_dog)
+	dog_rest_at = t + 8.0
+	var own: Dictionary = GameState.saga.get("pet", {})
+	var breed := str(own.get("breed", ""))
+	var current := str(own.get("training", ""))
+	var opt := Dog.options(pid)
+	dog_panel = ColorRect.new()
+	dog_panel.color = Color(0, 0, 0, 0.36)
+	dog_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(dog_panel)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.card(nar))
+	dog_panel.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	p.add_child(v)
+	var title := _text(str(own.get("name", "")) + "  ·  " + Dog.label(breed), 20 if nar else 25, false)
+	v.add_child(title)
+	var current_id := breed if breed != "" else current
+	var role := str(Dog.profile(own)[0])
+	var current_label := _text(L.t("DOG_TRAIN") + ": " + Dog.label(current_id) + ("" if role == "" else " · " + L.t("DOG_SKILL_" + role)), 15 if nar else 18, false)
+	v.add_child(current_label)
+	var info := _text(L.t("DOG_TRAIN_NOTE"), 14 if nar else 17, false)
+	info.custom_minimum_size.x = 370 if nar else 480
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(info)
+	if breed == "":
+		var c := Dog.context(pid)
+		v.add_child(_text(L.t("DOG_REQUIRE", {"k": c.kennel, "n": c.hunts}), 15, false))
+		var next := Dog.next_unlock(pid)
+		if not next.is_empty():
+			var unlock := _text(L.t("DOG_NEXT", {"name": Dog.label(str(next.id)), "k": int(next.kennel), "n": int(next.hunt)}), 14, false)
+			unlock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(unlock)
+		var choices := OptionButton.new()
+		choices.custom_minimum_size = Vector2(0, 52)
+		for id in opt: choices.add_item(Dog.label(id))
+		choices.select(maxi(0, opt.find(current)))
+		v.add_child(choices)
+		var apply := UISkin.button(L.t("DOG_TRAIN_APPLY"), "gold", Vector2(0, 52))
+		apply.disabled = opt.size() <= 1 and current == ""
+		apply.pressed.connect(func():
+			if not Dog.select_training(pid, str(opt[choices.selected])): return
+			Dog.affection(home_dog)
+			_dog_close()
+			_say(L.t("DOG_TRAIN_DONE")))
+		v.add_child(apply)
+	var out := UISkin.button(L.t("CLOSE"), "paper", Vector2(0, 52))
+	out.pressed.connect(_dog_close)
+	v.add_child(out)
+	p.reset_size()
+	p.position = (size - p.size) * 0.5
+
+func _dog_close() -> void:
+	if is_instance_valid(dog_panel): dog_panel.queue_free()
+	dog_panel = null
+
 func _covered() -> bool:   # 고르기 창이 덮었나
 	if is_instance_valid(strip) or not is_visible_in_tree() or vp.render_target_update_mode == SubViewport.UPDATE_DISABLED: return true
 	return get_children().any(func(c): return c is ColorRect and c.visible)
@@ -1641,6 +1720,11 @@ func _follow(d: float) -> void:
 func _process(d: float) -> void:
 	if man == null: return
 	t += d
+	if is_instance_valid(home_dog) and t >= dog_rest_at and not is_instance_valid(dog_panel):
+		home_dog.body.mood = "calm"
+		Dog.rest_motion(home_dog, dog_rest_beat)
+		dog_rest_beat += 1
+		dog_rest_at = t + 8.0
 	for f in fires:
 		var k := 0.86 + 0.10 * sin(t * 9.0 + f[2]) + 0.06 * sin(t * 23.0 + f[2] * 3.0)
 		f[0].light_energy = f[1] * k
@@ -1681,3 +1765,20 @@ func _process(d: float) -> void:
 					diary.position.y = below
 				elif mrect.position.y - diary.size.y - 8.0 >= 76.0:
 					diary.position.y = mrect.position.y - diary.size.y - 8.0
+	# Pet interaction stays separate from the original home shortcuts.
+	if is_instance_valid(home_dog):
+		var pet_button: Button
+		var occupied: Array[Rect2] = []
+		for s in spots:
+			if s.k == "pet": pet_button = s.b
+			else: occupied.append(Rect2(s.b.position, s.b.size).grow(6.0))
+		if is_instance_valid(pet_button):
+			var original := pet_button.position
+			for offset: Vector2 in [Vector2.ZERO, Vector2(0, -60), Vector2(0, 60), Vector2(0, -120), Vector2(0, 120), Vector2(144, 0), Vector2(-144, 0)]:
+				var at: Vector2 = original + offset
+				at.x = clampf(at.x, 8, size.x - pet_button.size.x - 8)
+				at.y = clampf(at.y, 76, size.y - pet_button.size.y - 10)
+				var rect := Rect2(at, pet_button.size)
+				if occupied.all(func(q): return not q.intersects(rect)):
+					pet_button.position = at
+					break
