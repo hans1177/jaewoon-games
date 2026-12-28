@@ -10,6 +10,7 @@ const DIR := {"l": Vector2.LEFT, "r": Vector2.RIGHT, "u": Vector2.UP, "d": Vecto
 var main: Node
 var pid := ""
 var lk := {}
+var crowd: Array = []
 var node: Node3D
 var folk: Node3D
 var ring: Array = []         # [사람, 자리(각도)]
@@ -37,6 +38,9 @@ var rng := RandomNumberGenerator.new()
 func open(p: String) -> void:
 	pid = p
 	lk = Fest.look(p)
+	var voices = JSON.parse_string(FileAccess.get_file_as_string("res://data/festival_lines.json"))
+	if voices is Dictionary:
+		crowd = voices.get(Fest.kin(p), [])
 	main = get_tree().current_scene
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -486,6 +490,14 @@ func _draw_hud() -> void:
 	hud.draw_rect(Rect2(gx.position, Vector2(w * joy, 14)), Color(0.95, 0.62, 0.22))
 	var fs := 17 if nar else 22
 	_text(f, Vector2(16, 18 + 14 + fs + 6), Fest.title(pid, Fest.today(pid)) if not Fest.today(pid).is_empty() else L.t("FS_HEAD"), fs)
+	# 네 걸음마다 구경꾼 한마디. 판정과 독립적으로 표시한다.
+	if clock >= 0.0 and not crowd.is_empty():
+		var idx := mini(floori(clock / (beat * 4.0)), crowd.size() - 1)
+		var msg: String = L.t(str(crowd[idx]))
+		var width := f.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var pos := Vector2(s.x * 0.5, s.y * 0.30)
+		hud.draw_rect(Rect2(pos.x - width * 0.5 - 12, pos.y - fs - 5, width + 24, fs + 14), Color(0.09, 0.06, 0.04, 0.85))
+		_center(f, pos.y, msg, fs)
 	if clock < 0.0: _center(f, s.y * 0.26, L.t("FS_HOW"), fs + 3)
 	elif word_t > 0.0: _center(f, y - r * 1.35, L.t(word), fs + 7, Color(1, 0.9, 0.55) if word != "FS_MISS" else Color(0.86, 0.80, 0.74))
 
