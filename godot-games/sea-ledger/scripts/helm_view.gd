@@ -24,8 +24,11 @@ var msg_t := 0.0
 var done := false
 var was: Array = []
 var phase := "count"
+var guided_ship: Node3D
+var guided_bearing := 0.0
+var guided_warned := false
 
-func open() -> void:
+func open(guided_battle := false) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	main = get_tree().current_scene
@@ -64,6 +67,7 @@ func open() -> void:
 	q.offset_bottom = 58
 	q.pressed.connect(_end)
 	add_child(q)
+	if guided_battle: _spawn_guided_pirate()
 	_say(L.t("HM2_START"), 3.5)
 	Sfx.play("bell", 0.0)
 
@@ -187,8 +191,70 @@ func _drive(d: float) -> void:
 		for n in g.n:
 			n.position.y = _water(n.position.x, n.position.z) - 0.2
 			n.rotation.z = 0.10 * sin(t * 1.3 + n.position.x)
+	_update_guided_pirate(d)
 	_camera(d)
 	if is_instance_valid(hud): hud.queue_redraw()
+
+## 길잡이 첫 해전 예고: 원래 배 자산의 지역별 외형만 보여 준다. 충돌체·전투·보상은 없다.
+func _spawn_guided_pirate() -> void:
+	var port: Dictionary = GameState.port(GameState.port_id)
+	var lo := float(port.get("lon", -9.0))
+	var la := float(port.get("lat", 38.0))
+	var id := "caravel"
+	if lo > 125.0 and la > 25.0: id = "kobaya"
+	elif lo > 95.0 and la < 20.0: id = "prau"
+	elif lo > 95.0: id = "kobaya"
+	elif lo > 40.0: id = "sambuk"
+	var path := "res://assets/ships/%s.glb" % id
+	if not ResourceLoader.exists(path): return  # 예고 외형이 없어도 항해·해전은 정상 진행
+	var scene := load(path) as PackedScene
+	if scene == null: return
+	guided_ship = Node3D.new()
+	stage.add_child(guided_ship)
+	var model := scene.instantiate() as Node3D
+	if model == null: return
+	guided_ship.add_child(model)
+	main._fix_roblox_colors(model)
+	var bb: AABB = main._aabb(model)
+	var ln := 31.0
+	model.scale = Vector3.ONE * (ln / maxf(0.01, maxf(bb.size.x, bb.size.z)))
+	bb = main._aabb(model)
+	if bb.size.x > bb.size.z:
+		model.rotation_degrees.y = 90.0
+		bb = main._aabb(model)
+	model.position -= Vector3(bb.get_center().x, bb.position.y + minf(bb.size.y * 0.10, ln * 0.040), bb.get_center().z)
+	# 기존 해전과 같은 해적 깃발과 바람 셰이더. 저비용 단일 메시.
+	var flag := MeshInstance3D.new()
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2(5.2, 3.2)
+	mesh.orientation = PlaneMesh.FACE_Z
+	mesh.subdivide_width = 14
+	mesh.subdivide_depth = 5
+	mesh.center_offset = Vector3(2.6, 0, 0)
+	flag.mesh = mesh
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/flag_wave.gdshader")
+	mat.set_shader_parameter("tex", load("res://assets/ui/flags/pirate.png"))
+	flag.material_override = mat
+	flag.position = Vector3(0, bb.size.y * 0.90, -ln * 0.02)
+	guided_ship.add_child(flag)
+	guided_bearing = float(main.ship_heading)
+	_update_guided_pirate(0.0)
+
+func _update_guided_pirate(d: float) -> void:
+	if not is_instance_valid(guided_ship): return
+	# 선수 방향으로 천천히 드러난다. 경로/조작을 바꾸지 않고 항상 충분한 시각적 거리를 둔다.
+	guided_bearing = lerp_angle(guided_bearing, float(main.ship_heading), 1.0 - exp(-d * 0.40))
+	var s: Vector3 = main.ship.position
+	var approach := smoothstep(0.0, 24.0, t)
+	var dist := lerpf(390.0, 145.0, approach)
+	var p := s + _fwd(guided_bearing + 0.27) * dist
+	p.y = _water(p.x, p.z)
+	guided_ship.position = p
+	guided_ship.rotation = Vector3(0.025 * sin(t * 1.1), guided_bearing + PI - 0.35, 0.045 * sin(t * 0.7))
+	if not done and not guided_warned and t >= 4.0 and msg_t <= 0.0:
+		guided_warned = true
+		_say(L.t("HM2_PIRATE_LOOKOUT"), 4.0)
 
 func _camera(d: float) -> void:
 	var cam: Camera3D = main.cam
