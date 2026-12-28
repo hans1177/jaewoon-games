@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,hashlib,json,subprocess,sys,shutil
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('reference',type=Path)
-p.add_argument('--species',default='auto',choices=['auto','wildduck','duck'])
+p.add_argument('--species',default='auto',choices=['auto','wildduck','duck','goose'])
 p.add_argument('--lod',choices=['pc','mobile','both','master','all'],default='all')
 p.add_argument('--hidden-reference',type=Path,default=None)
 p.add_argument('--volume-checker',type=Path,default=None,help='Optional existing static core geometric checker; never a release gate')
@@ -11,7 +11,7 @@ p.add_argument('--output-dir',type=Path,default=Path('bird-candidates'))
 args=p.parse_args();root=Path(__file__).resolve().parent
 ref=args.reference.resolve();out=args.output_dir.resolve();out.mkdir(parents=True,exist_ok=True)
 sha=hashlib.sha256(ref.read_bytes()).hexdigest()
-known={'b95cffdafa0e2233d82f7e7122766ab9aeb74a715f65d1617c42bb35fd99d571':'wildduck','0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d':'duck'}
+known={'b95cffdafa0e2233d82f7e7122766ab9aeb74a715f65d1617c42bb35fd99d571':'wildduck','0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d':'duck','1d3c3328fdad0b980674ce077970d8eba13ebf7e11e3a5862d98ea8630625ff7':'goose'}
 species=known.get(sha) if args.species=='auto' else args.species
 if args.species!='auto' and sha in known and known[sha]!=args.species:species=None
 # Never overwrite an earlier run; a caller may choose a fresh directory or use the returned run path.

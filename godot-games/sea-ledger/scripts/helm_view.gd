@@ -47,10 +47,13 @@ func open(guided_battle := false, distance_km := 0.0, weather_id := "clear") -> 
 	main.cine({"rain": "battle_rain", "storm": "battle_storm"}.get(weather_id, "fish"))
 	main.cinema.director = _drive
 	main.helm_visual = true
+	main.helm_weather_id = str(weather_id)
 	# 물보라는 시네마가 숨겼으므로 직접 몰기에서만 실제 선체 주변에 되살린다.
 	if is_instance_valid(main.bow_spray): main.bow_spray.visible = true
 	tree_exiting.connect(func():
-		if is_instance_valid(main): main.helm_visual = false)
+		if is_instance_valid(main):
+			main.helm_visual = false
+			main.helm_weather_id = "clear")
 	load("res://scripts/quiet.gd").hush(self, get_tree().root, true)
 	stage = Node3D.new()
 	main.add_child(stage)

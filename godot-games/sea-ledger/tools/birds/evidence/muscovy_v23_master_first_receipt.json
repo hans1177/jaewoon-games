@@ -1,0 +1,705 @@
+{
+  "reference_sha256": "0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d",
+  "hidden_reference_sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+  "species": "duck",
+  "approved": false,
+  "status": "READY_FOR_NATIVE_VISUAL_REVIEW",
+  "outputs": [
+    {
+      "lod": "master",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_master_attempt0_HOLD.glb",
+          "sha256": "5ee98026c9e5d28d20be395edd753943372b57f1f30296c5ca2faf863ce89936",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "ventral_projection_body_start_row": 172.0,
+            "ventral_body_foot_pixels_removed": 9446,
+            "torso_longitudinal_projection_range": [
+              -0.6752577065351418,
+              0.5646917385943281
+            ],
+            "sdf_domain": {
+              "min": [
+                -0.29,
+                0.14,
+                -0.7239975339087547
+              ],
+              "max": [
+                0.29,
+                1.055,
+                0.73
+              ]
+            },
+            "core_derivation": "reference SDF direct",
+            "core_simplifier_aggressiveness": 7,
+            "core_link_safe_edge_collapses": 5,
+            "core_topology": {
+              "vertices": 13997,
+              "triangles": 27990,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "near_degenerate_faces": 0,
+              "signed_volume_units3": 0.14154143403287664,
+              "closed_manifold_edges": true
+            },
+            "core_side_iou": 0.9919148168200685,
+            "front_core_iou": 0.934855195911414,
+            "head_retention_iou": 0.9605004906771345,
+            "removed_degenerate_triangles": 0,
+            "repaired_zero_or_nonfinite_normals": 0,
+            "front_body_bill_pixels_removed": 5806,
+            "bill_root_sdf_depth": 0.008952694494572146,
+            "bill_root_attachment_shift": 0.0,
+            "bill_side_iou_after_anatomical_correction": 0.5952843947496353,
+            "bill_profile_centerline_drop": 0.03200000000000003,
+            "bill_side_iou_measured_frame": 0.6523844105543452,
+            "bill_length_before_cap": 0.21387546239210853,
+            "bill_length_after_cap": 0.194,
+            "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.6190388202667236,
+              "overlap_fraction_of_atlas": 0.0033981800079345703,
+              "texture_size": 2048,
+              "padding_filled": true
+            },
+            "dorsal_outer_wing_iou": 0.8961133133520255,
+            "uv_1": {
+              "coverage": 0.6901061534881592,
+              "overlap_fraction_of_atlas": 0.0037894248962402344,
+              "texture_size": 2048,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 7008,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.4983413247375623,
+            "spread_span_units": 2.240000009536743,
+            "fold_normal_antipodal_repairs": 12,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 45314
+          },
+          "hidden_surface_review": {
+            "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+            "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+            "rear_bbox": [
+              53,
+              36,
+              445,
+              833
+            ],
+            "underside_bbox": [
+              485,
+              25,
+              1767,
+              859
+            ],
+            "rear_aspect_factor": 0.9017147636971979,
+            "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+            "rear_front_profile_discrepancy": 0.05466542104181015,
+            "underside_body_only_rows_used": 177,
+            "rear_core_iou": 0.8081323877068558,
+            "underside_outer_wing_iou": 0.8256804099290603
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_master_attempt0_HOLD.glb",
+        "sha256": "5ee98026c9e5d28d20be395edd753943372b57f1f30296c5ca2faf863ce89936",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "ventral_projection_body_start_row": 172.0,
+          "ventral_body_foot_pixels_removed": 9446,
+          "torso_longitudinal_projection_range": [
+            -0.6752577065351418,
+            0.5646917385943281
+          ],
+          "sdf_domain": {
+            "min": [
+              -0.29,
+              0.14,
+              -0.7239975339087547
+            ],
+            "max": [
+              0.29,
+              1.055,
+              0.73
+            ]
+          },
+          "core_derivation": "reference SDF direct",
+          "core_simplifier_aggressiveness": 7,
+          "core_link_safe_edge_collapses": 5,
+          "core_topology": {
+            "vertices": 13997,
+            "triangles": 27990,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "near_degenerate_faces": 0,
+            "signed_volume_units3": 0.14154143403287664,
+            "closed_manifold_edges": true
+          },
+          "core_side_iou": 0.9919148168200685,
+          "front_core_iou": 0.934855195911414,
+          "head_retention_iou": 0.9605004906771345,
+          "removed_degenerate_triangles": 0,
+          "repaired_zero_or_nonfinite_normals": 0,
+          "front_body_bill_pixels_removed": 5806,
+          "bill_root_sdf_depth": 0.008952694494572146,
+          "bill_root_attachment_shift": 0.0,
+          "bill_side_iou_after_anatomical_correction": 0.5952843947496353,
+          "bill_profile_centerline_drop": 0.03200000000000003,
+          "bill_side_iou_measured_frame": 0.6523844105543452,
+          "bill_length_before_cap": 0.21387546239210853,
+          "bill_length_after_cap": 0.194,
+          "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.6190388202667236,
+            "overlap_fraction_of_atlas": 0.0033981800079345703,
+            "texture_size": 2048,
+            "padding_filled": true
+          },
+          "dorsal_outer_wing_iou": 0.8961133133520255,
+          "uv_1": {
+            "coverage": 0.6901061534881592,
+            "overlap_fraction_of_atlas": 0.0037894248962402344,
+            "texture_size": 2048,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 7008,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.4983413247375623,
+          "spread_span_units": 2.240000009536743,
+          "fold_normal_antipodal_repairs": 12,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 45314
+        },
+        "hidden_surface_review": {
+          "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+          "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+          "rear_bbox": [
+            53,
+            36,
+            445,
+            833
+          ],
+          "underside_bbox": [
+            485,
+            25,
+            1767,
+            859
+          ],
+          "rear_aspect_factor": 0.9017147636971979,
+          "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+          "rear_front_profile_discrepancy": 0.05466542104181015,
+          "underside_body_only_rows_used": 177,
+          "rear_core_iou": 0.8081323877068558,
+          "underside_outer_wing_iou": 0.8256804099290603
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW",
+      "core_master_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+      "static_core_review": {
+        "status": "STATIC_CORE_REVIEW_ONLY",
+        "species": "duck",
+        "source_obj_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+        "sha256": "1d0a8d21093cfd39048a1e852ad751de26e0475d8adabdac870587cd72bad84b",
+        "triangle_count": 27990,
+        "physical_scale_authoring": 0.468,
+        "shape_ratio": [
+          0.9664707779884338,
+          1.0,
+          1.0642993450164795
+        ],
+        "shape_ratio_receipt_sha256_or_reason": "5bb500f116034f5e60b38d81d33ac242f6aa551d26c2d1654d8c5211c4626383",
+        "assembly_printability": "NOT ASSESSED; body core only, hidden surfaces may be inferred, not a printable full bird"
+      }
+    },
+    {
+      "lod": "pc",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_pc_attempt0_HOLD.glb",
+          "sha256": "fe19ad8d12e45d66e54e1c994e953f2a6d1f6cdf55d733c38b26954d8737ceee",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "ventral_projection_body_start_row": 172.0,
+            "ventral_body_foot_pixels_removed": 9446,
+            "torso_longitudinal_projection_range": [
+              -0.6752577065351418,
+              0.5646917385943281
+            ],
+            "sdf_domain": {
+              "min": [
+                -0.29,
+                0.14,
+                -0.7239975339087547
+              ],
+              "max": [
+                0.29,
+                1.055,
+                0.73
+              ]
+            },
+            "core_master_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+            "core_master_triangles": 27990,
+            "core_derivation": "exact high-resolution emitted core decimated; wing/feather samples resampled from same measured planform",
+            "core_simplifier_aggressiveness": 7,
+            "core_link_safe_edge_collapses": 0,
+            "core_topology": {
+              "vertices": 2602,
+              "triangles": 5200,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "near_degenerate_faces": 0,
+              "signed_volume_units3": 0.1414760896601329,
+              "closed_manifold_edges": true
+            },
+            "core_side_iou": 0.9898657873721631,
+            "front_core_iou": 0.933860544217687,
+            "head_retention_iou": 0.9573715864759428,
+            "removed_degenerate_triangles": 0,
+            "repaired_zero_or_nonfinite_normals": 0,
+            "front_body_bill_pixels_removed": 5806,
+            "bill_root_sdf_depth": 0.007606975641309128,
+            "bill_root_attachment_shift": 0.0,
+            "bill_side_iou_after_anatomical_correction": 0.5944430904216427,
+            "bill_profile_centerline_drop": 0.03200000000000003,
+            "bill_side_iou_measured_frame": 0.6525321056457475,
+            "bill_length_before_cap": 0.21387546239210853,
+            "bill_length_after_cap": 0.194,
+            "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.6084690093994141,
+              "overlap_fraction_of_atlas": 0.0033178329467773438,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "dorsal_outer_wing_iou": 0.8955732260176005,
+            "uv_1": {
+              "coverage": 0.6401357650756836,
+              "overlap_fraction_of_atlas": 0.0035610198974609375,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 2066,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.4982816017460812,
+            "spread_span_units": 2.240000009536743,
+            "fold_normal_antipodal_repairs": 8,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 10756
+          },
+          "hidden_surface_review": {
+            "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+            "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+            "rear_bbox": [
+              53,
+              36,
+              445,
+              833
+            ],
+            "underside_bbox": [
+              485,
+              25,
+              1767,
+              859
+            ],
+            "rear_aspect_factor": 0.9017147636971979,
+            "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+            "rear_front_profile_discrepancy": 0.05466542104181015,
+            "underside_body_only_rows_used": 177,
+            "rear_core_iou": 0.8084815106215578,
+            "underside_outer_wing_iou": 0.8230865276563866
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_pc_attempt0_HOLD.glb",
+        "sha256": "fe19ad8d12e45d66e54e1c994e953f2a6d1f6cdf55d733c38b26954d8737ceee",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "ventral_projection_body_start_row": 172.0,
+          "ventral_body_foot_pixels_removed": 9446,
+          "torso_longitudinal_projection_range": [
+            -0.6752577065351418,
+            0.5646917385943281
+          ],
+          "sdf_domain": {
+            "min": [
+              -0.29,
+              0.14,
+              -0.7239975339087547
+            ],
+            "max": [
+              0.29,
+              1.055,
+              0.73
+            ]
+          },
+          "core_master_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+          "core_master_triangles": 27990,
+          "core_derivation": "exact high-resolution emitted core decimated; wing/feather samples resampled from same measured planform",
+          "core_simplifier_aggressiveness": 7,
+          "core_link_safe_edge_collapses": 0,
+          "core_topology": {
+            "vertices": 2602,
+            "triangles": 5200,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "near_degenerate_faces": 0,
+            "signed_volume_units3": 0.1414760896601329,
+            "closed_manifold_edges": true
+          },
+          "core_side_iou": 0.9898657873721631,
+          "front_core_iou": 0.933860544217687,
+          "head_retention_iou": 0.9573715864759428,
+          "removed_degenerate_triangles": 0,
+          "repaired_zero_or_nonfinite_normals": 0,
+          "front_body_bill_pixels_removed": 5806,
+          "bill_root_sdf_depth": 0.007606975641309128,
+          "bill_root_attachment_shift": 0.0,
+          "bill_side_iou_after_anatomical_correction": 0.5944430904216427,
+          "bill_profile_centerline_drop": 0.03200000000000003,
+          "bill_side_iou_measured_frame": 0.6525321056457475,
+          "bill_length_before_cap": 0.21387546239210853,
+          "bill_length_after_cap": 0.194,
+          "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.6084690093994141,
+            "overlap_fraction_of_atlas": 0.0033178329467773438,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "dorsal_outer_wing_iou": 0.8955732260176005,
+          "uv_1": {
+            "coverage": 0.6401357650756836,
+            "overlap_fraction_of_atlas": 0.0035610198974609375,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 2066,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.4982816017460812,
+          "spread_span_units": 2.240000009536743,
+          "fold_normal_antipodal_repairs": 8,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 10756
+        },
+        "hidden_surface_review": {
+          "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+          "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+          "rear_bbox": [
+            53,
+            36,
+            445,
+            833
+          ],
+          "underside_bbox": [
+            485,
+            25,
+            1767,
+            859
+          ],
+          "rear_aspect_factor": 0.9017147636971979,
+          "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+          "rear_front_profile_discrepancy": 0.05466542104181015,
+          "underside_body_only_rows_used": 177,
+          "rear_core_iou": 0.8084815106215578,
+          "underside_outer_wing_iou": 0.8230865276563866
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW"
+    },
+    {
+      "lod": "mobile",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_mobile_attempt0_HOLD.glb",
+          "sha256": "e0cec4018e2654bc03e8da0df2abf2e533605e65cb4297c365b86684a17632bc",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "ventral_projection_body_start_row": 172.0,
+            "ventral_body_foot_pixels_removed": 9446,
+            "torso_longitudinal_projection_range": [
+              -0.6752577065351418,
+              0.5646917385943281
+            ],
+            "sdf_domain": {
+              "min": [
+                -0.29,
+                0.14,
+                -0.7239975339087547
+              ],
+              "max": [
+                0.29,
+                1.055,
+                0.73
+              ]
+            },
+            "core_master_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+            "core_master_triangles": 27990,
+            "core_derivation": "exact high-resolution emitted core decimated; wing/feather samples resampled from same measured planform",
+            "core_simplifier_aggressiveness": 7,
+            "core_link_safe_edge_collapses": 0,
+            "core_topology": {
+              "vertices": 1052,
+              "triangles": 2100,
+              "boundary_edges": 0,
+              "nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "near_degenerate_faces": 0,
+              "signed_volume_units3": 0.14103115747675612,
+              "closed_manifold_edges": true
+            },
+            "core_side_iou": 0.9863325740318907,
+            "front_core_iou": 0.9324232545503939,
+            "head_retention_iou": 0.9507823613086771,
+            "removed_degenerate_triangles": 0,
+            "repaired_zero_or_nonfinite_normals": 0,
+            "front_body_bill_pixels_removed": 5806,
+            "bill_root_sdf_depth": 0.0065102017957818295,
+            "bill_root_attachment_shift": 0.0,
+            "bill_side_iou_after_anatomical_correction": 0.5911426474186445,
+            "bill_profile_centerline_drop": 0.03200000000000003,
+            "bill_side_iou_measured_frame": 0.6479146459747818,
+            "bill_length_before_cap": 0.21387546239210853,
+            "bill_length_after_cap": 0.194,
+            "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.6109504699707031,
+              "overlap_fraction_of_atlas": 0.0030612945556640625,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "dorsal_outer_wing_iou": 0.8845932876909082,
+            "uv_1": {
+              "coverage": 0.571136474609375,
+              "overlap_fraction_of_atlas": 0.00307464599609375,
+              "texture_size": 512,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 754,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.49789270348216097,
+            "spread_span_units": 2.240000009536743,
+            "fold_normal_antipodal_repairs": 0,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 4296
+          },
+          "hidden_surface_review": {
+            "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+            "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+            "rear_bbox": [
+              53,
+              36,
+              445,
+              833
+            ],
+            "underside_bbox": [
+              485,
+              25,
+              1767,
+              859
+            ],
+            "rear_aspect_factor": 0.9017147636971979,
+            "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+            "rear_front_profile_discrepancy": 0.05466542104181015,
+            "underside_body_only_rows_used": 177,
+            "rear_core_iou": 0.8092524673771033,
+            "underside_outer_wing_iou": 0.8254525167369204
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_mobile_attempt0_HOLD.glb",
+        "sha256": "e0cec4018e2654bc03e8da0df2abf2e533605e65cb4297c365b86684a17632bc",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "ventral_projection_body_start_row": 172.0,
+          "ventral_body_foot_pixels_removed": 9446,
+          "torso_longitudinal_projection_range": [
+            -0.6752577065351418,
+            0.5646917385943281
+          ],
+          "sdf_domain": {
+            "min": [
+              -0.29,
+              0.14,
+              -0.7239975339087547
+            ],
+            "max": [
+              0.29,
+              1.055,
+              0.73
+            ]
+          },
+          "core_master_sha256": "9689ae1df5abc4cc28b7a8f0cc09aad81cf5cd3fb2a3ec9cae06b6c9dff067b7",
+          "core_master_triangles": 27990,
+          "core_derivation": "exact high-resolution emitted core decimated; wing/feather samples resampled from same measured planform",
+          "core_simplifier_aggressiveness": 7,
+          "core_link_safe_edge_collapses": 0,
+          "core_topology": {
+            "vertices": 1052,
+            "triangles": 2100,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "near_degenerate_faces": 0,
+            "signed_volume_units3": 0.14103115747675612,
+            "closed_manifold_edges": true
+          },
+          "core_side_iou": 0.9863325740318907,
+          "front_core_iou": 0.9324232545503939,
+          "head_retention_iou": 0.9507823613086771,
+          "removed_degenerate_triangles": 0,
+          "repaired_zero_or_nonfinite_normals": 0,
+          "front_body_bill_pixels_removed": 5806,
+          "bill_root_sdf_depth": 0.0065102017957818295,
+          "bill_root_attachment_shift": 0.0,
+          "bill_side_iou_after_anatomical_correction": 0.5911426474186445,
+          "bill_profile_centerline_drop": 0.03200000000000003,
+          "bill_side_iou_measured_frame": 0.6479146459747818,
+          "bill_length_before_cap": 0.21387546239210853,
+          "bill_length_after_cap": 0.194,
+          "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.6109504699707031,
+            "overlap_fraction_of_atlas": 0.0030612945556640625,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "dorsal_outer_wing_iou": 0.8845932876909082,
+          "uv_1": {
+            "coverage": 0.571136474609375,
+            "overlap_fraction_of_atlas": 0.00307464599609375,
+            "texture_size": 512,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 754,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.49789270348216097,
+          "spread_span_units": 2.240000009536743,
+          "fold_normal_antipodal_repairs": 0,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 4296
+        },
+        "hidden_surface_review": {
+          "status": "ADDITIONAL_VIEWS_MEASURED_VISUAL_HOLD",
+          "sha256": "ed7ac0353191a2c3fa6864067f0d87ad932216695ea1c0c299c97ec370db5182",
+          "rear_bbox": [
+            53,
+            36,
+            445,
+            833
+          ],
+          "underside_bbox": [
+            485,
+            25,
+            1767,
+            859
+          ],
+          "rear_aspect_factor": 0.9017147636971979,
+          "reason": "Two additional silhouettes measured; unseen concavities and internal anatomy still uncertain, no printing claim.",
+          "rear_front_profile_discrepancy": 0.05466542104181015,
+          "underside_body_only_rows_used": 177,
+          "rear_core_iou": 0.8092524673771033,
+          "underside_outer_wing_iou": 0.8254525167369204
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW"
+    }
+  ]
+}
