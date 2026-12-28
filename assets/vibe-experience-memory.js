@@ -292,7 +292,24 @@ function laterTimestamp(...values) {
   return values.map(clean).filter(Boolean).sort().at(-1) || null;
 }
 
-function experienceFingerprint({ gameId = '', engine = '', taskType = '', problem = '', goal = '', change = '', outcome = '', failureCause = '' } = {}) {
+// Source-bound production lessons must not blend geometry/texture proof from separate assets.
+// Keep both role-labelled hashes and the original source revision/artifact identity;
+// the run/ref pair is intentionally excluded from the binding to allow fresh observations.
+function assetEvidenceBinding(evidence = []) {
+  const proof = unique(evidence);
+  if (!proof.some(value => /^asset-(?:source-)?sha256:/i.test(value))) return null;
+  return JSON.stringify(proof.filter(value => /^(?:asset-(?:source-)?sha256|source-revision|artifact-id|asset-authoring-evidence):/i.test(value)).sort());
+}
+
+function hasFreshAssetVerification(left = [], right = []) {
+  const previous = new Set(unique(left));
+  const incoming = unique(right);
+  return incoming.some(value => /^(?:actions-run|qa-run|artifact-run-id):[1-9][0-9]*$/.test(value) && !previous.has(value))
+    && incoming.some(value => /^(?:runtime-evidence-ref|qa-evidence-ref):\S+$/.test(value) && !previous.has(value));
+}
+
+function experienceFingerprint({ gameId = '', engine = '', taskType = '', problem = '', goal = '', change = '', outcome = '', failureCause = '', evidence = [] } = {}) {
+  const binding = assetEvidenceBinding(evidence);
   return `fp_${hash([
     clean(gameId).toLowerCase(),
     clean(engine).toLowerCase(),
@@ -301,7 +318,8 @@ function experienceFingerprint({ gameId = '', engine = '', taskType = '', proble
     clean(goal),
     clean(change),
     clean(outcome).toUpperCase(),
-    clean(failureCause)
+    clean(failureCause),
+    ...(binding === null ? [] : [binding])
   ].join('::'))}`;
 }
 
@@ -335,7 +353,7 @@ export function createVibeExperienceRecord({
   const failure = clean(failureCause);
   const validEvidence = Boolean(verified && proof.length > 0);
   const learningValid = validEvidence && (normalizedOutcome === 'PASS' || Boolean(failure));
-  const fingerprint = experienceFingerprint({ gameId, engine, taskType, problem, goal, change, outcome: normalizedOutcome, failureCause: failure });
+  const fingerprint = experienceFingerprint({ gameId, engine, taskType, problem, goal, change, outcome: normalizedOutcome, failureCause: failure, evidence: proof });
   const seed = [fingerprint, proof.join('|')].join('::');
   const confirmationCount = normalizeConfirmations(confirmations);
   const firstVerifiedAt = clean(createdAt) || null;
@@ -379,7 +397,9 @@ export function createVibeExperienceRecord({
 }
 
 function mergeVerifiedExperience(left, right) {
-  const confirmations = normalizeConfirmations((left?.confirmations || 1) + (right?.confirmations || 1));
+  const assetBound = assetEvidenceBinding(left?.evidence || []) !== null;
+  const addedConfirmations = assetBound ? (hasFreshAssetVerification(left?.evidence, right?.evidence) ? 1 : 0) : (right?.confirmations || 1);
+  const confirmations = normalizeConfirmations((left?.confirmations || 1) + addedConfirmations);
   const capabilityApplications = normalizeCapabilityApplications([...(left?.capabilityApplications || []), ...(right?.capabilityApplications || [])]);
   const capabilityBenchmarks = normalizeCapabilityBenchmarks([...(left?.capabilityBenchmarks || []), ...(right?.capabilityBenchmarks || [])]);
   const rightPortfolio = normalizeCapabilityPortfolio(right?.capabilityPortfolio || {});
@@ -421,7 +441,7 @@ export function createVibeExperienceMemory(seed = {}) {
     const existingIndex = indexByFingerprint.get(record.fingerprint) ?? indexById.get(record.id);
     if (existingIndex != null) {
       const existing = records[existingIndex];
-      if (existing.fingerprint === record.fingerprint) records[existingIndex] = mergeVerifiedExperience(existing, record);
+      if (existing.fingerprint === record.fingerprint && assetEvidenceBinding(existing.evidence) === assetEvidenceBinding(record.evidence)) records[existingIndex] = mergeVerifiedExperience(existing, record);
       continue;
     }
     const index = records.length;
@@ -548,12 +568,25 @@ export function addVibeExperience(memory, recordInput = {}) {
   }
   const duplicate = current.records.find((item) => item.id === record.id || item.fingerprint === record.fingerprint);
   if (duplicate) {
+    const assetBound = assetEvidenceBinding(duplicate.evidence) !== null || assetEvidenceBinding(record.evidence) !== null;
+    if (assetBound && (duplicate.fingerprint !== record.fingerprint || assetEvidenceBinding(duplicate.evidence) !== assetEvidenceBinding(record.evidence))) {
+      return freeze({ added: false, reinforced: false, reason: 'asset-experience-identity-conflict', record: duplicate, memory: current });
+    }
+    if (assetBound && record.evidence.every(value => duplicate.evidence.includes(value))
+      && record.reusablePatterns.every(value => duplicate.reusablePatterns.includes(value))
+      && record.avoidPatterns.every(value => duplicate.avoidPatterns.includes(value))
+      && record.qa.every(value => duplicate.qa.includes(value))
+      && record.departments.every(value => duplicate.departments.includes(value))
+      && !record.capabilityApplications.length && !record.capabilityBenchmarks.length
+      && !record.capabilityPortfolio.decisionId && !record.verifiedExternalLearningApplication) {
+      return freeze({ added: false, reinforced: false, reason: 'asset-experience-replay-suppressed', record: duplicate, memory: current });
+    }
     const reinforced = mergeVerifiedExperience(duplicate, record);
     const nextRecords = current.records.map((item) => item.id === duplicate.id ? reinforced : item);
     return freeze({
       added: true,
-      reinforced: true,
-      reason: 'experience-reinforced',
+      reinforced: !assetBound || reinforced.confirmations > duplicate.confirmations,
+      reason: !assetBound || reinforced.confirmations > duplicate.confirmations ? 'experience-reinforced' : 'asset-experience-evidence-enriched',
       record: reinforced,
       memory: createVibeExperienceMemory(nextRecords)
     });
@@ -603,11 +636,23 @@ function scoreRecord(record, query) {
   return freeze({ record, score: Number(score.toFixed(4)), reasons: freezeList(reasons) });
 }
 
+// A caller with an exact source must never retrieve unrelated asset evidence as proof.
+// Omission preserves the existing broad semantic planning search; malformed explicit
+// hashes and conflicting/missing source markers fail closed.
+function matchesExactAssetSource(record, sourceSha256) {
+  if (!/^[0-9a-f]{64}$/.test(sourceSha256)) return false;
+  const markers = unique(record.evidence).filter(value => /^asset-source-sha256:/i.test(value));
+  return markers.length === 1 && markers[0] === `asset-source-sha256:${sourceSha256}`;
+}
+
 export function searchVibeExperience(memory, query = {}, { limit = 5, minimumScore = 1 } = {}) {
   const current = createVibeExperienceMemory(memory);
+  const exactAssetSource = Object.prototype.hasOwnProperty.call(query, 'assetSourceSha256');
+  const assetSourceSha256 = clean(query.assetSourceSha256).toLowerCase();
   const max = Math.max(1, Math.floor(Number(limit) || 5));
   const minimum = Math.max(0, Number(minimumScore) || 0);
   const matches = current.records
+    .filter(record => !exactAssetSource || matchesExactAssetSource(record, assetSourceSha256))
     .map((record) => scoreRecord(record, query))
     .filter((match) => match.score >= minimum)
     .sort((a, b) => b.score - a.score || b.record.confidence - a.record.confidence || String(b.record.lastVerifiedAt || b.record.createdAt || '').localeCompare(String(a.record.lastVerifiedAt || a.record.createdAt || '')) || a.record.id.localeCompare(b.record.id))
@@ -621,7 +666,8 @@ export function searchVibeExperience(memory, query = {}, { limit = 5, minimumSco
       departments: freezeList(query.departments || []),
       problem: clean(query.problem),
       goal: clean(query.goal),
-      text: clean(query.text)
+      text: clean(query.text),
+      ...(exactAssetSource ? { assetSourceSha256: assetSourceSha256 || null } : {})
     }),
     matches: freeze(matches),
     count: matches.length,
