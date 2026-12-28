@@ -4,13 +4,18 @@ func _initialize():call_deferred("run")
 func run():
 	var args:=OS.get_cmdline_user_args()
 	var render:=args.has("render")
+	var atlas_requested:=args.has("atlas")
 	for sp in [["lisbon_navigators","lisbon"],["antwerp_cabinet","antwerp"],["falun_mine","stockholm"]]:
 		for is_low in [false,true]:
 			var vp:=SubViewport.new();vp.size=Vector2i(800,360) if is_low else Vector2i(1280,720);vp.render_target_update_mode=SubViewport.UPDATE_ALWAYS;vp.own_world_3d=true
 			root.add_child(vp)
 			var env:=Environment.new();env.background_mode=Environment.BG_COLOR;env.background_color=Color("161714");env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR;env.ambient_light_color=Color("b8a88e");env.ambient_light_energy=.32;env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
 			var we:=WorldEnvironment.new();we.environment=env;vp.add_child(we)
-			var r:=Interior.new();vp.add_child(r);var ok:bool=r.build({"id":sp[0],"port":sp[1]},is_low)
+			var r:=Interior.new();vp.add_child(r)
+			if atlas_requested:
+				var ai:=args.find("atlas")
+				assert(args.size()>ai+2 and r.configure_existing_atlas(args[ai+1],args[ai+2]))
+			var ok:bool=r.build({"id":sp[0],"port":sp[1]},is_low)
 			print("ACTUAL_INTERIOR ",JSON.stringify(r.receipt))
 			assert(ok and r.receipt.route.obstructed_samples==0 and r.receipt.portal_count==1)
 			# Physical collision queries: center aisle and doorway clear vs side wall solid.
