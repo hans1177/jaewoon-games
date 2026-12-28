@@ -5,9 +5,13 @@ import numpy as np,sys
 def runs(row): c=np.where(row)[0]; return [(q[0],q[-1]) for q in np.split(c,np.where(np.diff(c)>2)[0]+1) if len(q)>3] if len(c) else []
 def legs(fg):
     """다리마다 (바닥 y, [(y, 가운데 x, 폭)…]) 앞에서 뒤로"""
-    h,w=fg.shape; kx,ky=1000/w,500/h; g=np.where(fg.any(1))[0].max(); best=None
+    h,w=fg.shape; kx,ky=1000/w,500/h; rows=np.flatnonzero(fg.any(1))
+    if not rows.size: raise SystemExit('동물 윤곽이 없습니다: 원화를 다시 그려야 합니다')
+    g=rows[-1]; best=None
     for up in(.045,.06,.08,.10,.12,.15):   # 다리 넷이 따로 잡히는 높이
-        r=[q for q in runs(fg[int(g-up*h*2*.5*2/2)]) ]; r=[q for q in r if q[1]-q[0]>w*.008]
+        y0=int(g-up*h)
+        if y0<0: break
+        r=[q for q in runs(fg[y0]) if q[1]-q[0]>w*.008]
         if len(r)>=4: best=(up,sorted(r,key=lambda q:-(q[1]-q[0]))[:4]); break
     if best is None: raise SystemExit('다리 넷이 겹쳐 보입니다: 원화를 다시 그려야 합니다')
     up,r=best; y0=int(g-up*h); out=[]
@@ -16,7 +20,10 @@ def legs(fg):
         for y in range(y0+1,h):   # 발바닥
             q=[z for z in runs(fg[y]) if z[0]<=cur[1]+w*.03 and z[1]>=cur[0]-w*.03]
             if not q: break
-            bot=y; cur=q[0]
+            # 가까운 옆 다리로 넘어가지 않도록 이전 단면 중심을 따라간다.
+            z=min(q,key=lambda t:abs(t[0]+t[1]-cur[0]-cur[1]))
+            if z[0]>cur[1]+w*.003 or z[1]<cur[0]-w*.003: break
+            bot=y; cur=z
         foot=cur; cur=(a,b); W=[b-a]
         for y in range(y0-1,int(h*.12),-1):
             q=[z for z in runs(fg[y]) if z[0]<=cur[1] and z[1]>=cur[0]]
