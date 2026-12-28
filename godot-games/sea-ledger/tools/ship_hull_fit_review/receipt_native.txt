@@ -1,0 +1,186 @@
+{
+  "status": "HOLD review-only; internal ribs remain separate",
+  "source_sha256": "36c83a9d022a45c4969e5305c4534c3d5828c561394712854b54c7d220d0be40",
+  "output_sha256": "0e45934d631fd6b8325d49095b21a95c7e7f3237b75c3d004b9378b7f6b61f33",
+  "source_bytes": 882096,
+  "output_bytes": 882100,
+  "seam_components_total": 712,
+  "verified_components_corrected": 112,
+  "other_components_unchanged": 600,
+  "changed_seam_vertices": 1344,
+  "unchanged_seam_vertices": 6000,
+  "index_triangles_unchanged": 11840,
+  "other_meshes_unchanged": 30,
+  "changed_bin_bytes": 9422,
+  "untouched_bin_bytes": 850174,
+  "ring_centers_both_shells": 224,
+  "max_original_center_to_shell_vertex": 9.545017997028895e-07,
+  "max_corrected_center_displacement": 3.3007557706288796e-07,
+  "radius_before_range": [
+    0.15399983865566752,
+    0.15400026196700975
+  ],
+  "radius_after_range": [
+    0.07699967223393203,
+    0.07700027548061397
+  ],
+  "shell_tangent_interface_crossing_rings": 224,
+  "interface_signed_extent_before": [
+    -0.153989271788441,
+    0.1539892551513973
+  ],
+  "interface_signed_extent_after": [
+    -0.07699471750380892,
+    0.07699470086676523
+  ],
+  "seam_bounds_before": [
+    [
+      -17.32322120666504,
+      -2.982100009918213,
+      -4.350113391876221
+    ],
+    [
+      17.316360473632812,
+      1.503231406211853,
+      4.350113391876221
+    ]
+  ],
+  "seam_bounds_after": [
+    [
+      -17.301610946655273,
+      -2.982100009918213,
+      -4.350113391876221
+    ],
+    [
+      17.298179626464844,
+      1.503231406211853,
+      4.350113391876221
+    ]
+  ],
+  "seconds": 0.24755265700014206
+}
+{
+  "status": "HOLD review-only; upper support geometry intentionally unchanged",
+  "source_git_blob": "4fdf02c30679a04be9b4c54dceb985e046ba8962",
+  "source_sha256": "0e45934d631fd6b8325d49095b21a95c7e7f3237b75c3d004b9378b7f6b61f33",
+  "output_sha256": "d803ca808c24db7bc48c4c7cb76a4067c60c4ff65bd2312b63d57f8f3173e7a9",
+  "source_bytes": 882100,
+  "output_bytes": 882100,
+  "rib_components": 54,
+  "protected_end_caps": 2,
+  "protected_same_material_shell_strips": 2,
+  "lower_ring_vertices_changed": 324,
+  "upper_ring_vertices_unchanged": 324,
+  "total_darkwood_vertices_unchanged_including_upper": 576,
+  "other_meshes_unchanged": 30,
+  "triangles_unchanged": 1324,
+  "shell_triangles_queried": 1120,
+  "lower_outside_vertices_before": 210,
+  "lower_outside_vertices_after": 0,
+  "max_lower_outside_before": 0.43092387989052994,
+  "max_lower_outside_after": -0.024999886834032203,
+  "translation_inward_m_range": [
+    0.24478001505183786,
+    0.45592387989052996
+  ],
+  "samples_before": {
+    "lower25": {
+      "samples": 9072,
+      "outside": 4769,
+      "max_outside_m": 0.43092387989052994
+    },
+    "middle50": {
+      "samples": 4536,
+      "outside": 0,
+      "max_outside_m": -0.05519675810314961
+    },
+    "upper25": {
+      "samples": 5738,
+      "outside": 3481,
+      "max_outside_m": 0.43909651460342314
+    }
+  },
+  "samples_after": {
+    "lower25": {
+      "samples": 9072,
+      "outside": 0,
+      "max_outside_m": -0.024999886834032203
+    },
+    "middle50": {
+      "samples": 4536,
+      "outside": 0,
+      "max_outside_m": -0.16671780484476062
+    },
+    "upper25": {
+      "samples": 5738,
+      "outside": 3470,
+      "max_outside_m": 0.43909651460342314
+    }
+  },
+  "changed_bin_bytes": 1068,
+  "untouched_bin_bytes": 858528,
+  "seconds": 5.003627011000162
+}
+{
+  "status": "review candidate: geometry-only; no HOLD material/UV transfer",
+  "source_git_blob": "eacda27bd2e8c7046d3fa5e2d6f65612f6f99895",
+  "source_sha256": "6974cc2e727da5f2f74e072392a74bc98ec3aaf762876228b5c9914080214aa6",
+  "output_git_blob": "f5e68e5bec34a7fcfec9d28b03c3d8ba2b4ccd9e",
+  "output_sha256": "18ffdd31cc0c1ca4d221f474a101ea4bab9e4a896c6308a135caa5a211601a79",
+  "source_bytes": 848396,
+  "output_bytes": 848400,
+  "bin_changed_bytes": 10490,
+  "bin_untouched_bytes": 816274,
+  "positions_changed": [
+    {
+      "node": "caravel_hull_seam",
+      "changed_vertices": 1344,
+      "other_vertices_unchanged": 6000,
+      "triangles_unchanged": 11840,
+      "accessor": 6
+    },
+    {
+      "node": "caravel_hull_darkwood",
+      "changed_vertices": 324,
+      "other_vertices_unchanged": 576,
+      "triangles_unchanged": 1324,
+      "accessor": 1
+    }
+  ],
+  "other_meshes_unchanged": 29,
+  "no_new_uv_normals_tangent_textures": true
+}
+
+-- native --
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE original_baseline surfaces=0 calls=59 primitives=55696 sampled_ms=67.2576
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE original_baseline_mobile surfaces=0 calls=59 primitives=50678 sampled_ms=48.35295
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE geometry_baseline surfaces=0 calls=59 primitives=55696 sampled_ms=73.8785
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE geometry_baseline_mobile surfaces=0 calls=59 primitives=50686 sampled_ms=55.4994
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE seam_candidate surfaces=2 calls=59 primitives=55696 sampled_ms=83.768
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE seam_candidate_mobile surfaces=2 calls=59 primitives=50686 sampled_ms=47.9018
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE ribs_candidate surfaces=2 calls=59 primitives=55696 sampled_ms=67.53995
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE ribs_candidate_mobile surfaces=2 calls=59 primitives=50686 sampled_ms=52.97735
