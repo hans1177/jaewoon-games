@@ -215,7 +215,7 @@ static func world(parent: Control) -> SubViewport:
 	box.stretch_shrink = 1
 	box.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # 폰에서 네모 점으로 깨져 보이던 것
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	load("res://scripts/quiet.gd").sharp(box)
+	load("res://scripts/quiet.gd").sharp(box, true)
 	parent.add_child(box)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true

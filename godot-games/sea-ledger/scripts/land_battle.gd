@@ -142,6 +142,7 @@ func _man(l: Dictionary, at: Vector3) -> Node3D:
 	m.build(l)
 	m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 	m.alive(ex.ground)
+	m.combat_motion = true
 	return m
 
 
@@ -339,6 +340,7 @@ func _spawn(port: String, theme: String) -> void:
 				world.add_child(m)
 				m.build({"kind": og})
 				m.alive(ex.ground)
+				m.combat_motion = true
 				m.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 				sp = og
 			else: m = _man(_foe_look(k, i, nids), at)

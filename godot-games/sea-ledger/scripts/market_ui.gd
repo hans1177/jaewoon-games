@@ -671,9 +671,14 @@ func _quest_tab() -> void:
 		if e.active:
 			return 2
 		return 3
-	board.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	# 첫 의뢰를 일반 의뢰 사이에 숨기지 않는다. 완료/보상 판정의 rank는 그대로.
+	board.sort_custom(func(a, b):
+		var ap: bool = str(a.q.kind) == "starter_pet"
+		var bp: bool = str(b.q.kind) == "starter_pet"
+		if ap != bp: return ap
+		return rank.call(a) < rank.call(b))
 	var shown := 0
-	var focus := board.filter(func(e): return rank.call(e) < 3 or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
+	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
 	if focus.is_empty(): focus = board.slice(0, 12)
 	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -899,6 +904,15 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 	scene_node = load("res://scripts/quest_scene.gd").new()
 	add_child(scene_node)
 	scene_node.play(q, mode, rewards)
+	if mode == "start" and str(q.kind) == "starter_pet":
+		scene_node.connect("continued", _puppy_after_story.bind(str(q.id)), CONNECT_ONE_SHOT)
+
+func _puppy_after_story(qid: String) -> void:
+	# 이야기를 끝까지 진행한 경우만 이어진다. 뒤로 닫기나 이미 얻은 개는 다시 열지 않는다.
+	if not is_visible_in_tree(): return
+	var q := Quests.by_id(qid)
+	if q.is_empty() or GameState.quest_visible(q) != "" or GameState.quest_progress(q) >= int(q.amount): return
+	_puppy.call_deferred()
 
 ## 아이콘 + 숫자 칩. 위험하면(돈 0·화물 가득·선체 40% 아래·선원 절반 아래·보급 20 아래) 붉게.
 func _chips(items: Array) -> void:
@@ -2001,6 +2015,22 @@ func _quest_choice(q: Dictionary) -> void:
 			return {"ok": r[0] == "Q_CHOSEN", "result": str(r[1].get("text", "")), "msgs": [], "why": r}})
 
 
+## 기존 채무 결제는 한 번만 호출. 성공한 경우에만 장부 확인 이야기를 보여 준다.
+func _repay_debt() -> Array:
+	var result: Array = Saga.pay()
+	if not result.is_empty() and str(result[0]) in ["DR_PAID", "DR_LATE"]:
+		var n: Dictionary = Saga.nation()
+		var d: Dictionary = Saga.drama()
+		var late: bool = str(result[0]) == "DR_LATE"
+		var scene := {"title": L.t("DR_RECEIPT"), "chapter": GameState.port_name(GameState.port_id), "mood": "warm", "cine": "port",
+			"pages": [
+				{"who": str(n.creditor), "role": str(n.creditorTitle), "face": Faces.cast("creditor"), "mood": "warm", "sfx": "paper", "text": L.t("DR_RECEIPT_LATE" if late else "DR_RECEIPT_OK", {"n": _commas(int(d.debt))})},
+				{"who": "", "face": null, "mood": "dawn", "text": L.t(str(result[0]), result[1])}],
+			"choices": [], "last": L.t("CLOSE")}
+		_play.call_deferred(scene)
+	return result
+
+
 func _people_tab() -> void:
 	var GS = GameState
 	var d: Dictionary = Saga.drama()
@@ -2008,7 +2038,7 @@ func _people_tab() -> void:
 		var why: Array = Saga.pay_block()
 		var n: Dictionary = Saga.nation()
 		_card(L.t("DR_CARD", {"who": str(n.creditor), "n": _commas(int(d.debt))}), L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}) if why.is_empty() else L.t(why[0], why[1]) + "  " + L.t("DR_LEFT", {"days": maxi(0, int(d.deadline) - GS.day)}),
-			[_btn(L.t("DR_PAY"), "gold", why.is_empty(), func(): return Saga.pay())], Faces.cast("creditor"), Color(0.70, 0.20, 0.14))
+			[_btn(L.t("DR_PAY"), "gold", why.is_empty(), _repay_debt)], Faces.cast("creditor"), Color(0.70, 0.20, 0.14))
 	var h := str(GS.saga.history.pending)
 	if h != "":
 		var he: Dictionary = Saga.hist_event(h)

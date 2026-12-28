@@ -40,6 +40,14 @@ var pid := ""
 var kin := "portugal"
 var low := false
 var want := 0
+var stroll_want := 0
+## 낮은 사양은 기존 10명 한도를 넘기지 않고, 부두 입구의 일꾼·대화·낚시를 먼저 보인다.
+## jobs 원래 인덱스를 유지하여 차림/직업 씨앗은 바뀌지 않는다.
+const LOW_ORDER := [0, 1, 2, 3, 8, 9, 4, 5, 11, 13, 6, 7, 10, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+static func crowd_target(lots: int, low_quality: bool) -> int:
+	if lots <= 0: return 10 if low_quality else 24
+	if low_quality: return 9 if lots < 18 else 10
+	return 20 if lots < 18 else (22 if lots < 24 else 24)
 var folk: Array = []
 var on := false
 var rng := RandomNumberGenerator.new()
@@ -50,7 +58,11 @@ func setup(p: String, country: String, region: String, low_: bool, tier := 0) ->
 	process_priority = 30   # 걷는 동작이 정해진 뒤에 팔을 얹는다
 	low = low_
 	kin = country if Human.NATION.has(country) else str(KIN.get(country, ZONE.get(region, "portugal")))
-	want = 6 if low else (10 if tier >= 3 else jobs.size())
+	# 기존 항구 배치의 실제 활성 필지를 기준으로 인구 밀도를 다르게 한다(실제 역사 인구 추정치 아님).
+	var city = load("res://scripts/port_city.gd")
+	var lots: Array = city.plots(p, clampi(GameState.harbor_level(p), 1, 5))
+	stroll_want = mini(jobs.size(), crowd_target(lots.size(), low))
+	want = 6 if low else (10 if tier >= 3 else stroll_want)
 	rng.seed = hash(p + "folk")
 	_stuff(country, region)
 
@@ -350,10 +362,11 @@ func look(i: int, job: String) -> Dictionary:
 
 
 func _add(i: int) -> void:
-	var j: Array = jobs[i]
+	var job_index: int = LOW_ORDER[i] if low else i
+	var j: Array = jobs[job_index]
 	var m = Human.new()
 	add_child(m)
-	m.build(look(i, j[0]))
+	m.build(look(job_index, j[0]))
 	m.position = Vector3(j[1], 0, j[2])
 	m.rotation_degrees.y = j[3]
 	m.scale *= 1.12   # 건물·노점이 실물보다 커서 조금 키운다
@@ -367,7 +380,7 @@ func _add(i: int) -> void:
 	match f.job:
 		"sweep", "hammer", "saw", "rope": m.play(f.job, 0.0)
 		"fish": m.play("fish_reel", 0.0)
-		"talk", "sell": m.play(["talk", "idle_b"][i % 2], 0.0)
+		"talk", "sell": m.play(["talk", "idle_b"][job_index % 2], 0.0)
 		"guard": m.play("idle", 0.0)
 		_: m.play(["idle", "idle_b", "idle_fold"][rng.randi() % 3], 0.0)
 	m.alive(Callable(), true)
@@ -434,12 +447,12 @@ func _process(d: float) -> void:
 		_live(f, minf(d, 0.1))
 
 
-## 항구를 걷는 동안 사람을 늘린다(전화기 10명, 컴퓨터는 모두)
+## 항구를 걸으면 활성 필지 규모에 따라 사람을 늘린다(전화기 최대 10명, 컴퓨터 최대 24명)
 var walking := false
 var wait := 0.0
 func stroll(on_: bool) -> void:
 	walking = on_
-	if on_: want = maxi(want, 10 if low else jobs.size())
+	if on_: want = maxi(want, stroll_want)
 	else: for f in folk: f.m.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 

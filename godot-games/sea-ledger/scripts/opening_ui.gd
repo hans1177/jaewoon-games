@@ -266,6 +266,12 @@ static func family_spec() -> Dictionary:
 			return {"ok": true, "result": P.tr_(str(f.memory)), "msgs": [], "then": [{"who": "", "face": null, "mood": "dawn", "art": HOUSE % "dawn", "text": P.tr_(str(f.root))}, {"who": "", "face": null, "mood": "dawn", "text": P.tr_(str(H.scene.last))}]}}
 
 ## 원판 순서: 약속 → 폭풍 전야 → 그날 밤 → 남은 것 → 압류 → 라이벌(선택) → 낡은 배
+static func debt_dialogue(n: Dictionary) -> String:
+	var variants: Dictionary = n.get("demandDialogue", {})
+	var line := str(variants.get(L.lang, variants.get("ko", n.demand)))
+	return line.replace("{n}", str(int(n.debt))).replace("{days}", str(int(n.days)))
+
+
 static func drama_spec() -> Dictionary:
 	var S = GameState.Saga
 	var n: Dictionary = S.nation()
@@ -275,7 +281,7 @@ static func drama_spec() -> Dictionary:
 		{"who": "", "face": null, "mood": "night", "text": S.fill(str(n.omen))},
 		{"who": "", "face": null, "mood": "fire", "cine": "fire", "sfx": "bell", "text": S.fill(str(n.disaster))},
 		{"who": "", "face": null, "mood": "horror", "cine": "wreck", "text": S.fill(str(n.clue))},
-		{"who": str(n.creditor), "role": str(n.creditorTitle), "face": Faces.cast("creditor"), "mood": "calm", "cine": "seize", "sfx": "deny", "text": S.fill(str(n.demand))},
+		{"who": str(n.creditor), "role": str(n.creditorTitle), "face": Faces.cast("creditor"), "mood": "calm", "cine": "seize", "sfx": "deny", "text": S.fill(debt_dialogue(n))},
 		{"who": str(n.rival), "role": L.t("OP_RIVAL"), "face": Faces.cast("rival"), "mood": "calm", "text": S.fill(str(n.rivalTaunt)) + "\n\n" + S.fill(str(n.emblemFlash))}]
 	return {"title": str(n.ship), "chapter": "1517 · " + pn, "mood": "dusk", "cine": "eve", "pages": pages,
 		"choices": [{"label": L.t("OP_REPAY"), "hint": ""}, {"label": L.t("OP_WHO"), "hint": ""}],
