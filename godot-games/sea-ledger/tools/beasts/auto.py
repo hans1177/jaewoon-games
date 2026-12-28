@@ -7,13 +7,18 @@ def legs(fg):
     """다리마다 (바닥 y, [(y, 가운데 x, 폭)…]) 앞에서 뒤로"""
     h,w=fg.shape; kx,ky=1000/w,500/h; rows=np.flatnonzero(fg.any(1))
     if not rows.size: raise SystemExit('동물 윤곽이 없습니다: 원화를 다시 그려야 합니다')
-    g=rows[-1]; best=None
+    g=rows[-1]; best=None; partial=None
     for up in(.045,.06,.08,.10,.12,.15):   # 다리 넷이 따로 잡히는 높이
         y0=int(g-up*h)
         if y0<0: break
         r=[q for q in runs(fg[y0]) if q[1]-q[0]>w*.008]
+        # 발 근처에서 앞뒤 다리 묶음이 분리된 경우 겹친 다리를 억지로 나누지 않는다.
+        if partial is None and 2<=len(r)<=3:
+            gap=max(b[0]-a[1] for a,b in zip(r,r[1:]))
+            if gap>w*.16: partial=(up,r)
         if len(r)>=4: best=(up,sorted(r,key=lambda q:-(q[1]-q[0]))[:4]); break
-    if best is None: raise SystemExit('다리 넷이 겹쳐 보입니다: 원화를 다시 그려야 합니다')
+    if partial and (best is None or best[0]>=.10): best=partial
+    if best is None: raise SystemExit('앞뒤 다리를 구분할 수 없습니다')
     up,r=best; y0=int(g-up*h); out=[]
     for a,b in sorted(r):
         cur=(a,b); tr=[(y0,(a+b)/2,b-a)]; bot=y0; c=(a+b)/2
@@ -42,15 +47,33 @@ def column(fg,x,y=None):
     c=np.where(fg[:,int(np.clip(x/1000*w,0,w-1))])[0]; q=np.split(c,np.where(np.diff(c)>4)[0]+1)[0] if len(c) else [0]; return q[0]*500/h,q[-1]*500/h
 def marks(fg,hand,front=None):
     """hand = 머리·꼬리(nose eye ear head neck2 neck1 tail1 tail5 …), m. 나머지를 채워 돌려준다"""
-    L=legs(fg); F,B=L[:2],L[2:]; f=max(F,key=lambda q:q['bot']) if front is None else F[front]; b=max(B,key=lambda q:q['bot']); g=max(f['bot'],b['bot']); o=dict(hand,g=round(float(g)))
-    belly=float(np.median([max(f['tr'][:,0].min(),b['tr'][:,0].min())])); leg=g-belly; P=lambda x,y:(round(float(x)),round(float(y)))
+    L=legs(fg)
+    split=2 if len(L)==4 else 1+int(np.argmax(np.diff([q['tr'][0,1] for q in L])))
+    F,B=L[:split],L[split:]
+    # 접지 높이가 거의 같으면 이동 방향으로 뻗은 발을 택한다.
+    f=max(F,key=lambda q:q['bot'])
+    if front is not None and len(F)>1: f=F[front]
+    elif f['bot']-F[0]['bot']<=2: f=F[0]
+    b=max(B,key=lambda q:q['bot'])
+    if b['bot']-B[-1]['bot']<=2: b=B[-1]
+    g=max(f['bot'],b['bot']); o=dict(hand,g=round(float(g)))
+    # 두 다리가 합쳐지면 추적이 배 아래에서 일찍 끝난다. 이때 몸통 중앙의 아랫선을 함께 쓴다.
+    yf,yb=f['tr'][-1,0],b['tr'][-1,0]
+    belly=max(yf,yb)
+    if abs(yf-yb)>45:
+        middle=(f['tr'][-1,1]+b['tr'][-1,1])/2
+        _,edge=column(fg,middle)
+        if 0<edge<belly: belly=max(min(yf,yb),edge)
+    leg=g-belly; P=lambda x,y:(round(float(x)),round(float(y)))
     xf,xb=at(f['tr'],belly+leg*.12),at(b['tr'],belly+leg*.12); D=xb-xf; tf,_=column(fg,xf+.10*D,belly-12); tb,_=column(fg,xb-.10*D,belly-12); df,db=belly-tf,belly-tb
     o['ftoe']=P(f['toe']+10,g-12); o['fpaw']=P(at(f['tr'],g-leg*.20),g-leg*.20); o['wri']=P(at(f['tr'],g-leg*.56),g-leg*.56); o['elb']=P(xf+.07*D,belly-.03*df); o['shl']=P(xf-.05*D,belly-.26*df); o['scap']=P(xf+.03*D,tf+.14*df)
     t=b['tr']; s=t[(t[:,0]>g-leg*.72)&(t[:,0]<g-leg*.42)]; k=s[np.argmax(s[:,1]+.10*(s[:,0]-s[:,0].mean()))] if len(s) else t[len(t)//2]; o['htoe']=P(b['toe']+10,g-12); o['hpaw']=P(at(t,g-leg*.20),g-leg*.20); o['hock']=P(k[1]+k[2]*.10,k[0]); o['knee']=P(o['hock'][0]-.17*D,belly-.02*db); o['hip']=P(o['knee'][0]-.02*D,tb+.46*db); o['pelvis']=P(o['hip'][0]-.03*D,tb+.32*db)
     o['chest']=P(o['elb'][0],tf+.42*df); c,p=np.array(o['chest'],float),np.array(o['pelvis'],float)
     for i,n in((1,'spine2'),(2,'spine1')): q=c+(p-c)*i/3; o[n]=P(*q)
     o['tz']=P(o['elb'][0]+.10*D,o['knee'][0]-.10*D)
-    fw=f['tr'][(f['tr'][:,0]>g-leg*.50)&(f['tr'][:,0]<g-leg*.24)][:,2]; o['_leg']=float(np.median(fw))/2*o['m']; nr=[]
+    fw=f['tr'][(f['tr'][:,0]>g-leg*.50)&(f['tr'][:,0]<g-leg*.24)][:,2]
+    if not fw.size: raise SystemExit('앞다리 굵기를 측정할 수 없습니다')
+    o['_leg']=float(np.median(fw))/2*o['m']; nr=[]
     for n in('neck1','neck2'):   # 목 두께: 그 자리 세로 폭
         h,w=fg.shape; q=[z for z in runs(fg[:,int(hand[n][0]/1000*w)]) if z[0]*500/h<=hand[n][1]+6 and z[1]*500/h>=hand[n][1]-6]; a,z=(q[0][0]*500/h,q[0][1]*500/h) if q else (0,2*o['_leg']/o['m']*2.4); nr.append(.5*(z-a)*o['m']); o['_c'+n]=(round((o['g']-(a+z)/2)*o['m'],4))
     o['_neck']=[round(float(x),4) for x in nr]; return o
