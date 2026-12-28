@@ -582,7 +582,11 @@ def write(s,out):
         def ch(x,pt,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':B[x]+1,'path':pt}})
         for x in Q: ch(x,'rotation',Q[x],'VEC4')
         ch('pelvis','translation',ro-J['root'],'VEC3'); j['animations'].append(an); info[nm]={'length':round(L,3),'loop':bool(lp),'speed':round(sp*S,3)}
-    os.makedirs(out,exist_ok=True); g.save(f"{out}/{s['name']}.glb"); jf=out+'/beasts.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; mean=skin(s['ref'],out) if s.get('ref') else None; hu=[]
+    os.makedirs(out,exist_ok=True); model_path=f"{out}/{s['name']}.glb"; g.save(model_path)
+    if s['name']=='dog':
+        from repair_dog_neck import repair
+        print('dog neck fit', repair(model_path, model_path))
+    jf=out+'/beasts.json'; d=json.load(open(jf)) if os.path.exists(jf) else {}; mean=skin(s['ref'],out) if s.get('ref') else None; hu=[]
     if '_hw' in s:
         r=REF[s['ref']]; hk,hR,hT=HD.fit(s['ref'],r); o=hT((x0,r['g'])); a=hk*hR@np.array([-1/r['m'],0]); b=hk*hR@np.array([0,-1/r['m']]); hu=[o[0]/1000,a[0]/1000,b[0]/1000,o[1]/667,a[1]/667,b[1]/667,hk/r['m']/1000,HD.H_[s['ref']][1][0]/1000,HD.H_[s['ref']][1][1]/667,HD.H_[s['ref']][2]/1000*(1 if s['ref'] in HD.FRONT_EYE else -1),HD.EYE_R.get(s['ref'],17)/1000]; im_,fg_=outline(s['ref']); H0,W0=fg_.shape; yy,xx=np.mgrid[0:H0,0:W0]; mk=nd_er(fg_)&(xx/W0*1000<r['head'][0])&(yy/H0*500<max(r['nose'][1],r['head'][1])+70)&(yy/H0*500>r['eye'][1]-20); HD.texture(s['ref'],out,im_,mk)
     d[s['name']]={'clips':info,'uv':[round(x,5) for x in s['uv']] if s.get('ref') else [],'head':[round(float(x),6) for x in hu],'size':[round(float(x),3) for x in (v.max(0)-v.min(0))]}; json.dump(d,open(jf,'w'),indent=1)
