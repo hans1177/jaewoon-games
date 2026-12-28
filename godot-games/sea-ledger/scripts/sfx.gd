@@ -51,6 +51,20 @@ func _ready() -> void:
 	load_volume.call_deferred()
 
 
+func _exit_tree() -> void:
+	# Explicitly release playback handles before the audio autoload is destroyed.
+	for player in decks + pool:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+	if is_instance_valid(_voice):
+		_voice.stop()
+		_voice.stream = null
+	streams.clear()
+	views.clear()
+	decks.clear()
+	pool.clear()
+
 func load_volume() -> void:
 	var s: Dictionary = L._load_settings()
 	vol_music = clampf(float(s.get("vol_music", 0.6)), 0.0, 1.0)
@@ -124,17 +138,23 @@ func _process(d: float) -> void:
 	if muted:
 		if not _mute_latched:
 			_mute_latched = true
-			for player in decks + pool:
+			for player in decks:
+				player.volume_db = -80.0
+				player.stream_paused = true
+			for player in pool:
 				if player.playing: player.stop()
 			if _voice and _voice.playing: _voice.stop()
-			now = ["", ""]
-			_new = ["", ""]
-			_candidate = ["", ""]
 			_calm = [0.0, 0.0]
 			_hold = 0.0
 			_click = false
 		return
-	_mute_latched = false
+	if _mute_latched:
+		_mute_latched = false
+		# A muted loop is paused rather than recreated, avoiding duplicate playback handles.
+		var wanted := want()
+		_new = [str(wanted[0]), str(wanted[1])]
+		_candidate = _new.duplicate()
+		for player in decks: player.stream_paused = false
 	if _click:   # 단추 소리는 그 틀에 다른 소리가 없을 때만
 		_click = false
 		if Time.get_ticks_msec() - _last > 40: _emit("click", -8.0, 1.0)
