@@ -25,6 +25,10 @@ jobs:
   refine:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Match existing Vibe candidate submitters: this job writes only the candidate Git objects/ref.
+    # The existing GitHub App remains responsible for opening the candidate PR, never merging it.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
