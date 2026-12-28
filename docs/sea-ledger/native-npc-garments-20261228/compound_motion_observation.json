@@ -1,0 +1,34 @@
+{
+  "status": "OBSERVED_NATIVE_COMPOUND_REVIEW_ONLY",
+  "material_source_pr": 22657,
+  "material_source_head": "5bc2a094d14d0db92e6c79f06e21e68fb3b04db2",
+  "motion_review_pr": 22652,
+  "motion_review_head": "6a038dd5383e5d80f06b6470a094a1b53adaf63d",
+  "native_engine": "Godot 4.3 stable",
+  "scope": "Isolated compound fixture with exact guide V7 steady contact source and current NPC material source, neither motion nor fit production activated.",
+  "results": {
+    "pirate": {
+      "cases": 32,
+      "material": 32,
+      "rig": 32,
+      "fold_uniform": 32,
+      "finite": 32
+    },
+    "soldier": {
+      "cases": 32,
+      "material": 32,
+      "rig": 32,
+      "fold_uniform": 32,
+      "finite": 32
+    }
+  },
+  "existing_fit_pose_capture": {
+    "records": 120,
+    "byte_identical_after_material": true,
+    "sha256": "71d61c568141842956afc76089d001786ee3a5f5b8d82b6e7a155ccdd3e77ced"
+  },
+  "limitations": [
+    "The 64-case result was directly observed before cloud reset; raw resulting JSON was not archived and is not claimed retained.",
+    "No actual APK, physical Android or production locomotion claim. Fit offsets remain HOLD."
+  ]
+}
