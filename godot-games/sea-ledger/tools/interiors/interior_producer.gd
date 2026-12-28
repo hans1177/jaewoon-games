@@ -26,6 +26,10 @@ var expected_collisions: int = 0
 var actual_triangle_count:=0
 var geometry_fingerprint:=""
 var texture_cpu_payload_bytes:=0
+var unique_texture_maps:=0
+var shared_texture_map_reuses:=0
+var normal_cache:Dictionary={}
+var rough_cache:Dictionary={}
 var mesh_cpu_payload_bytes:=0
 var vertex_count:=0
 var material_build_ms:=0
@@ -91,7 +95,9 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	atlas_color=null;atlas_normal=null
 	var checks := _check_route()
 	var placement_check := _check_placement()
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_used else "own deterministic procedural materials", "material_layers":material_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_used else [],"timings_ms":{"atlas_prepare":atlas_prepare_ms,"geometry_authoring":geometry_ms,"material_bake":material_build_ms,"mesh_commit_including_materials":mesh_ms,"collision_setup":collision_ms,"total_build":Time.get_ticks_msec()-build_start},"density":{"floor_area_m2":float(profile.width)*float(profile.depth),"triangles_per_m2":float(actual_triangle_count)/(float(profile.width)*float(profile.depth)),"vertices":vertex_count},"payload_bytes":{"texture_cpu_image_data":texture_cpu_payload_bytes,"mesh_cpu_arrays":mesh_cpu_payload_bytes,"source_atlas_cpu_image_data_before_release":atlas_source_image_bytes,"gpu_or_device_peak":"NOT MEASURED"}, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	var used_layers:Dictionary={}
+	for key in batches:used_layers[key]=material_layers.get(key,"procedural:emission")
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_used else "own deterministic procedural materials", "material_layers":used_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_used else [],"timings_ms":{"atlas_prepare":atlas_prepare_ms,"geometry_authoring":geometry_ms,"material_bake":material_build_ms,"mesh_commit_including_materials":mesh_ms,"collision_setup":collision_ms,"total_build":Time.get_ticks_msec()-build_start},"density":{"floor_area_m2":float(profile.width)*float(profile.depth),"triangles_per_m2":float(actual_triangle_count)/(float(profile.width)*float(profile.depth)),"vertices":vertex_count},"payload_bytes":{"texture_cpu_image_data":texture_cpu_payload_bytes,"unique_texture_maps":unique_texture_maps,"shared_texture_map_reuses":shared_texture_map_reuses,"mesh_cpu_arrays":mesh_cpu_payload_bytes,"source_atlas_cpu_image_data_before_release":atlas_source_image_bytes,"gpu_or_device_peak":"NOT MEASURED"}, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
 	return checks.clear and placement_check.valid and actual_triangle_count==triangle_count
 
 func _make_materials() -> void:
@@ -196,6 +202,7 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	materials[key] = mat
 	texture_cpu_payload_bytes+=tex.get_data().size()+normal.get_data().size()+rough_img.get_data().size()
+	unique_texture_maps+=3
 	material_build_ms+=Time.get_ticks_msec()-material_start
 
 func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,size:int) -> void:
@@ -205,8 +212,12 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 	var ns:=atlas_normal.get_region(rect)
 	source.resize(size,size,Image.INTERPOLATE_LANCZOS);ns.resize(size,size,Image.INTERPOLATE_LANCZOS)
 	var tex:=Image.create(size,size,false,Image.FORMAT_RGB8)
-	var normal:=Image.create(size,size,false,Image.FORMAT_RGB8)
-	var rough_img:=Image.create(size,size,false,Image.FORMAT_RGB8)
+	var nkey:="%d:%d" % [layer,size]
+	var rkey:="%d:%d:%.5f" % [layer,size,rough]
+	var need_n:=not normal_cache.has(nkey)
+	var need_r:=not rough_cache.has(rkey)
+	var normal:=Image.create(size,size,false,Image.FORMAT_RGB8) if need_n else null
+	var rough_img:=Image.create(size,size,false,Image.FORMAT_RGB8) if need_r else null
 	for yy in size:
 		for xx in size:
 			var c:=source.get_pixel(xx,yy)
@@ -220,17 +231,25 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 			var n:=ns.get_pixel(xx,yy)
 			var nx:float=(n.r*2.-1.)*.78;var ny:float=(n.g*2.-1.)*.78
 			var vec:=Vector3(nx,ny,sqrt(maxf(.04,1.-nx*nx-ny*ny))).normalized()
-			normal.set_pixel(xx,yy,Color(vec.x*.5+.5,vec.y*.5+.5,vec.z*.5+.5))
+			if need_n:normal.set_pixel(xx,yy,Color(vec.x*.5+.5,vec.y*.5+.5,vec.z*.5+.5))
 			var rr:=clampf(lerpf(rough,n.b,.65),.25,.99)
-			rough_img.set_pixel(xx,yy,Color(rr,rr,rr))
-	tex.generate_mipmaps();normal.generate_mipmaps();rough_img.generate_mipmaps()
+			if need_r:rough_img.set_pixel(xx,yy,Color(rr,rr,rr))
+	tex.generate_mipmaps()
+	texture_cpu_payload_bytes+=tex.get_data().size();unique_texture_maps+=1
+	if need_n:
+		normal.generate_mipmaps();normal_cache[nkey]=ImageTexture.create_from_image(normal)
+		texture_cpu_payload_bytes+=normal.get_data().size();unique_texture_maps+=1
+	else:shared_texture_map_reuses+=1
+	if need_r:
+		rough_img.generate_mipmaps();rough_cache[rkey]=ImageTexture.create_from_image(rough_img)
+		texture_cpu_payload_bytes+=rough_img.get_data().size();unique_texture_maps+=1
+	else:shared_texture_map_reuses+=1
 	var mat:=StandardMaterial3D.new()
 	mat.albedo_texture=ImageTexture.create_from_image(tex)
-	mat.normal_enabled=true;mat.normal_texture=ImageTexture.create_from_image(normal);mat.normal_scale=.72
-	mat.roughness=rough;mat.roughness_texture=ImageTexture.create_from_image(rough_img);mat.metallic=metal
+	mat.normal_enabled=true;mat.normal_texture=normal_cache[nkey];mat.normal_scale=.72
+	mat.roughness=rough;mat.roughness_texture=rough_cache[rkey];mat.metallic=metal
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC;mat.texture_repeat=true;mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	materials[key]=mat;material_layers[key]="existing_CC0_atlas_layer_%d" % layer
-	texture_cpu_payload_bytes+=tex.get_data().size()+normal.get_data().size()+rough_img.get_data().size()
 
 func _batch(key: String) -> SurfaceTool:
 	if not batches.has(key):
