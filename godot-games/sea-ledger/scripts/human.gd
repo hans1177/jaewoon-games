@@ -250,6 +250,16 @@ const ACTIVE_GARMENT_BAKES := {
 	"caftan_skirt:brocade:plain": ["bake_caftan_skirt_m_plain_", Vector4(-0.1921746433, -2.5434067249, 0.1238952428, 0.2754949033)],
 	"shirt:linen": ["bake_shirt_m_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
 	"wide:linen": ["bake_wide_m_linen_", Vector4(-0.0247900020, 0.3482075036, 0.9527620673, 1.4981611967)],
+	"pirate_shirt:linen": ["bake_pirate_shirt_m_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"gambeson:linen": ["bake_gambeson_m_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"loose_top:linen": ["bake_loose_top_m_linen_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"loose_top:satin": ["bake_loose_top_m_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"jerkin:wool": ["bake_jerkin_m_wool_", Vector4(-0.0579400063, -7.0774002075, 0.1232759953, 0.1241372600)],
+	"doublet:wool": ["bake_doublet_m_wool_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:wool": ["bake_doublet_in_m_wool_", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
+	"tunic_skirt:wool": ["bake_tunic_skirt_m_wool_", Vector4(-0.1722405404, -1.3104307652, 0.1382341385, 0.4225144982)],
+	"gown_skirt:wool": ["bake_gown_skirt_m_wool_", Vector4(-0.2036200762, -3.8995831013, 0.1169311255, 0.1992395222)],
+	"shawl:wool": ["bake_shawl_m_wool_", Vector4(-0.0808999985, -7.0307202339, 0.1229196042, 0.1640678346)],
 }
 ## Female geometry has the same rig names but distinct mesh/UV/anatomical
 ## measurements. Its own maps are never borrowed from the male wardrobe.
@@ -268,6 +278,16 @@ const ACTIVE_GARMENT_BAKES_F := {
 	"caftan_skirt:brocade:plain": ["bake_caftan_skirt_f_plain_", Vector4(-0.1824024469, -2.3083503246, 0.1305329204, 0.2950686812)],
 	"shirt:linen": ["bake_shirt_f_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
 	"wide:linen": ["bake_wide_f_linen_", Vector4(-0.0247900020, 0.3482075036, 0.9527620673, 1.4981611967)],
+	"pirate_shirt:linen": ["bake_pirate_shirt_f_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"gambeson:linen": ["bake_gambeson_f_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588)],
+	"loose_top:linen": ["bake_loose_top_f_linen_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"loose_top:satin": ["bake_loose_top_f_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"jerkin:wool": ["bake_jerkin_f_wool_", Vector4(-0.0579400063, -7.0372200012, 0.1232759953, 0.1247747913)],
+	"doublet:wool": ["bake_doublet_f_wool_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:wool": ["bake_doublet_in_f_wool_", Vector4(0.0270975009, 0.5560474992, 1.0580835342, 2.3451886177)],
+	"tunic_skirt:wool": ["bake_tunic_skirt_f_wool_", Vector4(-0.1690132767, -1.0785304308, 0.1408737004, 0.4696542323)],
+	"gown_skirt:wool": ["bake_gown_skirt_f_wool_", Vector4(-0.1935720742, -3.3855683804, 0.1230008230, 0.2225915492)],
+	"shawl:wool": ["bake_shawl_f_wool_", Vector4(-0.0808999985, -7.0399398804, 0.1229196042, 0.1542667150)],
 }
 var _fold_materials: Array[ShaderMaterial] = []
 var _fold_bones: Array[int] = []
@@ -294,8 +314,9 @@ func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
 		fm.set_shader_parameter("brocade_k", 0.0 if key.ends_with(":plain") else 1.0)
 	if not n.ends_with("_skirt"):
 		fm.set_shader_parameter("own_k", 0.0)
-		if n in ["doublet", "doublet_in", "shirt"] and kind in ["satin", "linen"]:
-			fm.set_shader_parameter("fold_k", 1.0)
+		if n in ["doublet", "doublet_in", "shirt", "pirate_shirt", "gambeson", "loose_top"] and kind in ["satin", "linen", "wool"]:
+			# Padded/wool layers compress more subtly than the supple existing shirt.
+			fm.set_shader_parameter("fold_k", 0.50 if n == "gambeson" else 0.55 if kind == "wool" else 1.0)
 			fm.set_shader_parameter("fold_tension", _fold_tension)
 			_fold_materials.append(fm)
 

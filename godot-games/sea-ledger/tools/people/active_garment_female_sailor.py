@@ -13,6 +13,7 @@ ap.add_argument('--people',type=Path,default=H.parent.parent/'assets/people',hel
 ap.add_argument('--refs',type=Path,default=H/'ref/active_garment_bake')
 ap.add_argument('--sex',choices=('m','f'),required=True)
 ap.add_argument('--output',type=Path,required=True,help='isolated output folder (never modifies original model)')
+ap.add_argument('--profile',choices=('starter','npc_active'),default='starter',help='existing verified route family; starter output stays unchanged')
 args=ap.parse_args()
 T=args.people/'tex';O=args.output;O.mkdir(parents=True,exist_ok=True)
 sex=args.sex
@@ -78,16 +79,16 @@ def bake(name,kind,scale=.6,variant=''):
  thread_mask=None
  ref=args.refs/f'{kind}_original_ref.jpg'
  if variant=='plain':ref=None
- if kind in ('satin','leather','brocade','linen') and ref is not None:
+ if kind in ('satin','leather','brocade','linen','wool') and ref is not None:
   if not ref.is_file():raise SystemExit('Missing original reference: '+str(ref))
- if ref is not None and kind in ('satin','leather','brocade','linen') and ref.is_file():
+ if ref is not None and kind in ('satin','leather','brocade','linen','wool') and ref.is_file():
   im=np.array(Image.open(ref).convert('RGB'),dtype='f4')/255;lum=im@[.2126,.7152,.0722]
   lum=np.clip(lum/np.mean(lum)*.66,.28,.98)
   # Keep source weave millimeter scale on actual raw metric UVs rather than stretching to skirt aspect.
-  rawcoords=coords*.18 if kind=='leather' else coords*.27 if kind=='brocade' else np.c_[(x.ravel()+.5)/n,(y.ravel()+.5)/n]*(1.90 if kind=='linen' else 1.35)
+  rawcoords=coords*.18 if kind=='leather' else coords*.27 if kind=='brocade' else np.c_[(x.ravel()+.5)/n,(y.ravel()+.5)/n]*(1.90 if kind=='linen' else 1.70 if kind=='wool' else 1.35)
   mirror=1-np.abs((rawcoords%2)-1)
   ref_lum=nd.map_coordinates(lum,[mirror[:,1]*(len(lum)-1),mirror[:,0]*(lum.shape[1]-1)],order=1).reshape(n,n)
-  ref_lum=.66+(ref_lum-.66)*(.60 if kind=='linen' else .73 if kind=='satin' else .70 if kind=='brocade' else .88)
+  ref_lum=.66+(ref_lum-.66)*(.60 if kind=='linen' else .55 if kind=='wool' else .73 if kind=='satin' else .70 if kind=='brocade' else .88)
   if kind=='brocade' and variant!='plain':
    # Gold thread separation comes from the actual supplied source hue, not a
    # recolor of the entire garment. Existing nation/owner dye still colors the ground.
@@ -97,8 +98,8 @@ def bake(name,kind,scale=.6,variant=''):
   al=np.repeat(ref_lum[:,:,None],3,axis=2)
   # Real reference weave relief, no imaginary seams or hard repeated tiles.
   ht=(ref_lum-nd.gaussian_filter(ref_lum,1.8))*.55
-  gY,gX=np.gradient(nd.gaussian_filter(ht,.35));relief=3.0 if kind=='satin' else 1.8 if kind=='linen' else 2.2 if kind=='brocade' else 3.6;N=np.stack([-gX*relief,gY*relief,np.ones_like(gX)],2);N/=np.linalg.norm(N,axis=2,keepdims=True);normal=N*.5+.5
-  rough=np.clip((.70 if kind=='satin' else .86 if kind=='linen' else .74 if kind=='brocade' else .78)+(ref_lum-.66)*.18,.63,.91)
+  gY,gX=np.gradient(nd.gaussian_filter(ht,.35));relief=3.0 if kind=='satin' else 1.8 if kind=='linen' else 2.7 if kind=='wool' else 2.2 if kind=='brocade' else 3.6;N=np.stack([-gX*relief,gY*relief,np.ones_like(gX)],2);N/=np.linalg.norm(N,axis=2,keepdims=True);normal=N*.5+.5
+  rough=np.clip((.70 if kind=='satin' else .86 if kind=='linen' else .92 if kind=='wool' else .74 if kind=='brocade' else .78)+(ref_lum-.66)*.18,.63,.96 if kind=='wool' else .91)
  # Macro wear tied to actual 3D position and edge mask (not a repeating texture).
  q=pos;low=np.clip((p[:,1].max()-q[:,:,1])/max(.001,np.ptp(p[:,1])),0,1)
  # Broad coherent mottling: subtle garment-position-driven values. Keep original color tint untouched.
@@ -144,22 +145,50 @@ def bake(name,kind,scale=.6,variant=''):
   pleat=np.clip((1.-np.abs(np.sum(radial2*norm,axis=2)))*1.3,0,1)
   wrink=.25*waist_shape-.24*pleat
  strength=.17 if kind in ('satin','linen') else .095 if kind=='leather' else .075
+ # Existing NPC role-specific material response. Only the original active
+ # garment geometry is baked, with its own physical UV chart and skeleton.
+ # Padded gambeson cloth takes shallower folds; regular shirts remain supple.
+ quilt=np.zeros_like(sx)
+ salt=np.zeros_like(sx)
+ if args.profile=='npc_active':
+  if name=='gambeson':
+   # Broad padded vertical channels follow the existing torso circumference.
+   # Edges/collar/cuffs remain actual geometry, not painted decorative armor.
+   front_env=np.exp(-(sx/.22)**6)*np.exp(-((low-.50)/.46)**6)
+   radial=np.arctan2(q[:,:,0],q[:,:,2]-.024)
+   stitch=np.exp(-(np.sin(radial*9+.12*np.sin(sy*16))/.13)**2)
+   quilt=front_env*(.55*np.cos(radial*18+.22*np.sin(sy*16))-.65*stitch)
+   wrink*=.56
+  elif name=='pirate_shirt':
+   # Salt/wear gathers at actual lower hem and sleeve cuffs, not uniform grime.
+   cuff=np.exp(-((sx-abs(hand_xyz[0]))/(.07*SCALE))**2)
+   salt=(.53*hem+.32*cuff+.15*edge_wear)*(.75+.25*np.sin(sz*28+sy*34))
+   wrink*=1.10
+  elif name=='loose_top':
+   # Drape folds hang down the existing loose shirt, not the fitted doublet.
+   drape=np.exp(-(sx/.24)**6)*np.exp(-((low-.67)/.40)**4)
+   wrink+=.13*drape*np.sin(theta*7+sy*12)
+  if kind=='wool':strength=.105
  amount=.085 if kind=='leather' else .075 if kind=='satin' else .068
  modulation=1+amount*wave-.055*curvature+.065*edge_wear-.045*edge_indent+.035*hem+strength*wrink-.045*pleat
+ if args.profile=='npc_active':modulation+=.035*quilt+.027*salt
  al=np.clip(al*modulation[:,:,None],0,1)
- rou=np.clip(rough+.09*edge_wear+.045*hem-.025*wave + (.06 if kind=='satin' else 0.0)-.020*wrink,0,1)
+ rou=rough+.09*edge_wear+.045*hem-.025*wave + (.06 if kind=='satin' else 0.0)-.020*wrink
+ if args.profile=='npc_active':rou+=.022*salt-.012*quilt
+ rou=np.clip(rou,0,1)
  height=.070*edge_wear-.040*edge_indent+.022*wave + (.18 if kind in ('satin','linen') else .080)*wrink
+ if args.profile=='npc_active':height+=.095*quilt
  # Dynamic mask uses existing roughness RGB channels, no extra sampler:
  # R = physical roughness, G/B = left/right sleeve-specific actual elbow region.
  # Only satin upper surfaces use dynamic masks; all other textures remain grayscale.
  bend_mask=np.clip(envelope*(.63+.37*np.abs(elbow_shape)),0,1)
- if kind in ('satin','linen') and name in ('doublet','doublet_in','shirt'):
+ if (kind in ('satin','linen') and name in ('doublet','doublet_in','shirt')) or (args.profile=='npc_active' and kind in ('satin','linen','wool') and name in ('pirate_shirt','gambeson','loose_top','doublet','doublet_in')):
   rou=np.stack([rou,bend_mask*(q[:,:,0]>0),bend_mask*(q[:,:,0]<0)],2)
  elif thread_mask is not None:rou=np.stack([rou,thread_mask,np.zeros_like(rou)],2)
  gy,gx=np.gradient(nd.gaussian_filter(height,.6));N=normal*2-1;N[:,:,0]+=(-gx*(3.7 if kind=="satin" else 3.5));N[:,:,1]+=(gy*(3.7 if kind=="satin" else 3.5));N/=np.maximum(np.linalg.norm(N,axis=2,keepdims=True),1e-8);N=np.clip(N*.5+.5,0,1)
  # Chart padding extends exact values from occupied pixels, avoids interpolation through outside.
  def out(a,s):
-  a=np.asarray(a);a=a[near[0],near[1]];dest=O/f'bake_{name}_{sex}_{"linen_" if kind=="linen" else "plain_" if variant=="plain" else ""}{s}.jpg';Image.fromarray(np.clip(a*255,0,255).astype('u1')).save(dest,quality=94,subsampling=0);return {'file':dest.name,'bytes':dest.stat().st_size,'sha256':sha(dest)}
+  a=np.asarray(a);a=a[near[0],near[1]];dest=O/f'bake_{name}_{sex}_{"linen_" if kind=="linen" else "wool_" if kind=="wool" else "plain_" if variant=="plain" else ""}{s}.jpg';Image.fromarray(np.clip(a*255,0,255).astype('u1')).save(dest,quality=94,subsampling=0);return {'file':dest.name,'bytes':dest.stat().st_size,'sha256':sha(dest)}
  files=[out(al,'dif'),out(N,'nor'),out(rou,'rou')]
  report={'sex':sex,'piece':name,'material':kind,'variant':variant,'triangles':int(len(tr)),'vertices':int(len(p)),'uv_min':lo.tolist(),'uv_max':hi.tolist(),'shader_transform':start.tolist()+(1/span).tolist(),'occupancy':float(valid.mean()),'overlap_conflict_pixels':int(bad.sum()),'occupied_pixels':int(valid.sum()),'physical_boundary_edges':count,'status':'READY_NATIVE_REVIEW','files':files}
  print(json.dumps(report));return report
@@ -168,5 +197,10 @@ if sex=='f':
  spec=[('jerkin','leather',.6,''),('jerkin_skirt','leather',.6,''),('coat','velvet',.6,''),('coat_skirt','velvet',.6,''),('doublet','satin',6.,''),('doublet_in','satin',6.,''),('caftan','brocade',.45,''),('caftan_skirt','brocade',.45,''),('doublet','linen',9.,''),('doublet_in','linen',9.,''),('caftan','brocade',.45,'plain'),('caftan_skirt','brocade',.45,'plain')]
 # Actual sailor defaults in Malabar/NewSpain: Human.apply substitutes shirt for doublet.
 spec += [('shirt','linen',9.,''),('wide','linen',9.,''),('sash','linen',1.,'')]
+if args.profile=='npc_active':
+ # Current land_battle.gd _foe_look ordinary shield/charger; current
+ # port_folk.gd WEAR worker roles. Exact existing parts only, both canonical
+ # sexes where the actual wardrobe mesh exists; no bosses or new costumes.
+ spec=[('pirate_shirt','linen',9.,''),('gambeson','linen',7.,''),('loose_top','linen',9.,''),('loose_top','satin',6.,''),('jerkin','wool',.8,''),('doublet','wool',7.,''),('doublet_in','wool',7.,''),('tunic_skirt','wool',2.6,''),('gown_skirt','wool',1.2,''),('shawl','wool',1.,'')]
 rows=[bake(n,k,scale,v) for n,k,scale,v in spec]
-(O/'receipt.json').write_text(json.dumps({'source':str(src.name),'source_sha256':sha(src),'rig_positions':{k:J[k].tolist() for k in ['pelvis','upperarm_l','lowerarm_l','hand_l','calf_l','foot_l']},'reference_source':'Original project Godot fabric PBR and original generated reference; female/actual sailor UVs independently measured','pieces':rows},indent=2))
+(O/'receipt.json').write_text(json.dumps({'source':str(src.name),'source_sha256':sha(src),'rig_positions':{k:J[k].tolist() for k in ['pelvis','upperarm_l','lowerarm_l','hand_l','calf_l','foot_l']},'reference_source':'Original project Godot fabric PBR and original generated reference; exact native sex-specific UVs independently measured','profile':args.profile,'pieces':rows},indent=2))
