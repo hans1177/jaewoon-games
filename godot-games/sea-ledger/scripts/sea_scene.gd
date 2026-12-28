@@ -10,12 +10,12 @@ var low := false
 var solids: Array = []       # [자리, 반지름] — 배가 뚫고 지나가지 않게 화면이 밀어낸다
 var rng := RandomNumberGenerator.new()
 var nz := FastNoiseLite.new()
-var rain: CPUParticles3D
 var far: Array = []
 var bobs: Array = []         # 물결에 흔들리는 것 [노드, 박자, 물 위 높이]
 var bolt: MeshInstance3D
 var next_bolt := 3.0
 var bolt_t := 0.0
+var bolt_reduced := false
 var sun0 := 1.0
 var t := 0.0
 
@@ -100,8 +100,6 @@ func build(m: Node3D, k: String, center: Vector3, pid: String, props: Array = []
 		h.position = Vector3(cos(a), 0, sin(a)) * rng.randf_range(210, 270)
 		h.rotation.y = atan2(-cos(a), -sin(a))
 		far.append(h)
-	if kind in ["battle_rain", "battle_storm"]:
-		_rain()
 	sun0 = main.local_sun.light_energy
 
 
@@ -259,33 +257,10 @@ func _gulls() -> void:
 	Land.multi(self, load("res://scripts/wild_life.gd")._bird(), xf, tint, m, false)
 
 
-func _rain() -> void:
-	rain = CPUParticles3D.new()
-	var q := QuadMesh.new()
-	q.size = Vector2(0.035, 1.5)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.78, 0.86, 0.94, 0.34)
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	q.material = m
-	rain.mesh = q
-	rain.amount = 260 if low else 900
-	rain.lifetime = 0.9
-	rain.preprocess = 0.9
-	rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	rain.emission_box_extents = Vector3(34, 1, 34)
-	rain.direction = Vector3(0.22, -1, 0.1)
-	rain.spread = 2.0
-	rain.gravity = Vector3.ZERO
-	rain.initial_velocity_min = 34.0
-	rain.initial_velocity_max = 42.0
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(rain)
-
-
 ## 번개: 수평선 구름에서 꺾여 내려오는 줄기. 한 번에 하나, 화면 전체가 하얘지지 않게 빛만 잠깐
 func _strike() -> void:
+	var settings := L._load_settings()
+	bolt_reduced = bool(settings.get("reduced_motion",false)) or bool(settings.get("reduce_motion",false))
 	bolt_t = 0.34
 	var a := rng.randf() * TAU
 	var at := Vector3(cos(a), 0, sin(a)) * 420.0
@@ -318,6 +293,7 @@ func _strike() -> void:
 	bolt.mesh = im
 	bolt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(bolt)
+	bolt.visible = not bolt_reduced
 	get_tree().create_timer(0.9).timeout.connect(func(): Sfx.play("shot", -7.0, 0.28))
 
 
@@ -333,9 +309,6 @@ func push(p: Vector3, r: float) -> Vector3:
 
 func _process(d: float) -> void:
 	t += d
-	var cam := get_viewport().get_camera_3d()
-	if rain and cam:
-		rain.global_position = cam.global_position + Vector3(0, 20, 0) - cam.global_basis.z * 24.0
 	for h in far:
 		h.position -= h.global_basis.z * d * 2.4
 		h.position.y = float(main._wave_height(Vector2(h.global_position.x, h.global_position.z), Time.get_ticks_msec() / 1000.0).h)
@@ -351,8 +324,8 @@ func _process(d: float) -> void:
 			_strike()
 	if bolt_t > 0.0:
 		bolt_t -= d
-		main.local_sun.light_energy = sun0 + 1.5 * maxf(0.0, bolt_t / 0.34) * (0.6 + 0.4 * sin(bolt_t * 70.0))
-		bolt.visible = bolt_t > 0.0 and fmod(bolt_t, 0.11) > 0.03
+		main.local_sun.light_energy = sun0 if bolt_reduced else sun0 + 1.5 * maxf(0.0, bolt_t / 0.34) * (0.6 + 0.4 * sin(bolt_t * 70.0))
+		bolt.visible = not bolt_reduced and bolt_t > 0.0 and fmod(bolt_t, 0.11) > 0.03
 		if bolt_t <= 0.0:
 			main.local_sun.light_energy = sun0
 
