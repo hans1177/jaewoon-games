@@ -185,8 +185,8 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	close_btn.custom_minimum_size = cb
 	close_btn.size = cb
 	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), 0 if nar else 11)
-	chips.size = Vector2(minf(720.0, fr.size.x - (270 if nar else 460)), 34 if nar else 40)
-	chips.position = Vector2(close_btn.position.x - 8 - chips.size.x, 7 if nar else 14)
+	chips.size = Vector2(minf(850.0, fr.size.x - (224 if nar else 380)), 44)
+	chips.position = Vector2(close_btn.position.x - 8 - chips.size.x, 0 if nar else 11)
 	chips.alignment = FlowContainer.ALIGNMENT_END
 	if tab == "goods": return
 	fr.clear_side()
@@ -918,14 +918,14 @@ func _chips(items: Array) -> void:
 		sb.border_color = Color(0.80, 0.60, 0.28)
 		sb.set_border_width_all(1)
 		sb.set_corner_radius_all(14)
-		sb.content_margin_left = 9
-		sb.content_margin_right = 12
+		sb.content_margin_left = 4 if nar else 9
+		sb.content_margin_right = 4 if nar else 12
 		sb.content_margin_top = 2 if nar else 4
 		sb.content_margin_bottom = 2 if nar else 4
 		pc.add_theme_stylebox_override("panel", sb)
 		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 6)
+		h.add_theme_constant_override("separation", 2 if nar else 6)
 		pc.add_child(h)
 		var ic := TextureRect.new()
 		ic.texture = UISkin.icon(it[0])
@@ -952,6 +952,10 @@ func _chips(items: Array) -> void:
 	mb.add_theme_font_size_override("font_size", 13 if nar else 17)
 	mb.pressed.connect(open_post)
 	chips.add_child(mb)
+	var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(68, 44))
+	settings.add_theme_font_size_override("font_size", 14)
+	settings.pressed.connect(get_tree().current_scene.open_graphics)
+	chips.add_child(settings)
 	mb.visible = fr == null   # 틀에서는 이야기 갈래에 우편함이 있다
 	if n > 0:
 		mb.pivot_offset = Vector2(75, 20)
@@ -1394,6 +1398,9 @@ func _popup(gid: String, tag: String) -> void:
 
 func _goods_side(gid: String, tag: String) -> void:
 	fr.clear_side()
+	if _narrow():
+		_quick(gid, tag)
+		return
 	var mv = load("res://scripts/model_view.gd").new()
 	var k := int(clampf(fr.mid.size.x * 0.96, 180.0, 380.0))
 	fr._glow(Rect2(Vector2.ZERO, fr.mid.size))
@@ -1407,9 +1414,6 @@ func _goods_side(gid: String, tag: String) -> void:
 		t.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
 		t.size = Vector2(k, k)
 		fr.mid.add_child(t)
-	if _narrow():
-		_quick(gid, tag)
-		return
 	_detail_into(fr.info, gid, tag, false)
 
 ## 전화기 교역판: 그림·값·수량·사기/팔기가 한 화면에. 값은 두카트 그림으로
@@ -1425,8 +1429,8 @@ func _quick(gid: String, tag: String) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
 	box.add_child(top)
-	var t: TextureRect = fr._pic(GoodIcon.texture3d(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	t.custom_minimum_size = Vector2(92, 84)
+	var t: TextureRect = fr._pic(GoodIcon.texture_hd(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	t.custom_minimum_size = Vector2(132, 128)
 	top.add_child(t)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1444,11 +1448,9 @@ func _quick(gid: String, tag: String) -> void:
 	v.add_child(UISkin.facts(fa))
 	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
 	if not gi.is_empty():
-		var dd := _label(_gi_text(str(gi.get("desc", ""))), 12, INK_SOFT)
+		var dd := _label(_gi_text(str(gi.get("desc", ""))), 14, INK)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		dd.max_lines_visible = 2
-		dd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		box.add_child(dd)
+		v.add_child(dd)
 	var lock: Array = GS.buy_lock(port_id, gid)
 	if not lock.is_empty():
 		var lk := _label(L.t(lock[0], lock[1]), 12, Color(0.55, 0.20, 0.10))
@@ -1464,7 +1466,7 @@ func _quick(gid: String, tag: String) -> void:
 	q2.add_theme_constant_override("separation", 5)
 	fr.acts.add_child(q2)
 	var put := func(row: HBoxContainer, txt: String, kind: String, w: float, on: bool, f: Callable, grow := false) -> void:
-		var b := UISkin.button(txt, kind if on else "paper", Vector2(w, 42))
+		var b := UISkin.button(txt, kind if on else "paper", Vector2(w, 44))
 		b.add_theme_font_size_override("font_size", 14)
 		b.disabled = not on
 		if grow: b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2112,7 +2114,7 @@ func _talk_tab() -> void:
 			open_walk()
 			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
 	_card(L.t("GF_HEAD"), L.t("GF_AUTO"), [_btn(L.t("GF_OPEN"), "gold", true, func():
-		add_child(load("res://scripts/gfx_panel.gd").new())
+		get_tree().current_scene.open_graphics()
 		return ["", {}])], UISkin.icon("star"))
 	_fest_card()
 	if port_id == GameState.start_port(GameState.nation_id):

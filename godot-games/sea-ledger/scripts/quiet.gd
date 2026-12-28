@@ -7,7 +7,7 @@ const STEPS := [1.0, 0.88, 0.76, 0.66]
 const LIVE := [0.80, 0.70, 0.62, 0.55]   # 바다를 그대로 쓰는 화면은 기기 해상도가 기준
 ## 그림 설정(오너 2026-12-28 00:03 "렉이 있네, 설정에서 되나"): smooth 부드럽게 · balance 균형(폰 추천) · sharp 선명하게(PC 추천)
 ## [세로 점 수, 시작 선명함 칸, 계단 현상 줄이기, 먼 풀숲, 목표 프레임]
-const GFX := {"smooth": [480.0, 1, false, false, 60], "balance": [600.0, 1, false, true, 60], "sharp": [720.0, 0, true, true, 60]}
+const GFX := {"minimum": [360.0, 3, false, false, 30], "smooth": [480.0, 1, false, false, 60], "balance": [600.0, 1, false, true, 60], "sharp": [720.0, 0, true, true, 60]}
 static var _gfx := ""
 static func gfx() -> String:
 	if _gfx == "": _gfx = str(L._load_settings().get("gfx", ""))
@@ -17,6 +17,7 @@ static func gfx() -> String:
 static func set_gfx(k: String) -> void:   # 열려 있는 화면에도 바로 먹는다
 	_gfx = k
 	L._save_settings({"gfx": k})
+	Engine.get_main_loop().call_group("sea_graphics", "_apply_sea_graphics")
 	Engine.get_main_loop().call_group("quiet", "_apply_gfx")
 	for b in (Engine.get_main_loop() as SceneTree).get_nodes_in_group("sharp_box"): b.get_meta("fit").call()
 
@@ -55,7 +56,7 @@ static func sharp(box: SubViewportContainer) -> void:
 		var par := box.get_parent_control()
 		var s: Vector2 = par.size if par else box.get_viewport_rect().size
 		if s.x < 2.0: return
-		var want := minf(float(DisplayServer.window_get_size().y), GFX[gfx()][0] if UISkin.small() else {"smooth": 720.0, "balance": 900.0, "sharp": 1080.0}[gfx()])
+		var want := minf(float(DisplayServer.window_get_size().y), GFX[gfx()][0] if UISkin.small() else {"minimum": 480.0, "smooth": 720.0, "balance": 900.0, "sharp": 1080.0}[gfx()])
 		var k := clampf(want / box.get_viewport_rect().size.y, 1.0, 3.0)
 		box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		box.position = Vector2.ZERO
@@ -81,14 +82,14 @@ func _enter_tree() -> void:
 		_was = vp.scaling_3d_scale
 		_fps = Engine.max_fps
 		if UISkin.small():
-			Engine.max_fps = 60
+			Engine.max_fps = GFX[gfx()][4]
 			vp.scaling_3d_scale = minf(_was, LIVE[0])
 		_port(false)
 		return
 	_n += 1
 	if _n > 1: return
 	_fps = Engine.max_fps
-	if UISkin.small(): Engine.max_fps = 60   # 뒤가 쉬니 손맛 나는 60 을 노린다. 못 버티면 30 으로 고르게
+	if UISkin.small(): Engine.max_fps = GFX[gfx()][4]   # 뒤가 쉬니 손맛 나는 60 을 노린다. 못 버티면 30 으로 고르게
 	get_tree().root.disable_3d = true
 	_sleep(true)
 
