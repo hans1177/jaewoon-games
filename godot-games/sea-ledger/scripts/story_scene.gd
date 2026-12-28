@@ -262,6 +262,60 @@ func _fit(i: int) -> void:
 	panel.size.y = clampf(_tall(str(p.text), fs2) + _room(false), size.y * 0.30, top)
 
 
+## 읽기 편하게: 이미 적힌 단서·고유명만 절제된 금색. 일반 글의 줄바꿈·폰트·속도는 같다.
+## 새 대사는 page.emphasis: ["실제 대사 안의 구절"] 로 정확히 지정 가능.
+const CLUE_TERMS := ["붉은 닻", "Red Anchor", "red anchor", "赤い錨", "红锚", "세 줄 파도 연합", "Three Waves Alliance"]
+const CLUE_COLOR := Color(1.0, 0.80, 0.39)
+
+static func _ascii_word(c: int) -> bool:
+	return (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122)
+
+static func _term_at(text: String, term: String) -> int:
+	var start := text.find(term)
+	while start >= 0:
+		var end := start + term.length()
+		var left_ok := start == 0 or not _ascii_word(term.unicode_at(0)) or not _ascii_word(text.unicode_at(start - 1))
+		var right_ok := end == text.length() or not _ascii_word(term.unicode_at(term.length() - 1)) or not _ascii_word(text.unicode_at(end))
+		if left_ok and right_ok: return start
+		start = text.find(term, start + 1)
+	return -1
+
+static func _mark_spans(text: String, page: Dictionary) -> Array:
+	var terms: Array = []
+	var authored = page.get("emphasis", [])
+	if authored is Array:
+		for term in authored:
+			if term is String: terms.append(term)
+	terms.append_array(CLUE_TERMS)
+	var speaker := str(page.get("who", "")).strip_edges()
+	if not speaker in ["이야기", "항구 소식", "Story", "Port news"]: terms.append(speaker)
+	var marks: Array = []
+	for item in terms:
+		var term := str(item).strip_edges()
+		if term.length() < 2 or term.length() > 80: continue
+		var start := _term_at(text, term)
+		if start < 0: continue
+		var end := start + term.length()
+		if marks.any(func(m): return start < int(m[1]) and end > int(m[0])): continue
+		marks.append([start, end])
+		if marks.size() >= 3: break
+	marks.sort_custom(func(a, b): return int(a[0]) < int(b[0]))
+	return marks
+
+static func _write_emphasis(label: RichTextLabel, text: String, page: Dictionary) -> void:
+	label.clear()
+	var pos := 0
+	for m in _mark_spans(text, page):
+		var from := int(m[0])
+		var until := int(m[1])
+		label.add_text(text.substr(pos, from - pos))
+		label.push_color(CLUE_COLOR)
+		label.add_text(text.substr(from, until - from))
+		label.pop()
+		pos = until
+	label.add_text(text.substr(pos))
+
+
 func _show(i: int) -> void:
 	at = i
 	var p: Dictionary = pages[i]
@@ -300,7 +354,7 @@ func _show(i: int) -> void:
 	who.get_parent().visible = who.text != ""
 	_fit(i)
 	panel.position.y = frame.position.y + frame.size.y - panel.size.y
-	body.text = str(pages[i].text).strip_edges()
+	_write_emphasis(body, str(pages[i].text).strip_edges(), pages[i])
 	body.scroll_active = false
 	body.visible_characters = 0
 	shown = 0.0
@@ -376,6 +430,7 @@ func _choose(i: int) -> void:
 	last.text = text
 	last.erase("cine")
 	last.erase("sfx")
+	last.erase("emphasis")   # 선택 결과에 이전 대사의 강조를 물려주지 않는다.
 	pages = [last] + (r.get("then", []) as Array)   # 고른 뒤 이어지는 장면
 	_show(0)
 
