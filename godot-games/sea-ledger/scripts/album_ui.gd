@@ -175,12 +175,19 @@ func _open(l: String, f := "", p := 0) -> void:
 			b.add_child(a)
 
 # ---------- 한 장 들여다보기 ----------
+func go_back() -> void:
+	var detail := top.get_node_or_null("Detail")
+	if detail: detail.queue_free()
+	elif land != "": _shelf()
+	else: closed.emit()
+
 func _look(id: String) -> void:
 	var s: int = Album.step(id)
 	sfx("paper")
 	var sh := ColorRect.new()
 	sh.color = Color(0.02, 0.02, 0.04, 0.84)
 	sh.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sh.name = "Detail"
 	top.add_child(sh)
 	var LA = load("res://scripts/live_art.gd")
 	var c: Control

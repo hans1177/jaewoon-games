@@ -128,11 +128,12 @@ func _ready() -> void:
 	L.changed.connect(refresh)
 
 # ---------- 공통 메뉴 틀(PC): 큰 갈래 7 → 작은 탭 → 목록 · 장면 · 설명 (오너 2026-12-27 배치 시안) ----------
-var fr: Control                      # scripts/menu_frame.gd. 폰에서는 없음(예전 한 줄 배치)
+var fr: Control
+var sub_view: Control   # 우편함·발전 나무·화첩
 var items: Array = []                # 이번 화면의 카드들 [{head, body, buttons, art}]
 var picked := {}                     # 탭 → 고른 카드 이름
 const CAT_OF := {"goods": "trade", "quest": "story", "people": "story", "explore": "quest", "life": "life", "yard": "ship", "port": "port", "talk": "port", "book": "book"}
-const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "TAB_YARD"]], "port": [["port", "TAB_PORT"], ["talk", "TAB_TALK"]], "book": [["tree", "SUB_TREE"], ["book", "SUB_ALBUM"]]}
+const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "TAB_YARD"]], "port": [["port", "TAB_PORT"], ["talk", "TAB_TALK"]], "book": [["book", "CAT_BOOK"], ["tree", "SUB_TREE"], ["album", "SUB_ALBUM"]]}
 
 func _frame_up(col: Control, panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -157,7 +158,7 @@ func _go_tab(t: String) -> void:
 	if t == "mail":
 		open_post()
 		return
-	if t == "book":
+	if t == "album":
 		_open_album()
 		return
 	if t == "tree":
@@ -170,6 +171,7 @@ func _go_tab(t: String) -> void:
 
 func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼친다
 	var c: String = CAT_OF.get(tab, "trade")
+	fr.unread = GameState.Post.fresh_count() > 0
 	fr.set_cat(c, (SUBS[c] as Array).map(func(q): return [q[0], L.t(q[1]), GameState.Post.fresh_count() if q[0] == "mail" else 0]), tab)
 	title.text = L.t({"trade": "CAT_TRADE", "story": "CAT_STORY", "quest": "CAT_ADVENTURE", "life": "CAT_LIFE", "ship": "CAT_SHIP", "port": "CAT_PORT", "book": "CAT_BOOK"}[c])
 	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
@@ -179,10 +181,10 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	title.size = Vector2(300, 38)
 	title.add_theme_font_size_override("font_size", 20 if nar else 26)
 	close_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	var cb := Vector2(84, 34) if nar else Vector2(96, 44)
+	var cb := Vector2(84, 44) if nar else Vector2(96, 44)
 	close_btn.custom_minimum_size = cb
 	close_btn.size = cb
-	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), 4 if nar else 11)
+	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), 0 if nar else 11)
 	chips.size = Vector2(minf(720.0, fr.size.x - (270 if nar else 460)), 34 if nar else 40)
 	chips.position = Vector2(close_btn.position.x - 8 - chips.size.x, 7 if nar else 14)
 	chips.alignment = FlowContainer.ALIGNMENT_END
@@ -247,6 +249,9 @@ func _entry(it: Dictionary, strip: Color) -> void:
 		f.set_corner_radius_all(8)
 		b.add_theme_stylebox_override(st, f)
 	b.pressed.connect(func():
+		if tab == "book":
+			it.buttons[0].pressed.emit()
+			return
 		picked[tab] = it.head
 		Sfx.play("paper", -10.0)
 		if _narrow(): fr.show_pop.call_deferred(true)
@@ -1007,6 +1012,7 @@ func _side(it: Dictionary) -> void:
 
 func open_post() -> void:
 	var p: Control = load("res://scripts/post_ui.gd").new()
+	sub_view = p
 	add_child(p)
 	p.closed.connect(func():
 		p.queue_free()
@@ -1040,11 +1046,14 @@ func _turn(by: int) -> void:
 	var to := clampi(int(page.get(tab, 0)) + by, 0, page_n - 1)
 	if to == int(page.get(tab, 0)): return
 	page[tab] = to
-	page["go"] = true
+	page["go"] = tab
 	Sfx.play("paper", -6.0)
 	refresh()
 
 func _input(e: InputEvent) -> void:
+	if (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
+		_swipe = Vector2.INF
+		return
 	if fr == null or not panel_box.is_visible_in_tree() or not fr.book.get_global_rect().has_point(e.position if e is InputEventMouse else Vector2.INF):
 		if not (e is InputEventMouseButton and not e.pressed): return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
@@ -1067,7 +1076,7 @@ func _paginate() -> void:
 	var pins: Array = kids.filter(func(c): return c != grid0 and not c.has_meta("item") and not c.has_meta("late"))
 	var w: float = fr.list_width() + (4.0 if nar else 16.0)
 	var h: float = fr.book.size.y - (14.0 if nar else 24.0)
-	var bar := 32.0 if nar else 40.0
+	var bar := 48.0 if nar else 40.0
 	var at := int(page.get(tab, 0))
 	var first := true
 	if nar:   # 전화기: 나란한 단추가 옆으로 넘치지 않게 폭을 나눠 갖는다
@@ -1075,7 +1084,7 @@ func _paginate() -> void:
 			if c is HBoxContainer:
 				for q in c.get_children():
 					if q is Button:
-						q.custom_minimum_size = Vector2(0, 42)
+						q.custom_minimum_size = Vector2(0, 44)
 						q.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 						q.clip_text = true
 						q.add_theme_font_size_override("font_size", 13)
@@ -1128,6 +1137,7 @@ func _paginate() -> void:
 	for c in late: c.visible = at == page_n - 1
 	fr.pages(at, page_n)
 	if grid0:
+		page.erase("go")
 		grid0.columns = cols
 		for c in tiles:
 			c.visible = show_.has(c)
@@ -1153,7 +1163,7 @@ func _paginate() -> void:
 		var e := Control.new()
 		e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		g.add_child(e)
-	if page.get("go", false) and not show_.is_empty():   # 넘기면 그 쪽 첫 칸을 펼친다
+	if page.get("go", "") == tab and not show_.is_empty():   # 넘기면 그 쪽 첫 칸을 펼친다
 		page.erase("go")
 		picked[tab] = str(show_[0].get_meta("item"))
 		refresh()
@@ -1226,6 +1236,9 @@ func _refresh_body() -> void:
 		return
 	if tab == "life":
 		_life_tab()
+		return
+	if tab == "book":
+		_book_tab()
 		return
 	if tab == "talk":
 		_talk_tab()
@@ -2047,6 +2060,19 @@ var _quiz: Array = []      # [[소리, 번호], …]
 var _quiz_at := 0
 var _quiz_right := 0
 
+func _book_tab() -> void:
+	var AB = load("res://scripts/album.gd")
+	var an := [0, 0]
+	for l in AB.LANDS:
+		var q: Array = AB.count(l)
+		an = [an[0] + q[0], an[1] + q[1]]
+	_card(L.t("GT_TITLE"), L.t("GT_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
+		_open_tree()
+		return ["", {}])], UISkin.icon("find"))
+	_card(L.t("AL_TITLE"), L.t("AL_SUM", {"n": an[0], "all": an[1]}) + "\n" + L.t("AL_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
+		_open_album()
+		return ["", {}])], load("res://assets/tablegame/back_%s.webp" % AB.land_of(port_id)))
+
 func _talk_tab() -> void:
 	var TG = GameState.Tongues
 	var t: String = TG.of_port(port_id)
@@ -2111,17 +2137,7 @@ func _talk_tab() -> void:
 		_quiz_at = 0
 		_quiz_right = 0
 		return ["", {}], 230))
-	var AB = load("res://scripts/album.gd")
-	var an := [0, 0]
-	for l in AB.LANDS:
-		var q: Array = AB.count(l)
-		an = [an[0] + q[0], an[1] + q[1]]
-	_card(L.t("GT_TITLE"), L.t("GT_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
-		_open_tree()
-		return ["", {}])], UISkin.icon("find"))
-	_card(L.t("AL_TITLE"), L.t("AL_SUM", {"n": an[0], "all": an[1]}) + "\n" + L.t("AL_HELP"), [_btn(L.t("AL_OPEN"), "gold", true, func():
-		_open_album()
-		return ["", {}])], load("res://assets/tablegame/back_%s.webp" % AB.land_of(port_id)))
+	_book_tab()
 	# 주점의 놀이판: 걸린 것은 놀이 점수뿐(돈·물건과 바꿀 수 없다)
 	var tb: Dictionary = GameState.saga.get("table", {})
 	var games: Array = [["pairs", "TB_PAIRS"], ["duel", "TB_DUEL"], ["lineup", "TB_LINEUP"]]
@@ -2186,6 +2202,11 @@ func _end_walk() -> void:
 
 ## 안드로이드 뒤로 가기: 방 → 거리, 시설 → 거리, 메뉴 → 배
 func go_back() -> bool:
+	if is_instance_valid(sub_view) and sub_view.is_visible_in_tree():
+		if not sub_view.is_queued_for_deletion():
+			if sub_view.has_method("go_back"): sub_view.call("go_back")
+			else: sub_view.emit_signal("closed")
+		return true
 	if fr and fr.pop:
 		fr.show_pop(false)
 		return true
@@ -2276,6 +2297,7 @@ func _room_act(what: String) -> void:
 
 func _open_album() -> Control:
 	var v: Control = load("res://scripts/album_ui.gd").new()
+	sub_view = v
 	(room if is_instance_valid(room) else self).add_child(v)
 	v.closed.connect(func():
 		v.queue_free()
@@ -2284,6 +2306,7 @@ func _open_album() -> Control:
 
 func _open_tree() -> Control:
 	var v: Control = load("res://scripts/growth_tree.gd").new()
+	sub_view = v
 	add_child(v)
 	v.closed.connect(func():
 		v.queue_free()
