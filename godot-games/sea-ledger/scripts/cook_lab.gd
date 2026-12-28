@@ -53,19 +53,33 @@ func _ready() -> void:
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(sc)
-	var body := VBoxContainer.new()
+	var body := HBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 6 if nar else 10)
+	body.add_theme_constant_override("separation", 12 if nar else 24)
 	sc.add_child(body)
+	var editor := VBoxContainer.new()
+	editor.custom_minimum_size.x = 300 if nar else 410
+	editor.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	editor.add_theme_constant_override("separation", 6 if nar else 10)
+	body.add_child(editor)
+	editor.add_child(_text(L.t("CKX_BASE"), 16 if nar else 20, true))
+	recipes = _option(editor)
+	editor.add_child(_text(L.t("CKX_CHANGE"), 16 if nar else 20, true))
+	ops = _option(editor)
+	choices = _option(editor)
+	var receipt := PanelContainer.new()
+	receipt.custom_minimum_size.x = 300 if nar else 410
+	receipt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	receipt.add_theme_stylebox_override("panel", UISkin.card(nar))
+	body.add_child(receipt)
+	var notes := VBoxContainer.new()
+	notes.add_theme_constant_override("separation", 6 if nar else 10)
+	receipt.add_child(notes)
 	lesson = _text("", 15 if nar else 18)
-	body.add_child(lesson)
-	body.add_child(_text(L.t("CKX_BASE"), 16 if nar else 20, true))
-	recipes = _option(body)
-	body.add_child(_text(L.t("CKX_CHANGE"), 16 if nar else 20, true))
-	ops = _option(body)
-	choices = _option(body)
+	notes.add_child(lesson)
+	notes.add_child(HSeparator.new())
 	details = _text("", 15 if nar else 18)
-	body.add_child(details)
+	notes.add_child(details)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	col.add_child(row)
