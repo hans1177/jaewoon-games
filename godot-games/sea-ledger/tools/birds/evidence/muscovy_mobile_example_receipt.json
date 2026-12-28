@@ -1,0 +1,106 @@
+{
+  "reference_sha256": "0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d",
+  "species": "duck",
+  "approved": false,
+  "status": "READY_FOR_NATIVE_VISUAL_REVIEW",
+  "outputs": [
+    {
+      "lod": "mobile",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_mobile_attempt0_HOLD.glb",
+          "sha256": "b3f4a948e4114040e89b6bc0c44872c5407e4566dc75bbe132eb79798c0bfa40",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "core_side_iou": 0.986922666331753,
+            "bill_side_iou_after_anatomical_correction": 0.45305429864253394,
+            "bill_profile_centerline_drop": 0.03700000000000003,
+            "bill_side_iou_measured_frame": 0.6802092951677439,
+            "bill_length_before_cap": 0.22483230579531444,
+            "bill_length_after_cap": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.642878532409668,
+              "overlap_fraction_of_atlas": 0.0034694671630859375,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "uv_1": {
+              "coverage": 0.5833663940429688,
+              "overlap_fraction_of_atlas": 0.003173828125,
+              "texture_size": 512,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 738,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.49786208751528027,
+            "spread_span_units": 2.240000009536743,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 4255
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_mobile_attempt0_HOLD.glb",
+        "sha256": "b3f4a948e4114040e89b6bc0c44872c5407e4566dc75bbe132eb79798c0bfa40",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "core_side_iou": 0.986922666331753,
+          "bill_side_iou_after_anatomical_correction": 0.45305429864253394,
+          "bill_profile_centerline_drop": 0.03700000000000003,
+          "bill_side_iou_measured_frame": 0.6802092951677439,
+          "bill_length_before_cap": 0.22483230579531444,
+          "bill_length_after_cap": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.642878532409668,
+            "overlap_fraction_of_atlas": 0.0034694671630859375,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "uv_1": {
+            "coverage": 0.5833663940429688,
+            "overlap_fraction_of_atlas": 0.003173828125,
+            "texture_size": 512,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 738,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.49786208751528027,
+          "spread_span_units": 2.240000009536743,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 4255
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW"
+    }
+  ]
+}
