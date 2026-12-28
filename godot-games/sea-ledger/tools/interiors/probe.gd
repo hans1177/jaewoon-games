@@ -16,7 +16,7 @@ func run():
 			# Physical collision queries: center aisle and doorway clear vs side wall solid.
 			await physics_frame
 			await physics_frame
-			var state:=vp.world_3d.direct_space_state
+			var state:=r.get_world_3d().direct_space_state
 			var wall:=float(r.profile.width)*.5
 			var ray:=PhysicsRayQueryParameters3D.create(Vector3(0,1.20,-.8),Vector3(wall+1,1.20,-.8))
 			assert(not state.intersect_ray(ray).is_empty())
