@@ -180,7 +180,8 @@ func _pet() -> void:
 	b.rotation.y = PI
 	b.guard()
 	b.glide.connect(func(z): _glide(b, z, _near(b)))
-	pet = {"man": b, "profile": load("res://scripts/dog_companion.gd").profile(own), "next": 1.5, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
+	var settings: Dictionary = L._load_settings()
+	pet = {"fx_reduce": bool(settings.get("reduced_motion", false)) or bool(settings.get("reduce_motion", false)), "man": b, "profile": load("res://scripts/dog_companion.gd").profile(own), "next": 1.5, "tex": load("res://assets/portraits/pet_dog.webp"), "line_t": -1.0}
 
 ## 개: 스스로 판단해 싸운다. 피해는 없고(원본에 수치가 없다) 상대를 잠깐 비틀거리게 할 뿐이다.
 ## 덮치기 · 물고 흔들기 · 발목 물기 · 위험 알리기 · 주인 지키기 · 협공(비틀거리는 적에게 바로 달려든다)
@@ -202,6 +203,7 @@ func _dog(d: float) -> void:
 	var weak: bool = pl.hp / pl.max < 0.35
 	if not cast.is_empty() and now >= pet.get("bark", 0.0):   # 큰 기술을 먼저 알아채고 짖는다
 		pet.bark = now + float(pet.get("profile", ["", 8.0, 9.0])[2])
+		pet.warn_fx_until = now + 1.8
 		b.body.mood = "angry"
 		b.rotation.y = _yaw_to(b.position, cast.man.position)
 		b.play("snap", 0.06)
@@ -1906,6 +1908,8 @@ func _marks(h: Control) -> void:   # 적 머리 위 예고, 동료·동물 초�
 			if now < float(mate.get("line_t", -1.0)): h._text(r.position + Vector2(s * 2 + 20, s * 0.6), str(mate.line), 13 if low else 18, Color(0.66, 0.95, 0.88))
 		elif i == 1 and not pet.is_empty():
 			if pet.tex: h.draw_texture_rect(pet.tex, r, false)
+			if now < float(pet.get("warn_fx_until", -1.0)):
+				load("res://scripts/dog_companion.gd").draw_alert_cue(h, r, float(pet.warn_fx_until) - now, bool(pet.get("fx_reduce", false)))
 			if now < pet.line_t:
 				h.draw_rect(r.grow(2), Color(1.0, 0.78, 0.4), false, 3.0)
 				h._text(r.position + Vector2(s + 12, s * 0.98), str(pet.get("line", "")), 13 if low else 18, Color(1.0, 0.86, 0.56))

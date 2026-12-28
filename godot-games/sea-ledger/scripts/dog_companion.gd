@@ -100,3 +100,46 @@ static func rest_motion(b: Node3D, beat: int) -> void:
 		3:
 			b.play("idle", 0.36)
 			b.body.act("groom")
+
+## Skill cue is rendered only by callers after an actual accepted event.
+## No world particle nodes or new gameplay query; small angular trail follows ground projection.
+static func draw_scent_cue(hud: Control, cam: Camera3D, vp_size: Vector2, at: Vector3, dir: Vector2, ground: Callable, remain: float, role: String, low: bool, reduced: bool) -> int:
+	if remain <= 0.0 or dir.length_squared() < 0.01 or vp_size.x <= 0 or vp_size.y <= 0 or not ground.is_valid(): return 0
+	var a := clampf(remain * 1.4, 0.0, 1.0)
+	if not reduced: a *= 0.88 + 0.12 * sin(remain * 6.0)
+	var warm := Color(0.96, 0.80, 0.48, a)
+	if role == "BIRD": warm = Color(0.65, 0.90, 0.76, a)
+	var n := 2 if low else 3
+	var count := 0
+	var side := Vector2(-dir.y, dir.x)
+	var fit := hud.size / vp_size
+	for i in n:
+		var c := Vector2(at.x, at.z) + dir * (1.0 + float(i) * 0.65)
+		var p2 := [c - dir * 0.16 + side * 0.19, c + dir * 0.15, c - dir * 0.16 - side * 0.19]
+		var points := PackedVector2Array()
+		for q: Vector2 in p2:
+			var world := Vector3(q.x, float(ground.call(q.x, q.y)) + 0.07, q.y)
+			if cam.is_position_behind(world): break
+			points.append(cam.unproject_position(world) * fit)
+		if points.size() != 3: continue
+		# Only show nearby visible cues; the message already covers off-camera direction.
+		if not Rect2(Vector2.ZERO, hud.size).grow(-8).has_point(points[1]): continue
+		hud.draw_polyline(points, Color(0.12,0.08,0.03,a*0.8), 5.0 if low else 6.0, true)
+		hud.draw_polyline(points, warm, 2.0 if low else 3.0, true)
+		count += 1
+	return count
+
+## A compact bronze shield beside the existing portrait after the actual boss warning.
+## Nothing flashes or circles the battlefield; reduced motion leaves it steady.
+static func draw_alert_cue(hud: Control, port_rect: Rect2, remain: float, reduced: bool) -> void:
+	if remain <= 0.0: return
+	var a := clampf(remain * 2.0, 0.0, 1.0)
+	if not reduced: a *= 0.92 + 0.08 * sin(remain * 6.0)
+	var s := clampf(port_rect.size.x * 0.38, 15.0, 24.0)
+	var p := port_rect.position + Vector2(port_rect.size.x - s * 0.54, s * 0.54)
+	var path := PackedVector2Array([p + Vector2(-s*0.43,-s*0.30),p + Vector2(s*0.43,-s*0.30),p + Vector2(s*0.34,s*0.18),p + Vector2(0,s*0.48),p + Vector2(-s*0.34,s*0.18)])
+	hud.draw_colored_polygon(path, Color(0.28,0.15,0.07,a))
+	path.append(path[0])
+	hud.draw_polyline(path, Color(1.0,0.78,0.39,a), 1.8, true)
+	hud.draw_line(p + Vector2(0,-s*0.21), p + Vector2(0,s*0.12), Color(1.0,0.92,0.66,a), 2.0, true)
+	hud.draw_rect(Rect2(p + Vector2(-1.2,s*0.20), Vector2(2.4,2.4)), Color(1.0,0.92,0.66,a))

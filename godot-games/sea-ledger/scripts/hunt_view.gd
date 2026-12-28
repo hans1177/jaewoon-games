@@ -72,6 +72,9 @@ var dog_profile: Array = ["", 8.0, 9.0]
 var dog_rest_at := 0.0
 var dog_rest_beat := 0
 var dog_found_bird := false
+var dog_fx_until := 0.0
+var dog_fx_role := ""
+var dog_fx_reduce := false
 var foot_y := INF
 
 
@@ -904,6 +907,8 @@ func _open_dog(nar: bool) -> void:
 	dog.body.ground = ex.ground
 	dog.body.mood = "happy"
 	dog_profile = Dog.profile(GameState.saga.get("pet", {}))
+	var settings: Dictionary = L._load_settings()
+	dog_fx_reduce = bool(settings.get("reduce_motion", false)) or bool(settings.get("reduced_motion", false))
 	dog_rest_at = t + 6.0
 	dog.position = Vector3(px - 1.6, ex.ground(px - 1.6, z - 2.2), z - 2.2)
 	dog.rotation.y = PI
@@ -950,6 +955,8 @@ func _tick_dog(d: float) -> void:
 			var direction := L.t("HV_DOG_" + scent_direction(scent, yaw))
 			var role := str(dog_profile[0])
 			if role == "BIRD" and not dog_found_bird: role = ""
+			dog_fx_until = t + 1.8
+			dog_fx_role = role
 			_say(direction if role == "" else L.t("DOG_SKILL_" + role) + " · " + direction)
 			if Sfx.streams.has("dog_bark"): Sfx.play("dog_bark", -12.0)
 	var tracking := t < dog_hint_end and not aiming
@@ -1081,6 +1088,8 @@ func _draw_hud() -> void:
 	var f := L.title_font if L.title_font else ThemeDB.fallback_font
 	var nar := UISkin.small()
 	var ts := 16 if nar else 24
+	if kcam.is_empty() and not aiming and is_instance_valid(dog) and t < dog_fx_until:
+		Dog.draw_scent_cue(hud, cam, Vector2(vp.size), dog.position, dog_dir, ex.ground, dog_fx_until - t, dog_fx_role, nar, dog_fx_reduce)
 	if kcam.is_empty():
 		var p := ptr + _sway()
 		var ready := load_t <= 0.0
