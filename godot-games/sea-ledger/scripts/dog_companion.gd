@@ -105,7 +105,7 @@ static func rest_motion(b: Node3D, beat: int) -> void:
 ## No world particle nodes or new gameplay query; small angular trail follows ground projection.
 static func draw_scent_cue(hud: Control, cam: Camera3D, vp_size: Vector2, at: Vector3, dir: Vector2, ground: Callable, remain: float, role: String, low: bool, reduced: bool) -> int:
 	if remain <= 0.0 or dir.length_squared() < 0.01 or vp_size.x <= 0 or vp_size.y <= 0 or not ground.is_valid(): return 0
-	var a := clampf(remain * 1.4, 0.0, 1.0)
+	var a := clampf(remain * 1.4, 0.0, 1.0) * 0.82
 	if not reduced: a *= 0.88 + 0.12 * sin(remain * 6.0)
 	var warm := Color(0.96, 0.80, 0.48, a)
 	if role == "BIRD": warm = Color(0.65, 0.90, 0.76, a)
@@ -114,8 +114,8 @@ static func draw_scent_cue(hud: Control, cam: Camera3D, vp_size: Vector2, at: Ve
 	var side := Vector2(-dir.y, dir.x)
 	var fit := hud.size / vp_size
 	for i in n:
-		var c := Vector2(at.x, at.z) + dir * (1.0 + float(i) * 0.65)
-		var p2 := [c - dir * 0.16 + side * 0.19, c + dir * 0.15, c - dir * 0.16 - side * 0.19]
+		var c := Vector2(at.x, at.z) + dir * (0.82 + float(i) * 0.52)
+		var p2 := [c - dir * 0.11 + side * 0.12, c + dir * 0.10, c - dir * 0.11 - side * 0.12]
 		var points := PackedVector2Array()
 		for q: Vector2 in p2:
 			var world := Vector3(q.x, float(ground.call(q.x, q.y)) + 0.07, q.y)
@@ -124,8 +124,8 @@ static func draw_scent_cue(hud: Control, cam: Camera3D, vp_size: Vector2, at: Ve
 		if points.size() != 3: continue
 		# Only show nearby visible cues; the message already covers off-camera direction.
 		if not Rect2(Vector2.ZERO, hud.size).grow(-8).has_point(points[1]): continue
-		hud.draw_polyline(points, Color(0.12,0.08,0.03,a*0.8), 5.0 if low else 6.0, true)
-		hud.draw_polyline(points, warm, 2.0 if low else 3.0, true)
+		hud.draw_polyline(points, Color(0.12,0.08,0.03,a*0.8), 3.5 if low else 4.5, true)
+		hud.draw_polyline(points, warm, 1.5 if low else 2.0, true)
 		count += 1
 	return count
 
