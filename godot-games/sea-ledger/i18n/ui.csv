@@ -2316,7 +2316,7 @@ CI_COIN,"내 돈","My money","所持金","我的钱"
 CI_CRATE,"내 화물칸","My hold","積荷","我的货舱"
 CI_DAY,"날짜와 기한","Date and deadlines","日付と期限","日期与期限"
 CI_HULL,"배 상태","Ship condition","船の状態","船况"
-CI_CREW,"동료 배치","Crew stations","仲間の配置","伙伴岗位"
+CI_CREW,"선장·동료 인물","Captain & crew","船長と仲間","船长与伙伴"
 CI_FOOD,"선장·동료 소지품","Captain & crew items","船長と仲間の持ち物","船长与伙伴物品"
 CI_DEBT,"빚","Debt","借金","债务"
 CI_NOTRADE,"여기서 남는 장사가 안 보여. 가까운 항구로 가 보자.","No good trade here. Try a nearby port.","ここでは儲からない。近くの港へ行こう。","这里没有赚头，去附近的港口看看。"
@@ -2363,6 +2363,9 @@ FV_END_TENSION,초록 유지 부족 {n}회,Low green time: {n},緑維持不足 {
 FT_SWAP_BUSY,회수를 마친 뒤 도구를 바꿔!,Finish hauling before switching!,回収後に道具を替えよう！,收网后再换工具！
 FT_AIM_WATER,물 위를 눌러 던져!,Tap the water to cast!,水面を押して投げよう！,点击水面投掷！
 PI_TITLE,선장·동료 소지품,Captain & crew items,船長と仲間の持ち物,船长与伙伴物品
+PI_CHAR_TITLE,선장·동료 인물,Captain & crew,船長と仲間,船长与伙伴
+PI_CHAR_SEAT,자리 {seat} · 호감 {aff},Station {seat} · Bond {aff},配置 {seat}・好感 {aff},岗位 {seat} · 好感 {aff}
+PI_CHAR_UNASSIGNED,미배치,Unassigned,未配置,未分配
 PI_SUPPLIES,선박 보급 {n}/{max},Ship supplies {n}/{max},船の補給 {n}/{max},船舶补给 {n}/{max}
 PI_NO_OWNED,개인 장비 보유 기록 없음,No personal equipment ownership recorded,個人装備の所持記録なし,没有个人装备持有记录
 PI_COMPANION_NOTE,동료별 장비 보유 및 교체는 아직 지원되지 않습니다.,Companion item ownership and changing gear are not available yet.,仲間ごとの装備所持・変更はまだ利用できません。,暂不支持伙伴装备持有及更换。
