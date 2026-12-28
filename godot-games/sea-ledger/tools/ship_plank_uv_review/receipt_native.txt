@@ -1,0 +1,110 @@
+{
+  "source_git_blob": "eacda27bd2e8c7046d3fa5e2d6f65612f6f99895",
+  "source_sha256": "6974cc2e727da5f2f74e072392a74bc98ec3aaf762876228b5c9914080214aa6",
+  "output_sha256": "36c83a9d022a45c4969e5305c4534c3d5828c561394712854b54c7d220d0be40",
+  "input_bytes": 848396,
+  "output_bytes": 882096,
+  "original_bin_preserved_bytes": 826764,
+  "source_meshes": 31,
+  "new_uv_vertices": 912,
+  "geometry_changes": 0,
+  "source_material_changes": 0,
+  "added_normals_and_tangents": 912,
+  "source_other_attributes_changes": 0,
+  "strip_details": [
+    {
+      "node": "caravel_hull_hull",
+      "source_mesh": 1,
+      "vertices": 456,
+      "triangles": 448,
+      "minimum_uv_triangle_area": 0.038571427528587776,
+      "strips": [
+        {
+          "component": 0,
+          "stations": 57,
+          "longitudinal_m": 34.83609,
+          "width_m_min": 0.45918,
+          "width_m_max": 1.54999
+        },
+        {
+          "component": 1,
+          "stations": 57,
+          "longitudinal_m": 34.83609,
+          "width_m_min": 0.45918,
+          "width_m_max": 1.54999
+        },
+        {
+          "component": 2,
+          "stations": 57,
+          "longitudinal_m": 35.62482,
+          "width_m_min": 1.5991,
+          "width_m_max": 1.73641
+        },
+        {
+          "component": 3,
+          "stations": 57,
+          "longitudinal_m": 35.62482,
+          "width_m_min": 1.5991,
+          "width_m_max": 1.73641
+        }
+      ]
+    },
+    {
+      "node": "caravel_hull_hull2",
+      "source_mesh": 2,
+      "vertices": 456,
+      "triangles": 448,
+      "minimum_uv_triangle_area": 0.03857143285740583,
+      "strips": [
+        {
+          "component": 0,
+          "stations": 57,
+          "longitudinal_m": 35.24326,
+          "width_m_min": 1.33205,
+          "width_m_max": 1.70074
+        },
+        {
+          "component": 1,
+          "stations": 57,
+          "longitudinal_m": 35.24326,
+          "width_m_min": 1.33205,
+          "width_m_max": 1.70074
+        },
+        {
+          "component": 2,
+          "stations": 57,
+          "longitudinal_m": 35.7293,
+          "width_m_min": 0.93598,
+          "width_m_max": 0.96978
+        },
+        {
+          "component": 3,
+          "stations": 57,
+          "longitudinal_m": 35.7293,
+          "width_m_min": 0.93598,
+          "width_m_max": 0.96978
+        }
+      ]
+    }
+  ],
+  "seconds": 0.02861,
+  "status": "HOLD no native verification or material application"
+}
+
+-- NATIVE --
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE baseline surfaces=0 calls=59 primitives=55696 sampled_ms=69.8791
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 0 tangents 0
+UV caravel_hull_hull2 0 tangents 0
+NATIVE baseline_mobile surfaces=0 calls=59 primitives=50678 sampled_ms=42.63385
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE candidate surfaces=2 calls=59 primitives=55696 sampled_ms=70.5324
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+UV caravel_hull_hull 16 tangents 4
+UV caravel_hull_hull2 16 tangents 4
+NATIVE candidate_mobile surfaces=2 calls=59 primitives=50678 sampled_ms=42.4135
