@@ -659,24 +659,42 @@ static func guide() -> Dictionary:
 	var d := drama()
 	var n := nation()
 	if not d.is_empty() and not d.paid:
-		if GameState.coins >= int(d.debt):
-			var home: bool = GameState.port_id == str(d.port)
-			return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": _guide_person(str(n.creditor)), "port": GameState.port_name(str(d.port))}), "port": str(d.port), "tab": "people", "quest": ""}
-		for row in GameState.quest_board():   # 입문 의뢰를 끝냈으면 보상부터(빚에 보탠다)
-			if row.ready and row.here and row.q.get("starterGiver") != null:
-				return _guide_quest(row)
-		for st in stages():
-			if not st.done:
-				return _guide_stage(str(st.id), _guide_person(str(n.keeper)))
-		var plan := best_trade()
-		return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_EARN", {"n": int(d.debt) - GameState.coins, "days": maxi(0, int(d.deadline) - GameState.day)}) + (" " + plan.text if not plan.is_empty() else ""), "port": str(plan.get("port", "")), "tab": "goods", "quest": ""}
+		var who := _guide_person(str(n.keeper))
+		var pid := str(d.port)
+		var left := maxi(0, int(d.debt) - GameState.coins)
+		var days := maxi(0, int(d.deadline) - GameState.day)
+		var status := L.t("GD_DEBT_OVERDUE" if GameState.day > int(d.deadline) else "GD_DEBT_STATUS", {"n": int(d.debt), "have": GameState.coins, "left": left, "days": days})
+		var g: Dictionary = {}
+		if left == 0:
+			var home: bool = GameState.port_id == pid
+			g = {"who": who, "text": L.t("GD_PAY_HERE" if home else "GD_PAY_GO", {"who": _guide_person(str(n.creditor)), "port": GameState.port_name(pid)}), "port": pid, "tab": "people", "quest": "", "action": "creditor" if home else "route"}
+		else:
+			for row in GameState.quest_board():   # 입문 의뢰를 끝냈으면 보상부터(빚에 보탠다)
+				if row.ready and row.here and row.q.get("starterGiver") != null:
+					g = _guide_quest(row)
+					break
+			if g.is_empty():
+				for st in stages():
+					if not st.done:
+						g = _guide_stage(str(st.id), who)
+						break
+			if g.is_empty(): g = _guide_stage("trade", who)
+		g["text"] = status + "\n" + str(g.text)
+		g["debt"] = true
+		return g
 	# 서막과 그 뒤 본편: 우리 나라 큰 줄기 → 진행 중인 의뢰 → 이 항구에서 할 수 있는 의뢰
 	var pick: Dictionary = {}
 	for row in GameState.quest_board():
 		var q: Dictionary = row.q
+		if str(q.kind) == "starter_home":  # 기존 afterPrologue 조건을 통과한 집안 의뢰만 안내
+			var pid := GameState.start_port(GameState.nation_id)
+			var here: bool = GameState.port_id == pid
+			return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_HOME_READY" if here else "GD_HOME_RETURN", {"port": GameState.port_name(pid)}), "port": pid, "tab": "quest", "quest": str(q.id), "action": "home_quest" if here else "route"}
 		var score := 0
-		if str(q.get("strand", "")) == "main" and q.get("nation") != null: score = 100
-		elif row.ready: score = 80 if row.here else 40
+		if row.ready and row.here: score = 120
+		elif row.active and row.here: score = 110
+		elif str(q.get("strand", "")) == "main" and q.get("nation") != null: score = 100
+		elif row.ready: score = 40
 		elif row.active: score = 60
 		elif q.get("starterGiver") != null: score = 55
 		elif str(q.get("strand", "")) == "main": score = 50
