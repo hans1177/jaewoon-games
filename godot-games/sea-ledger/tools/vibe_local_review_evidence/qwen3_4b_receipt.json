@@ -1,0 +1,59 @@
+{
+  "model": "Qwen/Qwen3-4B-GGUF/Qwen3-4B-Q4_K_M.gguf",
+  "modelSha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+  "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+  "modelBytes": 2497280256,
+  "llamaRuntimeArchiveSha256": "2facaca94bc20f10f734bfdc1d27b031cb1f9b1f7d07b996392d109edcd4e36a",
+  "runtime": "b13642-b580dc116",
+  "run": {
+    "elapsed_s": 78.20844562499997,
+    "max_rss_kib": 4601764,
+    "cpu_user_s": 150.894191,
+    "cpu_system_s": 1.292075,
+    "returncode": 0,
+    "args": [
+      "./llama-b13642/llama-cli",
+      "-m",
+      "model.gguf",
+      "-f",
+      "review.txt",
+      "-t",
+      "2",
+      "-tb",
+      "2",
+      "-c",
+      "2048",
+      "-n",
+      "280",
+      "-s",
+      "20261228",
+      "--temp",
+      "0",
+      "--reasoning",
+      "off",
+      "--single-turn",
+      "--simple-io",
+      "--no-display-prompt"
+    ]
+  },
+  "promptSha256": "c67eb83daec2a15fbb3bd3fdbb33a66e8e5cd6072d56b0ce6fb795b3115742b1",
+  "resultSha256": "15017cd65217d918b1a33a86d2015ada0486adeee8d030a12d0ab52fd2a817ce",
+  "modelOutput": {
+    "interior_decision": "OFFLINE_CANDIDATE",
+    "interior_reduction_pct": 28.53,
+    "interior_rationale": "The interior optimization reduced bytes from 7,117,824 to 5,085,120, a 28.53% reduction. The exact triangle attribute equality and lossless MS indicate the optimization is valid and effective without compromising visual fidelity. The native same-camera data shows high identical pixel fractions, supporting the lossless nature of the optimization.",
+    "prop_decision": "HOLD_EXISTING",
+    "prop_rationale": "The property optimizations show minimal byte changes (0.06% for hourglass and 0.00% for tin). The exact metadata and oriented attribute triangles are preserved, but the lack of significant reduction and the existing native same-camera data suggest no urgent need for release. The optimization is valid but not impactful enough to warrant a release.",
+    "next_test": "Test interior optimization on a new scene with varying camera angles to validate lossless performance across different views.",
+    "limits": "No visual/device performance claim, no changes to the game."
+  },
+  "computed": {
+    "interior_reduction_pct": 28.557941303409578,
+    "hourglass_growth_pct": 0.20601803313063535,
+    "tin_growth_pct": 0.0034430222849617395
+  },
+  "decisionAgreement": 2,
+  "numericFieldsRejected": true,
+  "reviewOnly": true,
+  "activation": false
+}

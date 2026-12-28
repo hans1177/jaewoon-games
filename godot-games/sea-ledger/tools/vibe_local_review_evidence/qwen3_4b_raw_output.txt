@@ -1,0 +1,33 @@
+
+
+Loading model... 
+
+▄▄ ▄▄
+██ ██
+██ ██  ▀▀█▄ ███▄███▄  ▀▀█▄    ▄████ ████▄ ████▄
+██ ██ ▄█▀██ ██ ██ ██ ▄█▀██    ██    ██ ██ ██ ██
+██ ██ ▀█▄██ ██ ██ ██ ▀█▄██ ██ ▀████ ████▀ ████▀
+                                    ██    ██
+                                    ▀▀    ▀▀
+
+build      : b13642-b580dc116
+model      : model.gguf
+ftype      : Q4_K - Medium
+modalities : text
+
+available commands:
+  /exit or Ctrl+C     stop or exit
+  /regen              regenerate the last response
+  /clear              clear the chat history
+  /read <file>        add a text file
+  /glob <pattern>     add text files using globbing pattern
+
+
+
+> You are a local review-only mesh optimization analyst. Use only these recorded experiment facts from two public repository PR evidence JSON files. No visual/device performance claim, no changes to the game. Return one JSON object, exactly keys interior_decision,interior_reduction_pct,interior_rationale,prop_decision,prop_rationale,next_test,limits. Decision options: OFFLINE_CANDIDATE, HOLD_EXISTING, RELEASE. Calculate byte reduction to 2 decimals; explain why outcomes differ; propose one narrowl ... (truncated)
+{"interior_decision":"OFFLINE_CANDIDATE","interior_reduction_pct":28.53,"interior_rationale":"The interior optimization reduced bytes from 7,117,824 to 5,085,120, a 28.53% reduction. The exact triangle attribute equality and lossless MS indicate the optimization is valid and effective without compromising visual fidelity. The native same-camera data shows high identical pixel fractions, supporting the lossless nature of the optimization.","prop_decision":"HOLD_EXISTING","prop_rationale":"The property optimizations show minimal byte changes (0.06% for hourglass and 0.00% for tin). The exact metadata and oriented attribute triangles are preserved, but the lack of significant reduction and the existing native same-camera data suggest no urgent need for release. The optimization is valid but not impactful enough to warrant a release.","next_test":"Test interior optimization on a new scene with varying camera angles to validate lossless performance across different views.","limits":"No visual/device performance claim, no changes to the game."}
+
+[ Prompt: 17.9 t/s | Generation: 5.8 t/s ]
+
+
+Exiting...
