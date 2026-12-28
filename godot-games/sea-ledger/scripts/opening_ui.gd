@@ -5,7 +5,10 @@ signal staged
 
 const Faces = preload("res://scripts/faces.gd")
 const Scene = preload("res://scripts/story_scene.gd")
+const Origin = preload("res://scripts/origin.gd")
 var pick := "portugal"
+var origin_pick := Origin.DEFAULT
+var origin_detail: Label
 var face_i := 0
 var name_in: LineEdit
 var info: VBoxContainer
@@ -119,6 +122,7 @@ func _select(nid: String) -> void:
 			for j in row.get_child_count():
 				(row.get_child(j) as Control).modulate = Color.WHITE if j == face_i else Color(0.62, 0.58, 0.52))
 		row.add_child(fb)
+	_origin_panel(nar)
 	var deco := UISkin.button(L.t("HR_TITLE"), "ink" if my_look.is_empty() else "gold", Vector2(0, 44 if nar else 56))
 	deco.pressed.connect(_decorate)
 	info.add_child(deco)
@@ -133,10 +137,40 @@ func _select(nid: String) -> void:
 	info.add_child(go)
 
 
+## 출신 선택은 원판처럼 새 항해 이전에 한다. 중막의 집안 이야기는 따로 이어진다.
+func _origin_panel(nar: bool) -> void:
+	info.add_child(_t(L.t("FO_TITLE"), 18 if nar else 24, Color(0.35, 0.18, 0.06), true))
+	var choice := OptionButton.new()
+	choice.name = "StartingOrigin"
+	choice.custom_minimum_size.y = 52 if nar else 54
+	choice.add_theme_font_size_override("font_size", 16 if nar else 20)
+	for id in Origin.ORDER: choice.add_item(Origin.name_of(id))
+	choice.select(Origin.ORDER.find(origin_pick))
+	info.add_child(choice)
+	origin_detail = _t("", 13 if nar else 17)
+	info.add_child(origin_detail)
+	_origin_text()
+	choice.item_selected.connect(func(i):
+		if i >= 0 and i < Origin.ORDER.size():
+			origin_pick = Origin.ORDER[i]
+			_origin_text())
+	info.add_child(_t(L.t("FO_START_INFO"), 12 if nar else 15))
+
+func _origin_text() -> void:
+	var gear := Origin.gear(origin_pick, 1517)
+	origin_detail.text = Origin.benefit(origin_pick) + "\n" + L.t("FO_GEAR", {"primary": Origin.gear_name(str(gear[0])), "secondary": Origin.gear_name(str(gear[1]))})
+
+func _origin_start_look() -> Dictionary:
+	var result: Dictionary = load("res://scripts/human.gd").for_nation(pick)
+	result.nation = pick
+	var gear := Origin.gear(origin_pick, 1517)
+	if not gear.is_empty(): result.arms = Origin.visual(str(gear[0]), pick, 1517)
+	return result
+
 func _decorate() -> void:
 	var rm: Control = load("res://scripts/human_room.gd").new()
 	add_child(rm)
-	rm.open(my_look if not my_look.is_empty() else load("res://scripts/human.gd").for_nation(pick))
+	rm.open(my_look if not my_look.is_empty() else _origin_start_look(), origin_pick)
 	rm.done.connect(func(l):
 		my_look = l
 		rm.queue_free()
@@ -225,7 +259,7 @@ func _finish_appearance_step(skip:bool)->void:
 func _commit_start()->void:
 	if _started_story:return
 	_started_story=true
-	GameState.new_game(pick)
+	GameState.new_game(pick, origin_pick)
 	load("res://scripts/village.gd").begin()   # 서막: 배가 불탄 밤을 캐며 마을을 한 바퀴
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")
@@ -233,6 +267,10 @@ func _commit_start()->void:
 	if my_look.is_empty():   # 고른 얼굴 그대로 돌아다니고 싸운다
 		var hf: Array = Faces.heroes(pick)
 		if not hf.is_empty(): my_look = load("res://scripts/persona.gd").look(str(hf[clampi(face_i, 0, hf.size() - 1)]))
+		if my_look.is_empty(): my_look = _origin_start_look()
+		else:
+			var gear := Origin.gear(origin_pick, 1517)
+			if not gear.is_empty(): my_look.arms = Origin.visual(str(gear[0]), pick, 1517)
 	if not my_look.is_empty(): GameState.saga["look"] = load("res://scripts/captain_look.gd").pack(my_look)
 	root.visible = false
 	staged.emit()
@@ -258,8 +296,8 @@ static func family_spec() -> Dictionary:
 	var P = GameState.Post
 	var H: Dictionary = P.home()
 	return {"title": P.tr_(str(H.scene.title)), "chapter": GameState.port_name(GameState.port_id), "mood": "night", "cine": "dawn", "cols": 2,
-		"pages": [{"who": "", "face": null, "art": HOUSE % "dawn", "text": P.tr_(str(H.scene.page))}, {"who": "", "face": null, "art": HOUSE % "dawn", "text": L.t("OP_HAND")}],
-		"choices": H.order.map(func(k): return {"label": P.tr_(str(H.families[k].thing)), "hint": "", "icon": HOUSE % ("hold_" + str(k))}),
+		"pages": [{"who": "", "face": null, "art": HOUSE % "dawn", "text": P.tr_(str(H.scene.page))}, {"who": "", "face": null, "art": HOUSE % "dawn", "text": L.t("OP_HAND") + "\n\n" + L.t("FO_STORY_SEPARATE")}],
+		"choices": H.order.map(func(k): return {"label": P.tr_(str(H.families[k].thing)), "hint": P.tr_(str(H.families[k].name)), "icon": HOUSE % ("hold_" + str(k))}),
 		"choose": func(i):
 			P.choose_family(str(H.order[i]))
 			var f: Dictionary = H.families[H.order[i]]

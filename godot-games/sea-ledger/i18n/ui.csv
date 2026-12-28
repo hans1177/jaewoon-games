@@ -2316,7 +2316,7 @@ CI_COIN,"내 돈","My money","所持金","我的钱"
 CI_CRATE,"내 화물칸","My hold","積荷","我的货舱"
 CI_DAY,"날짜와 기한","Date and deadlines","日付と期限","日期与期限"
 CI_HULL,"배 상태","Ship condition","船の状態","船况"
-CI_CREW,"동료 배치","Crew stations","仲間の配置","伙伴岗位"
+CI_CREW,"선장·동료 인물","Captain & crew","船長と仲間","船长与伙伴"
 CI_FOOD,"선장·동료 소지품","Captain & crew items","船長と仲間の持ち物","船长与伙伴物品"
 CI_DEBT,"빚","Debt","借金","债务"
 CI_NOTRADE,"여기서 남는 장사가 안 보여. 가까운 항구로 가 보자.","No good trade here. Try a nearby port.","ここでは儲からない。近くの港へ行こう。","这里没有赚头，去附近的港口看看。"
@@ -2436,3 +2436,70 @@ NAR_DUEL,상대 지도자 카드 대결 승리,Win the leader’s card duel,指�
 NAR_CHOOSE_PORT,{port}에서 이야기의 선택 결정,Make the story decision at {port},{port}で物語の選択を決める,在{port}作出故事选择
 NAR_CHOOSE,이야기에서 선택을 결정,Make the story decision,物語の選択を決める,作出故事选择
 NAR_GO_PORT,이야기를 이어가려면 {port}로 이동,Go to {port} to continue,物語を続けるには{port}へ移動する,前往{port}继续故事
+PI_CHAR_TITLE,선장·동료 인물,Captain & crew,船長と仲間,船长与伙伴
+PI_CHAR_SEAT,자리 {seat} · 호감 {aff},Station {seat} · Bond {aff},配置 {seat}・好感 {aff},岗位 {seat} · 好感 {aff}
+PI_CHAR_UNASSIGNED,미배치,Unassigned,未配置,未分配
+"CKX_OPEN","요리 개발 시작","Open cooking","料理開発を始める","开始料理开发"
+"CKX_BASE","1. 배운 조리법 선택","1. Choose a learned recipe","1. 学んだ料理を選ぶ","1. 选择已学食谱"
+"CKX_CHANGE","2. 바꿀 재료나 조리법 선택","2. Choose an ingredient or method","2. 材料や調理法を選ぶ","2. 选择材料或做法"
+"CKX_START","요리 실습 시작","Start cooking","料理を始める","开始烹饪"
+"CKX_TAVERN","현지 주점 들어가기","Visit local tavern","地元の酒場へ","前往当地酒馆"
+"CKX_TRADE","교역소 재료 보기","View ingredient in market","交易所で材料を見る","在交易所查看材料"
+"CKX_LOCAL_LEARNED","{port} 조리법을 배웠습니다. 이곳의 기본 조리법을 선택할 수 있습니다.","You learned the {port} recipe. It is available here.","{port}の料理を学びました。基本料理を選べます。","已学会{port}的食谱，可在此选择。"
+"CKX_LOCAL_LESSON","{port} 주점의 조리법 의뢰를 진행하면 고장 음식을 배울 수 있습니다.","Complete the local recipe quest at the {port} tavern to learn its dish.","{port}の酒場の料理依頼を進めると郷土料理を学べます。","完成{port}酒馆的食谱任务即可学习当地菜肴。"
+"CKX_LOCAL_LOCKED","{port}에는 조리법 의뢰가 있으나 현재 조건이 열리지 않았습니다.","{port} has a recipe quest, but it is not available yet.","{port}には料理依頼がありますが、まだ条件を満たしていません。","{port}有食谱任务，但目前尚未开放。"
+"CKX_RULE","배운 조리법의 기본 재료는 지식입니다. 현재 규칙상 재료를 소모하지 않으며 새로 더하거나 바꿀 재료만 확보해야 합니다.","Base ingredients are recipe knowledge. Nothing is consumed; only newly added or swapped ingredients must be acquired.","基本材料は学んだ料理の知識です。消費はなく、新たに足す・替える材料だけを確保します。","基础材料是已学食谱的知识。不会消耗材料，只需取得新增或替换的食材。"
+"CKX_READY","사용 가능","Available","使用可","可使用"
+"CKX_MISSING","미확보","Not acquired","未入手","未取得"
+"CKX_CARGO","화물 {n}개","Cargo: {n}","船荷 {n}","货物 {n}"
+"CKX_RECORDED","직접 얻은 기록 있음","Gathering record","採集記録あり","有亲手获取记录"
+"CKX_HUNT_OWN","사냥 기록 {n}","Hunted: {n}","狩猟記録 {n}","狩猎记录 {n}"
+"CKX_NEW_ING","새 재료 {name} · {have} · {status}","New ingredient: {name} · {have} · {status}","新材料 {name} · {have} · {status}","新材料 {name} · {have} · {status}"
+"CKX_NEW_METHOD","새 조리법: {name}","New method: {name}","新しい調理法：{name}","新做法：{name}"
+"CKX_KITCHEN_SHORT","부엌 필요","Kitchen needed","台所が必要","需要厨房"
+"CKX_MARKET_HERE","현재 항구 교역소에서 취급합니다. 재료 보기로 이동할 수 있습니다.","Listed at this port's market. Open the ingredient to see trading details.","現在の港の交易所にあります。材料を見るから確認できます。","当前港口交易所经营此材料，可查看交易详情。"
+"CKX_MARKET_AWAY","알려진 취급 항구: {ports}","Known markets: {ports}","既知の取扱港：{ports}","已知交易港：{ports}"
+"CKX_MARKET_UNKNOWN","확인된 취급 항구가 없습니다. 조업·농사 또는 다른 항구에서 확보해 보세요.","No known market lists it yet. Try gathering or another port.","確認済みの取扱港がありません。採集や別の港を探しましょう。","未确认经营此材料的港口，请尝试采集或其他港口。"
+"CKX_HUNT_HERE","현재 지역 사냥에서 만나 직접 확보할 수 있습니다.","This animal can be hunted in the current region.","現在の地域で狩猟して入手できます。","可在当前地区通过狩猎获得。"
+"CKX_HUNT_AWAY","현재 지역 사냥 목록에는 없습니다. 해당 동물이 사는 다른 지역을 찾아보세요.","Not on the current region's hunt list. Find another region where the animal lives.","現在の地域の狩猟対象ではありません。生息地域を探しましょう。","不在当前地区狩猎名单中，请寻找其栖息地区。"
+"CKX_GAME_MEAT","{name} 고기","{name} meat","{name}の肉","{name}肉"
+"CKX_M_BOIL","끓이기","Boil","煮る","煮"
+"CKX_M_ROAST","굽기","Roast","焼く","烤"
+"CKX_M_SMOKE","훈제","Smoke","燻製","烟熏"
+"CKX_M_CURE","절이기","Cure","塩漬け","腌制"
+"CKX_M_FERMENT","발효","Ferment","発酵","发酵"
+FO_TITLE,출신 집안,Starting family,出身の家,出身家族
+FO_NONE,선택 기록 없음,Not selected,選択記録なし,无选择记录
+FO_NAME_FARMER,농부 집안,Farmers,農家,农户
+FO_NAME_NOBLE,몰락한 귀족 집안,Fallen nobility,没落貴族,没落贵族
+FO_NAME_MERCHANT,상인 집안,Merchants,商家,商户
+FO_NAME_SAILOR,뱃사람 집안,Sailors,船乗りの家,船民
+FO_NAME_SOLDIER,군인 집안,Soldiers,軍人の家,军人家庭
+FO_NAME_SCHOLAR,학자 집안,Scholars,学者の家,学者家庭
+FO_NAME_COOK,요리사 집안,Cooks,料理人の家,厨师家庭
+FO_NAME_DOCTOR,의사 집안,Physicians,医者の家,医师家庭
+FO_NAME_CRAFTSMAN,장인 집안,Craftspeople,職人の家,工匠家庭
+FO_NAME_CLERGY,성직자 집안,Clergy,聖職者の家,教士家庭
+FO_PERK_FARMER,치료 효과 +8% · 시작 보급 +15,Recovery +8% · starting supplies +15,回復効果+8%・初期補給+15,恢复效果+8% · 初始补给+15
+FO_PERK_NOBLE,시작 자금 +400 · 명성 +12,Starting coins +400 · fame +12,初期資金+400・名声+12,初始资金+400 · 名声+12
+FO_PERK_MERCHANT,판매 값 +4% · 시작 자금 +100,Sale price +4% · starting coins +100,売値+4%・初期資金+100,售价+4% · 初始资金+100
+FO_PERK_SAILOR,항해 속도 +4%,Sailing speed +4%,航海速度+4%,航行速度+4%
+FO_PERK_SOLDIER,해전 포격 +8%,Naval battle bonus +8%,海戦効果+8%,海战效果+8%
+FO_PERK_SCHOLAR,식물·동물·지리 발견 확률 +10%p · 명성 +5,Botany · Zoology · Geography discovery +10 pp · starting fame +5,植物・動物・地理の発見確率+10ポイント・初期名声+5,植物·动物·地理发现概率+10个百分点 · 初始名声+5
+FO_PERK_COOK,시작 보급 +25 · 사기 하락 10% 감소,Starting supplies +25 · morale loss −10%,初期補給+25・士気低下10%減,初始补给+25 · 士气下降减少10%
+FO_PERK_DOCTOR,치료 효과 +20%,Recovery +20%,回復効果+20%,恢复效果+20%
+FO_PERK_CRAFTSMAN,항해 속도 +2% · 해전 포격 +3% · 시작 자금 +150,Sailing speed +2% · naval battle bonus +3% · starting coins +150,航海速度+2%・海戦効果+3%・初期資金+150,航行速度+2% · 海战效果+3% · 初始资金+150
+FO_PERK_CLERGY,시작 명성 +8 · 치료 효과 +8%,Starting fame +8 · recovery +8%,初期名声+8・回復効果+8%,初始名声+8 · 恢复效果+8%
+FO_GEAR,원본 기본 장비: 주 {primary} / 보조 {secondary},Original starter gear: {primary} / {secondary},原作の初期装備：主{primary}／副{secondary},原作初始装备：主{primary}／副{secondary}
+FO_GEAR_SWORD,검,Sword,剣,剑
+FO_GEAR_BOW,활,Bow,弓,弓
+FO_GEAR_AXE,도끼,Axe,斧,斧
+FO_GEAR_MACE,철퇴,Mace,槌矛,钉锤
+FO_GEAR_FIST,빈손,Unarmed,素手,空手
+FO_START_INFO,출신 혜택은 새 항해에서 적용돼요. 이후의 가족 이야기는 별도이며 직업 스킬은 자동 지급되지 않습니다.,Family perks apply to the new voyage. Later family stories are separate. Career skills are not granted automatically.,出身効果は新しい航海に適用されます。後の家の物語は別で、職業スキルは自動付与されません。,出身效果于新航程生效。后续家族故事独立，职业技能不会自动发放。
+FO_STORY_SEPARATE,이 선택은 집안 이야기의 주제를 정해요. 새 항해에서 정했던 출신 혜택과 장비는 그대로입니다.,This choice sets the theme of your family story. Starting family perks and gear stay unchanged.,この選択は家の物語の主題を決めます。出身効果と装備は変わりません。,此选择确定家族故事的主题。出身效果及装备保持不变。
+FO_PREVIEW_PRIMARY,주 장비 미리보기: {name},Preview primary: {name},主装備を試着：{name},预览主装备：{name}
+FO_PREVIEW_SECONDARY,보조 장비 미리보기: {name},Preview secondary: {name},副装備を試着：{name},预览副装备：{name}
+FO_VISUAL_INFO,문화권별 기존 3D 장비로 미리봅니다. 확인한 장비 외형은 지원되는 지상전에서 사용됩니다. 출신 혜택·소유권은 바뀌지 않습니다.,Preview existing regional 3D gear. Confirmed equipment is used in supported land battles. Family perks and ownership do not change.,既存の地域別3D装備を試着します。確定した装備は対応する地上戦で使用されます。出身効果や所有は変わりません。,预览现有文化区3D装备。确认的装备会在支持的陆战中使用。不改变出身加成或所有权。
+FO_OLD_SAVE,이전 저장에는 출신 선택 기록이 없어요. 기존 가족 이야기와 장비는 유지합니다.,This older save has no starting family record. Your existing family story and gear are unchanged.,旧セーブに出身記録はありません。家の物語と装備は維持されます。,旧存档无出身记录。现有家族故事和装备保持不变。
+FO_BARE_FALLBACK,빈손은 외형 미리보기만 지원됩니다. 지상전에서는 기존 기본 검을 사용합니다.,Unarmed is a visual preview only. Land battles retain the existing default sword.,素手は外見の試着のみです。地上戦では既存の基本剣を使います。,空手仅支持外观预览。陆战使用既有默认剑。

@@ -4,6 +4,7 @@ extends Control
 signal done(look: Dictionary)
 signal closed
 const Human = preload("res://scripts/human.gd")
+const Origin = preload("res://scripts/origin.gd")
 const TABS := ["nation", "face", "detail", "hair", "body", "cloth", "extra", "job"]
 const GOLD := Color(0.86, 0.68, 0.36)
 const GROUPS := {"eye": ["eye_size", "eye_gap", "eye_tilt", "brow"], "nose": ["nose_long", "nose_wide", "nose_tip"], "mouth": ["mouth_wide", "lips", "mouth_corner"]}   # 뼈대를 바꾸는 막대(얼굴 폭·턱·이마)는 뺐다: 겹치면 일그러져서(오너 2026-12-27 17:51)
@@ -29,8 +30,12 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var drag_from := {}
 var swing := 0
+var preview_origin := ""
+var preview_year := 1517
 
-func open(start: Dictionary) -> void:
+func open(start: Dictionary, initial_origin := "") -> void:
+	preview_origin = initial_origin if Origin.valid(initial_origin) else str(GameState.saga.get("origin", ""))
+	preview_year = 1517 if Origin.valid(initial_origin) else GameState.year()
 	look = Human.DEFAULT.duplicate(true)
 	look.merge(start, true)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -406,13 +411,14 @@ func _refresh() -> void:
 					else: a.append(k)
 					change("acc", a)))
 		"job":
+			_origin_preview()
 			var jf := _flow("HR_JOB")
 			for j in Human.JOBS:
 				var id: String = Human.job_arms(j, str(look.get("nation", GameState.nation_id)))
 				jf.add_child(_btn(L.t("HR_J_" + str(j).to_upper()), str(look.arms) == id, func(): change("arms", id)))
 			jf.add_child(_btn(L.t("HR_J_NONE"), str(look.arms) == "", func(): change("arms", "")))
 			for g in Human.ARM_GROUPS:
-				var ids: Array = Human.ARM_GROUPS[g].filter(func(w): return int(Human.ARMS[w][4]) <= GameState.year())
+				var ids: Array = Human.ARM_GROUPS[g].filter(func(w): return int(Human.ARMS[w][4]) <= preview_year)
 				_chips("HR_G_" + str(g).to_upper(), "arms", ids, "HR_W_")
 			list.add_child(_btn(L.t("HR_ATTACK"), true, func():
 				zoom_to = 0.0
@@ -423,6 +429,35 @@ func _refresh() -> void:
 				mv.add_child(_btn(L.t("HR_M_" + str(a).to_upper()), false, func():
 					zoom_to = 0.0
 					man.play(a)))
+
+## 기존 3D 옷꾸미기의 직업 탭: 출신의 원판 장비를 시각적으로 확인한다.
+func _origin_preview() -> void:
+	var head := _lab(L.t("FO_TITLE") + " · " + Origin.name_of(preview_origin), 14 if nar else 20, GOLD)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(head)
+	if Origin.valid(preview_origin):
+		var perk := _lab(Origin.benefit(preview_origin), 13 if nar else 17)
+		perk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(perk)
+		var gear := Origin.gear(preview_origin, preview_year)
+		var nid := str(look.get("nation", ""))
+		if nid == "": nid = GameState.nation_id
+		for i in gear.size():
+			var raw := str(gear[i])
+			var arm := Origin.visual(raw, nid, preview_year)
+			var label := L.t("FO_PREVIEW_PRIMARY" if i == 0 else "FO_PREVIEW_SECONDARY", {"name": Origin.gear_name(raw)})
+			var b := _btn(label, str(look.arms) == arm, func(): change("arms", arm))
+			b.custom_minimum_size.y = 52 if nar else 48
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			list.add_child(b)
+	if preview_origin == "clergy":
+		var bare_tip := _lab(L.t("FO_BARE_FALLBACK"), 12 if nar else 15)
+		bare_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(bare_tip)
+	var tip := _lab(L.t("FO_VISUAL_INFO" if Origin.valid(preview_origin) else "FO_OLD_SAVE"), 12 if nar else 15, Color(0.77, 0.70, 0.60))
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	list.add_child(tip)
+	list.add_child(HSeparator.new())
 
 func _flow(title: String) -> HFlowContainer:
 	list.add_child(_lab(L.t(title), 12 if nar else 16, GOLD))
