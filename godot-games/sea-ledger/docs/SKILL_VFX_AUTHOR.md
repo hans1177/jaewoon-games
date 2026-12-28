@@ -14,13 +14,12 @@ python tools/skill_fx_author.py --source my_visual_presets.json --output data/sk
 ```
 
 The Python standard-library compiler emits a deterministic schema-1 catalog.
-Its default source has three real events: `work.plant.contact`, `work.tend.contact`, and `fish.net.haul`. Custom sources
+Its default source has five real events: `work.plant.contact`, `work.tend.contact`, `fish.net.haul`, `work.loom.reed_contact`, and `work.orchard.ripe_basket_contact`. Custom sources
 follow the shape of DEFAULT in tools/skill_fx_author.py: event name, actual
 minimum/perfect result thresholds, duration, reduced duration, range, rise,
 and up to four layers of independently colored leaves, slivers, tapered 3D
-droplets or irregular foam fragments. Each layer may use drift, gravity fall,
-splash arc or low skim motion. Per-layer
-count, perfect extras, scale range, drift/rise factors, mobile/minimum size
+droplets, irregular foam fragments, thin thread ribbons or chaff. Each layer may use drift, gravity fall, splash arc, low skim, horizontal sweep or short settling motion. Per-layer
+count, perfect extras, scale range, drift/rise factors, optional context tint mix, mobile/minimum size
 multipliers, perfect-only and
 reduced-motion counts are authorable. It refuses unsupported shapes and
 profiles outside the finite visual budgets (6 minimum / 12 mobile / 24
@@ -30,7 +29,7 @@ connect to game actions: attach an authored preset only to its real event.
 ## Runtime
 
 `SkillVfx.spawn(parent, local_contact_position, preset_id, actual_quality,
-mobile, gfx, reduced_motion, seed)` creates a finite, deterministic visual-only
+mobile, gfx, reduced_motion, seed, context_tint=Color.WHITE)` creates a finite, deterministic visual-only
 Node3D. Geometry and material are shared. Each layer has one MultiMesh;
 there is no node per particle. The node frees itself after its configured
 duration. The caller's random-number state is unchanged. No input, reward,
@@ -50,6 +49,13 @@ The integrations use existing actual results, not an invented success:
   An empty net emits nothing, the existing final deck reveal stands alone,
   and the separate spear path is unchanged.
 
+- Loom: the existing reed beat at 0.15s after a completed row makes a short
+  cloth-tinted thread sweep only when actual q >= 0.6, with a restrained
+  perfect accent. The completed row, score and reed timing are unchanged.
+- Orchard: after the existing ripe fruit is moved into its basket, a tiny
+  chaff settling accent acknowledges actual ripe catch. Unripe fruit does not
+  receive success feedback. Existing basket and score are unchanged.
+
 Existing dust, splash, crop, HUD, controls, result counters, save and
 economy logic remain unchanged. Graphics modes select device density; the
 water presets also have bounded small-screen size multipliers. Either
@@ -66,4 +72,7 @@ plant and watering timing, net complete/partial/torn/empty/final/spear
 state equality against the unmodified _haul, and native shape/trajectory
 profiles. Software-rendered screenshots used actual rice geometry/shader
 and a representative simple water stage. Full live field/ship and real
-device FPS remain unverified. This is not a new CI gate.
+device FPS remain unverified. Additional isolated native loom/orchard
+fixtures compared five actual outcomes with unchanged baseline callbacks,
+checked nine device/quality profiles, and captured actual rendered geometry.
+These are representative scenes, not full-game screenshots. This is not a new CI gate.
