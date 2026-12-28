@@ -76,7 +76,7 @@ def public_repo():
     repo = gh(f"repos/{REPO}")
     require(repo.get("private") is False and repo.get("full_name") == REPO, "public repository only")
 
-def snapshot():
+def snapshot(wanted=None):
     # The legacy preview tag is a stable alias and may fail to move during publication.
     # Bind the exact alias object for race detection, not as the build source identity.
     ref = gh(f"repos/{REPO}/git/ref/tags/{TAG}")["object"]
@@ -92,10 +92,11 @@ def snapshot():
     require((release.get("name") or "").endswith(f"({prefix[:7]})"),
             "release title/notes source mismatch")
     require(gh(f"repos/{REPO}/git/ref/tags/{TAG}")["object"] == ref, "release alias changed in flight")
+    wanted = ALLOW | {MANIFEST} if wanted is None else set(wanted)
     assets = {}
     for asset in release.get("assets", []):
         n = asset.get("name")
-        if n not in ALLOW and n != MANIFEST:
+        if n not in wanted:
             continue
         require(n not in assets and asset.get("state") == "uploaded" and str(asset.get("id")).isdigit(),
                 "ambiguous or incomplete public asset")

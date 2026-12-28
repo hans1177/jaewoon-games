@@ -1,0 +1,13 @@
+test_absent_retained_old_not_current (__main__.Test.test_absent_retained_old_not_current) ... ok
+test_bad_digest_hold (__main__.Test.test_bad_digest_hold) ... ok
+test_manifest_only_upload (__main__.Test.test_manifest_only_upload) ... ok
+test_package_clobber_hold (__main__.Test.test_package_clobber_hold) ... ok
+test_present_exact (__main__.Test.test_present_exact) ... ok
+test_read_only_no_apk_bytes (__main__.Test.test_read_only_no_apk_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK
+PREVIEW_BUILD_MANIFEST_PUBLISHED aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 123 1 android_present True
+APK_SOURCE_METADATA_VERIFIED aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 123 1 202 a81bb17debfbaa78bc58a2a38cb05008d6226c6bc2160beacab986b32e0aa24c 21

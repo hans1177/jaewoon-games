@@ -210,6 +210,14 @@ jobs:
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
           fi
           echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Optional package receipt: no gate, package duplication or forced alias update.
+      - name: Publish exact preview build manifest
+        if: ${{ github.event.repository.private == false && steps.preview_publish.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 "$PROJ/tools/preview_build_manifest.py" publish --dist dist --output sea-ledger-preview-build-v1.json --source "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
       # [itch.io 데모 자동 업로드] 오너가 itch 프로젝트를 만들고 BUTLER_API_KEY(시크릿)·ITCH_TARGET(변수, 예: 사용자/sea-ledger)를 넣었을 때만.
       # butler·itch 업로드는 무료. 없으면 이유만 남기고 건너뜀.
       - name: Capture real screens (PC and phone)
