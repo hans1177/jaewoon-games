@@ -200,11 +200,13 @@ def godot_native_active_keys():
     if not all(isinstance(x, dict) for x in (cm, kits, catalog)): return _native_active
     ports = catalog.get('Ports', {})
     catalog_goods = catalog.get('Goods', {})
-    if not isinstance(ports, dict) or not isinstance(catalog_goods, dict): return _native_active
+    kit_rows = kits.get('kits', {})
+    if not isinstance(ports, dict) or not isinstance(catalog_goods, dict) or not isinstance(kit_rows, dict): return _native_active
+    if not isinstance(cm.get('town', []), list) or not isinstance(cm.get('naval', []), list): return _native_active
     main = (committed_bytes('godot-games/sea-ledger/scripts/main.gd') or b'').decode('utf-8', errors='replace')
     # main._build_port: only landmark from the legacy town kit is visibly placed.
     if '_place(T % kit.landmark' in main and not re.search(r'landmark\.visible\s*=\s*false', main):
-        for pid, kit in kits.get('kits', {}).items():
+        for pid, kit in kit_rows.items():
             if pid not in ports or not isinstance(kit, dict): continue
             name = kit.get('landmark')
             if isinstance(name, str) and name in cm.get('town', []): _native_active.add(('town', name))
@@ -231,7 +233,15 @@ def godot_native_active_keys():
 # Producer can consume the exact same active route, with no build, registration,
 # file copy, or new asset placement. Future semantic bindings require audited code here.
 if '--godot-native-active' in sys.argv[2:]:
-    print(json.dumps({'scope': 'sea-ledger-current-visible-runtime', 'keys': [f'{g}/{n}' for g, n in sorted(godot_native_active_keys())]}, ensure_ascii=False))
+    keys = [f'{g}/{n}' for g, n in sorted(godot_native_active_keys())]
+    review = repo_json(GODOT_RECEIPTS) or {}
+    entries = review.get('entries', {}) if isinstance(review, dict) else {}
+    entries = entries if isinstance(entries, dict) else {}
+    # Processing eligibility is current use, minus explicit source/era exclusions.
+    # This is not approval to publish; exact licence, source and QA gates still apply.
+    process_keys = [k for k in keys if not isinstance(entries.get(k), dict) or entries[k].get('productionAllowed', True) is True]
+    print(json.dumps({'scope': 'sea-ledger-current-visible-runtime', 'keys': keys, 'productionKeys': process_keys,
+                      'reviewHolds': {k: entries[k].get('reason', '') for k in keys if isinstance(entries.get(k), dict) and entries[k].get('status') == 'HOLD'}}, ensure_ascii=False))
     sys.exit(0)
 
 def approved_native_refine(group, name):
@@ -433,6 +443,10 @@ for group, k in jobs:
     s = os.path.join(src, k + '.glb'); t = os.path.join(dst, k + '.glb')
     # Stable game key; original source is never overwritten. Hidden marker forces rollback if a prior approval disappears.
     marker = os.path.join(dst, '.' + k + '.refine-source')
+    try:
+        with open(marker, 'r') as f: was_native = f.read().startswith('native:')
+    except OSError:
+        was_native = False
     selected = None
     native_digest = None
     try:
@@ -470,7 +484,9 @@ for group, k in jobs:
         finally:
             for temp in (tmp, prepared):
                 if os.path.isfile(temp): os.remove(temp)
-    if not os.path.isfile(s):
+    if was_native or native_digest is not None or not os.path.isfile(s):
+        # Revoked or failed native approval rolls back to the committed original,
+        # never a dirty working-tree source. Existing registered bridge fallback is unchanged.
         # 희소 체크아웃(빌드 서버)이면 원본 파일이 디스크에 없다 → git 객체에서 꺼낸다(같은 커밋, 같은 해시)
         rel = os.path.relpath(s, root)
         r = subprocess.run(['git', '-C', root, 'show', 'HEAD:' + rel], capture_output=True)

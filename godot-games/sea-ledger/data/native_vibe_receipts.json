@@ -14,7 +14,8 @@
       "candidateSha256": "af0c7de91dbca2be6a5ecb5aeda1d34d91492e1400999002aa7216bf8383009e",
       "candidateGitBlobSha1": "aed6a2c436f088029cb34b04098e1ac9abbf6e3a",
       "candidateBytes": 123956,
-      "reason": "Shared model is not a visible town binding in current main/PortCity; procedural houses are used. Do not add a placement."
+      "reason": "Shared model is not a visible town binding in current main/PortCity; procedural houses are used. Do not add a placement.",
+      "productionAllowed": false
     },
     "town/britain_plaza_center": {
       "status": "HOLD",
@@ -26,7 +27,8 @@
       "candidateSha256": "baa717a46bdaa896c2c22af28d0ef49a122ad1017c535649542ec993d71703ae",
       "candidateGitBlobSha1": "9cc4fc43af2ea42e44176a11d9c7cf53fb87b558",
       "candidateBytes": 503596,
-      "reason": "Current _build_port sets legacy plaza.visible=false; stall row is the visible replacement. Do not add a placement."
+      "reason": "Current _build_port sets legacy plaza.visible=false; stall row is the visible replacement. Do not add a placement.",
+      "productionAllowed": false
     },
     "town/britain_street_lamp": {
       "status": "HOLD",
@@ -38,7 +40,8 @@
       "candidateSha256": "dd119dc02f926348968bd611b998e954a811141965f96b5ad415d28bf10ce736",
       "candidateGitBlobSha1": "deea8536db0921de9a31e3bc21e369418d65bbb8",
       "candidateBytes": 300844,
-      "reason": "Original proof explicitly describes Georgian oil-lantern style, incompatible with default 1517; no current visible binding established."
+      "reason": "Original proof explicitly describes Georgian oil-lantern style, incompatible with default 1517; no current visible binding established.",
+      "productionAllowed": false
     },
     "town/busan_landmark_full": {
       "status": "HOLD",
@@ -52,7 +55,8 @@
       "candidateBytes": 243184,
       "reason": "Current visible landmark; exact Godot4.3 native placement matches but 37/37 grain+normal surfaces regress to 8×8 flat colors with no normals/triplanar. Preserve original.",
       "activeUsage": "Busan kit landmark visible via main._build_port; no new placement",
-      "evidencePath": "godot-games/sea-ledger/data/native_vibe_review/busan_landmark_full_r2.json"
+      "evidencePath": "godot-games/sea-ledger/data/native_vibe_review/busan_landmark_full_r2.json",
+      "productionAllowed": true
     },
     "town/copenhagen_landmark_full": {
       "status": "HOLD",
@@ -64,7 +68,8 @@
       "candidateSha256": "b704c2a041eeee0640affe2d89d9271793968d6f1ee35ba6a89e62faa33b95ac",
       "candidateGitBlobSha1": "6dca0dea9144da91dc480e00b8e38d9c471b6583",
       "candidateBytes": 1124132,
-      "reason": "Original proof explicitly late-17th-century Rundetaarn; incompatible with default 1517 (existing original unchanged)."
+      "reason": "Original proof explicitly late-17th-century Rundetaarn; incompatible with default 1517 (existing original unchanged).",
+      "productionAllowed": false
     }
   }
 }

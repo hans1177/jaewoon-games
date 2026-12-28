@@ -47,5 +47,33 @@
   },
   "result": "HOLD",
   "reason": "Vibe color bake removes old runtime grain and normal routing. Candidate has no material detail improvement. The original visible source is retained.",
-  "visualEvidence": "No native screenshots: local dummy Xorg unable to establish local/unix sockets. Native material resources and exact placement were inspected under actual Godot 4.3. No visual PASS claimed."
+  "visualEvidence": "No native screenshots: local dummy Xorg unable to establish local/unix sockets. Native material resources and exact placement were inspected under actual Godot 4.3. No visual PASS claimed.",
+  "originalSources": [
+    {
+      "path": "roblox-games/mare-essentia/assets/castle/wall.glb",
+      "sha256": "196df14932c4277adcc71696722b04c0f1911d34fa3316fff74fab6bb72ffd9c",
+      "gitBlobSha1": "fd1950ce70fc2e8d2fbbe35d13408f9951f65ca0",
+      "license": "CC0-1.0",
+      "bytes": 24104,
+      "verified": true
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/town/wall-wood.glb",
+      "sha256": "4369244b46fcf70382def5c2686e85c521bf692c0dfe94aadd8376da6389d06e",
+      "gitBlobSha1": "575995b610f527e10d54e3a0e9f647d9ceb268ed",
+      "license": "CC0-1.0",
+      "bytes": 16024,
+      "verified": true
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "license": "CC0-1.0",
+      "bytes": 22536,
+      "verified": true
+    }
+  ],
+  "sourceLicenseAuthority": "Committed original recipe proof lists all three CC0 donor paths, exact SHA256/Git blob/author and source URLs; actual donor bytes matched. No Roblox asset use permission inferred for native route.",
+  "reviewedSource": "e3b74f6eaf5b4b714260d5e984d5679ffec02ecb"
 }
