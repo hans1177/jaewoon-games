@@ -1251,6 +1251,7 @@ var was_coins := -1
 ## 위쪽 칸: 사람은 인물 창, 보급은 소지품, 선체는 배 정비.
 func chip_info(k: String) -> void:
 	Sfx.play("confirm", -4.0)
+	msg.text = ""
 	if k == "crew":
 		_personal_items(true)
 		return
