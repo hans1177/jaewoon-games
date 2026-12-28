@@ -3,6 +3,36 @@ extends RefCounted
 const Kit = preload("res://scripts/sea_kit.gd")
 const Feel = preload("res://scripts/ship_feel.gd")
 static var _sh: Shader
+# Exact active Godot cloth profiles produced from the reviewed mesh winding.
+const CLOTH_PROFILES := {
+	"res://assets/ships/carrack.glb": {
+		"carrack_sails_sail": {"material": "sail", "axes": [Vector3(0.99999998, 0.00020403, 0), Vector3(0.99999997, 0.00023342, 0), Vector3(0.99999999, -0.00015704, 0), Vector3(0.99999998, -0.00017961, 0), Vector3(0.24652075, 0.01091145, -0.96907609)]},
+		"carrack_sails_sailbright": {"material": "sailbright", "axes": [Vector3(0.24647376, -0.02236421, 0.96889139)]}
+	},
+	"res://assets/ships/nau.glb": {
+		"nau_mizzen_lateen_cloth": {"material": "portuguese nau lateen linen", "axes": [Vector3(-0.99449543, 0.09574909, -0.04255515)]}
+	},
+	"res://assets/ships/dhow.glb": {
+		"dhow_sails_sail": {"material": "sail", "axes": [Vector3(0.23717937, 0.01262485, -0.97138384), Vector3(0.23718704, -0.00973197, 0.97141525)]}
+	}
+}
+
+static func _weighted_ship_axes(mi: MeshInstance3D, surface: int) -> Array:
+	if not mi.mesh is ArrayMesh or ((mi.mesh as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV2) == 0:
+		return []
+	var source: Material = mi.mesh.surface_get_material(surface)
+	if not source is StandardMaterial3D:
+		return []
+	var node: Node = mi
+	while node:
+		if CLOTH_PROFILES.has(node.scene_file_path):
+			var profile: Dictionary = CLOTH_PROFILES[node.scene_file_path].get(str(mi.name).replace(" ", "_").to_lower(), {})
+			if str(profile.get("material", "")) == str(source.resource_name).to_lower():
+				return profile.get("axes", [])
+			return []
+		node = node.get_parent()
+	return []
+
 
 
 # Only the reviewed active Godot asset opts in; no color/height guesses for new motion.
@@ -41,9 +71,13 @@ static func skin(ship: Node3D, worn := 0.0, dye := Color.WHITE) -> void:
 			var o := old as StandardMaterial3D
 			var n := ShaderMaterial.new()
 			n.shader = _sh
-			var weighted_cloth := _weighted_caravel_sail(mi, i)
+			var axes: Array = _weighted_ship_axes(mi, i)
+			var weighted_cloth := _weighted_caravel_sail(mi, i) or not axes.is_empty()
 			if weighted_cloth:
 				n.set_shader_parameter("own_cloth", true)
+				if not axes.is_empty():
+					n.set_shader_parameter("cloth_panel_count", axes.size())
+					for a in axes.size(): n.set_shader_parameter("cloth_axis_%d" % a, axes[a])
 				var reduced := bool(L._load_settings().get("reduce_motion", false))
 				var mobile := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
 				n.set_shader_parameter("cloth_flutter", 0.0 if reduced else (0.55 if mobile else 1.0))

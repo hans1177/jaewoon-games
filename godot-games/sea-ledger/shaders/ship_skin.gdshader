@@ -14,6 +14,15 @@ uniform float worn = 0.0;      // 해적선처럼 낡은 정도
 uniform float mat_sail = 0.0;   // 정크·판옥선 돛: 돗자리와 대나무 활대
 uniform vec2 high = vec2(4.0, 20.0);   // 갑판 높이, 돛대 높이(배 기준)
 uniform bool own_cloth = false; // verified topology weight channel, opt-in only
+uniform int cloth_panel_count = 0; // 0 retains earlier exact caravel path
+uniform vec3 cloth_axis_0 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_1 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_2 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_3 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_4 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_5 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_6 = vec3(0.0, 0.0, 1.0);
+uniform vec3 cloth_axis_7 = vec3(0.0, 0.0, 1.0);
 uniform float cloth_flutter = 1.0; // reduced-motion/mobile intensity, not simulation wind
 uniform vec3 sail_dye : source_color = vec3(1.0);   // 돛 물들이기(해적: 검붉음)
 varying vec3 lp; varying vec3 ln; varying vec3 vc;
@@ -27,9 +36,27 @@ void vertex() {
 		// Original caravel cloth lies in local XY. A coherent Z-axis displacement
 		// avoids cracks; geodesic attachment vertices have exactly zero weight.
 		float w = clamp(UV2.x, 0.0, 1.0);
-		float wave = sin(TIME * 2.45 + VERTEX.x * 0.72 + VERTEX.y * 0.16 + UV2.y * 2.4) * 0.14;
-		float ripple = sin(TIME * 4.1 + VERTEX.y * 0.52 - VERTEX.x * 0.29) * 0.035;
-		VERTEX.z += w * cloth_flutter * (wave + ripple);
+		if (cloth_panel_count > 0) {
+			// True panel orientation: square sails and oblique lateens use different local axes.
+			int k = int(round(UV2.y * float(max(cloth_panel_count - 1, 1))));
+			vec3 axis = cloth_axis_0;
+			if (k == 1) axis = cloth_axis_1;
+			else if (k == 2) axis = cloth_axis_2;
+			else if (k == 3) axis = cloth_axis_3;
+			else if (k == 4) axis = cloth_axis_4;
+			else if (k == 5) axis = cloth_axis_5;
+			else if (k == 6) axis = cloth_axis_6;
+			else if (k == 7) axis = cloth_axis_7;
+			vec3 across = normalize(cross(vec3(0.0, 1.0, 0.0), axis));
+			float u = dot(VERTEX, across);
+			float wave = sin(TIME * 2.45 + u * 0.72 + VERTEX.y * 0.16 + UV2.y * 2.4) * 0.14;
+			float ripple = sin(TIME * 4.1 + VERTEX.y * 0.52 - u * 0.29) * 0.035;
+			VERTEX += axis * w * cloth_flutter * (wave + ripple);
+		} else {
+			float wave = sin(TIME * 2.45 + VERTEX.x * 0.72 + VERTEX.y * 0.16 + UV2.y * 2.4) * 0.14;
+			float ripple = sin(TIME * 4.1 + VERTEX.y * 0.52 - VERTEX.x * 0.29) * 0.035;
+			VERTEX.z += w * cloth_flutter * (wave + ripple);
+		}
 	} else {
 		VERTEX += NORMAL * s * sin(TIME * 2.6 + lp.z * 0.7 + lp.y * 0.5) * 0.004 * length(VERTEX) * 0.4;
 	}
