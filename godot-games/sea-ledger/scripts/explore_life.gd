@@ -70,7 +70,8 @@ func _man(l: Dictionary, at: Vector3) -> Node3D:
 func _beast(id: String, at: Vector3, layers: int) -> Node3D:
 	var b: Node3D = Beast.new()
 	add_child(b)
-	b.build(id, layers, Color.WHITE if id != "dog" else Color(load("res://scripts/puppy_view.gd").COATS[clampi(int(GameState.saga.get("pet", {}).get("coat", 0)), 0, 3)]))
+	b.build(id, layers)
+	if id == "dog": load("res://scripts/puppy_view.gd").apply_coat(b, int(GameState.saga.get("pet", {}).get("coat", 0)))
 	b.body.ground = ex.ground
 	b.position = Vector3(at.x, ex.ground(at.x, at.z), at.z)
 	return b

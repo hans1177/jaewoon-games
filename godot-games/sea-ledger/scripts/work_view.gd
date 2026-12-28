@@ -996,7 +996,12 @@ func _workshop() -> void:
 	_bx(Vector3(0, 0.86, -0.62), Vector3(1.9, 0.10, 0.72), wd)   # 작업대
 	_bx(Vector3(0, 0.42, -0.62), Vector3(1.55, 0.07, 0.55), dk)
 	for sx in [-0.8, 0.8]: for sz in [-0.26, 0.26]: _bx(Vector3(sx, 0.42, -0.62 + sz), Vector3(0.11, 0.84, 0.11), dk)
-	_shelf(Vector3(3.0, 1.45, 2.85), ["iron", "copper", "cloth", "leather", "glass", "timber", "wool", "silver"].filter(func(g): return GoodIcon.model_path(g) != ""))
+	# 실제 작업 원료·완성품과 현지 상품을 전시한다. 문화권에 무관한 런던 직물 선반을 강제하지 않는다.
+	var shelf_goods: Array = []
+	var local: Array = GameState.port(GameState.port_id).get("produces", [])
+	for g in [str(job.get("from", "")), str(job.get("good", ""))] + local:
+		if g != "" and not shelf_goods.has(g) and GoodIcon.model_path(str(g)) != "": shelf_goods.append(g)
+	_shelf(Vector3(3.0, 1.45, 2.85), shelf_goods.slice(0, 8))
 	_put("cask", Vector3(2.9, 0, 1.9), 0.4)
 	_put("cask", Vector3(3.6, 0, 1.4), 1.4)
 	_put("sack", Vector3(-3.7, 0, 0.6), 0.6)

@@ -10,7 +10,7 @@ var look := Vector2.ZERO    # 이번 틀에 고개를 돌린 만큼(화면 점).
 var on := {}                # 눌린 단추
 var stick := true           # 조이스틱을 쓰는가
 var look_drag := true       # 빈 곳을 끌면 둘러보기
-var keys: Array = []        # {id, label, icon, at: 오른쪽 아래에서 떨어진 점(배율 1), r, joy: 단추 번호, axis: 방아쇠 축, key: 글쇠, toggle}
+var keys: Array = []        # {id, label, icon, at: 오른쪽 아래에서 떨어진 점(배율 1), r, joy: 단추 번호, axis: 방아쇠 축, key: 글쇠, toggle, plate}
 var _stick_id := -1
 var _look_id := -1
 var _o := Vector2.ZERO
@@ -144,6 +144,10 @@ func _input(e0: InputEvent) -> void:
 
 
 static var _pics := {}
+static var _plate_styles := {}
+static func _plate_style(kind: String) -> StyleBoxTexture:
+	if not _plate_styles.has(kind): _plate_styles[kind] = UISkin.kit(kind, true)
+	return _plate_styles[kind]
 static func _pic(p: String) -> Texture2D:   # 그리는 동안 놓치면 흰 네모가 된다: 붙들어 둔다
 	if not _pics.has(p): _pics[p] = load(p)
 	return _pics[p]
@@ -170,6 +174,9 @@ func _draw() -> void:
 	for q in keys:
 		var c := center(q.id)
 		var r := float(q.r) * k * (0.92 if held(q.id) else 1.0)
+		if q.get("plate", false):
+			_plate_key(q, c, r, f)
+			continue
 		var ip := "res://assets/ui/pad/%s.webp" % q.icon
 		var has := ResourceLoader.exists(ip)
 		var fs := int((16 if r > 40 * k else 14) * maxf(k, 0.9))
@@ -189,3 +196,25 @@ func _draw() -> void:
 			draw_arc(p, 13, 0, TAU, 24, brass, 2.0, true)
 			draw_string(ThemeDB.fallback_font, p + Vector2(-5 * b.length(), 5), b, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 		if glow == q.id: draw_arc(c, r + (10 + 6 * sin(t * 6.0)) * k, 0, TAU, 48, Color(1, 0.9, 0.5), 4.0, true)
+
+
+## 사냥 회피만 기존 남색 버튼판+지상전 청동 부조를 재사용. 누르는 원래 히트박스는 그대로다.
+func _plate_key(q: Dictionary, c: Vector2, r: float, f: Font) -> void:
+	var rect := Rect2(c - Vector2(r * 1.11, r * 0.90), Vector2(r * 2.22, r * 1.80))
+	draw_style_box(_plate_style("ink_down" if held(q.id) else "ink"), rect)
+	var path := "res://assets/ui/frame/icon/%s.png" % q.icon
+	var icon_r := r * 1.04
+	if ResourceLoader.exists(path):
+		draw_texture_rect(_pic(path), Rect2(c - Vector2(icon_r * 0.5, r * 0.78), Vector2.ONE * icon_r), false)
+	var fs := int(14 * maxf(k, 0.9))
+	var label := L.t(q.label)
+	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string_outline(f, c + Vector2(-w * 0.5, r * 0.61), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.05, 0.03, 0.02, 0.9))
+	draw_string(f, c + Vector2(-w * 0.5, r * 0.61), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 0.95, 0.84))
+	if dev == "pad":
+		var b: String = JOY.get(q.get("joy", -1), "")
+		var badge := Rect2(rect.position + Vector2(-4, -4), Vector2(19, 19))
+		draw_style_box(_plate_style("plate"), badge)
+		draw_string(ThemeDB.fallback_font, badge.position + Vector2(5, 14), b, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	if glow == q.id:
+		draw_rect(rect.grow(3.0 + (1.0 + sin(t * 6.0)) * 2.0), Color(1, 0.9, 0.5), false, 2.0)

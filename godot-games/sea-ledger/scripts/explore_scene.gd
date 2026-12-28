@@ -5,6 +5,9 @@ const Explore = preload("res://scripts/explore.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Arch = preload("res://scripts/port_arch.gd")
 const HALF := 90.0
+const STREAM_HALF := 4.2
+const STREAM_LEVEL := 6.15
+var hunt_wading := false   # 사냥터만 얕은 자갈 바닥. 탐험·전투 지형은 그대로.
 var nz := FastNoiseLite.new()
 var rng := RandomNumberGenerator.new()
 var sp: Dictionary
@@ -32,7 +35,16 @@ func ground(x: float, z: float) -> float:
 	if has_stream():
 		var s := absf(x - stream_x(z))
 		h = minf(h, 1.4 + smoothstep(1.6, 9.0, s) * 5.0) if s < 9.0 else h
+		if hunt_wading:
+			# 물 안쪽만 최대 38cm 깊이로 완만하게 잇는다. 모형·충돌체 없이 실제 지면을 함께 바꾼다.
+			var bed := STREAM_LEVEL - 4.0 - (0.30 + 0.08 * (0.5 + 0.5 * sin(z * 0.1)))
+			h = lerpf(h, maxf(h, bed), 1.0 - smoothstep(STREAM_HALF, 7.5, s))
 	return h + 4.0
+
+
+func stream_depth(x: float, z: float) -> float:
+	if not has_stream() or absf(x - stream_x(z)) > STREAM_HALF: return 0.0
+	return maxf(0.0, STREAM_LEVEL - ground(x, z))
 
 
 func has_stream() -> bool:
@@ -491,7 +503,7 @@ func _stream() -> void:
 		for q in [[z0, -1], [z1, -1], [z1, 1], [z0, -1], [z1, 1], [z0, 1]]:
 			s.set_uv(Vector2(q[1], q[0] * 0.1))
 			s.set_normal(Vector3.UP)
-			s.add_vertex(Vector3(stream_x(q[0]) + 4.2 * float(q[1]), 6.15, q[0]))
+			s.add_vertex(Vector3(stream_x(q[0]) + STREAM_HALF * float(q[1]), STREAM_LEVEL, q[0]))
 	s.generate_tangents()
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/stream.gdshader")
