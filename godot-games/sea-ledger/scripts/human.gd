@@ -232,36 +232,84 @@ const WEAR := {"sailor": 0.95, "pirate": 1.0, "soldier": 0.75, "hunter": 0.90, "
 func _worn() -> float:
 	return clampf(float(look.get("wear", WEAR.get(look.outfit, 0.6))), 0.0, 1.0)
 
-## Exact existing Godot male garment UV ranges, derived from original skinned mesh.
-## Only these six active pieces use unique diffuse/normal/roughness maps; dyes,
-## wear, drape, all source geometry/UV/skin/animations unchanged. The old shared
-## maps remain for every other piece and material (including female garments).
+## Exact skin/UV of the existing Godot male wardrobe parts; the dye remains authoritative.
+## Same mesh, material kind and bones. Original roughness sampler packs only the
+## two real upper-arm elbow masks (G/B) for refined satin/linen upper garments.
 const ACTIVE_GARMENT_BAKES := {
-	"jerkin": ["leather", Vector4(-0.0579400063, -7.0774002075, 0.1232759953, 0.1241372600)],
-	"jerkin_skirt": ["leather", Vector4(-0.1659180820, -0.8535983562, 0.1435016990, 0.5266461968)],
-	"coat": ["velvet", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
-	"coat_skirt": ["velvet", Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900)],
-	"doublet": ["satin", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
-	"doublet_in": ["satin", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
+	"jerkin:leather": ["bake_jerkin_m_", Vector4(-0.0579400063, -7.0774002075, 0.1232759953, 0.1241372600)],
+	"jerkin_skirt:leather": ["bake_jerkin_skirt_m_", Vector4(-0.1659180820, -0.8535983562, 0.1435016990, 0.5266461968)],
+	"coat:velvet": ["bake_coat_m_", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
+	"coat_skirt:velvet": ["bake_coat_skirt_m_", Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900)],
+	"doublet:satin": ["bake_doublet_m_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:satin": ["bake_doublet_in_m_", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
+	"caftan:brocade": ["bake_caftan_m_", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
+	"caftan_skirt:brocade": ["bake_caftan_skirt_m_", Vector4(-0.1921746433, -2.5434067249, 0.1238952428, 0.2754949033)],
+	"doublet:linen": ["bake_doublet_m_linen_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588)],
+	"doublet_in:linen": ["bake_doublet_in_m_linen_", Vector4(0.0270975009, 0.5246574879, 1.0580835342, 2.1758763790)],
+	"caftan:brocade:plain": ["bake_caftan_m_plain_", Vector4(-0.0808999985, -7.0774002075, 0.1229196042, 0.1241372600)],
+	"caftan_skirt:brocade:plain": ["bake_caftan_skirt_m_plain_", Vector4(-0.1921746433, -2.5434067249, 0.1238952428, 0.2754949033)],
 }
+var _fold_materials: Array[ShaderMaterial] = []
+var _fold_bones: Array[int] = []
+var _fold_tension := Vector2.ZERO
+var _fold_elapsed := 0.0
+
 func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
-	if look.sex != "m" or not ACTIVE_GARMENT_BAKES.has(n):
-		return
-	var entry: Array = ACTIVE_GARMENT_BAKES[n]
-	if entry[0] != kind:
-		return
-	var prefix := "bake_%s_m_" % n
+	if look.sex != "m": return
+	var key := "%s:%s" % [n, kind]
+	if kind == "brocade" and n in ["caftan", "caftan_skirt"] and str(look.get("nation", "")) != "ottoman": key += ":plain"
+	if not ACTIVE_GARMENT_BAKES.has(key): return
+	var entry: Array = ACTIVE_GARMENT_BAKES[key]
+	var prefix: String = entry[0]
 	var d := tex(prefix + "dif.jpg")
 	var no := tex(prefix + "nor.jpg")
 	var r := tex(prefix + "rou.jpg")
-	if d == null or no == null or r == null:
-		return
+	if d == null or no == null or r == null: return
 	fm.set_shader_parameter("tex", d)
 	fm.set_shader_parameter("nor", no)
 	fm.set_shader_parameter("rou", r)
 	fm.set_shader_parameter("bake_uv", entry[1])
+	if kind == "brocade":
+		fm.set_shader_parameter("brocade_k", 0.0 if key.ends_with(":plain") else 1.0)
 	if not n.ends_with("_skirt"):
 		fm.set_shader_parameter("own_k", 0.0)
+		if n in ["doublet", "doublet_in"] and kind in ["satin", "linen"]:
+			fm.set_shader_parameter("fold_k", 1.0)
+			fm.set_shader_parameter("fold_tension", _fold_tension)
+			_fold_materials.append(fm)
+
+## Compression wrinkles track the actual elbow angle, sampled only on the
+## currently visible baked upper garments; no bones, motion or vertex changes.
+func _tick_baked_folds(d: float) -> void:
+	if _fold_materials.is_empty() or skel == null or not is_visible_in_tree(): return
+	_fold_elapsed += d
+	if _fold_elapsed < (0.18 if lite else 0.12): return
+	var elapsed := _fold_elapsed
+	_fold_elapsed = 0.0
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and global_position.distance_squared_to(cam.global_position) > 100.0: return # nearby fabric only
+	if _fold_bones.is_empty():
+		for n in ["upperarm_l", "lowerarm_l", "hand_l", "upperarm_r", "lowerarm_r", "hand_r"]:
+			var id := skel.find_bone(n)
+			if id < 0:
+				_fold_bones.clear()
+				return
+			_fold_bones.append(id)
+	var tension := Vector2.ZERO
+	for side in 2:
+		var start := side * 3
+		var shoulder := skel.get_bone_global_pose(_fold_bones[start]).origin
+		var elbow := skel.get_bone_global_pose(_fold_bones[start + 1]).origin
+		var hand := skel.get_bone_global_pose(_fold_bones[start + 2]).origin
+		var v1 := shoulder - elbow
+		var v2 := hand - elbow
+		if v1.length_squared() > 0.000001 and v2.length_squared() > 0.000001:
+			tension[side] = smoothstep(0.08, 0.65, clampf(1.0 - v1.angle_to(v2) / PI, 0.0, 1.0))
+	var eased := _fold_tension.lerp(tension, 1.0 - exp(-elapsed * 9.0))
+	if eased.distance_to(_fold_tension) < 0.008: return
+	_fold_tension = eased
+	for mat in _fold_materials:
+		mat.set_shader_parameter("fold_tension", _fold_tension)
 
 func _cloth_mat(kind: String, c: Color, scale_: float) -> Material:
 	if kind == "mesh": return fabric(kind, c, scale_)
@@ -477,6 +525,10 @@ func apply_shape() -> void:
 
 ## 지금 look 을 몸에 반영
 func apply() -> void:
+	_fold_materials.clear()
+	_fold_bones.clear()
+	_fold_tension = Vector2.ZERO
+	_fold_elapsed = 0.0
 	_gone = false
 	var sx: String = look.sex
 	var w := _weights()
@@ -614,6 +666,7 @@ func _process(d: float) -> void:
 	_status_tick(d)
 	if body: body.tick(d)
 	_tool_tick()
+	_tick_baked_folds(d)
 	var here := global_position
 	if _last == Vector3.INF: _last = here
 	var v := global_basis.inverse() * (here - _last) / d
