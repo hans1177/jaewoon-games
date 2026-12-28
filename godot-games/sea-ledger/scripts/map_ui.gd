@@ -591,7 +591,13 @@ func _take_helm() -> void:   # 직접 몰기: 다섯 부표를 모두 지나면 
 		visible = true
 		if all: voyage.days = maxi(1, int(voyage.days) - 1)
 		voyage.event_day = mini(int(voyage.event_day), int(voyage.days))
+		var guided: bool = bool(voyage.get("guided_battle", false))
+		if guided and not h.guided_engaged:
+			# 조우는 보았지만 싸우지 않았다. 승리·보상 없이 기존 항해를 마친다.
+			voyage.event = {"kind": "none", "amount": 0}
+			voyage["guided_battle"] = false
 		log_label.text = L.t("HM2_ALL" if all else "HM2_LOG")
+		if guided: log_label.text += "\n" + L.t("HM2_PIRATE_FIGHT" if h.guided_engaged else "HM2_PIRATE_AVOID")
 		voyage.erase("paused"))
 
 func _fast_text() -> void:
