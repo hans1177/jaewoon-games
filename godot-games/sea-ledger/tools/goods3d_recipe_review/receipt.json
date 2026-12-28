@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "base_commit": "e59c1cde34aae0e2c46399ba74191863e2554261",
+  "scope": "Read-only standalone optional recipe lookup, no production wiring or histories",
+  "current_source_adapter_pr": 22405,
+  "producer_git_blob": "d6d489d83dd37366640eccba3e7603bc588427c2",
+  "adapter_git_blob": "92d100ee1cd5c134b7893cbe181a6c842192c886",
+  "actual_negative_receipts": [
+    {
+      "file": "first8.json",
+      "pr": 22405,
+      "head": "bed4ba4839752a654b423c1feaaad005e8937a33",
+      "path": "tools/goods3d_rgb_review/receipt.json",
+      "blob": "1d49a835fba07093742cc618f36757e6d5e2cd7d",
+      "decision": "HOLD 8/8: contact shadow plate, no accepted matte/model GLB"
+    },
+    {
+      "file": "cloth.json",
+      "pr": 22389,
+      "head": "7a2e6f160a6ba23416f1534cebdfa9008825d0a1",
+      "path": "tools/goods3d_cloth_pbr_review/native_raster_receipt_v3.json",
+      "blob": "951f42816311710ca7ec3efe988c2f98d6ba806d",
+      "decision": "Commercial PBR HOLD per draft; raster metrics not acceptance"
+    },
+    {
+      "file": "clothpbr.json",
+      "pr": 22389,
+      "head": "7a2e6f160a6ba23416f1534cebdfa9008825d0a1",
+      "path": "tools/goods3d_cloth_pbr_review/pbr_receipt.json",
+      "blob": "f5d8672313e0f62f3e5cfba35d8ac7fd092d5e6a",
+      "decision": "PBR candidate technical receipt only, HOLD"
+    },
+    {
+      "file": "cinnamon.json",
+      "pr": 22398,
+      "head": "9192831405cff286100455420763826bd9bbace3",
+      "path": "tools/goods3d_cinnamon_review/v4_comparison.json",
+      "blob": "839d6f191303b76f6a76ab437e4a10f8efa083bb",
+      "decision": "HOLD; source icon IoU .6391→.5414, not commercial approval"
+    },
+    {
+      "file": "beer.json",
+      "pr": 22404,
+      "head": "ffb2a9ff43daad01754c1b8769cf2c5f679885a2",
+      "path": "tools/goods3d_barrel_family_review/final_comparison.json",
+      "blob": "aaeb7528c4a059deb2bc0ba8d01331fd96eb6bfb",
+      "decision": "HOLD; actual native 192 alpha comparison but source alpha IoU not measured, fidelity issues"
+    }
+  ],
+  "actual_results": {
+    "first8_hold": 8,
+    "first8_reused": 0,
+    "prior_review_receipts_considered": 4,
+    "prior_review_reused": 0,
+    "actual_positive_record_count": 0,
+    "model_inference_count": 0,
+    "output_glb_count": 0
+  },
+  "cpu_tests": 72,
+  "synthetic_positive_scope": "Synthetic fixture-only minimal triangle and flat PNG file hashes exercise type/digest/ambiguity checks, default rejects fixture-only. No actual positive fabricated or saved.",
+  "recipe_script_blob": "cfbd03cbe8997a64d4a8a719e92fb67d6cda11ba",
+  "optional_check_blob": "a8a53fd1cc28ced28ee4edbf3f974f8b9dab138e"
+}
