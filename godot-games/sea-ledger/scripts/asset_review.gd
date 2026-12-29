@@ -2,6 +2,7 @@ extends ColorRect
 ## Read-only model catalog. Separate from knowledge discovery and gameplay routing.
 const MV = preload("res://scripts/model_view.gd")
 const REGISTRY = "res://data/native_knowledge_models.json"
+const COUNT_SNAPSHOT = "res://data/native_asset_counts.generated.json"
 const WORDS = {
 	"title": ["3D 자산 검수", "3D asset review", "3D素材確認", "3D资产预览"],
 	"search": ["이름 검색", "Search model", "名前検索", "搜索名称"],
@@ -22,10 +23,25 @@ const WORDS = {
 	"failed": ["모델을 읽지 못함", "Model unavailable", "モデル読込不可", "模型无法加载"],
 	"clips": ["실제 모션 없음", "No animation clips", "モーションなし", "无动画"],
 	"replay": ["처음부터", "Replay all", "最初から", "重新播放"],
-	"close": ["닫기", "Close", "閉じる", "关闭"]
+	"close": ["닫기", "Close", "閉じる", "关闭"],
+	"build_counts": ["빌드 제작 현황", "Build production counts", "ビルド制作集計", "构建制作统计"],
+	"source_line": ["대상 %d · 원화 %d (확인 %d)", "Targets %d · source %d (%d verified)", "対象 %d・原画 %d（確認 %d）", "目标 %d · 原画 %d（已验证 %d）"],
+	"source_model_line": ["등록 %d · 기존 검증 %d · 기존 %d · 없음 %d", "Registered %d · prior proof %d · legacy %d · missing %d", "登録 %d・旧確認 %d・既存 %d・なし %d", "注册 %d · 旧验证 %d · 现有 %d · 缺失 %d"],
+	"source_candidate_line": ["확인된 실물 ≥%d · 전체 제작 수 미확인", "Verified models ≥%d · total made unknown", "確認済み実物 ≥%d・制作総数未確認", "已验证实体 ≥%d · 制作总数未知"],
+	"source_unknown": ["제작 현황 미포함 빌드", "No production snapshot in this build", "制作集計なし", "构建未含制作统计"],
+	"bird": ["조류", "Birds", "鳥類", "鸟类"],
+	"fish": ["어류", "Fish", "魚類", "鱼类"],
+	"freshwater_fish": ["민물어류", "Freshwater fish", "淡水魚", "淡水鱼"],
+	"marine_mammal": ["해양포유류", "Marine mammals", "海洋哺乳類", "海洋哺乳类"],
+	"marine_reptile": ["해양파충류", "Marine reptiles", "海洋爬虫類", "海洋爬行类"],
+	"mollusk": ["연체동물", "Mollusks", "軟体動物", "软体动物"],
+	"crustacean": ["갑각류", "Crustaceans", "甲殻類", "甲壳类"],
+	"cnidarian": ["자포동물", "Cnidarians", "刺胞動物", "刺胞动物"],
+	"echinoderm": ["극피동물", "Echinoderms", "棘皮動物", "棘皮动物"]
 }
 var rows: Array[Dictionary] = []
 var list: ItemList
+var filter_dropdown: OptionButton
 var mode := 0
 var group_mode := 0
 var search_query := ""
@@ -165,6 +181,43 @@ static func catalog() -> Array[Dictionary]:
 	out.sort_custom(func(a, b): return a.id < b.id)
 	return out
 
+## Build-time source counts are not runtime catalog rows. Only the compact
+## generated metadata is packaged; no source art or remote candidate claim.
+static func source_count_snapshot() -> Dictionary:
+	if not FileAccess.file_exists(COUNT_SNAPSHOT): return {}
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(COUNT_SNAPSHOT))
+	if not d is Dictionary or d.get("schema") != "sea-ledger-vibe-asset-counts-v1": return {}
+	if not d.get("category_counts") is Dictionary or not d.get("total") is Dictionary: return {}
+	return d
+
+static func source_count_text(d: Dictionary, key: String) -> String:
+	var raw: Variant = d.get("total", {}) if key == "" else d.get("category_counts", {}).get(key, {})
+	if not raw is Dictionary: return word("source_unknown")
+	for name in ["target_total", "source_present", "source_verified", "registered_catalog", "prior_baked_hash_verified", "legacy_model_present", "model_missing", "candidate_verified_minimum"]:
+		var v: Variant = raw.get(name)
+		if (not v is int and not v is float) or v < 0 or int(v) != v: return word("source_unknown")
+	var stamp := str(d.get("snapshot_utc", ""))
+	var date := stamp.substr(0, 16).replace("T", " ") + " UTC" if stamp.length() >= 16 else ""
+	return (date + "\n" if not date.is_empty() else "") + (word("source_line") % [int(raw.target_total), int(raw.source_present), int(raw.source_verified)]) + "\n" + (word("source_model_line") % [int(raw.registered_catalog), int(raw.prior_baked_hash_verified), int(raw.legacy_model_present), int(raw.model_missing)]) + "\n" + (word("source_candidate_line") % [int(raw.candidate_verified_minimum)])
+
+func _in_group(row: Dictionary) -> bool:
+	var groups := ["", "knowledge", "hunt", "other", "goods"]
+	return group_mode == 0 or row.group == word(groups[group_mode])
+
+func _update_filter_counts() -> void:
+	var n := 0
+	var proven := 0
+	var missing := 0
+	for row in rows:
+		if not _in_group(row): continue
+		n += 1
+		if row.path == "": missing += 1
+		elif row.proven: proven += 1
+	var names := ["all", "registered", "replacement", "missing"]
+	var counts := [n, proven, n - proven - missing, missing]
+	for i in names.size():
+		filter_dropdown.set_item_text(i, "%s %d" % [word(names[i]), counts[i]])
+
 func setup(u: float) -> void:
 	scale_ui = maxf(0.72, u)
 	color = Color(0.045, 0.065, 0.09, 0.98)
@@ -208,8 +261,10 @@ func setup(u: float) -> void:
 	category.add_item(word("goods"))
 	category.item_selected.connect(func(i):
 		group_mode = i
+		_update_filter_counts()
 		_filter(search_query))
 	var filter := OptionButton.new()
+	filter_dropdown = filter
 	filter.custom_minimum_size.y = 44 * scale_ui
 	left.add_child(filter)
 	var pending := Label.new()
@@ -226,6 +281,23 @@ func setup(u: float) -> void:
 	body.add_child(right)
 	status_label = Label.new()
 	right.add_child(status_label)
+	var snapshot := source_count_snapshot()
+	if not snapshot.is_empty():
+		var selector := OptionButton.new()
+		selector.add_item(word("build_counts") + " · " + word("all"))
+		var keys: Array[String] = [""]
+		for key in snapshot.category_counts:
+			if key is String and WORDS.has(key):
+				keys.append(key)
+				selector.add_item(word(key))
+		right.add_child(selector)
+		var summary := Label.new()
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		summary.add_theme_font_size_override("font_size", maxi(12, int(14 * scale_ui)))
+		summary.text = source_count_text(snapshot, "")
+		summary.tooltip_text = word("build_counts") + " · UTC " + str(snapshot.get("snapshot_utc", ""))
+		right.add_child(summary)
+		selector.item_selected.connect(func(i): summary.text = source_count_text(snapshot, keys[i]))
 	preview = CenterContainer.new()
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(preview)
@@ -248,12 +320,13 @@ func setup(u: float) -> void:
 			clip_index = -1
 			_next_clip())
 	rows = catalog()
-	var n: int = rows.filter(func(row): return row.path != "" and row.proven).size()
-	var missing: int = rows.filter(func(row): return row.path == "").size()
-	filter.add_item("%s %d" % [word("all"), rows.size()])
-	filter.add_item("%s %d" % [word("registered"), n])
-	filter.add_item("%s %d" % [word("replacement"), rows.size() - n - missing])
-	filter.add_item("%s %d" % [word("missing"), missing])
+	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
+	for i in range(1, category.item_count):
+		var label := category.get_item_text(i)
+		var size := rows.filter(func(row): return row.group == label).size()
+		category.set_item_text(i, "%s %d" % [label, size])
+	category.set_item_text(0, "%s %d" % [word("all"), rows.size()])
+	_update_filter_counts()
 	filter.item_selected.connect(func(i):
 		mode = i
 		_filter(search_query))
@@ -266,7 +339,7 @@ func _filter(query: String) -> void:
 	list.clear()
 	var q := query.strip_edges().to_lower()
 	for row in rows:
-		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")) or (group_mode == 3 and row.group != word("other")) or (group_mode == 4 and row.group != word("goods")): continue
+		if not _in_group(row): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
 		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))

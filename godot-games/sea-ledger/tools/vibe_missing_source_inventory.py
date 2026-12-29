@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+from datetime import datetime, timezone
 from collections import defaultdict
 from pathlib import Path
 
@@ -40,6 +41,69 @@ SHA = re.compile(r'^[0-9a-f]{40}$')
 
 def load(path):
     return json.loads(path.read_text(encoding='utf-8'))
+
+def summarize(root, inventory, *, listed_paths=None):
+    """One count per existing species target; exact proof lower bounds only.
+    Remote transient candidates are not in this checkout, so total-made is
+    explicitly unknown. Tree membership and locally hashed files differ.
+    """
+    root=Path(root);listed=set(listed_paths or ())
+    def exists(p):return (root/p).is_file() or p in listed
+    def doc(p):
+        try:
+            v=load(root/p) if (root/p).is_file() else {}
+            return v if isinstance(v,dict) else {}
+        except (ValueError,OSError,TypeError):return {}
+    def validsha(v):return isinstance(v,str) and re.fullmatch(r'[0-9a-f]{64}',v) is not None
+    def local_hash_matches(p,want):
+        try:return (root/p).is_file() and validsha(want) and hashlib.sha256((root/p).read_bytes()).hexdigest()==want
+        except OSError:return False
+    registry=doc('data/native_knowledge_models.json')
+    models=registry.get('models',{}) if registry.get('schema')=='sea-ledger-native-knowledge-model-registry-v1' else {}
+    prior=doc('data/native_asset_review_proof.json')
+    reviewed=prior.get('reviewed_active_fish',{}) if prior.get('schema')=='sea-ledger-native-asset-review-proof-v1' else {}
+    counts={}
+    for r in inventory:
+        if 'species' not in r:continue
+        sp=r['species'];cat=r['category'];key='zoo_'+sp
+        c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,
+            'registered_catalog':0,'registered_hash_verified':0,'review_hold_registered':0,'knowledge_registered':0,
+            'prior_baked_hash_verified':0,'legacy_model_present':0,'model_missing':0,'candidate_verified_minimum':0,'candidate_total':None})
+        c['target_total']+=1
+        source=r['source_path'];state=r['source_state']
+        has_source=exists(source)
+        c['source_present']+=int(has_source)
+        c['source_missing']+=int(not has_source)
+        c['source_partial_or_recovery']+=int(not has_source and state in ('PARTIAL_SOURCE','PENDING_COMPLETE_SOURCE_HOLD','HOLD_RECOVER_EXISTING_REFERENCE'))
+        prior_row=reviewed.get(key,{}) if isinstance(reviewed,dict) else {}
+        prior_source=(isinstance(prior_row,dict) and prior_row.get('proof')=='EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY' and prior_row.get('source_path')==source and local_hash_matches(source,prior_row.get('source_sha256')))
+        c['source_verified']+=int(state=='SOURCE_RECEIPT_VERIFIED_HOLD' or prior_source)
+        row=models.get(key,{}) if isinstance(models,dict) else {}
+        registered=False;verified=False;held=False
+        if isinstance(row,dict) and all(validsha(row.get(k)) for k in ('candidate_sha256','source_sha256','registration_proof_sha256')):
+            held=row.get('route')=='asset_only'
+            asset=key+('_review' if held else '_original')
+            ok=(row.get('asset')==asset and ((held and row.get('status')=='ASSET_REGISTERED_REVIEW_HOLD' and row.get('production_activation') is False and row.get('visual_approval') is False) or (not held and row.get('route')=='knowledge_only' and row.get('status')=='REGISTERED_EXACT')))
+            model=('assets/vibe_review/' if held else 'assets/animals/')+asset+'.glb'
+            if ok and exists(model):
+                verified=local_hash_matches(model,row['candidate_sha256'])
+                registered=verified or not (root/model).is_file()
+        prior_model=(isinstance(prior_row,dict) and prior_row.get('proof')=='EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY' and prior_row.get('runtime_path')==r['model_path'] and local_hash_matches(r['model_path'],prior_row.get('candidate_sha256')))
+        native_paths={r['model_path'],'assets/animals/'+key+'_original.glb','assets/vibe_review/'+key+'_review.glb'}
+        if cat=='bird':native_paths.update(('assets/animals/'+sp+'.glb','assets/beasts/'+sp+'.glb','assets/birds/'+sp+'.glb'))
+        legacy=any(exists(path) for path in native_paths)
+        if registered:
+            c['registered_catalog']+=1;c['registered_hash_verified']+=int(verified)
+            c['review_hold_registered']+=int(held);c['knowledge_registered']+=int(not held)
+        elif prior_model and prior_source:c['prior_baked_hash_verified']+=1
+        elif legacy:c['legacy_model_present']+=1
+        else:c['model_missing']+=1
+        c['candidate_verified_minimum']+=int(verified or (prior_model and prior_source))
+    total={k:(None if k=='candidate_total' else sum(v[k] for v in counts.values())) for k in next(iter(counts.values()),{})}
+    return {'schema':'sea-ledger-vibe-asset-counts-v1','scope':'source-checkout-with-tree-snapshot' if listed else 'source-checkout','unit':'unique canonical species/model target; card aliases merged, groups and fossils excluded',
+            'category_counts':dict(sorted(counts.items())),'total':total,'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
+            'catalog_note':'Registered catalog may include exact registry+tree path without local GLB bytes; registered_hash_verified requires local hash match. Source_present includes unverified/mismatched source bytes and tree paths; source_verified requires local hash proof. Legacy means current model path without exact current proof, not permission to delete.',
+            'not_cataloged':['ships','clothing','buildings','goods','other_land_animals'],'game_activated':False}
 
 def build(root, pending=None, *, listed_paths=None):
     """listed_paths is an optional Git-tree snapshot for inventory audits only.
@@ -166,7 +230,7 @@ def build(root, pending=None, *, listed_paths=None):
     return {'schema':'sea-ledger-vibe-missing-source-inventory-v1','scope':'godot-only-read-only',
             'canonical_card_count':len(cards),'knowledge_nodes':len(knowledge['nodes']),
             'requests':sorted(req,key=lambda r:r['request_key']),'inventory':inv,
-            'generation_dispatched':False,'game_activated':False}
+            'counts':summarize(root,inv,listed_paths=listed),'generation_dispatched':False,'game_activated':False}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -174,9 +238,15 @@ def main():
     p.add_argument('--pending',type=Path,help='Exact pending intake manifest with entries containing species, path, git_blob, views')
     p.add_argument('--output',type=Path,help='Optional scratch output; stdout otherwise')
     p.add_argument('--audit-tree',type=Path,help='Git tree paths for audit only; no file receipt verification inferred')
+    p.add_argument('--summary-only',action='store_true',help='Emit compact read-only source/model count snapshot without request rows')
+    p.add_argument('--snapshot-commit',default='',help='Optional build source revision label, not proof')
     a=p.parse_args()
     result=build(a.root,load(a.pending) if a.pending else None,listed_paths=a.audit_tree.read_text().splitlines() if a.audit_tree else None)
-    data=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
+    if a.snapshot_commit and not SHA.fullmatch(a.snapshot_commit):raise ValueError('Invalid build revision label')
+    if a.summary_only:
+        result['counts']['snapshot_utc']=datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        result['counts']['snapshot_commit']=a.snapshot_commit or None
+    data=json.dumps(result['counts'] if a.summary_only else result,ensure_ascii=False,indent=2)+'\n'
     if a.output:a.output.write_text(data,encoding='utf-8')
     else:print(data,end='')
 if __name__=='__main__': main()
