@@ -181,10 +181,19 @@ class Turkey:
         dorsal=sample(self.d[0],dx,dy)
         wa=np.abs(nn[:,:,0])**4+.035;wb=np.maximum(nn[:,:,2],0)**4+.022
         wc=np.maximum(nn[:,:,1],0)**2*3.2
+        # The dorsal panel is a spread flight photograph; do not stretch
+        # its forehead/neck boundaries into the upright folded neck.
+        wc*=np.clip((.61-Y)/.10,0,1)**2
         self.atlas=(a*wa[...,None]+b*wb[...,None]+dorsal*wc[...,None])/(wa+wb+wc)[...,None]
         self.dorsal_weighted_atlas_fraction=float(np.mean(wc>wa+wb))
         self.add('Source silhouette loft, continuous torso neck head',p,t,self.body_weights(p),uv,1)
         self.sections=count
+        self.body_envelope=(yy[::-1],zc[::-1],zr[::-1],xc[::-1])
+    def body_surface_x(self,points):
+        yy,zc,zr,xc=self.body_envelope
+        y=points[:,1];z=points[:,2]
+        c=np.interp(y,yy,zc);r=np.interp(y,yy,zr);width=np.interp(y,yy,xc)
+        return width*np.sqrt(np.maximum(0,1-((z-c)/np.maximum(r,.001))**2))
     def tube(self,name,a,b,ra,rb,bone,steps=4,rad=10,src='front'):
         a,b=np.asarray(a),np.asarray(b);d=unit(b-a)
         u=unit(np.cross(d,np.array([0,0,1]) if abs(d[2])<.9 else np.array([0,1,0])));v=np.cross(d,u)
@@ -240,8 +249,10 @@ class Turkey:
         n=unit(np.cross(d,e));count=5 if self.mobile else 8;rad=6
         p=[];t=[];uv=[]
         for i in range(1,count):
-            f=i/count;c=a+(b-a)*f+n*profile*np.sin(np.pi*f)
-            r=width*np.sin(np.pi*f)**.55
+            f=i/count
+            if name.startswith("tail_fan_") and i==count-1:f=.965
+            c=a+(b-a)*f+n*profile*np.sin(np.pi*f)
+            r=width*np.sin(np.pi*f)**(.24 if name.startswith("tail_fan_") else .55)
             for j in range(rad):
                 q=2*np.pi*j/rad;pt=c+e*np.cos(q)*r+n*np.sin(q)*.0035*np.sin(np.pi*f)
                 p.append(pt)
@@ -251,6 +262,22 @@ class Turkey:
                 a0=i*rad+j;b0=i*rad+(j+1)%rad;c0=a0+rad;d0=b0+rad;t.extend([(a0,b0,c0),(b0,d0,c0)])
         for j in range(rad):t.extend([(k0,(j+1)%rad,j),(k1,(count-2)*rad+j,(count-2)*rad+(j+1)%rad)])
         p=np.array(p);t=np.array(t)
+        if name.startswith("tail_fan_"):
+            # Folded tail curvature follows exact side mask rows from the
+            # photographed rear third. Preserve small true thickness and
+            # independent feather controls for later spread morph.
+            xpix=self.side_x(p[:,2]);hs,ws=self.s[1].shape
+            for i,x in enumerate(xpix):
+                if x<.76*ws:continue
+                yy=np.flatnonzero(self.s[1][:,int(np.clip(round(x),0,ws-1))])
+                if len(yy)<5:continue
+                k=int(name.rsplit("_",1)[1])
+                layer=.10+.80*np.sin(np.pi*(k+.5)/14)
+                target_y=(hs-1-(yy[-1]-(yy[-1]-yy[0])*layer))*self.ss
+                along=np.clip(((p[i]-a)@d)/np.linalg.norm(b-a),0,1)
+                original_center=(a+(b-a)*along)[1]
+                f=np.clip((x-.76*ws)/(.18*ws),0,1)
+                p[i,1]+=f*(target_y-original_center)
         normals=norm(p,t);center=a+np.clip(((p-a)@d)/np.linalg.norm(b-a),0,1)[:,None]*(b-a)
         if np.sum(normals*(p-center))<0:t=t[:,::-1]
         if uvline is not None:
@@ -297,7 +324,9 @@ class Turkey:
             n='tail_fan_%02d'%k;a=self.rest[n];x=(k-6.5)/6.5
             a=a+np.array([0,.022*np.sin((k+.5)/14*np.pi),.078]);b=np.array([x*.075,.342+.043*np.sin((k+.5)/14*np.pi),-.461+.025*abs(x)])
             uv=(wd*(.50+x*.045),hd*.60,wd*(.50+x*.10),hd*.98,7)
-            self.vane(n,a,b,.021,n,source='dorsal',profile=.004,uvline=uv)
+            # Overlap adjacent folded vanes to retain a layered tail,
+            # rather than a row of isolated narrow sticks.
+            self.vane(n,a,b,.029,n,source='dorsal',profile=.002,uvline=uv)
     def corrective_dorsal_morph(self):
         """Build actual deployed feather target from the measured dorsal mask.
         Retain photographed folded rest surface. Inverse-skin target into bind
@@ -330,6 +359,19 @@ class Turkey:
             tail=name.startswith("tail_fan_")
             if not tail and not name.startswith(("folded primary ","folded covert ")):
                 new.append(part);continue
+            if not tail:
+                # Use the already source-fitted torso as the folded wing
+                # envelope. Feather roots are embedded; only distal contour
+                # is exposed above the continuous side-derived feather atlas.
+                lab=name.split()[-1];sgn=1 if lab=="L" else -1
+                surface=self.body_surface_x(p)
+                z=p[:,2];fraction=np.clip((z.max()-z)/max(z.max()-z.min(),.001),0,1)
+                delta=-.015+.011*fraction**2
+                # Keep original vane thickness; never collapse the tube
+                # to a projected skin sheet.
+                old_x=np.abs(p[:,0]);center=old_x[-2]*(1-fraction)+old_x[-1]*fraction
+                p=p.copy();p[:,0]=sgn*np.maximum(.004,surface+delta+.65*(old_x-center))
+                n=norm(p,t)
             if tail:
                 k=int(name.rsplit("_",1)[1]);f=k/13
                 row=np.flatnonzero(mask[int(h*.90)])
@@ -399,8 +441,9 @@ class Turkey:
                         dep=world(px,py,.487-.018*f-.0025*thick)
                         deployed.append(dep);uv.append([px/(w-1),py/(h-1)])
                         side_px=ws*(.22+.34*f);side_py=hs*(.26+.22*v+.055*f)
-                        xx=sgn*(.139+.021*np.sin(np.pi*f)+.016*np.sin(np.pi*v)+.005*thick)
-                        fold.append([xx,(hs-1-side_py)*self.ss,self.side_z(side_px)])
+                        pt=np.array([[0.,(hs-1-side_py)*self.ss,self.side_z(side_px)]])
+                        xx=sgn*max(.005,self.body_surface_x(pt)[0]-.013+.002*thick)
+                        fold.append([xx,pt[0,1],pt[0,2]])
             stride=chord+1;layer_n=(span+1)*stride
             for layer in (0,1):
                 for i in range(span):
@@ -672,3 +715,4 @@ def main():
     with (a.output/'manifest.json').open('x') as f:json.dump(manifest,f,indent=2)
     print(json.dumps(manifest,indent=2))
 if __name__=='__main__':main()
+
