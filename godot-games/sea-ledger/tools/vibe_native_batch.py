@@ -52,7 +52,7 @@ FAMILY_BIRDS=set(BIRD_SPECIALISTS)
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -117,6 +117,17 @@ def marine_source_path(species):
     if not isinstance(rel,str) or not re.fullmatch(r"tools/fish/references/"+re.escape(species)+r"_[a-z0-9_]+\.png",rel):
         raise ValueError("trusted source selector outside canonical scope")
     return rel
+def marine_source_asset_key(species):
+    selector=getattr(family_stage(species),"source_asset_key",None) if species in MARINE_SPECIALISTS else None
+    key=selector(species) if callable(selector) else "zoo_"+species
+    if not isinstance(key,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,99}",key):raise ValueError("invalid trusted marine source identity")
+    return key
+def marine_transport_origin(species,origin):
+    # Only an installed exact trusted specialist can opt into a composite.
+    # The exact maker identity independently verifies all committed parents.
+    selector=getattr(family_stage(species),"composite_origin",None) if species in MARINE_SPECIALISTS else None
+    if origin=="generated_original_composite" and callable(selector) and selector(species)==origin:return "generated_original"
+    return origin
 def marine_exact_identity(species,source,receipt,commit):
     """Recheck trusted family source, including linked supplements, without manufacturing."""
     if species not in MARINE_SPECIALISTS:raise ValueError("not a trusted marine profile")
@@ -124,7 +135,7 @@ def marine_exact_identity(species,source,receipt,commit):
     d=native.read_json(receipt);receipt_sha=native.digest(receipt)
     job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
          "reference":str(source.resolve()),"reference_sha256":native.digest(source),"reference_receipt_sha256":receipt_sha,
-         "reference_origin":d.get("source_origin"),"reference_review":"approved_for_attempt",
+         "reference_origin":marine_transport_origin(species,d.get("source_origin")),"reference_review":"approved_for_attempt",
          "reference_proof":"source_receipt_sha256:"+receipt_sha,"requested_quality":"game_candidate"}
     return family_stage(species).identity(job,source,commit)
 
@@ -351,9 +362,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -797,13 +808,14 @@ def discover_reference_jobs(run,source_commit):
                         # composite and exact maker profile independently validates it.
                         origin="generated_original"
                 else:
-                    if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!="zoo_"+species
+                    if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=marine_source_asset_key(species)
                         or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=len(raw)
                         or d.get("project_original") is not True or (species not in MARINE_SPECIALISTS and not (species in FAMILY_FISH and ((species=="skate" and d.get("source_review")=="HOLD_MISSING_TRUE_FRONT; preserve ventral as observed source") or (species=="pearl_oyster" and d.get("source_review")=="HOLD_LAYOUT_ANATOMY_PENDING; no visual approval") or (species=="whale_shark" and d.get("source_review")=="HOLD specialized whale-shark profile not yet implemented") or (species in FUSIFORM_SUPPORTED and d.get("source_kind")=="supplemental_dorsal_front_correction_v1" and d.get("source_review")=="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"))) and "authorized construction attempt only" not in str(d.get("source_review","")) and not ((species=="dolphin" and d.get("source_review")=="HOLD specialized marine mammal profile not yet implemented" and sha=="2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6") or (species=="orca" and d.get("source_review")=="HOLD specialized cetacean profile not yet implemented" and sha=="267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119") or (species=="manta" and d.get("source_review")=="source_only; construction attempt review pending" and sha=="0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667")))):
                         raise ValueError("FISH_SOURCE_RECEIPT_IDENTITY_MISMATCH")
                     origin=d.get("source_origin")
                     if species in MARINE_SPECIALISTS:
                         marine_exact_identity(species,source,receipt,source_commit)
+                        origin=marine_transport_origin(species,origin)
                     if species in CLOSED_LOOP_SUPPORTED and not (GAME/"tools/fish/marine_closed_loop_stage.py").is_file():raise ValueError("CLOSED_LOOP_SPECIALIST_NOT_INSTALLED")
                     if species in MARINE_SUPPORTED and not (GAME/"tools/fish/marine_native_stage.py").is_file():raise ValueError("MARINE_SPECIALIST_NOT_INSTALLED")
                     if species=="stingray" and not (GAME/"tools/fish/flat_ray_stage.py").is_file():

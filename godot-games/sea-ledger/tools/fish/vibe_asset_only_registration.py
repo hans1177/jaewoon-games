@@ -127,6 +127,16 @@ def goods_decision(reg,j,folder,commit):
         "visual_approval":False,"production_activation":False}
 
 
+def marine_card_binding(species):
+    if species not in batch_catalog.MARINE_SPECIALISTS:return None
+    stage=batch_catalog.family_stage(species)
+    selector=getattr(stage,"source_asset_key",None)
+    if not callable(selector):return None
+    # Explicit regional source/card identity is distinct from the existing
+    # zoo_<species> asset inventory convention. No live view activation.
+    return {"canonical_card_id":batch_catalog.marine_source_asset_key(species),"resource_id":ASSET_ROUTES[species]}
+
+
 def bird_slot(reg,species,commit,d=None):
     if d is None:
         _,receipt,_=source_paths(reg,species,commit);d=reg.native.read_json(reg.committed(receipt,commit))
@@ -145,8 +155,8 @@ def source(reg,species,commit):
     if family=="beasts":
         batch_catalog.land_source_job(species,p,reg.committed(receipt,commit),commit)
     elif family=="fish":
-        if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=ASSET_ROUTES[species]
-            or d.get("project_original") is not True or d.get("source_origin") not in ("generated_original","user_original","CC0")
+        if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=batch_catalog.marine_source_asset_key(species)
+            or d.get("project_original") is not True or batch_catalog.marine_transport_origin(species,d.get("source_origin")) not in ("generated_original","user_original","CC0")
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
             raise ValueError("original fish receipt identity mismatch")
         if species in FUSIFORM:side_source(reg,species,commit,d)
@@ -466,6 +476,8 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    binding=marine_card_binding(sp)
+    if binding is not None:decision["canonical_marine_card_binding"]=binding
     if sp in WATERFOWL and job.get("recipe_family")=="waterfowl_source":
         decision["waterfowl_open_surface"]=waterfowl_open_surface_evidence(reg,sp,commit,job,t,folder,choose(reg,job,t))
     if sp in LAND_ROUTES:
@@ -521,6 +533,8 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    binding=marine_card_binding(sp)
+    if binding is not None and decision.get("canonical_marine_card_binding")!=binding:raise ValueError("canonical marine card/model binding changed")
     if (runtime.get("generated_optional_lod_diagnostic") or {}).get("intentional_waterfowl_feather_surfaces") is True and not waterfowl_open_surface_ok(reg,m["id"],current,reg.native.actual_glb(p),decision):raise ValueError("staged waterfowl boundary proof changed")
     if sp in LAND_ROUTES and (not quadruped_proof_ok(reg,sp,current,p,decision) or (sp=="leopard" and (not decision.get("quadruped_import_alias") or runtime.get("quadruped_import_alias_verified") is not True))):raise ValueError("staged quadruped proof changed")
     if sp==GOOD:

@@ -63,12 +63,27 @@ def project_polygon(points):
    tri.append((a,b,c));ids.pop(k);break
   else:raise ValueError("invalid source outline")
  tri.append(tuple(ids));return np.array(tri,np.uint32)
-def produce(species,side_path,top_path,out,lod):
- p=PROFILES[species];out=Path(out);out.mkdir(parents=True,exist_ok=False)
+def produce(species,side_path,top_path,out,lod,*,profile=None):
+ p=PROFILES[species] if profile is None else profile;out=Path(out);out.mkdir(parents=True,exist_ok=False)
  if (sha(side_path),sha(top_path))!=p["hashes"]:raise ValueError("exact calibrated source mismatch")
  s=np.asarray(Image.open(side_path).convert("RGB"),float)/255;t=np.asarray(Image.open(top_path).convert("RGB"),float)/255
- if s.shape!=(1000,2000,3) or t.shape!=(1254,1254,3):raise ValueError("source dimensions changed")
- sm,tm=foreground(s),foreground(t);tm[850:]=False # front separately measured, not projected as dorsal
+ if profile is None:
+  if s.shape!=(1000,2000,3) or t.shape!=(1254,1254,3):raise ValueError("source dimensions changed")
+  sm,tm=foreground(s),foreground(t);tm[850:]=False # front separately measured, not projected as dorsal
+ else:
+  if s.shape!=tuple(p["source_shape"]) or t.shape!=tuple(p["source_shape"]):raise ValueError("exact sheet dimensions changed")
+  sx0,sy0,sx1,sy1=p["side_crop"];tx0,ty0,tx1,ty1=p["top_crop"]
+  s=s[sy0:sy1,sx0:sx1];t=t[ty0:ty1,tx0:tx1];sm,tm=foreground(s),foreground(t)
+  # Different panels can overlap only in unused margins. Restrict source texture
+  # projection to observed body anchors and known traced fin polygons.
+  side_keep=np.zeros(sm.shape,dtype=bool);top_keep=np.zeros(tm.shape,dtype=bool)
+  from PIL import ImageDraw
+  for keep,rows,polygons in ((side_keep,p["side"],[q for _,q in p["side_fins"]]+[q for _,q,_ in p.get("side_pairs",[])]),(top_keep,p["top"],[q for _,a,b in p["paired"] for q in (a,b)])):
+   silhouette=Image.new("1",(keep.shape[1],keep.shape[0]));draw=ImageDraw.Draw(silhouette)
+   draw.polygon([(x,a) for x,a,b in rows]+[(x,b) for x,a,b in rows[::-1]],fill=1)
+   for polygon in polygons:draw.polygon(polygon,fill=1)
+   keep[:]=np.asarray(silhouette)
+  sm&=side_keep;tm&=top_keep
  sr,tr=np.array(p["side"]),np.array(p["top"])
  xu,xv=sr[0,0],sr[-1,0];tu,tv=tr[0,0],tr[-1,0]
  # Source profile validity: every measured landmark center must lie in its source silhouette.
@@ -111,6 +126,10 @@ def produce(species,side_path,top_path,out,lod):
   for sign,outline in ((-1,q),(1,r)):
    x,y=outline[0];sx=top_to_side(x);lat=sign*width(sx)*.85
    bones.append((n+("_l" if sign<0 else "_r"),2,xyz(sx,center(sx),lat).tolist()))
+ for n,q,span in p.get("side_pairs",[]):
+  x,y=q[0];pa=int(np.clip(np.searchsorted(xs,x),1,6))
+  for sign in (-1,1):
+   bones.append((n+("_l" if sign<0 else "_r"),pa,xyz(x,y,sign*width(x)*.55).tolist()))
  idb={n:i for i,(n,_,__) in enumerate(bones)}
  def bind(x):
   j=int(np.clip(np.searchsorted(xs,x),1,6));f=float(np.clip((x-xs[j-1])/(xs[j]-xs[j-1]),0,1));return (j,j+1,0,0),(1-f,f,0,0)
@@ -136,13 +155,23 @@ def produce(species,side_path,top_path,out,lod):
  # Explicit source-traced 2D fin outlines become articulated surfaces; thickness
  # and folded/extended pectorals are not asserted as a true scan.
  for n,q in p["side_fins"]:
-  b=idb[n];P=[xyz(x,y,0) for x,y in q];part(n,P,project_polygon(q),[(x/2000,y/1000) for x,y in q],[(b,0,0,0)]*len(q),[(1,0,0,0)]*len(q),1)
+  b=idb[n];P=[xyz(x,y,0) for x,y in q];part(n,P,project_polygon(q),[(x/s.shape[1],y/s.shape[0]) for x,y in q],[(b,0,0,0)]*len(q),[(1,0,0,0)]*len(q),1)
  for n,q,r in p["paired"]:
   for sign,outline in ((-1,q),(1,r)):
    name=n+("_l" if sign<0 else "_r");b=idb[name];P=[]
    for x,y in outline:
     sx=top_to_side(x);cx=(tl(x)+br(x))/2;lat=(y-cx)*(xv-xu)/(tv-tu);P.append(xyz(sx,center(sx)+abs(lat)*.12,lat))
-   part(name,P,project_polygon(outline),[(x/1254,y/1254) for x,y in outline],[(b,0,0,0)]*len(outline),[(1,0,0,0)]*len(outline),2)
+   part(name,P,project_polygon(outline),[(x/t.shape[1],y/t.shape[0]) for x,y in outline],[(b,0,0,0)]*len(outline),[(1,0,0,0)]*len(outline),2)
+ for n,q,span in p.get("side_pairs",[]):
+  # Source-visible side appendage, mirror depth inferred where dorsal hides it.
+  # Exact side outline and texture, separate bilateral placement.
+  x0,y0=q[0]
+  for sign in (-1,1):
+   name=n+("_l" if sign<0 else "_r");b=idb[name];P=[]
+   for x,y in q:
+    lateral=width(x0)*.55+span*min(1.,math.hypot(x-x0,y-y0)/max(1.,max(math.hypot(a-x0,c-y0) for a,c in q)))
+    P.append(xyz(x,y,sign*lateral))
+   part(name,P,project_polygon(q),[(x/s.shape[1],y/s.shape[0]) for x,y in q],[(b,0,0,0)]*len(q),[(1,0,0,0)]*len(q),1)
  g=GLB("Sea Ledger source-calibrated fusiform family");j=g.j
  for n in ("body","side","top"):
   tex=g.tx(out/(n+".jpg"),"image/jpeg");j["materials"].append({"name":n,"doubleSided":n!="body","pbrMetallicRoughness":{"baseColorTexture":{"index":tex},"metallicFactor":0,"roughnessFactor":.47}})
