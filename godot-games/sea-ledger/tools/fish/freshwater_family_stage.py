@@ -44,6 +44,15 @@ def identity(job,jobpath,source_commit):
  if not any(native.read_json(GAME/p).get("cards",{}).get(key,{}).get("field")=="Zoology" for p in ("data/sea_cards.json","data/explore.json","data/story.json")):raise ValueError("canonical zoology card absent")
  rel="godot-games/sea-ledger/assets/animals/zoo_"+sp+"_original.glb"
  if shared.git("ls-tree",source_commit,"--",rel) or (ROOT/rel).exists():raise ValueError("existing live fish retained")
+ # Existing model resource convention is zoo_<species>, including regional
+ # knowledge aliases. Never create another model if that exact alternate card
+ # already has a live/review file or registry row under its own canonical ID.
+ if key!="zoo_"+sp:
+  for alt in ("assets/animals/"+key+"_original.glb","assets/vibe_review/"+key+"_review.glb"):
+   path="godot-games/sea-ledger/"+alt
+   if shared.git("ls-tree",source_commit,"--",path) or (GAME/alt).exists():raise ValueError("existing canonical card model retained")
+  registry="data/native_knowledge_models.json";shared.committed(registry,source_commit)
+  if key in native.read_json(GAME/registry).get("models",{}):raise ValueError("existing canonical card registration retained")
  recipe=("tools/fish/freshwater_family_stage.py","tools/fish/freshwater_family_profiles.py","tools/fish/fusiform_generator.py","tools/fish/fish_gltf.py","tools/fish/swim_motion.py","tools/fish/body_master_check.py","tools/fish/native_motion_report.gd","tools/fish/flat_ray_stage.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json",source,receipt,*parents)
  files={p:shared.committed(p,source_commit) for p in recipe}
  return {"recipe_family":"freshwater_fusiform","reference_sha256":SOURCE_SHA[sp],"source_receipt_sha256":rc["sha256"],"implementation":files["tools/fish/fusiform_generator.py"]["sha256"],"recipe_sources":files,"target_43_sha256":shared.TARGET_43_SHA if shared.engine() else None}
