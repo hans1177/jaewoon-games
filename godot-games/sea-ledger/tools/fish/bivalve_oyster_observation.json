@@ -1,0 +1,159 @@
+{
+  "schema": "sea-ledger-bivalve-native-observation-v1",
+  "source_commit": "6093b96ee8cd9e6d74463fad5120da45133a798e",
+  "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
+  "producer_blob": "b9af9e90d002493bc452d2c22cb4313495f59bda",
+  "probe_blob": "f7e39d8766bab8bccacaa16c50fefd854ff36332",
+  "native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "pc": {
+    "sha256": "82c367fc9848975cbb15b74f36acd22cd991a399b2e8c0fef8e258e21accf31a",
+    "bytes": 1772892,
+    "triangles": 28672,
+    "native": {
+      "bones": 3,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "meshes": 2,
+      "rows": [
+        {
+          "clip": "Idle",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 6.99978874351969,
+          "max_step_120hz_deg": 0.018953348059962,
+          "min_deg": 3.99995557278493,
+          "pass": true,
+          "start_deg": 3.99995557278493
+        },
+        {
+          "clip": "Open",
+          "end_deg": 57.9999993372673,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 0.749695223678938,
+          "min_deg": 3.99995557278493,
+          "pass": true,
+          "start_deg": 3.99995557278493
+        },
+        {
+          "clip": "Inspect_Open",
+          "end_deg": 57.9999993372673,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 61.9999971718477,
+          "max_step_120hz_deg": 0.0333449835280035,
+          "min_deg": 57.9999993372673,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        },
+        {
+          "clip": "Close",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 0.963603088105401,
+          "min_deg": 3.99976005861994,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        },
+        {
+          "clip": "Alert_Close",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 1.65467138304354,
+          "min_deg": 3.99976005861994,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        }
+      ]
+    }
+  },
+  "mobile": {
+    "sha256": "8ae19a2d2c286370d1fc418e79e15f9f639879878450ed1d5b4aa903e7cb3a0b",
+    "bytes": 1131848,
+    "triangles": 8640,
+    "native": {
+      "bones": 3,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "meshes": 2,
+      "rows": [
+        {
+          "clip": "Idle",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 6.99978874351969,
+          "max_step_120hz_deg": 0.018953348059962,
+          "min_deg": 3.99995557278493,
+          "pass": true,
+          "start_deg": 3.99995557278493
+        },
+        {
+          "clip": "Open",
+          "end_deg": 57.9999993372673,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 0.749695223678938,
+          "min_deg": 3.99995557278493,
+          "pass": true,
+          "start_deg": 3.99995557278493
+        },
+        {
+          "clip": "Inspect_Open",
+          "end_deg": 57.9999993372673,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 61.9999971718477,
+          "max_step_120hz_deg": 0.0333449835280035,
+          "min_deg": 57.9999993372673,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        },
+        {
+          "clip": "Close",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 0.963603088105401,
+          "min_deg": 3.99976005861994,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        },
+        {
+          "clip": "Alert_Close",
+          "end_deg": 3.99995557278493,
+          "hinge_drift_m": 0,
+          "lower_rotation_rad": 0,
+          "max_deg": 57.9999993372673,
+          "max_step_120hz_deg": 1.65467138304354,
+          "min_deg": 3.99976005861994,
+          "pass": true,
+          "start_deg": 57.9999993372673
+        }
+      ]
+    }
+  },
+  "render": {
+    "engine": "Blender 4.3.2 Cycles CPU",
+    "closed_sha256": "2d7766626f07b5d5ed7866e7b3c4b4acbfa9237cd8187a7823f2fadf572004ad",
+    "open_sha256": "62ed3fee6dcdf21afb6cce7c97163c2c74ee2d6ee7db0bee881fbbcfb50f805f",
+    "visual": "Actual imported GLB, no generated substitute. Exterior layered source texture and two valves visible. Opened hinge visible gap and missing soft body; dim/framing imperfect."
+  },
+  "limitations": [
+    "Godot headless dummy cleanup emits mesh_get_surface_count null; motion probe returned 0, not native visual verification.",
+    "Shell-only inferred thickness/underside, missing soft organism, visible hinge gap; not complete living oyster.",
+    "No game runtime asset, activation, native render, performance or automatic queue claim."
+  ],
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "production_activation": false,
+  "native_render_verified": false
+}
