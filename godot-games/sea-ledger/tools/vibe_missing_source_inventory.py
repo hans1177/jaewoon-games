@@ -83,15 +83,18 @@ def land_review_key(root, species):
     return species if species.startswith(('am_','pac_','zoo_')) else 'zoo_'+species
 
 def bird_review_key(root, species):
-    # Trusted exact stage profiles declare canonical resource keys for these
-    # regional/alias birds. Existing unrelated zoo_species rows are untouched.
-    p=Path(root)/'tools/birds/raptor_family_profiles.json'
-    if p.is_file() and not p.is_symlink():
-        try:
-            d=load(p);row=d.get('profiles',{}).get(species,{})
-            k=row.get('card')
-            if d.get('schema')=='sea-ledger-raptor-family-profile-v1' and row.get('runtime_species')==species and isinstance(k,str) and re.fullmatch(r'[a-z][a-z0-9_]{1,100}',k):return k
-        except (ValueError,OSError,TypeError,AttributeError):pass
+    # Only explicit installed known-family profile catalogs, not raw receipts.
+    found=[]
+    for rel,schema in (('tools/birds/raptor_family_profiles.json','sea-ledger-raptor-family-profile-v1'),
+                       ('tools/birds/ratite_family_profiles.json','sea-ledger-ratite-family-profile-v1')):
+        p=Path(root)/rel
+        if p.is_file() and not p.is_symlink():
+            try:
+                d=load(p);row=d.get('profiles',{}).get(species,{})
+                k=row.get('card')
+                if d.get('schema')==schema and row.get('runtime_species')==species and isinstance(k,str) and re.fullmatch(r'[a-z][a-z0-9_]{1,100}',k):found.append(k)
+            except (ValueError,OSError,TypeError,AttributeError):pass
+    if len(found)==1:return found[0]
     return 'zoo_'+species
 
 def summarize(root, inventory, *, listed_paths=None):

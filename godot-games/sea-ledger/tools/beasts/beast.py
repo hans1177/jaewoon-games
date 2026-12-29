@@ -369,7 +369,7 @@ def spike(a,b,r,seg=7,bend=V(0,0,0)):
 def HD_():
     import heads; return heads
 def extras(s,J,N,dist):
-    S=s['scale']; B={x:i for i,x in enumerate(N)}; m=s['muzzle']; mw=s['mw']; h=J['head']; cv=lambda x,y,z:V(x,y,z)*S; S0=S; S=S*s['head']; HR=rx(s['hp']); v=lambda x,y,z:HR@V(x,y,z)*S; parts={'eyes':[],'horn':[],'ears':[],'mouth':[],'jaw':[]}
+    S=s['scale']; B={x:i for i,x in enumerate(N)}; m=s['muzzle']; mw=s['mw']; h=J['head']; cv=lambda x,y,z:V(x,y,z)*S; S0=S; S=S*s['head']; HR=rx(s['hp']); v=lambda x,y,z:HR@V(x,y,z)*S; parts={'eyes':[],'horn':[],'ears':[],'mouth':[],'jaw':[],'antlers':[]}
     def add(part,g,col,bone,fur=0.,comb=None):
         p,t,n=g; a=p[t]; col=np.array(col,float); d_h=np.linalg.norm(p-p[:max(4,len(p)//30)].mean(0),axis=1); col=(col if col.ndim==2 else np.tile(col,(len(p),1)))*(1.12-.62*np.clip(d_h/max(d_h.max(),1e-6),0,1)**2+.16*np.sin(d_h/max(d_h.max(),1e-6)*70))[:,None] if part=='horn' and len(p)>100 else col; fc=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); t=t[:,::-1] if (fc*n[t[:,0]]).sum()<0 else t; W=np.zeros((len(p),len(N))); W[:,B[bone]]=1; col=np.array(col) if np.ndim(col)==2 else np.tile(col,(len(p),1)); cb=np.tile(V(0,.1,-1) if comb is None else comb,(len(p),1)); parts[part].append((p,t,n,W,col,np.full(len(p),fur*S0),nrm(cb-(cb*n).sum(1,keepdims=True)*n)))
     for sd,x in(('l',1),('r',-1)):
@@ -410,6 +410,12 @@ def extras(s,J,N,dist):
         for x in(1,-1): add('horn',spike(h+v(.040*x,.066,-.004),h+v(.125*x,.190,.040),.0160*S,seg=10,bend=v(.075*x,-.045,-.02)),V(.62,.55,.42),'head')
     if s.get('horn')=='goat':
         for x in(1,-1): add('horn',spike(h+v(.020*x,.060,.020),h+v(.055*x,.115,-.215),.0170*S,seg=10,bend=v(.010*x,.115,-.02)),V(.30,.25,.20),'head')
+    if s.get('source_antler_profile'):
+        import cervid_source
+        for p_,t_,n_,c_ in cervid_source.hull(SHEETS[s['ref']],s['source_antler_profile'],REF[s['ref']]):
+            p_,n_,proof=cervid_source.seat_root(p_,t_,n_,dist)
+            print('source antler head seating',proof)
+            add('antlers',(p_,t_,n_),c_,'head')
     if isinstance(s.get('horn'),dict):
         r=REF[s['ref']]; hn=s['horn']; x0=(r['chest'][0]+r['pelvis'][0])/2; q0=hn['p'][0]; W3=lambda p,k:V(0,(r['g']-p[1])*r['m'],(x0-p[0])*r['m'])
         def ant(path,r0,sd,k0,k1,flat=1.):   # 매끄러운 가지: 뿌리에서 바깥으로 벌어진다
@@ -531,6 +537,10 @@ def keyed(keys,base={},loop=False):
     return [{k:f[k](np.clip(i/FPS-lag.get(k,0),0,T[-1])) for k in K0} for i in range(n)],T[-1]
 def gait(kind,sp):
     A={'walk':dict(T=1.04,st=.62,du=.64,lift=.075,ph=dict(hl=0,fl=.24,hr=.5,fr=.74),bob=.008,fx=.03,pit=0),'trot':dict(T=.56,st=.74,du=.45,lift=.12,ph=dict(hl=0,fr=.02,hr=.5,fl=.52),bob=.022,fx=.05,pit=.0),'run':dict(T=.44,st=.98,du=.27,lift=.17,ph=dict(hl=0,hr=.11,fl=.46,fr=.58),bob=.05,fx=.42,pit=.10)}[kind]
+    # Cervid fast trot: long-legged hoof anatomy, not cat gallop.
+    cervid_run=kind=='run' and sp.get('gait_family')=='cervid_fast_trot'
+    if cervid_run:
+        A=dict(T=.66,st=.86,du=.38,lift=.12,ph=dict(hl=0,fr=.02,hr=.5,fl=.52),bob=.025,fx=.08,pit=.035)
     n=int(round(A['T']*60)); fr=[]
     for i in range(n+1):
         u=i/n; k={a:np.array(b,float) for a,b in K0.items()}; w=2*np.pi*u
@@ -539,10 +549,12 @@ def gait(kind,sp):
             if p<d: q=p/d; z=S_*(.5-q); y=0; pt=.55*sm(.60 if kind=='run' and l[0]=='h' else .72,1.,q)
             else: q=(p-d)/(1-d); e=q*q*(3-2*q); z=S_*(-.5+e); y=A['lift']*np.sin(np.pi*q**.85)*(1. if l[0]=='h' else 1.1); pt=(.55+.75*np.sin(np.pi*q))*(1-sm(.55,.95,q))-.25*sm(.7,.95,q)*(1-sm(.95,1,q))
             z+=.03 if l[0]=='h' else -.02; k[l]=np.array([(-.018 if l[1]=='l' else .018)*(kind!='walk')*1.,y,z,pt])
-        if kind=='run':
+        if kind=='run' and not cervid_run:
             k['flex'][0]=.10+A['fx']*np.cos(w-.35*2*np.pi*0-2.3); k['body'][0]=-.03+A['pit']*np.sin(w-1.2); k['root']=np.array([0,-.035+A['bob']*np.sin(w*1-2.6),0]); k['neck']=np.array([-.42-.10*np.sin(w-1.2),0]); k['head'][0]=.10*np.sin(w-1.); k['tail']=np.array([.95+.18*np.sin(w),.10*np.sin(w),-.15]); k['ear'][0]=.55; k['jaw'][0]=.22
         else:
             c=2 if kind!='run' else 1; k['root']=np.array([0,-.012+A['bob']*np.cos(c*w+(.6 if kind=='walk' else 2.2)),0]); k['bend'][0]=(.10 if kind=='walk' else .05)*np.sin(w+.4); k['body'][2]=.028*np.sin(w); k['neck']=np.array([-.22+.035*np.cos(2*w),-.03*np.sin(w)]); k['head']=np.array([.03*np.cos(2*w+.5),0,0]); k['tail']=np.array([.12 if kind=='walk' else .45,.16*np.sin(w+.8),0]); k['jaw'][0]=.03 if kind=='walk' else .14
+        if cervid_run:
+            k['tail']=np.array([-.05,.08*np.sin(w),0.]); k['ear'][0]=.08; k['jaw'][0]=0.
         k['gait']=kind
         fr.append(k)
     return fr,A['T'],A['st']/(A['du']*A['T'])
@@ -688,15 +700,26 @@ def fresh_quadruped(species,out,reference):
         top,bottom=auto.column(fg,x)
         if bottom<=top: raise ValueError('disconnected side silhouette')
         return (top+bottom)*.5
-    nose=x0+8; head=x0+.55*(xf-x0); neck=x0+.85*(xf-x0)
-    top,low=auto.column(fg,head)
-    end=float(np.where(fg)[1].max())*1000/w-6
-    if end-xb<65: raise ValueError('tail source indistinct')
-    hand=dict(m=a['total_length_m']/(end+6-x0),nose=(nose,middle(nose)),
-        eye=(head-.15*(head-x0),top+.42*(low-top)),ear=(head,top),
-        head=(head,middle(head)),neck2=(neck,middle(neck)),neck1=(xf,middle(xf)),
-        tail1=(xb,auto.column(fg,xb)[0]+35))
-    for i,x in enumerate(np.linspace(xb,end,5)[1:],2):hand['tail'+str(i)]=(x,middle(x))
+    cervid=a.get('family')=='cervid_palmate_hoof'
+    if cervid:
+        # Horn-bearing silhouette crosses the face columns; actual source landmarks
+        # identify head and short tail while common auto measures all four hoof tracks.
+        if not a['shape'].get('hoof') or not a.get('source_antler_profile'):
+            raise ValueError('cervid hoof and source antler profile required')
+        if set(a['hand'])!=set(('nose','eye','ear','head','neck2','neck1','tail1','tail2','tail3','tail4','tail5')):
+            raise ValueError('exact measured cervid source landmarks required')
+        hand=dict(m=float(a['scale_m_per_unit']),**a['hand'])
+        CUT[species]=a['side_cut']; CUTX[species]=[]
+    else:
+        nose=x0+8; head=x0+.55*(xf-x0); neck=x0+.85*(xf-x0)
+        top,low=auto.column(fg,head)
+        end=float(np.where(fg)[1].max())*1000/w-6
+        if end-xb<65: raise ValueError('tail source indistinct')
+        hand=dict(m=a['total_length_m']/(end+6-x0),nose=(nose,middle(nose)),
+            eye=(head-.15*(head-x0),top+.42*(low-top)),ear=(head,top),
+            head=(head,middle(head)),neck2=(neck,middle(neck)),neck1=(xf,middle(xf)),
+            tail1=(xb,auto.column(fg,xb)[0]+35))
+        for i,x in enumerate(np.linspace(xb,end,5)[1:],2):hand['tail'+str(i)]=(x,middle(x))
     with Image.open(reference) as sheet:
         lower=np.asarray(sheet.convert('RGB').resize((512,512)),float)[256:]
     widths=[]
@@ -709,8 +732,13 @@ def fresh_quadruped(species,out,reference):
         raise ValueError('front/rear widths inconsistent')
     HAND[species]=hand
     spec=W_(species,front=0,fresh_source=True,**a['shape'])
+    if cervid:
+        spec['source_antler_profile']=a['source_antler_profile']
+        spec['gait_family']='cervid_fast_trot'
+        SPEC[species]=spec  # avoid old source horn masks in this isolated producer
     autoset(spec)
-    spec['thick']=float(np.clip(spec['thick']*.7+np.mean(widths)*.9,.78,1.4))
+    if not cervid:
+        spec['thick']=float(np.clip(spec['thick']*.7+np.mean(widths)*.9,.78,1.4))
     print('fresh source',species,'leg tracks',len(legs),'front/rear widths',widths)
     write(spec,out)
 
