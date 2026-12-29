@@ -1,0 +1,39 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "jaguar",
+  "reference": "jaguar_side_v2.png",
+  "reference_sha256": "b0d8c3734531639a0a985bff87c5c623b30a7bce3ea253be6f3f5fe761d4fdcd",
+  "reference_git_blob": "f6d3fc92a0681e8556f824aabb6758737c44ea04",
+  "bytes": 1945667,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen",
+    "conditioned_on": {
+      "path": "tools/beasts/references/jaguar_reference.png",
+      "git_blob": "9f9cbeb6e91745fe6ebe0ca8de051d125291e1c2",
+      "sha256": "ba2e138d035bf4da11e28223edfbb5de4911dd9024c10ad93994bd549e8b4eb4"
+    },
+    "independent_of_legacy_roblox": true,
+    "only_corrected_side": true
+  },
+  "layout": {
+    "kind": "quadruped_side_left",
+    "status": "VISUAL_SOURCE_ONLY_HOLD"
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -3,9 +3,9 @@
   "platform": "godot",
   "species": "zoo_arctic_fox",
   "reference": "zoo_arctic_fox_reference.png",
-  "reference_sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
-  "reference_git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
-  "bytes": 1936697,
+  "reference_sha256": "518ca04b989c3dcd4fc6cae3bf821b57e800ead0416b088db6982535e129b63f",
+  "reference_git_blob": "689c20e89cc6fcc30e9d2397465624c5b794df95",
+  "bytes": 1828355,
   "image": {
     "format": "PNG",
     "width": 1254,
@@ -13,13 +13,12 @@
     "mode": "RGB",
     "alpha": false
   },
-  "reference_origin": "generated_original",
+  "reference_origin": "generated_original_composite",
   "provenance": {
-    "generator": "Built-in OpenAI ImageGen",
+    "generator": "Built-in OpenAI ImageGen + deterministic source layout",
     "taxon": "Vulpes lagopus",
-    "existing_game_species": "knowledge zoo_arctic_fox distinct from red fox Vulpes vulpes",
     "independent_of_legacy_roblox": true,
-    "source_review": "New original three-view creative reference; side/front/rear inspected, biological semantics and geometry unverified."
+    "source_review": "Exact unchanged auto.legs four tracks observed; source semantics and geometry unverified"
   },
   "layout": {
     "kind": "quadruped_side_front_rear",
@@ -33,5 +32,35 @@
   "native_render_verified": false,
   "visual_approval": false,
   "production_activation": false,
+  "parents": [
+    {
+      "path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.png",
+      "git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
+      "sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
+      "receipt_path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.receipt.json",
+      "receipt_git_blob": "2584dbf4a1e9f7b15779f36b9c979bfbd2978829",
+      "transformation": "Original lower 627 rows retained exactly byte-for-pixel."
+    },
+    {
+      "path": "tools/beasts/references/zoo_arctic_fox_side_v2.png",
+      "git_blob": "dfe2747f6c916e02754297e908a460e718143751",
+      "sha256": "d25ca8edce9738402422327e9e27d512b05a043a7d94e93f4ab7535c186f6c3d",
+      "receipt_path": "tools/beasts/references/zoo_arctic_fox_side_v2.receipt.json",
+      "receipt_git_blob": "5d19baa3519fd556913af0b1715b3b7cd2c0ce34",
+      "transformation": "Full 1774x887 side resized uniformly Lanczos to 1254x627 and pasted over upper half. No segmentation/body manipulation."
+    }
+  ],
+  "source_revision": {
+    "previous_sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
+    "existing_parser_tracks": 4,
+    "existing_parser_track_lengths": [
+      148,
+      148,
+      133,
+      133
+    ],
+    "status": "FOUR_TRACKS_OBSERVED_HOLD",
+    "lower_half_pixel_identical": true
+  },
   "target_asset_key": "zoo_arctic_fox"
 }
