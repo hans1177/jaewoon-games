@@ -1,0 +1,17 @@
+{
+  "schema":"sea-ledger-sperm-whale-source-profile-v1",
+  "profile": {
+    "key":"zoo_sperm_whale","source_sha256":"756c6bb2e5fe2e623a16410d1addd43539e1d9d3940d39afeb64b9006c365730","source_git_blob":"ade9b781f4b5aea4bef286618c8c628039b6d922","source_bytes":1804649,"receipt_git_blob":"ceea6f76ea600b65ef563331f759020a4db339a9",
+    "views":[[0,400],[400,820],[820,1254]],"bounds":[[12,84,1247,346],[13,429,1223,792],[363,832,881,1207]],
+    "side0":12,"side_length":1235,"side_center":225,"top0":13,"top_length":1210,"top_center":610,"umax":0.872,
+    "side_upper_occlusion":[],"side_lower_occlusion":[[80,249],[417,535]],"top_occlusion":[[366,499],[1060,1223]],"top_end":[592,630],
+    "upper_jaw_lower_edge":[[80,282],[90,281],[100,280],[120,280],[140,279],[160,279],[180,281],[200,286],[220,294],[249,310]],
+    "jaw":{"pivot":[265,295],"forward_clearance_samples":[90,100,120,140,160],"side_stations":[[80,303,307,4],[90,299,308,12],[100,297,309,17],[120,296,309,21],[140,294,308,24],[160,291,308,26],[180,288,308,28],[200,286,308,30],[220,286,309,31],[240,289,310,32],[260,291,311,33],[270,295,311,32]],"min_normalized_clearance":0.00065,"maximum_close_radians":0.15},
+    "pect_root_u":0.32,"pect_span_root":0.080,"pect_span_tip":0.149,"pect_root_y":-0.04,"pect_tip_y":-0.10,"pect_pitch":0.04,"pect_root_inset":0.015,"pect_thickness":0.007,
+    "pectoral":[[370,513],[384,497],[404,470],[432,441],[460,431],[479,430],[488,436],[486,452],[475,476],[454,497],[428,514],[400,523]],
+    "fluke_l":[[1044,607],[1065,597],[1084,581],[1107,548],[1132,501],[1164,455],[1190,437],[1209,435],[1212,438],[1208,459],[1205,489],[1206,530],[1209,559],[1203,585],[1188,604],[1160,609],[1110,615]],
+    "fluke_r":[[1044,613],[1065,623],[1084,639],[1107,671],[1134,720],[1165,765],[1194,783],[1218,786],[1223,782],[1218,761],[1213,730],[1210,693],[1211,660],[1204,635],[1188,619],[1160,611],[1110,608]],
+    "fluke_thickness":0.005,"fluke_cant":0.017,"motion_time":1.28,"motion_amp":0.76,
+    "description":"Distinct sperm whale exact long side/top/front source, blunt squared head, separate observed lower jaw and slightly open source mouth, horizontal flukes and paired fore flippers. Source-visible dorsal hump retained in body silhouette; no distinct external dorsal fin mesh. Visible teeth are source texture only; individual tooth geometry and oral internals not inferred. Closed motion is a bounded inferred jaw articulation from measured source gap, not a second scanned pose."
+  }
+}
