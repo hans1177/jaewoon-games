@@ -196,6 +196,7 @@ jobs:
             git ls-tree -r --name-only HEAD -- "$PROJ" | sed "s@^$PROJ/@@" > "$RUNNER_TEMP/vibe-source-tree.txt"
             if env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_missing_source_inventory.py" --root "$PROJ" --audit-tree "$RUNNER_TEMP/vibe-source-tree.txt" --output "$RUNNER_TEMP/vibe-missing-source-requests.json"; then
               echo "Missing source/card requests (tree inventory, no automatic regeneration): $(jq '.requests | length' "$RUNNER_TEMP/vibe-missing-source-requests.json")" >> "$GITHUB_STEP_SUMMARY"
+              jq -r '.counts.category_counts | to_entries[] | "\(.key): target \(.value.target_total), source \(.value.source_present)/verified \(.value.source_verified), registry \(.value.registered_catalog), legacy \(.value.legacy_model_present), missing \(.value.model_missing), verified minimum \(.value.candidate_verified_minimum); total made unknown"' "$RUNNER_TEMP/vibe-missing-source-requests.json" >> "$GITHUB_STEP_SUMMARY" || true
             else
               echo 'Missing-source inventory HOLD; existing committed source queue continues.' >> "$GITHUB_STEP_SUMMARY"
             fi
@@ -512,6 +513,14 @@ jobs:
           python3 "$PROJ/tools/sync_shared_assets.py" "$GITHUB_WORKSPACE"
       - name: Import project
         run: |
+          # Compact source count snapshot only; raw tools/ art remain excluded.
+          # An unavailable source inventory never blocks the existing import.
+          if python3 "$PROJ/tools/vibe_missing_source_inventory.py" --root "$PROJ" --summary-only --snapshot-commit "$GITHUB_SHA" --output "$RUNNER_TEMP/native-asset-counts.json"; then
+            mv "$RUNNER_TEMP/native-asset-counts.json" "$PROJ/data/native_asset_counts.generated.json"
+            echo "Asset production counts snapshot generated" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Asset production counts unavailable; runtime catalog still counts actual assets." >> "$GITHUB_STEP_SUMMARY"
+          fi
           # --editor --quit 는 파일 훑기가 끝나기 전에 꺼질 수 있다("Scan thread aborted", 2026-12-26 05:20 이후 빌드 실패 원인). --import 는 끝까지 기다린다.
           timeout 1500 "$GD" --headless --import --path "$PROJ" 2>&1 | grep -v -E 'LOD generation|non-finite' | tail -n 20
           test -s "$PROJ/.godot/global_script_class_cache.cfg"
