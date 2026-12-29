@@ -101,6 +101,7 @@ jobs:
     timeout-minutes: 18
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: sea-ledger-vibe-native-source-main
       cancel-in-progress: false
@@ -118,6 +119,12 @@ jobs:
             godot-games/sea-ledger/tools/vibe_native_source_lane.py
             godot-games/sea-ledger/tools/vibe_native_visual_lane.py
             godot-games/sea-ledger/tools/vibe_native_render.gd
+            godot-games/sea-ledger/tools/vibe_native_dispatch_compat.json
+            godot-games/sea-ledger/tools/vibe_specialist_repair.py
+            godot-games/sea-ledger/tools/vibe_correction_memory.py
+            godot-games/sea-ledger/tools/vibe_image_ingress.py
+            godot-games/sea-ledger/tools/vibe_authenticated_upload.py
+            godot-games/sea-ledger/tools/vibe_github_source_intake.py
             godot-games/sea-ledger/tools/vibe_native_registration.py
             godot-games/sea-ledger/tools/vibe_native_registration_probe.gd
             godot-games/sea-ledger/tools/vibe_native_registration_policy.json
@@ -155,12 +162,33 @@ jobs:
             result=$(python3 "$PROJ/tools/vibe_native_source_lane.py" relevant --before "$BEFORE" --after "$(git rev-parse HEAD)")
           fi
           echo "enabled=$(jq -r .relevant <<< "$result")" >> "$GITHUB_OUTPUT"
+      - name: Capture or recover exact authenticated image-only source attempts
+        if: steps.scope.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! python3 -c 'import PIL' 2>/dev/null; then
+            python3 -m pip install --quiet --break-system-packages --no-cache-dir Pillow==13.0.0 || { echo 'Trusted image intake dependency unavailable; canonical queue continues.' >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fi
+          mode=capture; [ "$GITHUB_EVENT_NAME" = schedule ] && mode=recover
+          if python3 "$PROJ/tools/vibe_github_source_intake.py" "$mode" --root "$PROJ" --out "$RUNNER_TEMP/vibe-inbox-intake" > "$RUNNER_TEMP/vibe-inbox-intake-summary.json"; then
+            echo "Trusted image intake: $(jq -c '{rows,external_jobs}' "$RUNNER_TEMP/vibe-inbox-intake-summary.json")" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Trusted image intake HOLD; existing committed canonical source queue continues.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Discover exact canonical originals and plan existing queue
         id: plan
         if: steps.scope.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" plan --out "$RUNNER_TEMP/vibe-source-plan" > "$RUNNER_TEMP/vibe-source-plan-summary.json"
+          if [ -s "$RUNNER_TEMP/vibe-inbox-intake/external_queue.json" ]; then
+            python3 "$PROJ/tools/vibe_native_source_lane.py" plan --out "$RUNNER_TEMP/vibe-source-plan" --external-queue "$RUNNER_TEMP/vibe-inbox-intake/external_queue.json" > "$RUNNER_TEMP/vibe-source-plan-summary.json"
+          else
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" plan --out "$RUNNER_TEMP/vibe-source-plan" > "$RUNNER_TEMP/vibe-source-plan-summary.json"
+          fi
           echo "count=$(jq '.rows | length' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
           # The optional canonical missing-source inventory is an audit here,
           # not authorization to regenerate a source or an active asset.
@@ -186,6 +214,7 @@ jobs:
           set -euo pipefail
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
+          echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Bounded existing free native dependencies
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |

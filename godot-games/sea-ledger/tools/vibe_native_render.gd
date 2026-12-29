@@ -82,7 +82,7 @@ func run():
 		fail("real native renderer unavailable");return
 	output=args[1]
 	var species=args[2]
-	var plan={"turkey":["Idle","Fly_Glide","Walk"],"stingray":["Idle","Idle","Swim_Fast"],"dolphin":["Idle","Idle","Swim_Fast"],"orca":["Idle","Idle","Swim_Fast"],"oyster":["Idle","Idle","Inspect_Open"]}
+	var plan={"turkey":["Idle","Fly_Glide","Walk"],"stingray":["Idle","Idle","Swim_Fast"],"dolphin":["Idle","Idle","Swim_Fast"],"orca":["Idle","Idle","Swim_Fast"],"oyster":["Idle","Idle","Inspect_Open"],"lobster":["Idle","Idle","Walk"],"manta":["Idle","Idle","Swim_Fast"]}
 	if not plan.has(species):
 		fail("unsupported visual profile");return
 	var clips=plan[species]

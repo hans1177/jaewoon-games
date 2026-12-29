@@ -10,7 +10,7 @@ GAME=native.GAME
 SCHEMA="sea-ledger-vibe-native-visual-terminal-v1"
 PLAN="sea-ledger-vibe-native-visual-plan-v1"
 VISUAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
-SUPPORTED={"turkey","stingray","dolphin","orca","oyster"}
+SUPPORTED={"turkey","stingray","dolphin","orca","oyster","lobster","manta"}
 MAX_VISUAL=2
 MAX_VISUAL_BYTES=12*1024*1024
 def sha(p):return native.digest(p)
@@ -63,6 +63,12 @@ def source_panels(species,job,producer):
     if species=="stingray":
         p=producer.get("panel_bounds",{})
         if set(p)=={"side","dorsal","front"}:return {k:[b[0],b[1],b[2]+1,b[3]+1] for k,b in p.items()}
+    if species=="lobster":
+        p=job.get("source_panels") or {}
+        if set(p)=={"dorsal","side","front"}:return p
+    if species=="manta":
+        p=producer.get("panel_bounds",[])
+        if len(p)==3:return {k:[b[0],b[1],b[2]+1,b[3]+1] for k,b in zip(("dorsal","side","front"),p)}
     if species=="oyster":
         d=producer.get("dorsal_bounds");s=producer.get("side_bounds")
         if len(d or [])==4 and len(s or [])==4:
@@ -159,19 +165,24 @@ def render_one(j,root,out,exe):
     folder=root/j["folder"];row=j["row"];model=folder/"candidate.glb";source=folder/"source.png"
     if sha(model)!=j["candidate_sha256"] or sha(source)!=row["source_sha256"] or sha(folder/"job_receipt.json")!=j["native_job_receipt_sha256"]:raise ValueError("visual exact source/candidate changed")
     work=folder/"render";work.mkdir(exist_ok=False)
-    (work/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated candidate render"\n[display]\nwindow/size/viewport_width=512\nwindow/size/viewport_height=512\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+    (work/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated candidate render"\n[display]\nwindow/size/viewport_width=512\nwindow/size/viewport_height=512\nwindow/vsync/vsync_mode=0\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
     shutil.copyfile(GAME/"tools/vibe_native_render.gd",work/"capture.gd")
     env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")};env["LIBGL_ALWAYS_SOFTWARE"]="1"
     xvfb=shutil.which("xvfb-run")
     if not xvfb:raise RuntimeError("existing hosted Xvfb renderer unavailable; no terminal visual result")
-    args=[xvfb,"-a","-s","-screen 0 1024x768x24",str(exe),"--path",str(work),"--rendering-method","gl_compatibility","--resolution","512x512","--script","res://capture.gd","--",str(model),str(work),row["species"]]
+    args=[xvfb,"-a","-s","-screen 0 1024x768x24",str(exe),"--path",str(work),"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution","512x512","--script","res://capture.gd","--",str(model),str(work),row["species"]]
     try:r=subprocess.run(args,capture_output=True,text=True,timeout=90,env=env)
     except subprocess.TimeoutExpired:raise RuntimeError("native render timeout; transient retry on existing lane")
     log=work/"capture.log";log.write_text(r.stdout+"\n"+r.stderr)
     if "xvfb-run: error" in log.read_text():raise RuntimeError("host renderer unavailable; no permanent marker")
     reasons=[];metrics={};artifacts=[];captured=False
+    raw=log.read_text();lines=raw.splitlines();environmental=[];unexpected=[]
+    for i,line in enumerate(lines):
+        if "WARNING:" not in line and "ERROR:" not in line:continue
+        if line=="WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver." and i+1<len(lines) and lines[i+1].strip()=="at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)":environmental.append(line)
+        else:unexpected.append(line)
     try:
-        if r.returncode==0 and (work/"capture.json").is_file() and not any(x in log.read_text() for x in ("ERROR:","WARNING:")):
+        if r.returncode==0 and (work/"capture.json").is_file() and not unexpected:
             rec=native.read_json(work/"capture.json")
             if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3-stable (official)" or rec.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or rec.get("display")=="headless"
                 or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=["side","front","dorsal","iso","motion"]
@@ -211,7 +222,7 @@ def render_one(j,root,out,exe):
     artifacts.append(lane.collect_blob(out,log,sha(log),"native_renderer_log","capture.log"))
     doc={"schema":SCHEMA,"visual_key":j["visual_key"],"native_key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
          "candidate_sha256":j["candidate_sha256"],"native_job_receipt_sha256":j["native_job_receipt_sha256"],"status":"RENDER_DIAGNOSTICS_HOLD" if captured else "HOLD_RENDER_EXECUTION",
-         "native_renderer_capture":captured,"source_projection_diagnostics":metrics,"rest_topology":topo,"repair_reasons":reasons,
+         "native_renderer_capture":captured,"source_projection_diagnostics":metrics,"rest_topology":topo,"repair_reasons":reasons,"environmental_renderer_warnings":environmental,
          "native_render_verified":captured,"visual_approval":False,"production_activation":False,"artifacts":list({x["name"]:x for x in artifacts}.values())}
     # Candidate-bearing report remains HOLD even when actual render captures
     # cleanly; no threshold is calibrated for independent anatomical approval.
