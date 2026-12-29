@@ -245,6 +245,17 @@ jobs:
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_source_lane.py" upload --out "$RUNNER_TEMP/vibe-source-terminal" --repo "$GITHUB_REPOSITORY"
           echo 'Vibe source queue executed; exact bounded candidate bytes and HOLD receipts retained. No game promotion without independent native/visual approval.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Existing exact dolphin texture correction without new geometry
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! python3 -c "import importlib.metadata as m; assert all(m.version(k)==v for k,v in {'numpy':'2.3.5','scipy':'1.17.0','Pillow':'13.0.0'}.items())" 2>/dev/null; then
+            python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+          fi
+          python3 "$PROJ/tools/fish/vibe_dolphin_texture_lane.py" --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-dolphin-texture" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-dolphin-texture-result.json"
+          echo "Dolphin texture candidate: $(jq -c . "$RUNNER_TEMP/vibe-dolphin-texture-result.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Select exact already persisted candidates for independent real renderer
         id: visual_plan
         if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
@@ -252,7 +263,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
+          python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/downstream_plan.json" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
       - name: Select exact persisted dolphin motion recheck
         id: motion_plan
@@ -261,7 +272,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 "$PROJ/tools/fish/vibe_dolphin_motion_recheck.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-motion-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-motion-plan-summary.json"
+          python3 "$PROJ/tools/fish/vibe_dolphin_motion_recheck.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/downstream_plan.json" --out "$RUNNER_TEMP/vibe-motion-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-motion-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native motion recheck: $(jq -c .decision "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Existing compatibility Xvfb renderer only when visual or motion proof pending
@@ -315,7 +326,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
+          python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/downstream_plan.json" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-registration-plan-summary.json")" >> "$GITHUB_OUTPUT"
       - name: Actual exact load and knowledge consumer readiness, dormant without calibration
         id: registration_stage

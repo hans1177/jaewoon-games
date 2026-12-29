@@ -34,7 +34,81 @@ def inspect_artifact(record,folder,kind,name):
     p=native.within(folder,a["name"])
     if p.stat().st_size!=a["bytes"] or sha(p)!=a["sha256"]:raise ValueError("registration artifact hash mismatch")
     return p
-def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_receipt,artifact_dir,benchmark,motion_recheck=None):
+CREATIVE_DOLPHIN_MODE="linked_creative_four_view"
+CREATIVE_DOLPHIN_LIMITATIONS={"INDEPENDENT_VISUAL_THRESHOLDS_NOT_CALIBRATED","TRUE_VENTRAL_OR_HIDDEN_SURFACE_UNVERIFIED",
+    "MONO_VIEW_MASKS_DO_NOT_PROVE_SEAM_SELF_INTERSECTION_OR_GROUND_CONTACT","VENTRAL_CREATIVE_SOURCE_SEMANTICS_NOT_VERIFIED"}
+DOLPHIN_SEMANTIC="tools/fish/evidence/dolphin_source_semantic_receipt.json"
+DOLPHIN_VENTRAL="tools/fish/references/dolphin_ventral_reference.png"
+DOLPHIN_VENTRAL_RECEIPT="tools/fish/references/dolphin_ventral_reference_receipt.json"
+DOLPHIN_PARENT_RECEIPT="tools/fish/references/dolphin_reference_receipt.json"
+
+def creative_source_bundle(profile,commit):
+    """Only committed independent source evidence, not a mutable origin receipt."""
+    if profile.get("source_semantic_evidence_path")!=DOLPHIN_SEMANTIC or profile.get("source_verifier_path")!="tools/fish/dolphin_source_semantics.py":raise ValueError("unapproved creative source evidence path")
+    return {"evidence":committed(DOLPHIN_SEMANTIC,commit),"ventral":committed(DOLPHIN_VENTRAL,commit),
+        "ventral_receipt":committed(DOLPHIN_VENTRAL_RECEIPT,commit),"parent_receipt":committed(DOLPHIN_PARENT_RECEIPT,commit),
+        "verifier":committed(profile["source_verifier_path"],commit)}
+
+def creative_source_inputs(profile,source_receipt,source,bundle):
+    """Exact four-view creative reference. This does not prove specimen anatomy."""
+    from PIL import Image
+    import numpy as np
+    from fish import cetacean_generator as maker
+    if not isinstance(bundle,dict):raise ValueError("linked independent creative source proof absent")
+    evidence=native.read_json(bundle["evidence"]);supp=native.read_json(bundle["ventral_receipt"])
+    if (sha(bundle["evidence"])!=profile["source_semantic_evidence_sha256"] or sha(bundle["verifier"])!=profile["source_verifier_sha256"]
+        or evidence.get("schema")!="sea-ledger-dolphin-four-view-creative-semantic-v1"
+        or evidence.get("status")!="CREATIVE_SOURCE_SEMANTICS_PASS_MODEL_REVIEW_HOLD" or evidence.get("scope")!="zoo_dolphin optional knowledge viewer only"
+        or evidence.get("source_semantics_verified") is not True or evidence.get("parent_source_sha256")!=sha(source)
+        or evidence.get("parent_source_git_blob")!=source_receipt.get("source_git_blob") or evidence.get("parent_receipt_sha256")!=sha(bundle["parent_receipt"])
+        or native.read_json(bundle["parent_receipt"])!=source_receipt or evidence.get("ventral_source_sha256")!=sha(bundle["ventral"])
+        or evidence.get("ventral_receipt_sha256")!=sha(bundle["ventral_receipt"]) or evidence.get("ventral_source_git_blob")!=supp.get("source_git_blob")
+        or evidence.get("native_baseline_status")!="RENDER_DIAGNOSTICS_HOLD" or any(evidence.get(k) is not False for k in
+            ("physical_scan_verified","scientific_taxon_verified","hidden_internal_anatomy_verified","model_native_render_verified","visual_approval","production_activation"))):
+        raise ValueError("exact independent creative source semantic evidence mismatch")
+    binding=visual.exact_dolphin_supplement({"species":"dolphin","source_sha256":sha(source)})
+    if (not binding or binding.get("status")!="LINKED_CREATIVE_REFERENCE_HOLD" or binding.get("source_sha256")!=sha(bundle["ventral"])
+        or binding.get("receipt_sha256")!=sha(bundle["ventral_receipt"]) or binding.get("source_git_blob")!=evidence["ventral_source_git_blob"]
+        or binding.get("receipt_git_blob")!=evidence["ventral_receipt_git_blob"] or binding.get("source_semantics_verified") is not False or binding.get("actual_biological_scan") is not False):
+        raise ValueError("exact linked ventral source receipt unavailable")
+    reports=evidence.get("source_reports",[])
+    if [x.get("threshold_rgb_difference") for x in reports]!=[18,24,30] or any(x.get("uniform_length_centerline_iou",0)<.89 or x.get("body_width_max_absolute_delta_over_length",1)>.02 for x in reports):
+        raise ValueError("independently measured creative source correspondence failed")
+    # The independently recorded source-specific guardrails are minima/maxima;
+    # an activation profile may be stricter, never weaker.
+    guard=evidence["proposed_dolphin_only_model_nonregression"]["views"]
+    for view in VIEWS:
+        v=guard[view];floor=v.get("proposed_min_iou_nonregression",v.get("proposed_min_iou_diagnostic"))
+        cap=v.get("proposed_max_aspect_difference_nonregression",v.get("proposed_max_aspect_difference_diagnostic"))
+        if profile["min_iou"][view]<floor or profile["max_aspect_difference"][view]>cap:raise ValueError("creative profile weakens independently recorded source guardrail "+view)
+    with Image.open(source) as im:_,bounds,_=maker.panel_source(np.asarray(im.convert("RGB")))
+    boxes={name:[b[0],b[1],b[2]+1,b[3]+1] for name,b in zip(("side","dorsal","front"),bounds)}
+    boxes["ventral"]=binding["bbox"]
+    return {"evidence":evidence,"binding":binding,"boxes":boxes,"ventral":bundle["ventral"]}
+
+def creative_benchmark_valid(benchmark,profile,source_digest,model_digest,terminal,job,visual_receipt,artifact_dir,source_evidence,motion_hash):
+    """Independent actual model-specific game review, not source semantics or
+    mask score alone. No existing benchmark supplied means no registration.
+    """
+    from fish import vibe_dolphin_motion_recheck as mr
+    rows=mr.candidate_rows(terminal,job)
+    visual_path=Path(artifact_dir)/"visual.json"
+    expected_motion=motion_hash or terminal["job_receipt_sha256"]
+    required_flags=("visible_anatomical_shape_verified","visible_texture_countershading_verified","visible_fin_root_and_body_seams_verified",
+        "visible_motion_pose_integrity_verified","creative_inferred_hidden_surface_reviewed","independent_model_quality_verified")
+    return (benchmark.get("source_mode")==CREATIVE_DOLPHIN_MODE and benchmark.get("route")=="knowledge_only"
+        and benchmark.get("source_semantic_evidence_sha256")==profile["source_semantic_evidence_sha256"]
+        and benchmark.get("source_sha256")==source_digest and benchmark.get("ventral_source_sha256")==source_evidence["binding"]["source_sha256"]
+        and benchmark.get("ventral_receipt_sha256")==source_evidence["binding"]["receipt_sha256"]
+        and benchmark.get("candidate_sha256")==model_digest and benchmark.get("mobile_candidate_sha256")==rows["mobile"]["sha256"]
+        and visual_path.is_file() and not visual_path.is_symlink() and native.read_json(visual_path)==visual_receipt
+        and benchmark.get("visual_receipt_sha256")==sha(visual_path) and benchmark.get("visual_key")==visual_receipt.get("visual_key")
+        and benchmark.get("native_motion_proof_sha256")==expected_motion
+        and set(benchmark.get("reviewed_views",[]))=={"side","front","dorsal","ventral","iso","motion"}
+        and all(benchmark.get(k) is True for k in required_flags)
+        and all(benchmark.get(k) is False for k in ("physical_scan_verified","scientific_taxon_verified","hidden_internal_anatomy_verified","physical_printability_verified","production_activation")))
+
+def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_receipt,artifact_dir,benchmark,motion_recheck=None,creative_bundle=None):
     """Pure evidence gate; no mutation. Production caller supplies exact committed policy and benchmark."""
     p=policy.get("calibrated_profiles",{}).get(species)
     route=ROUTES.get(species)
@@ -46,26 +120,29 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
         from PIL import Image
         import numpy as np
         required=set(p["required_views"])
+        creative=(species=="dolphin" and p.get("source_mode")==CREATIVE_DOLPHIN_MODE)
+        if p.get("source_mode") not in (None,"observed_four_view") and not creative:raise ValueError("unsupported source review mode")
         if required!=VIEWS or p["profile_id"]!=benchmark.get("profile_id") or benchmark.get("schema")!="sea-ledger-native-registration-calibration-v1" or benchmark.get("native_renderer_verified") is not True or benchmark.get("visual_approval") is not True or benchmark.get("species")!=species:
             raise ValueError("independent calibration benchmark not valid")
         source_digest=sha(source);model_digest=sha(candidate)
         if (source_receipt.get("schema")!="sea-ledger-original-source-art-v1" or source_receipt.get("platform")!="godot"
             or source_receipt.get("target_asset_key")!=route or source_receipt.get("source_sha256")!=source_digest
             or source_receipt.get("source_origin") not in ("generated_original","user_original","CC0")
-            or source_receipt.get("project_original") is not True or source_receipt.get("source_semantics_verified") is not True
-            or source_receipt.get("semantic_verifier_sha256")!=p["source_verifier_sha256"] or not HEX.fullmatch(p["source_verifier_sha256"])
+            or source_receipt.get("project_original") is not True or not HEX.fullmatch(p["source_verifier_sha256"])
             or source_receipt.get("production_activation") is not False or source_receipt.get("visual_approval") is not False
-            or set(source_receipt.get("observed_views",{}))!=required):
+            or (not creative and (source_receipt.get("source_semantics_verified") is not True or source_receipt.get("semantic_verifier_sha256")!=p["source_verifier_sha256"] or set(source_receipt.get("observed_views",{}))!=required))):
             raise ValueError("exact semantic source or observed ventral evidence missing")
+        creative_sources=creative_source_inputs(p,source_receipt,source,creative_bundle) if creative else None
         old_motion=job.get("native_43_motion_proof",{})
         motion_clean=(old_motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS" and old_motion.get("engine_sha256")==lane.TARGET43 and job.get("technical_motion_verified") is True)
         recheck_hash=None
         if not motion_clean and species=="dolphin" and motion_recheck is not None:
             from fish import vibe_dolphin_motion_recheck as mr
             mobile=Path(artifact_dir)/"mobile_candidate.glb";proof=Path(artifact_dir)/"motion_recheck.json"
-            if (not mobile.is_symlink() and mobile.is_file() and sha(mobile)==mr.CANDIDATES["mobile"] and model_digest==mr.CANDIDATES["pc"]
+            motion_id=mr.identity(terminal,job)
+            if (not mobile.is_symlink() and mobile.is_file() and sha(mobile)==motion_id["candidate_sha256s"]["mobile"] and model_digest==motion_id["candidate_sha256s"]["pc"]
                 and not proof.is_symlink() and proof.is_file() and native.read_json(proof)==motion_recheck
-                and mr.validate(motion_recheck,terminal,job,artifact_dir)):
+                and mr.validate_technical(motion_recheck,terminal,job,artifact_dir)):
                 motion_clean=True;recheck_hash=sha(proof)
         if (terminal.get("source_sha256")!=source_digest or terminal.get("species")!=species or terminal.get("status")!="REVIEW_HOLD"
             or terminal.get("visual_approval") is not False or terminal.get("production_activation") is not False
@@ -77,8 +154,14 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
             or visual_receipt.get("source_sha256")!=source_digest or visual_receipt.get("species")!=species
             or visual_receipt.get("native_job_receipt_sha256")!=terminal.get("job_receipt_sha256")
             or visual_receipt.get("native_renderer_capture") is not True or visual_receipt.get("native_render_verified") is not True
-            or visual_receipt.get("production_activation") is not False or visual_receipt.get("repair_reasons")!=[]):
+            or visual_receipt.get("production_activation") is not False or (not creative and visual_receipt.get("repair_reasons")!=[]) or (creative and not set(visual_receipt.get("repair_reasons",[]))<=CREATIVE_DOLPHIN_LIMITATIONS)):
             raise ValueError("real exact native visual diagnostics have unresolved reasons")
+        if creative:
+            hidden=visual_receipt.get("hidden_surface_diagnostics",{})
+            if (hidden.get("creative_reference")!=creative_sources["binding"] or hidden.get("source_observed_biological_scan") is not False
+                or hidden.get("anatomical_hidden_surface_verified") is not False or hidden.get("major_components")!=1
+                or not creative_benchmark_valid(benchmark,p,source_digest,model_digest,terminal,job,visual_receipt,artifact_dir,creative_sources,recheck_hash)):
+                raise ValueError("independent actual creative model quality calibration missing or invalid")
         capture=native.read_json(inspect_artifact(visual_receipt,artifact_dir,"native_render_receipt","capture"))
         if (capture.get("schema")!="sea-ledger-native-render-v1" or capture.get("engine")!="4.3-stable (official)" or capture.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8"
             or capture.get("display")=="headless" or not capture.get("adapter") or capture.get("production_activation") is not False
@@ -99,8 +182,10 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
                     if m.size!=(512,512):raise ValueError("actual native mask invalid")
                     a=np.asarray(m.convert("RGB")).min(axis=2)>200
                 if not 500<a.sum()<512*512*.85 or a[:2].any() or a[-2:].any() or a[:,:2].any() or a[:,-2:].any():raise ValueError("actual native silhouette clipped/empty")
-                box=source_receipt["observed_views"][view]["bbox"]
-                x=visual.compare(im.convert("RGB"),a,box)
+                box=creative_sources["boxes"][view] if creative else source_receipt["observed_views"][view]["bbox"]
+                if creative and view=="ventral":
+                    with Image.open(creative_sources["ventral"]) as vimg:x=visual.compare(vimg.convert("RGB"),a,box)
+                else:x=visual.compare(im.convert("RGB"),a,box)
                 old=visual_receipt.get("source_projection_diagnostics",{}).get(view,{})
                 if abs(x["iou"]-float(old.get("iou",-1)))>1e-9:raise ValueError("visual reported metric not reproduced")
                 threshold=p["min_iou"][view];aspect=p["max_aspect_difference"][view]
@@ -108,7 +193,7 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
                     raise ValueError("independent calibrated silhouette rejection "+view)
                 metrics[view]=x
         return {"status":"REGISTRATION_CANDIDATE_READY","route":"knowledge_only","id":route,"candidate_sha256":model_digest,"source_sha256":source_digest,
-                "profile_id":p["profile_id"],"metrics":metrics,**({"independent_motion_recheck_sha256":recheck_hash} if recheck_hash else {}),"production_activation":False}
+                "profile_id":p["profile_id"],"metrics":metrics,**({"independent_motion_recheck_sha256":recheck_hash} if recheck_hash else {}),**({"source_mode":CREATIVE_DOLPHIN_MODE,"source_semantic_evidence_sha256":p["source_semantic_evidence_sha256"],"physical_scan_verified":False,"physical_printability_verified":False} if creative else {}),"production_activation":False}
     except (ValueError,KeyError,TypeError,OSError,StopIteration) as e:return {"status":"HOLD","reason":str(e)[:260]}
 def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof,scope=None):
     if decision.get("status")!="REGISTRATION_CANDIDATE_READY" or decision.get("route")!="knowledge_only" or decision.get("id") not in ROUTES.values():raise ValueError("no positive independent registration proof")
@@ -212,7 +297,8 @@ def stage_verified(plan_path,out):
             p0=folder/"motion_recheck.json"
             if p0.is_symlink() or sha(p0)!=j["motion_recheck_sha256"]:raise ValueError("exact motion recheck receipt changed")
             motion=native.read_json(p0)
-        decision=evaluate(policy,species,src_receipt,source,candidate,terminal,job,vr,folder,native.read_json(benchmark_path),motion)
+        creative=creative_source_bundle(p,commit) if species=="dolphin" and p.get("source_mode")==CREATIVE_DOLPHIN_MODE else None
+        decision=evaluate(policy,species,src_receipt,source,candidate,terminal,job,vr,folder,native.read_json(benchmark_path),motion,creative)
         if decision["status"]!="REGISTRATION_CANDIDATE_READY":results.append({"species":species,**decision});continue
         if decision["id"] in registry["models"] or (GAME/"assets/animals"/(decision["id"]+"_original.glb")).exists():
             results.append({"species":species,"status":"HOLD_EXISTING_RUNTIME"});continue
@@ -240,7 +326,8 @@ def prepare_registration(plan_path,out,repo):
             try:
                 t=visual.remote_json(repo,inventory[row["terminal_name"]],folder/"terminal.json")
                 v=visual.remote_json(repo,inventory[vname],folder/"visual.json")
-                if not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,v) or v.get("repair_reasons")!=[]:continue
+                creative=(sp=="dolphin" and profiles[sp].get("source_mode")==CREATIVE_DOLPHIN_MODE)
+                if not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,v) or (not creative and v.get("repair_reasons")!=[]) or (creative and not set(v.get("repair_reasons",[]))<=CREATIVE_DOLPHIN_LIMITATIONS):continue
                 job=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
                 visual.download(repo,job,inventory[job["name"]],folder/"job.json")
                 j=native.read_json(folder/"job.json");a=visual.pick_candidate(j,t)
@@ -251,13 +338,14 @@ def prepare_registration(plan_path,out,repo):
                     if total+art["bytes"]>visual.MAX_VISUAL_BYTES:raise ValueError("registration visual intake cap")
                     visual.download(repo,art,inventory[art["name"]],folder/art["name"]);total+=art["bytes"]
                 motion_hash=None
-                if sp=="dolphin" and j.get("native_43_motion_proof",{}).get("status")=="NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD":
+                if sp=="dolphin" and j.get("native_43_motion_proof",{}).get("status") in ("NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD","NATIVE43_TEXTURE_ONLY_TRANSFER_PENDING"):
                     from fish import vibe_dolphin_motion_recheck as mr
-                    motion=mr.intake(t,j,inventory,folder,repo)
-                    if motion is None:continue
-                    mobile=next(f for f in t["artifacts"] if f["sha256"]==mr.CANDIDATES["mobile"] and f["name"].endswith(".glb"))
+                    mobile_digest=mr.identity(t,j)["candidate_sha256s"]["mobile"]
+                    mobile=next(f for f in t["artifacts"] if f["sha256"]==mobile_digest and f["name"].endswith(".glb"))
                     if mobile["bytes"]>5*1024*1024:raise ValueError("mobile proof candidate cap")
                     visual.download(repo,mobile,inventory[mobile["name"]],folder/"mobile_candidate.glb")
+                    motion=mr.intake(t,j,inventory,folder,repo)
+                    if motion is None:continue
                     motion_hash=sha(folder/"motion_recheck.json")
                 jobs.append({"species":sp,"row":row,"terminal_sha256":sha(folder/"terminal.json"),"visual_sha256":sha(folder/"visual.json"),"candidate_sha256":a["sha256"],**({"motion_recheck_sha256":motion_hash} if motion_hash else {})})
                 break
@@ -274,7 +362,9 @@ def registration_scope(species,profile,commit):
     else:
         paths+=["tools/fish/marine_native_stage.py"]
         if species in ("dolphin","orca"):paths+=["tools/fish/cetacean_generator.py","tools/fish/cetacean_motion_probe.gd"]
-        if species=="dolphin":paths+=["tools/fish/vibe_dolphin_motion_recheck.py"]
+        if species=="dolphin":
+            paths+=["tools/fish/vibe_dolphin_motion_recheck.py","tools/fish/vibe_dolphin_texture_transfer.py"]
+            if profile.get("source_mode")==CREATIVE_DOLPHIN_MODE:paths += [DOLPHIN_SEMANTIC,DOLPHIN_VENTRAL,DOLPHIN_VENTRAL_RECEIPT]
         if species=="orca":paths+=["tools/fish/orca_profile.py"]
         if species=="oyster":paths+=["tools/fish/bivalve_generator.py","tools/fish/bivalve_motion_probe.gd"]
     return {rel:lane.git("hash-object","--no-filters",str(committed(rel,commit))) for rel in sorted(set(paths))}
