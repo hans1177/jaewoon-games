@@ -417,14 +417,21 @@ def adoption_decision(report):
     return {"status":"HOLD","reasons":blockers,"production_activation":False,"visual_approval":False}
 def finish(plan_path,batch_path,history,out):
     d=plan_read(plan_path);doc=native.read_json(batch_path);history=external(history);out=external(out);out.mkdir(exist_ok=False)
-    rows={r["key"]:r for r in d["rows"]};made=[];run_bytes=0
+    rows={r["key"]:r for r in d["rows"]};made=[];quarantined=[];run_bytes=0
     for event in doc.get("results",[]):
         row=rows.get(event.get("key"))
         if not row or event.get("event")!="completed":continue
-        stage,report=batch.event_receipt(history,event)
-        if (report.get("source_commit")!=d["source_commit"] or report.get("reference_sha256")!=row["source_sha256"]
-            or report.get("production_activation") is not False):
-            raise ValueError("native batch result source or activation mismatch")
+        report={}
+        try:
+            stage,report=batch.event_receipt(history,event)
+            if (report.get("source_commit")!=d["source_commit"] or report.get("reference_sha256")!=row["source_sha256"]
+                or report.get("production_activation") is not False or report.get("visual_approval") is not False):
+                raise ValueError("native batch result source or activation mismatch")
+        except (ValueError,OSError,TypeError,KeyError) as e:
+            # Invalid/incomplete identity is never a terminal or uploadable
+            # model, but it must not discard neighboring exact completed jobs.
+            quarantined.append({"species":row["species"],"key":row["key"],"status":"HOLD_RESULT_IDENTITY","reason":str(e)[:220],"producer_reason":str(report.get("reason",""))[:220]})
+            continue
         status=report.get("status")
         output_hashes=[]
         if status in ("REVIEW_HOLD","READY_FOR_NATIVE_VISUAL_REVIEW"):
@@ -470,7 +477,7 @@ def finish(plan_path,batch_path,history,out):
         p=out/row["terminal_name"];dump(p,record)
         if not terminal_valid(row,p):raise ValueError("terminal schema failed")
         made.append(p.name)
-    return {"terminal_receipts":made,"production_activation":False}
+    return {"terminal_receipts":made,"quarantined":quarantined,"production_activation":False}
 def upload(out,repo):
     assets=release_inventory(repo);uploaded=[]
     for p in sorted(out.glob("vibe-native-v2-*.json")):

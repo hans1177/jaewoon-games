@@ -555,6 +555,10 @@ def worker(item,source_commit,timeout):
     begun=time.time()
     try:
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact recipe changed after scheduling")
+        # Bind early deterministic producer HOLD to the verified input, rather
+        # than waiting for a successful model report to supply its source SHA.
+        if key["kind"]=="missing_knowledge":
+            report["reference_sha256"]=key["reference_sha256"]
         if profile:
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
@@ -576,7 +580,14 @@ def worker(item,source_commit,timeout):
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
+        if key["kind"]=="missing_knowledge" and report.get("reference_sha256")!=key["reference_sha256"]:
+            raise ValueError("producer receipt source does not match exact scheduled source")
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError,struct.error,AssertionError) as e:
+        # An exception is not a deterministic producer terminal. Never retain
+        # partial models or a stale source/activation claim; the queue can retry.
+        if key["kind"]=="missing_knowledge":
+            for field in ("reference_sha256","retry_same_identity","outputs","stage_manifest","stage_manifest_sha256","native_contact_repair"):
+                report.pop(field,None)
         report.update(status="HOLD",reason=str(e)[:500])
     finally:
         report["began_unix"]=begun;report["finished_unix"]=time.time()
