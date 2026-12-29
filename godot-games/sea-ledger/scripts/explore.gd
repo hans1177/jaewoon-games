@@ -50,6 +50,7 @@ static func why_at(id: String, site_name: String) -> String:
 ## 도감에 다시 보여 줄 "얻은 까닭"
 static func why(id: String, origin: Dictionary) -> String:
 	if str(origin.get("method", "")) == "fishery": return L.t("WHY_FISH_CATCH")
+	if str(origin.get("method", "")) == "fish_observation": return L.t("WHY_FISH_OBSERVE")
 	if str(origin.get("method", "")) == "voyage":
 		return L.t("CARD_GULF_WHY") if id == "geo_gulfstream" else L.t("WHY_SEA")
 	if origin.has("title"):

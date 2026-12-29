@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Read-only Godot Sea Ledger source requests (no generation, queue mutation or game activation).
+Run from the game directory: python3 tools/vibe_missing_source_inventory.py --root .
+Use --pending pending.json for a trusted, exact open-source-intake snapshot (schema below).
+"""
+import argparse
+import hashlib
+import json
+import re
+from collections import defaultdict
+from pathlib import Path
+
+# Exact canonical card IDs, not name/prefix guesses. Regional cards may share a native
+# model; ambiguous groups/fossils retain card art without inventing a singular species.
+MARINE = {
+ 'fish': 'am_cod_grand zoo_barracuda zoo_cod zoo_flying_fish zoo_herring zoo_mackerel zoo_mahi zoo_manta zoo_salmon zoo_seahorse zoo_skate zoo_stingray zoo_swordfish zoo_tuna zoo_whale_shark pac_great_barrier_fish',
+ 'marine_mammal': 'pac_humpback pac_sea_otter am_manatee_carib zoo_blue_whale zoo_dolphin zoo_dugong zoo_manatee zoo_narwhal zoo_orca zoo_sea_lion zoo_seal zoo_sperm_whale zoo_walrus zoo_whale',
+ 'marine_reptile': 'am_turtle_green pac_marine_iguana zoo_sea_snake zoo_sea_turtle',
+ 'mollusk': 'zoo_cuttlefish zoo_giant_clam zoo_nautilus zoo_octopus zoo_oyster zoo_pearl_oyster zoo_squid_giant',
+ 'crustacean': 'am_lobster_spiny zoo_crab_hermit zoo_lobster zoo_lobster_blue',
+ 'cnidarian': 'am_manowar_jelly',
+ 'echinoderm': 'zoo_sea_cucumber',
+ 'freshwater_fish': 'am_piranha zoo_koi',
+ 'bird': 'am_bald_eagle am_condor am_flamingo_carib am_hummingbird am_macaw am_toucan pac_emu pac_kiwi pac_moa_bones zoo_albatross zoo_bird_paradise zoo_cormorant zoo_crane zoo_eider zoo_flamingo zoo_flamingo_lake zoo_frigatebird zoo_gannet zoo_gull zoo_lagoon_birds zoo_ostrich zoo_parrot zoo_peacock zoo_pelican zoo_penguin zoo_puffin zoo_sea_eagle zoo_stork zoo_tern',
+}
+TAXON = {i: g for g, ids in MARINE.items() for i in ids.split()}
+# Regional card aliases are explicit, not inferred from generic card labels.
+ALIASES = {'am_cod_grand':'cod', 'am_manatee_carib':'manatee', 'am_turtle_green':'green_turtle',
+ 'am_lobster_spiny':'lobster_spiny', 'am_manowar_jelly':'manowar_jelly', 'am_piranha':'piranha',
+ 'am_bald_eagle':'bald_eagle','am_condor':'condor','am_flamingo_carib':'cflamingo',
+ 'am_hummingbird':'hummingbird','am_macaw':'macaw','am_toucan':'toucan','pac_humpback':'humpback',
+ 'pac_sea_otter':'sea_otter','pac_marine_iguana':'marine_iguana','pac_emu':'emu','pac_kiwi':'kiwi',
+ 'zoo_peacock':'peafowl','zoo_sea_eagle':'seaeagle','zoo_flamingo_lake':'flamingo','zoo_lobster_blue':'lobster'}
+GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones','zoo_sea_turtle'}
+BIRDS = set('turkey duck wildduck pheasant pigeon guineafowl goose quail peafowl macaw toucan ostrich seaeagle flamingo pelican cflamingo'.split())
+OUTSIDE = set('am_anaconda am_beaver am_bison am_iguana am_jaguar am_llama am_moose am_sloth pac_birdwing pac_giant_tortoise pac_kangaroo pac_koala pac_platypus pac_tasmanian_devil zoo_arctic_fox zoo_barbary_ape zoo_beaver zoo_bengal_tiger zoo_camel zoo_chameleon zoo_elephant zoo_elk zoo_giant_panda zoo_hippo zoo_indian_elephant zoo_komodo zoo_macaque zoo_orangutan zoo_oryx zoo_polar_bear zoo_redi_experiment zoo_reindeer zoo_surinam_insects'.split())
+VIEWS = ['side','front','dorsal']
+ID = re.compile(r'^[a-z0-9_]+$')
+SHA = re.compile(r'^[0-9a-f]{40}$')
+
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def build(root, pending=None, *, listed_paths=None):
+    """listed_paths is an optional Git-tree snapshot for inventory audits only.
+    Receipt bytes are always verified if physically present; a tree-only audit
+    cannot claim receipt verification. Production scans omit listed_paths.
+    """
+    root = Path(root)
+    listed = set(listed_paths or ())
+    def exists(p): return (root / p).is_file() or p in listed
+    cards, origins = {}, defaultdict(list)
+    for name in ('life','explore','story','sea_cards'):
+        source=load(root/'data'/f'{name}.json')
+        for key, card in source['cards'].items():
+            origins[key].append(name)
+            cards[key]=card
+    knowledge=load(root/'data/knowledge.json')
+    life=load(root/'data/life.json')
+    ready=set(load(root/'data/animal_ready.json'))
+    fishing_text=(root/'scripts/fishing_view.gd').read_text(encoding='utf-8')
+    match=re.search(r'const MODEL := \{([^\n]+)\}',fishing_text)
+    if not match:
+        raise ValueError('Fishing runtime schema changed; stop, do not issue a stale request')
+    fishmap=dict(re.findall(r'"([^"]+)": "zoo_([a-z0-9_]+)_original"',match.group(1)))
+    if not fishmap or set(k for p in life['ports'].values() for k in p.get('kinds',[]))-fishmap.keys():
+        raise ValueError('Fishing runtime mapping incomplete; stop, do not issue duplicate requests')
+    hunts=defaultdict(set)
+    for port,p in life['ports'].items():
+        for s in p.get('common',[])+p.get('rare',[]):
+            if s in BIRDS: hunts[s].add(port)
+    # Input is evidence gathered from existing source intake/PRs, not approval.
+    pend={}
+    baseline=Path(__file__).with_name('vibe_pending_source_evidence.json')
+    pending_entries=(load(baseline).get('entries',[]) if baseline.is_file() else []) + (pending or {}).get('entries',[])
+    for e in pending_entries:
+        species=e['species']; path=e['path']; sha=e['git_blob']; views=e['views']
+        if not ID.fullmatch(species) or not SHA.fullmatch(sha) or not isinstance(views,list) or not views or set(views)-set(VIEWS):
+            raise ValueError('Invalid pending exact source evidence')
+        if path not in (f'tools/fish/ref/{species}.png',f'tools/birds/ref/{species}.png',
+                        f'tools/fish/references/{species}_reference.png',f'tools/birds/references/{species}_reference.png',f'tools/beasts/ref/{species}_side.png'):
+            raise ValueError('Non-Godot / wrong species pending path')
+        # Multiple pending entries may complement one another, never erase a supplied view.
+        d=pend.setdefault(species,{'views':set(),'evidence':[]})
+        d['views'].update(views)
+        d['evidence'].append({'path':path,'git_blob':sha})
+    inv,req=[],[]
+    def add(kind,species,category,card_ids,path,missing_views=None):
+        req.append({'request_key':f'{kind}:{species}', 'kind':kind,'species':species,
+                   'category':category,'card_ids':sorted(card_ids),'expected_path':path,
+                   'missing_views':missing_views or [],'activation':False,'intent':'card_display' if kind=='card_art' else 'native_reference_intake'})
+    species_rows={}
+    for key,card in sorted(cards.items()):
+        if key not in TAXON:
+            if card.get('field')=='Zoology' and key not in OUTSIDE:
+                inv.append({'card_id':key,'category':'unknown','state':'HOLD_UNKNOWN_TAXON'})
+            continue
+        category=TAXON[key]
+        cp=f'assets/cards/{key}.webp'
+        art=exists(cp)
+        inv.append({'card_id':key,'category':category,'card_sources':origins[key],
+                    'card_art':'PRESENT' if art else 'MISSING','card_path':cp,
+                    'native_taxon':'GROUP_OR_RECORD_ONLY' if key in GROUP else 'SPECIES_OR_DEFINED_TAXON'})
+        if not art: add('card_art',key,category,[key],cp)
+        if key in GROUP: continue
+        sp=ALIASES.get(key,key.removeprefix('zoo_'))
+        row=species_rows.setdefault(sp,{'category':category,'card_ids':[]})
+        if row['category']!=category: raise ValueError(f'Taxon conflict {sp}')
+        row['card_ids'].append(key)
+    for sp in fishmap.values():
+        species_rows.setdefault(sp,{'category':'fish','card_ids':[]})
+    for sp in hunts:
+        species_rows.setdefault(sp,{'category':'bird','card_ids':[]})
+    for sp,row in sorted(species_rows.items()):
+        cat=row['category']; ids=row['card_ids']; bird=cat=='bird'
+        folder='birds' if bird else 'fish'
+        path=f'tools/{folder}/references/{sp}_reference.png'
+        side=f'tools/{folder}/ref/{sp}.png'
+        receipts=[path.replace('.png','.receipt.json'), path.replace('.png','_receipt.json')]
+        receipt=next((p for p in receipts if exists(p)),receipts[0])
+        recovery={'goose':'tools/birds/evidence/goose_v23_master_first_receipt.json',
+                  'wildduck':'tools/birds/evidence/mallard_master_multiview_receipt.json',
+                  'duck':'tools/birds/evidence/muscovy_v23_master_first_receipt.json'}
+        old_receipt=recovery.get(sp,'')
+        old_source=bool(old_receipt and exists(old_receipt))
+        if bird:
+            glb=f'assets/beasts/{sp}.glb'
+            bird_glb=f'assets/birds/{sp}.glb'
+            if exists(bird_glb): glb=bird_glb
+        else: glb=f'assets/animals/zoo_{sp}_original.glb'
+        model=exists(glb)
+        if exists(path):
+            state='SOURCE_PRESENT_HOLD'
+            if exists(receipt):
+                state='SOURCE_RECEIPT_PRESENT_UNVERIFIED'
+                if (root/path).is_file() and (root/receipt).is_file():
+                    try:
+                        r=load(root/receipt)
+                        exact_id=r.get('species')==sp or r.get('target_asset_key') in ids or r.get('target_asset_key')==f'zoo_{sp}'
+                        exact_hash=r.get('reference_sha256',r.get('source_sha256'))
+                        state=('SOURCE_RECEIPT_VERIFIED_HOLD' if r.get('platform')=='godot' and exact_id
+                               and hashlib.sha256((root/path).read_bytes()).hexdigest()==exact_hash else 'HOLD_RECEIPT_MISMATCH')
+                    except (ValueError,OSError,TypeError): state='HOLD_RECEIPT_MISMATCH'
+        elif old_source:
+            # Committed producer receipt proves a source was already used, but the
+            # reference bytes might be outside this checkout. Recover exact source
+            # rather than ordering a duplicate; never claim old model approval.
+            state='HOLD_RECOVER_EXISTING_REFERENCE'
+        elif exists(side) or sp in pend:
+            views=set(['side'] if exists(side) else []) | pend.get(sp,{}).get('views',set())
+            missing=[v for v in VIEWS if v not in views]
+            state='PARTIAL_SOURCE' if missing else 'PENDING_COMPLETE_SOURCE_HOLD'
+            if missing: add('production_reference_supplement',sp,cat,ids,path,missing)
+        elif model:
+            state='MODEL_PRESENT_SOURCE_UNKNOWN_HOLD'
+        else:
+            state='MISSING'
+            add('production_reference',sp,cat,ids,path,VIEWS)
+        active=sp in fishmap.values() and model or sp in hunts and sp in ready and model
+        inv.append({'species':sp,'category':cat,'card_ids':sorted(ids),'source_state':state,
+                    'source_path':path,'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
+                    'model_path':glb,'native_model_present':model,
+                    'activation':'RUNTIME_LINKED_IN_SOURCE_SNAPSHOT' if active else 'NOT_VERIFIED_ACTIVE',
+                    'hunt_ports':sorted(hunts.get(sp,set())),'fishing_runtime':sp in fishmap.values()})
+    if len({r['request_key'] for r in req})!=len(req): raise ValueError('Duplicate request')
+    return {'schema':'sea-ledger-vibe-missing-source-inventory-v1','scope':'godot-only-read-only',
+            'canonical_card_count':len(cards),'knowledge_nodes':len(knowledge['nodes']),
+            'requests':sorted(req,key=lambda r:r['request_key']),'inventory':inv,
+            'generation_dispatched':False,'game_activated':False}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
+    p.add_argument('--pending',type=Path,help='Exact pending intake manifest with entries containing species, path, git_blob, views')
+    p.add_argument('--output',type=Path,help='Optional scratch output; stdout otherwise')
+    p.add_argument('--audit-tree',type=Path,help='Git tree paths for audit only; no file receipt verification inferred')
+    a=p.parse_args()
+    result=build(a.root,load(a.pending) if a.pending else None,listed_paths=a.audit_tree.read_text().splitlines() if a.audit_tree else None)
+    data=json.dumps(result,ensure_ascii=False,indent=2)+'\n'
+    if a.output:a.output.write_text(data,encoding='utf-8')
+    else:print(data,end='')
+if __name__=='__main__': main()
