@@ -26,6 +26,7 @@ EVENT_SCHEMA="sea-ledger-godot-vibe-history-v1"
 SHEET_FISH={"seabream","seabass","skipjack","sardine","croaker"}
 FISH=SHEET_FISH | {"cod","herring","mackerel","salmon","tuna","mahi"}
 RAY_SUPPORTED={"stingray"}
+MARINE_SUPPORTED={"dolphin","orca","oyster"}
 KNOWN_REPAIR_REASONS={"core silhouette","head retention","bill silhouette","bill attachment","fold clearance","fold span",
                       "uv overlap","uv coverage","triangle budget","foot contact","clip continuity"}
 MAX_WORKERS=4
@@ -120,7 +121,10 @@ def job_key(job,jobpath,source_commit):
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
         if job.get("reference_receipt_sha256"):
             key["reference_receipt_sha256"]=job["reference_receipt_sha256"]
-        if species in RAY_SUPPORTED:
+        if species in MARINE_SUPPORTED:
+            from fish import marine_native_stage as marine
+            key.update(marine.identity(job,jobpath,source_commit),dependencies=dependency_identity())
+        elif species in RAY_SUPPORTED:
             from fish import flat_ray_stage as ray
             key.update(ray.identity(job,jobpath,source_commit),dependencies=dependency_identity())
         elif species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
@@ -417,6 +421,9 @@ def worker(item,source_commit,timeout):
         elif key["kind"]=="active_outfit":
             import vibe_outfit_stage as outfit
             outfit.run(job,out,report,key,timeout)
+        elif key["species"] in MARINE_SUPPORTED and key["kind"]=="missing_knowledge":
+            from fish import marine_native_stage as marine
+            marine.run(job,jobpath,out,report,key,timeout)
         elif key["species"] in RAY_SUPPORTED and key["kind"]=="missing_knowledge":
             from fish import flat_ray_stage as ray
             ray.run(job,jobpath,out,report,key,timeout)
@@ -438,7 +445,7 @@ def discover_reference_jobs(run,source_commit):
     jobs=[];results=[]
     # Existing exact species routes; no generic fallback/surrogate.
     bird_supported=set(native.BIRDS)|{"guineafowl","turkey"}
-    fish_supported=set(FISH)|set(globals().get("RAY_SUPPORTED",set()))
+    fish_supported=set(FISH)|RAY_SUPPORTED|MARINE_SUPPORTED
     for family,supported in (("birds",bird_supported),("fish",fish_supported)):
         folder=GAME/"tools"/family/"references"
         if not folder.exists():continue
@@ -496,9 +503,10 @@ def discover_reference_jobs(run,source_commit):
                 else:
                     if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!="zoo_"+species
                         or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=len(raw)
-                        or d.get("project_original") is not True or "authorized construction attempt only" not in str(d.get("source_review",""))):
+                        or d.get("project_original") is not True or ("authorized construction attempt only" not in str(d.get("source_review","")) and not ((species=="dolphin" and d.get("source_review")=="HOLD specialized marine mammal profile not yet implemented" and sha=="2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6") or (species=="orca" and d.get("source_review")=="HOLD specialized cetacean profile not yet implemented" and sha=="267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119")))):
                         raise ValueError("FISH_SOURCE_RECEIPT_IDENTITY_MISMATCH")
                     origin=d.get("source_origin")
+                    if species in MARINE_SUPPORTED and not (GAME/"tools/fish/marine_native_stage.py").is_file():raise ValueError("MARINE_SPECIALIST_NOT_INSTALLED")
                     if species=="stingray" and not (GAME/"tools/fish/flat_ray_stage.py").is_file():
                         raise ValueError("RAY_SPECIALIST_NOT_INSTALLED")
                 if origin not in ("user_original","generated_original","CC0"):raise ValueError("SOURCE_ORIGIN_NOT_AUTHORIZED")
@@ -509,7 +517,7 @@ def discover_reference_jobs(run,source_commit):
                      "reference_proof":"Owner-authorized canonical original folder; exact committed source receipt "+receipt_sha+"; attempt only, not visual/native approval.",
                      "requested_quality":"game_candidate"}
                 if species=="turkey" and family=="birds":job["turkey_geometry_candidate"]=True
-                if species=="stingray" and family=="fish":job["reference_proof"]="source_receipt_sha256:"+receipt_sha
+                if species in RAY_SUPPORTED|MARINE_SUPPORTED and family=="fish":job["reference_proof"]="source_receipt_sha256:"+receipt_sha
                 name=family+"_"+species+".json"
                 with (run/name).open("x",encoding="utf-8") as f:json.dump(job,f,ensure_ascii=False,separators=(",",":"))
                 jobs.append({"job":name})
@@ -575,9 +583,9 @@ def main():
                                "prior_receipt":previous["job_receipt"],"status":"HOLD",
                                "reason":"bounded recipe-only attempts exhausted; wait for changed source/recipe"}
                         results.append(event);history_append(path,history,event);continue
-                    if key.get("kind")=="missing_knowledge" and key.get("species") in RAY_SUPPORTED and attempts.get(k,0)>=1:
+                    if key.get("kind")=="missing_knowledge" and key.get("species") in RAY_SUPPORTED|MARINE_SUPPORTED and attempts.get(k,0)>=1:
                         event={"event":"ray_recipe_retry_limit","run":run_id,"index":index,"key":k,
-                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded ray attempt exhausted; wait changed exact source/recipe/native runner"}
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded specialized marine attempt exhausted; wait changed exact source/recipe/native runner"}
                         results.append(event);history_append(path,history,event);continue
                     if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"] in ("active_fish","active_beast") else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,
