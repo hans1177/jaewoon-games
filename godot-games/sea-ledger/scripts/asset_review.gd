@@ -12,6 +12,7 @@ const WORDS = {
 	"missing": ["미등록", "Unregistered", "未登録", "未注册"],
 	"all": ["전체", "All", "すべて", "全部"],
 	"hunt": ["사냥", "Hunt", "狩猟", "狩猎"],
+	"other": ["기타 등록 자산", "Other registered assets", "その他の登録素材", "其他已注册资产"],
 	"knowledge": ["지식·조업", "Knowledge/fishing", "知識・漁業", "知识／渔业"],
 	"pending_categories": ["교역·선박·복장·건축 등: 검수 목록 미연결", "Trade, ships, clothing, buildings: catalog not linked", "交易・船・服・建物：未接続", "贸易、船只、服装、建筑：目录未连接"],
 	"none": ["등록된 모델 없음", "No registered model", "登録モデルなし", "暂无已注册模型"],
@@ -71,6 +72,9 @@ static func catalog() -> Array[Dictionary]:
 	# A review model can exist without the separate hunting slot being active.
 	var out: Array[Dictionary] = []
 	var by := {}
+	var life: Dictionary = GameState.Life.data()
+	var species: Dictionary = life.get("species", {})
+	var represented_hunt := {}
 	var know = load("res://scripts/knowledge.gd")
 	for node in know.data().get("nodes", []):
 		if not node is Dictionary or str(node.get("disc", "")) != "zoology": continue
@@ -92,9 +96,9 @@ static func catalog() -> Array[Dictionary]:
 	var models: Variant = doc.get("models", {}) if doc is Dictionary and doc.get("schema") == "sea-ledger-native-knowledge-model-registry-v1" else {}
 	if models is Dictionary:
 		var rule := RegEx.new()
-		rule.compile("^zoo_[a-z0-9_]+$")
+		rule.compile("^[a-z][a-z0-9_]{1,79}$")
 		for id in models:
-			if not id is String or rule.search(id) == null or not by.has(id): continue
+			if not id is String or rule.search(id) == null: continue
 			var row: Variant = models[id]
 			if not row is Dictionary or not valid_sha(row.get("candidate_sha256")) or not valid_sha(row.get("registration_proof_sha256")) or not valid_sha(row.get("source_sha256")): continue
 			var held: bool = row.get("route") == "asset_only"
@@ -105,16 +109,28 @@ static func catalog() -> Array[Dictionary]:
 			elif row.get("route") != "knowledge_only" or row.get("status") != "REGISTERED_EXACT": continue
 			var path := ("res://assets/vibe_review/" if held else "res://assets/animals/") + exact + ".glb"
 			if not ResourceLoader.exists(path, "PackedScene"): continue
+			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
+			var hunt_id := str(id).trim_prefix("zoo_")
+			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
+			if not by.has(id):
+				by[id] = {"id": id, "path": "", "held": false, "proven": false,
+					"name": str(species[hunt_id].get("name", hunt_id)) if canonical_hunt else str(id),
+					"group": word("hunt") if canonical_hunt else word("other")}
+			# Asset-only review is not a hunting activation. If the same canonical
+			# animal lacks a gameplay mesh, show the actual registered review
+			# model once rather than a contradictory duplicate missing row.
+			if held and canonical_hunt:
+				by[id].group = word("hunt")
+				represented_hunt[hunt_id] = true
 			by[id].path = path
 			by[id].held = held
 			by[id].proven = true
 	for entry in by.values(): out.append(entry)
-	var life: Dictionary = GameState.Life.data()
-	var species: Dictionary = life.get("species", {})
 	for id in species:
 		var path := "res://assets/beasts/%s.glb" % id
 		if not ResourceLoader.exists(path, "PackedScene"): path = "res://assets/animals/%s.glb" % id
 		if not ResourceLoader.exists(path, "PackedScene"): path = ""
+		if path.is_empty() and represented_hunt.has(id): continue
 		out.append({"id": "hunt:" + str(id), "path": path, "held": false, "proven": false,
 			"name": str(species[id].get("name", id)), "group": word("hunt")})
 	out.sort_custom(func(a, b): return a.id < b.id)
@@ -159,6 +175,7 @@ func setup(u: float) -> void:
 	category.add_item(word("all"))
 	category.add_item(word("knowledge"))
 	category.add_item(word("hunt"))
+	category.add_item(word("other"))
 	category.item_selected.connect(func(i):
 		group_mode = i
 		_filter(search_query))
@@ -219,7 +236,7 @@ func _filter(query: String) -> void:
 	list.clear()
 	var q := query.strip_edges().to_lower()
 	for row in rows:
-		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")): continue
+		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")) or (group_mode == 3 and row.group != word("other")): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
 		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
