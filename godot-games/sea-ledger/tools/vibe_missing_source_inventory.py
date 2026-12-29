@@ -41,7 +41,7 @@ DOMESTIC_EXISTING=set('cow sheep goat horse pig ox dog cat rabbit zebra'.split()
 DOMESTIC_TRAFFIC={'camel','mule'}
 # Distinct authored card IDs, but possible overlapping taxon with no proven
 # shared model binding. Preserve targets and suppress duplicate source orders.
-LAND_ALIAS_UNCONFIRMED={'zoo_elk':'moose','zoo_beaver':'am_beaver'}
+LAND_ALIAS_UNCONFIRMED={}
 DOMESTIC_ROLES={**{s:'livestock' for s in ('cow','sheep','goat','horse','pig','ox')},'dog':'companion','cat':'companion','rabbit':'existing_nonhunt','zebra':'existing_nonhunt','camel':'traffic','mule':'traffic'}
 # Regional card aliases are explicit, not inferred from generic card labels.
 ALIASES = {'am_cod_grand':'cod', 'am_manatee_carib':'manatee', 'am_turtle_green':'green_turtle',
@@ -50,10 +50,10 @@ ALIASES = {'am_cod_grand':'cod', 'am_manatee_carib':'manatee', 'am_turtle_green'
  'am_hummingbird':'hummingbird','am_macaw':'macaw','am_toucan':'toucan','pac_humpback':'humpback',
  'pac_sea_otter':'sea_otter','pac_marine_iguana':'marine_iguana','pac_emu':'emu','pac_kiwi':'kiwi',
  'zoo_peacock':'peafowl','zoo_sea_eagle':'seaeagle','zoo_flamingo_lake':'flamingo','zoo_lobster_blue':'lobster',
- # Explicit existing Godot Life keys. Do not infer shared native identity
- # for similarly named knowledge-only elk and beaver cards.
- 'am_bison':'bison','am_jaguar':'jaguar','am_moose':'moose',
- 'zoo_arctic_fox':'fox','zoo_bengal_tiger':'tiger','zoo_reindeer':'reindeer','zoo_camel':'camel'}
+ # Explicit existing Godot Life keys. Reviewed elk/moose shared source;
+ # Gothenburg Eurasian beaver stays distinct from North American am_beaver.
+ 'am_bison':'bison','am_jaguar':'jaguar','am_moose':'moose','zoo_elk':'moose',
+ 'zoo_bengal_tiger':'tiger','zoo_reindeer':'reindeer','zoo_camel':'camel'}
 GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones','zoo_sea_turtle','zoo_redi_experiment','zoo_surinam_insects'}
 BIRDS = set('turkey duck wildduck pheasant pigeon guineafowl goose quail peafowl macaw toucan ostrich seaeagle flamingo pelican cflamingo'.split())
 OUTSIDE = set()
@@ -126,9 +126,77 @@ def summarize(root, inventory, *, listed_paths=None):
         c['candidate_verified_minimum']+=int(verified or (prior_model and prior_source))
     total={k:(None if k=='candidate_total' else sum(v[k] for v in counts.values())) for k in next(iter(counts.values()),{})}
     return {'schema':'sea-ledger-vibe-asset-counts-v1','scope':'source-checkout-with-tree-snapshot' if listed else 'source-checkout','unit':'unique canonical species/model target; card aliases merged, groups and fossils excluded',
-            'category_counts':dict(sorted(counts.items())),'total':total,'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
+            'category_counts':dict(sorted(counts.items())),'total':total,'route_counts':route_counts(root,listed_paths=listed),'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
             'catalog_note':'Registered catalog may include exact registry+tree path without local GLB bytes; registered_hash_verified requires local hash match. Source_present includes unverified/mismatched source bytes and tree paths; source_verified requires local hash proof. Legacy means current model path without exact current proof, not permission to delete.',
-            'not_cataloged':['ships','clothing','buildings','goods','unmapped_land_species'],'game_activated':False}
+            'not_cataloged':['goods_source_inventory','unmapped_land_species'],'route_count_note':'Non-species route totals separate. Clothing shares body GLBs and material bindings are not full-outfit bake proof. Ships use current ShipFeel routing. Buildings count distinct native landmark/lighthouse paths only. Unknown source, exact bake proof and candidate totals are null.','game_activated':False}
+
+
+def route_counts(root, *, listed_paths=None):
+    """Non-species route units, separate from wildlife source counts."""
+    root=Path(root); listed=set(listed_paths or ())
+    def exists(p): return (root/p).is_file() or p in listed
+    def read(p): return (root/p).read_text(encoding='utf-8')
+    def count(paths, *, standins=0):
+        present=[p for p in paths if p and exists(p)]
+        return {'target_total':len(paths),'route_present':len(present),
+                'unique_assets':len(set(present)),'stand_in':standins,
+                'model_missing':len(paths)-len(present),'source_total':None,
+                'bake_proof_verified':None,'candidate_total':None}
+    result={}
+    try:
+        ships=load(root/'data/ports.json')['Ships']
+        text=read('scripts/ship_feel.gd')
+        match=re.search(r'const STAND_IN := (\{[\s\S]*?\})',text)
+        if not match or 'STAND_IN.get(id, id)' not in text: raise ValueError('ship route changed')
+        aliases=json.loads(match[1]); paths=[]; standins=0
+        for sid in ships:
+            if not ID.fullmatch(sid): raise ValueError('unknown ship id')
+            a=aliases.get(sid,sid)
+            if not ID.fullmatch(a): raise ValueError('unknown ship model')
+            p='assets/ships/'+a+'.glb'
+            if not exists(p):
+                p='assets/ships/carrack-v5.glb'
+                a='carrack-v5'
+            paths.append(p)
+            standins+=int(a!=sid and exists(p))
+        result['ships']=count(paths,standins=standins)
+    except (OSError,ValueError,KeyError,TypeError): pass
+    try:
+        # Reuse exact existing wardrobe route discovery, not a new roster.
+        from people.active_outfit_discovery import extract_roles, block
+        roles=extract_roles(read('scripts/port_folk.gd'))
+        human=read('scripts/human.gd')
+        if 'human_%s.glb" % look.sex' not in human: raise ValueError('body route changed')
+        row=count(['assets/people/human_'+sex+'.glb' for sex,_ in roles])
+        bindings=0; prefixes=set()
+        for marker in ('const ACTIVE_GARMENT_BAKES := {','const ACTIVE_GARMENT_BAKES_F := {'):
+            entries=re.findall(r'"([a-z0-9_:]+)"\s*:\s*\["([a-z0-9_]+)"',block(human,marker))
+            if not entries: raise ValueError('unknown material declaration')
+            for key,prefix in entries:
+                if all(exists('assets/people/tex/'+prefix+s+'.jpg') for s in ('dif','nor','rou')):
+                    bindings+=1; prefixes.add(prefix)
+        row['material_bindings_present']=bindings
+        row['unique_texture_sets']=len(prefixes)
+        result['clothing']=row
+    except (ImportError,OSError,ValueError,KeyError,TypeError): pass
+    try:
+        kits=load(root/'data/port_kits.json')['kits']
+        ports=load(root/'data/ports.json')['Ports']
+        main=read('scripts/main.gd')
+        if '_place(T % kit.landmark' not in main or '_place(T % "london_bld_lighthouse"' not in main or 'landmark.visible = false' in main:
+            raise ValueError('landmark route changed')
+        names={kits.get(pid,kits.get('lisbon',{})).get('landmark') or 'london_bld_lighthouse' for pid in ports}
+        if not all(re.fullmatch(r'[a-z0-9_]+',n) for n in names):
+            raise ValueError('unknown landmark')
+        paths=['assets/shared/town/'+n+'.glb' for n in sorted(names)]
+        row=count(paths)
+        # Shared assets materialize in existing build sync, not Git tree.
+        if listed:
+            row.update(route_present=None,unique_assets=None,model_missing=None)
+        row['scope']='distinct current landmark/lighthouse routes only; procedural city, hidden plaza, terrain, sea and sky excluded'
+        result['buildings']=row
+    except (OSError,ValueError,KeyError,TypeError): pass
+    return result
 
 def build(root, pending=None, *, listed_paths=None):
     """listed_paths is an optional Git-tree snapshot for inventory audits only.
