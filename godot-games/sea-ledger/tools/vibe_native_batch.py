@@ -86,22 +86,30 @@ def active_fish_identity(job,jobpath,source_commit):
 
 
 def reviewed_shared_dispatch_alias(key,species,source_commit):
-    """One exact reviewed additive dispatcher revision may preserve unchanged
-    old family identities. Any future batch bytes invalidate the alias."""
-    if species not in RAY_SUPPORTED|MARINE_SUPPORTED:return
+    """Exact reviewed dispatcher revision, preserving already persisted native
+    keys for families whose selected production branch is unchanged. Future
+    dispatcher bytes require a new explicit scoped compatibility mapping;
+    family recipe/source/runner changes remain independent and invalidate key.
+    """
+    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey"}:return
     p=GAME/"tools/vibe_native_dispatch_compat.json"
     if not p.is_file() or p.is_symlink():return
     try:
         rel=p.relative_to(ROOT).as_posix()
         git=lambda *args:subprocess.check_output(["git","-C",str(ROOT),*args],text=True,timeout=10).strip()
         if git("hash-object","--no-filters",str(p))!=git("rev-parse",source_commit+":"+rel):return
-        doc=native.read_json(p);rule=doc["batch"]
-        actual=key["recipe_sources"]["tools/vibe_native_batch.py"]
-        if doc.get("schema")!="sea-ledger-vibe-dispatch-compat-v1" or species not in rule["unchanged_species"] or actual!=rule["to"]:return
-        if actual["sha256"]!=native.digest(Path(__file__)) or git("hash-object","--no-filters",str(Path(__file__)))!=actual["blob"]:return
-        old=rule["from"]
-        if not re.fullmatch(r"[0-9a-f]{40}",old["blob"]) or not re.fullmatch(r"[0-9a-f]{64}",old["sha256"]):return
-        key["recipe_sources"]["tools/vibe_native_batch.py"]=old
+        doc=native.read_json(p);rule=doc["batch"];target=rule["to"];family=rule["families"][species]
+        if doc.get("schema")!="sea-ledger-vibe-dispatch-compat-v2":return
+        if target["sha256"]!=native.digest(Path(__file__)) or git("hash-object","--no-filters",str(Path(__file__)))!=target["blob"]:return
+        if key["batch_version"]!=target["sha256"] or not re.fullmatch(r"[0-9a-f]{64}",family["batch_version"]):return
+        recipe=key.get("recipe_sources",{})
+        nested=family.get("nested_batch")
+        if nested is not None:
+            if recipe.get("tools/vibe_native_batch.py")!=target:return
+            if not re.fullmatch(r"[0-9a-f]{40}",nested["blob"]) or not re.fullmatch(r"[0-9a-f]{64}",nested["sha256"]):return
+        elif "tools/vibe_native_batch.py" in recipe:return
+        key["batch_version"]=family["batch_version"]
+        if nested is not None:recipe["tools/vibe_native_batch.py"]=nested
     except (KeyError,TypeError,ValueError,OSError,subprocess.SubprocessError):return
 
 def job_key(job,jobpath,source_commit):
@@ -147,11 +155,9 @@ def job_key(job,jobpath,source_commit):
         elif species in MARINE_SUPPORTED:
             from fish import marine_native_stage as marine
             key.update(marine.identity(job,jobpath,source_commit),dependencies=dependency_identity())
-            reviewed_shared_dispatch_alias(key,species,source_commit)
         elif species in RAY_SUPPORTED:
             from fish import flat_ray_stage as ray
             key.update(ray.identity(job,jobpath,source_commit),dependencies=dependency_identity())
-            reviewed_shared_dispatch_alias(key,species,source_commit)
         elif species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
         elif species=="turkey":
@@ -170,6 +176,7 @@ def job_key(job,jobpath,source_commit):
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
+    if kind=="missing_knowledge":reviewed_shared_dispatch_alias(key,species,source_commit)
     return h(encoded(key)),key
 
 def history_read(path):
