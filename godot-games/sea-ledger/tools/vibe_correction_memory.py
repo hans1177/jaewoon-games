@@ -66,8 +66,24 @@ def normalized(kind,bundle):
                    native_evidence="PRIOR_EXACT_CANDIDATE_NATIVE_METRICS_RECORDED_NOT_FRESH_REPAIR_RUN",native_render_verified=False)
         for lod in ("pc","mobile"):
             files=pair_paths(bundle,lod);run=doc["actual_runs"][lod]
-            actual=exact(files["receipt"],doc["actual_receipt_sha256"][lod])
-            if json.loads(actual)!=run:reject("REPAIR_RECEIPT_NOT_EXACT_OBSERVATION")
+            if bundle.get("live_receipts") is True:
+                actual=raw(files["receipt"],1024*1024);live=json.loads(actual)
+                # Host playback may differ; source, geometry, texture measurements and all
+                # non-native invariants MUST equal the frozen independent observation.
+                def measured(d):
+                    v=json.loads(json.dumps(d));v.pop("result",None)
+                    for k in ("baseline","candidate"):v[k].pop("native",None)
+                    v["comparison"].pop("native_motion_equivalent",None)
+                    return v
+                if measured(live)!=measured(run):reject("LIVE_REPAIR_METRICS_NOT_EXACT_OBSERVATION")
+                if live.get("result") not in ("METRIC_IMPROVED_NATIVE_MOTION_PASS_REVIEW_HOLD","METRIC_IMPROVED_NATIVE_PENDING_REVIEW_HOLD"):reject("LIVE_REPAIR_NOT_SELECTED")
+                st=live["candidate"]["native"]["status"];before_st=live["baseline"]["native"]["status"]
+                if st!=before_st or st not in ("NATIVE_MOTION_PASS","HOLD_NATIVE_43_UNAVAILABLE"):reject("LIVE_NATIVE_DISPOSITION_INVALID")
+                if st=="NATIVE_MOTION_PASS" and (live["baseline"]["native"].get("result")!=live["candidate"]["native"].get("result") or live["candidate"]["native"].get("result",{}).get("failures")!=0 or live["comparison"].get("native_motion_equivalent") is not True):reject("LIVE_NATIVE_MOTION_REGRESSION")
+                run=live
+            else:
+                actual=exact(files["receipt"],doc["actual_receipt_sha256"][lod])
+                if json.loads(actual)!=run:reject("REPAIR_RECEIPT_NOT_EXACT_OBSERVATION")
             safe_flags(run)
             if (run.get("schema")!="sea-ledger-crustacean-auto-repair-v1" or run.get("source_sha256")!=rec["source_sha256"]
                 or run.get("lod")!=lod or run.get("status")!="REVIEW_HOLD" or run.get("detected_reason")!=pin["reason"]
@@ -89,6 +105,7 @@ def normalized(kind,bundle):
             if prior.get("sha256")!=after["sha256"] or prior["prior_native"].get("failures")!=0:reject("PRIOR_NATIVE_PROOF_IDENTITY_MISMATCH")
             rec["lods"][lod]={**outputs(sha(b),sha(a)),"receipt_sha256":sha(actual),"before":{"neutral_bright":old},"after":{"neutral_bright":new},
                                 "geometry_skin_animation_signature":sig,"native_status":after["native"]["status"]}
+        if bundle.get("live_receipts") is True:rec["native_evidence"]="LIVE_MEASURED_REPAIR_HOLD; NATIVE_STATUS_PER_LOD"
         rec["unresolved"]="Source root asymmetry, inferred hidden anatomy; visual/native renderer approval absent."
     else:
         if doc.get("schema")!="sea-ledger-vibe-specialist-repair-fixture-v1":reject("INVALID_MANTA_OBSERVATION")

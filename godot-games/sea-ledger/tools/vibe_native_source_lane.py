@@ -191,9 +191,58 @@ def release_inventory(repo):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
+def lobster_teacher_bundle(stage,report):
+    """Exact existing stage outcome only; no user-provided measurements."""
+    import vibe_correction_memory as memory
+    if (report.get("recipe_family")!="clawed_crustacean" or report.get("status")!="REVIEW_HOLD"
+        or report.get("production_activation") is not False or report.get("visual_approval") is not False):
+        raise ValueError("untrusted correction teacher scope")
+    source=batch.resolved_file(stage,report["original_reference_copy"])
+    manifest=batch.resolved_file(stage,report["stage_manifest"])
+    if native.digest(manifest)!=report["stage_manifest_sha256"]:raise ValueError("teacher stage manifest changed")
+    m=native.read_json(manifest);paths={rel:sha for rel,sha in batch.candidate_records(stage,report)}
+    base=manifest.parent;lods={}
+    for row in m["rows"]:
+        lod=row["lod"];files={}
+        for label,field in (("before","baseline"),("after","selected"),("receipt","repair_receipt")):
+            p=native.within(base,row[field]);rel=p.relative_to(stage).as_posix()
+            if native.digest(p)!=paths.get(rel):raise ValueError("teacher artifact not in exact verified candidate list")
+            files[label]=p
+        lods[lod]=files
+    return {"source":source,"controller":GAME/"tools/fish/crustacean_auto_repair.py","recipe":GAME/"tools/fish/crustacean_generator.py",
+        "observation":GAME/"tools/fish/crustacean_auto_repair_observation.json","lods":lods,"live_receipts":True}
+
+def learn_completed_lobster(stage,report,store):
+    """Actual current source loop contributes a content-addressed HOLD teacher."""
+    import vibe_correction_memory as memory
+    bundle=lobster_teacher_bundle(stage,report)
+    teacher=memory.learn("lobster",bundle,store,repo=ROOT)
+    # Current exact source already had its one repair attempt. Make the same
+    # authoritative selection path explicitly reject a duplicate, rather than
+    # misreport learning as another successful production attempt.
+    check=memory.select_and_claim("lobster",bundle,store,source=bundle["source"],baseline_glb=bundle["lods"]["pc"]["before"],
+        family=teacher["family"],species=teacher["species"],lod="pc",measure_current=None,repo=ROOT)
+    if check.get("reason")!="KNOWN_SOURCE_REPAIR_ALREADY_ATTEMPTED":raise ValueError("current source memory dedup failed")
+    return Path(store)/teacher["record"],check
+
+def verify_remote_experience(record,raw,artifact):
+    """Compact recovery is not recipe authority: full artifacts still required
+    by select_and_claim before a different calibrated source may use it."""
+    import vibe_correction_memory as memory
+    doc=json.loads(raw);hashes={a["sha256"] for a in record["artifacts"]}
+    if (artifact.get("kind")!="correction_experience" or artifact["sha256"]!=memory.sha(raw)
+        or doc.get("schema")!=memory.SCHEMA or doc.get("family")!="clawed_crustacean" or doc.get("species")!="lobster"
+        or doc.get("source_sha256")!=record["source_sha256"] or doc.get("status")!="MEASURED_REPAIR_HYPOTHESIS_REVIEW_HOLD"
+        or doc.get("requires_new_source_measurement") is not True or doc.get("max_attempts_per_identity")!=1
+        or any(doc.get(k) is not False for k in ("visual_approval","production_activation","game_accepted","native_render_verified"))
+        or sorted(doc.get("lods",{}))!=["mobile","pc"]):raise ValueError("invalid compact correction experience")
+    for lod in doc["lods"].values():
+        if any(lod.get(k) not in hashes for k in ("baseline_sha256","candidate_sha256","receipt_sha256")):raise ValueError("teacher proof artifacts absent")
+    return doc
+
 def fetch(plan_path,receipt_dir,repo):
     d=plan_read(plan_path);receipt_dir=external(receipt_dir);receipt_dir.mkdir(exist_ok=False)
-    assets=release_inventory(repo)
+    assets=release_inventory(repo);learned=[]
     for row in d["rows"]:
         name=row["terminal_name"];item=assets.get(name)
         if not item:continue
@@ -206,9 +255,21 @@ def fetch(plan_path,receipt_dir,repo):
             manifest=native.read_json(p)
             if any(not matches_remote(assets.get(f["name"],{}),f) for f in manifest["artifacts"]):
                 raise ValueError("candidate missing or remote digest mismatch")
+            for artifact in manifest["artifacts"]:
+                if artifact.get("kind")!="correction_experience":continue
+                remote=assets[artifact["name"]]
+                if artifact["bytes"]>16384:raise ValueError("experience record exceeds cap")
+                data=gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(remote["id"]))
+                if len(data)!=artifact["bytes"]:raise ValueError("experience record size mismatch")
+                verified=verify_remote_experience(manifest,data,artifact)
+                name="vibe-correction-experience-"+artifact["sha256"]+".json"
+                dest=receipt_dir/name
+                if dest.exists() and dest.read_bytes()!=data:raise ValueError("immutable experience collision")
+                if not dest.exists():dest.write_bytes(data)
+                learned.append({"record":name,"family":verified["family"],"status":verified["status"],"fresh_claim":False})
         except (ValueError,OSError,subprocess.SubprocessError):
             (receipt_dir/(name+".invalid")).write_text("existing immutable receipt could not be verified; no duplicate execution")
-    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() and not (receipt_dir/(r["terminal_name"]+".invalid")).exists() for r in d["rows"])}
+    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() and not (receipt_dir/(r["terminal_name"]+".invalid")).exists() for r in d["rows"]),"recovered_correction_experience":learned}
 def restore(plan_path,receipts,out,repo):
     """Materialize verified previous candidate bytes only in an external
     workspace. This is a proof handoff, never a runtime asset copy."""
@@ -297,10 +358,22 @@ def finish(plan_path,batch_path,history,out):
             if job_bytes+size>row["durable_cap_bytes"] or run_bytes+size>MAX_RUN_BYTES:raise ValueError("durable native candidate byte cap")
             f=collect_blob(out,path,expected,kind,rel);artifacts[name]=f
             job_bytes+=size;run_bytes+=size
+        learning=None
+        if status=="REVIEW_HOLD" and row["species"]=="lobster":
+            try:
+                teacher,decision=learn_completed_lobster(stage,report,out/"correction_memory")
+                size=teacher.stat().st_size
+                if job_bytes+size>row["durable_cap_bytes"] or run_bytes+size>MAX_RUN_BYTES or size>16384:raise ValueError("correction memory durable cap")
+                f=collect_blob(out,teacher,native.digest(teacher),"correction_experience",teacher.name)
+                artifacts[f["name"]]=f;run_bytes+=size;job_bytes+=size
+                learning={"record":teacher.name,"same_source_selection":decision,"fresh_claim":False}
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+                learning={"status":"HOLD","reason":str(e)[:180],"fresh_claim":False}
         record={"schema":SCHEMA,"key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
                 "source_commit":d["source_commit"],"status":status,"job_receipt_sha256":event["job_receipt_sha256"],
                 "candidate_sha256s":output_hashes,"artifacts":list(artifacts.values()),"reason":str(report.get("reason",""))[:500],"adoption":adoption_decision(report),
                 "production_activation":False,"visual_approval":False}
+        if learning is not None:record["correction_experience"]=learning
         p=out/row["terminal_name"];dump(p,record)
         if not terminal_valid(row,p):raise ValueError("terminal schema failed")
         made.append(p.name)
