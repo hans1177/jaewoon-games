@@ -36,7 +36,7 @@ static func _registered_knowledge_model(id: String, exact: String) -> bool:
 	if not row is Dictionary: return false
 	return row.get("asset") == exact and row.get("route") == "knowledge_only" and row.get("status") == "REGISTERED_EXACT" and str(row.get("candidate_sha256", "")).length() == 64 and str(row.get("registration_proof_sha256", "")).length() == 64
 
-func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false) -> bool:
+func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false, review_mode := false) -> bool:
 	var still := false
 	if marine_specimen:
 		var settings: Dictionary = L._load_settings()
@@ -144,7 +144,7 @@ func show_model(path: String, px: int, fit_round_popup := false, marine_specimen
 			var front := inv * Vector3(0, -box.size.y * 0.5 - float(part[1]), float(part[0]))
 			offset = minf(offset, front.y - front.z * limit)
 		cam.v_offset = offset
-	if marine_specimen:
+	if marine_specimen and not review_mode:
 		# Keep the actual rig/clip. Never rewrite animation resources shared with fishing.
 		for node in n.find_children("*", "AnimationPlayer", true, false):
 			var player := node as AnimationPlayer
