@@ -1,0 +1,81 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "kiwi",
+  "reference": "kiwi_reference.png",
+  "reference_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+  "reference_git_blob": "e80f8d0a3906ad0d02b654ec433493eaa6d968de",
+  "bytes": 2111567,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; actual distinct original",
+    "project_original": true,
+    "taxon": "Apteryx mantelli adult",
+    "scope": "representative brown kiwi for broad card label; flightless and reduced hidden wings; exact species not asserted",
+    "raw_original_untouched": true
+  },
+  "canonical_mapping": {
+    "card_id": "pac_kiwi",
+    "runtime_key": "kiwi",
+    "runtime_label_ko": "키위",
+    "source_subject": "Apteryx mantelli adult",
+    "routing": "knowledge_source_only; not existing hunting slot"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "original native pixels; xyxy right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          38,
+          170,
+          1026,
+          823
+        ],
+        "pixels": 304185
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1112,
+          19,
+          1422,
+          447
+        ],
+        "pixels": 87189
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1134,
+          475,
+          1405,
+          1010
+        ],
+        "pixels": 83425
+      }
+    ],
+    "unassigned_major_components": [],
+    "parser_reason": null,
+    "flightless": true,
+    "dorsal_pose": "natural folded reduced wings, no flight",
+    "limit": "Source-native component measurements only; not biological, anatomical or 3D approval. Relative scales inferred."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
