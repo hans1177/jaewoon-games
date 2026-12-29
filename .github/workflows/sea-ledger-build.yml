@@ -53,6 +53,22 @@ on:
     branches: [main]
     paths:
       - 'godot-games/sea-ledger/**'
+      # Exact maker/staging sources excluded from APK and not push-build dependencies.
+      # Schedule and manual creator events are unchanged; any other matched path still builds.
+      - '!godot-games/sea-ledger/docs/VIBE_NATIVE_JOBS.md'
+      - '!godot-games/sea-ledger/tools/birds/galliform_turkey.py'
+      - '!godot-games/sea-ledger/tools/char_design.py'
+      - '!godot-games/sea-ledger/tools/char_sheet_score.py'
+      - '!godot-games/sea-ledger/tools/creature_art.json'
+      - '!godot-games/sea-ledger/tools/interiors/VIBE_INTERIOR_ADAPTER.md'
+      - '!godot-games/sea-ledger/tools/interiors/VIBE_INTERIOR_STAGE.md'
+      - '!godot-games/sea-ledger/tools/interiors/stage_native.gd'
+      - '!godot-games/sea-ledger/tools/interiors/vibe_interior_adapter.py'
+      - '!godot-games/sea-ledger/tools/interiors/vibe_interior_stage.py'
+      - '!godot-games/sea-ledger/tools/people/active_garment_female_sailor.py'
+      - '!godot-games/sea-ledger/tools/vibe_native_batch.py'
+      - '!godot-games/sea-ledger/tools/vibe_native_job.py'
+      - '!godot-games/sea-ledger/tools/vibe_outfit_stage.py'
       - '.github/workflows/sea-ledger-build.yml'
       # 로블록스 원본 규칙·데이터가 바뀌면 동등성·표류 검사를 다시 돈다(공용화)
       - 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/**'
