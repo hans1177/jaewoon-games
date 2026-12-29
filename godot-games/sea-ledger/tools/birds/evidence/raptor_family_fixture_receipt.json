@@ -1,0 +1,3152 @@
+{
+  "schema": "sea-ledger-raptor-fixture-observation-v1",
+  "source_commit": "fbffd003d811a898105d9f25b2a9adc4e534e8f1",
+  "source_family": "large soaring birds",
+  "source_digests": {
+    "seaeagle": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+    "bald_eagle": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+    "condor": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864"
+  },
+  "source_receipt_blobs": {
+    "seaeagle": "915363163891bd717ad45ca63be5541ee80b79d4",
+    "bald_eagle": "ad6f0c46cda25ec6906564eb962d4983578a7439",
+    "condor": "d85638d954cf1a04006946fbf379bcbaf36018c4"
+  },
+  "current_existing_core_blobs": {
+    "compact_galliform_source.py": "e835a84f34b4ee43154f4fa7529b8c15e5e29fcc",
+    "compact_galliform_motion_probe.gd": "7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",
+    "galliform_turkey.py": "a14644a3a503358718b5537e14daa03a59991f52",
+    "turkey_native_mesh.py": "08d1bf52c8468934a14b653b0e4b1a1f6f07bfbb",
+    "fish_gltf.py": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3"
+  },
+  "new_code_sha256": {
+    "source": "eaff6c8caf1e4c617a98a6e6b0db9fe361ff9bbba15a547a6c1ae6b06b92bbda",
+    "profiles": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+    "stage": "5ccdcaeda668f282f701f92a1c204331d9856e06606112cc389548c232c37be3"
+  },
+  "actual_rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "bald_eagle",
+        "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            32,
+            160,
+            683,
+            822
+          ],
+          [
+            1027,
+            23,
+            1254,
+            505
+          ],
+          [
+            714,
+            553,
+            1528,
+            939
+          ]
+        ],
+        "foreground_threshold": 20,
+        "lod": "mobile",
+        "file": "bald_eagle_mobile.glb",
+        "sha256": "d561627b52f95e25260c7b9f8a6d74133a468885efb6793713750492b182122e",
+        "bytes": 832372,
+        "triangles": 4760,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.1534303534303534,
+            "measured_surface_x_m": 0.1756610360090542,
+            "inward_anchor_x_m": 0.1731610360090542,
+            "span_fold_ratio": 0.639344332639619,
+            "chord_fold_ratio": 0.9494114782043998
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.1534303534303534,
+            "measured_surface_x_m": 0.1756610360090542,
+            "inward_anchor_x_m": -0.1731610360090542,
+            "span_fold_ratio": 0.6358790517039029,
+            "chord_fold_ratio": 0.9494114782043998
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4760,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 1496,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 4760
+      },
+      "exact_current_core_replay_sha256": "d561627b52f95e25260c7b9f8a6d74133a468885efb6793713750492b182122e",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.84834522008896,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00171409465838224,
+            "minimum_motion": 0.0496933832764626,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00289402063935995,
+            "minimum_motion": 0.0789896920323372,
+            "pass": true,
+            "seam_m": 1.17804024313273e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000473672203952447,
+            "minimum_motion": 0.020803501829505,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0162061247974634,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0234211422502995,
+            "minimum_motion": 0.41930478811264,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0180769879370928,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0196374151855707,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          }
+        ]
+      },
+      "native48_log_sha256": "d149d2a04a31e87b86cb40abd0fbcae6d40ef832703345b8312733e03d3ff647"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "bald_eagle",
+        "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            32,
+            160,
+            683,
+            822
+          ],
+          [
+            1027,
+            23,
+            1254,
+            505
+          ],
+          [
+            714,
+            553,
+            1528,
+            939
+          ]
+        ],
+        "foreground_threshold": 20,
+        "lod": "pc",
+        "file": "bald_eagle.glb",
+        "sha256": "7948f67d912e8874edcd9adcc879538d772e3ec4c5932fe1b24f7d319973a731",
+        "bytes": 1704972,
+        "triangles": 14064,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.1534303534303534,
+            "measured_surface_x_m": 0.17593247327534442,
+            "inward_anchor_x_m": 0.17343247327534442,
+            "span_fold_ratio": 0.639344332639619,
+            "chord_fold_ratio": 0.9494114782043998
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.1534303534303534,
+            "measured_surface_x_m": 0.17593247327534442,
+            "inward_anchor_x_m": -0.17343247327534442,
+            "span_fold_ratio": 0.6358790517039029,
+            "chord_fold_ratio": 0.9494114782043998
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 14064,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 5712,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 14064
+      },
+      "exact_current_core_replay_sha256": "7948f67d912e8874edcd9adcc879538d772e3ec4c5932fe1b24f7d319973a731",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.84888809919357,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00171409465838224,
+            "minimum_motion": 0.0496933832764626,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00289402063935995,
+            "minimum_motion": 0.0789896920323372,
+            "pass": true,
+            "seam_m": 1.17804024313273e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000473672203952447,
+            "minimum_motion": 0.020803501829505,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0162061247974634,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0234211422502995,
+            "minimum_motion": 0.41930478811264,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0180769879370928,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0196374151855707,
+            "minimum_motion": 0.845596015453339,
+            "pass": true,
+            "seam_m": 0.849030017852783
+          }
+        ]
+      },
+      "native48_log_sha256": "150019beaa1fc5f69a66a8ba9f962bca665e14b91472869725fa71dd5a99113d"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "condor",
+        "source_sha256": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            58,
+            133,
+            661,
+            914
+          ],
+          [
+            968,
+            18,
+            1223,
+            569
+          ],
+          [
+            661,
+            613,
+            1529,
+            985
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "mobile",
+        "file": "condor_mobile.glb",
+        "sha256": "fa74390a8da4938c42acda65f0b8e5d6f588569ebb4357084e8056c5f89abd5e",
+        "bytes": 857468,
+        "triangles": 4760,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.19636363636363635,
+            "measured_surface_x_m": 0.19389354596158884,
+            "inward_anchor_x_m": 0.19139354596158883,
+            "span_fold_ratio": 0.6189929083633771,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.19636363636363635,
+            "measured_surface_x_m": 0.19389354596158884,
+            "inward_anchor_x_m": -0.19139354596158883,
+            "span_fold_ratio": 0.6222084559392906,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4760,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 1496,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 4760
+      },
+      "exact_current_core_replay_sha256": "fa74390a8da4938c42acda65f0b8e5d6f588569ebb4357084e8056c5f89abd5e",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 2.06950175762177,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00219898787327111,
+            "minimum_motion": 0.0636720731854439,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00372158479876816,
+            "minimum_motion": 0.101208820939064,
+            "pass": true,
+            "seam_m": 2.23517417907715e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000554758124053478,
+            "minimum_motion": 0.0243641976267099,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0182062480598688,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0262026637792587,
+            "minimum_motion": 0.469290941953659,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0202103722840548,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0219195690006018,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          }
+        ]
+      },
+      "native48_log_sha256": "da2f7af4878967ff03befd8d0ea6ab5fb594196c3bf69073460cdb9f166b29b2"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "condor",
+        "source_sha256": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            58,
+            133,
+            661,
+            914
+          ],
+          [
+            968,
+            18,
+            1223,
+            569
+          ],
+          [
+            661,
+            613,
+            1529,
+            985
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "pc",
+        "file": "condor.glb",
+        "sha256": "3e4447c03ce6f12a5a33f5ec0c2f0431cbadf6692be9f5a0390f8e2d612d78d1",
+        "bytes": 1764312,
+        "triangles": 14064,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.19636363636363635,
+            "measured_surface_x_m": 0.19531774014517192,
+            "inward_anchor_x_m": 0.19281774014517192,
+            "span_fold_ratio": 0.6189929083633771,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.19636363636363635,
+            "measured_surface_x_m": 0.19531774014517192,
+            "inward_anchor_x_m": -0.19281774014517192,
+            "span_fold_ratio": 0.6222084559392906,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 14064,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 5712,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 14064
+      },
+      "exact_current_core_replay_sha256": "3e4447c03ce6f12a5a33f5ec0c2f0431cbadf6692be9f5a0390f8e2d612d78d1",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 2.07235014438629,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00219898787327111,
+            "minimum_motion": 0.0636720731854439,
+            "pass": true,
+            "seam_m": 3.72529029846191e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00372158479876816,
+            "minimum_motion": 0.101208820939064,
+            "pass": true,
+            "seam_m": 2.23517417907715e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000554758124053478,
+            "minimum_motion": 0.0243641976267099,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0182062406092882,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0262026637792587,
+            "minimum_motion": 0.469290941953659,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0202103722840548,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0219195690006018,
+            "minimum_motion": 0.943902432918549,
+            "pass": true,
+            "seam_m": 0.947616279125214
+          }
+        ]
+      },
+      "native48_log_sha256": "cbc4d5a10caf4ad94087ec58897efbab4a3b5ca3581961e4e1484bf6d85967c3"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "seaeagle",
+        "source_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            31,
+            105,
+            686,
+            893
+          ],
+          [
+            953,
+            19,
+            1236,
+            547
+          ],
+          [
+            704,
+            600,
+            1518,
+            986
+          ]
+        ],
+        "foreground_threshold": 20,
+        "lod": "mobile",
+        "file": "seaeagle_mobile.glb",
+        "sha256": "6aaffad77191567d9853d18bd41900bca8254c1586a9f37c229f86a87baed2b5",
+        "bytes": 875500,
+        "triangles": 4760,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.16364326375711574,
+            "measured_surface_x_m": 0.20244708256193855,
+            "inward_anchor_x_m": 0.19994708256193855,
+            "span_fold_ratio": 0.6211170754396772,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.16364326375711574,
+            "measured_surface_x_m": 0.20244708256193855,
+            "inward_anchor_x_m": -0.19994708256193855,
+            "span_fold_ratio": 0.6577560040470738,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 4760,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 1496,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 64,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 48,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 512,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 4760
+      },
+      "exact_current_core_replay_sha256": "6aaffad77191567d9853d18bd41900bca8254c1586a9f37c229f86a87baed2b5",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.74398410320282,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00185880693607032,
+            "minimum_motion": 0.0540308319032192,
+            "pass": true,
+            "seam_m": 8.33000246558413e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00313865579664707,
+            "minimum_motion": 0.0858865231275558,
+            "pass": true,
+            "seam_m": 8.33000246558413e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000443640514276922,
+            "minimum_motion": 0.0194848105311394,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0148859145119786,
+            "minimum_motion": 0.742986083030701,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0214239470660686,
+            "minimum_motion": 0.364311575889587,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0165241900831461,
+            "minimum_motion": 0.742986083030701,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.017922168597579,
+            "minimum_motion": 0.742986083030701,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          }
+        ]
+      },
+      "native48_log_sha256": "e0bf3ad40b4acceabd6b2f7921ce9fac32e79d4d95bee3cf22f80a8eb02f539e"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-raptor-family-candidate-v1",
+        "species": "seaeagle",
+        "source_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+        "profile_sha256": "c28b9a8cada75c44f0f8db5281ff1148c005282bde15f959680530cfde3edcfd",
+        "source_panels": [
+          [
+            31,
+            105,
+            686,
+            893
+          ],
+          [
+            953,
+            19,
+            1236,
+            547
+          ],
+          [
+            704,
+            600,
+            1518,
+            986
+          ]
+        ],
+        "foreground_threshold": 20,
+        "lod": "pc",
+        "file": "seaeagle.glb",
+        "sha256": "916a421525375309d4a9211f2bdc39f97eb42b92d3c188499343f834a261f5e3",
+        "bytes": 1817768,
+        "triangles": 14064,
+        "joints": 39,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "parts": 35,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [
+          {
+            "wing": "L",
+            "original_shoulder_x_m": 0.16364326375711574,
+            "measured_surface_x_m": 0.2023564570234269,
+            "inward_anchor_x_m": 0.1998564570234269,
+            "span_fold_ratio": 0.6211170754396772,
+            "chord_fold_ratio": 1
+          },
+          {
+            "wing": "R",
+            "original_shoulder_x_m": -0.16364326375711574,
+            "measured_surface_x_m": 0.2023564570234269,
+            "inward_anchor_x_m": -0.1998564570234269,
+            "span_fold_ratio": 0.6577560040470738,
+            "chord_fold_ratio": 1
+          }
+        ],
+        "source_anatomy": "exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "measured_issues": [],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 14064,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "compact source bird",
+              "primitive": 0,
+              "triangles": 5712,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 1,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 2,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 3,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 4,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 5,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 6,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 7,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 8,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 9,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 10,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 11,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 12,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 13,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 14,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 15,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 16,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 17,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 18,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 19,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 20,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 21,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 22,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 23,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 24,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 25,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 26,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 27,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 28,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 29,
+              "triangles": 96,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 30,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 31,
+              "triangles": 72,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 32,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 33,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "compact source bird",
+              "primitive": 34,
+              "triangles": 1920,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        },
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Fly_Takeoff",
+          "Fly_Flap",
+          "Fly_Glide",
+          "Fly_Land",
+          "Flee_Start"
+        ],
+        "joints": 39,
+        "triangles": 14064
+      },
+      "exact_current_core_replay_sha256": "916a421525375309d4a9211f2bdc39f97eb42b92d3c188499343f834a261f5e3",
+      "actual_native48": {
+        "bones": 39,
+        "deployed_wing_span_m": 1.74380284547806,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00185880693607032,
+            "minimum_motion": 0.0540308319032192,
+            "pass": true,
+            "seam_m": 8.33000246558413e-9
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00313865579664707,
+            "minimum_motion": 0.0858865231275558,
+            "pass": true,
+            "seam_m": 8.33000246558413e-9
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000443640514276922,
+            "minimum_motion": 0.0194848105311394,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Takeoff",
+            "driven_bones": 2,
+            "max_step_m": 0.0148859145119786,
+            "minimum_motion": 0.74298620223999,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          },
+          {
+            "clip": "Fly_Flap",
+            "driven_bones": 2,
+            "max_step_m": 0.0214239452034235,
+            "minimum_motion": 0.364311575889587,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Glide",
+            "driven_bones": 2,
+            "max_step_m": 0,
+            "minimum_motion": 0,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Fly_Land",
+            "driven_bones": 2,
+            "max_step_m": 0.0165241844952106,
+            "minimum_motion": 0.74298620223999,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          },
+          {
+            "clip": "Flee_Start",
+            "driven_bones": 2,
+            "max_step_m": 0.0179221630096436,
+            "minimum_motion": 0.74298620223999,
+            "pass": true,
+            "seam_m": 0.775394260883331
+          }
+        ]
+      },
+      "native48_log_sha256": "e15d846198086a77e1e7d377fc8b6bfe2d9305ee15be85fb612f12eb1f33cb69"
+    }
+  ],
+  "observation": "Six actual GLBs with deterministic byte-identical replay against exact current committed core. Existing initial steep leg profile refused; bounded inferred hock bend allowed all measured gait targets. Pale white feather/ruff/tail recovered by exact threshold-specific source masks. Condor uses its own exact source and bare neck/crest silhouette, not eagle source. Current 4.8 official headless actual 60/60 motion checks; target4.3, game rendering, actual play, dispatcher identity/registration integration and live activation not yet verified. Source-wing gap/hidden depth and toe morphology remain creative candidate, not anatomical or physical printability approval.",
+  "visual_approval": false,
+  "production_activation": false
+}
