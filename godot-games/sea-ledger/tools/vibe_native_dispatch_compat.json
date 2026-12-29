@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
-      "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      "blob": "5596d3ccf02c29bde6d512780022b998e69cc946",
+      "sha256": "1b39d524630a1d7323abc1cbcedd293c640a03ebe2ab5a23ea8d345116e37475"
     },
     "families": {
       "stingray": {
@@ -107,8 +107,37 @@
           "blob": "45b366bba7734e091b98243114efea9571b109cb",
           "sha256": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
         }
+      },
+      "dugong": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "manatee": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "flamingo": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "cflamingo": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "stork": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "octopus": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5",
+        "nested_batch": {
+          "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
+          "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+        }
+      },
+      "lobster_spiny": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5",
+        "nested_batch": {
+          "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
+          "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+        }
       }
     },
-    "review": "Exact additive trusted marine and wading profiles; previous unchanged marine/bird batch identities retained, no registered recook or live overwrite. Verified source identity is retained on deterministic early HOLD; invalid receipt quarantine changes no model generation branch."
+    "review": "Exact additive trusted marine and wading profiles; previous unchanged marine/bird batch identities retained, no registered recook or live overwrite. Verified source identity is retained on deterministic early HOLD; invalid receipt quarantine changes no model generation branch. Exact flamingo composite source transform variant and sparse parent evidence; existing other family dispatch identities preserved, no recook."
   }
 }

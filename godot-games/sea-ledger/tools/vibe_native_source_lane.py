@@ -210,6 +210,9 @@ def plan(out,external_queue=None):
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
     dump(out/"plan.json",doc)
+    # Bound source-lane diagnostics in the existing job logs. No new check.
+    holds=[{"species":x.get("species"),"reason":str(x.get("reason",""))[:180]} for x in scan if x.get("status")=="HOLD" and x.get("species") in batch.FAMILY_BIRDS|batch.FAMILY_FISH]
+    print("Vibe trusted family discovery holds: "+json.dumps(holds[:32],ensure_ascii=False),file=sys.stderr)
     return doc
 def plan_read(path):
     d=native.read_json(path)
@@ -456,6 +459,7 @@ def select(plan_path,receipts,out):
         rows.append({"job":str((plan_path.parent/row["job"]).resolve())})
         decisions.append({"key":row["key"],"species":row["species"],"status":"PENDING","reserved_bytes":cap,"recipe_family":row.get("recipe_family")})
     dump(out,{"schema":batch.QUEUE_SCHEMA,"jobs":rows})
+    print("Vibe source queue decisions: "+json.dumps([{"species":x["species"],"status":x["status"]} for x in decisions],ensure_ascii=False),file=sys.stderr)
     return {"pending":len(rows),"decisions":decisions,"reserved_bytes":reserved}
 def adoption_decision(report):
     """Callable fail-closed gate for existing candidate publisher; no auto-positive

@@ -37,7 +37,14 @@ def identity(job,jobpath,source_commit):
   for path,e in expected:
    if e.get("path")!=path:raise ValueError("wrong composite parent")
    want={"sha256":e["sha256"],"blob":e["git_blob"]}
-   actual=shared.committed(path,source_commit)
+   fp=GAME/path
+   if not fp.exists() and not fp.is_symlink() and path.startswith("tools/beasts/ref/"):
+    full=fp.relative_to(ROOT).as_posix()
+    if shared.git("ls-files","-v","--",full)!="S "+full or shared.git("rev-parse",source_commit+":"+full)!=want["blob"]:raise ValueError("wading sparse parent identity mismatch")
+    raw=subprocess.check_output(["git","-C",str(ROOT),"cat-file","blob",want["blob"]],timeout=15)
+    if len(raw)!=e["bytes"] or hashlib.sha256(raw).hexdigest()!=want["sha256"]:raise ValueError("wading sparse parent hash mismatch")
+    actual=want
+   else:actual=shared.committed(path,source_commit)
    if actual!=want:raise ValueError("changed source parent")
    files[path]=actual
   if prov["assembly"].get("interpolation")!="none, no resize or recolor":raise ValueError("unsupported source composition")

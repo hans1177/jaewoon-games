@@ -5,8 +5,8 @@
     "sha256": "98ec9b01e004e9d9adaccd001a9e6971062eb66e98d18a4aa993a32bcfb05d70"
   },
   "to": {
-    "blob": "0c333ddb6adce1635998544caa179de11e56c2ef",
-    "sha256": "99e0f4618417e9b5e2af43bacff85754a7bba04aeb854ca96440f06db1210e9f"
+    "blob": "c6efcd52c0f94872f4db584da010cbf6b63e39e2",
+    "sha256": "1a9027aacfb1c553809b72f040e8da23bf8dc80d78f833418cf030944cb39848"
   },
   "profiles": {
     "blob": "29b4cb0b7e288a1bae224ad1e5352c716bbc65a5",
@@ -22,6 +22,23 @@
       "sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636"
     }
   },
-  "prior_duck_terminal_sha256": "f5ad0518c1038287425f42a8db36fa262be09c1c4fc0a7b360e06fe3c0879598",
-  "prior_duck_terminal_json": "{\"adoption\":{\"production_activation\":false,\"reasons\":[\"COMMON_PRODUCER_HOLD\",\"EXACT_SOURCE_SEMANTICS_NOT_VERIFIED\",\"ACTUAL_NATIVE_RENDER_NOT_VERIFIED\",\"VISUAL_QUALITY_NOT_VERIFIED\",\"NATIVE43_MOTION_NOT_FULLY_VERIFIED\",\"INDEPENDENT_VERIFIED_BIRD_RAY_PROMOTION_CONTRACT_NOT_INSTALLED\"],\"status\":\"HOLD\",\"visual_approval\":false},\"artifacts\":[{\"bytes\":758,\"kind\":\"job_receipt\",\"name\":\"vibe-native-blob-9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746.json\",\"sha256\":\"9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746\",\"source_artifact\":\"job_receipt.json\"}],\"candidate_sha256s\":[],\"job_receipt_sha256\":\"9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746\",\"key\":\"6483956c191ee7a06b78d38af83d103e80a7801a884f79c189effd443915bd0f\",\"production_activation\":false,\"reason\":\"waterfowl producer has no actual pc candidate\",\"schema\":\"sea-ledger-vibe-source-terminal-v2\",\"source_commit\":\"e87e2e1c3582609494bd6aae4a3e9a4f57edeb3b\",\"source_sha256\":\"511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc\",\"species\":\"duck\",\"status\":\"HOLD\",\"visual_approval\":false}"
+  "prior_duck_terminal_sha256": "43b517cd49a293f299199903274dcf46f3ae1c4fe6030d29a5487ec1f090a7cd",
+  "prior_duck_terminal_json": "{\"adoption\":{\"production_activation\":false,\"reasons\":[\"COMMON_PRODUCER_HOLD\",\"EXACT_SOURCE_SEMANTICS_NOT_VERIFIED\",\"ACTUAL_NATIVE_RENDER_NOT_VERIFIED\",\"VISUAL_QUALITY_NOT_VERIFIED\",\"NATIVE43_MOTION_NOT_FULLY_VERIFIED\",\"INDEPENDENT_VERIFIED_BIRD_RAY_PROMOTION_CONTRACT_NOT_INSTALLED\"],\"status\":\"HOLD\",\"visual_approval\":false},\"artifacts\":[{\"bytes\":896,\"kind\":\"job_receipt\",\"name\":\"vibe-native-blob-124e063c9c9a261029469cd3f34220e9acf8f82d2634d9f79cf9577856a493f7.json\",\"sha256\":\"124e063c9c9a261029469cd3f34220e9acf8f82d2634d9f79cf9577856a493f7\",\"source_artifact\":\"job_receipt.json\"}],\"candidate_sha256s\":[],\"job_receipt_sha256\":\"124e063c9c9a261029469cd3f34220e9acf8f82d2634d9f79cf9577856a493f7\",\"key\":\"a6dec1a659e24f38bb7166507d1f94a45f8ee615f0534b28384635f4a0ab41fa\",\"production_activation\":false,\"reason\":\"waterfowl no actual valid requested candidate\",\"schema\":\"sea-ledger-vibe-source-terminal-v2\",\"source_commit\":\"c149a106eeac96fb594c09e109da21aaeba64335\",\"source_sha256\":\"511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc\",\"species\":\"duck\",\"status\":\"HOLD\",\"visual_approval\":false}",
+  "producer_from": {
+    "blob": "4e77d7688f55f72836404eaabfb353212f1efd62",
+    "sha256": "6bd718f9765f4839c19da2fa310ab342af815b203668b5ab10eaeccf392a8345"
+  },
+  "producer_to": {
+    "blob": "8336d6cbc742e27b614f0b6c59b8367e2f96cb77",
+    "sha256": "61f10554b97d9f68aa8df80172b82d19d7cb711272911413af4b72d30495a1e3"
+  },
+  "measured_source_correction": {
+    "method": "Exact existing producer front mask and bill ROI, 1536x1024 normalized image; no mesh generation",
+    "old_head_pixels": 7672,
+    "old_body_pixels": 48750,
+    "recovered_joined_pixels": 62406,
+    "bill_roi_valid_rows": 71,
+    "front_bill_width_px": 69,
+    "scope": "Muscovy frontal region only; strict measured component containment, area growth bound, no broader threshold relaxation"
+  }
 }

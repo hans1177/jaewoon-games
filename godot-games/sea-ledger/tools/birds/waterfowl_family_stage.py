@@ -32,7 +32,7 @@ def source_parent(proof,expected,commit,allow_sparse=False):
  return actual
 def scoped_retry_policy(files,sp,src,source_commit):
  policy=shared.committed(RETRY_POLICY,source_commit);d=native.read_json(GAME/RETRY_POLICY)
- if d.get("schema")!="sea-ledger-waterfowl-retry-policy-v1" or d.get("to")!=files[SELF] or d.get("profiles")!=files[PROFILE]:raise ValueError("exact waterfowl retry recipe identity mismatch")
+ if d.get("schema")!="sea-ledger-waterfowl-retry-policy-v1" or d.get("to")!=files[SELF] or d.get("profiles")!=files[PROFILE] or d.get("producer_to")!=files[PRODUCER]:raise ValueError("exact waterfowl retry recipe identity mismatch")
  previous=d["from"]
  if not re.fullmatch(r"[0-9a-f]{40}",previous.get("blob","")) or not re.fullmatch(r"[0-9a-f]{64}",previous.get("sha256","")):raise ValueError("invalid previous wrapper identity")
  if sp in ("goose","wildduck"):
@@ -40,16 +40,19 @@ def scoped_retry_policy(files,sp,src,source_commit):
   # source/profile reviewed in the committed compatibility policy.
   if d["unchanged_sources"].get(sp)!=src:raise ValueError("waterfowl unchanged source identity mismatch")
   files[SELF]=previous
+  # The reviewed producer change is exclusively Muscovy front continuity;
+  # the exact older producer identity remains for these unchanged sources.
+  files[PRODUCER]=d["producer_from"]
   return None
  raw=d["prior_duck_terminal_json"];prior=json.loads(raw)
  if (sp!="duck" or d.get("prior_duck_terminal_sha256")!=hashlib.sha256(raw.encode()).hexdigest()
      or prior.get("schema")!="sea-ledger-vibe-source-terminal-v2" or prior.get("species")!=sp or prior.get("source_sha256")!=src["sha256"]
-     or prior.get("status")!="HOLD" or prior.get("reason")!="waterfowl producer has no actual pc candidate"
+     or prior.get("status")!="HOLD" or prior.get("reason")!="waterfowl no actual valid requested candidate"
      or prior.get("candidate_sha256s")!=[] or any(prior.get(k) is not False for k in ("visual_approval","production_activation"))
      or not re.fullmatch(r"[0-9a-f]{64}",prior.get("key","")) or not re.fullmatch(r"[0-9a-f]{64}",prior.get("job_receipt_sha256",""))):
   raise ValueError("exact prior duck bounded retry proof mismatch")
  files[RETRY_POLICY]=policy
- return {"requested_lods":["mobile"],"prior_key":prior["key"],"prior_terminal_sha256":d["prior_duck_terminal_sha256"],"reason":prior["reason"]}
+ return {"requested_lods":["mobile"],"prior_key":prior["key"],"prior_terminal_sha256":d["prior_duck_terminal_sha256"],"reason":prior["reason"],"measured_correction":"muscovy_front_mask_continuity"}
 def identity(job,jobpath,source_commit):
  sp=job.get("species")
  if sp not in SUPPORTED or job.get("kind")!="missing_knowledge" or job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("unsupported exact waterfowl species")
@@ -133,7 +136,12 @@ def run(job,jobpath,out,report,key,timeout):
  rows=[];outputs=[];missing=[]
  for row in d["outputs"]:
   b=row.get("best_candidate");lod=row["lod"]
-  if not b:missing.append({"lod":lod,"reason":"NO_ACTUAL_CANDIDATE"});continue
+  if not b:
+   diagnostics=[]
+   for attempt in row.get("attempts",[])[:3]:
+    reason=str(attempt.get("reason",""))[-500:];reason=re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._-]+",r"\1[redacted]",reason);reason=re.sub(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+","[redacted]",reason)
+    diagnostics.append({"attempt":attempt.get("attempt"),"status":attempt.get("status"),"reason":reason})
+   missing.append({"lod":lod,"reason":"NO_ACTUAL_CANDIDATE","producer_diagnostics":diagnostics,"producer_index_sha256":sha(index)});continue
   p=native.within(stage,b["file"]);rp=native.within(stage,p.with_suffix(".receipt.json").name);r=native.read_json(rp)
   if r.get("source_reference_sha256")!=input_layout["producer_input_sha256"] or r.get("species")!=sp or r.get("lod")!=lod or r.get("sha256")!=b["sha256"] or r.get("producer_sha256")!=key["implementation"] or r.get("status")!="BUILD_UNREVIEWED_HOLD":raise ValueError("waterfowl candidate receipt mismatch")
   actual=native.check_bird_file(p,b["sha256"],lod)
