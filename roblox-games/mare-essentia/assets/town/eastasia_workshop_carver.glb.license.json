@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_workshop_carver",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 157912,
+  "triangles": 396,
+  "sourceSha256": "ad74852a0c718cf1f2d3e06ea1a9cf6859d94d1f6aaf17cdde97e03da5912906",
+  "sha256": "ad74852a0c718cf1f2d3e06ea1a9cf6859d94d1f6aaf17cdde97e03da5912906",
+  "sourceGitBlobSha1": "cf87f429f3929dcc0eb6daf5f9bc4b9d8a65b5c8",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "c7031f2b0b376aef17a45aa17fe9c4ba13d288d5",
+  "workflowRun": "52611998589",
+  "params": {
+    "port": "eastasia",
+    "style": "eastasia",
+    "kind": "workshop_carver"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 396,
+    "bytes": 157912
+  }
+}
