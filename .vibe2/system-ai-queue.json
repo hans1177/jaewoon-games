@@ -458350,14 +458350,49 @@
       "impactComponents": null,
       "createdAt": "2026-12-29T23:12:30.628Z",
       "updatedAt": "2026-12-29T23:12:30.628Z"
+    },
+    {
+      "id": "sys-qa-source-sync-6a16c331b5892d540dc22577",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/raptor_family_stage.py",
+        "godot-games/sea-ledger/tools/birds/seabird_family_source.py",
+        "godot-games/sea-ledger/tools/birds/seabird_family_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:74cb0b80bcb6fd1e25c7aa75b4aedbeaea9f9c81",
+        "qa-auto-source-head:b6706ee104c8ea63060d2dbb4f27c823b3748910",
+        "qa-auto-source-blob:34723da340aac2754799f43d20a1a4bf5cf90b23:godot-games/sea-ledger/tools/birds/raptor_family_stage.py",
+        "qa-auto-source-blob:2a44cb293902812f4144e5365d6b3d1063168792:godot-games/sea-ledger/tools/birds/seabird_family_source.py",
+        "qa-auto-source-blob:d8e0d42a6d80722946af6a5544f96c806c904d56:godot-games/sea-ledger/tools/birds/seabird_family_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51200548231",
-      "head": "ab6ed3430004b886fd42d05bc71c72892b4d0505",
-      "createdAt": "2026-12-22T23:43:36.000Z"
-    },
     {
       "runId": "51218895231",
       "head": "e0af891b1514b89455b0b5622b24493274c9cff2",
@@ -461907,6 +461942,16 @@
       "runId": "52523241505",
       "head": "78966cb72c94b5960908521cc86543fafcc44b4e",
       "createdAt": "2026-12-29T12:44:07.000Z"
+    },
+    {
+      "runId": "52529262701",
+      "head": "74cb0b80bcb6fd1e25c7aa75b4aedbeaea9f9c81",
+      "createdAt": "2026-12-29T13:19:37.000Z"
+    },
+    {
+      "runId": "52529699171",
+      "head": "b6706ee104c8ea63060d2dbb4f27c823b3748910",
+      "createdAt": "2026-12-29T13:22:08.000Z"
     },
     {
       "runId": "52531070707",
