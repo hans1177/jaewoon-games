@@ -15,6 +15,7 @@ func _ready() -> void:
 	h.position = pt(Vector2(66, 44))
 	add_child(h)
 	_shelf()
+
 	_party.call_deferred()
 
 func _party() -> void:   # 새로 다 채운 쪽·권을 축하한다
@@ -47,6 +48,16 @@ func _mid(s: String, px: int, c: Color, at_: Rect2, on: Control, head := false) 
 func _shelf() -> void:
 	land = ""
 	var b := _clear()
+	var review := UISkin.button(load("res://scripts/asset_review.gd").title_text(), "paper", Vector2(190, 46) * maxf(u, 0.72))
+	review.position = pt(Vector2(1000, 46))
+	review.add_theme_font_size_override("font_size", maxi(16, int(18 * u)))
+	b.add_child(review)
+	review.pressed.connect(func():
+		if top.get_node_or_null("AssetReview"): return
+		var modal = load("res://scripts/asset_review.gd").new()
+		modal.name = "AssetReview"
+		top.add_child(modal)
+		modal.setup(u))
 	var all: Array = Album.LANDS + ["lost"]
 	var sum := [0, 0]
 	for i in all.size():
@@ -176,6 +187,10 @@ func _open(l: String, f := "", p := 0) -> void:
 
 # ---------- 한 장 들여다보기 ----------
 func go_back() -> void:
+	var review := top.get_node_or_null("AssetReview")
+	if review:
+		review.queue_free()
+		return
 	var detail := top.get_node_or_null("Detail")
 	if detail: detail.queue_free()
 	elif land != "": _shelf()
