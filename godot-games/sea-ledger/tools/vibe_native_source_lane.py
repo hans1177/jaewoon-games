@@ -21,6 +21,7 @@ def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
+MOTION_TERMINAL=re.compile(r"^vibe-native-motion-[0-9a-f]{64}\.json$")
 EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-f]{64}\.json$")
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
@@ -31,7 +32,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd","tools/vibe_native_dispatch_compat.json",
  "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
  "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
- "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py",
+ "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py","tools/fish/vibe_dolphin_motion_recheck.py",
  "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
@@ -188,7 +189,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
