@@ -235,7 +235,7 @@ func setup(u: float) -> void:
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_child(controls)
-	for info in [["−", -8.0], ["+", 8.0]]:
+	for info in [["-", -8.0], ["+", 8.0]]:
 		var b: Button = UISkin.button(info[0], "paper", Vector2(75, 48) * scale_ui)
 		controls.add_child(b)
 		b.pressed.connect(func():
