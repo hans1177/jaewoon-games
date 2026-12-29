@@ -8974,26 +8974,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "8de09d8d8c54d3d3789be3e82e5388b07d2bd451",
+     "sourceRevision": "f9c5f378a26e44fc909ceaff9f2bb0baac48ac17",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
+      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
       "frameSha256": [
-       "6e0516467226451a2405f17237c2f80a78c52be481c9d32162270985449bd4c7",
-       "e720306c49511d6113362b53132a33a8632bad1e3c31c986efb1440caaf9b3d8",
-       "6c359d49f626f6079d8fa218f11b5ad3cc537f1c2086a6d9773f7c84bf423135"
+       "c83de1ae943669483ab48f2c4e08a1714ee821e4b0a0acdb1c4986d779f4c4ec",
+       "02689d29777fb5b7643907b3572f1ca2e78ec5d53519e8afdbf76f5bd2c66e13",
+       "160e186669de2e82f64338e597c9a62e7e41ad8ee75313efb2545d95e6fa3078"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "6e0516467226451a2405f17237c2f80a78c52be481c9d32162270985449bd4c7",
-      "e720306c49511d6113362b53132a33a8632bad1e3c31c986efb1440caaf9b3d8",
-      "6c359d49f626f6079d8fa218f11b5ad3cc537f1c2086a6d9773f7c84bf423135"
+      "c83de1ae943669483ab48f2c4e08a1714ee821e4b0a0acdb1c4986d779f4c4ec",
+      "02689d29777fb5b7643907b3572f1ca2e78ec5d53519e8afdbf76f5bd2c66e13",
+      "160e186669de2e82f64338e597c9a62e7e41ad8ee75313efb2545d95e6fa3078"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9002,7 +9002,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "c83de1ae943669483ab48f2c4e08a1714ee821e4b0a0acdb1c4986d779f4c4ec",
+       "bytes": 285089
+      },
+      {
+       "name": "rear.png",
+       "sha256": "02689d29777fb5b7643907b3572f1ca2e78ec5d53519e8afdbf76f5bd2c66e13",
+       "bytes": 274869
+      },
+      {
+       "name": "side.png",
+       "sha256": "160e186669de2e82f64338e597c9a62e7e41ad8ee75313efb2545d95e6fa3078",
+       "bytes": 277192
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -9113,7 +9150,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -130914,7 +130951,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -137074,18 +137111,14 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52612943664",
-   "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+   "runId": "52614883710",
+   "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
-   "sceneDatasetSources": {
-    "pacific_house_1": "NO_CC0_DATASET_MATCH",
-    "malabar_house_1": "NO_CC0_DATASET_MATCH",
-    "swahili_house_1": "NO_CC0_DATASET_MATCH"
-   },
+   "sceneDatasetSources": {},
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 2,
+   "downloadAttempts": 0,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
@@ -137101,6 +137134,7 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
