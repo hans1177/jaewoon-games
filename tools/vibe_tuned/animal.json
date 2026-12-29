@@ -1,10 +1,30 @@
 {
  "insect_stag_beetle": {
-  "gemini": null,
+  "base": {
+   "abd_r": 0.16,
+   "antenna": 0.12,
+   "head_r": 0.09,
+   "mandible": 0.32,
+   "stance": 0.14,
+   "thorax_r": 0.14
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Mandibles could be larger and more distinct",
+    "Thorax proportions feel slightly rounded compared to a true stag beetle"
+   ]
+  },
   "history": [
    {
     "after": 83.2,
     "before": 81.6
+   },
+   {
+    "after": 83.2,
+    "before": 83.2
    }
   ],
   "params": {
@@ -12,8 +32,300 @@
    "stance": 0.1238,
    "thorax_r": 0.1537
   },
+  "plan": "hexa",
+  "round": 2,
+  "score": 83.2,
+  "tabu": [
+   [
+    "mandible",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "mandible",
+    1
+   ]
+  ]
+ },
+ "insect_stick_insect": {
+  "base": {
+   "abd_r": 0.03,
+   "antenna": 0.4,
+   "head_r": 0.04,
+   "leg_r": 0.01,
+   "stance": 0.14,
+   "thorax_r": 0.03
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Antennae are missing or indistinct",
+    "Leg proportions and attachment points look slightly off for a stick insect"
+   ]
+  },
+  "history": [
+   {
+    "after": 64.4,
+    "before": 64.4
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
   "round": 1,
-  "score": 83.2
+  "score": 64.4,
+  "tabu": [
+   [
+    "antenna",
+    1
+   ],
+   [
+    "leg_r",
+    1
+   ],
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "leg_r",
+    -1
+   ],
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "leg_r",
+    1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ]
+  ]
+ },
+ "insect_termite_soldier": {
+  "base": {
+   "abd_r": 0.11,
+   "antenna": 0.15,
+   "head_r": 0.12,
+   "mandible": 0.28,
+   "stance": 0.14,
+   "thorax_r": 0.07
+  },
+  "donor": [
+   "antenna",
+   "stance",
+   "thorax_r"
+  ],
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "mandibles are extremely large and looped resembling pinchers too much",
+    "antennae are very short compared to head size"
+   ]
+  },
+  "history": [
+   {
+    "after": 59.2,
+    "before": 59.2
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 59.2,
+  "tabu": [
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "stance",
+    1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ]
+  ]
+ },
+ "insect_worker_ant": {
+  "base": {
+   "abd_r": 0.12,
+   "antenna": 0.3,
+   "head_r": 0.1,
+   "mandible": 0.12,
+   "stance": 0.18,
+   "thorax_r": 0.07
+  },
+  "donor": null,
+  "gemini": {
+   "after": 8,
+   "before": 8,
+   "issues": [
+    "Antenna shape could be more bent or segmented",
+    "Mandibles are a bit simplified"
+   ]
+  },
+  "history": [
+   {
+    "after": 82.0,
+    "before": 82.0
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 82.0,
+  "tabu": [
+   [
+    "antenna",
+    1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    1
+   ]
+  ]
  },
  "pred_grey_wolf": {
   "gemini": null,
