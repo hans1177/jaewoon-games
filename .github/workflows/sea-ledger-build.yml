@@ -630,8 +630,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: godot-games/sea-ledger/tools
-          sparse-checkout-cone-mode: true
+          sparse-checkout: |
+            godot-games/sea-ledger/tools
+            godot-games/sea-ledger/data/life.json
+            godot-games/sea-ledger/assets/beasts/beasts.json
+          sparse-checkout-cone-mode: false
       - name: Restore image model cache
         uses: actions/cache@v4
         with:

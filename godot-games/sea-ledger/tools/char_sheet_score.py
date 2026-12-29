@@ -43,6 +43,61 @@ def score(path):
     return {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()}
 
 
+def creature_score(png):
+    """동물 베이크용 상단 측면과 하단 두 칸 검사. 방향·해부학 최종 승인과 구분한다."""
+    import numpy as np
+    from PIL import Image
+    try:
+        with Image.open(png) as im:
+            if im.format != 'PNG' or im.size != (512, 512):
+                return 0., ['resolution']
+            rgba = np.asarray(im.convert('RGBA'))
+    except (OSError, ValueError):
+        return 0., ['decode']
+    if rgba[:, :, 3].min() != 255:
+        return 0., ['alpha']
+    a = rgba[:, :, :3].astype(np.float32)
+    edge = np.vstack((a[:5], a[-5:], a[:, :5].transpose(1, 0, 2), a[:, -5:].transpose(1, 0, 2)))
+    bg = np.median(edge, axis=(0, 1))
+    fg = np.abs(a - bg).max(2) > 38
+    reasons, panels, heights, detail = [], [], [], []
+    if bg.min() < 145 or np.abs(edge - bg).mean() > 12:
+        reasons.append('background')
+    for name, rows, cols in [('side', slice(256), slice(None)),
+                             ('front', slice(256, None), slice(256)),
+                             ('rear', slice(256, None), slice(256, None))]:
+        m = fg[rows, cols]
+        y, x = np.where(m)
+        if m.mean() < .055 or m.mean() > .72:
+            reasons.append(name + '_coverage')
+            continue
+        if any(b.sum() >= 6 for b in (m[:3], m[-3:], m[:, :3], m[:, -3:])):
+            reasons.append(name + '_clipped')
+        w, h = int(np.ptp(x)) + 1, int(np.ptp(y)) + 1
+        if h < 115 or w < m.shape[1] * .18:
+            reasons.append(name + '_size')
+        heights.append(h)
+        g = a[rows, cols].mean(2)
+        lap = np.abs(4*g[1:-1,1:-1] - g[:-2,1:-1] - g[2:,1:-1] - g[1:-1,:-2] - g[1:-1,2:])
+        inner = m[1:-1,1:-1] & m[:-2,1:-1] & m[2:,1:-1] & m[1:-1,:-2] & m[1:-1,2:]
+        sharp = float(lap[inner].mean()) if inner.any() else 0.
+        if sharp < 3:
+            reasons.append(name + '_blur')
+        detail.append(min(1., sharp / 22))
+        crop = g[y.min():y.max()+1, x.min():x.max()+1]
+        panels.append(np.asarray(Image.fromarray(crop).resize((64, 64))))
+    if len(panels) == 3:
+        if min(heights) < .70 * max(heights):
+            reasons.append('scale')
+        for i, panel in enumerate(panels):
+            for other in panels[:i]:
+                if min(np.abs(panel - v).mean() for v in (other, other[:, ::-1])) < 7:
+                    reasons.append('duplicate')
+    if reasons:
+        return 0., sorted(set(reasons))
+    return round(.5 * min(heights) / max(heights) + .5 * min(detail), 4), []
+
+
 if __name__ == '__main__':
     for p in sys.argv[1:]:
         print(p.split('/')[-1], score(p))
