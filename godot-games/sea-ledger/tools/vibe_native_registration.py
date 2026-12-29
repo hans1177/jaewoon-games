@@ -257,10 +257,23 @@ def runtime_probe(candidate,id,registry,out,commit):
     (out/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated exact knowledge registration"\nrun/main_scene="res://proof.tscn"\n[autoload]\nGameState="*res://state.gd"\nL="*res://local.gd"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
     env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
     logs=[]
-    for name,args in (("import",["--headless","--path",str(out),"--editor","--import","--quit"]),
-                      ("route",["--headless","--path",str(out),"--",id])):
+    for name,args in (("import",["--headless","--audio-driver","Dummy","--path",str(out),"--editor","--import","--quit"]),
+                      ("route",["--headless","--audio-driver","Dummy","--path",str(out),"--",id])):
         r=subprocess.run([str(engine),*args],capture_output=True,text=True,timeout=90,env=env);log=out/(name+".log");log.write_text(r.stdout+"\n"+r.stderr)
-        if r.returncode!=0 or any(x in log.read_text() for x in ("ERROR:","WARNING:")):raise ValueError("actual native registration runtime fixture failed/warned "+name)
+        raw=r.stdout+"\n"+r.stderr
+        if r.returncode!=0 or any(x in raw for x in ("ERROR:","WARNING:")):
+            # The previous run lost the only actual failure reason. Emit
+            # bounded diagnostic lines to stderr (stdout is reserved JSON).
+            # Never downgrade unknown warnings/errors or print credentials.
+            lines=raw.splitlines();indices=set()
+            for i,line in enumerate(lines):
+                if any(x in line for x in ("ERROR:","WARNING:","Parse Error","Failed to")):
+                    indices.update(range(max(0,i-1),min(len(lines),i+3)))
+            excerpt="\n".join(lines[i] for i in sorted(indices)) if indices else "\n".join(lines[-12:])
+            excerpt=re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._-]+",r"\1[redacted]",excerpt)
+            excerpt=re.sub(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+","[redacted]",excerpt)
+            print("Native registration "+name+" exit="+str(r.returncode)+" diagnostic:\n"+excerpt[-4000:],file=sys.stderr)
+            raise ValueError("actual native registration runtime fixture failed/warned "+name)
         logs.append({"name":name,"sha256":sha(log)})
     lines=[x for x in r.stdout.splitlines() if x.startswith("{")]
     result=json.loads(lines[-1]) if lines else {}
