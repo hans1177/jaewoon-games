@@ -1,4 +1,13 @@
 {
-  "schema": "sea-ledger-native-knowledge-model-registry-v1",
-  "models": {}
+  "models": {
+    "zoo_dolphin": {
+      "asset": "zoo_dolphin_original",
+      "candidate_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
+      "registration_proof_sha256": "83f1b040521460bbebdc9ddf754aaa519dd37c0949200dffd184c4ee23e7420f",
+      "route": "knowledge_only",
+      "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+      "status": "REGISTERED_EXACT"
+    }
+  },
+  "schema": "sea-ledger-native-knowledge-model-registry-v1"
 }
