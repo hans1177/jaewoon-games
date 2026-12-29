@@ -18,6 +18,7 @@ var small: Label
 var box: Control
 var sparks: Array = []
 var flash := 0.0
+var finishing := false
 
 
 static func show_on(host: Control, title_: String, lines_: Array, out_: Dictionary, done_: Callable, stars_: Array = []) -> void:
@@ -192,13 +193,38 @@ func _sum() -> void:   # 얻은 것 세기
 			tw.tween_interval(0.25)
 	if int(out.get("food", 0)) > 0: add.call(L.t("HV_FOOD", {"n": int(out.food)}), 15 if nar else 22, Color(0.74, 0.92, 0.62))
 	if int(out.get("lost", 0)) > 0: add.call(L.t("LF_LOST", {"n": int(out.lost)}), 14 if nar else 19, Color(1.0, 0.62, 0.50))
-	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(220, 52 if nar else 62))
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.pressed.connect(done)
-	box.add_child(b)
+	var study: Dictionary = out.get("fish_study", {})
+	var guide := {}
+	var pending: Array = study.get("pending", [])
+	if not pending.is_empty():
+		var fresh: Array = study.get("fresh", [])
+		var names: Array = (fresh if not fresh.is_empty() else pending).map(func(id): return GameState.card_name(str(id)))
+		add.call(L.t("FS_FOUND" if not fresh.is_empty() else "FS_PENDING", {"name": ", ".join(names)}), 14 if nar else 20, Color(0.81, 0.96, 0.80))
+		guide = load("res://scripts/fish_knowledge.gd").guide(pending)
+		if not guide.is_empty(): add.call(str(guide.hint), 13 if nar else 18, Color(0.94, 0.88, 0.76))
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons)
+	var b := UISkin.button(L.t("EX_DONE"), "gold", Vector2(220 if guide.is_empty() else 170, 52 if nar else 62))
+	b.pressed.connect(_complete)
+	buttons.add_child(b)
 	b.modulate.a = 0.0
+	var next: Button
+	if not guide.is_empty():
+		var action := str(guide.action)
+		next = UISkin.button(L.t("KN_CARD") if action == "report" else L.t("GT_TITLE"), "paper", Vector2(170, 52 if nar else 62))
+		next.pressed.connect(_complete.bind(action))
+		buttons.add_child(next)
+		next.modulate.a = 0.0
 	tw.tween_callback(func(): Sfx.play("win" if int(out.n) > 0 else "lose", -3.0))
 	tw.tween_property(b, "modulate:a", 1.0, 0.3)
+	if is_instance_valid(next): tw.parallel().tween_property(next, "modulate:a", 1.0, 0.3)
+
+func _complete(action := "") -> void:
+	if finishing: return
+	finishing = true
+	if action != "": out["fish_study_action"] = action
+	done.call()
 
 
 func _process(d: float) -> void:

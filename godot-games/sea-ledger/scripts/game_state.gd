@@ -1795,16 +1795,16 @@ func has_scholar(pid: String) -> bool:
 	return lv != null and harbor_level(pid) >= int(lv)
 
 ## 지금 배우면 바로 이해할 수 있는 지식과 그 자리(가까운 차례). 학문은 차례로 열리므로 아무 데나 뒤지면 헛걸음이 된다.
-func study_targets(limit := 3) -> Array:
+func study_targets(limit := 3, discipline := "") -> Array:
 	var out: Array = []
 	for s in Explore.data().sites:
-		if int(s.minLevel) > int(careers.adventure.level) + 1 or not Saga.is_open(str(s.port), year()) or s.get("farm") == true:
+		if int(s.minLevel) > int(careers.adventure.level) + (1 if discipline == "" else 0) or not Saga.is_open(str(s.port), year()) or s.get("farm") == true:
 			continue
 		if s.get("fromYear") != null and year() < int(s.fromYear):
 			continue
 		for id in s.pool:
 			var n := Knowledge.node(str(id))
-			if n.is_empty() or discovered.has(str(id)) or not card_block(str(id)).is_empty() or not Knowledge.discipline_open(reported, str(n.disc)):
+			if n.is_empty() or (discipline != "" and str(n.disc) != discipline) or discovered.has(str(id)) or not card_block(str(id)).is_empty() or not Knowledge.discipline_open(reported, str(n.disc)):
 				continue
 			if not (n.needs as Array).all(func(x): return reported.get(str(x)) == true):
 				continue
