@@ -48,6 +48,34 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "pac_emu": {
+      "asset": "pac_emu_review",
+      "candidate_sha256": "c354f5ec95a96c886b5a884aba356f05b446ab7fe208c1c29cbbcefcd8547aeb",
+      "canonical_bird_slot": {
+        "card_id": "pac_emu",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2425a7ca964d51a7cffe18bb2747007098c18abd5e21cb546ea975baa19eaee9",
+      "route": "asset_only",
+      "source_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "pac_kiwi": {
+      "asset": "pac_kiwi_review",
+      "candidate_sha256": "cff906eb6a6fde7c0e5d48d5a95fa7c3f14bd490624e88d0b5b60821d477ba84",
+      "canonical_bird_slot": {
+        "card_id": "pac_kiwi",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2a27957a2b27ed2bd5be74b3ba7beb8b7316a0cd88f5843db185d5e9d28524bf",
+      "route": "asset_only",
+      "source_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "zoo_arctic_fox": {
       "asset": "zoo_arctic_fox_review",
       "candidate_sha256": "66d4cde5d6dc5b405e41ceeb92f529194addd9e01d4a3d3cb06dcb90b9b2b0bb",
@@ -311,6 +339,20 @@
       "registration_proof_sha256": "d69c1de12520bb926f31e144766312439cce5c97b28abce667ae6ed73360c9d0",
       "route": "asset_only",
       "source_sha256": "267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_ostrich": {
+      "asset": "zoo_ostrich_review",
+      "candidate_sha256": "d4ecb32cc12e6ab65b7e78cf45e4bffbaea6e914b46c22063d44bc2c094236ca",
+      "canonical_bird_slot": {
+        "card_id": "zoo_ostrich",
+        "life_species": "ostrich"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "5c5d4c92b42289338b90b9b828506f4b32eab4536e0099c0bc6c0be8ca79506a",
+      "route": "asset_only",
+      "source_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
