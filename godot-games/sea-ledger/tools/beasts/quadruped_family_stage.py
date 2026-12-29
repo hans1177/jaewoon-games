@@ -34,7 +34,7 @@ def identity(job,jobpath,source_commit):
         if (GAME/path).exists() or shared.git("ls-tree",source_commit,"--","godot-games/sea-ledger/"+path):raise ValueError("existing exact model preserved")
     paths=["tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/fish/flat_ray_stage.py","data/life.json","scripts/beast.gd","shaders/beast_fur.gdshader"]
     parents=d.get("parents",[])
-    if not isinstance(parents,list) or len(parents)!=2:raise ValueError("two exact composite parent sources required")
+    if not isinstance(parents,list) or len(parents) not in (2,3):raise ValueError("exact two-view or corrected three-parent composite required")
     seen=set()
     for row in parents:
         raw=row.get("path","");rp=row.get("receipt_path","")
@@ -45,10 +45,83 @@ def identity(job,jobpath,source_commit):
         actual=shared.committed(raw,source_commit);proof=shared.committed(rp,source_commit)
         if actual["blob"]!=row.get("git_blob") or actual["sha256"]!=row.get("sha256") or proof["blob"]!=row.get("receipt_git_blob"):raise ValueError("changed parent source identity")
         paths.extend([raw,rp])
+    if len(parents)==3:
+        prior=d.get("transformation",{}).get("prior_composite",{})
+        raw=prior.get("path","");rp=prior.get("receipt_path","")
+        if not raw.startswith("tools/beasts/evidence/") or not rp.startswith("tools/beasts/evidence/") or ".." in Path(raw).parts or ".." in Path(rp).parts:raise ValueError("corrected source must preserve exact archived prior composite")
+        actual=shared.committed(raw,source_commit);proof=shared.committed(rp,source_commit)
+        if actual["blob"]!=prior.get("git_blob") or actual["sha256"]!=prior.get("sha256") or proof["blob"]!=prior.get("receipt_git_blob"):raise ValueError("archived prior source identity changed")
+        old=read(rp)
+        if old.get("species")!=species or old.get("reference_sha256")!=actual["sha256"] or old.get("reference_git_blob")!=actual["blob"]:raise ValueError("archived prior receipt mismatch")
+        paths.extend([raw,rp])
     bindings={f:shared.committed(f,source_commit) for f in paths}
     return {"recipe_family":"quadruped_existing_beast","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],
             "implementation":bindings["tools/beasts/quadruped_family_stage.py"]["sha256"],"recipe_sources":bindings,
             "target_43_sha256":shared.TARGET_43_SHA if shared.engine() else None}
+
+def repair_body_indices(positions,normals,faces):
+    """Repair only index-level numeric micro defects in intended closed body.
+    Preserve every vertex, rig channel, skin weight, normal and texture coordinate.
+    Refuse unknown seam, coincident vertices or inconsistent orientation.
+    """
+    from collections import defaultdict
+    original=[tuple(x) for x in faces];tri=list(original)
+    def incidence(rows):
+        out=defaultdict(list)
+        for i,row in enumerate(rows):
+            for a,b in ((row[0],row[1]),(row[1],row[2]),(row[2],row[0])):out[tuple(sorted((a,b)))].append((i,a,b))
+        return out
+    def counts(e):return {"boundary_edges":sum(len(v)==1 for v in e.values()),"nonmanifold_edges":sum(len(v)>2 for v in e.values())}
+    before=incidence(tri);report={"before":counts(before),"removed_opposite_duplicate_pairs":[],"filled_micro_triangle_loops":[],"vertex_arrays_unchanged":True}
+    def hold(reason):
+        report.update(status="HOLD_UNREPAIRED_BODY",reason=reason,after=report["before"])
+        return original,report
+    if not any(report["before"].values()):report.update(status="NO_BODY_REPAIR_NEEDED",after=report["before"]);return original,report
+    quant=[tuple(round(x*1e6) for x in p) for p in positions]
+    if len(set(quant))!=len(quant):return hold("coincident body vertices require separate authored seam review")
+    groups=defaultdict(list)
+    for i,row in enumerate(tri):groups[tuple(sorted(row))].append(i)
+    drops=set()
+    for key,rows in groups.items():
+        if len(rows)==1:continue
+        if len(rows)!=2:return hold("more than two duplicate body faces")
+        i,j=rows;a,b,c=tri[i];rev={(a,c,b),(c,b,a),(b,a,c)}
+        if tri[j] not in rev:return hold("duplicate body winding not opposite")
+        edges=[tuple(sorted(x)) for x in ((a,b),(b,c),(c,a))]
+        if not any(len(before[x])>2 for x in edges):return hold("duplicate pair unrelated to nonmanifold body edge")
+        if any(len(before[x])-2 not in (0,2) for x in edges):return hold("pair removal could create seam")
+        drops.update(rows);report["removed_opposite_duplicate_pairs"].append({"face_indices":rows,"vertex_indices":list(key)})
+    tri=[row for i,row in enumerate(tri) if i not in drops];edge=incidence(tri)
+    if any(len(x)>2 for x in edge.values()):return hold("unresolved body nonmanifold")
+    bd={e:x[0] for e,x in edge.items() if len(x)==1};adj=defaultdict(set)
+    for a,b in bd:adj[a].add(b);adj[b].add(a)
+    visited=set()
+    for start in sorted(adj):
+        if start in visited:continue
+        component=set();todo=[start]
+        while todo:
+            x=todo.pop()
+            if x in component:continue
+            component.add(x);todo.extend(adj[x]-component)
+        visited|=component
+        if len(component)!=3 or any(len(adj[x])!=2 for x in component):return hold("body boundary is not an isolated triangle")
+        a,b,c=sorted(component)
+        if bd[tuple(sorted((a,b)))][1:]==(a,b):a,b=b,a
+        if any(bd[tuple(sorted((x,y)))][1:]!=(y,x) for x,y in ((a,b),(b,c),(c,a))):return hold("invalid directed micro-hole boundary")
+        span=max(math.dist(positions[x],positions[y]) for x,y in ((a,b),(b,c),(c,a)))
+        if span>.0005:return hold("body boundary exceeds 0.5mm numeric repair limit")
+        u=[positions[b][i]-positions[a][i] for i in range(3)];v=[positions[c][i]-positions[a][i] for i in range(3)]
+        q=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]);area=math.sqrt(sum(x*x for x in q))
+        if area<=1e-12:return hold("micro-hole closure creates degenerate face")
+        w=[quant[b][i]-quant[a][i] for i in range(3)];z=[quant[c][i]-quant[a][i] for i in range(3)]
+        if not any((w[1]*z[2]-w[2]*z[1],w[2]*z[0]-w[0]*z[2],w[0]*z[1]-w[1]*z[0])):return hold("quantized micro-hole closure is degenerate")
+        mean=[sum(normals[x][i] for x in (a,b,c))/3 for i in range(3)];agreement=sum(x*y for x,y in zip(q,mean))/area
+        if agreement<.8:return hold("micro-hole normal inconsistent with existing surface")
+        tri.append((a,b,c));report["filled_micro_triangle_loops"].append({"vertex_indices":[a,b,c],"span_m":span,"double_area_m2":area,"normal_agreement":agreement})
+    after=counts(incidence(tri))
+    if any(after.values()):return hold("body incidence not closed after narrow repair")
+    report.update(status="MICRO_BODY_INDEX_REPAIR",after=after)
+    return tri,report
 
 def embed_skin(original,skin,metadata,out):
     """Only for detached asset-only preview. Preserve original legacy GLB.
@@ -74,11 +147,21 @@ def embed_skin(original,skin,metadata,out):
         if at+max(0,acc["count"]-1)*stride+4*components>len(binary):raise ValueError("source accessor bounds")
         return [struct.unpack_from("<"+"f"*components,binary,at+i*stride) for i in range(acc["count"])]
     payload=skin.read_bytes();imageidx=doc.setdefault("images",[]);ti=len(imageidx);imageidx.append({"bufferView":add(payload),"mimeType":"image/jpeg","name":"Exact existing maker side-skin source"})
-    tex=doc.setdefault("textures",[]);index=len(tex);tex.append({"source":ti});materials=doc["materials"];mapped=0
+    tex=doc.setdefault("textures",[]);index=len(tex);tex.append({"source":ti});materials=doc["materials"];mapped=0;body_repair=None
     for mesh in doc["meshes"]:
         if mesh["name"]!="body":continue
         for prim in mesh["primitives"]:
             attrs=prim["attributes"];values=floats(attrs["POSITION"],3);outbuf=bytearray()
+            normals=floats(attrs["NORMAL"],3)
+            ai=doc["accessors"][prim["indices"]];view=doc["bufferViews"][ai["bufferView"]]
+            if ai["type"]!="SCALAR" or ai["componentType"]!=5125 or ai["count"]%3 or ai.get("sparse") or view.get("byteStride",4)!=4:raise ValueError("unsupported exact legacy body index layout")
+            off=view.get("byteOffset",0)+ai.get("byteOffset",0)
+            if off+ai["count"]*4>len(binary):raise ValueError("body index bounds")
+            faces=[struct.unpack_from("<III",binary,off+i*12) for i in range(ai["count"]//3)]
+            repaired,body_repair=repair_body_indices(values,normals,faces)
+            if body_repair["status"]=="MICRO_BODY_INDEX_REPAIR":
+                ib=b"".join(struct.pack("<III",*face) for face in repaired);vi=add(ib);doc["bufferViews"][vi]["target"]=34963
+                prim["indices"]=len(doc["accessors"]);doc["accessors"].append({"bufferView":vi,"componentType":5125,"count":3*len(repaired),"type":"SCALAR"})
             for x,y,z in values:
                 a=uv[0]-z*uv[1];b=uv[2]-y*uv[3]
                 if not math.isfinite(a+b):raise ValueError("nonfinite projected source UV")
@@ -92,6 +175,7 @@ def embed_skin(original,skin,metadata,out):
     while len(binary)%4:binary.append(0)
     doc["buffers"][0]["byteLength"]=len(binary);j=json.dumps(doc,separators=(",",":")).encode();j+=b" "*(-len(j)%4)
     out.write_bytes(struct.pack("<4sII",b"glTF",2,28+len(j)+len(binary))+struct.pack("<I4s",len(j),b"JSON")+j+struct.pack("<I4s",len(binary),b"BIN\x00")+binary)
+    return body_repair
 
 def produce(reference,stage,species):
     p=PROFILES[species];stage.mkdir(exist_ok=False);legacy=stage/"legacy";legacy.mkdir()
@@ -102,7 +186,7 @@ def produce(reference,stage,species):
     original=legacy/(species+".glb");skin=legacy/(species+"_skin.jpg");meta=legacy/"beasts.json"
     if not all(x.is_file() for x in (original,skin,meta)):raise ValueError("existing maker output incomplete")
     data=native.read_json(meta)[species];candidate=stage/("zoo_"+species+"_original.glb")
-    embed_skin(original,skin,data,candidate)
+    body_repair=embed_skin(original,skin,data,candidate)
     a=native.actual_glb(candidate)
     required={"idle","walk","run","die"}
     if not required.issubset(set(a["clips"])) or a["triangles"]>p["triangle_budget"] or a["joints"]!=p["joints"]:raise ValueError("existing beast model/rig/LOD proof mismatch")
@@ -127,7 +211,7 @@ def produce(reference,stage,species):
     proof={"schema":"sea-ledger-quadruped-family-producer-v1","species":species,"source_sha256":sha(reference),"rows":[{"lod":"mobile","candidate":candidate.name,"candidate_sha256":sha(candidate),"triangles":a["triangles"],"joints":a["joints"],"clips":a["clips"],"topology":a["topology"]}],
         "legacy_glb_sha256":sha(original),"source_skin_sha256":sha(skin),"source_metadata_sha256":sha(meta),"single_all_device_lod":True,"source_texture_embedded":True,
         "texture_scope":"Exact existing maker source side projection; hidden/front/rear appearance and fur-shell rendering inferred, not native shader equivalence.",
-        "technical_topology_pass":good,"technical_status":technical,"native_motion_proof":motion,"native_runner_sha256":shared.TARGET_43_SHA if exe else None,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False}
+        "body_index_repair":body_repair,"technical_topology_pass":good,"technical_status":technical,"native_motion_proof":motion,"native_runner_sha256":shared.TARGET_43_SHA if exe else None,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False}
     (stage/"manifest.json").write_text(json.dumps(proof,indent=2)+"\n")
 def run(job,jobpath,out,report,key,timeout):
     species=job["species"];ref=native.validate_reference(job,jobpath);copy=out/"original_reference.png";shutil.copyfile(ref,copy)
