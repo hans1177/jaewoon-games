@@ -70,14 +70,32 @@ def scope(reg,species,commit):
 
 
 def choose(reg,job,terminal):
-    try:return reg.visual.pick_candidate(job,terminal)
-    except ValueError:pass
+    def artifact(row):
+        if row.get("sha256") not in terminal.get("candidate_sha256s",[]):raise ValueError("exact asset candidate absent")
+        matches=[a for a in terminal["artifacts"] if a.get("sha256")==row["sha256"] and a["name"].endswith(".glb")]
+        if len(matches)!=1:raise ValueError("candidate artifact not unique")
+        return matches[0]
+    ordinary=job.get("outputs",[])
+    contact=(job.get("native_contact_repair") or {}).get("outputs",[])
+    try:
+        pc=reg.visual.pick_candidate(job,terminal)
+        rows=contact if any(r.get("sha256")==pc["sha256"] for r in contact) else ordinary
+        selected=next(r for r in rows if r.get("sha256")==pc["sha256"])
+        # Preserve the PC artifact in the existing release; only stage the
+        # exact paired mobile model when the PC exceeds the inventory budget.
+        if ((type(selected.get("triangles")) is int and selected["triangles"]>30000)
+            or pc["bytes"]>reg.lane.MAX_BLOB):
+            mobile=[r for r in rows if r.get("lod")=="mobile" and type(r.get("triangles")) is int and 0<r["triangles"]<=30000]
+            if len(mobile)!=1:raise ValueError("PC exceeds cap; no exact bounded mobile candidate")
+            chosen=artifact(mobile[0])
+            if chosen["bytes"]>reg.lane.MAX_BLOB:raise ValueError("mobile exceeds byte cap")
+            return chosen
+        return pc
+    except (ValueError,StopIteration):pass
     # Existing static/single-model fish producers may omit the LOD label.
-    outputs=[r for r in job.get("outputs",[]) if r.get("lod") is None and str(r.get("candidate","")).endswith(".glb")]
-    if len(outputs)!=1 or outputs[0].get("sha256") not in terminal.get("candidate_sha256s",[]):raise ValueError("no exact unique asset candidate")
-    matches=[a for a in terminal["artifacts"] if a.get("sha256")==outputs[0]["sha256"] and a["name"].endswith(".glb")]
-    if len(matches)!=1:raise ValueError("candidate artifact not unique")
-    return matches[0]
+    outputs=[r for r in ordinary if r.get("lod") is None and str(r.get("candidate","")).endswith(".glb")]
+    if len(outputs)!=1:raise ValueError("no exact unique asset candidate")
+    return artifact(outputs[0])
 
 
 def prepare(reg,d,out,repo,inventory,registry):
