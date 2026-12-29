@@ -73,3 +73,47 @@ stage and creates no output. Unknown field, unknown site, non-boolean atlas,
 and altered scheduled port identity all refused. Five actual guard checks pass.
 #22709 separately proved standalone PC/mobile pack/reload in 4.8; the target
 4.3 shared-adapter success path and whole game remain unverified.
+
+## Canonical site discovery (new category-local entrypoint)
+
+The existing common job/batch dispatch hooks described above are now present in
+main. This optional category-local entrypoint connects exact committed canonical
+site records to those hooks without requiring three hand-written job JSON files:
+
+```sh
+python godot-games/sea-ledger/tools/interiors/vibe_interior_queue.py \
+  --out /tmp/sea-ledger-interior-queue
+python godot-games/sea-ledger/tools/vibe_native_batch.py \
+  --queue /tmp/sea-ledger-interior-queue/queue.json \
+  --history-dir /tmp/sea-ledger-native-history --workers 1 --timeout 180
+```
+
+The new planner validates exact committed exploration and port catalogs, current
+producer/adapter/dispatch files, unique canonical site identifiers and existing
+profile-to-port mappings. It writes at most three standard `interior_stage` jobs
+(both LODs, existing procedural recipe only), in a new external directory.
+The optional common discovery caller can call
+`discover(run, source_commit, repo, limit=3)`; it returns the standard job rows and
+a discovery receipt and never runs a worker. Pass the remaining existing queue
+capacity to `limit`. No new scheduler, build step, or worker is introduced; the
+existing history and exact recipe deduplication remain authoritative.
+
+Unsupported canonical sites are recorded as
+`HOLD / NO_EXISTING_CANONICAL_INTERIOR_PROFILE`. They are **not** inferred to be
+interiors; no new placement, model, runtime asset or registration is invented.
+The actual gameplay exploration path remains unchanged. A target 4.3 worker and
+independent visual/context review are still required before any adoption.
+
+**Actual planner/worker evidence (2026-12-29):** nine existing source/catalog
+files matched their exact current Git blobs (pinned main `fd73c932`, later head
+`e06af9a5` unchanged for these nine). Committed full exploration and port
+catalogs plus exact relevant scripts were materialized in a disposable Git
+subset checkout, not the full game. Python CLI discovered 596 unique existing
+sites, 181 ports, three canonical supported sites, and 593 other locations held.
+Three-job queue, limited two-job queue (one deferred), zero-limit no queue;
+dirty source, in-checkout output, existing output and repeated category hook
+refused. The exact generated three-job queue was executed through the unchanged
+common batch on locally installed Godot 4.8: 3/3 correct target-4.3 HOLDs before
+producer invocation, 0 output assets; second identical submission 3/3 existing
+bounded retry-limit HOLDs. No visual proof, target-4.3 native stage, active
+placement or new registration claimed.
