@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "parrot",
+  "reference": "parrot_reference.png",
+  "reference_sha256": "3f1c2881443424d59436607a03b9945a5e961e1d4335a74c40849c7283d5c97d",
+  "reference_git_blob": "32e87ebab63ce1bef2e1ba3febd4fcc1798f3554",
+  "bytes": 1799366,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual owner-requested missing knowledge bird reference, exact raw PNG retained; no model/version/seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Native source pixels xyxy right/bottom exclusive; diagnostic foreground components, not approved crop windows.",
+    "foreground_method": "Median opaque four-pixel border RGB [201,200,200]; border max delta 6; max channel difference >35; binary closing3; components >1.5% source pixels. Lower threshold 12 for white plumage, no false border component.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          27,
+          130,
+          750,
+          861
+        ],
+        "foreground_pixels": 214078
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1028,
+          77,
+          1252,
+          493
+        ],
+        "foreground_pixels": 61793
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          768,
+          564,
+          1518,
+          968
+        ],
+        "foreground_pixels": 119478
+      }
+    ],
+    "limit": "Three separated measured components; bounding rectangles can overlap without actual masks overlapping. No fixed crop, view-scale alignment, hidden anatomy, actual rigging or visual proof."
+  },
+  "canonical_mapping": {
+    "canonical_card_key": "zoo_parrot",
+    "label_ko": "회색앵무",
+    "creative_reference": "Representative adult African gray parrot (Psittacus erithacus-like) aligned with canonical Korean label; exact species/historic distribution not certified.",
+    "scope": "Existing zoology knowledge subject only; no hunting species, live runtime placement or new game content."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Gray scalloped feathers, dark hooked bill, pale face, red tail and visible feet. Anatomical toe count and precise orbital geometry need independent validation; 18px right tip margin.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
