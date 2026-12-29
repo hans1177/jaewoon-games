@@ -650,26 +650,39 @@ jobs:
       # [itch.io 데모 자동 업로드] 오너가 itch 프로젝트를 만들고 BUTLER_API_KEY(시크릿)·ITCH_TARGET(변수, 예: 사용자/sea-ledger)를 넣었을 때만.
       # butler·itch 업로드는 무료. 없으면 이유만 남기고 건너뜀.
       - name: Capture real screens (PC and phone)
+        id: capture
         if: steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           mkdir -p shots
+          optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
+          python3 "$optional" --write || exit 0
+          deadline=$((SECONDS+900))
           for r in "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth" "1280x720 ko chart_ko --shot-ui=chart_10_43_40" "1280x720 ko reveal_ko --shot-ui=reveal_0.8" "1280x720 ko beast_ko --shot-ui=farm_animals" "1280x720 ko village_ko --shot-ui=village_0" "800x360 ko village_phone_ko --shot-ui=village_0" "1280x720 en village_en --shot-ui=village_0" "1280x720 ko folk_ko --shot-ui=folk_see"; do
+            python3 "$optional" || exit 0
+            remaining=$((deadline-SECONDS)); [ "$remaining" -gt 0 ] || break
+            limit=$((remaining<180?remaining:180))
             set -- $r
-            timeout 180 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
+            python3 "$optional" -- timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
           done
           i=0   # 서막 인물 줄 세우기: 15개국 주인공 남녀 + 주민(부서 folk1~5 가 본다)
           for n in portugal,spain,england netherlands,denmark,sweden france,venice,ottoman china,korea,japan swahili,malabar,new_spain; do
-            i=$((i+1)); timeout 200 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --fixed-fps 24 -s tools/people/lineup.gd -- $n "$PWD/shots/line$i.png" > "shots/line$i.log" 2>&1 || true
+            python3 "$optional" || exit 0
+            remaining=$((deadline-SECONDS)); [ "$remaining" -gt 0 ] || break
+            limit=$((remaining<200?remaining:200))
+            i=$((i+1)); python3 "$optional" -- timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --fixed-fps 24 -s tools/people/lineup.gd -- $n "$PWD/shots/line$i.png" > "shots/line$i.log" 2>&1 || true
           done
+          [ "$SECONDS" -lt "$deadline" ] || echo "PREVIEW_OPTIONAL_CAPTURE_BUDGET_REACHED" >> "$GITHUB_STEP_SUMMARY"
           ls -la shots
           if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
           test -s shots/pc_ko.png
+          python3 "$optional" --write || exit 0
           gh release upload sea-ledger-latest --repo "$GITHUB_REPOSITORY" --clobber shots/*.png || echo "SHOTS_UPLOAD_SKIPPED"
+          echo "optional_current=true" >> "$GITHUB_OUTPUT"
       - name: Push web demo to itch.io (only when configured)
-        if: ${{ steps.publish.outputs.published == 'true' && github.event_name != 'pull_request' }}
+        if: ${{ steps.capture.outputs.optional_current == 'true' && github.event_name != 'pull_request' }}
         continue-on-error: true
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
@@ -677,11 +690,14 @@ jobs:
         run: |
           set -uo pipefail
           if [ -z "${BUTLER_API_KEY:-}" ] || [ -z "${ITCH_TARGET:-}" ]; then echo "ITCH_SKIPPED (BUTLER_API_KEY/ITCH_TARGET 미설정 — 오너가 itch 프로젝트 만든 뒤 설정)"; exit 0; fi
+          optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
+          python3 "$optional" || exit 0
           curl -fsSL --retry 3 -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q -o butler.zip -d butler && chmod +x butler/butler
+          python3 "$optional" --write || exit 0
           ./butler/butler push dist/SeaLedger-web.zip "$ITCH_TARGET:html5" --userversion "${GITHUB_SHA::7}"
       - name: Free AI design review to the collaboration board
-        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
+        if: ${{ steps.capture.outputs.optional_current == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -691,8 +707,9 @@ jobs:
           OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
         run: |
           set -uo pipefail
+          python3 "$PROJ/tools/preview_optional.py" || exit 0
           python3 - <<'PY'
-          import base64, json, os, urllib.request, subprocess
+          import base64, json, os, urllib.request, subprocess, sys
           prompt = ("너는 스팀·모바일 게임 UI 디자이너야. 이 화면은 1517년 대항해 교역 게임 '바다의 장부'(Godot 4)의 교역소 창이야. "
                     "PC(1280x720)와 폰(800x360) 화면을 보고, 한국어로 짧게: 1) 좋은 점 2가지 2) 고칠 점 3가지(가독성·터치 크기·정보 위계·화풍 통일) "
                     "3) 바로 적용할 구체적 수정 1가지. 추측은 추측이라고 표시해.")
@@ -733,33 +750,42 @@ jobs:
                   f"[미리보기 출시](https://github.com/{repo}/releases/tag/sea-ledger-latest)의 pc_ko.png·phone_ko.png\n\n{text.strip()}\n\n"
                   "_자동 의견이야. Claude·GPT가 읽고 채택 여부를 이 보드에서 정해._")
           open("review.md", "w").write(body)
+          if subprocess.run([sys.executable, os.path.join(os.environ["PROJ"],"tools/preview_optional.py"), "--write"]).returncode:
+              raise SystemExit(0)
           subprocess.run(["gh", "api", f"repos/{repo}/issues/20742/comments", "-F", "body=@review.md", "-q", ".html_url"], check=False)
           open("keyed_done", "w").write("1")
           PY
       # [키 없는 공개 무료 AI] 키·요금이 전혀 없는 공개 모델(Gemma 3 4B, Gemma 이용약관)을 빌드 서버 CPU에서 직접 돌린다.
       # GPT가 쓰는 Qwen3 로컬 검수와 같은 방식. 키 있는 무료 API가 이미 의견을 남겼으면 건너뛴다.
       - name: Restore open model cache
-        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
+        if: ${{ steps.capture.outputs.optional_current == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         uses: actions/cache@v4
         with:
           path: ~/openai-local
           key: open-vlm-gemma3-4b-q4km-qwen25vl7b-llama-b13642-v3
       - name: Free AI departments meeting (no key, runs on the build server)
-        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
+        if: ${{ steps.capture.outputs.optional_current == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         continue-on-error: true
         timeout-minutes: 40
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
+          optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
+          python3 "$optional" || exit 0
           [ -f keyed_done ] && { echo "OPEN_AI_REVIEW_NOT_NEEDED (키 있는 무료 경로가 이미 의견을 남김)"; exit 0; }
+          # Atomic downloads: a superseded optional subprocess cannot leave a partial cache under the final name.
+          optional_get() {
+            local out="$1" url="$2" partial="$1.partial"
+            if python3 "$optional" -- curl -fsSL --retry 3 -o "$partial" "$url"; then mv "$partial" "$out"; else rm -f "$partial"; return 1; fi
+          }
           D=~/openai-local; mkdir -p "$D"; cd "$D"
           if [ ! -x bin/llama-mtmd-cli ]; then
             # GPT가 공식 배포본 해시를 확인한 llama.cpp b13642(보드 8056678901)로 고정한다. API 조회에 기대지 않는다.
             tag=b13642
             got=""
             for name in "llama-$tag-bin-ubuntu-x64.zip" "llama-$tag-bin-ubuntu-x64.tar.gz"; do
-              if curl -fsSL --retry 3 -o "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"; then got="$name"; break; fi
+              if optional_get "$name" "https://github.com/ggml-org/llama.cpp/releases/download/$tag/$name"; then got="$name"; break; fi
             done
             [ -n "$got" ] || { echo "OPEN_AI_LLAMA_DOWNLOAD_FAILED tag=$tag"; exit 0; }
             sha256sum "$got" | tee -a llama-hash.txt
@@ -773,24 +799,26 @@ jobs:
             ls bin | head -20
           fi
           HF=https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main
-          [ -s model.gguf ] || curl -fsSL --retry 3 -o model.gguf "$HF/gemma-3-4b-it-Q4_K_M.gguf"
-          [ -s mmproj.gguf ] || curl -fsSL --retry 3 -o mmproj.gguf "$HF/mmproj-model-f16.gguf"
+          [ -s model.gguf ] || optional_get model.gguf "$HF/gemma-3-4b-it-Q4_K_M.gguf" || exit 0
+          [ -s mmproj.gguf ] || optional_get mmproj.gguf "$HF/mmproj-model-f16.gguf" || exit 0
           sha256sum model.gguf mmproj.gguf | tee hashes.txt
           # 회의 부서는 한국어가 나은 Qwen2.5-VL 7B(Apache 2.0, 무료)로 교체(오너 2026-12-26 "무료로 가능한 건 모두 무료로", Gemma 3 4B 는 한국어 오독이 잦았음).
           # Gemma 는 캐릭터 노출 검사용으로 그대로 둔다. 실패하면 Gemma 로 회의(되돌림).
           Q=https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main
           mkdir -p qwen; ln -sfn ../bin qwen/bin
-          [ -s qwen/model.gguf ] || curl -fsSL --retry 3 -o qwen/model.gguf "$Q/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf" || rm -f qwen/model.gguf
-          [ -s qwen/mmproj.gguf ] || curl -fsSL --retry 3 -o qwen/mmproj.gguf "$Q/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf" || rm -f qwen/mmproj.gguf
+          [ -s qwen/model.gguf ] || optional_get qwen/model.gguf "$Q/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf" || rm -f qwen/model.gguf
+          [ -s qwen/mmproj.gguf ] || optional_get qwen/mmproj.gguf "$Q/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf" || rm -f qwen/mmproj.gguf
           MD="$D"; [ -s qwen/model.gguf ] && [ -s qwen/mmproj.gguf ] && { MD="$D/qwen"; sha256sum qwen/*.gguf >> hashes.txt; }
           echo "MEETING_MODEL_DIR=$MD"
           cd "$GITHUB_WORKSPACE"
+          python3 "$optional" || exit 0
           # [무료 AI 부서] 디자인·UX·QA·현지화·기획 부서가 같은 공개 모델로 각자 화면을 본다(부서 목록: tools/ai_team.json).
           # 지난 병합 기록을 받아 부서가 비슷한 사례를 스스로 찾게 한다(못 받으면 그냥 진행)
           timeout 180 git fetch -q --depth=600 --filter=blob:none origin main && mkdir -p tools && git show FETCH_HEAD:tools/vibe_case_search.py > tools/vibe_case_search.py || echo "AI_TEAM_CASES_OFF"
-          AI_TEAM_BUDGET_SEC=1800 python3 "$PROJ/tools/ai_team.py" "$PROJ/tools/ai_team.json" shots "$MD" open_review.md || { echo "AI_TEAM_EMPTY"; exit 0; }
+          AI_TEAM_BUDGET_SEC=1800 python3 "$optional" -- python3 "$PROJ/tools/ai_team.py" "$PROJ/tools/ai_team.json" shots "$MD" open_review.md || { echo "AI_TEAM_EMPTY"; exit 0; }
           reason=$(cat keyed_skipped 2>/dev/null || echo "-")
           printf '\n모델 해시: `%s` · 키 있는 무료 경로 상태: %s\n' "$(cut -c1-16 ~/openai-local/hashes.txt | tr '\n' ' ')" "$reason" >> open_review.md
+          python3 "$optional" --write || exit 0
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@open_review.md -q .html_url
 
   # [캐릭터 디자인부] 무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B(Apache 2.0)를 stable-diffusion.cpp 로 빌드 서버 CPU에서.
