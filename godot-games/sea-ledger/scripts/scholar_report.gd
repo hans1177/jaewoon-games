@@ -242,7 +242,7 @@ func _show_card() -> void:
 	var lines := _next_studies(id)
 	if lines.is_empty(): _paragraph(L.t("KRP_NO_NEXT"))
 	for line in lines: _paragraph(line)
-	if str(origin.get("method", "")) == "fishery":
+	if str(origin.get("method", "")) in ["fishery", "fish_observation"]:
 		var goal: String = load("res://scripts/fish_knowledge.gd").tech_goal()
 		if goal != "":
 			_heading(L.t("FS_TECH_HEAD"))

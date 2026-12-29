@@ -199,8 +199,9 @@ func _sum() -> void:   # 얻은 것 세기
 	if not pending.is_empty():
 		var fresh: Array = study.get("fresh", [])
 		var names: Array = (fresh if not fresh.is_empty() else pending).map(func(id): return GameState.card_name(str(id)))
-		add.call(L.t("FS_FOUND" if not fresh.is_empty() else "FS_PENDING", {"name": ", ".join(names)}), 14 if nar else 20, Color(0.81, 0.96, 0.80))
-		guide = load("res://scripts/fish_knowledge.gd").guide(pending)
+		var found_key := ("FO_FOUND" if not fresh.is_empty() else "FO_PENDING") if study.get("observed", false) else ("FS_FOUND" if not fresh.is_empty() else "FS_PENDING")
+		add.call(L.t(found_key, {"name": ", ".join(names)}), 14 if nar else 20, Color(0.81, 0.96, 0.80))
+		guide = load("res://scripts/fish_knowledge.gd").guide(pending, bool(study.get("observed", false)))
 		if not guide.is_empty(): add.call(str(guide.hint), 13 if nar else 18, Color(0.94, 0.88, 0.76))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
