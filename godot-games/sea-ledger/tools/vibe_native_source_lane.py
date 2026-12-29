@@ -27,7 +27,7 @@ EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
-SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.receipt\.json|_receipt\.json)$")
+SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish|beasts)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
@@ -115,6 +115,60 @@ def reverified_external_jobs(queue,out,commit):
         return verified,results
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
         return [],[{"status":"HOLD","reason":"INBOX_REVERIFY: "+str(e)[:180]}]
+def discover_land_sources(commit):
+    """Read-only committed source detection, including sparse checkouts.
+    No producer authorization from a filename, and no existing asset remake.
+    """
+    prefix="godot-games/sea-ledger/tools/beasts/references/"
+    listed=git("ls-tree","-r","--name-only",commit,"--",prefix).splitlines()
+    paths=set(listed);rows=[]
+    life=native.read_json(GAME/"data/life.json").get("species",{})
+    knowledge={n["id"] for n in native.read_json(GAME/"data/knowledge.json").get("nodes",[])
+               if n.get("disc")=="zoology" and isinstance(n.get("id"),str)}
+    for path in sorted(paths):
+        m=re.fullmatch(re.escape(prefix)+r"([a-z][a-z0-9_]{0,79})_reference\.png",path)
+        if not m:continue
+        sp=m.group(1);row={"family":"beasts","species":sp,"source":path.removeprefix(prefix),"status":"HOLD"}
+        if len(rows)>=256:
+            rows.append({"family":"beasts","status":"DEFERRED","reason":"BOUNDED_FOLDER_SCAN"});break
+        try:
+            existing=["assets/beasts/"+sp+".glb","assets/animals/"+sp+".glb","assets/animals/zoo_"+sp+"_original.glb"]
+            if any(git("ls-tree",commit,"--","godot-games/sea-ledger/"+x) for x in existing):
+                row.update(status="SKIP_EXISTING_RUNTIME",reason="EXACT_RUNTIME_ASSET_EXISTS");rows.append(row);continue
+            sidecars=[path[:-4]+suffix for suffix in (".receipt.json","_receipt.json") if path[:-4]+suffix in paths]
+            if len(sidecars)!=1:raise ValueError("EXACT_LAND_SOURCE_RECEIPT_REQUIRED")
+            receipt=sidecars[0];blob=git("rev-parse",commit+":"+path);rb=git("rev-parse",commit+":"+receipt)
+            n=int(git("cat-file","-s",blob));rn=int(git("cat-file","-s",rb))
+            if not SHA.fullmatch(blob) or not 0<n<=32*1024*1024 or not 0<rn<=65536:raise ValueError("LAND_SOURCE_BYTE_CAP")
+            data=json.loads(git("show",commit+":"+receipt))
+            if (data.get("schema")!="sea-ledger-beast-reference-intake-v1" or data.get("platform")!="godot"
+                or data.get("species")!=sp or data.get("reference")!=row["source"] or data.get("reference_git_blob")!=blob
+                or data.get("bytes")!=n or not HEX.fullmatch(data.get("reference_sha256",""))
+                or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
+                or data.get("layout",{}).get("kind") not in ("quadruped_side_front_rear","quadruped_side_front_dorsal")
+                or data.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
+                or any(data.get(k) is not False for k in ("visual_approval","production_activation"))):
+                raise ValueError("LAND_SOURCE_RECEIPT_IDENTITY_HOLD")
+            mapping=data.get("canonical_mapping") or {};card=mapping.get("card_id") or data.get("target_asset_key")
+            if card==sp and card not in knowledge:card=None
+            if mapping.get("runtime_key") not in (None,sp):raise ValueError("LAND_RUNTIME_MAPPING_MISMATCH")
+            if card is not None and (not isinstance(card,str) or card not in knowledge or not (card==sp or card=="zoo_"+sp or card.endswith("_"+sp))):
+                raise ValueError("LAND_CARD_MAPPING_MISMATCH")
+            if card is None and "zoo_"+sp in knowledge:card="zoo_"+sp
+            if sp not in life and not card:raise ValueError("LAND_CANONICAL_SLOT_NOT_PROVEN")
+            # Explicitly not a source-approved construction. Verify committed
+            # image bytes before any future family hook may enqueue.
+            raw=subprocess.check_output(["git","-C",str(ROOT),"cat-file","blob",blob],timeout=30)
+            if len(raw)!=n or hashlib.sha256(raw).hexdigest()!=data["reference_sha256"]:raise ValueError("LAND_SOURCE_BYTES_MISMATCH")
+            registered=batch.registered_review_state(sp,data["reference_sha256"],commit)
+            if registered:row.update(registered);rows.append(row);continue
+            row.update(status="HOLD",reason="TRUSTED_LAND_MAKER_NOT_CONNECTED",source_sha256=data["reference_sha256"],
+                       source_receipt_git_blob=rb,canonical_land_slot={"life_species":sp if sp in life else None,"card_id":card})
+        except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+            row.update(status="HOLD",reason=str(e)[:220])
+        rows.append(row)
+    return rows
+
 def plan(out,external_queue=None):
     out=external(out);out.mkdir(parents=True,exist_ok=False)
     commit=git("rev-parse","HEAD")
@@ -128,6 +182,7 @@ def plan(out,external_queue=None):
         item=native.read_json(out/j["job"]);k=(item["species"],item["reference_sha256"])
         if k not in seen and len(jobs)<batch.MAX_JOBS:jobs.append(j);seen.add(k)
     scan.extend(external_scan)
+    scan.extend(discover_land_sources(commit))
     # First live registered viewer: preserve exact existing model and classify
     # any source/recipe/registry drift as an explicit revision hold, never
     # silently skip changed input or enqueue an overwrite.

@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "cow",
+  "species": "cow",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_front_dorsal_reference",
+  "source_path": "tools/beasts/references/cow_front_dorsal_reference.png",
+  "source_sha256": "424558d2c9ebf9c8cce1876dc2b6b8f0a4f6070840327d6faf590d49c4d07376",
+  "source_git_blob": "03d521a571e68fa53300534afb4172b9d00f4aee",
+  "source_bytes": 1680732,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_runtime_slot": "assets/beasts/cow.glb",
+  "runtime_glb_present": true,
+  "existing_raw_preserved": true,
+  "notes": "Exact prior reddish-brown side reference retained. New front and dorsal show paired curved horns, udder and cloven hooves where visible; front and dorsal projected poses/shape are approximate.",
+  "measured_foreground": {
+    "method": "median RGB 4px border; max channel delta >35; binary close 3; connected components >1% canvas; x1,y1,x2,y2,px; approximate color silhouette not geometry proof",
+    "boxes": [
+      [
+        252,
+        57,
+        609,
+        910,
+        182669
+      ],
+      [
+        975,
+        22,
+        1231,
+        992,
+        151876
+      ]
+    ]
+  },
+  "conditioned_on": {
+    "path": "tools/beasts/ref/cow.png",
+    "git_blob": "c1e9cff287de3a0666f03edd2839b6fa60ba5a58",
+    "sha256": "39d9c77c07a2644a015e61cd6e890c342b608ab7e8a70e3e27beabec4c990e06",
+    "bytes": 1156882,
+    "dimensions": [
+      2000,
+      2000
+    ]
+  }
+}

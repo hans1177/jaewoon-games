@@ -300,13 +300,19 @@ def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_pro
                         and all(prior[k]==authored[k] for k in ("triangles","joints","clips","topology"))
                         and not authored["joints"] and not authored["clips"])
                 except (ImportError,ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):unchanged_material=False
-            if fatal or (boundary and not unchanged_material):
+            intentional_feathers=(asset_only and not fatal and bool(boundary) and isinstance(material_proof,dict)
+                and assets.waterfowl_open_surface_ok(sys.modules[__name__],id,commit,authored,material_proof))
+            if fatal or (boundary and not unchanged_material and not intentional_feathers):
                 optional_lod=False
             else:
                 generated_lod_diagnostic={"warning_count":len(warn),"warning":lines[warn[0]].strip(),"site":lines[warn[0]+1].strip(),
                     "log_sha256":sha(log),"authored_candidate_normals_and_topology_clean":not bool(boundary),
                     "authored_candidate_fatal_topology_clean":True,"authored_boundary_edge_count":boundary,
                     "generated_optional_lod_quality_verified":False,"source_attribution":"not established by importer diagnostic"}
+                if intentional_feathers:
+                    generated_lod_diagnostic.update(intentional_waterfowl_feather_surfaces=True,authored_closed_boundary_verified=False,
+                        producer_receipt_sha256=material_proof["waterfowl_open_surface"]["producer_receipt_sha256"],
+                        native_motion_approval=False,native_motion_status=material_proof["waterfowl_open_surface"]["native_motion_status"])
                 if unchanged_material:
                     generated_lod_diagnostic.update(material_only_original_geometry_unchanged=True,authored_closed_boundary_verified=False,
                         original_authored_boundary_edge_count=prior["topology"]["welded_boundary_edges"],original_sha256=prior["sha256"],

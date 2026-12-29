@@ -24,18 +24,41 @@ MARINE = {
  'freshwater_fish': 'am_piranha zoo_koi',
  'bird': 'am_bald_eagle am_condor am_flamingo_carib am_hummingbird am_macaw am_toucan pac_emu pac_kiwi pac_moa_bones zoo_albatross zoo_bird_paradise zoo_cormorant zoo_crane zoo_eider zoo_flamingo zoo_flamingo_lake zoo_frigatebird zoo_gannet zoo_gull zoo_lagoon_birds zoo_ostrich zoo_parrot zoo_peacock zoo_pelican zoo_penguin zoo_puffin zoo_sea_eagle zoo_stork zoo_tern',
 }
-TAXON = {i: g for g, ids in MARINE.items() for i in ids.split()}
+# Existing Godot land knowledge IDs. Experiments/catalog/groups remain card art
+# only; no invented singular species or legacy Roblox native adoption.
+LAND = {
+ 'land_mammal': 'am_beaver am_bison am_jaguar am_llama am_moose am_sloth pac_kangaroo pac_koala pac_platypus pac_tasmanian_devil zoo_arctic_fox zoo_barbary_ape zoo_beaver zoo_bengal_tiger zoo_elephant zoo_elk zoo_giant_panda zoo_hippo zoo_indian_elephant zoo_macaque zoo_orangutan zoo_oryx zoo_polar_bear zoo_reindeer',
+ 'land_domestic': 'zoo_camel',
+ 'land_reptile': 'am_anaconda am_iguana pac_giant_tortoise zoo_chameleon zoo_komodo',
+ 'insect': 'pac_birdwing zoo_redi_experiment zoo_surinam_insects',
+}
+TAXON = {i: g for g, ids in {**MARINE,**LAND}.items() for i in ids.split()}
+LAND_CATEGORIES=set(LAND)
+HUNT_LAND=set('bear bison boar buffalo cheetah deer fox hyena jaguar leopard lion moose reindeer tiger wolf'.split())
+# The ten existing Godot beast models are exact canonical inventory targets,
+# not all literally domestic: rabbit/zebra are existing non-hunt animals.
+DOMESTIC_EXISTING=set('cow sheep goat horse pig ox dog cat rabbit zebra'.split())
+DOMESTIC_TRAFFIC={'camel','mule'}
+# Distinct authored card IDs, but possible overlapping taxon with no proven
+# shared model binding. Preserve targets and suppress duplicate source orders.
+LAND_ALIAS_UNCONFIRMED={'zoo_elk':'moose','zoo_beaver':'am_beaver'}
+DOMESTIC_ROLES={**{s:'livestock' for s in ('cow','sheep','goat','horse','pig','ox')},'dog':'companion','cat':'companion','rabbit':'existing_nonhunt','zebra':'existing_nonhunt','camel':'traffic','mule':'traffic'}
 # Regional card aliases are explicit, not inferred from generic card labels.
 ALIASES = {'am_cod_grand':'cod', 'am_manatee_carib':'manatee', 'am_turtle_green':'green_turtle',
  'am_lobster_spiny':'lobster_spiny', 'am_manowar_jelly':'manowar_jelly', 'am_piranha':'piranha',
  'am_bald_eagle':'bald_eagle','am_condor':'condor','am_flamingo_carib':'cflamingo',
  'am_hummingbird':'hummingbird','am_macaw':'macaw','am_toucan':'toucan','pac_humpback':'humpback',
  'pac_sea_otter':'sea_otter','pac_marine_iguana':'marine_iguana','pac_emu':'emu','pac_kiwi':'kiwi',
- 'zoo_peacock':'peafowl','zoo_sea_eagle':'seaeagle','zoo_flamingo_lake':'flamingo','zoo_lobster_blue':'lobster'}
-GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones','zoo_sea_turtle'}
+ 'zoo_peacock':'peafowl','zoo_sea_eagle':'seaeagle','zoo_flamingo_lake':'flamingo','zoo_lobster_blue':'lobster',
+ # Explicit existing Godot Life keys. Do not infer shared native identity
+ # for similarly named knowledge-only elk and beaver cards.
+ 'am_bison':'bison','am_jaguar':'jaguar','am_moose':'moose',
+ 'zoo_arctic_fox':'fox','zoo_bengal_tiger':'tiger','zoo_reindeer':'reindeer','zoo_camel':'camel'}
+GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones','zoo_sea_turtle','zoo_redi_experiment','zoo_surinam_insects'}
 BIRDS = set('turkey duck wildduck pheasant pigeon guineafowl goose quail peafowl macaw toucan ostrich seaeagle flamingo pelican cflamingo'.split())
-OUTSIDE = set('am_anaconda am_beaver am_bison am_iguana am_jaguar am_llama am_moose am_sloth pac_birdwing pac_giant_tortoise pac_kangaroo pac_koala pac_platypus pac_tasmanian_devil zoo_arctic_fox zoo_barbary_ape zoo_beaver zoo_bengal_tiger zoo_camel zoo_chameleon zoo_elephant zoo_elk zoo_giant_panda zoo_hippo zoo_indian_elephant zoo_komodo zoo_macaque zoo_orangutan zoo_oryx zoo_polar_bear zoo_redi_experiment zoo_reindeer zoo_surinam_insects'.split())
+OUTSIDE = set()
 VIEWS = ['side','front','dorsal']
+LAND_VIEWS=['side','front','rear']
 ID = re.compile(r'^[a-z0-9_]+$')
 SHA = re.compile(r'^[0-9a-f]{40}$')
 
@@ -65,8 +88,8 @@ def summarize(root, inventory, *, listed_paths=None):
     counts={}
     for r in inventory:
         if 'species' not in r:continue
-        sp=r['species'];cat=r['category'];key='zoo_'+sp
-        c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,
+        sp=r['species'];cat=r['category'];key=sp if cat in LAND_CATEGORIES and sp.startswith(('am_','pac_','zoo_')) else 'zoo_'+sp
+        c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
             'registered_catalog':0,'registered_hash_verified':0,'review_hold_registered':0,'knowledge_registered':0,
             'prior_baked_hash_verified':0,'legacy_model_present':0,'model_missing':0,'candidate_verified_minimum':0,'candidate_total':None})
         c['target_total']+=1
@@ -75,6 +98,7 @@ def summarize(root, inventory, *, listed_paths=None):
         c['source_present']+=int(has_source)
         c['source_missing']+=int(not has_source)
         c['source_partial_or_recovery']+=int(not has_source and state in ('PARTIAL_SOURCE','PENDING_COMPLETE_SOURCE_HOLD','HOLD_RECOVER_EXISTING_REFERENCE'))
+        c['source_alias_unconfirmed']+=int(state=='HOLD_ALIAS_UNCONFIRMED')
         prior_row=reviewed.get(key,{}) if isinstance(reviewed,dict) else {}
         prior_source=(isinstance(prior_row,dict) and prior_row.get('proof')=='EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY' and prior_row.get('source_path')==source and local_hash_matches(source,prior_row.get('source_sha256')))
         c['source_verified']+=int(state=='SOURCE_RECEIPT_VERIFIED_HOLD' or prior_source)
@@ -91,6 +115,7 @@ def summarize(root, inventory, *, listed_paths=None):
         prior_model=(isinstance(prior_row,dict) and prior_row.get('proof')=='EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY' and prior_row.get('runtime_path')==r['model_path'] and local_hash_matches(r['model_path'],prior_row.get('candidate_sha256')))
         native_paths={r['model_path'],'assets/animals/'+key+'_original.glb','assets/vibe_review/'+key+'_review.glb'}
         if cat=='bird':native_paths.update(('assets/animals/'+sp+'.glb','assets/beasts/'+sp+'.glb','assets/birds/'+sp+'.glb'))
+        if cat in LAND_CATEGORIES:native_paths.update(('assets/animals/'+sp+'.glb','assets/beasts/'+sp+'.glb'))
         legacy=any(exists(path) for path in native_paths)
         if registered:
             c['registered_catalog']+=1;c['registered_hash_verified']+=int(verified)
@@ -103,7 +128,7 @@ def summarize(root, inventory, *, listed_paths=None):
     return {'schema':'sea-ledger-vibe-asset-counts-v1','scope':'source-checkout-with-tree-snapshot' if listed else 'source-checkout','unit':'unique canonical species/model target; card aliases merged, groups and fossils excluded',
             'category_counts':dict(sorted(counts.items())),'total':total,'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
             'catalog_note':'Registered catalog may include exact registry+tree path without local GLB bytes; registered_hash_verified requires local hash match. Source_present includes unverified/mismatched source bytes and tree paths; source_verified requires local hash proof. Legacy means current model path without exact current proof, not permission to delete.',
-            'not_cataloged':['ships','clothing','buildings','goods','other_land_animals'],'game_activated':False}
+            'not_cataloged':['ships','clothing','buildings','goods','unmapped_land_species'],'game_activated':False}
 
 def build(root, pending=None, *, listed_paths=None):
     """listed_paths is an optional Git-tree snapshot for inventory audits only.
@@ -132,17 +157,18 @@ def build(root, pending=None, *, listed_paths=None):
     hunts=defaultdict(set)
     for port,p in life['ports'].items():
         for s in p.get('common',[])+p.get('rare',[]):
-            if s in BIRDS: hunts[s].add(port)
+            if s in BIRDS or s in HUNT_LAND: hunts[s].add(port)
     # Input is evidence gathered from existing source intake/PRs, not approval.
     pend={}
     baseline=Path(__file__).with_name('vibe_pending_source_evidence.json')
     pending_entries=(load(baseline).get('entries',[]) if baseline.is_file() else []) + (pending or {}).get('entries',[])
     for e in pending_entries:
         species=e['species']; path=e['path']; sha=e['git_blob']; views=e['views']
-        if not ID.fullmatch(species) or not SHA.fullmatch(sha) or not isinstance(views,list) or not views or set(views)-set(VIEWS):
+        if not ID.fullmatch(species) or not SHA.fullmatch(sha) or not isinstance(views,list) or not views or set(views)-set(VIEWS+LAND_VIEWS):
             raise ValueError('Invalid pending exact source evidence')
         if path not in (f'tools/fish/ref/{species}.png',f'tools/birds/ref/{species}.png',
-                        f'tools/fish/references/{species}_reference.png',f'tools/birds/references/{species}_reference.png',f'tools/beasts/ref/{species}_side.png'):
+                        f'tools/fish/references/{species}_reference.png',f'tools/birds/references/{species}_reference.png',f'tools/beasts/ref/{species}_side.png',
+                        f'tools/beasts/ref/{species}.png',f'tools/beasts/references/{species}_reference.png'):
             raise ValueError('Non-Godot / wrong species pending path')
         # Multiple pending entries may complement one another, never erase a supplied view.
         d=pend.setdefault(species,{'views':set(),'evidence':[]})
@@ -167,20 +193,28 @@ def build(root, pending=None, *, listed_paths=None):
                     'native_taxon':'GROUP_OR_RECORD_ONLY' if key in GROUP else 'SPECIES_OR_DEFINED_TAXON'})
         if not art: add('card_art',key,category,[key],cp)
         if key in GROUP: continue
-        sp=ALIASES.get(key,key.removeprefix('zoo_'))
+        sp=ALIASES.get(key,key if category in LAND_CATEGORIES else key.removeprefix('zoo_'))
         row=species_rows.setdefault(sp,{'category':category,'card_ids':[]})
         if row['category']!=category: raise ValueError(f'Taxon conflict {sp}')
         row['card_ids'].append(key)
     for sp in fishmap.values():
         species_rows.setdefault(sp,{'category':'fish','card_ids':[]})
-    for sp in hunts:
-        species_rows.setdefault(sp,{'category':'bird','card_ids':[]})
+    # Life defines canonical hunt targets even when a port has not yet
+    # selected that species (fox/reindeer today). No spawn is implied.
+    for sp in sorted((set(life['species']) & (BIRDS|HUNT_LAND))):
+        species_rows.setdefault(sp,{'category':'bird' if sp in BIRDS else 'land_mammal','card_ids':[]})
+    for sp in sorted(DOMESTIC_EXISTING|DOMESTIC_TRAFFIC):
+        species_rows.setdefault(sp,{'category':'land_domestic','card_ids':[]})
     for sp,row in sorted(species_rows.items()):
-        cat=row['category']; ids=row['card_ids']; bird=cat=='bird'
-        folder='birds' if bird else 'fish'
+        cat=row['category']; ids=row['card_ids']; bird=cat=='bird';land=cat in LAND_CATEGORIES
+        folder='beasts' if land else ('birds' if bird else 'fish')
+        expected_views=LAND_VIEWS if cat in ('land_mammal','land_domestic') else VIEWS
         path=f'tools/{folder}/references/{sp}_reference.png'
-        side=f'tools/{folder}/ref/{sp}.png'
+        legacy_sheet=f'tools/beasts/ref/{sp}.png' if land else ''
+        side=f'tools/{folder}/ref/{sp}_side.png' if land else f'tools/{folder}/ref/{sp}.png'
+        actual_source=path
         receipts=[path.replace('.png','.receipt.json'), path.replace('.png','_receipt.json')]
+        if land: receipts.append(path+'.receipt.json')
         receipt=next((p for p in receipts if exists(p)),receipts[0])
         recovery={'goose':'tools/birds/evidence/goose_v23_master_first_receipt.json',
                   'wildduck':'tools/birds/evidence/mallard_master_multiview_receipt.json',
@@ -191,6 +225,12 @@ def build(root, pending=None, *, listed_paths=None):
             glb=f'assets/beasts/{sp}.glb'
             bird_glb=f'assets/birds/{sp}.glb'
             if exists(bird_glb): glb=bird_glb
+        elif land:
+            glb=f'assets/beasts/{sp}.glb'
+            if not exists(glb) and exists(f'assets/animals/{sp}.glb'):glb=f'assets/animals/{sp}.glb'
+            registry_key=sp if sp.startswith(('am_','pac_','zoo_')) else 'zoo_'+sp
+            registered_path=f'assets/animals/{registry_key}_original.glb'
+            if not exists(glb) and exists(registered_path):glb=registered_path
         else: glb=f'assets/animals/zoo_{sp}_original.glb'
         model=exists(glb)
         if exists(path):
@@ -200,11 +240,23 @@ def build(root, pending=None, *, listed_paths=None):
                 if (root/path).is_file() and (root/receipt).is_file():
                     try:
                         r=load(root/receipt)
-                        exact_id=r.get('species')==sp or r.get('target_asset_key') in ids or r.get('target_asset_key')==f'zoo_{sp}'
+                        raw=(root/path).read_bytes()
+                        exact_id=r.get('species')==sp or r.get('runtime_species')==sp or r.get('target_asset_key') in ids or r.get('target_asset_key')==f'zoo_{sp}' or r.get('target_asset_key')==sp
                         exact_hash=r.get('reference_sha256',r.get('source_sha256'))
-                        state=('SOURCE_RECEIPT_VERIFIED_HOLD' if r.get('platform')=='godot' and exact_id
-                               and hashlib.sha256((root/path).read_bytes()).hexdigest()==exact_hash else 'HOLD_RECEIPT_MISMATCH')
+                        source_valid=r.get('platform')=='godot' and exact_id and hashlib.sha256(raw).hexdigest()==exact_hash
+                        if land:
+                            blob=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+bytes([0])+raw).hexdigest()
+                            beast_schema=r.get('schema')=='sea-ledger-beast-reference-intake-v1' and r.get('reference')==Path(path).name and r.get('reference_git_blob')==blob and r.get('bytes')==len(raw) and r.get('reference_origin') in ('generated_original','generated_original_composite','user_original','CC0')
+                            art_schema=r.get('schema')=='sea-ledger-original-source-art-v1' and r.get('source_path')==path and r.get('source_git_blob')==blob and r.get('source_bytes')==len(raw) and r.get('project_original') is True and r.get('source_origin') in ('generated_original','generated_original_composite','user_original','CC0')
+                            source_valid=source_valid and (beast_schema or art_schema) and sum(exists(p) for p in receipts)==1
+                        state='SOURCE_RECEIPT_VERIFIED_HOLD' if source_valid else 'HOLD_RECEIPT_MISMATCH'
                     except (ValueError,OSError,TypeError): state='HOLD_RECEIPT_MISMATCH'
+        elif land and exists(legacy_sheet):
+            # The Godot beast producer uses these existing original reference
+            # sheets. Exact bytes may be present but old receipts do not prove
+            # new source/geometry quality. Recover/reuse, never redraw solely
+            # because the newer canonical intake filename is absent.
+            state='LEGACY_GODOT_SOURCE_PRESENT_HOLD';actual_source=legacy_sheet
         elif old_source:
             # Committed producer receipt proves a source was already used, but the
             # reference bytes might be outside this checkout. Recover exact source
@@ -212,20 +264,22 @@ def build(root, pending=None, *, listed_paths=None):
             state='HOLD_RECOVER_EXISTING_REFERENCE'
         elif exists(side) or sp in pend:
             views=set(['side'] if exists(side) else []) | pend.get(sp,{}).get('views',set())
-            missing=[v for v in VIEWS if v not in views]
+            missing=[v for v in expected_views if v not in views]
             state='PARTIAL_SOURCE' if missing else 'PENDING_COMPLETE_SOURCE_HOLD'
             if missing: add('production_reference_supplement',sp,cat,ids,path,missing)
-        elif model:
+        elif model or (land and exists(f'assets/vibe_review/{registry_key}_review.glb')):
             state='MODEL_PRESENT_SOURCE_UNKNOWN_HOLD'
+        elif sp in LAND_ALIAS_UNCONFIRMED:
+            state='HOLD_ALIAS_UNCONFIRMED'
         else:
             state='MISSING'
-            add('production_reference',sp,cat,ids,path,VIEWS)
+            add('production_reference',sp,cat,ids,path,expected_views)
         active=sp in fishmap.values() and model or sp in hunts and sp in ready and model
         inv.append({'species':sp,'category':cat,'card_ids':sorted(ids),'source_state':state,
-                    'source_path':path,'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
+                    'source_path':actual_source,'canonical_source_path':path,'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
                     'model_path':glb,'native_model_present':model,
                     'activation':'RUNTIME_LINKED_IN_SOURCE_SNAPSHOT' if active else 'NOT_VERIFIED_ACTIVE',
-                    'hunt_ports':sorted(hunts.get(sp,set())),'fishing_runtime':sp in fishmap.values()})
+                    'hunt_ports':sorted(hunts.get(sp,set())),'hunt_defined':sp in life['species'],'domestic_role':DOMESTIC_ROLES.get(sp),'possible_shared_taxon_hold':LAND_ALIAS_UNCONFIRMED.get(sp),'fishing_runtime':sp in fishmap.values()})
     if len({r['request_key'] for r in req})!=len(req): raise ValueError('Duplicate request')
     return {'schema':'sea-ledger-vibe-missing-source-inventory-v1','scope':'godot-only-read-only',
             'canonical_card_count':len(cards),'knowledge_nodes':len(knowledge['nodes']),
