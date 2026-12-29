@@ -187,6 +187,9 @@ def render_one(j,root,out,exe):
             if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3-stable (official)" or rec.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or rec.get("display")=="headless"
                 or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=["side","front","dorsal","iso","motion"]
                 or rec.get("production_activation") is not False or rec.get("visual_approval") is not False):raise ValueError("native renderer receipt mismatch")
+            if row["species"] in ("dolphin","lobster"):
+                dorsal=rec["rows"][2]
+                if dorsal.get("direction")!=[0,1,0] or dorsal.get("up")!=[-1,0,0]:raise ValueError("source-aligned dorsal camera receipt mismatch")
             exact_source=Image.open(source).convert("RGB")
             for name in ("side","front","dorsal","iso","motion"):
                 photo=work/(name+".png")
@@ -208,7 +211,14 @@ def render_one(j,root,out,exe):
                     try:
                         metrics[name]=compare(exact_source,mask,box)
                         # Diagnostic reason, not calibrated accept/reject.
-                        if metrics[name]["iou"]<.65:reasons.append("SOURCE_RENDER_SILHOUETTE_MISMATCH_"+name.upper())
+                        if row["species"]=="lobster" and name in ("side","front"):
+                            # Exact lobster sheet is elevated three-quarter artwork, not
+                            # true orthographic side/front. Keep actual measured geometry
+                            # and images but do not turn a projection mismatch into repair.
+                            metrics[name]["source_projection"]="oblique_concept_vs_orthographic_native"
+                            metrics[name]["comparable_for_repair"]=False
+                            reasons.append("SOURCE_PROJECTION_NOT_COMPARABLE_"+name.upper())
+                        elif metrics[name]["iou"]<.65:reasons.append("SOURCE_RENDER_SILHOUETTE_MISMATCH_"+name.upper())
                         if metrics[name]["render_major_components"]!=1:reasons.append("RENDER_FRAGMENTED_OUTLINE_"+name.upper())
                     except ValueError:reasons.append("SOURCE_MASK_UNRESOLVED_"+name.upper())
             captured=True
