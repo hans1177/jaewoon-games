@@ -18,6 +18,9 @@ slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
 subs = d['subjects']; ITEM = d.get('kind') == 'item'
 CREATURE = d.get('layout') == 'side_front_rear'
 AUTO = CREATURE and os.getenv('VIBE_AUTO') == '1'
+CANARY = os.getenv('VIBE_AUTO_CANARY','')
+if CANARY and (CANARY != 'turkey' or not AUTO or os.getenv('CHAR_SHARD','0')!='0' or os.getenv('CHAR_SHARDS','1')!='1'):
+    raise SystemExit('invalid single-subject turkey AUTO canary')
 if CREATURE:
     from pathlib import Path
     if score is not None: from char_sheet_score import creature_score, avian_sheet_score
@@ -59,10 +62,15 @@ if CREATURE:
         slot = int(os.environ['GITHUB_RUN_ID']) % 1000000007
         start = slot % max(1,len(ordinary))
         subs = bake + priority + ordinary[start:] + ordinary[:start]
+        if CANARY:
+            # Manual diagnostic uses the exact existing canonical missing-source
+            # queue only. No leopard game apply, ordinary substitute or retry of
+            # an existing accepted turkey trio. Normal scheduled AUTO unchanged.
+            subs = [r for r in subs if r['id']=='cr_an_turkey' and r.get('reference_layout')=='avian_side_front_dorsal' and not r.get('bake')]
     if os.getenv('VIBE_AUTO') == '1' and '--plan' in sys.argv[5:]:
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('pending='+str(bool(subs)).lower(),file=f)
-            print('leopard='+str(any(r.get('bake')=='leopard' for r in bake)).lower(),file=f)
+            print('leopard='+str(any(r.get('bake')=='leopard' for r in subs)).lower(),file=f)
             print('planned_subjects='+str(min(len(subs),d['per_run'])),file=f)
         sys.exit(0)
     if score is None: raise SystemExit('원화 검사 도구 설치 필요')
