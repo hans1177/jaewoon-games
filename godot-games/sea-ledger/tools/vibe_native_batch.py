@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -49,6 +49,13 @@ def installed_bird_profiles():
     return routes
 BIRD_SPECIALISTS=installed_bird_profiles()
 FAMILY_BIRDS=set(BIRD_SPECIALISTS)
+def bird_asset_key(species):
+    stage=family_stage(species) if species in FAMILY_BIRDS else None
+    selector=getattr(stage,"asset_key",None) if stage else None
+    key=selector(species) if callable(selector) else "zoo_"+species
+    if not isinstance(key,str) or not re.fullmatch(r"[a-z][a-z0-9_]{1,100}",key):
+        raise ValueError("invalid trusted bird review resource")
+    return key
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
@@ -224,7 +231,7 @@ def reviewed_shared_dispatch_alias(key,species,source_commit):
     dispatcher bytes require a new explicit scoped compatibility mapping;
     family recipe/source/runner changes remain independent and invalidate key.
     """
-    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey","gum_arabic","skate","pearl_oyster"}|FAMILY_FISH|FAMILY_BIRDS:return
+    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey","gum_arabic","skate","pearl_oyster"}|FAMILY_FISH|FAMILY_BIRDS|FAMILY_BEASTS:return
     p=GAME/"tools/vibe_native_dispatch_compat.json"
     if not p.is_file() or p.is_symlink():return
     try:
@@ -356,9 +363,9 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
-        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source"):
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
             if receipt["recipe_family"]=="waterfowl_source":
                 source=data["producer_input"]
@@ -675,6 +682,12 @@ def canonical_bird_slot(species,life,knowledge,receipt):
     if runtime_key is not None and runtime_key!=species:raise ValueError("bird canonical runtime mapping mismatch")
     nodes={n.get("id") for n in knowledge.get("nodes",[]) if n.get("disc")=="zoology" and isinstance(n.get("id"),str)}
     declared=mapping.get("card_id")
+    stage=family_stage(species) if species in FAMILY_BIRDS else None
+    selector=getattr(stage,"asset_key",None) if stage else None
+    trusted=bird_asset_key(species) if callable(selector) else None
+    if trusted is not None:
+        if trusted not in nodes or (declared is not None and declared!=trusted):raise ValueError("trusted bird canonical card mismatch")
+        return {"life_species":species if species in life.get("species",{}) else None,"card_id":trusted}
     candidates=sorted(n for n in nodes if n=="zoo_"+species or n.endswith("_"+species))
     if declared is not None:
         if declared not in nodes or not (declared=="zoo_"+species or declared.endswith("_"+species)):raise ValueError("bird canonical card mapping mismatch")
@@ -714,9 +727,14 @@ def registered_review_state(species,source_sha,commit):
     Source drift/incomplete proof is an explicit revision HOLD, not a re-bake."""
     r=GAME/"data/native_knowledge_models.json"
     if not r.is_file():return None
-    resource=land_asset_key(species) if species in FAMILY_BEASTS else "zoo_"+species
+    resource=land_asset_key(species) if species in FAMILY_BEASTS else (bird_asset_key(species) if species in FAMILY_BIRDS else "zoo_"+species)
     ids=[resource]+(["pac_humpback"] if species=="humpback" else [])
     doc=native.read_json(r);models=doc.get("models",{})
+    if species in FAMILY_BIRDS and resource!="zoo_"+species:
+        alternative="zoo_"+species
+        path="godot-games/sea-ledger/assets/vibe_review/"+alternative+"_review.glb"
+        if alternative in models or subprocess.check_output(["git","-C",str(ROOT),"ls-tree",commit,"--",path],text=True,timeout=10).strip():
+            return {"status":"HOLD_REGISTERED_REVISION_REQUIRED","reason":"EXISTING_ALTERNATE_BIRD_REVIEW_RESOURCE_PRESERVED"}
     found=[(i,models[i]) for i in ids if i in models and models[i].get("route")=="asset_only"]
     if not found:return None
     try:
@@ -777,6 +795,10 @@ def discover_reference_jobs(run,source_commit):
                 species=match.group(1);row["species"]=species
                 if family=="fish" and species in FUSIFORM_SUPPORTED|set(MARINE_SPECIALISTS) and source.name!=Path(marine_source_path(species)).name:raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
                 paths=["assets/animals/"+species+".glb","assets/beasts/"+species+".glb"] if family=="birds" else ["assets/animals/zoo_"+species+"_original.glb"]
+                if family=="birds" and species in FAMILY_BIRDS:
+                    # Existing live resource and exact stage-declared canonical
+                    # key both prevent duplicate production or replacement.
+                    paths.extend(["assets/animals/zoo_"+species+"_original.glb","assets/animals/"+bird_asset_key(species)+"_original.glb","assets/birds/"+species+".glb"])
                 # Sparse hosted checkout can omit actual runtime model blobs;
                 # the exact committed tree still proves an existing slot.
                 def committed_exists(rel):

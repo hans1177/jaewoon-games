@@ -175,10 +175,10 @@
     "triangle_budget": 18000,
     "legacy_all_device": true,
     "asset_id": "zoo_arctic_fox",
-    "source_sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
-    "source_git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
-    "source_receipt_git_blob": "2584dbf4a1e9f7b15779f36b9c979bfbd2978829",
-    "source_origin": "generated_original",
+    "source_sha256": "518ca04b989c3dcd4fc6cae3bf821b57e800ead0416b088db6982535e129b63f",
+    "source_git_blob": "689c20e89cc6fcc30e9d2397465624c5b794df95",
+    "source_receipt_git_blob": "7f12cfa025adcea80b05b469e38d49b8c7f7d292",
+    "source_origin": "generated_original_composite",
     "independent_review_only": true,
     "preserve_legacy": {
       "path": "assets/beasts/fox.glb",
@@ -193,11 +193,70 @@
         "mane": 1.2,
         "tailfur": 2.4,
         "tailr": 1.8,
-        "coat": "fox",
+        "coat": "arctic_fox",
         "mw": 0.8
       }
     },
     "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
-    "source_hold": "THREE_TRACKS_VISIBLE_SOURCE_CORRECTION_REQUIRED"
+    "source_parent_paths": [
+      {
+        "path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.png",
+        "receipt_path": "tools/beasts/evidence/zoo_arctic_fox_source_v1.receipt.json",
+        "git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
+        "sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
+        "receipt_git_blob": "2584dbf4a1e9f7b15779f36b9c979bfbd2978829"
+      },
+      {
+        "path": "tools/beasts/references/zoo_arctic_fox_side_v2.png",
+        "receipt_path": "tools/beasts/references/zoo_arctic_fox_side_v2.receipt.json",
+        "git_blob": "dfe2747f6c916e02754297e908a460e718143751",
+        "sha256": "d25ca8edce9738402422327e9e27d512b05a043a7d94e93f4ab7535c186f6c3d",
+        "receipt_git_blob": "5d19baa3519fd556913af0b1715b3b7cd2c0ce34"
+      }
+    ],
+    "observed_review": {
+      "observation": "tools/beasts/evidence/arctic_fox_independent_source_observation.json",
+      "candidate_sha256": "c6b951ebdd299b918074fdc1a664aa1cc1778175921620cee0e87836e2f61596",
+      "source_skin_sha256": "6b147a2132c7780a48ed3e993b6cf2dfd77317fded8c7332e718f81cf8f76e50",
+      "triangles": 12040,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval."
+    }
   }
 }

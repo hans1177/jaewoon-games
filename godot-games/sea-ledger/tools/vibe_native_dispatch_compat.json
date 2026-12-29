@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
-      "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+      "blob": "91a9bf2b4843f87b1dcb3bdec3c440a1183c9160",
+      "sha256": "5cfc6fb21ec2b47d407b8b506d5729a8ac6ea199b034638760843260e95c508b"
     },
     "families": {
       "stingray": {
@@ -149,6 +149,27 @@
         "nested_batch": {
           "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
           "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
+        }
+      },
+      "leopard": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+        }
+      },
+      "tiger": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+        }
+      },
+      "mule": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
         }
       }
     },

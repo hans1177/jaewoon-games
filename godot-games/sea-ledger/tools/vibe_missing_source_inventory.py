@@ -82,6 +82,18 @@ def land_review_key(root, species):
     if len(found)==1:return found[0]
     return species if species.startswith(('am_','pac_','zoo_')) else 'zoo_'+species
 
+def bird_review_key(root, species):
+    # Trusted exact stage profiles declare canonical resource keys for these
+    # regional/alias birds. Existing unrelated zoo_species rows are untouched.
+    p=Path(root)/'tools/birds/raptor_family_profiles.json'
+    if p.is_file() and not p.is_symlink():
+        try:
+            d=load(p);row=d.get('profiles',{}).get(species,{})
+            k=row.get('card')
+            if d.get('schema')=='sea-ledger-raptor-family-profile-v1' and row.get('runtime_species')==species and isinstance(k,str) and re.fullmatch(r'[a-z][a-z0-9_]{1,100}',k):return k
+        except (ValueError,OSError,TypeError,AttributeError):pass
+    return 'zoo_'+species
+
 def summarize(root, inventory, *, listed_paths=None):
     """One count per existing species target; exact proof lower bounds only.
     Remote transient candidates are not in this checkout, so total-made is
@@ -105,7 +117,7 @@ def summarize(root, inventory, *, listed_paths=None):
     counts={}
     for r in inventory:
         if 'species' not in r:continue
-        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else 'zoo_'+sp
+        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else (bird_review_key(root,sp) if cat=='bird' else 'zoo_'+sp)
         c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
             'registered_catalog':0,'registered_hash_verified':0,'review_hold_registered':0,'knowledge_registered':0,
             'prior_baked_hash_verified':0,'legacy_model_present':0,'model_missing':0,'candidate_verified_minimum':0,'candidate_total':None})

@@ -160,6 +160,13 @@ static func catalog() -> Array[Dictionary]:
 			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
+			# Exact native publisher records the canonical Life/card pairing.
+			# Use that pairing for aliases (seaeagle versus zoo_sea_eagle),
+			# never for arbitrary registry entries or live activation.
+			var slot: Variant = row.get("canonical_bird_slot", {})
+			if held and slot is Dictionary and slot.get("card_id") == id and slot.get("life_species") is String and species.has(slot.get("life_species")):
+				hunt_id = str(slot["life_species"])
+				canonical_hunt = true
 			if held and good_rows.has(id) and str(good_rows[id].path) != "" and good_rows[id].path != path:
 				# Keep the currently used legacy model visible as a separate
 				# replacement target. Registering inspection does not replace it.
