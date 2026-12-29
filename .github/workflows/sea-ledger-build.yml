@@ -48,6 +48,7 @@ on:
   # [24시간 무료 AI 부서] 공개 저장소라 GitHub 호스트 러너 시간은 무료. 4시간마다 빌드·촬영·부서 회의를 돌린다(오너 2026-12-25 "24시간 작업 바이브 무료 모델등 적극 사용").
   schedule:
     - cron: '23 */4 * * *'
+    - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
     paths:
@@ -61,11 +62,11 @@ permissions:
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
   # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
+  group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
   build:
-    if: ${{ !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
+    if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
@@ -611,11 +612,11 @@ jobs:
           path: gallery
           if-no-files-found: ignore
           retention-days: 14
-  # 4시간 정기 실행 때와 수동(char_design=true)일 때만. 결과는 보드 검수용(게임 미연결), 노출 검사(Gemma) 통과분만 공개.
+  # 무료 원화와 게임 빈자리는 15분마다 확인. 같은 자동 작업은 한 번에 하나만 실행한다.
   char_design:
-    if: ${{ github.event_name == 'schedule' || inputs.char_design }}
+    if: ${{ (github.event.schedule == '7,22,37,52 * * * *' && github.event.repository.private == false) || inputs.char_design }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 130
+    timeout-minutes: 160
     strategy:   # 수동 실행은 6대로 나눠 서로 다른 것을 그린다(공개 저장소라 무료), 정기 실행은 1대
       fail-fast: false
       matrix:
@@ -623,6 +624,7 @@ jobs:
     env:
       PROJ: godot-games/sea-ledger
       ART_CFG: ${{ inputs.art_cfg || 'creature_art.json' }}
+      VIBE_AUTO: ${{ github.event.schedule == '7,22,37,52 * * * *' && '1' || '0' }}
       CHAR_SHARD: ${{ matrix.shard }}
       CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
       SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
@@ -630,18 +632,40 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
           sparse-checkout: |
             godot-games/sea-ledger/tools
             godot-games/sea-ledger/data/life.json
             godot-games/sea-ledger/assets/beasts/beasts.json
           sparse-checkout-cone-mode: false
+      - name: Check game inventory before loading models
+        id: inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        if: env.VIBE_AUTO == '1'
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          mkdir -p concepts
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-concepts" --jq '.id' > concepts/tag 2> concepts/error; then
+            grep -q 'HTTP 404' concepts/error || exit 1
+            : > concepts/tag
+          fi
+          : > concepts/ready.txt
+          if [ -s concepts/tag ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat concepts/tag)/assets?per_page=100" --jq '.[].name' |
+              sed -nE 's/^r[0-9]+_(cr_[a-z0-9_]+)\.png$/\1/p' > concepts/ready.txt
+          fi
+          python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
       - name: Restore image model cache
+        if: steps.inventory.outputs.pending != 'false'
         uses: actions/cache@v4
         with:
           path: ~/sdcpp
           key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v2-portable
           restore-keys: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
       - name: Build stable-diffusion.cpp (CPU) and fetch free models
+        if: steps.inventory.outputs.pending != 'false'
         run: |
           set -euo pipefail
           D=~/sdcpp; mkdir -p "$D"; cd "$D"
@@ -663,10 +687,13 @@ jobs:
           [ -s vae.safetensors ] || curl -fsSL --retry 3 -o vae.safetensors "$3"
           sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
       - name: Generate concept sheets
+        if: steps.inventory.outputs.pending != 'false'
         run: |
+          set -euo pipefail
           pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3 || echo "채점 도구 설치 실패 → 한 장만 뽑음"
           CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fetch exposure-check model (Gemma 3 4B)
+        if: steps.inventory.outputs.pending != 'false'
         run: |
           # 저장 공간에서 밀려나면 검사를 못 해 전부 보류되던 문제 → 없으면 그 자리에서 받는다
           set -euo pipefail
@@ -677,6 +704,7 @@ jobs:
           curl -fsSL --retry 3 -o model.gguf "$H/gemma-3-4b-it-Q4_K_M.gguf"; curl -fsSL --retry 3 -o mmproj.gguf "$H/mmproj-model-f16.gguf"
           ls -la bin/llama-mtmd-cli model.gguf mmproj.gguf
       - name: Exposure check, publish, report to board
+        if: steps.inventory.outputs.pending != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -700,6 +728,7 @@ jobs:
               dropped+=("$f")
             fi
           done
+          if [ "$VIBE_AUTO" = 1 ] && [ "${#kept[@]}" = 0 ]; then echo "원화 보류, 다음 회차 재시도" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           [ "${#kept[@]}" -gt 0 ] || { echo "CHAR_NOTHING_TO_PUBLISH dropped=${dropped[*]}"; exit 1; }
           # 통과한 그림의 메타데이터만 보존(원본/보류 PNG는 업로드하지 않음).
           python3 - "$passed_dir" "${kept[@]}" <<'PY'
@@ -715,15 +744,17 @@ jobs:
           body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"
+            if [ "$VIBE_AUTO" = 1 ] && [ "$f" = cr_an_leopard.png ]; then continue; fi
             gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
             body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
           done
+          if [ "$VIBE_AUTO" = 1 ]; then exit 0; fi
           if [ "${#dropped[@]}" -gt 0 ]; then body="$body"$'\n'"_노출 검사 불합격·미확인으로 보류:${dropped[*]}_"; fi
           body="$body"$'\n'"_총괄 Claude·대행 GPT가 [채택]/[기각] 판단, 채택 후보는 오너 확인 뒤에만 제작(S5)에 사용. 통과분 프롬프트·시드: meta.json(Actions 결과물)_"
           printf '%s\n' "$body" > char_board.md
           gh api "repos/$GITHUB_REPOSITORY/issues/20742/comments" -F body=@char_board.md -q .html_url
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && env.VIBE_AUTO != '1'
         with:
           name: char-design-${{ github.run_number }}-${{ matrix.shard }}
           path: |
@@ -731,3 +762,67 @@ jobs:
             ${{ runner.temp }}/char-design-passed-${{ github.run_id }}-${{ github.run_attempt }}/meta.json
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Review angles, bake, and play imported motions
+        if: steps.inventory.outputs.leopard == 'true'
+        id: baked
+        run: |
+          set -euo pipefail
+          passed="$RUNNER_TEMP/char-design-passed-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          sheet="$passed/r${GITHUB_RUN_NUMBER}_cr_an_leopard.png"
+          [ -s "$sheet" ] || exit 0
+          V=~/openai-local
+          if ! LD_LIBRARY_PATH="$V/bin" timeout 600 "$V/bin/llama-mtmd-cli" -m "$V/model.gguf" --mmproj "$V/mmproj.gguf" --image "$sheet" \
+            -p "Is this exactly three consistent views of one realistic spotted leopard, top left-facing profile with four distinct paws and full tail, bottom left front, bottom right rear, complete anatomy, no extra limbs or text? Reply YES only if certain, otherwise NO." -n 4 -t "$(nproc)" --temp 0 2>/dev/null |
+            python3 -c 'import sys; sys.exit(sys.stdin.buffer.read().strip()!=b"YES")'; then
+            echo '표범 종·방향·해부학 확인 실패, 다음 회차 재제작' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          pip install -q --break-system-packages scipy==1.15.2 scikit-image==0.25.2 fast-simplification==0.1.12
+          probe="$RUNNER_TEMP/probe"
+          dest="$probe/assets/beasts"
+          mkdir -p "$dest"
+          echo config_version=5 > "$probe/project.godot"
+          cp "$PROJ/assets/beasts/beasts.json" "$dest/"
+          timeout 420 python3 "$PROJ/tools/beasts/beast.py" leopard "$dest" "$sheet" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsSL --retry 3 -o "$probe.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q "$probe.zip" -d "$RUNNER_TEMP"
+          gd="$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64"
+          timeout 120 "$gd" --headless --path "$probe" --import
+          timeout 90 "$gd" --headless --path "$probe" -s "$PWD/$PROJ/tools/glb_check.gd" -- leopard "$RUNNER_TEMP/report.json" beast
+          jq -e '.ok == true' "$RUNNER_TEMP/report.json"
+          cat "$RUNNER_TEMP/report.json" >> "$GITHUB_STEP_SUMMARY"
+          echo ready=true >> "$GITHUB_OUTPUT"
+      - name: Issue short-lived asset publisher token
+        if: steps.baked.outputs.ready == 'true'
+        id: publisher
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Submit verified game files through main release flow
+        if: steps.baked.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git fetch --no-tags --depth=1 origin main
+          # 다른 종류의 제작·게임 수정은 유지하고, 대상이나 제작기가 바뀌면 다시 검사한다.
+          git diff --quiet HEAD FETCH_HEAD -- "$PROJ/tools/beasts" "$PROJ/tools/char_design.py" "$PROJ/tools/creature_art.json" "$PROJ/tools/glb_check.gd" "$PROJ/data/life.json" "$PROJ/assets/beasts" "$PROJ/assets/animals" "$PROJ/scripts"
+          branch="vibe/sea-leopard-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch" FETCH_HEAD
+          mkdir -p concepts; touch concepts/ready.txt
+          python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
+          grep -qx leopard=true "$GITHUB_OUTPUT" || exit 0
+          dir="$PROJ/assets/beasts"
+          for name in beasts.json leopard.glb leopard_skin.jpg; do
+            cp "$RUNNER_TEMP/probe/assets/beasts/$name" "$dir/$name"
+            git add --sparse -f -- "$dir/$name"
+          done
+          git -c user.name='Vibe Maker' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '바다의 장부 표범 원화 베이크 및 사냥 연결'
+          git push origin "HEAD:refs/heads/$branch"
+          pr=$(gh pr create --base main --head "$branch" --title '바다의 장부 미보유 표범 자동 제작' --body "원화·골격·재생 검증 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          gh pr merge "$pr" --squash --match-head-commit "$(git rev-parse HEAD)" --auto

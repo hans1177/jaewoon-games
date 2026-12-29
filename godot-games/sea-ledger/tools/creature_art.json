@@ -1,5 +1,5 @@
 {
- "note": "괴물·들짐승 참고 시트(오너 2026-12-26 \"몬스터 외형 먼저 점검·제작\", \"무료 ai 작업 지시\"). 3D 제작용 참고 그림이며 지식카드 그림이 아니다(카드 그림은 ChatGPT 직접 제작만). 오너 눈검수·노출 검사 통과 전 게임 미연결. 피·상처 표현 없음.",
+ "note": "괴물·들짐승 참고 시트(오너 2026-12-26 \"몬스터 외형 먼저 점검·제작\", \"무료 ai 작업 지시\"). 3D 제작용 참고 그림이며 지식카드 그림이 아니다(카드 그림은 ChatGPT 직접 제작만). 자동 제작은 등록된 베이크 방식과 실제 빈자리, 원화·노출·고도 검증을 모두 통과해야 연결한다. 나머지는 검토용. 피·상처 표현 없음.",
  "kind": "item",
  "layout": "side_front_rear",
  "model": {
@@ -125,8 +125,9 @@
   },
   {
    "id": "cr_an_leopard",
+   "bake": "leopard",
    "nation": "creature",
-   "text": "a real adult leopard, anatomically correct wildlife reference"
+   "text": "one adult African leopard with rosettes, all four paws separately visible, tail extended to the right in profile, anatomically correct wildlife reference"
   },
   {
    "id": "cr_an_moose",
