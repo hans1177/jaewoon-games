@@ -1,0 +1,115 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "leopard",
+  "reference": "leopard_reference.png",
+  "reference_sha256": "d134ecd6f5821a76bf3ea80b125c3b6b867ba8f218dae56b1ed2eb255fc5167d",
+  "reference_git_blob": "6e6bf906728ec71d1f013176f4483b8612fde48e",
+  "bytes": 2377204,
+  "image": {
+    "format": "PNG",
+    "width": 2560,
+    "height": 2560,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "parents": [
+    {
+      "path": "tools/beasts/references/leopard_triptych_reference.png",
+      "git_blob": "760908c5fde0b5c5c9430f281f4c52d0dd203e8c",
+      "sha256": "40e130de821ff97ac2dbcb5a6bbe090617cc4c0ebda12ea7cc68f01d3c3d5ca3",
+      "receipt_path": "tools/beasts/references/leopard_triptych_reference.receipt.json",
+      "receipt_git_blob": "6ce6558bd41a4dfe01cb186cf0b0ee55af5f323b"
+    },
+    {
+      "path": "tools/beasts/references/leopard_rear_reference.png",
+      "git_blob": "904460a11cbe40464ded5e38fe2b8f491fc6bfa9",
+      "sha256": "06b326daa2d74c95ff53b14ecedcc8eda9dfc54236120f3184fb9ce6c629f89b",
+      "receipt_path": "tools/beasts/references/leopard_rear_reference.receipt.json",
+      "receipt_git_blob": "dc1068154c19a4e0264efa032d13bc1c0676c050"
+    }
+  ],
+  "transformation": {
+    "canvas": [
+      2560,
+      2560
+    ],
+    "background": [
+      200,
+      200,
+      200
+    ],
+    "operations": [
+      {
+        "view": "side",
+        "parent": "tools/beasts/references/leopard_triptych_reference.png",
+        "crop": [
+          35,
+          8,
+          1186,
+          615
+        ],
+        "scale_integer": 2,
+        "paste": [
+          129,
+          33
+        ]
+      },
+      {
+        "view": "front",
+        "parent": "tools/beasts/references/leopard_triptych_reference.png",
+        "crop": [
+          1203,
+          7,
+          1433,
+          620
+        ],
+        "scale_integer": 2,
+        "paste": [
+          410,
+          1307
+        ]
+      },
+      {
+        "view": "rear",
+        "parent": "tools/beasts/references/leopard_rear_reference.png",
+        "crop": [
+          425,
+          18,
+          874,
+          1230
+        ],
+        "scale_integer": 1,
+        "paste": [
+          1695,
+          1314
+        ]
+      }
+    ],
+    "interpolation": "nearest-neighbor integer pixel replication only; no edited paw separation, no silhouettes synthesized; exact raw parents retained"
+  },
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen independent triptych plus conditioned actual rear, deterministic square assembly",
+    "taxon": "Panthera pardus adult",
+    "existing_game_species": "leopard / 표범 / Animals/leopard conceptual identity; rare in 35 configured ports"
+  },
+  "layout": {
+    "kind": "quadruped_side_front_rear",
+    "status": "EXACT_EXISTING_SIDE_LEG_PARSER_4_RUNS_HOLD",
+    "evidence": {
+      "outline_blob": "e8184ca8cc7ca44a85f4eea9a4d03a8deb0f91cc",
+      "legs_blob": "7f72480bd85de3c10d74c422a6347f4bc5a0edd6",
+      "leg_runs": 4
+    },
+    "limit": "Exact existing outline+legs observed four runs; lower front/rear normalization and full producer/native proof independent. Source semantics remain HOLD."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

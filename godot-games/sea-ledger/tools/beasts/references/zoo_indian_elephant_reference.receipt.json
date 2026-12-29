@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "zoo_indian_elephant",
+  "target_asset_key": "zoo_indian_elephant",
+  "reference": "zoo_indian_elephant_reference.png",
+  "reference_sha256": "9c1347ac64c330c6b599469d86667aba2ead391edb095ca6a016587e8254e70c",
+  "reference_git_blob": "0146ea8939f4c512536fddf5760be1b140a176c4",
+  "bytes": 2478366,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Elephas maximus indicus representative adult male",
+    "existing_game_species": "Existing Zoology card zoo_indian_elephant (인도코끼리); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://nationalzoo.si.edu/animals/asian-elephant"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Twin domed head, smaller ears, convex back, gray skin with subtle pink freckles, tusks and hanging trunk. Distinct Asian source, not African copy. Dorsal trunk projection differs from hanging rest.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
