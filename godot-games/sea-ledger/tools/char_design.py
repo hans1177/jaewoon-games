@@ -20,16 +20,18 @@ CREATURE = d.get('layout') == 'side_front_rear'
 AUTO = CREATURE and os.getenv('VIBE_AUTO') == '1'
 if CREATURE:
     from pathlib import Path
-    if score is not None: from char_sheet_score import creature_score
+    if score is not None: from char_sheet_score import creature_score, avian_sheet_score
     game = Path(__file__).resolve().parents[1]
     life = json.loads((game/'data/life.json').read_text(encoding='utf-8'))
     slots = {n for port in life['ports'].values() for field in ('common','rare') for n in port.get(field, [])}
     owned = set(json.loads((game/'assets/beasts/beasts.json').read_text()))
     # Sparse checkout still has the full Git tree. Never assume an unreadable tree is empty.
-    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref'], text=True)
+    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref','tools/birds/references'], text=True)
     owned.update(Path(path).stem for path in paths.splitlines() if path.endswith('.glb') or path.startswith('tools/beasts/ref/') and path.endswith('.png'))
     owned.update(path.stem for path in (game/'assets').rglob('*.glb'))
     owned.update(Path(p).stem.removesuffix('_skin') for p in paths.splitlines() if p.endswith('_skin.jpg'))
+    owned.update(Path(p).stem.removesuffix('_reference') for p in paths.splitlines()
+                 if p.startswith('tools/birds/references/') and p.endswith('.png'))
     owned.update(os.environ.get('VIBE_READY_SHEETS','').split())
     ready = set()
     if os.getenv('VIBE_AUTO') == '1':
@@ -46,10 +48,15 @@ if CREATURE:
     if os.getenv('VIBE_AUTO') == '1':
         # 검증된 제작 방식이 있는 빈자리 우선. 다른 종은 이미 공개한 원화를 반복하지 않는다.
         bake = [r for r in subs if r.get('bake') in slots and r['id'] == 'cr_an_'+r['bake'] and r['bake'] in life['species']]
-        art = [r for r in subs if not r.get('bake') and r['id'] not in ready]
+        # The new avian sheet is art-only. Only an exact current canonical
+        # missing hunting slot may carry this priority layout request.
+        art = [r for r in subs if not r.get('bake') and r['id'] not in ready and
+               (not r.get('reference_layout') or (r['id']=='cr_an_turkey' and 'turkey' in slots and 'turkey' in life['species']))]
+        priority = [r for r in art if r.get('reference_priority')]
+        ordinary = [r for r in art if not r.get('reference_priority')]
         slot = int(os.environ['GITHUB_RUN_ID']) % 1000000007
-        start = slot % max(1,len(art))
-        subs = bake + art[start:] + art[:start]
+        start = slot % max(1,len(ordinary))
+        subs = bake + priority + ordinary[start:] + ordinary[:start]
     if os.getenv('VIBE_AUTO') == '1' and '--plan' in sys.argv[5:]:
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('pending='+str(bool(subs)).lower(),file=f)
@@ -134,7 +141,15 @@ for k, s in enumerate(pick):
         break
     subject_deadline = ts + share if AUTO else float('inf')
     event_start = len(draw_events)
-    prompt = s['text'] + ', ' + d['always']; png = os.path.join(out, s['id'] + '.png')
+    avian = CREATURE and s.get('reference_layout') == 'avian_side_front_dorsal'
+    if avian:
+        # Do not append the quadruped top-side/bottom-rear default: it would
+        # contradict the native-style avian input layout.
+        assert s['id']=='cr_an_turkey' and not s.get('bake')
+        prompt = s['text'] + ', ' + s['reference_prompt']
+    else:
+        prompt = s['text'] + ', ' + d['always']
+    png = os.path.join(out, s['id'] + '.png')
     base = (slot * 7919 + zlib.crc32(s['id'].encode())) % 2147483000
     drafts, best, final = [], None, None
     if ITEM:   # 물건은 정사각 두세 장 중 최고점
@@ -150,7 +165,7 @@ for k, s in enumerate(pick):
             f = os.path.join(tmp, f"{s['id']}_{i}.png")
             attempt = prompt
             if CREATURE and drafts and drafts[-1].get('reject'):
-                attempt += ', separate all three poses with wide blank gutters, no repeated angles, sharp focus, full feet and tail'
+                attempt += (', separate side-left, front-upper-right, overhead dorsal-lower-right, full wings and feet, no repeated angle' if avian else ', separate all three poses with wide blank gutters, no repeated angles, sharp focus, full feet and tail')
             if s.get('bake') and i and drafts and drafts[-1].get('reject'):
                 # 한 장에 같은 각도가 반복되면 각 방향을 직접 다시 그린다.
                 from PIL import Image
@@ -165,9 +180,10 @@ for k, s in enumerate(pick):
                 else:
                     sheet.save(f)
             else:
-                if not draw(attempt, base + i, 512, 512, f): continue
+                w, h = (768,512) if avian else (512,512)
+                if not draw(attempt, base + i, w, h, f): continue
             if os.path.isfile(f):
-                sc, reject = creature_score(f) if CREATURE else (item_score(f), [])
+                sc, reject = avian_sheet_score(f) if avian else (creature_score(f) if CREATURE else (item_score(f), []))
                 drafts.append({'seed': base + i, 'score': sc, 'reject': reject})
                 if reject:
                     print('CHAR_HOLD', s['id'], base + i, reject, flush=True)
@@ -201,11 +217,22 @@ for k, s in enumerate(pick):
             cands.append((score(f)['total'] if score else 0, 'direct', f))
     if cands:
         final = max(cands)
+    reference_receipt = None
     if final:
-        open(png, 'wb').write(open(final[2], 'rb').read())
+        raw = open(final[2], 'rb').read()
+        open(png, 'wb').write(raw)
+        if avian:
+            import hashlib
+            reference_receipt = {'status':s['reference_status'], 'layout':s['reference_layout'],
+                                 'source_sha256':hashlib.sha256(raw).hexdigest(), 'bytes':len(raw),
+                                 'species':'turkey', 'numeric_layout_pass':True,
+                                 'native_adapter_available':False, 'visual_approval':False, 'production_activation':False}
+            # Existing runner log/summary only; no blank HOLD assets or added storage.
+            print('VIBE_REFERENCE_HOLD', s['id'], json.dumps(reference_receipt), flush=True)
     meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': best[3] if ITEM and best else prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
                  'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model'],
-                 'draw_events':draw_events[event_start:], 'provider':'local_stable_diffusion_cpp'})
+                 'draw_events':draw_events[event_start:], 'provider':'local_stable_diffusion_cpp',
+                 **({'reference_receipt':reference_receipt} if reference_receipt else {})})
     print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
     if AUTO:
         # Auto mode deliberately uploads no Actions artifact; preserve the bounded
