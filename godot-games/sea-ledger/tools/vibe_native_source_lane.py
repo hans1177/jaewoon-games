@@ -20,6 +20,7 @@ CAP_MIB={"turkey":16,"stingray":8,"dolphin":8,"orca":8,"oyster":8,"lobster":12,"
 def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
+CATEGORY_TERMINAL=re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
 MOTION_TERMINAL=re.compile(r"^vibe-native-motion-[0-9a-f]{64}\.json$")
 EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-f]{64}\.json$")
@@ -29,6 +30,10 @@ SHA=re.compile(r"^[0-9a-f]{40}$")
 SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_reference(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
+ "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
+ "tools/goods3d/cargo_material_profile.py","ASSET_SOURCES.md","data/ports.json","data/goods3d.json","scripts/good_icon.gd",
+ "assets/goods3d_glb/apple.glb","assets/goods3d_glb/apple.json","assets/goods3d_glb/potato.glb","assets/goods3d_glb/potato.json",
+ "assets/goods3d_glb/milk.glb","assets/goods3d_glb/milk.json","assets/goods3d_glb/gum_arabic.glb","assets/goods3d_glb/gum_arabic.json",
  "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd","tools/vibe_native_dispatch_compat.json",
  "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
  "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
@@ -199,7 +204,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
