@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "whale_oil",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_side_rear_top_trade_good_reference",
+  "source_path": "tools/goods3d/references/whale_oil_side_rear_top_reference.png",
+  "source_sha256": "48cf93ee3ac91e9f54da67ab097f805ce99fe88c31b5a15e7a86344fbabb330f",
+  "source_git_blob": "20741834c173ea500803c4e83541519101a349cf",
+  "source_bytes": 1859967,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1838017,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "pinned_source_commit": "1b03b7085eb26670806c08fa25ad618a8fcc57cd",
+  "existing_runtime": {
+    "model_path": "assets/goods3d_glb/whale_oil.glb",
+    "model_git_blob": "ab549907a1ac1bfbeb428e09d946c83fd238274c",
+    "model_bytes": 200828,
+    "legacy_meta_path": "assets/goods3d_glb/whale_oil.json",
+    "legacy_meta_git_blob": "34e6886d9e111bc6dcf59f7aee2236c0b623e399",
+    "legacy_recipe": "stabilityai/TripoSR (MIT)",
+    "legacy_front_iou": 0.5666,
+    "archived_input_art_name": "whale_oil.png",
+    "archived_input_art_sha256": "63c5f04a327f7b2027dedb107d596be0788f36202ae27fdf87b069b8d1332cf5",
+    "archived_input_matches_conditioning_icon": false,
+    "archived_input_note": "Meta records different original input SHA; that exact high-resolution source not available at committed Godot goods_hd path. Not fetched from Roblox; current exact Godot display icon and adopted model thumbnail used as visual conditioning only."
+  },
+  "conditioned_on": [
+    {
+      "path": "assets/goods/whale_oil.png",
+      "sha256": "67e0e01dc2a1cd2641aad5c83ccb15759491bba0a3de79140c3ef517580abd13",
+      "git_blob": "b75135cc5d1648963ef58005b7efd9be9185a6a7",
+      "dimensions": [
+        128,
+        128
+      ],
+      "role": "current Godot display icon"
+    },
+    {
+      "path": "assets/goods3d_ai/whale_oil.png",
+      "sha256": "712d4af951e2341aaa68c36e3f8f87ce297c72cd2ce473601db4d7e7b6f8d027",
+      "git_blob": "36177331cfff2aaa116e5c25b8cd76a170658a48",
+      "dimensions": [
+        192,
+        192
+      ],
+      "role": "current adopted Godot native thumbnail"
+    }
+  ],
+  "view_layout": {
+    "left": "side_or_edge",
+    "center": "reverse_or_broad_opposite",
+    "right": "top_oblique"
+  },
+  "notes": "Opaque tan cylindrical closed cask, narrow ring seams, overhead lid. Side and reverse elevations naturally near-identical for axisymmetric container; wood grain/material creative inference, no verified historical material or contents. Existing native thumb lid artifacts not copied.",
+  "source_integrity_boundary": "Actual generated output visually inspected; PNG byte hash, complete chunk CRCs and header validated. Hidden surfaces are creative inference, not measured native geometry. No asset, icon or live route change."
+}
