@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail")}
+ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","orca","stingray","oyster","lobster","manta")}
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 STATUS = "ASSET_REGISTERED_REVIEW_HOLD"
