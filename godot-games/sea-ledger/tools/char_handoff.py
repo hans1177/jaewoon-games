@@ -206,12 +206,21 @@ def leopard_stage(sheet,rec,temp,deadline,receipt):
 
 def turkey_stage(passed,rec,repo,temp,deadline,receipt):
     stage=temp/("turkey-stage-"+rec["run_id"]+"-"+rec["run_attempt"])
-    _,log=command([sys.executable,GAME/"tools/turkey_intake.py","stage","--passed",passed,"--out",stage],deadline,900)
+    rc,log=command([sys.executable,GAME/"tools/turkey_intake.py","stage","--passed",passed,"--out",stage],deadline,900,check=False)
+    preflight=stage/"source_preflight.json"
+    if preflight.is_file():
+        evidence=read(preflight)
+        if evidence.get("numeric_preflight",{}).get("source_sha256")!=rec["source_sha256"]:
+            raise ValueError("preflight source identity mismatch")
+        receipt["source_preflight"]=evidence
+        receipt["source_preflight_sha256"]=sha(preflight)
+    if rc:
+        raise ValueError("turkey source preflight or rig HOLD; see exact source_preflight evidence")
     data=json.loads(log)
     if data.get("status")!="SOURCE_BOUND_RIG_HOLD" or data.get("source_sha256")!=rec["source_sha256"] or data.get("source_commit")!=rec["source_commit"] or any(data.get(k) is not False for k in ("geometry_produced","visual_approval","production_activation")):
         raise ValueError("invalid exact turkey stage result")
     git(deadline,"fetch","--no-tags","--depth=1","origin","main")
-    paths=["tools/char_handoff.py","tools/turkey_intake.py","tools/char_design.py","tools/char_sheet_score.py","tools/creature_art.json","tools/birds/galliform_turkey.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/life.json"]
+    paths=["tools/char_handoff.py","tools/turkey_intake.py","tools/char_design.py","tools/char_sheet_score.py","tools/creature_art.json","tools/birds/galliform_turkey.py","tools/birds/turkey_source_preflight.py","tools/birds/turkey_retry_budget.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/life.json"]
     workflows=[".github/workflows/sea-ledger-build.yml"]
     if os.environ.get("VIBE_AUTO_CANARY")=="turkey":workflows.append(".github/workflows/sea-ledger-vibe-canary.yml")
     command(["git","-C",ROOT,"diff","--quiet","HEAD","FETCH_HEAD","--",*["godot-games/sea-ledger/"+p for p in paths],*workflows],deadline,30)
