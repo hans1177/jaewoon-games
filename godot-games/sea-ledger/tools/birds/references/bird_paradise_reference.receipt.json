@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "bird_paradise",
+  "reference": "bird_paradise_reference.png",
+  "reference_sha256": "92929560b50b57a2851be9a7684f362e27381d102c79f1c54363bfd6f451b476",
+  "reference_git_blob": "73c470b2b33133d741d4921118e9ceeb22ae87a0",
+  "bytes": 1848202,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Greater-bird-of-paradise-type adult male (Paradisaea-type), representative",
+    "existing_game_species": "canonical knowledge card zoo_bird_paradise; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_bird_paradise",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; independent production source parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Side view oblique; long fine ornamental plumes and wires require independent mask/rig; pose registration not verified."
+  },
+  "visual_observation": "Golden head and flank plumes, green throat, brown wings, two long tail filaments clearly visible. Dorsal head left. Full silhouettes.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

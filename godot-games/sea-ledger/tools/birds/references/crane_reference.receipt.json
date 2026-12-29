@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "crane",
+  "reference": "crane_reference.png",
+  "reference_sha256": "d07bee3837c6fc2cfe8bda5584c31bc18b5580f51df12657fc69d7184830eef9",
+  "reference_git_blob": "602c5f3756a86869bfa2b77db36a0039a3ede29a",
+  "bytes": 1624659,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Common-crane-type adult, representative",
+    "existing_game_species": "canonical knowledge card zoo_crane; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_crane",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; independent production source parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Upper body side is oblique, dorsal posture is flight not standing; independent neck/leg alignment required."
+  },
+  "visual_observation": "Long gray neck, red crown, black flight feathers, elongated legs and beak. Dorsal lower head left, legs stretched rearward.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
