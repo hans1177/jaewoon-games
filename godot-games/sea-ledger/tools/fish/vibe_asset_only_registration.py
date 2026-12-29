@@ -5,6 +5,7 @@ No new scheduler or publisher. No visual approval or hunting/knowledge activatio
 import re
 import json
 import hashlib
+import struct
 from pathlib import Path
 import shutil
 import vibe_native_batch as batch_catalog
@@ -15,6 +16,8 @@ import subprocess
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
 BIRD_ROUTES=set(batch_catalog.FAMILY_BIRDS)|set(batch_catalog.native.BIRDS)|{"turkey"}
 ASSET_ROUTES.update({s:"zoo_"+s for s in BIRD_ROUTES|set(batch_catalog.MARINE_SPECIALISTS)})
+LAND_ROUTES=set(batch_catalog.FAMILY_BEASTS)
+ASSET_ROUTES.update({s:batch_catalog.land_asset_key(s) for s in LAND_ROUTES})
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
@@ -35,8 +38,8 @@ def asset_path(species):
 
 
 def source_paths(reg,species,commit):
-    family="birds" if species in BIRD_ROUTES else "fish"
-    prefix=(batch_catalog.marine_source_path(species)[:-4] if family=="fish" else "tools/birds/references/"+species+"_reference")
+    family="beasts" if species in LAND_ROUTES else ("birds" if species in BIRD_ROUTES else "fish")
+    prefix=(batch_catalog.land_source_path(species)[:-4] if family=="beasts" else (batch_catalog.marine_source_path(species)[:-4] if family=="fish" else "tools/birds/references/"+species+"_reference"))
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
     if len(available)!=1:raise ValueError("exact one committed source receipt required")
@@ -139,7 +142,9 @@ def source(reg,species,commit):
     sha=reg.sha(p);blob=reg.lane.git("hash-object","--no-filters",str(p))
     if d.get("platform")!="godot" or any(d.get(k) is not False for k in ("visual_approval","production_activation")):
         raise ValueError("source is not exact Godot original attempt")
-    if family=="fish":
+    if family=="beasts":
+        batch_catalog.land_source_job(species,p,reg.committed(receipt,commit),commit)
+    elif family=="fish":
         if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=ASSET_ROUTES[species]
             or d.get("project_original") is not True or d.get("source_origin") not in ("generated_original","user_original","CC0")
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
@@ -185,6 +190,7 @@ def scope(reg,species,commit):
         "tools/vibe_native_source_lane.py","scripts/model_view.gd","scripts/fishing_view.gd",
         "data/knowledge.json","data/life.json","assets/animals/zoo_herring_original.glb",raw,receipt]
     if species in FUSIFORM:paths.append("tools/fish/ref/"+species+".png")
+    if species in LAND_ROUTES:paths.extend(["scripts/beast.gd","shaders/beast_fur.gdshader"])
     values={r:reg.lane.git("hash-object","--no-filters",str(reg.committed(r,commit))) for r in paths}
     # The exact producer family tree is bound without copying additional files
     # during publishing. An intervening recipe/source change fails closed.
@@ -203,6 +209,10 @@ def choose(reg,job,terminal):
         if len(matches)!=1:raise ValueError("candidate artifact not unique")
         return matches[0]
     ordinary=job.get("outputs",[])
+    if job.get("recipe_family")=="quadruped_existing_beast":
+        variants=[r for r in ordinary if r.get("lod")=="mobile" and str(r.get("candidate","")).endswith(".glb") and not r.get("artifact_kind")]
+        if job.get("single_all_device_lod") is not True or job.get("source_texture_embedded") is not True or len(variants)!=1:raise ValueError("exact single legacy quadruped variant required")
+        return artifact(variants[0])
     contact=(job.get("native_contact_repair") or {}).get("outputs",[])
     try:
         pc=reg.visual.pick_candidate(job,terminal)
@@ -300,6 +310,42 @@ def waterfowl_open_surface_ok(reg,id,commit,authored,decision):
             and all(m.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
     except (ValueError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError):return False
 
+def quadruped_receipt(reg,repo,inventory,folder,job,t):
+    rel=job["stage_manifest"];sha_=job["stage_manifest_sha256"]
+    a=next(x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==sha_)
+    if a["bytes"]>65536:raise ValueError("quadruped proof size cap")
+    reg.visual.download(repo,a,inventory[a["name"]],folder/"quadruped_manifest.json")
+def embedded_skin_sha(candidate):
+    raw=candidate.read_bytes()
+    size,tag=struct.unpack_from("<I4s",raw,12);doc=json.loads(raw[20:20+size]);at=20+size
+    bs,bk=struct.unpack_from("<I4s",raw,at)
+    if tag!=b"JSON" or bk!=b"BIN\x00" or at+8+bs!=len(raw):raise ValueError("invalid embedded texture GLB")
+    images=[x for x in doc.get("images",[]) if x.get("name")=="Exact existing maker side-skin source" and x.get("mimeType")=="image/jpeg" and "uri" not in x]
+    if len(images)!=1:raise ValueError("missing exact embedded side source JPEG")
+    view=doc["bufferViews"][images[0]["bufferView"]];offset=view.get("byteOffset",0);n=view["byteLength"]
+    if view.get("buffer",0)!=0 or not 0<n<=bs-offset:raise ValueError("invalid exact embedded side source bounds")
+    return hashlib.sha256(raw[at+8+offset:at+8+offset+n]).hexdigest()
+def quadruped_proof_ok(reg,species,commit,candidate,decision):
+    try:
+        proof=decision["quadruped_stage_proof"];raw=proof["manifest_json"]
+        if len(raw.encode())>65536 or hashlib.sha256(raw.encode()).hexdigest()!=proof["manifest_sha256"]:return False
+        m=json.loads(raw);r=m["rows"][0];actual=reg.native.actual_glb(candidate)
+        stage=batch_catalog.family_stage(species);motion=m.get("native_motion_proof") or {};metric=motion.get("metrics") or {}
+        return (species in LAND_ROUTES and m["species"]==species and decision["id"]==batch_catalog.land_asset_key(species)
+            and decision["route"]==ROUTE and m["schema"]=="sea-ledger-quadruped-family-producer-v1" and m["status"]=="REVIEW_HOLD"
+            and len(m["rows"])==1 and r["lod"]=="mobile" and m["single_all_device_lod"] is True and m["source_texture_embedded"] is True
+            and m["source_sha256"]==decision["source_sha256"]==source(reg,species,commit)
+            and r["candidate_sha256"]==actual["sha256"]==decision["candidate_sha256"] and r["topology"]==actual["topology"]
+            and m["source_skin_sha256"]==embedded_skin_sha(candidate)
+            and m["intended_open_nonbody_proof"] is True and stage.intended_open_layout(species,m["source_sha256"],actual,m["body_index_repair"],m["source_skin_sha256"])
+            and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD")
+            and motion.get("exit_code")==0 and metric.get("bones")==actual["joints"] and metric.get("failures")==0
+            and len(metric.get("rows",[]))==4 and all(x.get("pass") is True for x in metric["rows"])
+            and re.fullmatch(r"[0-9a-f]{64}",motion.get("sha256","")) is not None
+            and all(m.get(k) is False for k in ("visual_approval","native_render_verified","production_activation"))
+            and all(decision.get(k) is False for k in ("visual_approval","production_activation")))
+    except (ValueError,OSError,TypeError,KeyError,IndexError,struct.error,subprocess.SubprocessError):return False
+
 def prepare(reg,d,out,repo,inventory,registry):
     jobs=[];seen=set();reserved=0
     for row in d["rows"]:
@@ -326,6 +372,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             if reserved+candidate["bytes"]>MAX_ASSET_BATCH_BYTES:continue
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
             if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
+            if sp in LAND_ROUTES and j.get("recipe_family")=="quadruped_existing_beast":quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
@@ -388,8 +435,15 @@ def stage(reg,j,plan_path,out,commit,registry):
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
     if sp in WATERFOWL and job.get("recipe_family")=="waterfowl_source":
         decision["waterfowl_open_surface"]=waterfowl_open_surface_evidence(reg,sp,commit,job,t,folder,choose(reg,job,t))
+    if sp in LAND_ROUTES:
+        mp=folder/"quadruped_manifest.json";m=reg.native.read_json(mp)
+        if reg.sha(mp)!=job["stage_manifest_sha256"] or not any(x["source_artifact"]==job["stage_manifest"] and x["sha256"]==reg.sha(mp) for x in t["artifacts"]):raise ValueError("exact quadruped manifest changed")
+        if not any(x["sha256"]==m["source_skin_sha256"] and x["source_artifact"].endswith("/legacy/"+sp+"_skin.jpg") for x in t["artifacts"]):raise ValueError("exact legacy side texture proof absent")
+        if not any(x["sha256"]==m["native_motion_proof"]["sha256"] and x["source_artifact"]==str(Path(job["stage_manifest"]).parent/m["native_motion_proof"]["artifact"]) for x in t["artifacts"]):raise ValueError("exact 4.3 quadruped motion proof absent")
+        decision["quadruped_stage_proof"]={"manifest_sha256":reg.sha(mp),"manifest_json":mp.read_text(),"single_all_device_lod":True,"visual_approval":False,"motion_approval":False}
+        if not quadruped_proof_ok(reg,sp,commit,p,decision):raise ValueError("quadruped exact source/body/expected open parts or target4.3 metrics HOLD")
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
-    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD or "waterfowl_open_surface" in decision else None)
+    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD or "waterfowl_open_surface" in decision or sp in LAND_ROUTES else None)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
     dest=out/"candidate_stage";dest.mkdir()
     reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
@@ -427,6 +481,7 @@ def verify_item(reg,stage,current,m,proof_local):
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
     if (runtime.get("generated_optional_lod_diagnostic") or {}).get("intentional_waterfowl_feather_surfaces") is True and not waterfowl_open_surface_ok(reg,m["id"],current,reg.native.actual_glb(p),decision):raise ValueError("staged waterfowl boundary proof changed")
+    if sp in LAND_ROUTES and not quadruped_proof_ok(reg,sp,current,p,decision):raise ValueError("staged quadruped proof changed")
     if sp==GOOD:
         _,identity=goods_identity(reg,current)
         if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]

@@ -136,6 +136,18 @@ jobs:
             godot-games/sea-ledger/tools/char_sheet_score.py
             godot-games/sea-ledger/tools/birds
             godot-games/sea-ledger/tools/fish
+            godot-games/sea-ledger/tools/beasts/references
+            godot-games/sea-ledger/tools/beasts/evidence/leopard_source_v1.png
+            godot-games/sea-ledger/tools/beasts/evidence/leopard_source_v1.receipt.json
+            godot-games/sea-ledger/tools/beasts/evidence/leopard_index_repair_observation.json
+            godot-games/sea-ledger/tools/beasts/quadruped_family_stage.py
+            godot-games/sea-ledger/tools/beasts/quadruped_family_profiles.json
+            godot-games/sea-ledger/tools/beasts/quadruped_family_motion_probe.gd
+            godot-games/sea-ledger/tools/beasts/beast.py
+            godot-games/sea-ledger/tools/beasts/auto.py
+            godot-games/sea-ledger/tools/beasts/heads.py
+            godot-games/sea-ledger/scripts/beast.gd
+            godot-games/sea-ledger/shaders/beast_fur.gdshader
             godot-games/sea-ledger/data/life.json
             godot-games/sea-ledger/data/knowledge.json
             godot-games/sea-ledger/data/sea_cards.json
@@ -248,6 +260,8 @@ jobs:
             # Existing waterfowl maker requirements, preserving the common
             # native-source numpy/scipy/Pillow identity for all other jobs.
             extra=(xatlas==0.0.11 fast-simplification==0.2.0 scikit-image==0.26.0)
+          elif jq -e 'any(.decisions[]?; .status == "PENDING" and .recipe_family == "quadruped_existing_beast")' "$RUNNER_TEMP/vibe-source-pending-summary.json" >/dev/null; then
+            extra=(fast-simplification==0.2.0 scikit-image==0.26.0)
           fi
           python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 "${extra[@]}"
       - name: Exact official Godot target only for new pending sources
@@ -429,7 +443,7 @@ jobs:
           # ordinary protected merge operation only for that observed error.
           if ! merge_output=$(gh pr merge "$pr" --squash --match-head-commit "$head" --auto 2>&1); then
             printf '%s\n' "$merge_output"
-            if [[ "$merge_output" == *"Protected branch rules not configured for this branch"* ]]; then
+            if [[ "$merge_output" == *"Protected branch rules not configured for this branch"* || "$merge_output" == *"GraphQL: Pull request Pull request is in clean status (enablePullRequestAutoMerge)"* ]]; then
               info=$(gh pr view "$pr" --json state,headRefOid,baseRefName,mergeable,mergeStateStatus)
               if [ "$(jq -r .state <<< "$info")" = MERGED ]; then
                 echo "Exact registration PR already merged."

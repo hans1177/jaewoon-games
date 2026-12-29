@@ -302,13 +302,19 @@ def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_pro
                 except (ImportError,ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):unchanged_material=False
             intentional_feathers=(asset_only and not fatal and bool(boundary) and isinstance(material_proof,dict)
                 and assets.waterfowl_open_surface_ok(sys.modules[__name__],id,commit,authored,material_proof))
-            if fatal or (boundary and not unchanged_material and not intentional_feathers):
+            land_species=next((s for s in assets.LAND_ROUTES if assets.ASSET_ROUTES[s]==id),None)
+            intentional_quadruped=(asset_only and not fatal and bool(boundary) and land_species is not None and isinstance(material_proof,dict)
+                and assets.quadruped_proof_ok(sys.modules[__name__],land_species,commit,candidate,material_proof))
+            if fatal or (boundary and not unchanged_material and not intentional_feathers and not intentional_quadruped):
                 optional_lod=False
             else:
                 generated_lod_diagnostic={"warning_count":len(warn),"warning":lines[warn[0]].strip(),"site":lines[warn[0]+1].strip(),
                     "log_sha256":sha(log),"authored_candidate_normals_and_topology_clean":not bool(boundary),
                     "authored_candidate_fatal_topology_clean":True,"authored_boundary_edge_count":boundary,
                     "generated_optional_lod_quality_verified":False,"source_attribution":"not established by importer diagnostic"}
+                if intentional_quadruped:
+                    generated_lod_diagnostic.update(intentional_quadruped_open_nonbody=True,authored_closed_boundary_verified=False,
+                        quadruped_manifest_sha256=material_proof["quadruped_stage_proof"]["manifest_sha256"],native_motion_approval=False)
                 if intentional_feathers:
                     generated_lod_diagnostic.update(intentional_waterfowl_feather_surfaces=True,authored_closed_boundary_verified=False,
                         producer_receipt_sha256=material_proof["waterfowl_open_surface"]["producer_receipt_sha256"],

@@ -71,6 +71,43 @@ def installed_marine_profiles():
 MARINE_SPECIALISTS=installed_marine_profiles()
 FAMILY_SPECIALISTS.update(MARINE_SPECIALISTS)
 FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
+TRUSTED_LAND_MAKERS=("quadruped_family_stage",)
+def installed_land_profiles():
+    routes={}
+    for module in TRUSTED_LAND_MAKERS:
+        if not (GAME/"tools/beasts"/(module+".py")).is_file():continue
+        path=str(GAME/"tools/beasts")
+        if path not in sys.path:sys.path.append(path)
+        stage=importlib.import_module("beasts."+module)
+        if not isinstance(stage.SUPPORTED,(set,frozenset,tuple,list)) or not all(callable(getattr(stage,k,None)) for k in ("identity","run","source_path","asset_key")):
+            raise ValueError("invalid trusted land maker profile")
+        for species in stage.SUPPORTED:
+            if not re.fullmatch(r"[a-z][a-z0-9_]{0,79}",species) or species in routes or species in FAMILY_SPECIALISTS or species in set(native.BIRDS)|FISH|RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED:
+                raise ValueError("ambiguous trusted land profile")
+            routes[species]=("beasts",module)
+    return routes
+LAND_SPECIALISTS=installed_land_profiles()
+FAMILY_SPECIALISTS.update(LAND_SPECIALISTS)
+FAMILY_BEASTS=set(LAND_SPECIALISTS)
+def land_source_path(species):
+    rel=family_stage(species).source_path(species)
+    if not isinstance(rel,str) or not re.fullmatch(r"tools/beasts/references/"+re.escape(species)+r"_reference\.png",rel):
+        raise ValueError("trusted land source selector outside canonical scope")
+    return rel
+def land_asset_key(species):
+    k=family_stage(species).asset_key(species)
+    if not isinstance(k,str) or not re.fullmatch(r"[a-z][a-z0-9_]{1,100}",k):raise ValueError("invalid trusted land review resource")
+    return k
+def land_source_job(species,source,receipt,commit):
+    if species not in LAND_SPECIALISTS or source.resolve()!=(GAME/land_source_path(species)).resolve():raise ValueError("exact land profile/source not installed")
+    d=native.read_json(receipt);rs=native.digest(receipt)
+    origin=d.get("reference_origin")
+    if origin=="generated_original_composite":origin="generated_original"
+    job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
+         "reference":str(source.resolve()),"reference_sha256":native.digest(source),"reference_receipt_sha256":rs,
+         "reference_origin":origin,"reference_review":"approved_for_attempt","reference_proof":"source_receipt_sha256:"+rs,"requested_quality":"game_candidate"}
+    family_stage(species).identity(job,source,commit)
+    return job
 def marine_source_path(species):
     if species in MARINE_SPECIALISTS:
         selector=getattr(family_stage(species),"source_path",None)
@@ -328,6 +365,16 @@ def candidate_records(stage,receipt):
             expected={"flat_ray_family_observed_ventral":"sea-ledger-flat-ray-stage-v1","fusiform":"sea-ledger-fusiform-stage-v1","baleen_family":"sea-ledger-baleen-stage-v1"}[receipt["recipe_family"]]
             if receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or any(data.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("family stage receipt mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
+        if receipt.get("recipe_family")=="quadruped_existing_beast":
+            data=native.read_json(p)
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-quadruped-family-producer-v1" or data.get("source_sha256")!=receipt.get("reference_sha256")
+                or data.get("single_all_device_lod") is not True or data.get("source_texture_embedded") is not True
+                or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
+                or len(data.get("rows",[]))!=1 or data["rows"][0].get("lod")!="mobile"
+                or len([r for r in receipt["outputs"] if r.get("lod")=="mobile" and r["sha256"]==data["rows"][0]["candidate_sha256"]])!=1):
+                raise ValueError("exact quadruped stage proof mismatch")
+            manifest=(receipt["stage_manifest"],receipt["stage_manifest_sha256"])
+            if manifest not in out:out.append(manifest)
         if receipt.get("recipe_family")=="turkey_source_geometry":
             data=native.read_json(p)
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-turkey-source-mesh-v1"
@@ -640,13 +687,14 @@ def registered_review_state(species,source_sha,commit):
     Source drift/incomplete proof is an explicit revision HOLD, not a re-bake."""
     r=GAME/"data/native_knowledge_models.json"
     if not r.is_file():return None
-    ids=["zoo_"+species]+(["pac_humpback"] if species=="humpback" else [])
+    resource=land_asset_key(species) if species in FAMILY_BEASTS else "zoo_"+species
+    ids=[resource]+(["pac_humpback"] if species=="humpback" else [])
     doc=native.read_json(r);models=doc.get("models",{})
     found=[(i,models[i]) for i in ids if i in models and models[i].get("route")=="asset_only"]
     if not found:return None
     try:
         if len(found)!=1 or doc.get("schema")!="sea-ledger-native-knowledge-model-registry-v1":raise ValueError("ambiguous review registry")
-        id,row=found[0];expected="zoo_"+species+"_review"
+        id,row=found[0];expected=resource+"_review"
         def obj(path):
             rel="godot-games/sea-ledger/"+path
             n=int(subprocess.check_output(["git","-C",str(ROOT),"cat-file","-s",commit+":"+rel],text=True,timeout=10))

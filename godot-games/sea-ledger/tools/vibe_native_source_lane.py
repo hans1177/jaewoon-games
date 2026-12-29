@@ -18,7 +18,7 @@ MAX_RUN_BYTES=32*1024*1024
 # Unknown families retain the full existing per-job cap.
 CAP_MIB={"turkey":16,"stingray":8,"dolphin":8,"orca":8,"oyster":8,"lobster":12,"manta":8,"quail":8,"skate":12,"pearl_oyster":8,"barracuda":4,"swordfish":4,"flying_fish":4}
 def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
-BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
+BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png|jpg)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 CATEGORY_TERMINAL=re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
@@ -43,6 +43,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
+ "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
  "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py",
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/waterfowl_retry_policy.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
@@ -115,7 +116,7 @@ def reverified_external_jobs(queue,out,commit):
         return verified,results
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
         return [],[{"status":"HOLD","reason":"INBOX_REVERIFY: "+str(e)[:180]}]
-def discover_land_sources(commit):
+def discover_land_sources(commit,run,jobs):
     """Read-only committed source detection, including sparse checkouts.
     No producer authorization from a filename, and no existing asset remake.
     """
@@ -164,6 +165,14 @@ def discover_land_sources(commit):
             if registered:row.update(registered);rows.append(row);continue
             row.update(status="HOLD",reason="TRUSTED_LAND_MAKER_NOT_CONNECTED",source_sha256=data["reference_sha256"],
                        source_receipt_git_blob=rb,canonical_land_slot={"life_species":sp if sp in life else None,"card_id":card})
+            if sp in batch.FAMILY_BEASTS:
+                if len(jobs)>=batch.MAX_JOBS:row.update(status="DEFERRED",reason="BOUNDED_QUEUE_CAP")
+                else:
+                    src=ROOT/path;rc=ROOT/receipt
+                    if not src.is_file() or not rc.is_file() or src.is_symlink() or rc.is_symlink():raise ValueError("EXACT_LAND_PROFILE_SOURCE_NOT_MATERIALIZED")
+                    job=batch.land_source_job(sp,src,rc,commit)
+                    name="beasts_"+sp+".json";dump(run/name,job);jobs.append({"job":name})
+                    row.update(status="QUEUED_ATTEMPT_ONLY",reason="EXACT_TRUSTED_LAND_PROFILE",reference_receipt_sha256=job["reference_receipt_sha256"])
         except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
             row.update(status="HOLD",reason=str(e)[:220])
         rows.append(row)
@@ -182,7 +191,7 @@ def plan(out,external_queue=None):
         item=native.read_json(out/j["job"]);k=(item["species"],item["reference_sha256"])
         if k not in seen and len(jobs)<batch.MAX_JOBS:jobs.append(j);seen.add(k)
     scan.extend(external_scan)
-    scan.extend(discover_land_sources(commit))
+    scan.extend(discover_land_sources(commit,out,jobs))
     # First live registered viewer: preserve exact existing model and classify
     # any source/recipe/registry drift as an explicit revision hold, never
     # silently skip changed input or enqueue an overwrite.
@@ -211,7 +220,7 @@ def plan(out,external_queue=None):
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
     dump(out/"plan.json",doc)
     # Bound source-lane diagnostics in the existing job logs. No new check.
-    holds=[{"species":x.get("species"),"reason":str(x.get("reason",""))[:180]} for x in scan if x.get("status")=="HOLD" and x.get("species") in batch.FAMILY_BIRDS|batch.FAMILY_FISH]
+    holds=[{"species":x.get("species"),"reason":str(x.get("reason",""))[:180]} for x in scan if x.get("status")=="HOLD" and x.get("species") in batch.FAMILY_BIRDS|batch.FAMILY_FISH|batch.FAMILY_BEASTS]
     print("Vibe trusted family discovery holds: "+json.dumps(holds[:32],ensure_ascii=False),file=sys.stderr)
     return doc
 def plan_read(path):
@@ -254,7 +263,10 @@ def matches_remote(item,record):
 def collect_blob(out,path,expected,kind,rel):
     if path.is_symlink() or not path.is_file() or native.digest(path)!=expected:raise ValueError("candidate bytes changed")
     ext=path.suffix.lower()
-    if ext not in (".glb",".json",".log",".png") or not 0<path.stat().st_size<=MAX_BLOB:raise ValueError("candidate byte/type cap")
+    if ext not in (".glb",".json",".log",".png",".jpg") or not 0<path.stat().st_size<=MAX_BLOB:raise ValueError("candidate byte/type cap")
+    if ext==".jpg":
+        with path.open("rb") as f:
+            if f.read(2)!=b"\xff\xd8":raise ValueError("invalid exact source JPEG proof")
     name="vibe-native-blob-"+expected+ext
     dest=out/name
     if not dest.exists():shutil.copyfile(path,dest)

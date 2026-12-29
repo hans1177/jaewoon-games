@@ -1,0 +1,58 @@
+{
+  "leopard": {
+    "source": "tools/beasts/references/leopard_reference.png",
+    "life_key": "Animals/leopard",
+    "maker_arg": "leopard",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "notes": "Existing exact four-foot left-facing side/front/rear CLI only; no camel/mule profile or source fallback.",
+    "asset_id": "zoo_leopard",
+    "source_sha256": "7a2baa73f9a885820288c07440cfdbbaca18d1dfe34fe587d7f503b5b32ab819",
+    "source_git_blob": "366179f7135ef384d28ddbaaf2ec37e1bc26fa0f",
+    "source_receipt_git_blob": "604c071257724b34361720f0175602794bb56bf8",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/leopard_index_repair_observation.json",
+      "candidate_sha256": "2e8cdf0dc3eadd2e2283bfb1ac2f81886beaba318167e6a4b0f983d0a654c686",
+      "source_skin_sha256": "8f20de8b5913cee01f9ca693f0e28f11b27a2ee835d3870a4d255933541bf86b",
+      "triangles": 12038,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 8998,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_before": {
+        "boundary_edges": 15,
+        "nonmanifold_edges": 1
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Legacy horn mesh name unchanged, anatomical role and hidden surface/visual fidelity not approved"
+    }
+  }
+}
