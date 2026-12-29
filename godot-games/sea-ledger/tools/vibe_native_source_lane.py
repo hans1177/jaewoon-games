@@ -16,7 +16,7 @@ MAX_JOB_BYTES=16*1024*1024
 MAX_RUN_BYTES=32*1024*1024
 # Exact measured specialist bundles fit these conservative per-lineage caps.
 # Unknown families retain the full existing per-job cap.
-CAP_MIB={"turkey":16,"stingray":8,"dolphin":8,"orca":8,"oyster":8,"lobster":12,"manta":8,"quail":8,"skate":12,"pearl_oyster":8,"barracuda":4,"swordfish":4,"flying_fish":4,"piranha":8,"koi":8,"seaeagle":8,"bald_eagle":8,"condor":8,"gull":8,"gannet":8,"frigatebird":8,"ostrich":8,"emu":8,"kiwi":8}
+CAP_MIB={"turkey":16,"stingray":8,"dolphin":8,"orca":8,"oyster":8,"lobster":12,"manta":8,"quail":8,"skate":12,"pearl_oyster":8,"barracuda":4,"swordfish":4,"flying_fish":4,"piranha":8,"koi":8,"seaeagle":8,"bald_eagle":8,"condor":8,"gull":8,"gannet":8,"frigatebird":8,"ostrich":8,"emu":8,"kiwi":8,"crane":8}
 def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png|jpg)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
@@ -30,7 +30,7 @@ SHA=re.compile(r"^[0-9a-f]{40}$")
 SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish|beasts)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.png\.receipt\.json|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
- "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
+ "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_goods_container_adapter.py","tools/goods3d/container_profile.py","tools/goods3d/whale_oil_closed_container_proof.json","tools/goods3d/references/whale_oil_side_rear_top_reference.png","tools/goods3d/references/whale_oil_side_rear_top_reference.png.receipt.json","assets/goods3d_glb/whale_oil.glb","assets/goods3d_glb/whale_oil.json","tools/vibe_active_stage.py",
  "tools/goods3d/cargo_material_profile.py","ASSET_SOURCES.md","data/ports.json","data/goods3d.json","scripts/good_icon.gd",
  "assets/goods3d_glb/apple.glb","assets/goods3d_glb/apple.json","assets/goods3d_glb/potato.glb","assets/goods3d_glb/potato.json",
  "assets/goods3d_glb/milk.glb","assets/goods3d_glb/milk.json","assets/goods3d_glb/gum_arabic.glb","assets/goods3d_glb/gum_arabic.json",
@@ -44,13 +44,14 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
  "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/equid_family_stage.py","tools/beasts/equid_family_profiles.json","tools/beasts/evidence/equid_mule_fixture_receipt.json","tools/beasts/evidence/tiger_independent_source_observation.json","scripts/port_country.gd","scripts/port_traffic.gd","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
- "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py","tools/birds/raptor_family_stage.py","tools/birds/raptor_family_profiles.json","tools/birds/raptor_family_source.py","tools/birds/seabird_family_stage.py","tools/birds/seabird_family_profiles.json","tools/birds/seabird_family_source.py","tools/birds/ratite_family_stage.py","tools/birds/ratite_family_profiles.json","tools/birds/ratite_family_source.py","tools/birds/ratite_motion_probe.gd","tools/beasts/evidence/arctic_fox_independent_source_observation.json","tools/beasts/cervid_source.py","tools/beasts/evidence/moose_independent_cervid_observation.json","tools/beasts/ref/moose_side.png","tools/beasts/ref/moose_side.receipt.json","tools/beasts/ref/moose_front_rear.png","tools/beasts/ref/moose_front_rear.receipt.json",
+ "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py","tools/birds/raptor_family_stage.py","tools/birds/raptor_family_profiles.json","tools/birds/raptor_family_source.py","tools/birds/seabird_family_stage.py","tools/birds/seabird_family_profiles.json","tools/birds/seabird_family_source.py","tools/birds/ratite_family_stage.py","tools/birds/ratite_family_profiles.json","tools/birds/ratite_family_source.py","tools/birds/ratite_motion_probe.gd","tools/birds/crane_wading_stage.py","tools/birds/crane_wading_profile.json","tools/beasts/evidence/arctic_fox_independent_source_observation.json","tools/beasts/cervid_source.py","tools/beasts/evidence/moose_independent_cervid_observation.json","tools/beasts/ref/moose_side.png","tools/beasts/ref/moose_side.receipt.json","tools/beasts/ref/moose_front_rear.png","tools/beasts/ref/moose_front_rear.receipt.json",
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/waterfowl_retry_policy.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
  "tools/beasts/ref/guineafowl_side.png","tools/beasts/ref/pheasant_side.png",
  "tools/fish/crustacean_family_stage.py","tools/fish/crustacean_family_generator.py","tools/fish/crustacean_family_profiles.json","tools/fish/crustacean_family_motion_probe.gd",
  "tools/fish/sirenian_family_stage.py","tools/fish/sirenian_family.py","tools/fish/sirenian_family_profiles.json","tools/fish/sirenian_motion_probe.gd",
  "tools/fish/cephalopod_family_stage.py","tools/fish/cephalopod_family_generator.py","tools/fish/cephalopod_motion_probe.gd",
+ "tools/fish/narwhal_stage.py","tools/fish/narwhal_source.py","tools/fish/narwhal_profile.json",
  "tools/fish/whale_shark_stage.py","tools/fish/whale_shark_profile.py","tools/fish/baleen_family_stage.py","tools/fish/baleen_family.py","tools/fish/baleen_family_profiles.json",
  "tools/fish/flat_ray_family.py","tools/fish/flat_ray_family_profiles.json","tools/fish/bivalve_family_stage.py","tools/fish/bivalve_family_generator.py","tools/fish/bivalve_family_profiles.json","tools/fish/fusiform_stage.py","tools/fish/fusiform_generator.py","tools/fish/freshwater_family_stage.py","tools/fish/freshwater_family_profiles.py",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",

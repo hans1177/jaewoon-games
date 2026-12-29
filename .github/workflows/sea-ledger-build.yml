@@ -254,15 +254,21 @@ jobs:
             "$PROJ/tools/vibe_category_source_lane.py" \
             "$PROJ/tools/vibe_goods_queue.py" \
             "$PROJ/tools/vibe_goods_adapter.py" \
+            "$PROJ/tools/vibe_goods_container_adapter.py" \
             "$PROJ/tools/vibe_active_stage.py" \
             "$PROJ/tools/goods3d/cargo_material_profile.py" \
+            "$PROJ/tools/goods3d/container_profile.py" "$PROJ/tools/goods3d/whale_oil_closed_container_proof.json" \
+            "$PROJ/tools/goods3d/references/whale_oil_side_rear_top_reference.png" \
+            "$PROJ/tools/goods3d/references/whale_oil_side_rear_top_reference.png.receipt.json" \
             "$PROJ/ASSET_SOURCES.md" \
             "$PROJ/data/ports.json" "$PROJ/data/goods3d.json" "$PROJ/scripts/good_icon.gd" \
             "$PROJ/assets/goods3d_glb/apple.glb" "$PROJ/assets/goods3d_glb/potato.glb" \
             "$PROJ/assets/goods3d_glb/milk.glb" "$PROJ/assets/goods3d_glb/gum_arabic.glb" \
+            "$PROJ/assets/goods3d_glb/whale_oil.glb" "$PROJ/assets/goods3d_glb/whale_oil.json" \
+            "$PROJ/assets/goods/whale_oil.png" "$PROJ/assets/goods3d_ai/whale_oil.png" \
             tools/vibe_refine.py tools/vibe_material_audit.py
-          if ! python3 -c 'import numpy; from PIL import Image' 2>/dev/null; then
-            env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 Pillow==13.0.0
+          if ! python3 -c 'from importlib.metadata import version; assert all(version(k)==v for k,v in {"numpy":"2.3.5","scipy":"1.17.0","Pillow":"13.0.0"}.items())' 2>/dev/null; then
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
