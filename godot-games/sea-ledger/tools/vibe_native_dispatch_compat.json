@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
-      "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
+      "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+      "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
     },
     "families": {
       "stingray": {
@@ -135,6 +135,20 @@
         "nested_batch": {
           "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
           "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+        }
+      },
+      "piranha": {
+        "batch_version": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f",
+        "nested_batch": {
+          "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
+          "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
+        }
+      },
+      "koi": {
+        "batch_version": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f",
+        "nested_batch": {
+          "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
+          "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
         }
       }
     },

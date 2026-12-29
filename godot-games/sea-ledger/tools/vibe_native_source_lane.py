@@ -27,7 +27,7 @@ EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
-SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish|beasts)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.receipt\.json|_receipt\.json)$")
+SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish|beasts)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.png\.receipt\.json|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
@@ -43,7 +43,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
- "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
+ "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/equid_family_stage.py","tools/beasts/equid_family_profiles.json","tools/beasts/evidence/equid_mule_fixture_receipt.json","tools/beasts/evidence/tiger_independent_source_observation.json","scripts/port_country.gd","scripts/port_traffic.gd","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
  "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py",
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/waterfowl_retry_policy.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
@@ -134,43 +134,60 @@ def discover_land_sources(commit,run,jobs):
             rows.append({"family":"beasts","status":"DEFERRED","reason":"BOUNDED_FOLDER_SCAN"});break
         try:
             existing=["assets/beasts/"+sp+".glb","assets/animals/"+sp+".glb","assets/animals/zoo_"+sp+"_original.glb"]
-            if any(git("ls-tree",commit,"--","godot-games/sea-ledger/"+x) for x in existing):
+            if not batch.land_independent_review(sp) and any(git("ls-tree",commit,"--","godot-games/sea-ledger/"+x) for x in existing):
                 row.update(status="SKIP_EXISTING_RUNTIME",reason="EXACT_RUNTIME_ASSET_EXISTS");rows.append(row);continue
             sidecars=[path[:-4]+suffix for suffix in (".receipt.json","_receipt.json") if path[:-4]+suffix in paths]
+            if batch.land_custom_receipt(sp):
+                exact="godot-games/sea-ledger/"+batch.land_receipt_path(sp)
+                if exact!=path+".receipt.json":raise ValueError("trusted land custom receipt suffix mismatch")
+                if exact in paths:sidecars.append(exact)
             if len(sidecars)!=1:raise ValueError("EXACT_LAND_SOURCE_RECEIPT_REQUIRED")
             receipt=sidecars[0];blob=git("rev-parse",commit+":"+path);rb=git("rev-parse",commit+":"+receipt)
             n=int(git("cat-file","-s",blob));rn=int(git("cat-file","-s",rb))
             if not SHA.fullmatch(blob) or not 0<n<=32*1024*1024 or not 0<rn<=65536:raise ValueError("LAND_SOURCE_BYTE_CAP")
             data=json.loads(git("show",commit+":"+receipt))
-            if (data.get("schema")!="sea-ledger-beast-reference-intake-v1" or data.get("platform")!="godot"
-                or data.get("species")!=sp or data.get("reference")!=row["source"] or data.get("reference_git_blob")!=blob
-                or data.get("bytes")!=n or not HEX.fullmatch(data.get("reference_sha256",""))
-                or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
-                or data.get("layout",{}).get("kind") not in ("quadruped_side_front_rear","quadruped_side_front_dorsal")
-                or data.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
-                or any(data.get(k) is not False for k in ("visual_approval","production_activation"))):
-                raise ValueError("LAND_SOURCE_RECEIPT_IDENTITY_HOLD")
-            mapping=data.get("canonical_mapping") or {};card=mapping.get("card_id") or data.get("target_asset_key")
-            if card==sp and card not in knowledge:card=None
-            if mapping.get("runtime_key") not in (None,sp):raise ValueError("LAND_RUNTIME_MAPPING_MISMATCH")
-            if card is not None and (not isinstance(card,str) or card not in knowledge or not (card==sp or card=="zoo_"+sp or card.endswith("_"+sp))):
-                raise ValueError("LAND_CARD_MAPPING_MISMATCH")
-            if card is None and "zoo_"+sp in knowledge:card="zoo_"+sp
-            if sp not in life and not card:raise ValueError("LAND_CANONICAL_SLOT_NOT_PROVEN")
-            # Explicitly not a source-approved construction. Verify committed
-            # image bytes before any future family hook may enqueue.
-            raw=subprocess.check_output(["git","-C",str(ROOT),"cat-file","blob",blob],timeout=30)
-            if len(raw)!=n or hashlib.sha256(raw).hexdigest()!=data["reference_sha256"]:raise ValueError("LAND_SOURCE_BYTES_MISMATCH")
-            registered=batch.registered_review_state(sp,data["reference_sha256"],commit)
+            prepared_job=None
+            if batch.land_custom_receipt(sp):
+                # Only explicit installed adapter knows this schema/path and
+                # actual canonical traffic slot. Verify exact current origin,
+                # committed bytes and existing scripts before queueing anything.
+                src=ROOT/path;rc=ROOT/receipt
+                if not src.is_file() or not rc.is_file() or src.is_symlink() or rc.is_symlink():raise ValueError("EXACT_LAND_PROFILE_SOURCE_NOT_MATERIALIZED")
+                prepared_job=batch.land_source_job(sp,src,rc,commit)
+                source_sha=prepared_job["reference_sha256"];card=None
+                slot={"life_species":None,"card_id":None,"traffic_species":sp}
+                if not HEX.fullmatch(source_sha):raise ValueError("LAND_SOURCE_DIGEST")
+            else:
+                if (data.get("schema")!="sea-ledger-beast-reference-intake-v1" or data.get("platform")!="godot"
+                    or data.get("species")!=sp or data.get("reference")!=row["source"] or data.get("reference_git_blob")!=blob
+                    or data.get("bytes")!=n or not HEX.fullmatch(data.get("reference_sha256",""))
+                    or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
+                    or data.get("layout",{}).get("kind") not in ("quadruped_side_front_rear","quadruped_side_front_dorsal")
+                    or data.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
+                    or any(data.get(k) is not False for k in ("visual_approval","production_activation"))):
+                    raise ValueError("LAND_SOURCE_RECEIPT_IDENTITY_HOLD")
+                mapping=data.get("canonical_mapping") or {};card=mapping.get("card_id") or data.get("target_asset_key")
+                if card==sp and card not in knowledge:card=None
+                if mapping.get("runtime_key") not in (None,sp):raise ValueError("LAND_RUNTIME_MAPPING_MISMATCH")
+                if card is not None and (not isinstance(card,str) or card not in knowledge or not (card==sp or card=="zoo_"+sp or card.endswith("_"+sp))):
+                    raise ValueError("LAND_CARD_MAPPING_MISMATCH")
+                if card is None and "zoo_"+sp in knowledge:card="zoo_"+sp
+                if sp not in life and not card:raise ValueError("LAND_CANONICAL_SLOT_NOT_PROVEN")
+                # Explicitly not a source-approved construction. Verify committed
+                # image bytes before any future family hook may enqueue.
+                raw=subprocess.check_output(["git","-C",str(ROOT),"cat-file","blob",blob],timeout=30)
+                if len(raw)!=n or hashlib.sha256(raw).hexdigest()!=data["reference_sha256"]:raise ValueError("LAND_SOURCE_BYTES_MISMATCH")
+                source_sha=data["reference_sha256"];slot={"life_species":sp if sp in life else None,"card_id":card}
+            registered=batch.registered_review_state(sp,source_sha,commit)
             if registered:row.update(registered);rows.append(row);continue
-            row.update(status="HOLD",reason="TRUSTED_LAND_MAKER_NOT_CONNECTED",source_sha256=data["reference_sha256"],
-                       source_receipt_git_blob=rb,canonical_land_slot={"life_species":sp if sp in life else None,"card_id":card})
+            row.update(status="HOLD",reason="TRUSTED_LAND_MAKER_NOT_CONNECTED",source_sha256=source_sha,
+                       source_receipt_git_blob=rb,canonical_land_slot=slot)
             if sp in batch.FAMILY_BEASTS:
                 if len(jobs)>=batch.MAX_JOBS:row.update(status="DEFERRED",reason="BOUNDED_QUEUE_CAP")
                 else:
                     src=ROOT/path;rc=ROOT/receipt
                     if not src.is_file() or not rc.is_file() or src.is_symlink() or rc.is_symlink():raise ValueError("EXACT_LAND_PROFILE_SOURCE_NOT_MATERIALIZED")
-                    job=batch.land_source_job(sp,src,rc,commit)
+                    job=prepared_job or batch.land_source_job(sp,src,rc,commit)
                     name="beasts_"+sp+".json";dump(run/name,job);jobs.append({"job":name})
                     row.update(status="QUEUED_ATTEMPT_ONLY",reason="EXACT_TRUSTED_LAND_PROFILE",reference_receipt_sha256=job["reference_receipt_sha256"])
         except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:

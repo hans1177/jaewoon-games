@@ -71,7 +71,7 @@ def installed_marine_profiles():
 MARINE_SPECIALISTS=installed_marine_profiles()
 FAMILY_SPECIALISTS.update(MARINE_SPECIALISTS)
 FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
-TRUSTED_LAND_MAKERS=("quadruped_family_stage",)
+TRUSTED_LAND_MAKERS=("quadruped_family_stage","equid_family_stage")
 def installed_land_profiles():
     routes={}
     for module in TRUSTED_LAND_MAKERS:
@@ -98,10 +98,25 @@ def land_asset_key(species):
     k=family_stage(species).asset_key(species)
     if not isinstance(k,str) or not re.fullmatch(r"[a-z][a-z0-9_]{1,100}",k):raise ValueError("invalid trusted land review resource")
     return k
+def land_receipt_path(species):
+    stage=family_stage(species)
+    selector=getattr(stage,"receipt_path",None)
+    source=land_source_path(species)
+    rel=selector(species) if callable(selector) else source[:-4]+".receipt.json"
+    if rel not in (source[:-4]+".receipt.json",source+".receipt.json"):
+        raise ValueError("trusted land receipt outside canonical source namespace")
+    return rel
+def land_independent_review(species):
+    if species not in LAND_SPECIALISTS:return False
+    p=getattr(family_stage(species),"PROFILES",{}).get(species,{})
+    return p.get("independent_review_only") is True and isinstance(p.get("preserve_legacy"),dict)
+def land_custom_receipt(species):
+    return species in LAND_SPECIALISTS and callable(getattr(family_stage(species),"receipt_path",None))
 def land_source_job(species,source,receipt,commit):
     if species not in LAND_SPECIALISTS or source.resolve()!=(GAME/land_source_path(species)).resolve():raise ValueError("exact land profile/source not installed")
+    if receipt.resolve()!=(GAME/land_receipt_path(species)).resolve():raise ValueError("exact trusted land receipt selector mismatch")
     d=native.read_json(receipt);rs=native.digest(receipt)
-    origin=d.get("reference_origin")
+    origin=d.get("source_origin") if land_custom_receipt(species) else d.get("reference_origin")
     if origin=="generated_original_composite":origin="generated_original"
     job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
          "reference":str(source.resolve()),"reference_sha256":native.digest(source),"reference_receipt_sha256":rs,
@@ -376,9 +391,10 @@ def candidate_records(stage,receipt):
             expected={"flat_ray_family_observed_ventral":"sea-ledger-flat-ray-stage-v1","fusiform":"sea-ledger-fusiform-stage-v1","baleen_family":"sea-ledger-baleen-stage-v1"}[receipt["recipe_family"]]
             if receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or any(data.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("family stage receipt mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family")=="quadruped_existing_beast":
+        if receipt.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-quadruped-family-producer-v1" or data.get("source_sha256")!=receipt.get("reference_sha256")
+            expected={"quadruped_existing_beast":"sea-ledger-quadruped-family-producer-v1","equid_existing_beast":"sea-ledger-equid-family-producer-v1"}[receipt["recipe_family"]]
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or data.get("single_all_device_lod") is not True or data.get("source_texture_embedded") is not True
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or len(data.get("rows",[]))!=1 or data["rows"][0].get("lod")!="mobile"

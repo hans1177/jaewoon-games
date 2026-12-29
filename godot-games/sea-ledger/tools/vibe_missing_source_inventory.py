@@ -65,6 +65,23 @@ SHA = re.compile(r'^[0-9a-f]{40}$')
 def load(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
+def land_review_key(root, species):
+    # Existing explicit maker profiles are the authority for their distinct
+    # canonical review resource (e.g. traffic mule and independent tiger).
+    # Never infer a registry key from an unverified raw image filename.
+    found=[]
+    for rel in ('tools/beasts/quadruped_family_profiles.json','tools/beasts/equid_family_profiles.json'):
+        p=Path(root)/rel
+        if not p.is_file() or p.is_symlink():continue
+        try:
+            row=load(p).get(species,{})
+            key=row.get('asset_id')
+            if not row.get('source_hold') and isinstance(key,str) and re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key):
+                found.append(key)
+        except (ValueError,OSError,TypeError,AttributeError):continue
+    if len(found)==1:return found[0]
+    return species if species.startswith(('am_','pac_','zoo_')) else 'zoo_'+species
+
 def summarize(root, inventory, *, listed_paths=None):
     """One count per existing species target; exact proof lower bounds only.
     Remote transient candidates are not in this checkout, so total-made is
@@ -88,7 +105,7 @@ def summarize(root, inventory, *, listed_paths=None):
     counts={}
     for r in inventory:
         if 'species' not in r:continue
-        sp=r['species'];cat=r['category'];key=sp if cat in LAND_CATEGORIES and sp.startswith(('am_','pac_','zoo_')) else 'zoo_'+sp
+        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else 'zoo_'+sp
         c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
             'registered_catalog':0,'registered_hash_verified':0,'review_hold_registered':0,'knowledge_registered':0,
             'prior_baked_hash_verified':0,'legacy_model_present':0,'model_missing':0,'candidate_verified_minimum':0,'candidate_total':None})
@@ -296,7 +313,7 @@ def build(root, pending=None, *, listed_paths=None):
         elif land:
             glb=f'assets/beasts/{sp}.glb'
             if not exists(glb) and exists(f'assets/animals/{sp}.glb'):glb=f'assets/animals/{sp}.glb'
-            registry_key=sp if sp.startswith(('am_','pac_','zoo_')) else 'zoo_'+sp
+            registry_key=land_review_key(root,sp)
             registered_path=f'assets/animals/{registry_key}_original.glb'
             if not exists(glb) and exists(registered_path):glb=registered_path
         else: glb=f'assets/animals/zoo_{sp}_original.glb'

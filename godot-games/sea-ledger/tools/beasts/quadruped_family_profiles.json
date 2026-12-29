@@ -54,5 +54,150 @@
       },
       "semantic_limit": "Legacy horn mesh name unchanged, anatomical role and hidden surface/visual fidelity not approved"
     }
+  },
+  "jaguar": {
+    "source": "tools/beasts/references/jaguar_reference.png",
+    "life_key": "Animals/am_jaguar",
+    "life_species": "jaguar",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "am_jaguar",
+    "source_sha256": "ba2e138d035bf4da11e28223edfbb5de4911dd9024c10ad93994bd549e8b4eb4",
+    "source_git_blob": "9f9cbeb6e91745fe6ebe0ca8de051d125291e1c2",
+    "source_receipt_git_blob": "624f7bf1dc4afd87b8eceb87bf7d5b261886ad6c",
+    "source_origin": "generated_original",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/jaguar.glb",
+      "git_blob": "7c85d07eaee9c8504987140699033f78d205deaa"
+    },
+    "source_anatomy": {
+      "total_length_m": 2.05,
+      "shape": {
+        "ear": 0.56,
+        "round": 1,
+        "fur": 0.36,
+        "mane": 0.7,
+        "tailfur": 0.42,
+        "tailr": 1,
+        "coat": "leopard",
+        "mw": 1.34
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "source_hold": "THREE_TRACKS_VISIBLE_SOURCE_CORRECTION_REQUIRED"
+  },
+  "tiger": {
+    "source": "tools/beasts/references/tiger_reference.png",
+    "life_key": "Animals/zoo_bengal_tiger",
+    "life_species": "tiger",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "zoo_bengal_tiger",
+    "source_sha256": "30b14c089ba6ad16be4bdd270f562446d4a1ebf03d9b00528124150a99388a59",
+    "source_git_blob": "3cb90c5f2d82c435c3bce7f2b2306000be9f662a",
+    "source_receipt_git_blob": "ae364353f8231a18edb7c3ef18d551e914112ddf",
+    "source_origin": "generated_original",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/tiger.glb",
+      "git_blob": "7018a7c279587bbf86149b115e05ba2365550af6"
+    },
+    "source_anatomy": {
+      "total_length_m": 2.8,
+      "shape": {
+        "ear": 0.62,
+        "round": 1,
+        "fur": 0.42,
+        "mane": 0.9,
+        "tailfur": 0.4,
+        "tailr": 1,
+        "coat": "tiger",
+        "mw": 1.3
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/tiger_independent_source_observation.json",
+      "candidate_sha256": "0973fdd63bbac10b27af23ce98e0619d24c67bbfc53e22bcd528049ce8161cea",
+      "source_skin_sha256": "6123b487505032cf2e3d95700c70b0f932a6ad61a9015d7a1501370418ed479c",
+      "triangles": 12040,
+      "clips": 22,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 1184,
+          "boundary": 0
+        },
+        {
+          "mesh": "horn",
+          "triangles": 1120,
+          "boundary": 224
+        },
+        {
+          "mesh": "ears",
+          "triangles": 256,
+          "boundary": 48
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval."
+    }
+  },
+  "zoo_arctic_fox": {
+    "source": "tools/beasts/references/zoo_arctic_fox_reference.png",
+    "life_key": "Animals/zoo_arctic_fox",
+    "life_species": "fox",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "zoo_arctic_fox",
+    "source_sha256": "f480e4e7a5045c17509fb49768d0c2eb2c3acc7f18b9ea32efe30d69dc50ed31",
+    "source_git_blob": "55cb3ac668fe7e1aa5784dcc0420b81b5ceb92d9",
+    "source_receipt_git_blob": "2584dbf4a1e9f7b15779f36b9c979bfbd2978829",
+    "source_origin": "generated_original",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/fox.glb",
+      "git_blob": "91521b54724ebc1db90d17bad713ae0d999cd1b6"
+    },
+    "source_anatomy": {
+      "total_length_m": 1,
+      "shape": {
+        "ear": 0.66,
+        "round": 1,
+        "fur": 1.4,
+        "mane": 1.2,
+        "tailfur": 2.4,
+        "tailr": 1.8,
+        "coat": "fox",
+        "mw": 0.8
+      }
+    },
+    "notes": "Fresh Godot source; existing legacy asset and gameplay identity unchanged; asset-only review candidate; no inherited old source.",
+    "source_hold": "THREE_TRACKS_VISIBLE_SOURCE_CORRECTION_REQUIRED"
   }
 }
