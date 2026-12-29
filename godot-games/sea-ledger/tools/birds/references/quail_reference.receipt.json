@@ -1,0 +1,76 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "quail",
+  "reference": "quail_reference.png",
+  "reference_sha256": "b0ceb4698884aa29e1e9030f8f2b3f2f7b3454f89079262951282a524298e4c3",
+  "reference_git_blob": "54d97671e41575a1579239115df921a6cf36b802",
+  "bytes": 2005843,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing-bird source intake; raw bytes retained unmodified. No model version, generation ID or seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Source-native pixels, xyxy right/bottom exclusive, diagnostic foreground components, not approved crop windows.",
+    "foreground_method": "Median opaque border RGB [204,198,194], four-pixel border. Max channel difference >35, binary closing 3, connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          33,
+          95,
+          800,
+          881
+        ],
+        "foreground_pixels": 266410
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1061,
+          23,
+          1307,
+          476
+        ],
+        "foreground_pixels": 62496
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          829,
+          512,
+          1529,
+          984
+        ],
+        "foreground_pixels": 138305
+      }
+    ],
+    "limit": "Right dorsal wing foreground ends at x1529 of width1536 (7-pixel margin); appears fully visible but margin is narrow. No source crop or anatomy approval. Native adapter must support source resolution, preserve wing extremity and diagnose any clipping; do not use fixed 768x512 crop blindly."
+  },
+  "canonical_mapping": {
+    "runtime_key": "quail",
+    "runtime_label_ko": "자고새",
+    "runtime_asset_key": "Animals/quail",
+    "creative_reference": "common quail (Coturnix coturnix), creative reference for an ambiguous existing gameplay label; not assertion that Korean partridge taxonomy equals common quail.",
+    "scope": "Existing common hunting slot; no new species/placement."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Three non-overlapping complete diagnostic components. Realistic quail-like anatomy, no additional text, dorsal feather anatomy and hidden ventral details need independent validation.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
