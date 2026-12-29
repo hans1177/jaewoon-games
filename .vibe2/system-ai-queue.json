@@ -455883,6 +455883,68 @@
       "impactComponents": null,
       "createdAt": "2026-12-29T08:04:49.643Z",
       "updatedAt": "2026-12-29T08:04:49.643Z"
+    },
+    {
+      "id": "sys-qa-source-sync-c6dab58484ed83ce42c3013c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/crustacean_auto_repair.py",
+        "godot-games/sea-ledger/tools/fish/crustacean_generator.py",
+        "godot-games/sea-ledger/tools/fish/crustacean_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/manta_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/manta_profile.py",
+        "godot-games/sea-ledger/tools/fish/marine_closed_loop_stage.py",
+        "godot-games/sea-ledger/tools/test_vibe_correction_memory.py",
+        "godot-games/sea-ledger/tools/test_vibe_github_source_intake.py",
+        "godot-games/sea-ledger/tools/test_vibe_image_ingress.py",
+        "godot-games/sea-ledger/tools/vibe_correction_memory.py",
+        "godot-games/sea-ledger/tools/vibe_github_source_intake.py",
+        "godot-games/sea-ledger/tools/vibe_image_ingress.py",
+        "godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "godot-games/sea-ledger/tools/vibe_specialist_repair.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1aaa34ac9c59e669bc0efa9a47aacf88a9bab17e",
+        "qa-auto-source-head:03b6cdb782ddbeae57055d1d8852916eb8c8f99e",
+        "qa-auto-source-blob:1e67532b0c362c4a089fc10f6dc153e3acbef997:godot-games/sea-ledger/tools/fish/crustacean_auto_repair.py",
+        "qa-auto-source-blob:e4ff408fb2b94c8b394ea286c786fea8561e1197:godot-games/sea-ledger/tools/fish/crustacean_generator.py",
+        "qa-auto-source-blob:591533c9ac11c8aed91a9f22b238438488eb0f02:godot-games/sea-ledger/tools/fish/crustacean_motion_probe.gd",
+        "qa-auto-source-blob:c4fa9da4d383b0b56372d249b343748afe6d8788:godot-games/sea-ledger/tools/fish/manta_motion_probe.gd",
+        "qa-auto-source-blob:61e6d68a2c3a88f2a6e0ebf3f24233fd313c026d:godot-games/sea-ledger/tools/fish/manta_profile.py",
+        "qa-auto-source-blob:eea34c3f122d60708c49e3e46c0578bd51906fdf:godot-games/sea-ledger/tools/fish/marine_closed_loop_stage.py",
+        "qa-auto-source-blob:73c20a903934252b22bf12921f550c774826a659:godot-games/sea-ledger/tools/test_vibe_correction_memory.py",
+        "qa-auto-source-blob:089dd24f79f98a309a98c5c3928ea5233897f62c:godot-games/sea-ledger/tools/test_vibe_github_source_intake.py",
+        "qa-auto-source-blob:4a306d7d38e6488984b11f1f65a5ab6c5fb61c97:godot-games/sea-ledger/tools/test_vibe_image_ingress.py",
+        "qa-auto-source-blob:0d89f7701e91739037d53adcb3370812ff62c920:godot-games/sea-ledger/tools/vibe_correction_memory.py",
+        "qa-auto-source-blob:452a37ad5e5bbf9410e5af70c529d18b215f3dff:godot-games/sea-ledger/tools/vibe_github_source_intake.py",
+        "qa-auto-source-blob:bb8eb2fef2e17331b1f03213c494ce9cc5b7edf0:godot-games/sea-ledger/tools/vibe_image_ingress.py",
+        "qa-auto-source-blob:5c1725429a47d41ca12280440e98f132fa742f66:godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "qa-auto-source-blob:60ad7fe5b2904aa4b31c5d8e62c79c063c429047:godot-games/sea-ledger/tools/vibe_specialist_repair.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -457395,6 +457457,11 @@
       "runId": "51536156755",
       "head": "8dc0109aabc76e8a7213c1b12a2f03c68900717b",
       "createdAt": "2026-12-24T07:28:28.000Z"
+    },
+    {
+      "runId": "51536169619",
+      "head": "9549b99a1d6b1855ed2699ada42748b3bb2a732f",
+      "createdAt": "2026-12-24T07:28:33.000Z"
     },
     {
       "runId": "51536896349",
@@ -459385,6 +459452,11 @@
       "runId": "52475568423",
       "head": "d73a494ccedd7bdba9a784a83ff6a98241cd39fd",
       "createdAt": "2026-12-29T07:46:06.000Z"
+    },
+    {
+      "runId": "52478310852",
+      "head": "03b6cdb782ddbeae57055d1d8852916eb8c8f99e",
+      "createdAt": "2026-12-29T08:05:20.000Z"
     }
   ]
 }
