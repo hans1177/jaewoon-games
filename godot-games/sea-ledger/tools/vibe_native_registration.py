@@ -351,14 +351,84 @@ def stage_verified(plan_path,out):
         manifest=_stage_candidate(decision,candidate,registry,out/"candidate_stage",commit,proof,scope)
         results.append({"species":species,"status":manifest["status"],"manifest":"candidate_stage/registration_manifest.json"})
     return {"results":results,"production_activation":False}
+def family_readiness_rows(d,commit,registry,policy,inventory,out,repo):
+    """Reuse compact exact persisted evidence; no model/render download or maker replay."""
+    from fish import vibe_family_calibration as family
+    results=[];seen=set()
+    for row in d["rows"]:
+        sp=row["species"]
+        if sp in seen or family.family_of(sp) is None:continue
+        seen.add(sp)
+        if "zoo_"+sp in registry.get("models",{}):
+            results.append(family.readiness(sp,{},registered=True));continue
+        if policy.get("calibrated_profiles",{}).get(sp,{}).get("status")=="CALIBRATED":
+            # Existing independent calibrated path below evaluates exact artifacts.
+            # Never download twice just to produce a readiness report.
+            results.append({"species":sp,"family":family.family_of(sp),"status":"EXISTING_CALIBRATED_GATE","production_activation":False});continue
+        folder=out/("family_"+sp);folder.mkdir()
+        try:
+            source=native.read_json(committed("tools/fish/references/"+sp+"_reference_receipt.json",commit))
+            if source.get("source_sha256")!=row["source_sha256"]:raise ValueError("exact planned source changed")
+            # Missing views are requests, not authorization to regenerate.
+            # An extant canonical linked source remains supplied even before
+            # separate semantic approval; never request a second copy.
+            supplied=[]
+            for view in family.FAMILIES[family.family_of(sp)]["source_views"]:
+                rel="tools/fish/references/"+sp+"_"+view+"_reference"
+                try:
+                    raw=committed(rel+".png",commit);rec=native.read_json(committed(rel+"_receipt.json",commit))
+                    if (rec.get("platform")=="godot" and rec.get("source_sha256")==sha(raw)
+                        and rec.get("target_asset_key")=="zoo_"+sp and rec.get("parent_source_sha256")==row["source_sha256"] and rec.get("production_activation") is False
+                        and rec.get("visual_approval") is False):
+                        supplied.append(view)
+                except (ValueError,OSError,KeyError,subprocess.SubprocessError):pass
+            preliminary=family.readiness(sp,source,canonical_route=sp in ROUTES,linked_views=supplied)
+            if preliminary.get("missing_source_views"):
+                # Missing canonical source is a decisive dependency. Do not
+                # re-download models or their old proof simply to rediscover it.
+                preliminary["native_terminal_available"]=row["terminal_name"] in inventory
+                preliminary["visual_terminal_available"]="vibe-native-visual-"+visual.key(row)+".json" in inventory
+                if preliminary["native_terminal_available"]:
+                    preliminary["actions"]=["REUSE_EXISTING_NATIVE_TERMINAL_AFTER_SOURCE_COMPLETE" if a=="EXACT_NATIVE_STAGE_RESULT_REQUIRED" else a for a in preliminary["actions"]]
+                if preliminary["visual_terminal_available"]:
+                    preliminary["actions"]=["REUSE_EXISTING_VISUAL_TERMINAL_AFTER_SOURCE_COMPLETE" if a=="ACTUAL_NATIVE_RENDER_RECEIPT_REQUIRED" else a for a in preliminary["actions"]]
+                preliminary["verified_compact_receipts_only"]=False
+                preliminary["deferred_existing_artifact_review"]=True
+                results.append(preliminary);continue
+            t=v=j=None
+            if row["terminal_name"] in inventory:
+                t=visual.remote_json(repo,inventory[row["terminal_name"]],folder/"native.json")
+                if not lane.terminal_valid(row,folder/"native.json") or any(not lane.matches_remote(inventory.get(a["name"],{}),a) for a in t["artifacts"]):
+                    raise ValueError("native terminal/artifact metadata mismatch")
+                ja=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
+                if ja["bytes"]<=256*1024:
+                    visual.download(repo,ja,inventory[ja["name"]],folder/"job.json")
+                    j=native.read_json(folder/"job.json")
+                    if (j.get("reference_sha256")!=row["source_sha256"] or j.get("production_activation") is not False
+                        or j.get("visual_approval") is not False):raise ValueError("exact native job identity mismatch")
+                vn="vibe-native-visual-"+visual.key(row)+".json"
+                if vn in inventory:
+                    v=visual.remote_json(repo,inventory[vn],folder/"visual.json")
+                    if not visual.valid(row,v) or v.get("candidate_sha256") not in t.get("candidate_sha256s",[]) or v.get("native_job_receipt_sha256")!=t["job_receipt_sha256"] or any(not lane.matches_remote(inventory.get(a["name"],{}),a) for a in v["artifacts"]):
+                        raise ValueError("visual/native terminal or artifact metadata mismatch")
+            result=family.readiness(sp,source,t,v,j,canonical_route=sp in ROUTES,linked_views=supplied)
+            result["verified_compact_receipts_only"]=True
+            results.append(result)
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            results.append({"species":sp,"family":family.family_of(sp),"status":"HOLD","actions":["EXACT_FAMILY_EVIDENCE_UNAVAILABLE"],"reason":str(e)[:220],"production_activation":False})
+    return results
+
 def prepare_registration(plan_path,out,repo):
     """Authenticated exact release intake only after a committed profile is calibrated."""
     d=lane.plan_read(plan_path);commit=d["source_commit"];policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);jobs=[]
     if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed registration policy/registry mismatch")
     profiles=policy.get("calibrated_profiles",{})
+    inventory=lane.release_inventory(repo)
+    family_rows=family_readiness_rows(d,commit,registry,policy,inventory,out,repo)
+    lane.dump(out/"family_readiness.json",{"schema":"sea-ledger-marine-family-readiness-v1","source_commit":commit,"rows":family_rows,"production_activation":False})
+    for item in family_rows:print("Marine family evidence: "+json.dumps(item,sort_keys=True),file=sys.stderr)
     if any(p.get("status")=="CALIBRATED" for p in profiles.values()):
-        inventory=lane.release_inventory(repo)
         for row in d["rows"]:
             sp=row["species"]
             if sp not in ROUTES or profiles.get(sp,{}).get("status")!="CALIBRATED" or ROUTES[sp] in registry.get("models",{}):continue
@@ -393,7 +463,7 @@ def prepare_registration(plan_path,out,repo):
                 break
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
     lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
-    return {"pending":len(jobs),"production_activation":False}
+    return {"pending":len(jobs),"family_readiness":family_rows,"production_activation":False}
 def registration_scope(species,profile,commit):
     paths=[POLICY,REGISTRY,"scripts/model_view.gd","scripts/fishing_view.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb",
            "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd",
@@ -457,7 +527,8 @@ def materialize(stage,current):
 def status(commit):
     policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed policy registry mismatch")
-    return {"eligible_profiles":[k for k,p in policy.get("calibrated_profiles",{}).items() if k in ROUTES and p.get("status")=="CALIBRATED"],
+    from fish import vibe_family_calibration as family
+    return {"family_profiles":family.FAMILIES,"eligible_profiles":[k for k,p in policy.get("calibrated_profiles",{}).items() if k in ROUTES and p.get("status")=="CALIBRATED"],
             "current_routes":ROUTES,"production_activation":False,"status":"HOLD_NO_CALIBRATED_PROFILE" if not policy.get("calibrated_profiles") else "EVIDENCE_REQUIRED"}
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="mode",required=True)
