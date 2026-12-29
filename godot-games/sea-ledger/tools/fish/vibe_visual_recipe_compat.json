@@ -13,8 +13,8 @@
     "tools/vibe_native_render.gd": "c50bd673203bf39ae08d307cec0efb962052a2b73a110f08e92a3366577aa248"
   },
   "to": {
-    "tools/vibe_native_visual_lane.py": "cdef165b5b49b2a67a070cd8b6e806828f7ffc7bca9fe8501a268065c4415a18",
+    "tools/vibe_native_visual_lane.py": "520861a0423331d42b61f091c139f70ab2f2a09a9b146708ee50dee4006aa567",
     "tools/vibe_native_render.gd": "0f9027be18482a356d6efa638524d324f6a7d901dc28a2a70896d45f284194b4"
   },
-  "review": "Exact dolphin-only additional view and linked supplemental reference. Existing six other source/renderer/camera/metrics unchanged; no remapping of dolphin."
+  "review": "Exact dolphin-only supplemental half-open bbox/PNG identity fix; other six species retain existing exact cached recipe identity."
 }

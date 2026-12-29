@@ -40,8 +40,10 @@ def exact_dolphin_supplement(row):
             or d.get("visual_approval") is not False or d.get("production_activation") is not False):raise ValueError("linked creative supplement provenance mismatch")
         from PIL import Image
         with Image.open(path) as im:
-            box=d["bbox"]
-            if len(box)!=4 or not all(type(n)==int for n in box) or not (0<=box[0]<box[2]<=im.width and 0<=box[1]<box[3]<=im.height):raise ValueError("supplement bbox invalid")
+            if im.format!="PNG" or im.mode!="RGB" or getattr(im,"n_frames",1)!=1 or (im.width,im.height)!=(d.get("width"),d.get("height")):
+                raise ValueError("supplement PNG format/dimensions invalid")
+            box=d["bbox_xyxy_halfopen"]
+            if len(box)!=4 or not all(type(n)==int for n in box) or not (0<=box[0]<box[2]<=im.width and 0<=box[1]<box[3]<=im.height):raise ValueError("supplement half-open bbox invalid")
         return {"status":"LINKED_CREATIVE_REFERENCE_HOLD","source_sha256":sha(path),"receipt_sha256":sha(receipt),"source_git_blob":b,"receipt_git_blob":r,
             "bbox":box,"source_semantics_verified":False,"actual_biological_scan":False}
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
