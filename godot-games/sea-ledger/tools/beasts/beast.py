@@ -143,10 +143,11 @@ def egg(p,c,r,R=None):   # 타원체
 def smax(a,b,k): return -smin(-a,-b,k)
 def smin(a,b,k): h=np.clip(.5+.5*(b-a)/k,0,1); return b+(a-b)*h-k*h*(1-h)
 
+SHEETS={}
 def outline(name):   # 시트에서 몸만 오려 낸 가림막(1000×500 눈금)
     from PIL import Image
     from scipy import ndimage as nd
-    im=np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',name+'.png')).convert('RGB')).astype(float); im=im[:im.shape[0]//2]
+    im=np.array(Image.open(SHEETS.get(name,os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',name+'.png'))).convert('RGB')).astype(float); im=im[:im.shape[0]//2]
     bg=np.median(np.concatenate([im[:18].reshape(-1,3),im[:, :14].reshape(-1,3),im[:,-14:].reshape(-1,3)]),0); d=np.abs(im-bg).max(2); sat=im.max(2)-im.min(2)
     # 밝은 회색 배경에서는 옅은 털도 배경 편차로 분리한다.
     if im.shape[1]<=512 and 180<bg.mean()<235 and np.ptp(bg)<10:
@@ -614,6 +615,9 @@ def write(s,out):
     if s.get('ref'): r=REF[s['ref']]; x0=(r['chest'][0]+r['pelvis'][0])/2; s['eyeyz']=((r['g']-r['eye'][1])*r['m'],(x0-r['eye'][0])*r['m'])
     import heads as HD
     J,P,N,v,t,n,W,dist=build(s); S=s['scale']; ln,col,cb=coat(s,J,v,n,dist); print(s['name'],'원화 겹침 전체 %.3f 머리 %.3f'%score(s,v,t)) if s.get('ref') and s['ref'] in REF else None; 
+    if s['name'] in SHEETS:
+        body,head=score(s,v,t)
+        if not (body>=.85 and head>=.75): raise ValueError('측면 몸통 또는 머리 일치도 부족')
     if s['_head_sheet'] and s.get('slice'):
         r_=REF[s['ref']]; no_,he_=np.array(r_['nose'],float),np.array(r_['head'],float); ax_=he_-no_; Pb=np.stack([x0-v[:,2]/r_['m'],r_['g']-v[:,1]/r_['m']],1); qh=((Pb-no_)@ax_)/(ax_@ax_); dn_=np.linalg.norm(Pb-no_,axis=1)/np.linalg.norm(ax_); wob_=noise(v/S,14)*.25; hw=(1-sm(.95,1.55,np.maximum(qh,dn_*.86)+wob_-.12)); hk_,hR_,hT_=HD.fit(s['ref'],r_); fg_=HD.sheet(s['ref'])[1][:,:500]; fu_=fg_[::-1].cumsum(0)[::-1]>0; in_=HD.nd.distance_transform_edt(np.pad(fu_,2,mode='edge'))[2:-2,2:-2]; hp_=hT_(Pb); ins=HD.nd.map_coordinates(in_,[np.clip(hp_[:,1],0,fg_.shape[0]-1),np.clip(hp_[:,0],0,499)],order=1); ins=np.where((hp_[:,1]<0)|(hp_[:,1]>=fg_.shape[0]),0,ins); hw=hw*np.where(qh<.62,1,sm(3,26,ins)); s['_hw']=hw   # 머리 원화가 끝나는 곳(목 잘린 자리)에서는 몸 무늬로 넘어간다
     parts={'body':(v,t,n,W,col,ln,cb)}; parts.update(extras(s,J,N,dist)); g=Glb(); j=g.j; B={x:i for i,x in enumerate(N)}
@@ -626,6 +630,9 @@ def write(s,out):
     for x in N: ib[B[x],3,:3]=-J[x]
     j['skins'].append({'joints':[i+1 for i in range(len(N))],'skeleton':1,'inverseBindMatrices':g.acc(ib.reshape(-1,16).astype('<f4'),'MAT4',5126)})
     for nm,(p,t_,n_,W_,c_,l_,cb_) in parts.items():
+        if s['name'] in SHEETS:
+            a,b,c=p[t_].astype('f4').transpose(1,0,2)
+            t_=t_[np.linalg.norm(np.cross(b-a,c-a),axis=1)>1e-7]
         top=np.argsort(-W_,1)[:,:4]; w=np.take_along_axis(W_,top,1); w/=w.sum(1,keepdims=True); top=np.where(w>0,top,0); f=lambda a,ty:g.acc(np.ascontiguousarray(a).astype('<f4'),ty,5126,tgt=34962)
         at={'POSITION':g.acc(p.astype('<f4'),'VEC3',5126,True,34962),'NORMAL':f(n_,'VEC3'),'TANGENT':f(np.concatenate([cb_,np.ones((len(p),1))],1),'VEC4'),'TEXCOORD_0':f(p[:,:2],'VEC2'),'TEXCOORD_1':f(np.stack([p[:,2],l_],1),'VEC2'),'COLOR_0':f(np.concatenate([c_,(s['_hw'][:,None] if nm=='body' and '_hw' in s else np.ones((len(p),1)))],1),'VEC4'),'JOINTS_0':g.acc(np.ascontiguousarray(top.astype('u1')),'VEC4',5121,tgt=34962),'WEIGHTS_0':f(w,'VEC4')}
         j['materials'].append({'name':nm,'doubleSided':nm=='ears'}); j['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':g.acc(np.ascontiguousarray(t_).reshape(-1).astype('<u4'),'SCALAR',5125,tgt=34963),'material':len(j['materials'])-1}]}); j['nodes'].append({'name':nm,'mesh':len(j['meshes'])-1,'skin':0}); j['nodes'][0]['children'].append(len(j['nodes'])-1)
@@ -647,4 +654,44 @@ def score(s,v,t):
     for f in t: d.polygon([(X[i],Y[i]) for i in f],fill=1)
     a=np.array(im); xh=int(r['head'][0]); iou=lambda A,B:(A&B).sum()/max(1,(A|B).sum()); yb=int(r['elb'][1]); xt=int(r['tail1'][0]); return iou(a[:yb,:xt],g[:yb,:xt]),iou(a[:yb,:xh],g[:yb,:xh])
 if __name__=='__main__':
-    for x in (sys.argv[1].split(',') if sys.argv[1]!='all' else SPEC): write(SPEC[x],sys.argv[2])
+    if sys.argv[1]=='leopard' and len(sys.argv)==4:
+        # 표범 전용. 전신 측면에서 몸통과 다리를 실측하고 앞뒤 폭으로 두께를 제한한다.
+        import auto
+        from PIL import Image
+        if any(os.path.exists(os.path.join(sys.argv[2],n)) for n in ('leopard.glb','leopard_skin.jpg')):
+            raise SystemExit('기존 표범 보존')
+        SHEETS['leopard']=sys.argv[3]
+        im,fg=outline('leopard')
+        h,w=fg.shape
+        legs=auto.legs(fg)
+        if len(legs)!=4: raise ValueError('표범 네 발이 모두 보이는 원화 필요')
+        x0=float(np.where(fg)[1].min())*1000/w
+        xf=legs[0]['tr'][-1,1]; xb=legs[-1]['tr'][-1,1]
+        if not (70<xf-x0<370 and 200<xb-xf<625): raise ValueError('왼쪽을 향한 측면 필요')
+        def middle(x):
+            top,bottom=auto.column(fg,x)
+            if bottom<=top: raise ValueError('측면 윤곽 단절')
+            return (top+bottom)*.5
+        nose=x0+8; head=x0+.55*(xf-x0); neck=x0+.85*(xf-x0)
+        top,low=auto.column(fg,head)
+        tail_end=float(np.where(fg)[1].max())*1000/w-6
+        if tail_end-xb<65: raise ValueError('꼬리 분리 불충분')
+        hand=dict(m=.002,nose=(nose,middle(nose)),eye=(head-.15*(head-x0),top+.42*(low-top)),
+                  ear=(head,top),head=(head,middle(head)),neck2=(neck,middle(neck)),
+                  neck1=(xf,middle(xf)),tail1=(xb,auto.column(fg,xb)[0]+35))
+        for i,x in enumerate(np.linspace(xb,tail_end,5)[1:],2): hand['tail'+str(i)]=(x,middle(x))
+        with Image.open(sys.argv[3]) as sheet:
+            lower=np.asarray(sheet.convert('RGB').resize((512,512)),float)[256:]
+        widths=[]
+        for panel in np.split(lower,2,axis=1):
+            mask=np.max(abs(panel-np.median(panel[:5],axis=(0,1))),axis=2)>30
+            rows=np.where(mask.any(1))[0]
+            widths.append(np.median(mask[rows[len(rows)//3:2*len(rows)//3]].sum(1))/len(rows))
+        if not (.15<min(widths)<=max(widths)<.85 and min(widths)>.65*max(widths)): raise ValueError('정면·후면 폭 불일치')
+        HAND['leopard']=hand
+        spec=W_('leopard',ear=.60,round=1.,front=0,fur=.34,mane=.65,tailfur=.55,tailr=1.,coat='leopard',mw=1.18)
+        autoset(spec)
+        spec['thick']=float(np.clip(spec['thick']*.7+np.mean(widths)*.9,.78,1.4))
+        write(spec,sys.argv[2])
+    else:
+        for x in (sys.argv[1].split(',') if sys.argv[1]!='all' else SPEC): write(SPEC[x],sys.argv[2])

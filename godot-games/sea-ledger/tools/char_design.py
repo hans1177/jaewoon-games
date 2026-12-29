@@ -19,7 +19,7 @@ subs = d['subjects']; ITEM = d.get('kind') == 'item'
 CREATURE = d.get('layout') == 'side_front_rear'
 if CREATURE:
     from pathlib import Path
-    from char_sheet_score import creature_score
+    if score is not None: from char_sheet_score import creature_score
     game = Path(__file__).resolve().parents[1]
     life = json.loads((game/'data/life.json').read_text(encoding='utf-8'))
     slots = {n for port in life['ports'].values() for field in ('common','rare') for n in port.get(field, [])}
@@ -28,7 +28,11 @@ if CREATURE:
     paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref'], text=True)
     owned.update(Path(path).stem for path in paths.splitlines() if path.endswith('.glb') or path.startswith('tools/beasts/ref/') and path.endswith('.png'))
     owned.update(path.stem for path in (game/'assets').rglob('*.glb'))
+    owned.update(Path(p).stem.removesuffix('_skin') for p in paths.splitlines() if p.endswith('_skin.jpg'))
     owned.update(os.environ.get('VIBE_READY_SHEETS','').split())
+    ready = set()
+    if os.getenv('VIBE_AUTO') == '1':
+        ready = set((Path(out)/'ready.txt').read_text().splitlines())
     aliases = {'wolf_pack_alpha':'wolf','korean_tiger':'tiger','grizzly':'bear','wild_boar':'boar',
                'bengal_tiger':'tiger','lion_pride':'lion','frost_wolf':'wolf','snow_bear':'bear'}
     missing = {}
@@ -38,12 +42,25 @@ if CREATURE:
         if not {key, row['id'], 'zoo_'+key, 'zoo_'+key+'_original'} & owned:
             missing.setdefault(key,row)
     subs = sorted(missing.values(),key=lambda row: row['id'].removeprefix('cr_an_') not in slots)
+    if os.getenv('VIBE_AUTO') == '1':
+        # 검증된 제작 방식이 있는 빈자리 우선. 다른 종은 이미 공개한 원화를 반복하지 않는다.
+        bake = [r for r in subs if r.get('bake') in slots and r['id'] == 'cr_an_'+r['bake'] and r['bake'] in life['species']]
+        art = [r for r in subs if not r.get('bake') and r['id'] not in ready]
+        slot = int(os.environ['GITHUB_RUN_ID']) % 1000000007
+        start = slot % max(1,len(art))
+        subs = bake + art[start:] + art[:start]
+    if os.getenv('VIBE_AUTO') == '1' and '--plan' in sys.argv[5:]:
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+            print('pending='+str(bool(subs)).lower(),file=f)
+            print('leopard='+str(any(r.get('bake')=='leopard' for r in bake)).lower(),file=f)
+        sys.exit(0)
+    if score is None: raise SystemExit('원화 검사 도구 설치 필요')
     print('VIBE_MISSING',len(subs),'of',len(d['subjects']),flush=True)
 
 shard, shards = int(os.environ.get('CHAR_SHARD', '0')), int(os.environ.get('CHAR_SHARDS', '1'))   # 여러 대로 나눠 돌릴 때 서로 다른 것을 맡는다
 if CREATURE:
     # One global rotation, then disjoint slices even when fewer slots than workers remain.
-    start = slot * d['per_run'] * shards % max(1,len(subs))
+    start = 0 if os.getenv('VIBE_AUTO') == '1' else slot * d['per_run'] * shards % max(1,len(subs))
     pick = (subs[start:]+subs[:start])[shard::shards][:d['per_run']]
 else:
     pick = [subs[((slot * d['per_run'] + i) * shards + shard) % len(subs)] for i in range(d['per_run'])]
@@ -98,7 +115,22 @@ for k, s in enumerate(pick):
             attempt = prompt
             if CREATURE and drafts and drafts[-1].get('reject'):
                 attempt += ', separate all three poses with wide blank gutters, no repeated angles, sharp focus, full feet and tail'
-            if draw(attempt, base + i, 512, 512, f):
+            if s.get('bake') and i and drafts and drafts[-1].get('reject'):
+                # 한 장에 같은 각도가 반복되면 각 방향을 직접 다시 그린다.
+                from PIL import Image
+                sheet = Image.new('RGB', (512,512))
+                for j,(angle,x,y,w) in enumerate([('left facing side profile, four separate legs',0,0,512),
+                                                 ('front facing camera',0,256,256),('rear facing away',256,256,256)]):
+                    view = f + '.view.png'
+                    if os.path.exists(view): os.unlink(view)
+                    if left()<90 or not draw(s['text']+', single full body '+angle+', neutral stance, all paws visible, wide margins, plain uniform light gray background, no shadows',base+i*10+j,w,256,view):
+                        break
+                    with Image.open(view) as v: sheet.paste(v.convert('RGB'),(x,y))
+                else:
+                    sheet.save(f)
+            else:
+                if not draw(attempt, base + i, 512, 512, f): continue
+            if os.path.isfile(f):
                 sc, reject = creature_score(f) if CREATURE else (item_score(f), [])
                 drafts.append({'seed': base + i, 'score': sc, 'reject': reject})
                 if reject:
