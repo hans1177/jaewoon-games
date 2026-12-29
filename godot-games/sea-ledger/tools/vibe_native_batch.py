@@ -82,6 +82,12 @@ def job_key(job,jobpath,source_commit):
     if kind=="interior_stage":
         from interiors import vibe_interior_adapter as interior
         key.update(interior.identity(job,jobpath,source_commit))
+    elif kind=="active_beast":
+        import vibe_beast_stage as beast
+        key.update(beast.job_identity(job,jobpath,source_commit))
+    elif kind=="goods_profile":
+        import vibe_goods_adapter as goods
+        key.update(goods.identity(job,jobpath,source_commit))
     elif kind=="active_materials":
         r=(jobpath.parent/str(job["active_receipt"])).resolve()
         actual=native.digest(r)
@@ -169,7 +175,33 @@ def candidate_records(stage,receipt):
                 if row.get("candidate"):out.append(((p.parent/row["candidate"]).relative_to(stage).as_posix(),row["output_sha256"]))
     return out
 
+def beast_manifest_valid(stage,receipt):
+    """Hash-bound current specialist bundle or precise terminal HOLD.
+    No geometry/visual approval inferred from a retained source or reason.
+    """
+    try:
+        if receipt.get("recipe_family")!="active_beast" or receipt.get("status") not in ("NO_CHANGE","HOLD","REVIEW_HOLD"):
+            return False
+        if any(receipt.get(k) is not False for k in ("production_activation","visual_approval","native_render_verified")):return False
+        p=resolved_file(stage,receipt["stage_manifest"])
+        if native.digest(p)!=receipt["stage_manifest_sha256"]:return False
+        m=native.read_json(p);identity=m["identity"];rows=m["outputs"]
+        if (m.get("schema")!="sea-ledger-active-beast-stage-v1" or m.get("production_activation") is not False or
+            m.get("status")!=receipt["status"] or m.get("reason")!=receipt.get("reason") or rows!=receipt.get("outputs") or
+            h(encoded(identity))!=receipt["source_identity_sha256"] or any(identity.get(k)!=receipt.get(k) for k in
+                ("runtime_path","runtime_sha256","slot_scope_sha256"))):
+            return False
+        if receipt["status"]!="REVIEW_HOLD":return rows==[]
+        species=identity["species"]
+        expected={"beast_stage/"+species+".glb","beast_stage/beasts.json","beast_stage/"+species+"_skin.jpg"}
+        if identity["baseline"]["head_mapping"]:expected.add("beast_stage/"+species+"_head.jpg")
+        if len(rows)!=len(expected) or {r["candidate"] for r in rows}!=expected:return False
+        return all(native.digest(resolved_file(stage,r["candidate"]))==r["sha256"] for r in rows)
+    except (ValueError,TypeError,KeyError,OSError):return False
+
 def reusable_artifacts(stage,receipt):
+    if receipt.get("recipe_family")=="active_beast":
+        return receipt.get("status")!="HOLD" and beast_manifest_valid(stage,receipt)
     if receipt.get("runtime_path") and receipt.get("status") not in ("REVIEW_HOLD","NO_CHANGE_OR_HOLD"):return False
     records=candidate_records(stage,receipt)
     if not records:
@@ -178,7 +210,7 @@ def reusable_artifacts(stage,receipt):
             p=resolved_file(stage,receipt["stage_manifest"])
             if native.digest(p)!=receipt.get("stage_manifest_sha256"):return False
             rows=native.read_json(p).get("rows",[])
-            return len(rows)==1 and rows[0].get("status")=="NO_CHANGE" and rows[0].get("runtime_path")==receipt["runtime_path"] and rows[0].get("slot_scope_sha256")==receipt.get("slot_scope_sha256")
+            return len(rows)==1 and rows[0].get("status")=="NO_CHANGE" and rows[0].get("runtime_path")==receipt["runtime_path"] and rows[0].get("slot_scope_sha256")==receipt.get("slot_scope_sha256") and (receipt.get("recipe_family")!="goods_profile" or rows[0].get("runtime_sha256")==receipt.get("runtime_sha256"))
         return False
     if "original_reference_copy" in receipt:
         p=resolved_file(stage,receipt["original_reference_copy"])
@@ -380,6 +412,10 @@ def main():
                 seen[k]=index
                 if previous:
                     stage,r=event_receipt(base,previous)
+                    if key.get("kind")=="active_beast" and r.get("status")=="HOLD" and beast_manifest_valid(stage,r):
+                        event={"event":"active_beast_terminal_hold","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":r.get("reason")}
+                        results.append(event);history_append(path,history,event);continue
                     artifact_ok=reusable_artifacts(stage,r)
                     if artifact_ok and not entry.get("replay_learned"):
                         event={"event":"duplicate_verified","run":run_id,"index":index,"key":k,"prior_receipt":previous["job_receipt"],"status":"DUPLICATE_VERIFIED_REVIEW_ONLY"}
@@ -394,7 +430,7 @@ def main():
                                "prior_receipt":previous["job_receipt"],"status":"HOLD",
                                "reason":"bounded recipe-only attempts exhausted; wait for changed source/recipe"}
                         results.append(event);history_append(path,history,event);continue
-                    if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"]=="active_fish" else 2):
+                    if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"] in ("active_fish","active_beast") else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,
                                "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded exact slot/source/recipe attempts exhausted; wait for changed observation or recipe"}
                         results.append(event);history_append(path,history,event);continue
