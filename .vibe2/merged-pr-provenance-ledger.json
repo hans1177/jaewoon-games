@@ -21,137 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_fc1ccb029e60e8452535ae1d",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8696",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5ddf5cd097719cb28868ba2bcb3bf3ff13a612ac",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8696,
-        "baseBranch": "main",
-        "headBranch": "owner/ocean-voyage-britain-cc0-20261020",
-        "baseSha": "5ddf5cd097719cb28868ba2bcb3bf3ff13a612ac",
-        "headSha": "5b55a8d586dadcee9bebbde540c4ce2c349b4651",
-        "mergeCommitSha": "806f9247a64bc03e844ff2510377835e4a71fc68",
-        "mergedAt": "2026-10-20T12:55:29Z",
-        "authorLogin": "hans1177",
-        "titleHash": "e405c28760adee0989b766a829e78b6b4878ad00364dad5ba70eea9a1d8d1275",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "owner/ocean-voyage-britain-cc0-20261020",
-        "candidateSha": "5b55a8d586dadcee9bebbde540c4ce2c349b4651"
-      },
-      "changeStats": {
-        "changedFileCount": 9,
-        "codingRelevantFileCount": 8,
-        "addedLineCount": 400,
-        "deletedLineCount": 164,
-        "changedFiles": [
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/CC0-ASSETS.md",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8696",
-        "merge-commit:806f9247a64bc03e844ff2510377835e4a71fc68",
-        "base-main:5ddf5cd097719cb28868ba2bcb3bf3ff13a612ac"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_5f37802fc672242f6b6864ff",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710525,6 +710394,124 @@
         "pull-request:23014",
         "merge-commit:0aeb688281541c50a5cca7593b4809a35581eda7",
         "base-main:0837622526df255ac53d027267d3b55b4990c519"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_291e66416a24adc90ec05ada",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23056",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "f9c5f378a26e44fc909ceaff9f2bb0baac48ac17",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23056,
+        "baseBranch": "main",
+        "headBranch": "claude/wiki-auto-52611394919",
+        "baseSha": "f9c5f378a26e44fc909ceaff9f2bb0baac48ac17",
+        "headSha": "c3d3c29118276b3e80cafaa40b2168a994d5967a",
+        "mergeCommitSha": "9ff4a54bcb85a86d5678317a00c26b8f63884988",
+        "mergedAt": "2026-12-29T22:51:16Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "1ebc5df78f0b9cba547d1e613e12cdb9777a1a0bb5f440f8a4b5e025ba2587c8",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/wiki-auto-52611394919",
+        "candidateSha": "c3d3c29118276b3e80cafaa40b2168a994d5967a"
+      },
+      "changeStats": {
+        "changedFileCount": 2,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 551,
+        "deletedLineCount": 24,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23056",
+        "merge-commit:9ff4a54bcb85a86d5678317a00c26b8f63884988",
+        "base-main:f9c5f378a26e44fc909ceaff9f2bb0baac48ac17"
       ],
       "capabilityDomains": [],
       "safety": {
