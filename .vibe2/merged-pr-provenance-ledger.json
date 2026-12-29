@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_bd0178e8e5f8265590a72a6b",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8327",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5d8a7dde625ba52b58057f796da29f132f4cc20b",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8327,
-        "baseBranch": "main",
-        "headBranch": "fix/vibe-material-repair-regression-live-source",
-        "baseSha": "5d8a7dde625ba52b58057f796da29f132f4cc20b",
-        "headSha": "b58264c03ee917d828306ac9777cec5b264edb97",
-        "mergeCommitSha": "0309afff4643e80f3c460dadaec85f411e270e30",
-        "mergedAt": "2026-10-17T13:20:15Z",
-        "authorLogin": "hans1177",
-        "titleHash": "db66a30e51e671963cf480c528018c49c24594eb34de7d48fe4bf2ea2b6bb77b",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/vibe-material-repair-regression-live-source",
-        "candidateSha": "b58264c03ee917d828306ac9777cec5b264edb97"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 51,
-        "deletedLineCount": 9,
-        "changedFiles": [
-          ".github/workflows/company-development-roblox-runtime.yml",
-          "qa/company-development-roblox-package.test.mjs",
-          "qa/company-development-roblox-runtime.test.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-development-roblox-runtime.yml",
-          "qa/company-development-roblox-package.test.mjs",
-          "qa/company-development-roblox-runtime.test.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8327",
-        "merge-commit:0309afff4643e80f3c460dadaec85f411e270e30",
-        "base-main:5d8a7dde625ba52b58057f796da29f132f4cc20b"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_0bc47dae9a8a5a3e906d76a5",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710252,6 +710132,127 @@
         "pull-request:22778",
         "merge-commit:03b6cdb782ddbeae57055d1d8852916eb8c8f99e",
         "base-main:1aaa34ac9c59e669bc0efa9a47aacf88a9bab17e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_412cb478509b94fde25fee3f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22782",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "628f184b20ecaa3c63948affd6521d97da393772",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22782,
+        "baseBranch": "main",
+        "headBranch": "vibe/sea-ledger-native-retention-camera-combined",
+        "baseSha": "628f184b20ecaa3c63948affd6521d97da393772",
+        "headSha": "53b84cb1ed446c7fb024197efc784be1350790cd",
+        "mergeCommitSha": "114385ca540a105af40f122b84ed4dac9ab3dc75",
+        "mergedAt": "2026-12-29T08:13:55Z",
+        "authorLogin": "hans1177",
+        "titleHash": "08807865890c9602a5989e588c6223c9daf4c21251d3327c60b2e04d82c2c5a0",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/sea-ledger-native-retention-camera-combined",
+        "candidateSha": "53b84cb1ed446c7fb024197efc784be1350790cd"
+      },
+      "changeStats": {
+        "changedFileCount": 4,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 279,
+        "deletedLineCount": 6,
+        "changedFiles": [
+          "godot-games/sea-ledger/tools/fish/vibe_correction_memory_live.py",
+          "godot-games/sea-ledger/tools/vibe_native_render.gd",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py",
+          "godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/tools/fish/vibe_correction_memory_live.py",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py",
+          "godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22782",
+        "merge-commit:114385ca540a105af40f122b84ed4dac9ab3dc75",
+        "base-main:628f184b20ecaa3c63948affd6521d97da393772"
       ],
       "capabilityDomains": [],
       "safety": {
