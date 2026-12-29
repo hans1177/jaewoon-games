@@ -17,6 +17,16 @@
       "route": "knowledge_only",
       "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
       "status": "REGISTERED_EXACT"
+    },
+    "zoo_quail": {
+      "asset": "zoo_quail_review",
+      "candidate_sha256": "b094fb9e26d81aec9f950451a66f1bda157fe629076aaea848c84f8b5c5b4913",
+      "production_activation": false,
+      "registration_proof_sha256": "4ce533ddef81e481352c3bf61f03091262f5456b9f91c9f572fb6c9515590c53",
+      "route": "asset_only",
+      "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
     }
   },
   "schema": "sea-ledger-native-knowledge-model-registry-v1"
