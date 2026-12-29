@@ -16,12 +16,14 @@ MAX_JOB_BYTES=16*1024*1024
 MAX_RUN_BYTES=32*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
+VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
 SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_reference(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
+ "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
  "tools/birds/turkey_native_motion.gd","tools/birds/turkey_contact_repair.py","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",
@@ -123,7 +125,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
