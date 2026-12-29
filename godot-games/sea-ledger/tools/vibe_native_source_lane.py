@@ -24,7 +24,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
- "tools/birds/turkey_native_motion.gd","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",
+ "tools/birds/turkey_native_motion.gd","tools/birds/turkey_contact_repair.py","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",
  "tools/fish/flat_ray_motion_probe.gd","tools/fish/fish_gltf.py","tools/fish/swim_motion.py",
  "data/life.json","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json")}
 def git(*args):
@@ -183,7 +183,7 @@ def adoption_decision(report):
     if report.get("source_semantics_verified") is not True:blockers.append("EXACT_SOURCE_SEMANTICS_NOT_VERIFIED")
     if report.get("native_render_verified") is not True:blockers.append("ACTUAL_NATIVE_RENDER_NOT_VERIFIED")
     if report.get("visual_approval") is not True:blockers.append("VISUAL_QUALITY_NOT_VERIFIED")
-    if report.get("native_43_motion_proof",{}).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":blockers.append("NATIVE43_MOTION_NOT_FULLY_VERIFIED")
+    if ((report.get("native_contact_repair") or {}).get("native_43_motion_proof") or report.get("native_43_motion_proof",{})).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":blockers.append("NATIVE43_MOTION_NOT_FULLY_VERIFIED")
     # No existing calibrated bird/ray positive visual publisher contract:
     # never turn supplied booleans into permission to copy an asset.
     blockers.append("INDEPENDENT_VERIFIED_BIRD_RAY_PROMOTION_CONTRACT_NOT_INSTALLED")
@@ -203,6 +203,7 @@ def finish(plan_path,batch_path,history,out):
         if status in ("REVIEW_HOLD","READY_FOR_NATIVE_VISUAL_REVIEW"):
             if not batch.reusable_artifacts(stage,report):continue
             output_hashes=[x["sha256"] for x in report.get("outputs",[]) if x.get("candidate")]
+            output_hashes.extend(x["sha256"] for x in (report.get("native_contact_repair") or {}).get("outputs",[]))
             if not output_hashes:continue
             status="REVIEW_HOLD"
         elif status=="HOLD" and report.get("retry_same_identity") is False:
