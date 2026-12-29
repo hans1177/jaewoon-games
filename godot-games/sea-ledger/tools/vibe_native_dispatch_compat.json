@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "117cbcde426f54b1b0a28cead4707c82340ec210",
-      "sha256": "824de24c45fb86c11cb0d436b26c98eb1c4cf61896502dd6704d490bbd03575f"
+      "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+      "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
     },
     "families": {
       "stingray": {
@@ -42,8 +42,11 @@
       },
       "turkey": {
         "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef"
+      },
+      "gum_arabic": {
+        "batch_version": "824de24c45fb86c11cb0d436b26c98eb1c4cf61896502dd6704d490bbd03575f"
       }
     },
-    "review": "Exact additive compatibility only: alias call relocation and top-level existing batch_version, nested existing mapping retained; current seven family producer/worker/source/runner behavior unchanged. Future exact batch source requires separately reviewed unchanged-family bindings."
+    "review": "Exact additive source-backed family dispatch only. Existing seven selected producer paths and existing exact gum_arabic category profile unchanged; preserve their previous batch identities and original seven nested aliases. New family variants use new content keys; no live overwrite."
   }
 }
