@@ -16,9 +16,38 @@ cfg, cli, mdir, out = sys.argv[1:5]
 d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
 slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
 subs = d['subjects']; ITEM = d.get('kind') == 'item'
+CREATURE = d.get('layout') == 'side_front_rear'
+if CREATURE:
+    from pathlib import Path
+    from char_sheet_score import creature_score
+    game = Path(__file__).resolve().parents[1]
+    life = json.loads((game/'data/life.json').read_text(encoding='utf-8'))
+    slots = {n for port in life['ports'].values() for field in ('common','rare') for n in port.get(field, [])}
+    owned = set(json.loads((game/'assets/beasts/beasts.json').read_text()))
+    # Sparse checkout still has the full Git tree. Never assume an unreadable tree is empty.
+    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref'], text=True)
+    owned.update(Path(path).stem for path in paths.splitlines() if path.endswith('.glb') or path.startswith('tools/beasts/ref/') and path.endswith('.png'))
+    owned.update(path.stem for path in (game/'assets').rglob('*.glb'))
+    owned.update(os.environ.get('VIBE_READY_SHEETS','').split())
+    aliases = {'wolf_pack_alpha':'wolf','korean_tiger':'tiger','grizzly':'bear','wild_boar':'boar',
+               'bengal_tiger':'tiger','lion_pride':'lion','frost_wolf':'wolf','snow_bear':'bear'}
+    missing = {}
+    for row in subs:
+        key = row['id'].removeprefix('cr_').removeprefix('an_')
+        key = aliases.get(key,key)
+        if not {key, row['id'], 'zoo_'+key, 'zoo_'+key+'_original'} & owned:
+            missing.setdefault(key,row)
+    subs = sorted(missing.values(),key=lambda row: row['id'].removeprefix('cr_an_') not in slots)
+    print('VIBE_MISSING',len(subs),'of',len(d['subjects']),flush=True)
+
 shard, shards = int(os.environ.get('CHAR_SHARD', '0')), int(os.environ.get('CHAR_SHARDS', '1'))   # 여러 대로 나눠 돌릴 때 서로 다른 것을 맡는다
-pick = [subs[((slot * d['per_run'] + i) * shards + shard) % len(subs)] for i in range(d['per_run'])]
-pick = list({x['id']: x for x in pick}.values())
+if CREATURE:
+    # One global rotation, then disjoint slices even when fewer slots than workers remain.
+    start = slot * d['per_run'] * shards % max(1,len(subs))
+    pick = (subs[start:]+subs[:start])[shard::shards][:d['per_run']]
+else:
+    pick = [subs[((slot * d['per_run'] + i) * shards + shard) % len(subs)] for i in range(d['per_run'])]
+    pick = list({x['id']: x for x in pick}.values())
 budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
 left = lambda: budget - (time.time() - t0)
 
@@ -66,12 +95,21 @@ for k, s in enumerate(pick):
             if used() > share * 0.62:
                 break
             f = os.path.join(tmp, f"{s['id']}_{i}.png")
-            if draw(prompt, base + i, 512, 512, f):
-                sc = item_score(f); drafts.append({'seed': base + i, 'score': sc})
+            attempt = prompt
+            if CREATURE and drafts and drafts[-1].get('reject'):
+                attempt += ', separate all three poses with wide blank gutters, no repeated angles, sharp focus, full feet and tail'
+            if draw(attempt, base + i, 512, 512, f):
+                sc, reject = creature_score(f) if CREATURE else (item_score(f), [])
+                drafts.append({'seed': base + i, 'score': sc, 'reject': reject})
+                if reject:
+                    print('CHAR_HOLD', s['id'], base + i, reject, flush=True)
+                    continue
                 if final is None or sc > final[0]:
-                    final = (sc, 'best-of', f); best = (f, sc, base + i)
-        if final:
-            open(png, 'wb').write(open(final[2], 'rb').read())
+                    final = (sc, 'best-of', f); best = (f, sc, base + i, attempt)
+                if CREATURE and sc >= .90:
+                    break
+        if CREATURE and final:
+            print('CHAR_LAYOUT_OK', s['id'], best[2], final[0])
     for i in range(3 if score and not ITEM else 0):
         if used() > share * 0.35:
             break
@@ -94,8 +132,10 @@ for k, s in enumerate(pick):
         if draw(prompt, base + 7, 768, 512, f):
             cands.append((score(f)['total'] if score else 0, 'direct', f))
     if cands:
-        final = max(cands); open(png, 'wb').write(open(final[2], 'rb').read())
-    meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
+        final = max(cands)
+    if final:
+        open(png, 'wb').write(open(final[2], 'rb').read())
+    meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': best[3] if ITEM and best else prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
                  'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model']})
     print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
 json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), ensure_ascii=False, indent=1)

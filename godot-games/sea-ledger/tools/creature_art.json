@@ -1,6 +1,7 @@
 {
  "note": "괴물·들짐승 참고 시트(오너 2026-12-26 \"몬스터 외형 먼저 점검·제작\", \"무료 ai 작업 지시\"). 3D 제작용 참고 그림이며 지식카드 그림이 아니다(카드 그림은 ChatGPT 직접 제작만). 오너 눈검수·노출 검사 통과 전 게임 미연결. 피·상처 표현 없음.",
  "kind": "item",
+ "layout": "side_front_rear",
  "model": {
   "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
   "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
@@ -8,7 +9,7 @@
   "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
   "paid": false
  },
- "always": "creature design reference sheet of one creature shown twice: strict side profile view and three-quarter front view, whole body from head to feet and tail visible in both, same creature same scale, neutral standing pose with legs apart, realistic anatomy, believable skin, fur or hide exactly as in nature for that species, natural muted colours, physically plausible materials, plain light grey background, soft even studio light, realistic film creature design, no text, no blood, no wounds",
+ "always": "exactly three full body views of the same creature, same scale, top half one left-facing strict side profile, bottom left front facing camera, bottom right back facing away, wide blank gutters, no panel borders, full feet and tail, neutral standing pose with legs apart, realistic anatomy, believable skin, fur or hide exactly as in nature for that species, natural muted colours, physically plausible materials, plain light grey background, soft even studio light, realistic film creature design, no text, no blood, no wounds",
  "negative": "text, letters, watermark, blood, gore, wounds, nude, bare breasts, cute, chibi, cartoon, toy, plastic, blocky, roblox, painterly brush strokes, extra limbs, cropped, cut off feet, busy background, multiple different creatures, lowres, blurry, armour plates, stitched seams, scales on mammals, cracked skin, jewellery, collar",
  "per_run": 2,
  "subjects": [

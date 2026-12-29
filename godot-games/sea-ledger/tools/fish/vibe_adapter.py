@@ -9,6 +9,7 @@ import argparse,hashlib,json,re,shutil,subprocess,sys,time,uuid
 from batch_original_fish import RECIPES
 
 KIND={
+ "sardine": "정어리", "skipjack": "가다랑어", "seabream": "도미", "seabass": "농어", "croaker": "조기",
  "herring":"청어","cod":"대구","mackerel":"고등어",
  "salmon":"연어","tuna":"참치","mahi":"만새기",
 }

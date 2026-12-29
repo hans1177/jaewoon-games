@@ -12,6 +12,7 @@ func _initialize():
 		print("GLTF import failed: ",err);quit(1);return
 	var scene=doc.generate_scene(state)
 	root.add_child(scene)
+	await process_frame
 	var aps=scene.find_children("*","AnimationPlayer",true,false)
 	var sks=scene.find_children("*","Skeleton3D",true,false)
 	if aps.size()!=1 or sks.size()!=1:
