@@ -77,6 +77,8 @@ def subject_record(row,png,source_dir,deadline):
     number,run,attempt,repo,temp=exact_runner()
     subject=row.get("id")
     if not isinstance(subject,str) or not re.fullmatch(r"cr_[a-z0-9_]{1,80}",subject):raise ValueError("invalid subject")
+    canary=os.environ.get("VIBE_AUTO_CANARY","")
+    if canary and (canary!="turkey" or subject!="cr_an_turkey"):raise ValueError("manual source canary is turkey only")
     source_dir=source_dir.resolve()
     if source_dir!=ROOT/"concepts" or png!=source_dir/(subject+".png"):raise ValueError("not existing workflow source directory")
     commit=git(deadline,"rev-parse","HEAD")
@@ -210,7 +212,9 @@ def turkey_stage(passed,rec,repo,temp,deadline,receipt):
         raise ValueError("invalid exact turkey stage result")
     git(deadline,"fetch","--no-tags","--depth=1","origin","main")
     paths=["tools/char_handoff.py","tools/turkey_intake.py","tools/char_design.py","tools/char_sheet_score.py","tools/creature_art.json","tools/birds/galliform_turkey.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/life.json"]
-    command(["git","-C",ROOT,"diff","--quiet","HEAD","FETCH_HEAD","--",*["godot-games/sea-ledger/"+p for p in paths],".github/workflows/sea-ledger-build.yml"],deadline,30)
+    workflows=[".github/workflows/sea-ledger-build.yml"]
+    if os.environ.get("VIBE_AUTO_CANARY")=="turkey":workflows.append(".github/workflows/sea-ledger-vibe-canary.yml")
+    command(["git","-C",ROOT,"diff","--quiet","HEAD","FETCH_HEAD","--",*["godot-games/sea-ledger/"+p for p in paths],*workflows],deadline,30)
     tree=git(deadline,"ls-tree","-r","--name-only","FETCH_HEAD","--","godot-games/sea-ledger/assets","godot-games/sea-ledger/tools/birds/references")
     if any(re.search(r"/(turkey|zoo_turkey|zoo_turkey_original)\.glb$|/tools/birds/references/turkey_reference\.png$",p) for p in tree.splitlines()):
         raise ValueError("new turkey source already present; no duplicate publication")
