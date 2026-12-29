@@ -59,6 +59,7 @@ on:
       - '!godot-games/sea-ledger/tools/birds/galliform_turkey.py'
       - '!godot-games/sea-ledger/tools/char_design.py'
       - '!godot-games/sea-ledger/tools/char_sheet_score.py'
+      - '!godot-games/sea-ledger/tools/turkey_intake.py'
       - '!godot-games/sea-ledger/tools/creature_art.json'
       - '!godot-games/sea-ledger/tools/interiors/VIBE_INTERIOR_ADAPTER.md'
       - '!godot-games/sea-ledger/tools/interiors/VIBE_INTERIOR_STAGE.md'
@@ -668,9 +669,17 @@ jobs:
             : > concepts/tag
           fi
           : > concepts/ready.txt
+          : > concepts/hold.txt
           if [ -s concepts/tag ]; then
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat concepts/tag)/assets?per_page=100" --jq '.[].name' |
-              sed -nE 's/^r[0-9]+_(cr_[a-z0-9_]+)\.png$/\1/p' > concepts/ready.txt
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat concepts/tag)/assets?per_page=100" --jq '.[] | {name,id,size,digest}' > concepts/release-assets.jsonl
+            jq -r '.name' concepts/release-assets.jsonl |
+              sed -nE 's/^r[0-9]+_(cr_[a-z0-9_]+)\.png$/\1/p' | sed '/^cr_an_turkey$/d' > concepts/ready.txt
+            turkey_state=$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/release-assets.jsonl) || turkey_state=HOLD
+            case "$turkey_state" in
+              READY) echo cr_an_turkey >> concepts/ready.txt ;;
+              NONE) ;;
+              *) echo cr_an_turkey >> concepts/hold.txt; echo '칠면조 기존 삼종 입고 증거 불일치, 자동 중복 생성 보류' >> "$GITHUB_STEP_SUMMARY" ;;
+            esac
           fi
           python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
       - name: Restore image model cache
@@ -760,7 +769,7 @@ jobs:
           body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"
-            if [ "$VIBE_AUTO" = 1 ] && [ "$f" = cr_an_leopard.png ]; then continue; fi
+            if [ "$VIBE_AUTO" = 1 ] && { [ "$f" = cr_an_leopard.png ] || [ "$f" = cr_an_turkey.png ]; }; then continue; fi
             gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
             body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
           done
@@ -809,6 +818,37 @@ jobs:
           jq -e '.ok == true' "$RUNNER_TEMP/report.json"
           cat "$RUNNER_TEMP/report.json" >> "$GITHUB_STEP_SUMMARY"
           echo ready=true >> "$GITHUB_OUTPUT"
+      - name: Stage exact automatic turkey original and rig recipe
+        if: always() && !cancelled() && env.VIBE_AUTO == '1' && steps.inventory.outputs.pending == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          passed="$RUNNER_TEMP/char-design-passed-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          [ -s "$passed/r${GITHUB_RUN_NUMBER}_cr_an_turkey.png" ] || exit 0
+          stage="$RUNNER_TEMP/turkey-stage-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if ! python3 "$PROJ/tools/turkey_intake.py" stage --passed "$passed" --out "$stage" | tee -a "$GITHUB_STEP_SUMMARY"; then
+            echo '칠면조 원화/리깅 확인 실패, 다음 회차 새 후보로 재시도' >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if ! git fetch --no-tags --depth=1 origin main ||
+             ! git diff --quiet HEAD FETCH_HEAD -- "$PROJ/tools/turkey_intake.py" "$PROJ/tools/char_design.py" "$PROJ/tools/char_sheet_score.py" "$PROJ/tools/creature_art.json" "$PROJ/tools/birds/galliform_turkey.py" "$PROJ/tools/vibe_native_job.py" "$PROJ/tools/vibe_native_batch.py" "$PROJ/data/life.json" .github/workflows/sea-ledger-build.yml; then
+            echo '칠면조 원화 제작 중 원본/제작기 변경, 입고 보류' >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if ! git ls-tree -r --name-only FETCH_HEAD -- "$PROJ/assets" "$PROJ/tools/birds/references" > "$stage/current-tree.txt" ||
+             grep -Eq '/(turkey|zoo_turkey|zoo_turkey_original)\.glb$|/tools/birds/references/turkey_reference\.png$' "$stage/current-tree.txt"; then
+            echo '칠면조 신규 자산 이미 입고되었거나 최신 목록 미확인, 중복 방지' >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          prefix="r${GITHUB_RUN_NUMBER}a${GITHUB_RUN_ATTEMPT}_cr_an_turkey"
+          # Immutable existing Concepts release only; raw PNG is last, so partial
+          # publication cannot suppress a new source attempt. No clobber.
+          if gh release upload sea-ledger-concepts "$stage/${prefix}_receipt.json" --repo "$GITHUB_REPOSITORY" &&
+             gh release upload sea-ledger-concepts "$stage/${prefix}_rig.json" --repo "$GITHUB_REPOSITORY" &&
+             gh release upload sea-ledger-concepts "$stage/${prefix}.png" --repo "$GITHUB_REPOSITORY"; then
+            echo '칠면조 원화+리깅 설정 입고 완료 (HOLD, 모델/게임 미적용)' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '칠면조 입고 중단, 완전한 삼종 증거 없음; 기존 표범 제작은 계속' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Issue short-lived asset publisher token
         if: steps.baked.outputs.ready == 'true'
         id: publisher
