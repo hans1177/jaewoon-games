@@ -4,6 +4,7 @@ extends Control
 signal finished(result: Dictionary)
 
 const Net = preload("res://scripts/net_cloth.gd")
+const FishObservation = preload("res://scripts/fish_observation.gd")
 const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_sardine_original", "대구": "zoo_cod_original", "고등어": "zoo_mackerel_original", "연어": "zoo_salmon_original", "참치": "zoo_tuna_original", "가다랑어": "zoo_skipjack_original", "만새기": "zoo_mahi_original", "도미": "zoo_seabream_original", "농어": "zoo_seabass_original", "조기": "zoo_croaker_original"}
 const HAUL := 3.3
 const Pad = preload("res://scripts/play_pad.gd")
@@ -62,6 +63,14 @@ var jumps: Array = []
 var hud: Control
 var _stop_button: Button
 var _help_button: Button
+var _observe_button: Button
+var _observe_mode := false
+var _observe_day := -1
+var _observe_target := -1
+var _observe_marker: MeshInstance3D
+var _observe_proxy: Node3D
+var _observe_watch := 0.0
+var _observed: Array = []
 var msg := ""
 var msg_t := 0.0
 var shown := 0
@@ -73,6 +82,7 @@ var shake := 0.0
 
 func open(r: Dictionary) -> void:
 	run = r
+	_observe_day = GameState.day
 	left = float(r.duration)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -113,6 +123,10 @@ func open(r: Dictionary) -> void:
 	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
 	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
 	pad.down.connect(func(id):
+		if _observe_mode:
+			if id == "act": _observe_select(ptr)
+			elif id == "swap": _observe_cancel()
+			return
 		if id == "swap":
 			if phase == "aim":
 				spear = not spear
@@ -141,6 +155,17 @@ func open(r: Dictionary) -> void:
 	ask.pressed.connect(_teach)
 	add_child(ask)
 	_help_button = ask
+	# Optional non-catch mode: existing rectangular paper button, no new circular HUD.
+	_observe_button = UISkin.button(L.t("FO_OBSERVE"), "paper", Vector2(154 if nar else 176, 48 if nar else 54))
+	_observe_button.anchor_top = 1.0
+	_observe_button.anchor_bottom = 1.0
+	_observe_button.offset_left = 14
+	_observe_button.offset_right = 168 if nar else 190
+	_observe_button.offset_top = -62 if nar else -68
+	_observe_button.offset_bottom = -14
+	_observe_button.pressed.connect(_observe_toggle)
+	add_child(_observe_button)
+	_observe_button.visible = not run.get("lesson", false)
 	if not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
 
 
@@ -326,7 +351,94 @@ func _splash(at: Vector3, big: float) -> void:
 
 
 # ---------- 던지기·당기기 ----------
+## Player watches a projected live school. A temporary exact GLB visualization follows
+## its existing marker; it is never a new catchable creature, school or spawn.
+func _observe_toggle() -> void:
+	if _observe_mode:
+		_observe_cancel()
+		return
+	if phase != "aim" or coach.active() or not FishObservation.valid_session(run, _observe_day, maxf(0.0, float(run.duration) - left)) or left <= 0.0: return
+	_observe_mode = true
+	pulling = false
+	_observe_button.text = L.t("FO_CANCEL")
+	_say(L.t("FO_AIM"))
+
+func _observe_cancel() -> void:
+	_observe_mode = false
+	_observe_target = -1
+	_observe_marker = null
+	_observe_watch = 0.0
+	if is_instance_valid(_observe_proxy): _observe_proxy.queue_free()
+	_observe_proxy = null
+	if is_instance_valid(_observe_button): _observe_button.text = L.t("FO_OBSERVE")
+
+func _observe_select(at: Vector2) -> void:
+	if not _observe_mode or phase != "aim" or _observe_target >= 0 or coach.active() or left <= FishObservation.WATCH: return
+	var cam: Camera3D = main.cam
+	var hit := FishObservation.pick(run, schools, cam, at, size, get_viewport().get_visible_rect().size)
+	if hit.is_empty():
+		_say(L.t("FO_NO_TARGET"))
+		return
+	var i := int(hit.i)
+	if _observed.any(func(r): return int(r.i) == i):
+		_say(L.t("FO_ALREADY"))
+		return
+	var s: Dictionary = schools[i]
+	var kd := str(s.kind)
+	var source_id := str(MODEL.get(kd, ""))
+	# Only the actual independent model for this school's species is eligible.
+	# Never substitute a generic fish model or infer from the available port kinds.
+	if source_id == "" or not source_id.ends_with("_original") or not ResourceLoader.exists("res://assets/animals/%s.glb" % source_id):
+		_say(L.t("FO_NO_MODEL"))
+		return
+	var proxy := _model(kd, maxf(0.60, float(way(kd)[0])))
+	if proxy.find_children("*", "MeshInstance3D", true, false).is_empty():
+		proxy.free()
+		_say(L.t("FO_NO_MODEL"))
+		return
+	_observe_proxy = proxy
+	stage.add_child(proxy)
+	_observe_target = i
+	_observe_marker = hit.marker
+	_observe_watch = 0.0
+	_observe_proxy.global_position = _observe_marker.global_position + Vector3(0, 0.18, 0)
+	_observe_proxy.rotation.y = _observe_marker.rotation.y
+	_say(L.t("FO_WATCH"))
+
+func _observe_tick(d: float) -> void:
+	if not _observe_mode: return
+	if phase != "aim" or coach.active() or left <= 0.0 or not FishObservation.valid_session(run, _observe_day, maxf(0.0, float(run.duration) - left)):
+		_observe_cancel()
+		return
+	if _observe_target < 0: return
+	var s: Dictionary = schools[_observe_target]
+	var cam: Camera3D = main.cam
+	var q: Variant = FishObservation.marker_point(_observe_marker, cam, size, get_viewport().get_visible_rect().size)
+	if q == null or not FishObservation.valid_school(run, s) or not is_instance_valid(_observe_proxy):
+		_observe_cancel()
+		_say(L.t("FO_LOST"))
+		return
+	_observe_proxy.global_position = _observe_marker.global_position + Vector3(0, 0.18, 0)
+	_observe_proxy.rotation.y = _observe_marker.rotation.y
+	if not _observe_proxy.is_visible_in_tree() or not cam.is_position_in_frustum(_observe_proxy.global_position):
+		_observe_cancel()
+		_say(L.t("FO_LOST"))
+		return
+	_observe_watch += d
+	if _observe_watch < FishObservation.WATCH: return
+	_observed.append({"i": _observe_target, "kind": str(s.kind), "model": str(MODEL.get(str(s.kind), "")), "watch": _observe_watch, "elapsed": maxf(0.0, float(run.duration) - left), "port": str(run.port), "day": _observe_day})
+	var linked: String = load("res://scripts/fish_knowledge.gd").card_for(str(s.kind), GameState.Life.here())
+	_observe_cancel()
+	_say(L.t("FO_RECORDED" if linked != "" else "FO_UNLINKED"))
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not is_visible_in_tree() or not is_instance_valid(_observe_button): return
+	if (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_E) or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_X):
+		_observe_toggle()
+		get_viewport().set_input_as_handled()
+
 func _throw() -> void:
+	if _observe_mode: return
 	if spear and spear_blend < 0.75:
 		_say(L.t("FT_FP_AIM"))
 		return
@@ -628,11 +740,12 @@ func _process(d: float) -> void:
 	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 	spent += d
 	if phase == "haul" and (pulling if spear else absf(tension - _zone()) < 0.17): pulled += d
-	pad.keys[0].label = "PP_PULL" if phase == "haul" else ("FT_FP_FIRE" if spear else "PP_THROW")
-	pad.keys[0].icon = "pull" if phase == "haul" else ("harpoon" if spear else "throw")
-	pad.keys[1].label = "FT_TO_NET" if spear else "FT_TO_SPEAR"   # 누르면 무엇이 되는지를 적는다
+	pad.keys[0].label = "FO_SELECT" if _observe_mode else ("PP_PULL" if phase == "haul" else ("FT_FP_FIRE" if spear else "PP_THROW"))
+	pad.keys[0].icon = "observe" if _observe_mode else ("pull" if phase == "haul" else ("harpoon" if spear else "throw"))
+	pad.keys[0].plate = _observe_mode
+	pad.keys[1].label = "FO_CANCEL" if _observe_mode else ("FT_TO_NET" if spear else "FT_TO_SPEAR")   # 누르면 무엇이 되는지를 적는다
 	pad.keys[1].icon = "throw" if spear else "harpoon"
-	if phase == "aim" and not coach.active():   # 큰 물고기가 오면 작살 단추가 빛난다(오너 22:35 "작살은?")
+	if phase == "aim" and not coach.active() and not _observe_mode:   # 큰 물고기가 오면 작살 단추가 빛난다(오너 22:35 "작살은?")
 		var big: bool = schools.any(func(q): return q.live and not q.done and float(way(str(q.kind))[0]) >= 1.1)
 		if big and not spear and not told_big:
 			told_big = true
@@ -644,6 +757,8 @@ func _process(d: float) -> void:
 		for f in s.fish: if is_instance_valid(f[0]): f[0].set_meta("was", f[0].position)
 		if s.live and not s.done:
 			_swim(s, d)
+	_observe_tick(d)
+	_observe_button.disabled = phase != "aim" or coach.active() or left <= 0.0
 	for j in jumps.duplicate():
 		j.t += d
 		j.v.y -= 9.8 * d
@@ -675,7 +790,14 @@ func _draw_hud() -> void:
 	var f := L.title_font if L.title_font else ThemeDB.fallback_font
 	var nar := UISkin.small()
 	var ts := 16 if nar else 24
-	if phase == "aim" and spear:   # 1인칭 조준: 십자선과 중앙 점
+	if phase == "aim" and _observe_mode:
+		# Restrained observation brackets; no catch ring or throw indicator.
+		for k in 4:
+			var side := Vector2.from_angle(PI * 0.5 * k)
+			hud.draw_line(ptr + side * 10.0, ptr + side * 22.0, Color(0.75, 0.92, 0.72), 2.0, true)
+		if _observe_target >= 0:
+			_text(L.t("FO_WATCH_PCT", {"n": mini(100, int(_observe_watch / FishObservation.WATCH * 100.0))}), Vector2(s.x * 0.5, s.y * 0.30), 14 if nar else 20, Color(0.75, 0.92, 0.72), true)
+	elif phase == "aim" and spear:   # 1인칭 조준: 십자선과 중앙 점
 		hud.draw_circle(ptr, 2.0, Color(1, 0.94, 0.72, 0.95))
 		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 8, ptr + Vector2.from_angle(i * PI * 0.5) * 20, Color(1, 0.90, 0.60, 0.9), 2.0, true)
 		_text(L.t("FT_FP_AIM_MOUSE" if pad.dev == "mouse" else ("FT_FP_AIM_PAD" if pad.dev == "pad" else "FT_FP_AIM")), Vector2(s.x * 0.5, s.y * 0.15), 13 if nar else 18, Color(1, 0.94, 0.82), true)
@@ -731,7 +853,7 @@ func _draw_hud() -> void:
 			var ay := y + sg * (14.0 + 5.0 * sin(t * 8.0))
 			hud.draw_colored_polygon(PackedVector2Array([Vector2(ax, ay + 12 * sg), Vector2(ax - 9, ay), Vector2(ax + 9, ay)]), wc)
 		_text(pull_label, Vector2(pull_x, r.position.y - 14), pull_fs, Color(1, 0.94, 0.80), true)
-	_text(L.t("FT_FP_FIGHT" if spear and phase == "haul" and not cur.is_empty() else ("FT_SPEAR" if spear else "FT_NET")), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
+	_text(L.t("FT_FP_FIGHT" if spear and phase == "haul" and not cur.is_empty() else ("FO_OBSERVE" if _observe_mode else ("FT_SPEAR" if spear else "FT_NET"))), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
 	if msg_t > 0.0:
@@ -747,6 +869,16 @@ func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if _observe_mode:
+		if e is InputEventMouseMotion or e is InputEventScreenDrag: ptr = e.position
+		elif e is InputEventScreenTouch and e.pressed:
+			ptr = e.position
+			_observe_select(ptr)
+		elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+			ptr = e.position
+			_observe_select(ptr)
+		accept_event()
+		return
 	if spear and phase == "aim" and (e is InputEventScreenTouch or e is InputEventScreenDrag):
 		if not pad.held("act"): ptr = e.position
 		accept_event()
@@ -766,10 +898,14 @@ func _gui_input(e: InputEvent) -> void:
 func _finish() -> void:
 	if phase == "deck":
 		return
+	_observe_cancel()
+	_observe_button.visible = false
 	phase = "deck"
 	pad.visible = false
 	coach.visible = false
+	var observed := FishObservation.settle(run, _observed, _observe_day, spent) if not _observed.is_empty() else {}
 	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not run.get("lesson", false) else {"n": hauls.size(), "goods": {}, "lost": 0}   # 배우는 판은 물건이 생기지 않는다
+	if not observed.is_empty(): out["fish_study"] = FishObservation.combine(out.get("fish_study", {}), observed)
 	var count := 0
 	for h in hauls:
 		count += maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
