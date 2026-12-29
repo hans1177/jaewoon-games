@@ -1,0 +1,76 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "toucan",
+  "reference": "toucan_reference.png",
+  "reference_sha256": "ada5dc52e93414d6cb2d768517afcdcceb3a540275f01889e82f2289f985729c",
+  "reference_git_blob": "a6e7ab0ee51999a9a2bd373cd42d27f73027f145",
+  "bytes": 1779940,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing bird reference. Source image bytes unmodified; no claimed model version, remote seed or generation ID.",
+    "anatomy_text_references": [
+      "https://www.aviary.org/birds-habitats/our-birds/?search=toco+toucan",
+      "https://www.aviary.org/wp-content/uploads/2021/02/BirdCalls-fall-2019-final.pdf",
+      "https://animals.sandiegozoo.org/animals/toucan"
+    ],
+    "taxon": "Ramphastos toco adult (sex not inferred)",
+    "existing_game_species": "toucan, Animals/am_toucan conceptual identity, generic rare slot across 25 ports. Toco toucan is a South American taxon; this asset must not certify all generic ports, including Pacific islands. Existing separate knowledge card not reused."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "source-native pixels; bbox xyxy right/bottom exclusive, diagnostic foreground components, not approved crop windows",
+    "foreground_method": "Median opaque border RGB [254,254,254]; max channel difference >35; binary closing 3×3; connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          10,
+          24,
+          1054,
+          654
+        ],
+        "foreground_pixels": 221611
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1135,
+          15,
+          1470,
+          670
+        ],
+        "foreground_pixels": 133593
+      },
+      {
+        "view": "dorsal_overhead_folded_wing",
+        "bbox": [
+          134,
+          681,
+          1402,
+          1009
+        ],
+        "foreground_pixels": 227363
+      }
+    ],
+    "limit": "Three distinct components, side beak margin 10 px, dorsal bottom margin 15 px, not clipped. Side/dorsal scales differ and must be normalized; rear/underside zygodactyl toe attachment hidden and not verified. Toucan-specific bill shape/weight, foot and flight adapter unsupported; never substitute duck anatomy. Source-only HOLD."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Closed enormous orange-yellow black-tip bill, dark plumage, white throat and rump, red undertail and blue-gray feet. Complete side/front/dorsal views. No source semantic/native approval inferred.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
