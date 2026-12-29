@@ -456662,6 +456662,88 @@
       "impactComponents": null,
       "createdAt": "2026-12-29T09:28:22.677Z",
       "updatedAt": "2026-12-29T09:28:22.677Z"
+    },
+    {
+      "id": "sys-qa-source-sync-b028d7ebabd1007e0d3e1690",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/vibe_dolphin_registered_identity.py",
+        "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_lane.py",
+        "godot-games/sea-ledger/tools/people/active_outfit_discovery.py",
+        "godot-games/sea-ledger/tools/vibe_goods_queue.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e06af9a5d1ec5182e7764673c236f0f34d90f87b",
+        "qa-auto-source-head:6eb621966cae7f1961fff2ce471e525b45957b31",
+        "qa-auto-source-blob:ea45296f3fe9d7878f9d6974c2007b649a076f2a:godot-games/sea-ledger/tools/fish/vibe_dolphin_registered_identity.py",
+        "qa-auto-source-blob:ace35b5107465d5b29afd8d425cb34cfa18d2eeb:godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_lane.py",
+        "qa-auto-source-blob:e0603db565019d13bbde7491d517f3108c02a99f:godot-games/sea-ledger/tools/people/active_outfit_discovery.py",
+        "qa-auto-source-blob:4ec8ad34be4922ad884570b0b7469287bed4790e:godot-games/sea-ledger/tools/vibe_goods_queue.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-fa2a45ed70b239d416c4975f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/interiors/vibe_interior_queue.py",
+        "godot-games/sea-ledger/tools/vibe_category_source_lane.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6eb621966cae7f1961fff2ce471e525b45957b31",
+        "qa-auto-source-head:61dab55d9f0e6c5b4625221e4c5ce0b84fc4c411",
+        "qa-auto-source-blob:b402c84b4b7f5668fc31fc8e08821bd0bbb326a8:godot-games/sea-ledger/tools/interiors/vibe_interior_queue.py",
+        "qa-auto-source-blob:74a923125a3034c33d5d2fd9b192205820d27f63:godot-games/sea-ledger/tools/vibe_category_source_lane.py",
+        "qa-auto-source-blob:ab5a676870a7ac1aed3a923d3c7e41655b235171:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -460209,6 +460291,16 @@
       "runId": "52479617048",
       "head": "114385ca540a105af40f122b84ed4dac9ab3dc75",
       "createdAt": "2026-12-29T08:13:59.000Z"
+    },
+    {
+      "runId": "52491369440",
+      "head": "6eb621966cae7f1961fff2ce471e525b45957b31",
+      "createdAt": "2026-12-29T09:28:58.000Z"
+    },
+    {
+      "runId": "52492311112",
+      "head": "61dab55d9f0e6c5b4625221e4c5ce0b84fc4c411",
+      "createdAt": "2026-12-29T09:34:39.000Z"
     }
   ]
 }
