@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Existing registration publisher extension: non-active technical asset inventory.
+No new scheduler or publisher. No visual approval or hunting/knowledge activation.
+"""
+import re
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail")}
+FUSIFORM = {"barracuda","swordfish","flying_fish"}
+ROUTE = "asset_only"
+STATUS = "ASSET_REGISTERED_REVIEW_HOLD"
+
+
+def asset_name(species):
+    return ASSET_ROUTES[species]+"_review"
+
+
+def asset_path(species):
+    return "assets/vibe_review/"+asset_name(species)+".glb"
+
+
+def source_paths(reg,species,commit):
+    family="birds" if species=="quail" else "fish"
+    prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
+    available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
+        if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
+    if len(available)!=1:raise ValueError("exact one committed source receipt required")
+    return prefix+".png",available[0],family
+
+
+def side_source(reg,species,commit,receipt):
+    rel="tools/fish/ref/"+species+".png"
+    p=reg.committed(rel,commit);d=receipt.get("conditioned_on",{})
+    if (receipt.get("source_kind")!="supplemental_dorsal_front_correction_v1"
+        or receipt.get("source_review")!="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"
+        or receipt.get("source_semantics_verified") is not False
+        or d.get("source_path")!="godot-games/sea-ledger/"+rel
+        or d.get("source_sha256")!=reg.sha(p) or d.get("source_git_blob")!=reg.lane.git("hash-object","--no-filters",str(p))
+        or d.get("source_bytes")!=p.stat().st_size):raise ValueError("exact original side lineage mismatch")
+    return reg.sha(p)
+
+
+def source(reg,species,commit):
+    raw,receipt,family=source_paths(reg,species,commit)
+    p=reg.committed(raw,commit);d=reg.native.read_json(reg.committed(receipt,commit))
+    sha=reg.sha(p);blob=reg.lane.git("hash-object","--no-filters",str(p))
+    if d.get("platform")!="godot" or any(d.get(k) is not False for k in ("visual_approval","production_activation")):
+        raise ValueError("source is not exact Godot original attempt")
+    if family=="fish":
+        if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=ASSET_ROUTES[species]
+            or d.get("project_original") is not True or d.get("source_origin") not in ("generated_original","user_original","CC0")
+            or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
+            raise ValueError("original fish receipt identity mismatch")
+        if species in FUSIFORM:side_source(reg,species,commit,d)
+        cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
+        if not any(x.get("id")==ASSET_ROUTES[species] and x.get("disc")=="zoology" for x in cat):
+            raise ValueError("existing canonical zoology id missing")
+    else:
+        if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
+            or d.get("reference_origin") not in ("generated_original","user_original","CC0")
+            or d.get("reference")!=p.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
+            or d.get("bytes")!=p.stat().st_size or d.get("status")!="SOURCE_ONLY_HOLD"):
+            raise ValueError("original bird receipt identity mismatch")
+        life=reg.native.read_json(reg.committed("data/life.json",commit))
+        if species not in life["species"]:raise ValueError("existing canonical animal id missing")
+    return sha
+
+
+def scope(reg,species,commit):
+    raw,receipt,family=source_paths(reg,species,commit)
+    paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
+        "tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
+        "tools/vibe_native_source_lane.py","scripts/model_view.gd","scripts/fishing_view.gd",
+        "data/knowledge.json","data/life.json","assets/animals/zoo_herring_original.glb",raw,receipt]
+    if species in FUSIFORM:paths.append("tools/fish/ref/"+species+".png")
+    values={r:reg.lane.git("hash-object","--no-filters",str(reg.committed(r,commit))) for r in paths}
+    # The exact producer family tree is bound without copying additional files
+    # during publishing. An intervening recipe/source change fails closed.
+    values["export_presets.cfg"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/export_presets.cfg")
+    values["tools/"+family+"/(tree)"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/tools/"+family)
+    return values
+
+
+def choose(reg,job,terminal):
+    def artifact(row):
+        if row.get("sha256") not in terminal.get("candidate_sha256s",[]):raise ValueError("exact asset candidate absent")
+        matches=[a for a in terminal["artifacts"] if a.get("sha256")==row["sha256"] and a["name"].endswith(".glb")]
+        if len(matches)!=1:raise ValueError("candidate artifact not unique")
+        return matches[0]
+    ordinary=job.get("outputs",[])
+    contact=(job.get("native_contact_repair") or {}).get("outputs",[])
+    try:
+        pc=reg.visual.pick_candidate(job,terminal)
+        rows=contact if any(r.get("sha256")==pc["sha256"] for r in contact) else ordinary
+        selected=next(r for r in rows if r.get("sha256")==pc["sha256"])
+        # Preserve the PC artifact in the existing release; only stage the
+        # exact paired mobile model when the PC exceeds the inventory budget.
+        if ((type(selected.get("triangles")) is int and selected["triangles"]>30000)
+            or pc["bytes"]>reg.lane.MAX_BLOB):
+            mobile=[r for r in rows if r.get("lod")=="mobile" and type(r.get("triangles")) is int and 0<r["triangles"]<=30000]
+            if len(mobile)!=1:raise ValueError("PC exceeds cap; no exact bounded mobile candidate")
+            chosen=artifact(mobile[0])
+            if chosen["bytes"]>reg.lane.MAX_BLOB:raise ValueError("mobile exceeds byte cap")
+            return chosen
+        return pc
+    except (ValueError,StopIteration):pass
+    # Existing static/single-model fish producers may omit the LOD label.
+    outputs=[r for r in ordinary if r.get("lod") is None and str(r.get("candidate","")).endswith(".glb")]
+    if len(outputs)!=1:raise ValueError("no exact unique asset candidate")
+    return artifact(outputs[0])
+
+
+def prepare(reg,d,out,repo,inventory,registry):
+    for row in d["rows"]:
+        sp=row["species"]
+        if sp not in ASSET_ROUTES or ASSET_ROUTES[sp] in registry["models"]:continue
+        path=asset_path(sp)
+        if reg.lane.git("ls-tree",d["source_commit"],"--","godot-games/sea-ledger/"+path):continue
+        item=inventory.get(row["terminal_name"])
+        if not item:continue
+        folder=out/sp
+        if folder.exists():continue
+        folder.mkdir()
+        try:
+            if source(reg,sp,d["source_commit"])!=row["source_sha256"]:raise ValueError("current original changed")
+            t=reg.visual.remote_json(repo,item,folder/"terminal.json")
+            if (not reg.lane.terminal_valid(row,folder/"terminal.json") or t["status"]!="REVIEW_HOLD"
+                or any(not reg.lane.matches_remote(inventory.get(a["name"],{}),a) for a in t["artifacts"])):
+                raise ValueError("verified exact native candidate terminal required")
+            a=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
+            reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
+            j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
+            if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
+            reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
+            return {"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
+                    "candidate_sha256":candidate["sha256"]}
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
+    return None
+
+
+def geometry(reg,candidate):
+    a=reg.native.actual_glb(candidate);top=a["topology"]
+    if (not 0<a["triangles"]<=30000 or a["bytes"]>reg.lane.MAX_BLOB
+        or any(top[k] for k in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))):
+        raise ValueError("authored asset geometry is technically invalid or outside budget")
+    # Open boundaries are retained diagnostic information, not visual approval.
+    return {k:a[k] for k in ("sha256","bytes","triangles","joints","clips","topology")}
+
+
+def registry_row(species,decision,proof_hash):
+    return {"asset":asset_name(species),"route":ROUTE,"status":STATUS,
+            "candidate_sha256":decision["candidate_sha256"],"source_sha256":decision["source_sha256"],
+            "registration_proof_sha256":proof_hash,"visual_approval":False,"production_activation":False}
+
+
+def proof_ok(reg,r,id,candidate_sha):
+    return (r.get("schema")=="sea-ledger-registration-runtime-proof-v1" and r.get("engine_sha256")==reg.lane.TARGET43
+        and r.get("id")==id and r.get("candidate_sha256")==candidate_sha and r.get("actual_godot_load") is True
+        and r.get("actual_consumer_route") is False and r.get("asset_review_inactive") is True
+        and all(r.get(k) is True for k in ("discovered_gate","existing_fishing_preserved","unsupported_registration_refused")))
+
+
+def stage(reg,j,plan_path,out,commit,registry):
+    sp=j["species"];id=ASSET_ROUTES[sp];folder=plan_path.parent/sp
+    row=j["row"];t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
+    p=folder/"candidate.glb";source_sha=source(reg,sp,commit)
+    if (row["species"]!=sp or row["source_sha256"]!=source_sha or not reg.lane.terminal_valid(row,folder/"terminal.json")
+        or t["status"]!="REVIEW_HOLD" or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]
+        or reg.sha(folder/"job.json")!=t["job_receipt_sha256"] or job.get("reference_sha256")!=source_sha
+        or any(job.get(k) is not False for k in ("production_activation","visual_approval"))
+        or choose(reg,job,t)["sha256"]!=j["candidate_sha256"] or reg.sha(p)!=j["candidate_sha256"]):
+        raise ValueError("exact asset intake identity mismatch")
+    if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
+        raise ValueError("existing registration or review model preserved")
+    side_sha=None
+    if sp in FUSIFORM:
+        _,receipt,_=source_paths(reg,sp,commit)
+        side_sha=side_source(reg,sp,commit,reg.native.read_json(reg.committed(receipt,commit)))
+        if job.get("side_source_sha256")!=side_sha:raise ValueError("native dual-source side lineage changed")
+    metrics=geometry(reg,p)
+    decision={"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":id,"candidate_sha256":reg.sha(p),
+              "source_sha256":source_sha,"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
+              "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
+              "visual_approval":False,"production_activation":False}
+    test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
+    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True)
+    if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
+    dest=out/"candidate_stage";dest.mkdir()
+    reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
+        "runtime_proof":runtime,"production_activation":False})
+    ph=reg.sha(dest/"registration_proof.json");test["models"][id]=registry_row(sp,decision,ph)
+    (dest/"native_knowledge_models.json").write_text(json.dumps(test,indent=2,sort_keys=True)+"\n")
+    model=asset_name(sp)+".glb";shutil.copyfile(p,dest/model)
+    m={"schema":"sea-ledger-native-registration-stage-v1","source_commit":commit,"id":id,"route":ROUTE,
+       "status":"STAGED_PR_ONLY","files":[{"local":model,"path":asset_path(sp),"sha256":decision["candidate_sha256"]},
+        {"local":"native_knowledge_models.json","path":reg.REGISTRY,"sha256":reg.sha(dest/"native_knowledge_models.json")},
+        {"local":"registration_proof.json","path":"tools/registration_evidence/"+id+"_"+ph+".json","sha256":ph}],
+       "direct_main_write":False,"production_activation":False,"scope":scope(reg,sp,commit)}
+    reg.lane.dump(dest/"registration_manifest.json",m)
+    return {"species":sp,"status":"STAGED_PR_ONLY","route":ROUTE,"manifest":"candidate_stage/registration_manifest.json"}
+
+
+def verify(reg,stage,current,m):
+    sp=next((s for s,i in ASSET_ROUTES.items() if i==m.get("id")),None)
+    if (sp is None or m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("status")!="STAGED_PR_ONLY"
+        or m.get("route")!=ROUTE or m.get("direct_main_write") is not False or m.get("production_activation") is not False
+        or not re.fullmatch(r"[0-9a-f]{40}",m.get("source_commit",""))
+        or current!=reg.lane.git("rev-parse","HEAD") or m.get("scope")!=scope(reg,sp,current)):
+        raise ValueError("exact asset-only publish scope changed")
+    proof=reg.native.read_json(stage/"registration_proof.json");decision=proof["decision"];runtime=proof["runtime_proof"]
+    ph=reg.sha(stage/"registration_proof.json");model=asset_name(sp)+".glb";p=reg.native.within(stage,model)
+    if (proof.get("schema")!=reg.SCHEMA or proof.get("source_commit")!=m["source_commit"] or proof.get("production_activation") is not False
+        or decision.get("status")!="ASSET_TECHNICAL_IMPORT_CANDIDATE_READY" or decision.get("route")!=ROUTE or decision.get("id")!=m["id"]
+        or decision.get("visual_approval") is not False or decision.get("production_activation") is not False
+        or any(not re.fullmatch(r"[0-9a-f]{64}",decision.get(k,"")) for k in ("native_key","native_job_receipt_sha256","native_terminal_sha256"))
+        or decision.get("source_sha256")!=source(reg,sp,current) or decision.get("candidate_sha256")!=reg.sha(p)
+        or decision.get("metrics")!=geometry(reg,p) or not proof_ok(reg,runtime,m["id"],reg.sha(p))):
+        raise ValueError("asset-only technical proof changed")
+    if sp in FUSIFORM:
+        _,receipt,_=source_paths(reg,sp,current)
+        if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
+    expected={model:asset_path(sp),"native_knowledge_models.json":reg.REGISTRY,
+              "registration_proof.json":"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
+    if len(m["files"])!=3 or {f["local"]:f["path"] for f in m["files"]}!=expected:raise ValueError("asset-only path allowlist mismatch")
+    for f in m["files"]:
+        if reg.sha(reg.native.within(stage,f["local"]))!=f["sha256"]:raise ValueError("staged bytes changed")
+        if f["path"]!=reg.REGISTRY and ((reg.GAME/f["path"]).exists() or reg.lane.git("ls-tree",current,"--","godot-games/sea-ledger/"+f["path"])):
+            raise ValueError("existing runtime/evidence preserved")
+    registry=reg.native.read_json(reg.committed(reg.REGISTRY,current))
+    if m["id"] in registry["models"]:raise ValueError("existing registration preserved")
+    registry["models"][m["id"]]=registry_row(sp,decision,ph)
+    if reg.native.read_json(stage/"native_knowledge_models.json")!=registry:raise ValueError("registry delta not exact")
+    return {"ready":True,"route":ROUTE,"paths":[(reg.GAME/f["path"]).relative_to(reg.ROOT).as_posix() for f in m["files"]],"source_commit":m["source_commit"]}
