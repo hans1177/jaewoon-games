@@ -33,9 +33,11 @@ if CREATURE:
     owned.update(Path(p).stem.removesuffix('_reference') for p in paths.splitlines()
                  if p.startswith('tools/birds/references/') and p.endswith('.png'))
     owned.update(os.environ.get('VIBE_READY_SHEETS','').split())
-    ready = set()
+    ready = set(); held = set()
     if os.getenv('VIBE_AUTO') == '1':
         ready = set((Path(out)/'ready.txt').read_text().splitlines())
+        hold_file = Path(out)/'hold.txt'
+        if hold_file.is_file(): held = set(hold_file.read_text().splitlines()) & {'cr_an_turkey'}
     aliases = {'wolf_pack_alpha':'wolf','korean_tiger':'tiger','grizzly':'bear','wild_boar':'boar',
                'bengal_tiger':'tiger','lion_pride':'lion','frost_wolf':'wolf','snow_bear':'bear'}
     missing = {}
@@ -50,7 +52,7 @@ if CREATURE:
         bake = [r for r in subs if r.get('bake') in slots and r['id'] == 'cr_an_'+r['bake'] and r['bake'] in life['species']]
         # The new avian sheet is art-only. Only an exact current canonical
         # missing hunting slot may carry this priority layout request.
-        art = [r for r in subs if not r.get('bake') and r['id'] not in ready and
+        art = [r for r in subs if not r.get('bake') and r['id'] not in ready and r['id'] not in held and
                (not r.get('reference_layout') or (r['id']=='cr_an_turkey' and 'turkey' in slots and 'turkey' in life['species']))]
         priority = [r for r in art if r.get('reference_priority')]
         ordinary = [r for r in art if not r.get('reference_priority')]
