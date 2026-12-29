@@ -454713,6 +454713,72 @@
       "learningCandidate": true,
       "createdAt": "2026-12-29T06:30:59.632Z",
       "updatedAt": "2026-12-29T06:30:59.632Z"
+    },
+    {
+      "id": "sys-qa-source-sync-e0e8fd178c9d820f583eb8a7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/catch_result.gd",
+        "godot-games/sea-ledger/scripts/explore.gd",
+        "godot-games/sea-ledger/scripts/fish_knowledge.gd",
+        "godot-games/sea-ledger/scripts/fish_observation.gd",
+        "godot-games/sea-ledger/scripts/fishing_view.gd",
+        "godot-games/sea-ledger/scripts/scholar_report.gd",
+        "godot-games/sea-ledger/tools/birds/turkey_native_mesh.py",
+        "godot-games/sea-ledger/tools/birds/turkey_native_motion.gd",
+        "godot-games/sea-ledger/tools/fish/flat_ray_generator.py",
+        "godot-games/sea-ledger/tools/fish/flat_ray_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/flat_ray_stage.py",
+        "godot-games/sea-ledger/tools/test_vibe_missing_source_inventory.py",
+        "godot-games/sea-ledger/tools/vibe_missing_source_inventory.py",
+        "godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "godot-games/sea-ledger/tools/vibe_native_job.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:74e098745fc90832785c8304e40db90bfad6c457",
+        "qa-auto-source-head:3c15fa06a9adf67b0e7467edefb632ef609980e8",
+        "qa-auto-source-blob:68b9746274f9717a3d214d4f873fc010c3bd9353:godot-games/sea-ledger/scripts/catch_result.gd",
+        "qa-auto-source-blob:325a53ec103bfd17610d0955df6d2ad7317a102d:godot-games/sea-ledger/scripts/explore.gd",
+        "qa-auto-source-blob:0df2468e50870c4b9a1652fd3522d02ac6e3ea9f:godot-games/sea-ledger/scripts/fish_knowledge.gd",
+        "qa-auto-source-blob:93d20d088ef2add6abf756ef265bc0c49bc8e83e:godot-games/sea-ledger/scripts/fish_observation.gd",
+        "qa-auto-source-blob:30a0348b1c12a92b63745116319ee1ff684052d1:godot-games/sea-ledger/scripts/fishing_view.gd",
+        "qa-auto-source-blob:f5b3f7c5603b15bedc64b6e3865a827d87457110:godot-games/sea-ledger/scripts/scholar_report.gd",
+        "qa-auto-source-blob:c4d8d7c7515b47dc2c29504f895f83b881dd71dd:godot-games/sea-ledger/tools/birds/turkey_native_mesh.py",
+        "qa-auto-source-blob:80fb03c96f80f1bfd64f02852968111eebd3a37a:godot-games/sea-ledger/tools/birds/turkey_native_motion.gd",
+        "qa-auto-source-blob:d064051a91190e5c184f3a65baa84e0ce0aecb72:godot-games/sea-ledger/tools/fish/flat_ray_generator.py",
+        "qa-auto-source-blob:d9338e1166341f302d84435e5b66ed0040312cf3:godot-games/sea-ledger/tools/fish/flat_ray_motion_probe.gd",
+        "qa-auto-source-blob:83f174ab507363e12a4840b12ef232dd2f342ea0:godot-games/sea-ledger/tools/fish/flat_ray_stage.py",
+        "qa-auto-source-blob:8a68368fbfbafb14acdb48f2a68537b9aa31d885:godot-games/sea-ledger/tools/test_vibe_missing_source_inventory.py",
+        "qa-auto-source-blob:d8f4cdbdab600ab30e9a344c63ec252b170cc73a:godot-games/sea-ledger/tools/vibe_missing_source_inventory.py",
+        "qa-auto-source-blob:baba7b37e1eff8c57f498c576846609f7013f426:godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "qa-auto-source-blob:520b74a72c78d4507862843b326f485085b9d0b2:godot-games/sea-ledger/tools/vibe_native_job.py",
+        "qa-auto-source-blob:3968f4e1ae3c485b89f331633d17adc00678e8f1:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -456380,6 +456446,11 @@
       "runId": "51543164220",
       "head": "a3066be24aba237b4700f18d09239ebc4b1dff7e",
       "createdAt": "2026-12-24T08:13:00.000Z"
+    },
+    {
+      "runId": "51543833316",
+      "head": "da7f86ecd83806603f927af5eccf34db2cf3d06a",
+      "createdAt": "2026-12-24T08:17:04.000Z"
     },
     {
       "runId": "51544010107",
@@ -458190,6 +458261,11 @@
       "runId": "52462466326",
       "head": "db2c68c82c220973501ee6e2d33874c90446158b",
       "createdAt": "2026-12-29T06:12:43.000Z"
+    },
+    {
+      "runId": "52465525240",
+      "head": "3c15fa06a9adf67b0e7467edefb632ef609980e8",
+      "createdAt": "2026-12-29T06:35:02.000Z"
     }
   ]
 }
