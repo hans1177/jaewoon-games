@@ -455666,19 +455666,55 @@
       "learningCandidate": true,
       "createdAt": "2026-12-29T07:43:06.143Z",
       "updatedAt": "2026-12-29T07:43:06.143Z"
+    },
+    {
+      "id": "sys-qa-source-sync-9960d8a2bafcaea0a767c81e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/model_view.gd",
+        "godot-games/sea-ledger/tools/vibe_native_registration_probe.gd",
+        "godot-games/sea-ledger/tools/vibe_native_registration.py",
+        "godot-games/sea-ledger/tools/vibe_native_render.gd",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py",
+        "godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:110d704e6e16be6262ba34d5a00348a74faae7a8",
+        "qa-auto-source-head:d73a494ccedd7bdba9a784a83ff6a98241cd39fd",
+        "qa-auto-source-blob:27229a63fbd16c6e03b93f11b61053664b7e8003:godot-games/sea-ledger/scripts/model_view.gd",
+        "qa-auto-source-blob:77181922e893b9fb3dbd69295113625d69af7594:godot-games/sea-ledger/tools/vibe_native_registration_probe.gd",
+        "qa-auto-source-blob:2a75e11ab2327909199cb36adecb619dee637ca6:godot-games/sea-ledger/tools/vibe_native_registration.py",
+        "qa-auto-source-blob:5e3a868918dec37a9f08cf7e4ae44cf73ffc34bc:godot-games/sea-ledger/tools/vibe_native_render.gd",
+        "qa-auto-source-blob:2841b0d4405b7bfa072d8288a5e3e8e89d383257:godot-games/sea-ledger/tools/vibe_native_source_lane.py",
+        "qa-auto-source-blob:ca77483915f9da1d9be085453cf78f92c03493fa:godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51003635300",
-      "head": "30812e8ea48946d2ef238a264bc41535865d6978",
-      "createdAt": "2026-12-22T07:47:15.000Z"
-    },
-    {
-      "runId": "51003674101",
-      "head": "afdffb27136c5e78232e634d7ab5fd726bff1849",
-      "createdAt": "2026-12-22T07:47:29.000Z"
-    },
     {
       "runId": "51006136716",
       "head": "2f67e8e578c25c2c8fb8b1f445d08cf76475b0a5",
@@ -459145,6 +459181,11 @@
       "createdAt": "2026-12-29T02:51:19.000Z"
     },
     {
+      "runId": "52444296682",
+      "head": "3c6cd64c432c3918a1abdf600b30a118b1994003",
+      "createdAt": "2026-12-29T03:52:22.000Z"
+    },
+    {
       "runId": "52447671930",
       "head": "db1c5c4dc03fbec0761052becaa6ebedfdb9c791",
       "createdAt": "2026-12-29T04:18:35.000Z"
@@ -459168,6 +459209,11 @@
       "runId": "52467899627",
       "head": "9336d29432ac689dee77b1b690ecd3a4ef944235",
       "createdAt": "2026-12-29T06:52:09.000Z"
+    },
+    {
+      "runId": "52475568423",
+      "head": "d73a494ccedd7bdba9a784a83ff6a98241cd39fd",
+      "createdAt": "2026-12-29T07:46:06.000Z"
     }
   ]
 }
