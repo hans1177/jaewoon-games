@@ -1,0 +1,523 @@
+{
+  "schema": "sea-ledger-bivalve-family-observation-v1",
+  "species": "pearl_oyster",
+  "source_git_blob": "2e940ef56b08d064e3ae50b35ee8a1c57bd19ea7",
+  "source_sha256": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+  "source_review": "HOLD_LAYOUT_ANATOMY_PENDING; no visual approval",
+  "legacy_oyster_regression": {
+    "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
+    "mobile_glb_sha256": "4625c9b5423015ef25310db137747ef29cb8907cb9d5bee7c3785729b3f0d2ec",
+    "original_producer_unchanged": true
+  },
+  "construction": "Existing exact bivalve helpers; source-bound transformed closed image and independently measured transverse edge profile; open right-valve partial tissue only. Hidden depth and underside inferred.",
+  "stage_command": "python tools/fish/bivalve_family_stage.py --produce --reference tools/fish/references/pearl_oyster_reference.png --output /new/external/folder --species pearl_oyster",
+  "wrapper_and_stage_glbs_and_receipts_byte_identical": true,
+  "rows": [
+    {
+      "lod": "pc",
+      "producer": {
+        "schema": "sea-ledger-bivalve-candidate-v2",
+        "species": "pearl_oyster",
+        "asset_key": "zoo_pearl_oyster",
+        "source_sha256": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+        "source_bytes": 2147586,
+        "lod": "pc",
+        "glb": "zoo_pearl_oyster_original.glb",
+        "glb_sha256": "6d2711ad2fc9efe2f98d3174e81916acbad7401649f0502a79842a947945d2af",
+        "geometry": {
+          "lower": {
+            "triangles": 14336,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.000020754883214454045
+          },
+          "upper": {
+            "triangles": 14336,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.000020754883214453974
+          },
+          "mantle": {
+            "triangles": 5760,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.00011760116488950612,
+            "minimum_closed_seam_clearance_m": 0.0019605680836477842,
+            "visible_source_polygon": [
+              [
+                658,
+                858
+              ],
+              [
+                705,
+                832
+              ],
+              [
+                746,
+                839
+              ],
+              [
+                779,
+                857
+              ],
+              [
+                790,
+                890
+              ],
+              [
+                810,
+                904
+              ],
+              [
+                838,
+                935
+              ],
+              [
+                855,
+                973
+              ],
+              [
+                873,
+                1015
+              ],
+              [
+                878,
+                1052
+              ],
+              [
+                853,
+                1079
+              ],
+              [
+                816,
+                1098
+              ],
+              [
+                775,
+                1105
+              ],
+              [
+                733,
+                1098
+              ],
+              [
+                693,
+                1079
+              ],
+              [
+                665,
+                1045
+              ],
+              [
+                656,
+                1010
+              ]
+            ],
+            "depth_inferred": true,
+            "actual_surface_outside_vertices": 0,
+            "maximum_attachment_inset_m": 0.00005000000000000143
+          },
+          "ligament": {
+            "triangles": 288,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 2.1277894522908211e-7,
+            "lower_anchor_m": [
+              0.000474870482126801,
+              -0.003538965949259196,
+              0.003829204989859857
+            ],
+            "upper_anchor_m": [
+              0.000474870482126801,
+              0.0036455963334437284,
+              0.003829204989859857
+            ],
+            "measured_unbridged_anchor_gap_m": [
+              0.007447461225055463,
+              0.007638699143939704,
+              0.00999676425863041,
+              0.010102893859874056
+            ],
+            "bridge_endpoint_error_m": 0,
+            "hinge_patch": [
+              604,
+              754,
+              665,
+              823
+            ],
+            "width_radius_m": 0.008,
+            "depth_radius_m": 0.0016
+          }
+        },
+        "clips": [
+          "Idle",
+          "Open",
+          "Inspect_Open",
+          "Close",
+          "Alert_Close"
+        ],
+        "hinge_m": [
+          0,
+          0,
+          0
+        ],
+        "dorsal_bounds": [
+          43,
+          11,
+          651,
+          533
+        ],
+        "side_bounds": [
+          17,
+          9,
+          735,
+          131
+        ],
+        "approximation": "Valve thickness, underside, tissue depth and hinge 3D structure are inferred. The visible mantle/hinge source landmarks and textures are used; not exact anatomical reconstruction.",
+        "visual_approval": false,
+        "production_activation": false,
+        "native_render_verified": false,
+        "status": "REVIEW_HOLD"
+      },
+      "separate_native4_8_motion": {
+        "bones": 3,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "meshes": 4,
+        "rows": [
+          {
+            "clip": "Idle",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 6.99978874351969,
+            "max_step_120hz_deg": 0.018953348059962,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.749667902922258,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Inspect_Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 61.9999971718477,
+            "max_step_120hz_deg": 0.0333449835280035,
+            "min_deg": 57.9999993372673,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.963603088105401,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Alert_Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 1.65467138304353,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          }
+        ]
+      },
+      "actual_glb_validator": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "native4_3_status": "HOLD_TARGET43_UNAVAILABLE"
+    },
+    {
+      "lod": "mobile",
+      "producer": {
+        "schema": "sea-ledger-bivalve-candidate-v2",
+        "species": "pearl_oyster",
+        "asset_key": "zoo_pearl_oyster",
+        "source_sha256": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+        "source_bytes": 2147586,
+        "lod": "mobile",
+        "glb": "zoo_pearl_oyster_original.glb",
+        "glb_sha256": "1fca893f10cc7e1099ae9600f9ce16261e1f8ab2da90d080e91729dc42bfe5e2",
+        "geometry": {
+          "lower": {
+            "triangles": 4320,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.000020644616415735008
+          },
+          "upper": {
+            "triangles": 4320,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.000020644616415735008
+          },
+          "mantle": {
+            "triangles": 2304,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 0.00011704210450626815,
+            "minimum_closed_seam_clearance_m": 0.001914021442181583,
+            "visible_source_polygon": [
+              [
+                658,
+                858
+              ],
+              [
+                705,
+                832
+              ],
+              [
+                746,
+                839
+              ],
+              [
+                779,
+                857
+              ],
+              [
+                790,
+                890
+              ],
+              [
+                810,
+                904
+              ],
+              [
+                838,
+                935
+              ],
+              [
+                855,
+                973
+              ],
+              [
+                873,
+                1015
+              ],
+              [
+                878,
+                1052
+              ],
+              [
+                853,
+                1079
+              ],
+              [
+                816,
+                1098
+              ],
+              [
+                775,
+                1105
+              ],
+              [
+                733,
+                1098
+              ],
+              [
+                693,
+                1079
+              ],
+              [
+                665,
+                1045
+              ],
+              [
+                656,
+                1010
+              ]
+            ],
+            "depth_inferred": true,
+            "actual_surface_outside_vertices": 0,
+            "maximum_attachment_inset_m": 0.00005000000000000143
+          },
+          "ligament": {
+            "triangles": 144,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "volume_m3": 2.784032745241569e-7,
+            "lower_anchor_m": [
+              -0.002527992701486357,
+              -0.004985324824565825,
+              0.0067713906816811685
+            ],
+            "upper_anchor_m": [
+              -0.002527992701486357,
+              0.005221394552174552,
+              0.0067713906816811685
+            ],
+            "measured_unbridged_anchor_gap_m": [
+              0.01067314115238332,
+              0.011014458239528933,
+              0.015493091329881829,
+              0.0157243842090478
+            ],
+            "bridge_endpoint_error_m": 0,
+            "hinge_patch": [
+              604,
+              754,
+              665,
+              823
+            ],
+            "width_radius_m": 0.008,
+            "depth_radius_m": 0.0015089051186712458
+          }
+        },
+        "clips": [
+          "Idle",
+          "Open",
+          "Inspect_Open",
+          "Close",
+          "Alert_Close"
+        ],
+        "hinge_m": [
+          0,
+          0,
+          0
+        ],
+        "dorsal_bounds": [
+          43,
+          11,
+          651,
+          533
+        ],
+        "side_bounds": [
+          17,
+          9,
+          735,
+          131
+        ],
+        "approximation": "Valve thickness, underside, tissue depth and hinge 3D structure are inferred. The visible mantle/hinge source landmarks and textures are used; not exact anatomical reconstruction.",
+        "visual_approval": false,
+        "production_activation": false,
+        "native_render_verified": false,
+        "status": "REVIEW_HOLD"
+      },
+      "separate_native4_8_motion": {
+        "bones": 3,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "meshes": 4,
+        "rows": [
+          {
+            "clip": "Idle",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 6.99978874351969,
+            "max_step_120hz_deg": 0.018953348059962,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.749667902922258,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Inspect_Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 61.9999971718477,
+            "max_step_120hz_deg": 0.0333449835280035,
+            "min_deg": 57.9999993372673,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.963603088105401,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Alert_Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 1.65467138304353,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          }
+        ]
+      },
+      "actual_glb_validator": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "native4_3_status": "HOLD_TARGET43_UNAVAILABLE"
+    }
+  ],
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD",
+  "stage_manifest": {
+    "schema": "sea-ledger-marine-specialist-stage-v1",
+    "species": "pearl_oyster",
+    "source_sha256": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+    "rows": [
+      {
+        "lod": "pc",
+        "receipt": "pc/receipt.json",
+        "receipt_sha256": "1ad4a2148f182be9abaf89a8ea0fae547817220a46630ed962a01e88df845815",
+        "technical_status": "HOLD_TARGET43_UNAVAILABLE",
+        "native_motion_proof": null
+      },
+      {
+        "lod": "mobile",
+        "receipt": "mobile/receipt.json",
+        "receipt_sha256": "4bbc8d33e522fd7b85342eaceb0c8f001f8badcd01ae55d9e1921cb59363bc90",
+        "technical_status": "HOLD_TARGET43_UNAVAILABLE",
+        "native_motion_proof": null
+      }
+    ],
+    "native_runner_sha256": null,
+    "status": "REVIEW_HOLD",
+    "reason": "HIDDEN_VALVE_THICKNESS_AND_TISSUE_DEPTH_INFERRED; visual/native render approval separate",
+    "retry_same_identity": false,
+    "native_render_verified": false,
+    "visual_approval": false,
+    "production_activation": false
+  }
+}
