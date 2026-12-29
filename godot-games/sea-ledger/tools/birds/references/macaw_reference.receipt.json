@@ -1,0 +1,118 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "macaw",
+  "reference": "macaw_reference.png",
+  "reference_sha256": "dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb",
+  "reference_git_blob": "67816b292002327c14de689bc99aeca11db3152d",
+  "bytes": 1782704,
+  "image": {
+    "format": "PNG",
+    "width": 2400,
+    "height": 2150,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen missing front+dorsal only, conditioned on existing exact #22260 side; no new side generation",
+    "taxon": "Ara macao adult scarlet macaw",
+    "existing_game_species": "macaw / Animals/am_macaw conceptual identity / 금강앵무 / 25 configured ports",
+    "side_source": {
+      "path": "tools/beasts/ref/macaw_side.png",
+      "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+      "source_pr": 22260,
+      "sha256": "a35bffcbe06bc3865d6f4146acaf7f42d0bcc7b65990f46aaee4c4dce31bedea",
+      "git_blob": "4af4a811375c30221c513e1936a9ced71fb3bc11",
+      "bytes": 186077,
+      "orientation": "right-facing raw original, exact bytes preserved"
+    },
+    "supplement_source": {
+      "path": "tools/birds/references/macaw_front_dorsal_reference.png",
+      "sha256": "ed1c9d02f1b7e6a28b5dfe349d68a43b374c7c33ac6141e050d50757e49b6b59",
+      "git_blob": "b5b3bdf3aedbe9bacf4a35fcd5ba0198c31461dc",
+      "bytes": 1746512,
+      "orientation": "front and spread-wing dorsal, conditioned on exact prior side"
+    },
+    "assembly": {
+      "canvas": [
+        2400,
+        2150
+      ],
+      "background_rgb": [
+        200,
+        200,
+        200
+      ],
+      "side_mirror": "horizontal flip, full 1024×1024 paste at [0,500]",
+      "front_crop": [
+        0,
+        0,
+        380,
+        1024
+      ],
+      "front_paste": [
+        1320,
+        0
+      ],
+      "dorsal_crop": [
+        380,
+        0,
+        1536,
+        1024
+      ],
+      "dorsal_paste": [
+        1200,
+        1100
+      ],
+      "interpolation": "none, no resize or recolor"
+    }
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "composite native px bbox xyxy, diagnostics",
+    "foreground_method": "Existing turkey_native_mesh.read_source parser passes exactly three components and view order, no scientific semantic approval.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          55,
+          865,
+          970,
+          1157
+        ],
+        "pixels": 79322
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1363,
+          194,
+          1669,
+          897
+        ],
+        "pixels": 141323
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1229,
+          1137,
+          2323,
+          2093
+        ],
+        "pixels": 266354
+      }
+    ],
+    "limit": "Different scales and poses. An independently validated species-specific profile must calibrate wing/foot/tail; do not substitute turkey or duck anatomy."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
