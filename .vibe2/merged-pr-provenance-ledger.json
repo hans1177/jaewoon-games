@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_6a14178203047b78caf1625c",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8436",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "5a877913179f6ad1f59d16d8d12665ae98dc86a4",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8436,
-        "baseBranch": "main",
-        "headBranch": "perf/pages-batch-home-static-20261018",
-        "baseSha": "5a877913179f6ad1f59d16d8d12665ae98dc86a4",
-        "headSha": "f25539ac9b1918a9db3a543d84bb541f7847e720",
-        "mergeCommitSha": "6d4e3a9c4e847d10d8478097200cf2861333a9c4",
-        "mergedAt": "2026-10-18T10:06:23Z",
-        "authorLogin": "hans1177",
-        "titleHash": "9c56f5e06e48595d60d66f99c16f048ee30833529836ac7d362bce09fbb37fad",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "perf/pages-batch-home-static-20261018",
-        "candidateSha": "f25539ac9b1918a9db3a543d84bb541f7847e720"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 44,
-        "deletedLineCount": 39,
-        "changedFiles": [
-          ".github/workflows/magic-forest-pages.yml",
-          "game-catalog.json"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/magic-forest-pages.yml",
-          "game-catalog.json"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8436",
-        "merge-commit:6d4e3a9c4e847d10d8478097200cf2861333a9c4",
-        "base-main:5a877913179f6ad1f59d16d8d12665ae98dc86a4"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_db370e7e96c5f6e9eb113d07",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710524,6 +710406,134 @@
         "pull-request:22904",
         "merge-commit:50dad0ea170de981ffc445b041f355660aaf58ad",
         "base-main:ece740a2cf855dab84930f434382ca4f25bc58fa"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f2c8a388910308418f460eda",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22907",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "50dad0ea170de981ffc445b041f355660aaf58ad",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22907,
+        "baseBranch": "main",
+        "headBranch": "vibe/sea-ledger-generic-bird-waterfowl-native-route",
+        "baseSha": "50dad0ea170de981ffc445b041f355660aaf58ad",
+        "headSha": "9fef5850cae24f11314967dd42a73c22f987af32",
+        "mergeCommitSha": "d6eb990cb98727de64a399c8c32ce2fda73310d1",
+        "mergedAt": "2026-12-29T11:13:12Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4837cf69ed4185996dc81100edfdbed3ad365258e8ec953b13b272852181da70",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/sea-ledger-generic-bird-waterfowl-native-route",
+        "candidateSha": "9fef5850cae24f11314967dd42a73c22f987af32"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 359,
+        "deletedLineCount": 31,
+        "changedFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/tools/birds/waterfowl_family_stage.py",
+          "godot-games/sea-ledger/tools/birds/waterfowl_source_profiles.json",
+          "godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_batch.py",
+          "godot-games/sea-ledger/tools/vibe_native_dispatch_compat.json",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/tools/birds/waterfowl_family_stage.py",
+          "godot-games/sea-ledger/tools/birds/waterfowl_source_profiles.json",
+          "godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_batch.py",
+          "godot-games/sea-ledger/tools/vibe_native_dispatch_compat.json",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22907",
+        "merge-commit:d6eb990cb98727de64a399c8c32ce2fda73310d1",
+        "base-main:50dad0ea170de981ffc445b041f355660aaf58ad"
       ],
       "capabilityDomains": [],
       "safety": {
