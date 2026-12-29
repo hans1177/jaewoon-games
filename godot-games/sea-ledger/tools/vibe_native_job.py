@@ -210,6 +210,36 @@ def turkey_native_probe(exe,stage,results,out):
             "engine_sha256":TURKEY_TARGET43_SHA,"logs":logs,"metrics":rows,
             "native_render_verified":False,"visual_approval":False,"production_activation":False}
 
+def measured_turkey_contact_repair(exe,stage,results,probe,out):
+    """One changed native-proven gait correction; never shifts visual approval."""
+    if not exe or probe.get("status")!="HOLD_NATIVE43_MOTION_OR_IMPORT_WARNING":return None
+    logs=probe.get("logs",[])
+    if len(logs)!=2 or any(x.get("exit_code")!=0 for x in logs):return None
+    for log in logs:
+        p=within(out,log["artifact"])
+        if digest(p)!=log["sha256"] or any(word in p.read_text() for word in ("WARNING:","ERROR:")):return None
+    from birds import turkey_contact_repair as contact
+    metrics={x["asset"]:x for x in probe.get("metrics",[])}
+    candidates=[];repair=stage/"native_contact_v2"
+    for row in results:
+        src=within(out,row["candidate"])
+        metric=metrics.get(src.stem)
+        if not metric:return None
+        # No arbitrary escalation to larger lifts or other clip/geometry edits.
+        try:
+            res=contact.correct(src,repair/src.name,row["sha256"],metric,probe)
+        except ValueError:return None
+        if res is None:return None
+        p=repair/src.name
+        proof=check_bird_file(p,res["candidate_sha256"],row["lod"])
+        if proof["triangles"]!=row["triangles"] or proof["joints"]!=row["joints"] or proof["clips"]!=row["clips"]:
+            raise ValueError("contact-only candidate topology mismatch")
+        candidates.append({**res,"candidate":p.relative_to(out).as_posix(),"sha256":digest(p),"lod":row["lod"]})
+    if len(candidates)!=2:return None
+    after=turkey_native_probe(exe,repair,candidates,out)
+    return {"attempts":1,"status":after["status"],"outputs":candidates,"native_43_motion_proof":after,
+            "original_motion_proof_sha256s":[x["sha256"] for x in logs],"production_activation":False,"visual_approval":False}
+
 def turkey_geometry(job,ref,out,report,timeout,life,jobpath):
     if job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("turkey geometry is game candidate only")
     receipt,source=turkey_geometry_reference(job,validate_reference(job,jobpath))
@@ -278,12 +308,13 @@ def turkey_geometry(job,ref,out,report,timeout,life,jobpath):
                         "source_projection_metrics":projection,"dorsal_weighted_atlas_fraction":row["dorsal_weighted_atlas_fraction"],
                         "dorsal_morph_count":row["dorsal_morph_count"],**repaired})
     if sorted(x["lod"] for x in results)!=["mobile","pc"]:raise ValueError("missing authored turkey LOD")
-    probe=turkey_native_probe(turkey_target43(),stage,results,out)
+    engine=turkey_target43();probe=turkey_native_probe(engine,stage,results,out)
+    contact=measured_turkey_contact_repair(engine,stage,results,probe,out)
     ports=[k for k,p in life["ports"].items() if any("turkey" in p.get(f,[]) for f in ("common","rare"))]
     report.update(status="REVIEW_HOLD",reason="SOURCE_BOUND_TURKEY_GEOMETRY_HOLD: hidden surfaces, motion/contact, visual and exact runtime acceptance required",
                   outputs=results,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=digest(manifest),
                   source_panels=actual["source_panels"],geometry_produced=True,hidden_surface_status=actual["hidden_surface_status"],
-                  native_43_motion_proof=probe,
+                  native_43_motion_proof=probe,native_contact_repair=contact,
                   runtime_candidate_mapping={"existing_hunting_species":"turkey","existing_hunting_ports":sorted(ports),
                     "runtime_pc_target":"res://assets/animals/turkey.glb","mobile_candidate":"turkey_mobile.glb",
                     "runtime_registration":False,"asset_ready_changed":False,
