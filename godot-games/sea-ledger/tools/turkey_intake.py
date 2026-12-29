@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
 """One scheduled turkey-only source intake; no image generation or game activation."""
-import argparse, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+from birds.turkey_source_preflight import (PANELS, VERSION, REJECTED_SOURCE, REJECTED_RIG,
+    REJECTED_RECEIPT, numeric_preflight, accepted_semantics)
 from pathlib import Path
 GAME=Path(__file__).resolve().parents[1]
 ROOT=GAME.parents[1]
 SUBJECT="cr_an_turkey"
 LAYOUT="avian_side_front_dorsal"
 RELEASE="sea-ledger-concepts"
-PROMPT=("Is this a single realistic adult wild turkey (Meleagris gallopavo) shown as exactly three consistent, anatomically correct views: "
-        "LEFT HALF strict left-facing side profile with folded wings, both feet and complete turkey tail; UPPER RIGHT straight front view with both feet; "
-        "LOWER RIGHT complete top-down DORSAL overhead view with symmetrically spread wings and visible tail, NOT a rear-facing view? "
-        "No extra animals, limbs, text, overlapping panels or clipping. Reply YES only if every condition is certain; otherwise NO.")
 MAX_RIG=1024*1024
 MAX_RECEIPT=65536
 def sha(p):
@@ -67,14 +65,36 @@ def source_row(passed,number,cfg,subject):
         raise ValueError("numeric layout source mismatch/refusal")
     return src,row,original,numeric
 def semantics(src):
-    # Use only the already installed exposure checker, no new download/provider.
+    # Use only the installed local checker. Fail cheaply on a known wrong source
+    # or very narrow missing-toe silhouette, before invoking the model.
+    from PIL import Image
+    numeric=numeric_preflight(src)
+    result={"version":VERSION,"numeric_preflight":numeric,"panels":[],"answer":"NO",
+            "assessment":"rejected_or_ambiguous_source"}
+    if numeric["reasons"]:return result
     v=Path.home()/"openai-local";exe=v/"bin/llama-mtmd-cli";model=v/"model.gguf";projector=v/"mmproj.gguf"
-    if not exe.is_file() or not model.is_file() or not projector.is_file():raise ValueError("existing local exposure checker unavailable")
+    if not exe.is_file() or not model.is_file() or not projector.is_file():
+        result["reason"]="existing local exposure checker unavailable";return result
     env={**os.environ,"LD_LIBRARY_PATH":str(v/"bin")}
-    result=subprocess.run([str(exe),"-m",str(model),"--mmproj",str(projector),"--image",str(src),"-p",PROMPT,"-n","4","-t",str(os.cpu_count() or 4),"--temp","0"],env=env,capture_output=True,timeout=600)
-    if result.returncode or result.stdout.strip()!=b"YES":raise ValueError("automatic turkey semantic view check rejected/ambiguous")
-    return {"provider":"local_llama_cpp","runtime":"b13642","model":"gemma-3-4b-it-Q4_K_M","model_sha256":sha(model),"projector_sha256":sha(projector),
-            "prompt":PROMPT,"answer":"YES","assessment":"approved_for_attempt_not_visual_approval"}
+    with tempfile.TemporaryDirectory(prefix="turkey-panels-") as work, Image.open(src) as im:
+        for name,box,wanted,prompt in PANELS:
+            crop=Path(work)/(name+".png")
+            im.crop(box).save(crop)
+            row={"panel":name,"crop_sha256":sha(crop),"prompt":prompt,"answer":"ERROR"}
+            result["panels"].append(row)
+            try:
+                answer=subprocess.run([str(exe),"-m",str(model),"--mmproj",str(projector),"--image",str(crop),
+                    "-p",prompt,"-n","12","-t",str(os.cpu_count() or 4),"--temp","0"],
+                    env=env,capture_output=True,timeout=150)
+            except (OSError,subprocess.SubprocessError):
+                result["reason"]=name+"_checker_error";return result
+            row["answer"]=answer.stdout.decode("utf-8",errors="replace").strip()[:64]
+            if answer.returncode or row["answer"]!=wanted:
+                result["reason"]=name+"_semantic_refusal";return result
+    result.update(provider="local_llama_cpp",runtime="b13642",model="gemma-3-4b-it-Q4_K_M",
+        model_sha256=sha(model),projector_sha256=sha(projector),answer="YES",
+        assessment="approved_for_attempt_not_visual_approval")
+    return result
 def safe(base,relative):
     original=base/relative;p=original.resolve()
     if not p.is_relative_to(base.resolve()) or not p.is_file() or original.is_symlink():raise ValueError("stage artifact missing/outside stage")
@@ -88,7 +108,13 @@ def stage(passed,out):
     src,row,original,numeric=source_row(passed,number,cfg,subject)
     attempt_proof=semantics(src)
     if sha(src)!=original:raise ValueError("source changed during semantic review")
-    out.mkdir();prefix="r"+number+"a"+attempt+"_"+SUBJECT
+    out.mkdir()
+    (out/"source_preflight.json").write_text(canonical(attempt_proof)+"\n")
+    if not accepted_semantics(attempt_proof):
+        raise ValueError("automatic turkey semantic view check HOLD: "+canonical({"source_sha256":original,
+            "numeric_reasons":attempt_proof["numeric_preflight"]["reasons"],"reason":attempt_proof.get("reason"),
+            "panel_answers":[[p["panel"],p["answer"]] for p in attempt_proof["panels"]]}))
+    prefix="r"+number+"a"+attempt+"_"+SUBJECT
     art=out/(prefix+".png");shutil.copyfile(src,art)
     if sha(art)!=original:raise ValueError("source changed during staging")
     proof={"schema":"sea-ledger-turkey-auto-attempt-v1","source_commit":commit,"run_number":number,"run_id":run,"run_attempt":attempt,
@@ -157,6 +183,16 @@ def ready(assets):
         or s.get("digest")!="sha256:"+str(data.get("source_sha256")) or r.get("digest")!="sha256:"+str(data.get("rig_sha256"))
         or data.get("status")!="SOURCE_BOUND_RIG_HOLD" or data.get("species")!="turkey" or data.get("layout")!=LAYOUT
         or any(data.get(k) is not False for k in ("geometry_produced","visual_approval","production_activation","native_render_verified"))):
+        return "HOLD"
+    # The released r1a1 trio is exact, but subsequent visual inspection disproved
+    # its one-shot YES. Preserve all immutable files and allow one *new* source
+    # attempt via the existing NONE route; never treat the old proof as usable.
+    if data.get("source_sha256")==REJECTED_SOURCE:
+        if data.get("rig_sha256")==REJECTED_RIG and expected=="sha256:"+REJECTED_RECEIPT:
+            print("RETRY_SOURCE: exact original has wrong side angle, incomplete frontal feet and rear tail instead of dorsal",file=sys.stderr)
+            return "NONE"
+        return "HOLD"
+    if not accepted_semantics(data.get("semantic")) or data["semantic"]["numeric_preflight"].get("source_sha256")!=data.get("source_sha256"):
         return "HOLD"
     return "READY"
 def main():
