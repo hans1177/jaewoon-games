@@ -30,6 +30,20 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "zoo_cflamingo": {
+      "asset": "zoo_cflamingo_review",
+      "candidate_sha256": "d76a38b8a482c2dd6cb0d802c85d731f7034f942c42f74ebe466cbaf4603a8bb",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "cflamingo"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "8a6fe871d57217cf09db19315fd046e52f94739d43fd3edda95286fcb9311d6b",
+      "route": "asset_only",
+      "source_sha256": "4ab0a2a3c74ce704090c1197195c216db2f556d9b1829c3aa4f93f568aa2ebfb",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "zoo_dolphin": {
       "asset": "zoo_dolphin_original",
       "candidate_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
@@ -59,6 +73,20 @@
       "registration_proof_sha256": "d1726fe9b0666bc73d6ff56e55e3678166415071f555fc2a10e75e34b831c18d",
       "route": "asset_only",
       "source_sha256": "19cc8a819e8fff5542f0a66e8ecd91c95df6ba33ad5fc7f0a1897a5374283079",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_flamingo": {
+      "asset": "zoo_flamingo_review",
+      "candidate_sha256": "895392f875cc1dd45456fca3adb81ded6114c2a8ca679503674dc9aade0e934f",
+      "canonical_bird_slot": {
+        "card_id": "zoo_flamingo",
+        "life_species": "flamingo"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2c5a4ffd924dfdb21f5f5245c7b9230ad1b389a153be343bc65f6271c005190b",
+      "route": "asset_only",
+      "source_sha256": "a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
