@@ -275,7 +275,7 @@ def build(s):
     import heads as HD
     # 머리 표식만 있고 별도 그림이 없으면 기존 전신 원화 기반 단면과 귀를 사용한다.
     ref=s.get('ref')
-    s['_head_sheet']=ref in HD.H_ and os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',ref+'_head.png'))
+    s['_head_sheet']=not s.get('fresh_source',False) and ref in HD.H_ and os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ref',ref+'_head.png'))
     if ref in HD.H_ and not s['_head_sheet']: print(ref,'머리 전용 원화 없음: 전신 원화 사용')
     J,P,N=rig(s); S=s['scale']; fl=flesh(s,J); clip=lambda p,F:F
     if s.get('slice'):   # 원화 윤곽 밖으로 나간 살은 깎는다(꼬리는 그대로)
@@ -653,8 +653,67 @@ def score(s,v,t):
     r=REF[s['ref']]; g,_=silhouette(s['ref']); g=g&~polymask(s['ref'],g.shape,True); x0=(r['chest'][0]+r['pelvis'][0])/2; X=x0-v[:,2]/r['m']; Y=r['g']-v[:,1]/r['m']; im=Image.new('1',(1000,500)); d=ImageDraw.Draw(im)
     for f in t: d.polygon([(X[i],Y[i]) for i in f],fill=1)
     a=np.array(im); xh=int(r['head'][0]); iou=lambda A,B:(A&B).sum()/max(1,(A|B).sum()); yb=int(r['elb'][1]); xt=int(r['tail1'][0]); return iou(a[:yb,:xt],g[:yb,:xt]),iou(a[:yb,:xh],g[:yb,:xh])
+def fresh_quadruped(species,out,reference):
+    """Shared measured-sheet path for new, independent mammal art only.
+    No legacy REF, HAND, head-sheet image or old asset mesh is read.
+    Existing leopard and standard maker command paths remain unchanged.
+    """
+    import auto
+    from pathlib import Path
+    from PIL import Image
+    profiles=json.loads(Path(__file__).with_name('quadruped_family_profiles.json').read_text())
+    p=profiles.get(species,{})
+    a=p.get('source_anatomy')
+    if p.get('maker_arg')!='source_family' or p.get('source_hold') or not isinstance(a,dict):
+        raise ValueError('unconfigured independent source family')
+    if any(os.path.exists(os.path.join(out,n)) for n in (species+'.glb',species+'_skin.jpg','beasts.json')):
+        raise ValueError('existing output preserved')
+    SHEETS[species]=reference
+    REF.pop(species,None); _SIL.pop(species,None)
+    im,fg=outline(species); h,w=fg.shape; legs=auto.legs(fg)
+    if len(legs)!=4 or min(len(q['tr']) for q in legs)<h*.15:
+        raise ValueError('four distinct original leg tracks required; correct side source')
+    floor=[q['bot'] for q in legs]
+    if max(floor)-min(floor)>22:
+        raise ValueError('four feet must share neutral floor')
+    x0=float(np.where(fg)[1].min())*1000/w
+    xf=legs[0]['tr'][-1,1]; xb=legs[-1]['tr'][-1,1]
+    if not 70<xf-x0<370 or not 200<xb-xf<625:
+        raise ValueError('left-facing quadruped source needed')
+    def middle(x):
+        top,bottom=auto.column(fg,x)
+        if bottom<=top: raise ValueError('disconnected side silhouette')
+        return (top+bottom)*.5
+    nose=x0+8; head=x0+.55*(xf-x0); neck=x0+.85*(xf-x0)
+    top,low=auto.column(fg,head)
+    end=float(np.where(fg)[1].max())*1000/w-6
+    if end-xb<65: raise ValueError('tail source indistinct')
+    hand=dict(m=a['total_length_m']/(end+6-x0),nose=(nose,middle(nose)),
+        eye=(head-.15*(head-x0),top+.42*(low-top)),ear=(head,top),
+        head=(head,middle(head)),neck2=(neck,middle(neck)),neck1=(xf,middle(xf)),
+        tail1=(xb,auto.column(fg,xb)[0]+35))
+    for i,x in enumerate(np.linspace(xb,end,5)[1:],2):hand['tail'+str(i)]=(x,middle(x))
+    with Image.open(reference) as sheet:
+        lower=np.asarray(sheet.convert('RGB').resize((512,512)),float)[256:]
+    widths=[]
+    for panel in np.split(lower,2,axis=1):
+        mask=np.max(abs(panel-np.median(panel[:5],axis=(0,1))),axis=2)>30
+        rows=np.where(mask.any(1))[0]
+        if len(rows)<20:raise ValueError('front/rear missing')
+        widths.append(np.median(mask[rows[len(rows)//3:2*len(rows)//3]].sum(1))/len(rows))
+    if not (.15<min(widths)<=max(widths)<.85 and min(widths)>.65*max(widths)):
+        raise ValueError('front/rear widths inconsistent')
+    HAND[species]=hand
+    spec=W_(species,front=0,fresh_source=True,**a['shape'])
+    autoset(spec)
+    spec['thick']=float(np.clip(spec['thick']*.7+np.mean(widths)*.9,.78,1.4))
+    print('fresh source',species,'leg tracks',len(legs),'front/rear widths',widths)
+    write(spec,out)
+
 if __name__=='__main__':
-    if sys.argv[1]=='leopard' and len(sys.argv)==4:
+    if sys.argv[1]=='source_family' and len(sys.argv)==5:
+        fresh_quadruped(sys.argv[4],sys.argv[2],sys.argv[3])
+    elif sys.argv[1]=='leopard' and len(sys.argv)==4:
         # 표범 전용. 전신 측면에서 몸통과 다리를 실측하고 앞뒤 폭으로 두께를 제한한다.
         import auto
         from PIL import Image
