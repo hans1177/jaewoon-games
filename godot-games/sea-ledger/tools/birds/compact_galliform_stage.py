@@ -9,7 +9,6 @@ GAME=Path(__file__).resolve().parents[2];ROOT=GAME.parents[1]
 sys.path.insert(0,str(GAME/"tools"))
 import vibe_native_job as native
 from fish import flat_ray_stage as shared
-from birds import compact_galliform_source as producer
 # Explicit evidence rows, one family implementation. Additional compact
 # galliforms need a matching existing game label + source-native landmarks;
 # no new generator or per-species queue loop, no automatic taxonomy guess.
@@ -76,6 +75,8 @@ def native_check(exe,stage,model,lod):
  status=("NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD" if known_dummy else "NATIVE43_TECHNICAL_MOTION_PASS") if good and (not errs or known_dummy) else "HOLD_NATIVE_MOTION"
  return {"status":status,"artifact":probe.name,"sha256":sha(probe),"metrics":rows[0] if len(rows)==1 else None,"native_render_verified":False}
 def produce(ref,stage,species):
+ # Planning/identity executes before numerical producer dependencies are installed.
+ from birds import compact_galliform_source as producer
  binding=PROFILES[species];profile_path=binding["profile"]
  stage.mkdir(exist_ok=False);(stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated compact galliform"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  exe=native.turkey_target43();rows=[]
