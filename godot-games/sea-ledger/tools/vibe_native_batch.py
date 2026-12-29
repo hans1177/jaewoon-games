@@ -15,6 +15,7 @@ import time
 import uuid
 import sys
 import importlib
+from importlib.metadata import version,PackageNotFoundError
 
 import vibe_native_job as native
 
@@ -24,6 +25,7 @@ QUEUE_SCHEMA="sea-ledger-godot-vibe-queue-v1"
 EVENT_SCHEMA="sea-ledger-godot-vibe-history-v1"
 SHEET_FISH={"seabream","seabass","skipjack","sardine","croaker"}
 FISH=SHEET_FISH | {"cod","herring","mackerel","salmon","tuna","mahi"}
+RAY_SUPPORTED={"stingray"}
 KNOWN_REPAIR_REASONS={"core silhouette","head retention","bill silhouette","bill attachment","fold clearance","fold span",
                       "uv overlap","uv coverage","triangle budget","foot contact","clip continuity"}
 MAX_WORKERS=4
@@ -31,6 +33,13 @@ MAX_JOBS=64
 
 def h(data):return hashlib.sha256(data).hexdigest()
 def encoded(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+def dependency_identity():
+    out={}
+    for n in ("numpy","scipy","Pillow"):
+        try:out[n]=version(n)
+        except PackageNotFoundError:out[n]=None
+    return out
+
 def source_sha(rel):
     p=GAME/"tools"/rel
     return native.digest(p) if p.is_file() else None
@@ -111,7 +120,10 @@ def job_key(job,jobpath,source_commit):
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
         if job.get("reference_receipt_sha256"):
             key["reference_receipt_sha256"]=job["reference_receipt_sha256"]
-        if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
+        if species in RAY_SUPPORTED:
+            from fish import flat_ray_stage as ray
+            key.update(ray.identity(job,jobpath,source_commit),dependencies=dependency_identity())
+        elif species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
         elif species=="turkey":
             life_file=GAME/"data/life.json";life=native.read_json(life_file)
@@ -123,7 +135,8 @@ def job_key(job,jobpath,source_commit):
                 receipt,_=native.turkey_geometry_reference(job,r)
                 key.update(turkey_geometry_candidate=True,geometry_implementation=source_sha("birds/turkey_native_mesh.py"),
                            reference_receipt_sha256=native.digest(receipt),motion_observation=source_sha("birds/turkey_motion_observation.json"),
-                           geometry_dispatcher=source_sha("vibe_native_job.py"))
+                           geometry_dispatcher=source_sha("vibe_native_job.py"),native_motion_probe=source_sha("birds/turkey_native_motion.gd"),
+                           target_43_sha256=native.TURKEY_TARGET43_SHA if native.turkey_target43() else None,dependencies=dependency_identity())
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
@@ -177,6 +190,8 @@ def candidate_records(stage,receipt):
                 or sorted(x.get("lod") for x in data.get("outputs",[]))!=["mobile","pc"]
                 or sorted((x["lod"],x["sha256"]) for x in data["outputs"])!=sorted((x["lod"],x["sha256"]) for x in receipt["outputs"])):
                 raise ValueError("turkey geometry review receipt identity mismatch")
+            for log in receipt.get("native_43_motion_proof",{}).get("logs",[]):
+                out.append((log["artifact"],log["sha256"]))
             for row in receipt["outputs"]:
                 if row.get("pre_repair_candidate"):
                     out.append((row["pre_repair_candidate"],row["pre_repair_sha256"]))
@@ -391,6 +406,9 @@ def worker(item,source_commit,timeout):
         elif key["kind"]=="active_outfit":
             import vibe_outfit_stage as outfit
             outfit.run(job,out,report,key,timeout)
+        elif key["species"] in RAY_SUPPORTED and key["kind"]=="missing_knowledge":
+            from fish import flat_ray_stage as ray
+            ray.run(job,jobpath,out,report,key,timeout)
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
@@ -423,7 +441,12 @@ def discover_reference_jobs(run,source_commit):
                 if not match:raise ValueError("UNSUPPORTED_CANONICAL_FILENAME")
                 species=match.group(1);row["species"]=species
                 paths=["assets/animals/"+species+".glb","assets/beasts/"+species+".glb"] if family=="birds" else ["assets/animals/zoo_"+species+"_original.glb"]
-                if any((GAME/p).exists() for p in paths):
+                # Sparse hosted checkout can omit actual runtime model blobs;
+                # the exact committed tree still proves an existing slot.
+                def committed_exists(rel):
+                    full=(GAME/rel).relative_to(ROOT).as_posix()
+                    return bool(subprocess.run(["git","-C",str(ROOT),"ls-tree",source_commit,"--",full],capture_output=True,text=True,timeout=10).stdout.strip())
+                if any((GAME/p).exists() or committed_exists(p) for p in paths):
                     row.update(status="SKIP_EXISTING_RUNTIME",reason="EXACT_RUNTIME_ASSET_EXISTS");results.append(row);continue
                 if species not in supported:
                     raise ValueError("SPECIALIZED_ADAPTER_NOT_INSTALLED_OR_SUPPORTED")
@@ -540,6 +563,10 @@ def main():
                         event={"event":"turkey_recipe_retry_limit","run":run_id,"index":index,"key":k,
                                "prior_receipt":previous["job_receipt"],"status":"HOLD",
                                "reason":"bounded recipe-only attempts exhausted; wait for changed source/recipe"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key.get("kind")=="missing_knowledge" and key.get("species") in RAY_SUPPORTED and attempts.get(k,0)>=1:
+                        event={"event":"ray_recipe_retry_limit","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded ray attempt exhausted; wait changed exact source/recipe/native runner"}
                         results.append(event);history_append(path,history,event);continue
                     if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"] in ("active_fish","active_beast") else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,

@@ -6,9 +6,12 @@ No asset activation, hidden surfaces inferred, source/native visual approval sep
 import argparse, hashlib, io, json, math, struct
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageDraw
 from scipy import ndimage as nd
-import galliform_turkey as rig
+try:
+    from . import galliform_turkey as rig
+except ImportError:
+    import galliform_turkey as rig
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def unit(v): return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-12)
@@ -54,7 +57,7 @@ def sample(im,x,y):
 
 class Turkey:
     def __init__(self,views,lod):
-        self.s,self.f,self.d=views;self.mobile=lod=='mobile';self.parts=[];self.native_contact_observation=None
+        self.s,self.f,self.d=views;self.mobile=lod=='mobile';self.parts=[];self.native_contact_observation=None;self.morph_targets={}
         self.height=.78
         self.ss=self.height/(self.s[1].shape[0]-1)
         self.fs=self.height/(self.f[1].shape[0]-1)
@@ -166,8 +169,20 @@ class Turkey:
         ang=u*2*np.pi;zz=zmid+wz*np.cos(ang);xx=wx*np.sin(ang)
         sy=r;sx=self.side_x(zz);fy=r*hf/hs;fx=wf/2+xx/self.fs
         a=sample(self.s[0],sx,sy);b=sample(self.f[0],fx,fy)
-        wa=np.abs(np.sin(ang))**4+.08;wb=np.maximum(np.cos(ang),0)**4+.025
-        self.atlas=(a*wa[...,None]+b*wb[...,None])/(wa+wb)[...,None]
+        # Source-native dorsal material: evaluate true loft surface normals,
+        # not body-row/side stripes. Upper-facing surfaces project directly
+        # into the observed dorsal panel with its anatomical grain direction.
+        Y=(hs-1-r)*self.ss;P=np.stack((xx,Y,zz),axis=-1)
+        dv=np.gradient(P,axis=0);du=np.gradient(P,axis=1);nn=unit(np.cross(dv,du))
+        # At theta=0 the outward front normal is positive Z.
+        if np.nanmean(nn[:,0,2])<0:nn=-nn
+        hd,wd=self.d[1].shape
+        dx=wd*.5+xx/(1.218/(wd-1));dy=.32*hd-(zz-.12)/(.80/(hd-1))
+        dorsal=sample(self.d[0],dx,dy)
+        wa=np.abs(nn[:,:,0])**4+.035;wb=np.maximum(nn[:,:,2],0)**4+.022
+        wc=np.maximum(nn[:,:,1],0)**2*3.2
+        self.atlas=(a*wa[...,None]+b*wb[...,None]+dorsal*wc[...,None])/(wa+wb+wc)[...,None]
+        self.dorsal_weighted_atlas_fraction=float(np.mean(wc>wa+wb))
         self.add('Source silhouette loft, continuous torso neck head',p,t,self.body_weights(p),uv,1)
         self.sections=count
     def tube(self,name,a,b,ra,rb,bone,steps=4,rad=10,src='front'):
@@ -191,10 +206,12 @@ class Turkey:
         else:
             uv=np.c_[self.side_x(p[:,2])/(self.s[0].shape[1]-1),self.side_y(p[:,1])/(self.s[0].shape[0]-1)]
             self.add(name,p,t,bone,np.clip(uv,0,1),2)
-    def chain_tube(self,name,ns,radii,rad=10,steps=3):
+    def chain_tube(self,name,ns,radii,rad=10,steps=3,root_pos=None):
         # One continuous watertight skin per leg/digit, with smooth weights
         # across bends. No duplicate capped segment edges at the hock.
-        pp=[self.rest[n] for n in ns];points=[];rads=[];weights=[];ids=[]
+        pp=[self.rest[n].copy() for n in ns]
+        if root_pos is not None:pp[0]=np.asarray(root_pos,dtype=float)
+        points=[];rads=[];weights=[];ids=[]
         for k in range(len(pp)-1):
             for i in range(steps):
                 f=i/steps;points.append(pp[k]*(1-f)+pp[k+1]*f);rads.append(radii[k]*(1-f)+radii[k+1]*f)
@@ -251,7 +268,8 @@ class Turkey:
             self.chain_tube('continuous leg '+lab,[n+'_'+lab for n in ('hip','knee','hock','foot')],[.040,.022,.012,.014],rad=10,steps=3)
             for k in range(1,5):
                 ns=['toe%d_a_'%k+lab,'toe%d_b_'%k+lab,'toe%d_tip_'%k+lab]
-                self.chain_tube('continuous digit %d '%k+lab,ns,[.008,.005,.003],rad=8,steps=2)
+                foot=self.rest['foot_'+lab];toe_root=foot+.42*(self.rest[ns[0]]-foot)
+                self.chain_tube('continuous digit %d '%k+lab,ns,[.008,.005,.003],rad=8,steps=2,root_pos=toe_root)
             # Exact side panel coordinates are normalized by measured bounds.
             # Feather vanes follow the visible folded feather band, not rounded
             # generic volumes; texture UVs come from the same pixel locations.
@@ -277,9 +295,134 @@ class Turkey:
         hd,wd=self.d[1].shape
         for k in range(14):
             n='tail_fan_%02d'%k;a=self.rest[n];x=(k-6.5)/6.5
-            a=a+np.array([0,.022*np.sin((k+.5)/14*np.pi),0]);b=np.array([x*.075,.342+.043*np.sin((k+.5)/14*np.pi),-.461+.025*abs(x)])
+            a=a+np.array([0,.022*np.sin((k+.5)/14*np.pi),.078]);b=np.array([x*.075,.342+.043*np.sin((k+.5)/14*np.pi),-.461+.025*abs(x)])
             uv=(wd*(.50+x*.045),hd*.60,wd*(.50+x*.10),hd*.98,7)
             self.vane(n,a,b,.021,n,source='dorsal',profile=.004,uvline=uv)
+    def corrective_dorsal_morph(self):
+        """Build actual deployed feather target from the measured dorsal mask.
+        Retain photographed folded rest surface. Inverse-skin target into bind
+        space, so a single continuous weight drives fold/deployment without
+        changing the original skeleton or employing duck geometry.
+        """
+        raw,mask,_,_=self.d;h,w=mask.shape;c=w*.5
+        sx=1.218/(w-1);sz=.80/(h-1)
+        # Exact source row silhouette edges; symmetric inference only where
+        # the photographed wing roots overlap torso.
+        def edge(lab,y):
+            edges=[]
+            for yy in range(max(0,int(round(y))-4),min(h,int(round(y))+5)):
+                row=np.flatnonzero(mask[yy]);row=row[row>=c] if lab=="L" else row[row<c]
+                if len(row)>=8:edges.append(row[-1] if lab=="L" else row[0])
+            if not edges:raise ValueError("dorsal wing silhouette unresolved")
+            return float(np.median(edges))
+        def world(x,y,height):return np.array([(x-c)*sx,height,.12+(.32*h-y)*sz])
+        # The existing rig's actual deployed global bone transforms.
+        glide=next(keys for name,keys in self.clips() if name=="Fly_Glide")[0]
+        _,tr,q=glide;gp={};gq={}
+        for n in rig.NAMES:
+            parent=rig.PARENT[n];off=self.rest[n]-(self.rest[parent] if parent else np.zeros(3))
+            if parent:
+                gp[n]=gp[parent]+rig.qrot(gq[parent],tuple(off));gq[n]=rig.qmul(gq[parent],q[n])
+            else:gp[n]=np.array(tr)+off;gq[n]=q[n]
+        new=[]
+        for part in self.parts:
+            name,p,t,n,ids,weights,uv,mat,colors=part
+            tail=name.startswith("tail_fan_")
+            if not tail and not name.startswith(("folded primary ","folded covert ")):
+                new.append(part);continue
+            if tail:
+                k=int(name.rsplit("_",1)[1]);f=k/13
+                row=np.flatnonzero(mask[int(h*.90)])
+                if len(row)<20:raise ValueError("dorsal tail span unresolved")
+                left,right=float(row[0]),float(row[-1]);tip=left+3+(right-left-6)*f
+                col=np.flatnonzero(mask[:,int(round(tip))]);col=col[col>h*.70]
+                if len(col)<5:raise ValueError("dorsal tail feather tip unresolved")
+                y=float(col[-1])-3
+                rootx=c+(f-.5)*w*.09;rooty=h*.70
+                a=world(rootx,rooty,.399);b=world(tip,y,.361-.006*abs(f-.5))
+                width=max(.012,min(.024,.53*(right-left)*sx/13))
+            else:
+                words=name.split();lab=words[-1];sgn=1 if lab=="L" else -1;k=int(words[-2]);primary=words[1]=="primary"
+            if not tail and primary:
+                f=k/7;y=h*(.29+.29*f);tip=edge(lab,y)-sgn*4
+                rootx=c+sgn*w*(.18+.035*(1-f));rooty=h*(.30+.09*f)
+                a=world(rootx,rooty,.488);b=world(tip,y,.455-.018*f)
+                near_y=h*(.29+.29*min(1,(k+1)/7)) if k<7 else h*(.29+.29*(k-1)/7)
+                near_x=edge(lab,near_y)-sgn*4
+                width=min(.040,max(.014,.49*np.linalg.norm(world(near_x,near_y,b[1])-b)))
+            elif not tail:
+                f=k/4;rootx=c+sgn*w*(.08+.085*f);rooty=h*(.29+.07*f)
+                tip=c+sgn*w*(.23+.055*f);y=h*(.39+.10*f)
+                a=world(rootx,rooty,.507);b=world(tip,y,.492);width=.029
+            direction=unit(b-a);cross_axis=unit(np.cross(direction,np.array([0.,1.,0.])))
+            up=unit(np.cross(direction,cross_axis));count=(len(p)-2)//6+1
+            target=[]
+            for ii in range(1,count):
+                f=.965 if ii==count-1 else ii/count
+                center=a+(b-a)*f+np.array([0,.004*np.sin(np.pi*f),0]);rad=width*np.sin(np.pi*f)**.35
+                for jj in range(6):
+                    ang=2*np.pi*jj/6;target.append(center+cross_axis*rad*np.cos(ang)+up*.003*np.sin(ang)*np.sin(np.pi*f))
+            target+= [a,b];target=np.array(target)
+            # Correct the target primitive orientation from the original bind
+            # topology. The source coordinates, not a flat billboard, define
+            # the reconstructed three-dimensional spread vane.
+            tn=norm(target,t);center=a+np.clip(((target-a)@direction)/np.linalg.norm(b-a),0,1)[:,None]*(b-a)
+            if np.sum(tn*(target-center))<0:tn=-tn
+            bone=rig.NAMES[int(ids[0,0])]
+            if np.any(ids[:,0]!=ids[0,0]) or np.any(np.abs(weights[:,0]-1)>1e-6):
+                raise ValueError("corrective feather must have exact rigid control")
+            qi=rig.qinv(gq[bone]);inv=np.array([self.rest[bone]+rig.qrot(qi,tuple(v-gp[bone])) for v in target])
+            invn=np.array([rig.qrot(qi,tuple(v)) for v in tn])
+            self.morph_targets[name]=(inv-p,invn-n)
+            # Dorsal pattern is the actual source for the feather in both
+            # states, and corresponds to the same deployed UV locations.
+            px=c+target[:,0]/sx;py=.32*h-(target[:,2]-.12)/sz
+            uv=np.clip(np.c_[px/(w-1),py/(h-1)],0,1)
+            new.append((name,p,t,n,ids,weights,uv,4,None))
+        self.parts=new
+        # Broad continuous source-derived wing root. The photographed dorsal
+        # primary vanes attach across a root/chord envelope, not a narrow stalk.
+        hs,ws=self.s[1].shape
+        for lab,sgn in (("L",1),("R",-1)):
+            span,chord=(5,4) if self.mobile else (8,6)
+            fold=[];deployed=[];uv=[];tt=[]
+            for layer in (0,1):
+                thick=1 if layer==0 else -1
+                for i in range(span+1):
+                    f=i/span;px=c+sgn*w*(.07+.27*f)
+                    col=np.flatnonzero(mask[:,int(np.clip(round(px),0,w-1))])
+                    col=col[(col>h*.24)&(col<h*.65)]
+                    if len(col)<12:raise ValueError("measured dorsal wing root chord unresolved")
+                    y0=float(col[0]);y1=float(col[-1])
+                    for k in range(chord+1):
+                        v=k/chord;py=y0+(y1-y0)*v
+                        dep=world(px,py,.487-.018*f-.0025*thick)
+                        deployed.append(dep);uv.append([px/(w-1),py/(h-1)])
+                        side_px=ws*(.22+.34*f);side_py=hs*(.26+.22*v+.055*f)
+                        xx=sgn*(.139+.021*np.sin(np.pi*f)+.016*np.sin(np.pi*v)+.005*thick)
+                        fold.append([xx,(hs-1-side_py)*self.ss,self.side_z(side_px)])
+            stride=chord+1;layer_n=(span+1)*stride
+            for layer in (0,1):
+                for i in range(span):
+                    for k in range(chord):
+                        a=layer*layer_n+i*stride+k;b=a+1;d=a+stride;c0=d+1
+                        faces=[(a,b,d),(b,c0,d)]
+                        tt.extend(faces if layer==0 else [x[::-1] for x in faces])
+            boundary=[i*stride for i in range(span+1)]+[span*stride+k for k in range(1,stride)]+[i*stride+chord for i in range(span-1,-1,-1)]+[k for k in range(chord-1,0,-1)]
+            for a,b in zip(boundary,boundary[1:]+boundary[:1]):
+                tt.extend([(a,a+layer_n,b),(b,a+layer_n,b+layer_n)])
+            p=np.array(fold);target=np.array(deployed);tt=np.array(tt);uv=np.array(uv)
+            if norm(p,tt)[:layer_n,0].mean()*sgn<0:tt=tt[:,::-1]
+            name="dorsal_continuous_root_"+lab;bone="wing_shoulder_"+lab
+            self.add(name,p,tt,bone,uv,4)
+            n=self.parts[-1][3];tn=norm(target,tt)
+            # Layer zero maps to the ventral side in the dorsal target, so winding is preserved.
+            if tn[:layer_n,1].mean()>0:raise ValueError("deployed wing root winding mismatch")
+            qi=rig.qinv(gq[bone])
+            inv=np.array([self.rest[bone]+rig.qrot(qi,tuple(v-gp[bone])) for v in target])
+            invn=np.array([rig.qrot(qi,tuple(v)) for v in tn])
+            self.morph_targets[name]=(inv-p,invn-n)
+        if len(self.morph_targets)!=42:raise ValueError("expected 26 wing feathers, 14 tail feathers, 2 contiguous roots")
     @staticmethod
     def gait_measure(clip,count):
         duration=rig.CLIPS[clip][0];stance,stride,*_=rig.GAIT[clip]
@@ -348,6 +491,46 @@ class Turkey:
                 keys.append((duration*t,tr,q))
             out.append((name,keys))
         return out
+    def projection_metrics(self):
+        """Three actual source-mask projections of generated geometry.
+        This is geometric comparison, not semantic/photometric/visual proof.
+        """
+        def raster(panels,src):
+            mask=src[1];h,w=mask.shape
+            canvas=Image.new("1",(w,h));draw=ImageDraw.Draw(canvas)
+            for p,t in panels:
+                for f in t:draw.polygon([tuple(v) for v in p[f]],fill=1)
+            candidate=np.asarray(canvas,dtype=bool)
+            inter=int(np.count_nonzero(candidate&mask));union=int(np.count_nonzero(candidate|mask))
+            lab,count=nd.label(candidate);counts=np.bincount(lab.ravel());area=int(candidate.sum())
+            major=sum(int(x)>max(10,area//200) for x in counts[1:])
+            return {"iou":inter/max(1,union),"precision":inter/max(1,area),"recall":inter/max(1,int(mask.sum())),
+                    "major_candidate_components":major,"candidate_pixels":area,"source_pixels":int(mask.sum())}
+        side=[];front=[];dorsal=[]
+        glide=next(keys for name,keys in self.clips() if name=="Fly_Glide")[0]
+        _,tr,q=glide;gp={};gq={}
+        for name in rig.NAMES:
+            parent=rig.PARENT[name];off=self.rest[name]-(self.rest[parent] if parent else np.zeros(3))
+            if parent:
+                gp[name]=gp[parent]+rig.qrot(gq[parent],tuple(off));gq[name]=rig.qmul(gq[parent],q[name])
+            else:gp[name]=np.array(tr)+off;gq[name]=q[name]
+        h,w=self.d[1].shape;sx=1.218/(w-1);sz=.80/(h-1)
+        for name,p,t,n,ids,ww,uv,mat,col in self.parts:
+            side.append((np.c_[self.side_x(p[:,2]),self.side_y(p[:,1])],t))
+            fx,fy=self.front_xy(p);front.append((np.c_[fx,fy],t))
+            local=p+self.morph_targets.get(name,(np.zeros_like(p),None))[0]
+            world=np.zeros_like(local)
+            for bone_i in np.unique(ids):
+                bone=rig.NAMES[int(bone_i)];wgt=np.sum(ww*(ids==bone_i),axis=1);ii=np.flatnonzero(wgt>0)
+                if len(ii):
+                    a=local[ii]-self.rest[bone]
+                    # rigid world rotation applied to all nonzero weights
+                    rot=np.stack([rig.qrot(gq[bone],v) for v in np.eye(3)],axis=1)
+                    world[ii]+=(a@rot.T+gp[bone])*wgt[ii,None]
+            dorsal.append((np.c_[w*.5+world[:,0]/sx,.32*h-(world[:,2]-.12)/sz],t))
+        return {"side_folded":raster(side,self.s),"front_folded":raster(front,self.f),"dorsal_deployed":raster(dorsal,self.d),
+                "source_mask_geometry_only":True,"hidden_surface_verified":False}
+
     def write(self,path):
         j={'asset':{'version':'2.0','generator':'Sea Ledger source-bound galliform silhouette loft'},'scene':0,'scenes':[{'nodes':[0]}],
            'nodes':[{'name':'Turkey','children':[1]}],'meshes':[],'materials':[],'skins':[],'animations':[],'accessors':[],'bufferViews':[],'buffers':[{}],'images':[],'textures':[],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}]}
@@ -376,19 +559,32 @@ class Turkey:
         j['skins']=[{'joints':list(range(1,len(rig.NAMES)+1)),'skeleton':1,'inverseBindMatrices':acc(np.array(ib,np.float32).reshape(-1,16),5126,'MAT4')}]
         # Combine identical material/skin primitives: four material draws,
         # keep separate joint weights and no arbitrary disconnected runtime nodes.
-        batches=[]
+        batches=[];morph_batches={}
         for material in sorted(set(x[7] for x in self.parts)):
             group=[x for x in self.parts if x[7]==material];offset=0;indices=[]
             for x in group:indices.append(x[2]+offset);offset+=len(x[1])
             cat=lambda i:np.concatenate([x[i] for x in group],axis=0)
-            batches.append(('Turkey_'+str(material),cat(1),np.concatenate(indices),cat(3),cat(4),cat(5),cat(6) if group[0][6] is not None else None,material,cat(8) if group[0][8] is not None else None))
+            batch_name='Turkey_'+str(material)
+            batches.append((batch_name,cat(1),np.concatenate(indices),cat(3),cat(4),cat(5),cat(6) if group[0][6] is not None else None,material,cat(8) if group[0][8] is not None else None))
+            if any(x[0] in self.morph_targets for x in group):
+                a,b=[],[]
+                for x in group:
+                    dp,dn=self.morph_targets.get(x[0],(np.zeros_like(x[1]),np.zeros_like(x[3])))
+                    a.append(dp);b.append(dn)
+                morph_batches[batch_name]=(np.concatenate(a),np.concatenate(b))
+        morph_nodes=[]
         for name,p,t,n,ids,w,uv,mat,col in batches:
             attr={'POSITION':acc(p.astype('<f4'),5126,'VEC3',34962),'NORMAL':acc(n.astype('<f4'),5126,'VEC3',34962),
                   'JOINTS_0':acc(ids.astype('<u2'),5123,'VEC4',34962),'WEIGHTS_0':acc(w.astype('<f4'),5126,'VEC4',34962)}
             if uv is not None:attr['TEXCOORD_0']=acc(uv.astype('<f4'),5126,'VEC2',34962)
             if col is not None:attr['COLOR_0']=acc(col.astype('<f4'),5126,'VEC4',34962)
-            mesh=len(j['meshes']);j['meshes'].append({'name':name,'primitives':[{'attributes':attr,'indices':acc(t.reshape(-1).astype('<u4'),5125,'SCALAR',34963),'material':mat}]})
+            mesh=len(j['meshes']);primitive={'attributes':attr,'indices':acc(t.reshape(-1).astype('<u4'),5125,'SCALAR',34963),'material':mat};rec={'name':name,'primitives':[primitive]}
+            if name in morph_batches:
+                dp,dn=morph_batches[name];primitive['targets']=[{'POSITION':acc(dp.astype('<f4'),5126,'VEC3',34962),'NORMAL':acc(dn.astype('<f4'),5126,'VEC3',34962)}]
+                rec.update(weights=[0.],extras={'targetNames':['Deployed_Wing_Source']})
+            j['meshes'].append(rec)
             i=len(j['nodes']);j['nodes'].append({'name':name,'mesh':mesh,'skin':0});j['nodes'][0]['children'].append(i)
+            if name in morph_batches:morph_nodes.append(i)
         clips=self.clips()
         dynamic={n for _,keys in clips for k in keys for n in rig.NAMES if np.linalg.norm(np.asarray(k[2][n])-np.asarray(rig.ID))>1e-7}
         for name,keys in clips:
@@ -400,19 +596,55 @@ class Turkey:
             for i,n in enumerate(rig.NAMES):
                 vals=[k[2][n] for k in keys]
                 if n in dynamic:channel(vals,i+1,'rotation','VEC4')
+            if morph_nodes:
+                duration=keys[-1][0]
+                def weight(t):
+                    if name in ('Fly_Flap','Fly_Glide'):return 1.
+                    if name in ('Fly_Takeoff','Flee_Start'):return rig.smooth(t/duration)
+                    if name=='Fly_Land':return 1-rig.smooth(t/duration)
+                    return 0.
+                for node in morph_nodes:channel([weight(k[0]) for k in keys],node,'weights','SCALAR')
             j['animations'].append(anim)
         while len(data)%4:data.append(0)
         j['buffers'][0]['byteLength']=len(data)
         doc=json.dumps(j,separators=(',',':')).encode();doc+=b' '*((-len(doc))%4)
         with path.open('xb') as f:f.write(struct.pack('<III',0x46546C67,2,12+8+len(doc)+8+len(data)));f.write(struct.pack('<I4s',len(doc),b'JSON'));f.write(doc);f.write(struct.pack('<I4s',len(data),b'BIN\x00'));f.write(data)
-        return {'file':path.name,'sha256':sha(path),'bytes':path.stat().st_size,'triangles':sum(len(x[2]) for x in self.parts),'joints':len(rig.NAMES),'clips':list(rig.CLIPS),'parts':len(self.parts),'material_batches':len(batches),'loft_sections':self.sections,'motion_recipe_attempts':self.motion_attempts}
+        return {'file':path.name,'sha256':sha(path),'bytes':path.stat().st_size,'triangles':sum(len(x[2]) for x in self.parts),'joints':len(rig.NAMES),'clips':list(rig.CLIPS),'parts':len(self.parts),'material_batches':len(batches),'dorsal_corrective_feathers':26,'dorsal_corrective_tail_feathers':14,'dorsal_continuous_roots':2,'dorsal_weighted_atlas_fraction':self.dorsal_weighted_atlas_fraction,'dorsal_morph_count':len(morph_nodes),'loft_sections':self.sections,'motion_recipe_attempts':self.motion_attempts}
+def gait_identity(path):
+    """Hash exact rest rig, leg primitive, and Walk/Run bone track bytes.
+    A dorsal-only changed recipe can reuse prior native *contact* evidence
+    only when those actual binary inputs and the original source match.
+    """
+    raw=path.read_bytes();size=struct.unpack_from("<I",raw,12)[0];doc=json.loads(raw[20:20+size]);base=20+size+8
+    def rec(i):
+        a=doc["accessors"][i];v=doc["bufferViews"][a["bufferView"]]
+        if v.get("byteStride") or a.get("byteOffset",0):raise ValueError("gait identity requires tightly packed exact accessors")
+        off=base+v.get("byteOffset",0);b=raw[off:off+v["byteLength"]]
+        return {"type":a["type"],"count":a["count"],"component":a["componentType"],"sha256":hashlib.sha256(b).hexdigest()}
+    skin=doc["skins"][0];nodes=doc["nodes"];joints=skin["joints"]
+    skeleton=[{"name":nodes[k]["name"],"translation":nodes[k].get("translation"),"children":[nodes[x]["name"] for x in nodes[k].get("children",[]) if x in joints]} for k in joints]
+    legs=next(m for m in doc["meshes"] if m["name"]=="Turkey_3")["primitives"][0]
+    leg_records={k:rec(legs["attributes"][k]) for k in ("POSITION","NORMAL","JOINTS_0","WEIGHTS_0")};leg_records["indices"]=rec(legs["indices"])
+    clips={}
+    for anim in doc["animations"]:
+        if anim["name"] not in ("Walk","Run"):continue
+        rows={}
+        for ch in anim["channels"]:
+            target=ch["target"]
+            if target["path"] not in ("translation","rotation"):continue
+            s=anim["samplers"][ch["sampler"]]
+            rows[nodes[target["node"]]["name"]+":"+target["path"]]={"input":rec(s["input"]),"output":rec(s["output"]),"mode":s["interpolation"]}
+        clips[anim["name"]]=rows
+    key={"rig":skeleton,"bind":rec(skin["inverseBindMatrices"]),"leg":leg_records,"clips":clips}
+    return hashlib.sha256(json.dumps(key,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--reference',type=Path,required=True);p.add_argument('--reference-sha256',required=True);p.add_argument('--output',type=Path,required=True)
     a=p.parse_args();views=read_source(a.reference,a.reference_sha256)
     a.output.mkdir(parents=True,exist_ok=False);rows=[]
     for lod in ('pc','mobile'):
-        m=Turkey(views,lod);m.body();m.limbs();path=a.output/('turkey.glb' if lod=='pc' else 'turkey_mobile.glb')
-        out=m.write(path)
+        m=Turkey(views,lod);m.body();m.limbs();m.corrective_dorsal_morph();path=a.output/('turkey.glb' if lod=='pc' else 'turkey_mobile.glb')
+        out=m.write(path);out['gait_identity']=gait_identity(path)
         # Exact prior actual Godot4.3 measurement is tied to the same original
         # AND baseline generated GLB bytes, not just species or an example.
         obs_path=Path(__file__).with_name('turkey_motion_observation.json')
@@ -420,19 +652,21 @@ def main():
             obs=json.loads(obs_path.read_text())
             base=obs.get('baseline',{}).get(lod,{})
             if (obs.get('source_sha256')==a.reference_sha256 and obs.get('engine')=='4.3.stable.official.77dcf97d8'
-                and base.get('sha256')==out['sha256'] and obs.get('sample_hz')==60):
+                and (base.get('sha256')==out['sha256'] or base.get('gait_identity')==out['gait_identity']) and obs.get('sample_hz')==60):
                 causes={k:v for k,v in base.get('gait',{}).items() if k in ('Walk','Run') and (v['min_toe_y_m']<-.0005 or v['max_adjacent_stance_slide_m']>.003)}
                 if causes:
                     before=a.output/'before_motion_repair';before.mkdir(exist_ok=True)
-                    path.rename(before/path.name)
+                    pre_sha=out['sha256'];pre_gait=out['gait_identity'];path.rename(before/path.name)
                     m.native_contact_observation=causes
-                    out=m.write(path);out['pre_repair_sha256']=base['sha256'];out['native_contact_observation_sha256']=sha(obs_path)
+                    out=m.write(path);out['gait_identity']=gait_identity(path);out['pre_repair_sha256']=pre_sha;out['pre_repair_gait_identity']=pre_gait;out['native_contact_observation_sha256']=sha(obs_path)
+                    out['repair_scope']='MOTION_KEYS_ONLY_NO_GEOMETRY_REBAKE'
                     out['repair_scope']='MOTION_KEYS_ONLY_NO_GEOMETRY_REBAKE'
                     post=obs.get('post_repair',{}).get(lod,{})
-                    if post.get('sha256')==out['sha256']:
-                        out['native_4_3_post_repair']=post['gait'];out['native_motion_result']='NATIVE_CONTACT_REMAINS_HOLD';out['observed_visual_hold']='FOLDED_FEATHER_PLATES_DO_NOT_FULLY_DEPLOY_DORSAL_SOURCE_MORPH_REQUIRED'
+                    if post.get('sha256')==out['sha256'] or post.get('gait_identity')==out['gait_identity']:
+                        out['native_4_3_post_repair']=post['gait'];out['native_motion_result']='NATIVE_CONTACT_REMAINS_HOLD'
+                        out['native_motion_evidence_scope']='EXACT_RIG_LEG_GEOMETRY_AND_GAIT_TRACKS_ONLY'
                     else:out['native_motion_result']='NATIVE_RECHECK_REQUIRED'
-        out['lod']=lod;rows.append(out)
+        out['source_projection_metrics']=m.projection_metrics();out['lod']=lod;rows.append(out)
     manifest={'schema':'sea-ledger-turkey-source-mesh-v1','status':'REVIEW_HOLD','species':'turkey','source_sha256':sha(a.reference),'source_panels':[{'bbox':v[2],'foreground_pixels':v[3]} for v in views],
               'outputs':rows,'geometry_produced':True,'hidden_surface_status':'SYMMETRICAL_INFERENCE_HOLD','source_semantics_verified':False,'native_render_verified':False,'visual_approval':False,'production_activation':False}
     with (a.output/'manifest.json').open('x') as f:json.dump(manifest,f,indent=2)

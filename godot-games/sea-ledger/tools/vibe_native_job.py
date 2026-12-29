@@ -161,9 +161,54 @@ def turkey_geometry_reference(job,ref):
         or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
         or any(data.get(k) is not False for k in ("source_semantics_verified","geometry_produced","visual_approval","production_activation"))):
         raise ValueError("invalid canonical original receipt")
-    if any((GAME/p).exists() for p in ("assets/animals/turkey.glb","assets/beasts/turkey.glb")):
-        raise ValueError("existing live turkey model; do not duplicate")
+    for name in ("assets/animals/turkey.glb","assets/beasts/turkey.glb"):
+        p=GAME/name
+        existing=subprocess.run(["git","-C",str(ROOT),"ls-tree","HEAD","--",p.relative_to(ROOT).as_posix()],capture_output=True,text=True,timeout=10)
+        if p.exists() or existing.stdout.strip():raise ValueError("existing live turkey model; do not duplicate")
     return receipt,data
+
+TURKEY_TARGET43_SHA="6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd"
+def turkey_target43():
+    name=os.environ.get("VIBE_GODOT43_BIN") or shutil.which("godot")
+    if not name:return None
+    p=Path(name).resolve()
+    if not p.is_file() or digest(p)!=TURKEY_TARGET43_SHA:return None
+    result=subprocess.run([str(p),"--version"],capture_output=True,text=True,timeout=15)
+    return p if result.returncode==0 and result.stdout.startswith("4.3.stable.official.77dcf97d8") else None
+
+def turkey_native_probe(exe,stage,results,out):
+    """Optional exact engine in owned disposable fixture; not native renderer/approval."""
+    if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE"}
+    fixture=stage/"native43_fixture";fixture.mkdir()
+    (fixture/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated Turkey Source Review"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+    for row in results:
+        p=within(out,row["candidate"]);shutil.copyfile(p,fixture/p.name)
+        if digest(fixture/p.name)!=row["sha256"]:raise ValueError("native fixture candidate hash mismatch")
+        # Two authored LODs: no redundant importer LOD reduction; preserve
+        # source 60Hz motion and explicit reset tracks for all animal clips.
+        (fixture/(p.name+".import")).write_text(
+            '[remap]\nimporter="scene"\ntype="PackedScene"\n[deps]\nsource_file="res://'+p.name+
+            '"\n[params]\nmeshes/generate_lods=false\nanimation/fps=60\nanimation/remove_immutable_tracks=false\n')
+    script=fixture/"motion.gd";shutil.copyfile(GAME/"tools/birds/turkey_native_motion.gd",script)
+    env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+    logs=[];all_output=[]
+    for name,args in (("import",["--headless","--path",str(fixture),"--editor","--import","--quit"]),
+                      ("motion",["--headless","--path",str(fixture),"--script",str(script)])):
+        try:result=subprocess.run([str(exe),*args],capture_output=True,text=True,timeout=90,env=env)
+        except subprocess.TimeoutExpired:raise ValueError("exact turkey native probe timeout")
+        raw=result.stdout+"\n"+result.stderr;log=stage/(name+"_43.log");log.write_text(raw)
+        logs.append({"artifact":log.relative_to(out).as_posix(),"sha256":digest(log),"exit_code":result.returncode})
+        all_output.append(raw)
+    rows=[json.loads(line) for line in all_output[-1].splitlines() if line.startswith("{")]
+    metrics_pass=(len(rows)==2 and all(x["exit_code"]==0 for x in logs)
+        and all(r.get("joints")==79 and len(r.get("clips",[]))==12 and r.get("skinned_meshes")==4
+                and r["transitions"]["Fly_Glide"]["morph_end"]>.999 and r["transitions"]["Fly_Land"]["morph_end"]<.001
+                and all(g["min_toe_y_m"]>=-.0005 and g["max_adjacent_stance_slide_m"]<=.003 for g in r["gait"].values()) for r in rows)
+        and not any("WARNING:" in v or "ERROR:" in v for v in all_output))
+    return {"status":"NATIVE43_TECHNICAL_MOTION_PASS" if metrics_pass else "HOLD_NATIVE43_MOTION_OR_IMPORT_WARNING",
+            "import_profile":{"animation_fps":60,"generate_lods":False,"remove_immutable_tracks":False},
+            "engine_sha256":TURKEY_TARGET43_SHA,"logs":logs,"metrics":rows,
+            "native_render_verified":False,"visual_approval":False,"production_activation":False}
 
 def turkey_geometry(job,ref,out,report,timeout,life,jobpath):
     if job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("turkey geometry is game candidate only")
@@ -205,25 +250,45 @@ def turkey_geometry(job,ref,out,report,timeout,life,jobpath):
             if digest(before)!=row["pre_repair_sha256"] or digest(obs)!=row.get("native_contact_observation_sha256"):
                 raise ValueError("motion repair evidence changed")
             repaired={"pre_repair_candidate":before.relative_to(out).as_posix(),"pre_repair_sha256":digest(before),
+                      "pre_repair_gait_identity":row.get("pre_repair_gait_identity"),"gait_identity":row.get("gait_identity"),
                       "native_contact_observation_sha256":digest(obs),"repair_scope":row["repair_scope"],
                       "native_motion_result":row.get("native_motion_result","NATIVE_RECHECK_REQUIRED")}
             post=row.get("native_4_3_post_repair")
             if post is not None:
-                if read_json(obs).get("post_repair",{}).get(lod)!={"sha256":m["sha256"],"gait":post}:
-                    raise ValueError("native motion result SHA mismatch")
+                from birds.turkey_native_mesh import gait_identity
+                measured=read_json(obs);previous=measured.get("baseline",{}).get(lod,{})
+                after=measured.get("post_repair",{}).get(lod,{})
+                if (after.get("gait")!=post or gait_identity(before)!=row.get("pre_repair_gait_identity")
+                    or gait_identity(p)!=row.get("gait_identity") or previous.get("gait_identity")!=row.get("pre_repair_gait_identity")
+                    or after.get("gait_identity")!=row.get("gait_identity")):
+                    raise ValueError("native contact evidence gait identity mismatch")
                 repaired["native_4_3_post_repair"]=post
                 if row.get("observed_visual_hold"):repaired["observed_visual_hold"]=row["observed_visual_hold"]
                 if any(x["min_toe_y_m"]<-.0005 or x["max_adjacent_stance_slide_m"]>.003 for x in post.values()):
                     m["measured_issues"].append("native interpolated foot contact HOLD after one repair")
-        results.append({**m,"candidate":p.relative_to(out).as_posix(),"attempts":1,"motion_recipe_attempts":motion,**repaired})
+        projection=row.get("source_projection_metrics",{})
+        keys=("side_folded","front_folded","dorsal_deployed")
+        if any(k not in projection or not 0<=projection[k].get("iou",-1)<=1 for k in keys):
+            raise ValueError("missing measured source projection metrics")
+        if any(projection[k].get("major_candidate_components")!=1 for k in keys):
+            m["measured_issues"].append("source silhouette gap/fragment HOLD")
+        if row.get("dorsal_morph_count")!=1 or row.get("dorsal_corrective_feathers")!=26 or row.get("dorsal_corrective_tail_feathers")!=14:
+            raise ValueError("missing measured dorsal corrective morphology")
+        results.append({**m,"candidate":p.relative_to(out).as_posix(),"attempts":1,"motion_recipe_attempts":motion,
+                        "source_projection_metrics":projection,"dorsal_weighted_atlas_fraction":row["dorsal_weighted_atlas_fraction"],
+                        "dorsal_morph_count":row["dorsal_morph_count"],**repaired})
     if sorted(x["lod"] for x in results)!=["mobile","pc"]:raise ValueError("missing authored turkey LOD")
+    probe=turkey_native_probe(turkey_target43(),stage,results,out)
     ports=[k for k,p in life["ports"].items() if any("turkey" in p.get(f,[]) for f in ("common","rare"))]
     report.update(status="REVIEW_HOLD",reason="SOURCE_BOUND_TURKEY_GEOMETRY_HOLD: hidden surfaces, motion/contact, visual and exact runtime acceptance required",
                   outputs=results,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=digest(manifest),
                   source_panels=actual["source_panels"],geometry_produced=True,hidden_surface_status=actual["hidden_surface_status"],
+                  native_43_motion_proof=probe,
                   runtime_candidate_mapping={"existing_hunting_species":"turkey","existing_hunting_ports":sorted(ports),
                     "runtime_pc_target":"res://assets/animals/turkey.glb","mobile_candidate":"turkey_mobile.glb",
-                    "runtime_registration":False,"asset_ready_changed":False},
+                    "runtime_registration":False,"asset_ready_changed":False,
+                    "required_import_profile":{"animation_fps":60,"generate_lods":False,"remove_immutable_tracks":False},
+                    "mobile_runtime_selector_verified":False},
                   source_semantics_verified=False)
 
 def run(job,jobpath,out,report,timeout):

@@ -111,41 +111,73 @@ The optional outfit adoption and repair planner need their exact existing
 history/current source/runner inputs; their autonomous scheduling remains
 separate from this source-only composition.
 
-## Canonical original folder discovery and source-bound turkey geometry (review only)
+## Canonical original discovery, source-specialized native candidate lane
 
 The same common worker accepts `--discover --history-dir <external-dir>`.
 It scans direct-child `tools/birds/references/*_reference.png` and
-`tools/fish/references/*_reference.png` in the current exact committed
-checkout, pairs each with exactly one canonical receipt, verifies source
-bytes/Git blob/origin and existing specialist route, skips existing exact
-runtime models, and emits ordinary bounded jobs automatically. Missing
-receipt, unsupported species, uncommitted/tampered input, or ambiguous
-authority is HOLD, not a generic fallback or a live game placement.
-Existing ledger dedup verifies final and retained review artifacts.
-Maximum 256 entries/family, 64 jobs, 4 workers; no new schedule, paid API,
-or mandatory check. An original producer must supply the provenance sidecar
-automatically. This is the common queue intake, not a new worker.
+`tools/fish/references/*_reference.png` in the exact committed checkout,
+pairs each with one canonical source receipt, checks source SHA/Git blob/origin
+and installed specialist, skips existing exact runtime files (including
+sparse-checkout Git-tree records), and emits ordinary bounded jobs.
+Missing/ambiguous/tampered receipts, unsupported species and absent adapters
+are HOLD; no substitute images or arbitrary spawn locations. The existing
+ledger dedup verifies all retained candidate and proof artifact hashes.
+Maximum 256 entries/family, 64 jobs, 4 workers.
 
-The canonical turkey original (1536x1024; SHA-256
-`1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24`)
-is measured as three distinct components, no destructive half-image crop.
-The specialized candidate builds a continuous silhouette loft with source
-texture, independently articulated folded feathers, fused skinned leg chains,
-79 galliform joints and 12 clips. Both authored LODs stay below current
-16k/6k triangle budgets. The actual 4.3 headless pose probe is
-`tools/birds/turkey_native_motion.gd` (copy into a disposable fixture project
-alongside `turkey.glb` and `turkey_mobile.glb`; execute with the exact official
-Godot 4.3). It is not a real renderer or full game. Actual prior native
-foot-contact evidence is hash-bound to the exact baseline GLB; one repair
-changes only Walking/Running animation sampling 33 -> 97 keys, retains
-baseline bytes and records the result. The exact post-repair contact
-measurements and visual wing deployment defect remain HOLD. No blind replay.
+The exact canonical turkey source is 1536x1024, SHA-256
+`1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24`.
+It uses source-native component masks, continuous loft and source texture,
+direct normal-dependent dorsal projection, articulated folded feathers,
+26 primary/covert corrective feathers, 14 corrective tail feathers and two
+continuous wing roots. The exact dorsal measured target is inverse-skinned
+into one smoothly animated fold/deployment morph. Both authored LODs use
+79 joints, 12 clips and four material draws; PC 14,136/mobile 5,440 triangles.
+Final actual candidate SHA PC `a8590ae77f9c813b74168da9ee6c791e08a3c436a11c647093f3590706bbcac5`,
+mobile `3a3b1e9b467a020385feb2b26fc09eedfc8a45133c53feac3fb1228332387465`.
+Actual side/front/dorsal geometric IoU PC .8177/.7393/.8666 and
+mobile .8085/.7306/.8627; one major projection component in each view.
+The actual measured rest topology has zero boundary/nonmanifold/degenerate/
+invalid normal counts, not proof of no self-intersection or printability.
+Source dorsal color is projected directly on upper-facing loft surfaces
+rather than stretching the side texture.
 
-The current runtime already knows `turkey` in 37 hunting ports and checks
-model existence at `res://assets/animals/turkey.glb`; do NOT copy a review
-candidate there. The candidate receipt reports that existing mapping only.
-The producer never writes game assets, readiness data, or arbitrary spawn
-locations. Three views are not a complete reconstruction of the unseen
-rear/ventral anatomy. Real mesh flight visuals still fail; specialized
-dorsal corrective morph and exact native/render approval are needed before
-any registration. The existing 768x512 rig-only route remains unchanged.
+The existing exact 4.3 headless proof is optional from the common worker
+when the known official executable is installed (SHA-256
+6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd).
+The proof imports both authored LODs with per-asset animation/fps=60,
+generate_lods=false and remove_immutable_tracks=false. This removes the prior
+Godot automatic-LOD warning and preserves explicit animation reset tracks.
+Native morph weights 0 -> 1 -> 0 across takeoff/glide/land;
+wingtip span .274 -> 1.218 -> .274 m. The one exact native-contact learning
+repair changes Walk/Run 33 -> 97 keys and preserves the baseline candidate.
+Actual latest 60Hz stance drift Walk .656 mm, Run .597 mm; toe penetration
+1.635/0.627 mm still exceeds the proposed .5mm threshold. Current
+`REVIEW_HOLD` is intentional. Native headless technical proof, independent
+real model renders and source-mask geometry are not visual production
+approval. Hidden ventral/rear anatomy, head/profile and surface quality need
+further calibrated review.
+
+Existing turkey hunting mapping already covers 37 ports and runtime loader
+checks file existence at `res://assets/animals/turkey.glb`; the stage reports
+this target only and does not copy it into the game. Existing 768x512 rig-only
+handoff remains unchanged. Independent stingray source specialist shares the
+same batch worker with exact committed source/receipt and current recipe/
+runner identity. Real combined fixture `--discover --workers 2` produced
+turkey and stingray REVIEW_HOLD; second same run verified duplicate
+artifacts, and unsupported/receipt-missing/tampered input did not bake.
+Ray ventral and real native rendering remain HOLD.
+
+The optional existing Sea Ledger native-source workflow lane is a narrow
+main source/recipe diff and existing 15-minute recovery trigger (no new
+schedule). It plans exact source+recipe+runner identity without installing
+dependencies, reads compact immutable previous HOLD receipts in the existing
+Concepts release, downloads the verified official engine only for pending
+sources, invokes the same common queue, then stores a compact exact terminal
+receipt. A source or maker recipe change creates a new key; a corrupted
+terminal is HOLD, not a blind duplicate execution. Missing-source scanner
+output in the source lane is a read-only Git tree inventory, not authority to
+regenerate original art. The lane's adoption gate refuses even forged positive
+flags until an actual independent render/semantic/native verification contract
+is installed. It does not copy game files, GLBs, change readiness or invoke a
+new publisher for HOLD candidates. Existing approved publisher remains
+unchanged. No auto live promotion is claimed.

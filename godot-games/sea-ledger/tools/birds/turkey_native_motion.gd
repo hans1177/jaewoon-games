@@ -21,7 +21,11 @@ func run():
     var sk:Skeleton3D=n.find_children("*","Skeleton3D",true,false)[0]
     var meshes=n.find_children("*","MeshInstance3D",true,false)
     assert(sk.get_bone_count()==79 and ap.get_animation_list().size()==12 and meshes.size()==4)
-    for m in meshes:assert(m.skin!=null)
+    var morph:MeshInstance3D=null
+    for m in meshes:
+      assert(m.skin!=null)
+      if m.mesh.get_blend_shape_count()>0:morph=m
+    assert(morph!=null and morph.mesh.get_blend_shape_count()==1)
     var il=sk.find_bone("wing_tip_L")
     var ir=sk.find_bone("wing_tip_R")
     var loops={}
@@ -63,17 +67,28 @@ func run():
     var idle=bone_positions(sk)
     var idle_span=idle[il].distance_to(idle[ir])
     var previous=idle
+    assert(absf(morph.get_blend_shape_value(0))<.001)
     var transitions={}
     for clip in ["Walk","Run","Fly_Takeoff","Fly_Glide","Fly_Flap","Fly_Land","Idle"]:
       ap.play(clip,.2,1.0)
       var mx=0.0
+      var min_weight=1.0
+      var max_weight=0.0
+      var prev_weight=morph.get_blend_shape_value(0)
+      var max_weight_step=0.0
       var nsteps=ceil(ap.get_animation(clip).length*60)
       for i in range(nsteps):
         ap.advance(1.0/60)
         var pp=bone_positions(sk)
         mx=maxf(mx,max_jump(previous,pp))
         previous=pp
-      transitions[clip]={"max_step_60hz":mx,"wingtip_span_at_end":previous[il].distance_to(previous[ir])}
+        var w=morph.get_blend_shape_value(0)
+        min_weight=minf(min_weight,w)
+        max_weight=maxf(max_weight,w)
+        max_weight_step=maxf(max_weight_step,absf(w-prev_weight))
+        prev_weight=w
+      transitions[clip]={"max_step_60hz":mx,"wingtip_span_at_end":previous[il].distance_to(previous[ir]),"morph_min":min_weight,"morph_max":max_weight,"morph_end":morph.get_blend_shape_value(0),"morph_max_step":max_weight_step}
+    assert(transitions["Fly_Glide"].morph_end>.999 and transitions["Fly_Land"].morph_end<.001 and transitions["Idle"].morph_end<.001)
     print(JSON.stringify({"asset":name,"joints":sk.get_bone_count(),"skinned_meshes":meshes.size(),"clips":ap.get_animation_list(),"idle_span":idle_span,"loops":loops,"gait":gait,"transitions":transitions}))
     n.free()
   await process_frame
