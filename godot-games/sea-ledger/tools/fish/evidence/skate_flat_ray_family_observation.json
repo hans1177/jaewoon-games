@@ -4,7 +4,7 @@
   "source_commit": "76c510a24aaa07b77b15420cedb8498bd5d1c366",
   "source_git_blob": "c2a78b8a63a9722a223c6590b61348beb31ec5e0",
   "source_sha256": "2da0a23c3abb69db5d48a571c8a15e88c1daea07e284e00104ad9ae2cc5776a1",
-  "producer_sha256": "6e9eaf60bddafc56d534d9644c61ece5d4af489951b01a50c00edd0068a0a92c",
+  "producer_sha256": "7a208f4ca3de74dee4c735cac620a61c0b4ed871b85f744d5803ad83688f651d",
   "profile_sha256": "2d3c96c5b9d58a1c6757594cd5e30df0ee061ea625b6c03ed61abbfc82073440",
   "dependency_git_blobs": {
     "flat_ray_generator.py": "d064051a91190e5c184f3a65baa84e0ce0aecb72",
@@ -467,5 +467,12 @@
   "production_activation": false,
   "visual_approval": false,
   "source_semantics_verified": false,
-  "stage_hook_status": "Producer identity/run interface included; common dispatcher integration not yet this draft"
+  "stage_hook_status": "Producer identity/run interface included; common dispatcher integration not yet this draft",
+  "lazy_import_verified": {
+    "command": "python -S -c import flat_ray_family and confirm no numpy/PIL/scipy/core/GLB modules loaded",
+    "standard_library_only_import": true,
+    "pc_model_byte_identical": true,
+    "mobile_model_byte_identical": true,
+    "change": "defer production dependencies until produce(); package-relative shared stage import fallback"
+  }
 }

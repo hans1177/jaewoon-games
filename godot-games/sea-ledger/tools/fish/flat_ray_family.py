@@ -4,11 +4,21 @@ Separate module preserves original stingray producer/cache bytes. No activation.
 """
 import argparse, hashlib, json, math
 from pathlib import Path
-import numpy as np
-from PIL import Image
-from scipy.ndimage import binary_closing,binary_fill_holes,label,distance_transform_edt
-import flat_ray_generator as core
-from fish_gltf import GLB
+def _load_producer_dependencies():
+    # Planning/identity imports this module before bounded dependencies exist.
+    global np, Image, binary_closing, binary_fill_holes, label, distance_transform_edt, core, GLB
+    import numpy as np
+    from PIL import Image
+    from scipy.ndimage import binary_closing,binary_fill_holes,label,distance_transform_edt
+    import flat_ray_generator as core
+    from fish_gltf import GLB
+
+def _stage_shared():
+    try:
+        from . import flat_ray_stage as shared
+    except ImportError:
+        import flat_ray_stage as shared
+    return shared
 
 def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -105,6 +115,7 @@ def primitive(g,geom,mat):
     return {"attributes":att,"indices":g.acc(t.reshape(-1).astype("<u2"),"SCALAR",5123,34963),"material":mat}
 
 def produce(reference,out,species,lod,profiles):
+    _load_producer_dependencies()
     data=json.loads(Path(profiles).read_text())
     if data["schema"]!="sea-ledger-flat-ray-family-profile-v1":raise ValueError("profile schema")
     profile=data["profiles"][species]
@@ -140,7 +151,7 @@ def produce(reference,out,species,lod,profiles):
 
 def identity(job,jobpath,source_commit):
     """Existing batch's exact-source identity hook; does not mutate the queue."""
-    import flat_ray_stage as shared
+    shared=_stage_shared()
     native=shared.native;game=shared.GAME
     species=job.get("species")
     if job.get("kind")!="missing_knowledge" or job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("family candidate only")
@@ -163,7 +174,7 @@ def identity(job,jobpath,source_commit):
     return {"recipe_family":"flat_ray_family_observed_ventral","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"implementation":binds["tools/fish/flat_ray_family.py"]["sha256"],"recipe_sources":binds,"target_43_sha256":shared.TARGET_43_SHA if shared.engine() else None}
 
 def stage_produce(ref,stage,species,profiles):
-    import flat_ray_stage as shared
+    shared=_stage_shared()
     stage.mkdir(exist_ok=False)
     (stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated data-driven flat-ray candidate"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
     exe=shared.engine();rows=[]
@@ -183,7 +194,7 @@ def stage_produce(ref,stage,species,profiles):
 
 def run(job,jobpath,out,report,key,timeout):
     import shutil
-    import flat_ray_stage as shared
+    shared=_stage_shared()
     native=shared.native;ref=native.validate_reference(job,jobpath);copy=out/"original_reference.png";shutil.copyfile(ref,copy)
     if digest(copy)!=key["reference_sha256"]:raise ValueError("family retained input changed")
     species=job["species"];stage=out/"ray_stage"
