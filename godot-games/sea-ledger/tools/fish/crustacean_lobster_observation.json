@@ -1,0 +1,560 @@
+{
+  "schema": "sea-ledger-crustacean-native-observation-v1",
+  "source_commit": "e5c2b1156f9b70adfe83ddd9cc08457b824bbf01",
+  "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+  "source_git_blob": "d8356dcacde451d2e7800b5ec2bafe523f208293",
+  "receipt_blob": "ed3568e14bdc90e235cc19f4ba5ff6092db2202c",
+  "producer_blob": "9fd2264d497de39bf34f08bd831b8e35d0f841d1",
+  "probe_blob": "591533c9ac11c8aed91a9f22b238438488eb0f02",
+  "native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "pc": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "pc",
+      "glb_sha256": "4b195e2ff639ca507d94736e95c7fae3c4351f598c4736bd7bebd6ac3157de0a",
+      "triangles": 5600,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000505873002111912,
+          "min_motion_combined_m": 0.00856443122029305,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000511772639583796,
+          "min_motion_combined_m": 0.0190233457833529,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1550028
+  },
+  "mobile": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v1",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "mobile",
+      "glb_sha256": "78efc5e38d20ab2b1cbeda18e14a62d26f3d37dd9fc1207abacecae82fd4f616",
+      "triangles": 3600,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000505873002111912,
+          "min_motion_combined_m": 0.00856443122029305,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000511772639583796,
+          "min_motion_combined_m": 0.0190233457833529,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1474020
+  },
+  "pc_repair": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v2",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "pc",
+      "glb_sha256": "b8ab78f2058c62d9de6931ba27913e2b34ed91ca9cf22bc6e0d0501cc8d90eeb",
+      "triangles": 25920,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "root_attachments": [
+        {
+          "source_xy": [
+            567,
+            260
+          ],
+          "old_nearest_vertex_distance_m": 0.004428921085634697,
+          "anchor_offset_inward_m": 0.001547212741751993,
+          "source_to_anchor_m": 0.004178291600117216
+        },
+        {
+          "source_xy": [
+            680,
+            253
+          ],
+          "old_nearest_vertex_distance_m": 0.0068388128812326135,
+          "anchor_offset_inward_m": 0.001547212741751994,
+          "source_to_anchor_m": 0.007926370879190089
+        },
+        {
+          "source_xy": [
+            729,
+            257
+          ],
+          "old_nearest_vertex_distance_m": 0.005807432723220498,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.007165749518230523
+        },
+        {
+          "source_xy": [
+            774,
+            269
+          ],
+          "old_nearest_vertex_distance_m": 0.005407413420923768,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.006702186278569015
+        },
+        {
+          "source_xy": [
+            573,
+            469
+          ],
+          "old_nearest_vertex_distance_m": 0.0057779985790539405,
+          "anchor_offset_inward_m": 0.0015472127417519893,
+          "source_to_anchor_m": 0.006767447236028655
+        },
+        {
+          "source_xy": [
+            675,
+            475
+          ],
+          "old_nearest_vertex_distance_m": 0.008667598801087329,
+          "anchor_offset_inward_m": 0.0015472127417519939,
+          "source_to_anchor_m": 0.009592394386217389
+        },
+        {
+          "source_xy": [
+            727,
+            468
+          ],
+          "old_nearest_vertex_distance_m": 0.006334871271717889,
+          "anchor_offset_inward_m": 0.0015472127417519917,
+          "source_to_anchor_m": 0.007693560687532657
+        },
+        {
+          "source_xy": [
+            779,
+            455
+          ],
+          "old_nearest_vertex_distance_m": 0.006554005222946486,
+          "anchor_offset_inward_m": 0.0015472127417519943,
+          "source_to_anchor_m": 0.007671177119520945
+        },
+        {
+          "source_xy": [
+            518,
+            277
+          ],
+          "old_nearest_vertex_distance_m": 0.0038336913263667407,
+          "anchor_offset_inward_m": 0.0015472127417519887,
+          "source_to_anchor_m": 0.0029473991561016757
+        },
+        {
+          "source_xy": [
+            524,
+            452
+          ],
+          "old_nearest_vertex_distance_m": 0.004328363262332256,
+          "anchor_offset_inward_m": 0.0015472127417519945,
+          "source_to_anchor_m": 0.004889574447597859
+        }
+      ],
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000545122951734811,
+          "min_motion_combined_m": 0.00859898887574673,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.00052172364667058,
+          "min_motion_combined_m": 0.0188005063682795,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 2322348
+  },
+  "mobile_repair": {
+    "receipt": {
+      "schema": "sea-ledger-crustacean-candidate-v2",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "asset_key": "zoo_lobster",
+      "lod": "mobile",
+      "glb_sha256": "6a6c8f8ef611d8e58b688056ae902471a09b2b6abf64aef69ce0770dc7840df3",
+      "triangles": 11040,
+      "parts": 60,
+      "bones": 59,
+      "walking_pairs": 4,
+      "claws": 2,
+      "abdomen_segments": 6,
+      "fan_paddles": 5,
+      "long_antennae": 2,
+      "root_attachments": [
+        {
+          "source_xy": [
+            567,
+            260
+          ],
+          "old_nearest_vertex_distance_m": 0.007285341808941112,
+          "anchor_offset_inward_m": 0.0015472127417519928,
+          "source_to_anchor_m": 0.007543619049756291
+        },
+        {
+          "source_xy": [
+            680,
+            253
+          ],
+          "old_nearest_vertex_distance_m": 0.008571451656882653,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.009178592207419853
+        },
+        {
+          "source_xy": [
+            729,
+            257
+          ],
+          "old_nearest_vertex_distance_m": 0.008060699748630799,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008689635375162874
+        },
+        {
+          "source_xy": [
+            774,
+            269
+          ],
+          "old_nearest_vertex_distance_m": 0.00825681124188282,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008723968645335594
+        },
+        {
+          "source_xy": [
+            573,
+            469
+          ],
+          "old_nearest_vertex_distance_m": 0.01096153881316609,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.010968171749371203
+        },
+        {
+          "source_xy": [
+            675,
+            475
+          ],
+          "old_nearest_vertex_distance_m": 0.009823113276207527,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.010585747983846776
+        },
+        {
+          "source_xy": [
+            727,
+            468
+          ],
+          "old_nearest_vertex_distance_m": 0.00793536047943484,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.008643018112233804
+        },
+        {
+          "source_xy": [
+            779,
+            455
+          ],
+          "old_nearest_vertex_distance_m": 0.009194206758046879,
+          "anchor_offset_inward_m": 0.0015472127417519924,
+          "source_to_anchor_m": 0.00977536702529609
+        },
+        {
+          "source_xy": [
+            518,
+            277
+          ],
+          "old_nearest_vertex_distance_m": 0.004044095905687078,
+          "anchor_offset_inward_m": 0.0015472127417519908,
+          "source_to_anchor_m": 0.0037734983519867632
+        },
+        {
+          "source_xy": [
+            524,
+            452
+          ],
+          "old_nearest_vertex_distance_m": 0.009928813610406631,
+          "anchor_offset_inward_m": 0.0015472127417519926,
+          "source_to_anchor_m": 0.010842508315706498
+        }
+      ],
+      "individual_parts_watertight": true,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Antenna_Scan",
+        "Claw_Display",
+        "Tail_Flex",
+        "Alert"
+      ],
+      "source_conflict": "Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.",
+      "visual_approval": false,
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "REVIEW_HOLD"
+    },
+    "native": {
+      "bones": 59,
+      "engine": "4.3-stable (official)",
+      "failures": 0,
+      "rows": [
+        {
+          "clip": "Walk",
+          "driven_bones": 8,
+          "max_step_m": 0.000534127349965274,
+          "min_motion_combined_m": 0.00929292943328619,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Antenna_Scan",
+          "driven_bones": 2,
+          "max_step_m": 0.000778633635491133,
+          "min_motion_combined_m": 0.0568852946162224,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Claw_Display",
+          "driven_bones": 2,
+          "max_step_m": 0.000497680681291968,
+          "min_motion_combined_m": 0.0188144892454147,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Tail_Flex",
+          "driven_bones": 2,
+          "max_step_m": 0.00395580474287271,
+          "min_motion_combined_m": 0.06204604357481,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Idle",
+          "driven_bones": 2,
+          "max_step_m": 0.00026402305229567,
+          "min_motion_combined_m": 0.0244724620133638,
+          "pass": true,
+          "seam_distance_m": 0
+        },
+        {
+          "clip": "Alert",
+          "driven_bones": 2,
+          "max_step_m": 0.000946555403061211,
+          "min_motion_combined_m": 0.0130253788083792,
+          "pass": true,
+          "seam_distance_m": 0
+        }
+      ]
+    },
+    "bytes": 1756888
+  },
+  "render": {
+    "engine": "Blender 4.3.2 Cycles CPU",
+    "same_camera_lighting": true,
+    "previous_dorsal_sha256": "10625c810254a5b98d71c3399b0436078caca2a79302a0a3f1ae72e337e82765",
+    "previous_threequarter_sha256": "7a2876ff590a1d0de6fb9c888c046f19facf289cc9e246208af9b3dc8f7b645c",
+    "repaired_dorsal_sha256": "54a23b3b9d29a65f5b1bdb4cc9524b6adbc4df3e085a8a2118e4b927b5d4dc06",
+    "repaired_threequarter_sha256": "8399d65a7011aaa28b70f8ebe7717474d9fefbcee659b924a21203b751ab2ccc",
+    "visual": "Actual candidate renders. First proximal legs visible detached and angular palms/fan. Repaired matched view visibly attached and smoother. White/bright projected textures remain, teeth and hidden underside simplified, source lower-side extra limb excluded explicitly."
+  },
+  "limitations": [
+    "Source exact witnessed anatomical landmarks manually annotated; automatic deterministic generation and attachment repair only for this exact profile; no general species recognition claimed.",
+    "Actual headless Godot imports and named bone motion passed. Dummy renderer cleanup emits mesh_get_surface_count null, no actual Godot screenshot/native rendering/FPS claim.",
+    "No full mesh self-collision, ground contact, source silhouette match, or commercial grade proof. No game promotion, no active roster edits."
+  ],
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD"
+}
