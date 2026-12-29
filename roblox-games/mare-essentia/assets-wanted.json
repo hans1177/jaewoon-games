@@ -8974,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "b4c1862007ab072446d06758a0ef76c1edc0d649",
+     "sourceRevision": "f1d9f7800b9169f9241774367b20e9f88e920126",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8983,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "9c4fdef4152deea4a5f485d05a5d900b6de9f89071d360f649cba3462580e60b",
-       "8495ab9fa2dc06bb6e035a52f92fd5edd8d55f71a4563a0ba6646d22aa972318",
-       "3f26a8d227cb6b8f0d72ce6d79ed06d515e665118ea5a2990eff80828b70587c"
+       "b470c3bb36726557028421fdd92648efd387803d661d22dd4784fbe7a8c59578",
+       "138873f6bd44ef6b475e0880d6af2be287e35c0ef667fda2275de5a993c7f9c9",
+       "9609f3b7c078868bac59ff46759947381576b5c9017a62d281a49863b59b73f3"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "9c4fdef4152deea4a5f485d05a5d900b6de9f89071d360f649cba3462580e60b",
-      "8495ab9fa2dc06bb6e035a52f92fd5edd8d55f71a4563a0ba6646d22aa972318",
-      "3f26a8d227cb6b8f0d72ce6d79ed06d515e665118ea5a2990eff80828b70587c"
+      "b470c3bb36726557028421fdd92648efd387803d661d22dd4784fbe7a8c59578",
+      "138873f6bd44ef6b475e0880d6af2be287e35c0ef667fda2275de5a993c7f9c9",
+      "9609f3b7c078868bac59ff46759947381576b5c9017a62d281a49863b59b73f3"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9002,7 +9002,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b470c3bb36726557028421fdd92648efd387803d661d22dd4784fbe7a8c59578",
+       "bytes": 285114
+      },
+      {
+       "name": "rear.png",
+       "sha256": "138873f6bd44ef6b475e0880d6af2be287e35c0ef667fda2275de5a993c7f9c9",
+       "bytes": 274928
+      },
+      {
+       "name": "side.png",
+       "sha256": "9609f3b7c078868bac59ff46759947381576b5c9017a62d281a49863b59b73f3",
+       "bytes": 277258
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -9113,7 +9150,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
   "portImplementation": {
    "sharedFacilityPortSlotsDeferred": 518,
    "sharedFacilitySourcePolicy": "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY",
@@ -130914,7 +130951,7 @@
     }
    ]
   },
-  "buildingSourceFocus": false,
+  "buildingSourceFocus": true,
   "sceneCandidates": [
    {
     "name": "field_algiers_oasis",
@@ -137074,7 +137111,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52399575244",
+   "runId": "52412855106",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -137097,6 +137134,7 @@
    "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
    "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
