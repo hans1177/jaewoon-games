@@ -43,6 +43,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
+ "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py",
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
  "tools/beasts/ref/guineafowl_side.png","tools/beasts/ref/pheasant_side.png",
