@@ -101,22 +101,22 @@ def closed_metrics(p,t,where):
     m={"triangles":len(t),"boundary_edges":int(np.sum(ct==1)),"nonmanifold_edges":int(np.sum(ct>2)),"degenerate_faces":int(np.sum(np.linalg.norm(area,axis=1)<1e-12)),"signed_volume":vol}
     if any(m[k] for k in ("boundary_edges","nonmanifold_edges","degenerate_faces")):raise ValueError(where+" topology "+str(m))
     return p,t,norm,m
-def body(pr,lod):
+def body(pr,lod,params=body_params,umax=(1150-SIDE0)/SIDE_LENGTH,skin=axial_skin):
     n,m=(126,28) if lod=="pc" else (76,18)
-    umax=(1150-SIDE0)/SIDE_LENGTH;us=np.linspace(.0008,umax-.0008,n)
+    us=np.linspace(.0008,umax-.0008,n)
     p=[];uv=[];jo=[];we=[];t=[]
     for u in us:
-        yc,yr,xr=body_params(u,pr)
+        yc,yr,xr=params(u,pr)
         for k in range(m+1):
             a=2*math.pi*k/m;ss=math.sin(a);cc=math.cos(a)
             if k==m:ss=0.;cc=1.
-            p.append([xr*cc,yc+yr*ss,.5-u]);uv.append([u/umax,k/m]);j,w=axial_skin(float(u));jo.append(j);we.append(w)
+            p.append([xr*cc,yc+yr*ss,.5-u]);uv.append([u/umax,k/m]);j,w=skin(float(u));jo.append(j);we.append(w)
     for i in range(n-1):
         for k in range(m):
             a=i*(m+1)+k;b=a+m+1;t+= [[a,b,a+1],[a+1,b,b+1]]
     for i in (0,n-1):
         ring=[i*(m+1)+k for k in range(m)]
-        c=np.mean(np.asarray([p[k] for k in ring]),0);ci=len(p);p.append(c.tolist());uv.append([us[i]/umax,.5]);j,w=axial_skin(float(us[i]));jo.append(j);we.append(w)
+        c=np.mean(np.asarray([p[k] for k in ring]),0);ci=len(p);p.append(c.tolist());uv.append([us[i]/umax,.5]);j,w=skin(float(us[i]));jo.append(j);we.append(w)
         for a,b in zip(ring,ring[1:]+ring[:1]):t.append([ci,a,b] if i==0 else [ci,b,a])
     pos,tri,norm,metrics=closed_metrics(p,t,"body")
     # UV closing ring positions and joint weights exactly identical.
@@ -131,7 +131,7 @@ def outline(points,count):
     p=np.asarray(points,float);p=np.vstack([p,p[0]])
     ds=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];ds/=ds[-1]
     return CubicSpline(ds,p,axis=0,bc_type="periodic")(np.linspace(0,1,count,endpoint=False))
-def fin(name,points,project,normal,thickness,bone,pr,lod):
+def fin(name,points,project,normal,thickness,bone,pr,lod,contains=inside,skin=axial_skin,root_span=(.053,.035)):
     m,rings=(48,4) if lod=="pc" else (28,3)
     border=outline(points,m);center=np.mean(border,0);normal=np.asarray(normal,float)
     p=[];uv=[];jo=[];we=[];t=[];idx={}
@@ -159,15 +159,15 @@ def fin(name,points,project,normal,thickness,bone,pr,lod):
             a,b=last[k],last[(k+1)%m];c,d=edge[k],edge[(k+1)%m]
             pair=[[a,c,b],[b,c,d]];t.extend(pair if sign==1 else [z[::-1] for z in pair])
     pos,tri,norm,metrics=closed_metrics(p,t,name)
-    metrics["root_intersection_vertices"]=int(sum(inside(q,pr) for q in pos))
+    metrics["root_intersection_vertices"]=int(sum(contains(q,pr) for q in pos))
     if metrics["root_intersection_vertices"]<3:raise ValueError(name+" floating root footprint")
     # Skin root blend: anchored embedded vertices follow the body at their
     # longitudinal coordinate, outboard vertices interpolate to fin control.
     for i,q in enumerate(pos):
-        if inside(q,pr):
-            root_i,root_w=axial_skin(float(.5-q[2]));jo[i]=root_i;we[i]=root_w
+        if contains(q,pr):
+            root_i,root_w=skin(float(.5-q[2]));jo[i]=root_i;we[i]=root_w
         elif bone in (8,9): # pectorals; feather root blending prevents hinge seam
-            f=float(np.clip((abs(q[0])-.053)/.035,0,1));f=f*f*(3-2*f)
+            f=float(np.clip((abs(q[0])-root_span[0])/root_span[1],0,1));f=f*f*(3-2*f)
             jo[i]=[2,bone,0,0];we[i]=[1-f,f,0,0]
     return pos,tri,norm,np.asarray(uv),np.asarray(jo),np.asarray(we),metrics
 def bake(rgb,pr,out):
@@ -185,8 +185,8 @@ def bake(rgb,pr,out):
     p=out/"dolphin_body.png";Image.fromarray(image,"RGB").save(p)
     f=out/"dolphin_fins.png";Image.fromarray(rgb,"RGB").resize((1024,1024),Image.Resampling.LANCZOS).save(f)
     return p,f
-def motion(g,bones):
-    for name,(dur,cycles,amp,turn,pitch,loop) in CLIPS.items():
+def motion(g,bones,clips=CLIPS):
+    for name,(dur,cycles,amp,turn,pitch,loop) in clips.items():
         tt=np.linspace(0,dur,int(dur*30)+1,dtype=np.float32);ti=g.acc(tt,"SCALAR",5126,mm=True)
         an={"name":name,"samplers":[],"channels":[]}
         for bi,(b,pa,_) in enumerate(bones):
@@ -214,6 +214,30 @@ def motion(g,bones):
 def quat_mul(a,b):
     av,aw=np.asarray(a[:3]),a[3];bv,bw=np.asarray(b[:3]),b[3]
     return np.r_[aw*bv+bw*av+np.cross(av,bv),aw*bw-np.dot(av,bv)]
+def export_candidate(out,tex,fintex,profile,bones,body_mesh,fins,species,clips=CLIPS):
+    g=GLB("Sea Ledger independent cetacean measured loft and horizontal flukes");j=g.j
+    ti=g.tx(tex,"image/png");fi=g.tx(fintex,"image/png")
+    j["materials"]=[{"name":species.title()+" observed side and dorsal countershading","pbrMetallicRoughness":{"baseColorTexture":{"index":ti},"metallicFactor":0,"roughnessFactor":.39}},{"name":"Observed fin projections","pbrMetallicRoughness":{"baseColorTexture":{"index":fi},"metallicFactor":0,"roughnessFactor":.43}}]
+    j["nodes"].append({"name":profile["key"],"children":[1]})
+    for name,pa,origin in bones:
+        c=np.asarray(origin)-(np.asarray(bones[pa][2]) if pa is not None else 0)
+        j["nodes"].append({"name":name,"translation":c.tolist()})
+    for i,(_,pa,_) in enumerate(bones):
+        if pa is not None:j["nodes"][pa+1].setdefault("children",[]).append(i+1)
+    inv=np.tile(np.eye(4),(len(bones),1,1));inv[:,3,:3]=-np.asarray([b[2] for b in bones])
+    j["skins"].append({"joints":list(range(1,len(bones)+1)),"skeleton":1,"inverseBindMatrices":g.acc(inv.reshape(-1,16).astype("<f4"),"MAT4",5126)})
+    prim=[];metrics={"body":body_mesh[-1],**{name:mesh[-1] for name,mesh in fins}}
+    for mat,group in enumerate([[body_mesh],[m for _,m in fins]]):
+        offsets=np.cumsum([0]+[len(m[0]) for m in group[:-1]])
+        p=np.concatenate([m[0] for m in group]);t=np.concatenate([m[1]+o for m,o in zip(group,offsets)])
+        n=np.concatenate([m[2] for m in group]);uv=np.concatenate([m[3] for m in group]);jo=np.concatenate([m[4] for m in group]);we=np.concatenate([m[5] for m in group])
+        if not np.isfinite(p).all() or np.max(abs(we.sum(1)-1))>1e-6:raise ValueError("invalid weighted geometry")
+        att={"POSITION":g.acc(p.astype("<f4"),"VEC3",5126,34962,True),"NORMAL":g.acc(n.astype("<f4"),"VEC3",5126,34962),"TEXCOORD_0":g.acc(uv.astype("<f4"),"VEC2",5126,34962),"JOINTS_0":g.acc(jo.astype("u1"),"VEC4",5121,34962),"WEIGHTS_0":g.acc(we.astype("<f4"),"VEC4",5126,34962)}
+        prim.append({"attributes":att,"indices":g.acc(t.reshape(-1).astype("<u2"),"SCALAR",5123,34963),"material":mat})
+    j["meshes"].append({"name":"body and five attached anatomically distinct fins","primitives":prim})
+    j["nodes"].append({"name":species+" mesh","mesh":0,"skin":0});j["nodes"][0]["children"].append(len(j["nodes"])-1)
+    motion(g,bones,clips);glb=out/(profile["key"]+"_original.glb");g.save(glb)
+    return glb,metrics
 def produce(reference,out,species,lod):
     profile=PROFILES[species]
     if sha(reference)!=profile["sha"]:raise ValueError("exact original source mismatch")
@@ -242,28 +266,7 @@ def produce(reference,out,species,lod):
           ("fluke_l",fin("fluke_l",FLUKE_L,fluke_project,(0,1,0),.009,11,pr,lod)),
           ("fluke_r",fin("fluke_r",FLUKE_R,fluke_project,(0,1,0),.009,12,pr,lod))]
     out.mkdir(parents=True,exist_ok=False);tex,fintex=bake(rgb,pr,out)
-    g=GLB("Sea Ledger independent cetacean measured loft and horizontal flukes");j=g.j
-    ti=g.tx(tex,"image/png");fi=g.tx(fintex,"image/png")
-    j["materials"]=[{"name":"Dolphin observed side and dorsal countershading","pbrMetallicRoughness":{"baseColorTexture":{"index":ti},"metallicFactor":0,"roughnessFactor":.39}},{"name":"Observed fin projections","pbrMetallicRoughness":{"baseColorTexture":{"index":fi},"metallicFactor":0,"roughnessFactor":.43}}]
-    j["nodes"].append({"name":profile["key"],"children":[1]})
-    for name,pa,origin in bones:
-        c=np.asarray(origin)-(np.asarray(bones[pa][2]) if pa is not None else 0)
-        j["nodes"].append({"name":name,"translation":c.tolist()})
-    for i,(_,pa,_) in enumerate(bones):
-        if pa is not None:j["nodes"][pa+1].setdefault("children",[]).append(i+1)
-    inv=np.tile(np.eye(4),(len(bones),1,1));inv[:,3,:3]=-np.asarray([b[2] for b in bones])
-    j["skins"].append({"joints":list(range(1,len(bones)+1)),"skeleton":1,"inverseBindMatrices":g.acc(inv.reshape(-1,16).astype("<f4"),"MAT4",5126)})
-    prim=[];metrics={"body":body_mesh[-1],**{name:mesh[-1] for name,mesh in fins}}
-    for mat,group in enumerate([[body_mesh],[m for _,m in fins]]):
-        offsets=np.cumsum([0]+[len(m[0]) for m in group[:-1]])
-        p=np.concatenate([m[0] for m in group]);t=np.concatenate([m[1]+o for m,o in zip(group,offsets)])
-        n=np.concatenate([m[2] for m in group]);uv=np.concatenate([m[3] for m in group]);jo=np.concatenate([m[4] for m in group]);we=np.concatenate([m[5] for m in group])
-        if not np.isfinite(p).all() or np.max(abs(we.sum(1)-1))>1e-6:raise ValueError("invalid weighted geometry")
-        att={"POSITION":g.acc(p.astype("<f4"),"VEC3",5126,34962,True),"NORMAL":g.acc(n.astype("<f4"),"VEC3",5126,34962),"TEXCOORD_0":g.acc(uv.astype("<f4"),"VEC2",5126,34962),"JOINTS_0":g.acc(jo.astype("u1"),"VEC4",5121,34962),"WEIGHTS_0":g.acc(we.astype("<f4"),"VEC4",5126,34962)}
-        prim.append({"attributes":att,"indices":g.acc(t.reshape(-1).astype("<u2"),"SCALAR",5123,34963),"material":mat})
-    j["meshes"].append({"name":"body and five attached anatomically distinct fins","primitives":prim})
-    j["nodes"].append({"name":"dolphin mesh","mesh":0,"skin":0});j["nodes"][0]["children"].append(len(j["nodes"])-1)
-    motion(g,bones);glb=out/(profile["key"]+"_original.glb");g.save(glb)
+    glb,metrics=export_candidate(out,tex,fintex,profile,bones,body_mesh,fins,species)
     rec={"schema":"sea-ledger-cetacean-producer-v1","species":species,"asset_key":profile["key"],"source_sha256":sha(reference),"lod":lod,
          "panel_bounds":bounds,"measured_anchors":anchor,"geometry":metrics,"triangles":sum(m["triangles"] for m in metrics.values()),"bone_count":len(bones),
          "clips":list(CLIPS),"glb":glb.name,"glb_sha256":sha(glb),"textures":{"body":sha(tex),"fins":sha(fintex)},
