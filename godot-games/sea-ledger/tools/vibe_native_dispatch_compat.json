@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "45b366bba7734e091b98243114efea9571b109cb",
-      "sha256": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      "blob": "1df043747fff4444a0095b6e22501dc1651875ec",
+      "sha256": "ef0904f9bd9c9c78ff0e18b6e0732596a8577b205c7caa9ed81c6bb035f35ab7"
     },
     "families": {
       "stingray": {
@@ -76,8 +76,39 @@
           "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
           "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
         }
+      },
+      "wildduck": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "duck": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "goose": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "quail": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "guineafowl": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "pheasant": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "blue_whale": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "humpback": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "whale_shark": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c",
+        "nested_batch": {
+          "blob": "45b366bba7734e091b98243114efea9571b109cb",
+          "sha256": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+        }
       }
     },
-    "review": "Trusted committed bird maker SUPPORTED profile routing only, existing exact prior shared/nested batch identities preserved; newly supported source routes distinct. No registered recook, no live overwrite."
+    "review": "Exact additive trusted marine and wading profiles; previous unchanged marine/bird batch identities retained, no registered recook or live overwrite."
   }
 }
