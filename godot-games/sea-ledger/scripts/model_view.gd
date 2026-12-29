@@ -13,7 +13,26 @@ var sway_c := 0.0
 var sway_t := 0.0
 
 
-func show_model(path: String, px: int, fit_round_popup := false) -> bool:
+## Only existing discovered zoology IDs with an exact live fishing model registration.
+## No fallback/surrogate, candidate directory scan, or separate GLB registry.
+static func marine_specimen_path(id: String) -> String:
+	if not GameState.discovered.has(id) or not id.begins_with("zoo_"): return ""
+	var k: Dictionary = load("res://scripts/knowledge.gd").node(id)
+	if str(k.get("disc", "")) != "zoology": return ""
+	var exact := id + "_original"
+	var active: Dictionary = load("res://scripts/fishing_view.gd").MODEL
+	if not active.values().has(exact): return ""
+	var path := "res://assets/animals/%s.glb" % exact
+	return path if ResourceLoader.exists(path, "PackedScene") else ""
+
+func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false) -> bool:
+	var still := false
+	if marine_specimen:
+		var settings: Dictionary = L._load_settings()
+		still = bool(settings.get("reduce_motion", false)) or bool(settings.get("reduced_motion", false))
+		spin = 0.0 if still else 0.28
+		yaw = 0.0
+		mouse_exited.connect(func(): dragging = false)
 	# 교역품 3D 제작부 모델은 원화 정면이 +x → 처음에 정면이 카메라(+z)를 보게 돌려 둔다
 	if path.contains("goods3d_glb"):
 		sway = true
@@ -30,7 +49,7 @@ func show_model(path: String, px: int, fit_round_popup := false) -> bool:
 	vp = SubViewport.new()
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_2X if marine_specimen and px < 300 else Viewport.MSAA_4X
 	vp.size = Vector2i(px, px)
 	add_child(vp)
 	var env := WorldEnvironment.new()
@@ -55,6 +74,9 @@ func show_model(path: String, px: int, fit_round_popup := false) -> bool:
 	holder = Node3D.new()
 	vp.add_child(holder)
 	var n := ps.instantiate()
+	if not n is Node3D:
+		n.free()
+		return false
 	holder.add_child(n)
 	# 모델 크기에 맞춰 가운데 놓고 카메라 거리 맞추기
 	var box := AABB()
@@ -80,28 +102,29 @@ func show_model(path: String, px: int, fit_round_popup := false) -> bool:
 	var r := maxf(box.size.length() * 0.5, 0.01)
 	# 둥근 나무 진열대(상품은 돌고 받침은 그대로)
 	var rad := maxf(box.size.x, box.size.z) * 0.62
-	for part in [[rad, r * 0.10, 0.0, Color(0.24, 0.13, 0.07)], [rad * 1.03, r * 0.035, r * 0.10, Color(0.52, 0.36, 0.14)]]:
-		var disc := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = part[0]
-		cm.bottom_radius = part[0]
-		cm.height = part[1]
-		cm.radial_segments = 48
-		var dm := StandardMaterial3D.new()
-		dm.albedo_color = part[3]
-		dm.roughness = 0.6
-		cm.material = dm
-		disc.mesh = cm
-		disc.position.y = -box.size.y * 0.5 - float(part[2]) - float(part[1]) * 0.5
-		vp.add_child(disc)
+	if not marine_specimen:
+		for part in [[rad, r * 0.10, 0.0, Color(0.24, 0.13, 0.07)], [rad * 1.03, r * 0.035, r * 0.10, Color(0.52, 0.36, 0.14)]]:
+			var disc := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = part[0]
+			cm.bottom_radius = part[0]
+			cm.height = part[1]
+			cm.radial_segments = 48
+			var dm := StandardMaterial3D.new()
+			dm.albedo_color = part[3]
+			dm.roughness = 0.6
+			cm.material = dm
+			disc.mesh = cm
+			disc.position.y = -box.size.y * 0.5 - float(part[2]) - float(part[1]) * 0.5
+			vp.add_child(disc)
 	cam = Camera3D.new()
 	cam.fov = 35
 	cam.near = r * 0.01
 	cam.far = r * 50
 	vp.add_child(cam)
 	# 아직 트리 밖이라 look_at 대신 변환을 직접 만든다(look_at 은 트리 안에서만 동작)
-	cam.transform = Transform3D(Basis(), Vector3(0, r * 0.75, r * 2.95)).looking_at(Vector3(0, -r * 0.08, 0), Vector3.UP)
-	if fit_round_popup:
+	cam.transform = Transform3D(Basis(), Vector3(0, r * (0.18 if marine_specimen else 0.75), r * 2.95)).looking_at(Vector3(0, 0.0 if marine_specimen else -r * 0.08, 0), Vector3.UP)
+	if fit_round_popup and not marine_specimen:
 		# Move the camera in its up plane only; distance/FOV/stand stay unchanged.
 		var inv := cam.transform.affine_inverse()
 		var limit := tan(deg_to_rad(cam.fov * 0.5)) * 0.94
@@ -110,6 +133,20 @@ func show_model(path: String, px: int, fit_round_popup := false) -> bool:
 			var front := inv * Vector3(0, -box.size.y * 0.5 - float(part[1]), float(part[0]))
 			offset = minf(offset, front.y - front.z * limit)
 		cam.v_offset = offset
+	if marine_specimen:
+		# Keep the actual rig/clip. Never rewrite animation resources shared with fishing.
+		for node in n.find_children("*", "AnimationPlayer", true, false):
+			var player := node as AnimationPlayer
+			if still:
+				player.stop()
+				continue
+			for clip in ["Swim_Slow", "Swim_Idle", "Idle", "idle"]:
+				if player.has_animation(clip):
+					player.play(clip)
+					if player.get_animation(clip).loop_mode == Animation.LOOP_NONE:
+						player.animation_finished.connect(func(animation):
+							if animation == clip: player.play(clip))
+					break
 	return true
 
 
