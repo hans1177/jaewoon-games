@@ -9,6 +9,7 @@ import shutil
 import subprocess
 
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail")}
+FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 STATUS = "ASSET_REGISTERED_REVIEW_HOLD"
 
@@ -23,11 +24,23 @@ def asset_path(species):
 
 def source_paths(reg,species,commit):
     family="birds" if species=="quail" else "fish"
-    prefix="tools/"+family+"/references/"+species+"_reference"
+    prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
     if len(available)!=1:raise ValueError("exact one committed source receipt required")
     return prefix+".png",available[0],family
+
+
+def side_source(reg,species,commit,receipt):
+    rel="tools/fish/ref/"+species+".png"
+    p=reg.committed(rel,commit);d=receipt.get("conditioned_on",{})
+    if (receipt.get("source_kind")!="supplemental_dorsal_front_correction_v1"
+        or receipt.get("source_review")!="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"
+        or receipt.get("source_semantics_verified") is not False
+        or d.get("source_path")!="godot-games/sea-ledger/"+rel
+        or d.get("source_sha256")!=reg.sha(p) or d.get("source_git_blob")!=reg.lane.git("hash-object","--no-filters",str(p))
+        or d.get("source_bytes")!=p.stat().st_size):raise ValueError("exact original side lineage mismatch")
+    return reg.sha(p)
 
 
 def source(reg,species,commit):
@@ -41,6 +54,7 @@ def source(reg,species,commit):
             or d.get("project_original") is not True or d.get("source_origin") not in ("generated_original","user_original","CC0")
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
             raise ValueError("original fish receipt identity mismatch")
+        if species in FUSIFORM:side_source(reg,species,commit,d)
         cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
         if not any(x.get("id")==ASSET_ROUTES[species] and x.get("disc")=="zoology" for x in cat):
             raise ValueError("existing canonical zoology id missing")
@@ -61,6 +75,7 @@ def scope(reg,species,commit):
         "tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
         "tools/vibe_native_source_lane.py","scripts/model_view.gd","scripts/fishing_view.gd",
         "data/knowledge.json","data/life.json","assets/animals/zoo_herring_original.glb",raw,receipt]
+    if species in FUSIFORM:paths.append("tools/fish/ref/"+species+".png")
     values={r:reg.lane.git("hash-object","--no-filters",str(reg.committed(r,commit))) for r in paths}
     # The exact producer family tree is bound without copying additional files
     # during publishing. An intervening recipe/source change fails closed.
@@ -160,10 +175,15 @@ def stage(reg,j,plan_path,out,commit,registry):
         raise ValueError("exact asset intake identity mismatch")
     if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
         raise ValueError("existing registration or review model preserved")
+    side_sha=None
+    if sp in FUSIFORM:
+        _,receipt,_=source_paths(reg,sp,commit)
+        side_sha=side_source(reg,sp,commit,reg.native.read_json(reg.committed(receipt,commit)))
+        if job.get("side_source_sha256")!=side_sha:raise ValueError("native dual-source side lineage changed")
     metrics=geometry(reg,p)
     decision={"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":id,"candidate_sha256":reg.sha(p),
               "source_sha256":source_sha,"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
-              "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,
+              "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
               "visual_approval":False,"production_activation":False}
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
     runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True)
@@ -199,6 +219,9 @@ def verify(reg,stage,current,m):
         or decision.get("source_sha256")!=source(reg,sp,current) or decision.get("candidate_sha256")!=reg.sha(p)
         or decision.get("metrics")!=geometry(reg,p) or not proof_ok(reg,runtime,m["id"],reg.sha(p))):
         raise ValueError("asset-only technical proof changed")
+    if sp in FUSIFORM:
+        _,receipt,_=source_paths(reg,sp,current)
+        if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     expected={model:asset_path(sp),"native_knowledge_models.json":reg.REGISTRY,
               "registration_proof.json":"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
     if len(m["files"])!=3 or {f["local"]:f["path"] for f in m["files"]}!=expected:raise ValueError("asset-only path allowlist mismatch")
