@@ -21,6 +21,7 @@ def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
+EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-f]{64}\.json$")
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
@@ -30,7 +31,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd","tools/vibe_native_dispatch_compat.json",
  "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
  "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
- "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py",
+ "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py",
  "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
@@ -187,13 +188,121 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
+def lobster_teacher_bundle(stage,report):
+    """Exact existing stage outcome only; no user-provided measurements."""
+    from fish import vibe_correction_memory_live as memory
+    if (report.get("recipe_family")!="clawed_crustacean" or report.get("status")!="REVIEW_HOLD"
+        or report.get("production_activation") is not False or report.get("visual_approval") is not False):
+        raise ValueError("untrusted correction teacher scope")
+    source=batch.resolved_file(stage,report["original_reference_copy"])
+    manifest=batch.resolved_file(stage,report["stage_manifest"])
+    if native.digest(manifest)!=report["stage_manifest_sha256"]:raise ValueError("teacher stage manifest changed")
+    m=native.read_json(manifest);paths={rel:sha for rel,sha in batch.candidate_records(stage,report)}
+    base=manifest.parent;lods={}
+    for row in m["rows"]:
+        lod=row["lod"];files={}
+        for label,field in (("before","baseline"),("after","selected"),("receipt","repair_receipt")):
+            p=native.within(base,row[field]);rel=p.relative_to(stage).as_posix()
+            if native.digest(p)!=paths.get(rel):raise ValueError("teacher artifact not in exact verified candidate list")
+            files[label]=p
+        lods[lod]=files
+    return {"source":source,"controller":GAME/"tools/fish/crustacean_auto_repair.py","recipe":GAME/"tools/fish/crustacean_generator.py",
+        "observation":GAME/"tools/fish/crustacean_auto_repair_observation.json","lods":lods,"live_receipts":True}
+
+def learn_completed_lobster(stage,report,store):
+    """Actual current source loop contributes a content-addressed HOLD teacher."""
+    from fish import vibe_correction_memory_live as memory
+    bundle=lobster_teacher_bundle(stage,report)
+    teacher=memory.learn("lobster",bundle,store,repo=ROOT)
+    # Current exact source already had its one repair attempt. Make the same
+    # authoritative selection path explicitly reject a duplicate, rather than
+    # misreport learning as another successful production attempt.
+    check=memory.select_and_claim("lobster",bundle,store,source=bundle["source"],baseline_glb=bundle["lods"]["pc"]["before"],
+        family=teacher["family"],species=teacher["species"],lod="pc",measure_current=None,repo=ROOT)
+    if check.get("reason")!="KNOWN_SOURCE_REPAIR_ALREADY_ATTEMPTED":raise ValueError("current source memory dedup failed")
+    return Path(store)/teacher["record"],check
+
+def verify_remote_experience(record,raw,artifact):
+    """Compact recovery is not recipe authority: full artifacts still required
+    by select_and_claim before a different calibrated source may use it."""
+    from fish import vibe_correction_memory_live as memory
+    doc=json.loads(raw);hashes={a["sha256"] for a in record["artifacts"]}
+    if (artifact.get("kind")!="correction_experience" or artifact["sha256"]!=memory.sha(raw)
+        or doc.get("schema")!=memory.SCHEMA or doc.get("family")!="clawed_crustacean" or doc.get("species")!="lobster"
+        or doc.get("source_sha256")!=record["source_sha256"] or doc.get("status")!="MEASURED_REPAIR_HYPOTHESIS_REVIEW_HOLD"
+        or doc.get("requires_new_source_measurement") is not True or doc.get("max_attempts_per_identity")!=1
+        or any(doc.get(k) is not False for k in ("visual_approval","production_activation","game_accepted","native_render_verified"))
+        or sorted(doc.get("lods",{}))!=["mobile","pc"]):raise ValueError("invalid compact correction experience")
+    for lod in doc["lods"].values():
+        if any(lod.get(k) not in hashes for k in ("baseline_sha256","candidate_sha256","receipt_sha256")):raise ValueError("teacher proof artifacts absent")
+    return doc
+
+def recover_or_backfill_lobster(record,terminal,receipt_dir,repo,assets):
+    """Retain proof from the first completed exact job if it preceded this
+    retention hook; never rewrite its terminal or rerun its maker."""
+    from fish import vibe_correction_memory_live as memory
+    if record.get("species")!="lobster" or record.get("status")!="REVIEW_HOLD":return None
+    key=record["key"];prefix="vibe-correction-experience-"+key+"-"
+    names=sorted(n for n in assets if n.startswith(prefix))
+    def validate(raw,name):
+        env=json.loads(raw);digest=memory.sha(raw)
+        if (name!=prefix+digest+".json" or env.get("schema")!="sea-ledger-vibe-correction-backfill-v1"
+            or env.get("terminal_name")!=terminal.name or env.get("terminal_sha256")!=native.digest(terminal)):
+            raise ValueError("immutable experience backfill identity mismatch")
+        body=memory.enc(env["teacher"]);art={"kind":"correction_experience","sha256":memory.sha(body)}
+        doc=verify_remote_experience(record,body,art)
+        return {"record":name,"family":doc["family"],"status":doc["status"],"fresh_claim":False}
+    if names:
+        if len(names)!=1:raise ValueError("ambiguous immutable experience backfill")
+        name=names[0];a=assets[name]
+        if a.get("state")!="uploaded" or not 0<a["size"]<=16384:raise ValueError("invalid backfill size/state")
+        raw=gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(a["id"]))
+        if len(raw)!=a["size"] or a["digest"]!="sha256:"+memory.sha(raw):raise ValueError("backfill remote digest mismatch")
+        return validate(raw,name)
+    # Only already validated terminal IDs may reconstruct the exact prior stage;
+    # bounded source and proof bytes, no arbitrary download or generated replay.
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="vibe-correction-backfill-",dir=receipt_dir) as tmp:
+        base=Path(tmp);stage=base/"stage";stage.mkdir();total=0;receipt=None
+        for f in record["artifacts"]:
+            if f.get("kind")=="correction_experience":continue
+            name=f["name"];a=assets[name]
+            rel=Path(f["source_artifact"])
+            if rel.is_absolute() or ".." in rel.parts or not rel.parts:raise ValueError("unsafe teacher artifact path")
+            if not matches_remote(a,f) or total+f["bytes"]>durable_cap("lobster"):raise ValueError("teacher proof cap/digest")
+            data=gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(a["id"]))
+            if len(data)!=f["bytes"] or memory.sha(data)!=f["sha256"]:raise ValueError("teacher artifact download mismatch")
+            dest=stage/rel;dest.parent.mkdir(parents=True,exist_ok=True)
+            if dest.exists():raise ValueError("ambiguous teacher artifact path")
+            dest.write_bytes(data);total+=len(data)
+            if f.get("kind")=="job_receipt":receipt=dest
+        if receipt is None or native.digest(receipt)!=record["job_receipt_sha256"]:raise ValueError("teacher producer receipt absent")
+        report=native.read_json(receipt)
+        if report.get("source_commit")!=record["source_commit"] or report.get("reference_sha256")!=record["source_sha256"]:raise ValueError("teacher original source identity mismatch")
+        source=GAME/"tools/fish/references/lobster_reference.png"
+        rel=Path(report["original_reference_copy"])
+        if rel.is_absolute() or ".." in rel.parts or native.digest(source)!=record["source_sha256"]:raise ValueError("teacher canonical source changed")
+        dest=stage/rel;dest.parent.mkdir(parents=True,exist_ok=True)
+        if not dest.exists():shutil.copyfile(source,dest)
+        if native.digest(dest)!=record["source_sha256"]:raise ValueError("teacher source copy mismatch")
+        teacher,_=learn_completed_lobster(stage,report,base/"memory")
+        env={"schema":"sea-ledger-vibe-correction-backfill-v1","terminal_name":terminal.name,
+            "terminal_sha256":native.digest(terminal),"teacher":native.read_json(teacher)}
+        raw=memory.enc(env);name=prefix+memory.sha(raw)+".json"
+        if len(raw)>16384:raise ValueError("backfill envelope too large")
+        result=validate(raw,name);path=base/name;path.write_bytes(raw)
+        gh("release","upload",TAG,str(path),"--repo",repo)
+        remote=release_inventory(repo).get(name,{})
+        if remote.get("state")!="uploaded" or remote.get("size")!=len(raw) or remote.get("digest")!="sha256:"+memory.sha(raw):raise ValueError("backfill durable upload not verified")
+        return result
+
 def fetch(plan_path,receipt_dir,repo):
     d=plan_read(plan_path);receipt_dir=external(receipt_dir);receipt_dir.mkdir(exist_ok=False)
-    assets=release_inventory(repo)
+    assets=release_inventory(repo);learned=[]
     for row in d["rows"]:
         name=row["terminal_name"];item=assets.get(name)
         if not item:continue
@@ -206,9 +315,27 @@ def fetch(plan_path,receipt_dir,repo):
             manifest=native.read_json(p)
             if any(not matches_remote(assets.get(f["name"],{}),f) for f in manifest["artifacts"]):
                 raise ValueError("candidate missing or remote digest mismatch")
+            for artifact in manifest["artifacts"]:
+                if artifact.get("kind")!="correction_experience":continue
+                remote=assets[artifact["name"]]
+                if artifact["bytes"]>16384:raise ValueError("experience record exceeds cap")
+                data=gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(remote["id"]))
+                if len(data)!=artifact["bytes"]:raise ValueError("experience record size mismatch")
+                verified=verify_remote_experience(manifest,data,artifact)
+                name="vibe-correction-experience-"+artifact["sha256"]+".json"
+                dest=receipt_dir/name
+                if dest.exists() and dest.read_bytes()!=data:raise ValueError("immutable experience collision")
+                if not dest.exists():dest.write_bytes(data)
+                learned.append({"record":name,"family":verified["family"],"status":verified["status"],"fresh_claim":False})
+            if row["species"]=="lobster" and not any(f.get("kind")=="correction_experience" for f in manifest["artifacts"]):
+                try:
+                    recovered=recover_or_backfill_lobster(manifest,p,receipt_dir,repo,assets)
+                    if recovered:learned.append(recovered)
+                except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+                    learned.append({"species":"lobster","status":"HOLD","reason":str(e)[:180],"fresh_claim":False})
         except (ValueError,OSError,subprocess.SubprocessError):
             (receipt_dir/(name+".invalid")).write_text("existing immutable receipt could not be verified; no duplicate execution")
-    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() and not (receipt_dir/(r["terminal_name"]+".invalid")).exists() for r in d["rows"])}
+    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() and not (receipt_dir/(r["terminal_name"]+".invalid")).exists() for r in d["rows"]),"recovered_correction_experience":learned}
 def restore(plan_path,receipts,out,repo):
     """Materialize verified previous candidate bytes only in an external
     workspace. This is a proof handoff, never a runtime asset copy."""
@@ -297,10 +424,22 @@ def finish(plan_path,batch_path,history,out):
             if job_bytes+size>row["durable_cap_bytes"] or run_bytes+size>MAX_RUN_BYTES:raise ValueError("durable native candidate byte cap")
             f=collect_blob(out,path,expected,kind,rel);artifacts[name]=f
             job_bytes+=size;run_bytes+=size
+        learning=None
+        if status=="REVIEW_HOLD" and row["species"]=="lobster":
+            try:
+                teacher,decision=learn_completed_lobster(stage,report,out/"correction_memory")
+                size=teacher.stat().st_size
+                if job_bytes+size>row["durable_cap_bytes"] or run_bytes+size>MAX_RUN_BYTES or size>16384:raise ValueError("correction memory durable cap")
+                f=collect_blob(out,teacher,native.digest(teacher),"correction_experience",teacher.name)
+                artifacts[f["name"]]=f;run_bytes+=size;job_bytes+=size
+                learning={"record":teacher.name,"same_source_selection":decision,"fresh_claim":False}
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+                learning={"status":"HOLD","reason":str(e)[:180],"fresh_claim":False}
         record={"schema":SCHEMA,"key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
                 "source_commit":d["source_commit"],"status":status,"job_receipt_sha256":event["job_receipt_sha256"],
                 "candidate_sha256s":output_hashes,"artifacts":list(artifacts.values()),"reason":str(report.get("reason",""))[:500],"adoption":adoption_decision(report),
                 "production_activation":False,"visual_approval":False}
+        if learning is not None:record["correction_experience"]=learning
         p=out/row["terminal_name"];dump(p,record)
         if not terminal_valid(row,p):raise ValueError("terminal schema failed")
         made.append(p.name)
