@@ -1,0 +1,385 @@
+{
+  "schema": "sea-ledger-clawless-crustacean-observation-v1",
+  "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
+  "parent_source_sha256": "fa7c5a1fc084723908d4631efb2d33e08bc196f1563759d3cea98aa20bd6bc5e",
+  "species": "lobster_spiny",
+  "legacy_producer_unchanged": true,
+  "rows": [
+    {
+      "lod": "pc",
+      "producer": {
+        "schema": "sea-ledger-clawless-crustacean-candidate-v1",
+        "species": "lobster_spiny",
+        "asset_key": "zoo_lobster_spiny",
+        "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
+        "parent_source_sha256": "fa7c5a1fc084723908d4631efb2d33e08bc196f1563759d3cea98aa20bd6bc5e",
+        "lod": "pc",
+        "glb": "zoo_lobster_spiny_original.glb",
+        "glb_sha256": "6b583528af6d61f90caeda20f5f90f9d6cbafeecb4bcfbd849d45914440e8bd7",
+        "triangles": 20016,
+        "parts": 56,
+        "bones": 57,
+        "walking_pairs": 5,
+        "claws": 0,
+        "abdomen_segments": 6,
+        "fan_paddles": 5,
+        "long_antennae": 2,
+        "root_attachments": [
+          {
+            "source_xy": [
+              735,
+              401
+            ],
+            "source_to_anchor_m": 0.001411176938248003,
+            "inward_m": 0.001764112903225806
+          },
+          {
+            "source_xy": [
+              789,
+              388
+            ],
+            "source_to_anchor_m": 0.0043597618029673135,
+            "inward_m": 0.0017641129032258077
+          },
+          {
+            "source_xy": [
+              844,
+              388
+            ],
+            "source_to_anchor_m": 0.004319723794294124,
+            "inward_m": 0.0017641129032258038
+          },
+          {
+            "source_xy": [
+              892,
+              389
+            ],
+            "source_to_anchor_m": 0.006264789742588376,
+            "inward_m": 0.0017641129032258064
+          },
+          {
+            "source_xy": [
+              948,
+              395
+            ],
+            "source_to_anchor_m": 0.008294901526527402,
+            "inward_m": 0.0017641129032258068
+          },
+          {
+            "source_xy": [
+              735,
+              602
+            ],
+            "source_to_anchor_m": 0.002140393818574823,
+            "inward_m": 0.001764112903225806
+          },
+          {
+            "source_xy": [
+              789,
+              613
+            ],
+            "source_to_anchor_m": 0.004698513945482185,
+            "inward_m": 0.0017641129032258077
+          },
+          {
+            "source_xy": [
+              843,
+              612
+            ],
+            "source_to_anchor_m": 0.00425044402140665,
+            "inward_m": 0.0017641129032258038
+          },
+          {
+            "source_xy": [
+              891,
+              610
+            ],
+            "source_to_anchor_m": 0.006374543828372342,
+            "inward_m": 0.0017641129032258075
+          },
+          {
+            "source_xy": [
+              947,
+              609
+            ],
+            "source_to_anchor_m": 0.008436573218189284,
+            "inward_m": 0.001764112903225805
+          },
+          {
+            "source_xy": [
+              513,
+              433
+            ],
+            "source_to_anchor_m": 0.004935063633098899,
+            "inward_m": 0.0017641129032258053
+          },
+          {
+            "source_xy": [
+              514,
+              568
+            ],
+            "source_to_anchor_m": 0.00245942438477226,
+            "inward_m": 0.0017641129032258047
+          }
+        ],
+        "individual_parts_watertight": true,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Antenna_Scan",
+          "Tail_Flex",
+          "Alert"
+        ],
+        "source_limitation": "Five walking pairs, no enlarged chelae; corrected dorsal source 6 abdominal bands and 5 fan paddles. Hidden depth and underside inferred, root fit and true visual proof pending.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "separate_native4_8_motion": {
+        "bones": 57,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 10,
+            "max_step_m": 0.000550913799088448,
+            "min_motion_combined_m": 0.0083937756717205,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.00105680455453694,
+            "min_motion_combined_m": 0.0780424252152443,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00365536450408399,
+            "min_motion_combined_m": 0.0527769289910793,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.000359082943759859,
+            "min_motion_combined_m": 0.033557865768671,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.00128335459157825,
+            "min_motion_combined_m": 0.0177994705736637,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "actual_glb_validator": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      }
+    },
+    {
+      "lod": "mobile",
+      "producer": {
+        "schema": "sea-ledger-clawless-crustacean-candidate-v1",
+        "species": "lobster_spiny",
+        "asset_key": "zoo_lobster_spiny",
+        "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
+        "parent_source_sha256": "fa7c5a1fc084723908d4631efb2d33e08bc196f1563759d3cea98aa20bd6bc5e",
+        "lod": "mobile",
+        "glb": "zoo_lobster_spiny_original.glb",
+        "glb_sha256": "a034718b8e552afea62dda6f8900cb13f2331e4b297f373b0e25c0cffb597edb",
+        "triangles": 8448,
+        "parts": 56,
+        "bones": 57,
+        "walking_pairs": 5,
+        "claws": 0,
+        "abdomen_segments": 6,
+        "fan_paddles": 5,
+        "long_antennae": 2,
+        "root_attachments": [
+          {
+            "source_xy": [
+              735,
+              401
+            ],
+            "source_to_anchor_m": 0.007933699993442829,
+            "inward_m": 0.001764112903225807
+          },
+          {
+            "source_xy": [
+              789,
+              388
+            ],
+            "source_to_anchor_m": 0.00916758311658219,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              844,
+              388
+            ],
+            "source_to_anchor_m": 0.007549312077575192,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              892,
+              389
+            ],
+            "source_to_anchor_m": 0.007671756025483578,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              948,
+              395
+            ],
+            "source_to_anchor_m": 0.009799321427255665,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              735,
+              602
+            ],
+            "source_to_anchor_m": 0.008481759450919852,
+            "inward_m": 0.001764112903225807
+          },
+          {
+            "source_xy": [
+              789,
+              613
+            ],
+            "source_to_anchor_m": 0.009233460085853087,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              843,
+              612
+            ],
+            "source_to_anchor_m": 0.007444436373144467,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              891,
+              610
+            ],
+            "source_to_anchor_m": 0.007485425673835668,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              947,
+              609
+            ],
+            "source_to_anchor_m": 0.009476732333330032,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              513,
+              433
+            ],
+            "source_to_anchor_m": 0.006481340628819585,
+            "inward_m": 0.0017641129032258049
+          },
+          {
+            "source_xy": [
+              514,
+              568
+            ],
+            "source_to_anchor_m": 0.006149539140291757,
+            "inward_m": 0.0017641129032258049
+          }
+        ],
+        "individual_parts_watertight": true,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Antenna_Scan",
+          "Tail_Flex",
+          "Alert"
+        ],
+        "source_limitation": "Five walking pairs, no enlarged chelae; corrected dorsal source 6 abdominal bands and 5 fan paddles. Hidden depth and underside inferred, root fit and true visual proof pending.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "separate_native4_8_motion": {
+        "bones": 57,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Walk",
+            "driven_bones": 10,
+            "max_step_m": 0.000525722454767674,
+            "min_motion_combined_m": 0.0079275481402874,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Antenna_Scan",
+            "driven_bones": 2,
+            "max_step_m": 0.00105349416844547,
+            "min_motion_combined_m": 0.0778962299227715,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Tail_Flex",
+            "driven_bones": 2,
+            "max_step_m": 0.00365536450408399,
+            "min_motion_combined_m": 0.0527769289910793,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Idle",
+            "driven_bones": 2,
+            "max_step_m": 0.000357896846253425,
+            "min_motion_combined_m": 0.0334976501762867,
+            "pass": true,
+            "seam_distance_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 2,
+            "max_step_m": 0.00127829553093761,
+            "min_motion_combined_m": 0.0177614577114582,
+            "pass": true,
+            "seam_distance_m": 0
+          }
+        ]
+      },
+      "actual_glb_validator": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      }
+    }
+  ],
+  "native43_verified": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "status": "REVIEW_HOLD",
+  "limits": "Dorsal creative reference only; underside/depth inferred; root fit and actual visuals unverified. Giant clam not compatible with existing radial bivalve without true hinge and corrugated depth fit."
+}

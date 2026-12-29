@@ -27,7 +27,7 @@ EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
-SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_reference(?:\.png|\.receipt\.json|_receipt\.json)$")
+SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
@@ -46,6 +46,9 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
  "tools/beasts/ref/guineafowl_side.png","tools/beasts/ref/pheasant_side.png",
+ "tools/fish/crustacean_family_stage.py","tools/fish/crustacean_family_generator.py","tools/fish/crustacean_family_profiles.json","tools/fish/crustacean_family_motion_probe.gd",
+ "tools/fish/sirenian_family_stage.py","tools/fish/sirenian_family.py","tools/fish/sirenian_family_profiles.json","tools/fish/sirenian_motion_probe.gd",
+ "tools/fish/cephalopod_family_stage.py","tools/fish/cephalopod_family_generator.py","tools/fish/cephalopod_motion_probe.gd",
  "tools/fish/whale_shark_stage.py","tools/fish/whale_shark_profile.py","tools/fish/baleen_family_stage.py","tools/fish/baleen_family.py","tools/fish/baleen_family_profiles.json",
  "tools/fish/flat_ray_family.py","tools/fish/flat_ray_family_profiles.json","tools/fish/bivalve_family_stage.py","tools/fish/bivalve_family_generator.py","tools/fish/bivalve_family_profiles.json","tools/fish/fusiform_stage.py","tools/fish/fusiform_generator.py",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",

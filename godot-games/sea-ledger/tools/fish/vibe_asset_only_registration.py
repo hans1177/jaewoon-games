@@ -13,7 +13,7 @@ import subprocess
 
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
 BIRD_ROUTES=set(batch_catalog.FAMILY_BIRDS)|set(batch_catalog.native.BIRDS)|{"turkey"}
-ASSET_ROUTES.update({s:"zoo_"+s for s in BIRD_ROUTES})
+ASSET_ROUTES.update({s:"zoo_"+s for s in BIRD_ROUTES|set(batch_catalog.MARINE_SPECIALISTS)})
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
@@ -35,7 +35,7 @@ def asset_path(species):
 
 def source_paths(reg,species,commit):
     family="birds" if species in BIRD_ROUTES else "fish"
-    prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
+    prefix=(batch_catalog.marine_source_path(species)[:-4] if family=="fish" else "tools/birds/references/"+species+"_reference")
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
     if len(available)!=1:raise ValueError("exact one committed source receipt required")
@@ -144,6 +144,8 @@ def source(reg,species,commit):
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
             raise ValueError("original fish receipt identity mismatch")
         if species in FUSIFORM:side_source(reg,species,commit,d)
+        if species in batch_catalog.MARINE_SPECIALISTS:
+            batch_catalog.marine_exact_identity(species,p,reg.committed(receipt,commit),commit)
         cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
         card_id="pac_humpback" if species=="humpback" else ASSET_ROUTES[species]
         if not any(x.get("id")==card_id and x.get("disc")=="zoology" for x in cat):

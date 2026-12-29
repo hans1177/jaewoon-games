@@ -1,0 +1,431 @@
+{
+  "schema": "sea-ledger-sirenian-profiles-v1",
+  "profiles": {
+    "dugong": {
+      "key": "zoo_dugong",
+      "source_sha256": "19cc8a819e8fff5542f0a66e8ecd91c95df6ba33ad5fc7f0a1897a5374283079",
+      "source_git_blob": "50544eb6b8961077b288d21bcde7239410c471e5",
+      "source_bytes": 1930265,
+      "source_review": "HOLD specialized sirenian profile not yet implemented",
+      "source_receipt_blob": "58a1e5290d5f3b2f64787e5cfedb228f5358dfeb",
+      "views": [
+        [
+          0,
+          370
+        ],
+        [
+          370,
+          825
+        ],
+        [
+          800,
+          1254
+        ]
+      ],
+      "bounds": [
+        [
+          14,
+          7,
+          1245,
+          356
+        ],
+        [
+          18,
+          380,
+          1238,
+          820
+        ],
+        [
+          322,
+          802,
+          911,
+          1243
+        ]
+      ],
+      "side0": 14,
+      "side_length": 1231,
+      "side_center": 160,
+      "top0": 18,
+      "top_length": 1220,
+      "top_center": 597,
+      "umax": 0.81,
+      "side_lower_occlusion": [
+        [
+          225,
+          430
+        ]
+      ],
+      "top_occlusion": [
+        [
+          230,
+          410
+        ]
+      ],
+      "pect_root_u": 0.21,
+      "pect_span_root": 0.085,
+      "pect_span_tip": 0.18,
+      "pect_root_y": -0.02,
+      "pect_tip_y": -0.135,
+      "pect_root_inset": 0.035,
+      "pect_thickness": 0.017,
+      "pectoral": [
+        [
+          226,
+          499
+        ],
+        [
+          248,
+          457
+        ],
+        [
+          277,
+          410
+        ],
+        [
+          315,
+          389
+        ],
+        [
+          356,
+          381
+        ],
+        [
+          390,
+          383
+        ],
+        [
+          403,
+          393
+        ],
+        [
+          395,
+          422
+        ],
+        [
+          371,
+          447
+        ],
+        [
+          338,
+          461
+        ],
+        [
+          310,
+          481
+        ],
+        [
+          271,
+          502
+        ]
+      ],
+      "tail_kind": "forked",
+      "tail_thickness": 0.012,
+      "tail_l": [
+        [
+          940,
+          561
+        ],
+        [
+          1010,
+          548
+        ],
+        [
+          1056,
+          508
+        ],
+        [
+          1110,
+          456
+        ],
+        [
+          1184,
+          418
+        ],
+        [
+          1236,
+          416
+        ],
+        [
+          1205,
+          434
+        ],
+        [
+          1175,
+          480
+        ],
+        [
+          1150,
+          541
+        ],
+        [
+          1146,
+          591
+        ],
+        [
+          1060,
+          600
+        ],
+        [
+          970,
+          600
+        ]
+      ],
+      "tail_r": [
+        [
+          940,
+          634
+        ],
+        [
+          1010,
+          646
+        ],
+        [
+          1056,
+          685
+        ],
+        [
+          1110,
+          737
+        ],
+        [
+          1184,
+          774
+        ],
+        [
+          1238,
+          775
+        ],
+        [
+          1205,
+          755
+        ],
+        [
+          1175,
+          710
+        ],
+        [
+          1150,
+          650
+        ],
+        [
+          1146,
+          597
+        ],
+        [
+          1060,
+          590
+        ],
+        [
+          970,
+          590
+        ]
+      ],
+      "motion_time": 1.35,
+      "motion_amp": 0.65
+    },
+    "manatee": {
+      "key": "zoo_manatee",
+      "source_sha256": "e97df541f4098c302ab83d7a20882b446c10cb80414beb14d9cc30cdac04d835",
+      "source_git_blob": "2f69fbf3edef5a515f1d529647c4ec71445359e8",
+      "source_bytes": 2261700,
+      "source_review": "HOLD_SOURCE; authorized construction attempt only; independent model fit and native visual verification pending",
+      "source_receipt_blob": "1de687eb42f49b86b38a6c9bb7d40ec75f83df12",
+      "views": [
+        [
+          0,
+          400
+        ],
+        [
+          400,
+          809
+        ],
+        [
+          809,
+          1254
+        ]
+      ],
+      "bounds": [
+        [
+          42,
+          9,
+          1215,
+          382
+        ],
+        [
+          40,
+          420,
+          1220,
+          798
+        ],
+        [
+          390,
+          813,
+          854,
+          1243
+        ]
+      ],
+      "side0": 42,
+      "side_length": 1173,
+      "side_center": 174,
+      "top0": 40,
+      "top_length": 1180,
+      "top_center": 610,
+      "umax": 0.77,
+      "side_lower_occlusion": [
+        [
+          244,
+          405
+        ]
+      ],
+      "top_occlusion": [
+        [
+          242,
+          378
+        ]
+      ],
+      "pect_root_u": 0.2,
+      "pect_span_root": 0.085,
+      "pect_span_tip": 0.16,
+      "pect_root_y": -0.035,
+      "pect_tip_y": -0.155,
+      "pect_root_inset": 0.036,
+      "pect_thickness": 0.018,
+      "pectoral": [
+        [
+          240,
+          519
+        ],
+        [
+          252,
+          492
+        ],
+        [
+          260,
+          458
+        ],
+        [
+          280,
+          438
+        ],
+        [
+          313,
+          422
+        ],
+        [
+          347,
+          423
+        ],
+        [
+          367,
+          431
+        ],
+        [
+          371,
+          443
+        ],
+        [
+          359,
+          464
+        ],
+        [
+          335,
+          485
+        ],
+        [
+          310,
+          497
+        ],
+        [
+          278,
+          511
+        ]
+      ],
+      "tail_kind": "rounded",
+      "tail_thickness": 0.016,
+      "tail_paddle": [
+        [
+          891,
+          551
+        ],
+        [
+          931,
+          543
+        ],
+        [
+          965,
+          515
+        ],
+        [
+          1008,
+          479
+        ],
+        [
+          1052,
+          458
+        ],
+        [
+          1100,
+          450
+        ],
+        [
+          1145,
+          463
+        ],
+        [
+          1180,
+          496
+        ],
+        [
+          1205,
+          545
+        ],
+        [
+          1220,
+          604
+        ],
+        [
+          1218,
+          635
+        ],
+        [
+          1205,
+          691
+        ],
+        [
+          1177,
+          735
+        ],
+        [
+          1140,
+          759
+        ],
+        [
+          1095,
+          768
+        ],
+        [
+          1050,
+          758
+        ],
+        [
+          1008,
+          739
+        ],
+        [
+          963,
+          704
+        ],
+        [
+          930,
+          680
+        ],
+        [
+          891,
+          676
+        ]
+      ],
+      "motion_time": 1.5,
+      "motion_amp": 0.6
+    }
+  }
+}
