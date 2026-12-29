@@ -1,0 +1,27 @@
+{
+  "schema": "sea-ledger-waterfowl-retry-policy-v1",
+  "from": {
+    "blob": "a254313aa3194e59c8dc57dcb03b7df78e25c008",
+    "sha256": "98ec9b01e004e9d9adaccd001a9e6971062eb66e98d18a4aa993a32bcfb05d70"
+  },
+  "to": {
+    "blob": "0c333ddb6adce1635998544caa179de11e56c2ef",
+    "sha256": "99e0f4618417e9b5e2af43bacff85754a7bba04aeb854ca96440f06db1210e9f"
+  },
+  "profiles": {
+    "blob": "29b4cb0b7e288a1bae224ad1e5352c716bbc65a5",
+    "sha256": "01f90e1c0645d846a142a2dbb022a7347fce5f6c489f8bc76caefe350a7be72d"
+  },
+  "unchanged_sources": {
+    "goose": {
+      "blob": "795eb449724957275a70ad5cf7a6ee1aedee9974",
+      "sha256": "928ecc95bbbdb3584c108782184233934394e235479388a155bd277bbe5ac1e8"
+    },
+    "wildduck": {
+      "blob": "d30b3964c7915865320c3aff3423130c9582640d",
+      "sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636"
+    }
+  },
+  "prior_duck_terminal_sha256": "f5ad0518c1038287425f42a8db36fa262be09c1c4fc0a7b360e06fe3c0879598",
+  "prior_duck_terminal_json": "{\"adoption\":{\"production_activation\":false,\"reasons\":[\"COMMON_PRODUCER_HOLD\",\"EXACT_SOURCE_SEMANTICS_NOT_VERIFIED\",\"ACTUAL_NATIVE_RENDER_NOT_VERIFIED\",\"VISUAL_QUALITY_NOT_VERIFIED\",\"NATIVE43_MOTION_NOT_FULLY_VERIFIED\",\"INDEPENDENT_VERIFIED_BIRD_RAY_PROMOTION_CONTRACT_NOT_INSTALLED\"],\"status\":\"HOLD\",\"visual_approval\":false},\"artifacts\":[{\"bytes\":758,\"kind\":\"job_receipt\",\"name\":\"vibe-native-blob-9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746.json\",\"sha256\":\"9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746\",\"source_artifact\":\"job_receipt.json\"}],\"candidate_sha256s\":[],\"job_receipt_sha256\":\"9db38e6d8dc5696bc856b364dc6ef1fdd5dd498d7229a6d98ac46fe828fba746\",\"key\":\"6483956c191ee7a06b78d38af83d103e80a7801a884f79c189effd443915bd0f\",\"production_activation\":false,\"reason\":\"waterfowl producer has no actual pc candidate\",\"schema\":\"sea-ledger-vibe-source-terminal-v2\",\"source_commit\":\"e87e2e1c3582609494bd6aae4a3e9a4f57edeb3b\",\"source_sha256\":\"511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc\",\"species\":\"duck\",\"status\":\"HOLD\",\"visual_approval\":false}"
+}
