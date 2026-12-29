@@ -102,7 +102,7 @@ def reviewed_shared_dispatch_alias(key,species,source_commit):
     dispatcher bytes require a new explicit scoped compatibility mapping;
     family recipe/source/runner changes remain independent and invalidate key.
     """
-    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey"}:return
+    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey","gum_arabic"}:return
     p=GAME/"tools/vibe_native_dispatch_compat.json"
     if not p.is_file() or p.is_symlink():return
     try:
@@ -191,6 +191,7 @@ def job_key(job,jobpath,source_commit):
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
     if kind=="missing_knowledge":reviewed_shared_dispatch_alias(key,species,source_commit)
+    elif kind=="goods_profile":reviewed_shared_dispatch_alias(key,str(job.get("good","")),source_commit)
     return h(encoded(key)),key
 
 def history_read(path):
