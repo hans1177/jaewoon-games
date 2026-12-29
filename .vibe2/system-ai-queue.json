@@ -454887,6 +454887,48 @@
       "learningCandidate": true,
       "createdAt": "2026-12-29T06:55:56.766Z",
       "updatedAt": "2026-12-29T06:55:56.766Z"
+    },
+    {
+      "id": "sys-qa-source-sync-24c545fed68c0f0cb933966e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/turkey_contact_repair.py",
+        "godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "godot-games/sea-ledger/tools/vibe_native_job.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6093b96ee8cd9e6d74463fad5120da45133a798e",
+        "qa-auto-source-head:9336d29432ac689dee77b1b690ecd3a4ef944235",
+        "qa-auto-source-blob:3b88e822969ae5e5a79b425fc859287447dcd114:godot-games/sea-ledger/tools/birds/turkey_contact_repair.py",
+        "qa-auto-source-blob:dbbb7ee44e2e6ddbbf896e34c45eba99a4ede0f1:godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "qa-auto-source-blob:51e34b2f127e6e4468e2bdb08316dcbde07bf335:godot-games/sea-ledger/tools/vibe_native_job.py",
+        "qa-auto-source-blob:17f54c8f7774b9e1b05349365e2f874e719e1418:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -456344,6 +456386,11 @@
       "runId": "51525833874",
       "head": "0dacd95ef3b84ce6e7d41b3cb57d20a8d15c4055",
       "createdAt": "2026-12-24T06:21:46.000Z"
+    },
+    {
+      "runId": "51526895236",
+      "head": "d161176d2b47b0d15e9607f347ee8b56be3c9221",
+      "createdAt": "2026-12-24T06:28:46.000Z"
     },
     {
       "runId": "51527579075",
@@ -458384,6 +458431,11 @@
       "runId": "52465525240",
       "head": "3c15fa06a9adf67b0e7467edefb632ef609980e8",
       "createdAt": "2026-12-29T06:35:02.000Z"
+    },
+    {
+      "runId": "52467899627",
+      "head": "9336d29432ac689dee77b1b690ecd3a4ef944235",
+      "createdAt": "2026-12-29T06:52:09.000Z"
     }
   ]
 }
