@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Independent visual diagnostics of already persisted native candidates.
+Same source lane and Concepts release, no re-bake, no visual approval or runtime write.
+"""
+import argparse,hashlib,json,os,re,shutil,subprocess
+from pathlib import Path
+import vibe_native_source_lane as lane
+import vibe_native_job as native
+GAME=native.GAME
+SCHEMA="sea-ledger-vibe-native-visual-terminal-v1"
+PLAN="sea-ledger-vibe-native-visual-plan-v1"
+VISUAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
+SUPPORTED={"turkey","stingray","dolphin","orca","oyster"}
+MAX_VISUAL=2
+MAX_VISUAL_BYTES=12*1024*1024
+def sha(p):return native.digest(p)
+def key(row):
+    recipe={p:sha(GAME/p) for p in ("tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd")}
+    return hashlib.sha256(json.dumps({"native_key":row["key"],"source_sha256":row["source_sha256"],"engine_sha256":lane.TARGET43,"recipe":recipe},sort_keys=True,separators=(",",":")).encode()).hexdigest()
+def download(repo,asset,item,dest):
+    if not lane.matches_remote(item,asset):raise ValueError("remote exact artifact size/digest/state mismatch")
+    raw=lane.gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(item["id"]))
+    if len(raw)!=asset["bytes"] or hashlib.sha256(raw).hexdigest()!=asset["sha256"]:raise ValueError("downloaded candidate bytes mismatch")
+    with dest.open("xb") as f:f.write(raw)
+def remote_json(repo,item,dest):
+    if not item or item.get("state")!="uploaded" or not 0<int(item["size"])<=16384:raise ValueError("invalid remote terminal")
+    digest=item.get("digest","")
+    if not digest.startswith("sha256:"):raise ValueError("remote terminal lacks digest")
+    asset={"sha256":digest[7:],"bytes":item["size"]}
+    download(repo,asset,item,dest)
+    return native.read_json(dest)
+def valid(row,doc):
+    if (doc.get("schema")!=SCHEMA or doc.get("visual_key")!=key(row) or doc.get("native_key")!=row["key"]
+        or doc.get("source_sha256")!=row["source_sha256"] or doc.get("species")!=row["species"]
+        or doc.get("production_activation") is not False or doc.get("visual_approval") is not False
+        or doc.get("status") not in ("RENDER_DIAGNOSTICS_HOLD","HOLD_RENDER_EXECUTION")):return False
+    if not lane.HEX.fullmatch(doc.get("candidate_sha256","")):return False
+    rows=doc.get("artifacts",[])
+    if not isinstance(rows,list) or not 0<len(rows)<=11:return False
+    names=set();total=0
+    for f in rows:
+        m=lane.BLOB.fullmatch(f["name"])
+        if not m or m.group(1)!=f["sha256"] or f["name"] in names or not 0<f["bytes"]<=lane.MAX_BLOB:return False
+        names.add(f["name"]);total+=f["bytes"]
+    return total<=MAX_VISUAL_BYTES
+def pick_candidate(job,terminal):
+    chosen=None
+    contact=job.get("native_contact_repair") or {}
+    if contact.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":
+        chosen=next((x for x in contact.get("outputs",[]) if x.get("lod")=="pc"),None)
+    if chosen is None:chosen=next((x for x in job.get("outputs",[]) if x.get("lod")=="pc" and str(x.get("candidate","")).endswith(".glb")),None)
+    if not chosen or chosen["sha256"] not in terminal["candidate_sha256s"]:raise ValueError("exact PC candidate missing")
+    a=next((x for x in terminal["artifacts"] if x["sha256"]==chosen["sha256"] and x["name"].endswith(".glb")),None)
+    if not a:raise ValueError("exact candidate GLB artifact missing")
+    return a
+def source_panels(species,job,producer):
+    if species=="turkey":
+        panels=job.get("source_panels",[])
+        if len(panels)==3:return {k:x["bbox"] for k,x in zip(("side","front","dorsal"),panels)}
+    if species in ("dolphin","orca"):
+        p=producer.get("panel_bounds",[])
+        if len(p)==3:return {k:[b[0],b[1],b[2]+1,b[3]+1] for k,b in zip(("side","dorsal","front"),p)}
+    if species=="stingray":
+        p=producer.get("panel_bounds",{})
+        if set(p)=={"side","dorsal","front"}:return {k:[b[0],b[1],b[2]+1,b[3]+1] for k,b in p.items()}
+    if species=="oyster":
+        d=producer.get("dorsal_bounds");s=producer.get("side_bounds")
+        if len(d or [])==4 and len(s or [])==4:
+            # Existing bivalve producer measured these bounds in exact crops.
+            return {"dorsal":[d[0],d[1],d[2]+1,d[3]+1],"side":[s[0]+465,s[1]+198,s[2]+466,s[3]+199]}
+    return {}
+def prepare(plan_path,out,repo):
+    doc=lane.plan_read(plan_path);out=lane.external(out);out.mkdir(exist_ok=False)
+    assets=lane.release_inventory(repo);jobs=[];decisions=[]
+    for row in doc["rows"]:
+        if row["species"] not in SUPPORTED:continue
+        visual="vibe-native-visual-"+key(row)+".json"
+        if visual in assets:
+            try:
+                d=remote_json(repo,assets[visual],out/visual)
+                if not valid(row,d) or any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in d["artifacts"]):raise ValueError("invalid immutable visual result")
+                decisions.append({"species":row["species"],"status":"SKIP_PERSISTED_EXACT_VISUAL"})
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):decisions.append({"species":row["species"],"status":"HOLD_INVALID_VISUAL_RECEIPT"})
+            continue
+        if len(jobs)>=MAX_VISUAL:continue
+        item=assets.get(row["terminal_name"])
+        if not item:continue
+        folder=out/row["species"];folder.mkdir()
+        try:
+            terminal=remote_json(repo,item,folder/"terminal.json")
+            if not lane.terminal_valid(row,folder/"terminal.json") or terminal["status"]!="REVIEW_HOLD":raise ValueError("no exact persistent candidate")
+            jasset=next(x for x in terminal["artifacts"] if x["sha256"]==terminal["job_receipt_sha256"] and x["name"].endswith(".json"))
+            download(repo,jasset,assets[jasset["name"]],folder/"job_receipt.json")
+            report=native.read_json(folder/"job_receipt.json")
+            if report.get("reference_sha256")!=row["source_sha256"] or report.get("production_activation") is not False or report.get("visual_approval") is not False:raise ValueError("exact native job receipt mismatch")
+            model=pick_candidate(report,terminal)
+            download(repo,model,assets[model["name"]],folder/"candidate.glb")
+            producer={}
+            p=next((a for a in terminal["artifacts"] if a.get("source_artifact","").endswith("/pc/receipt.json")),None)
+            if p:
+                download(repo,p,assets[p["name"]],folder/"pc_receipt.json")
+                producer=native.read_json(folder/"pc_receipt.json")
+                if producer.get("source_sha256",producer.get("source_reference_sha256"))!=row["source_sha256"]:raise ValueError("producer source mismatch")
+            source_job=plan_path.parent/row["job"];source=native.validate_reference(native.read_json(source_job),source_job)
+            shutil.copyfile(source,folder/"source.png")
+            if sha(folder/"source.png")!=row["source_sha256"]:raise ValueError("source bytes changed")
+            jobs.append({"row":row,"visual_key":key(row),"visual_name":visual,"folder":folder.name,"candidate_sha256":model["sha256"],
+                         "native_job_receipt_sha256":terminal["job_receipt_sha256"],"source_panels":source_panels(row["species"],report,producer)})
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            decisions.append({"species":row["species"],"status":"HOLD_VISUAL_INTAKE","reason":str(e)[:220]})
+    plan={"schema":PLAN,"source_commit":doc["source_commit"],"jobs":jobs,"decisions":decisions}
+    lane.dump(out/"visual_plan.json",plan)
+    return {"pending":len(jobs),"decisions":decisions}
+def read_plan(path):
+    d=native.read_json(path)
+    if d.get("schema")!=PLAN or d.get("source_commit")!=lane.git("rev-parse","HEAD") or len(d.get("jobs",[]))>MAX_VISUAL:raise ValueError("visual source plan mismatch")
+    for j in d["jobs"]:
+        r=j["row"]
+        if r["species"] not in SUPPORTED or j["folder"]!=r["species"] or j["visual_key"]!=key(r) or j["visual_name"]!="vibe-native-visual-"+key(r)+".json":
+            raise ValueError("visual recipe identity mismatch")
+    return d
+def binary_mask(image):
+    import numpy as np
+    from scipy import ndimage
+    a=np.asarray(image.convert("RGB"),dtype=np.int16)
+    border=np.concatenate((a[:2].reshape(-1,3),a[-2:].reshape(-1,3),a[:,:2].reshape(-1,3),a[:,-2:].reshape(-1,3)))
+    bg=np.median(border,axis=0)
+    return ndimage.binary_fill_holes(ndimage.binary_closing(np.max(abs(a-bg),axis=2)>32,iterations=1))
+def normalize(mask):
+    import numpy as np
+    from PIL import Image
+    y,x=np.nonzero(mask)
+    if len(x)<64:raise ValueError("silhouette absent")
+    box=[int(x.min()),int(y.min()),int(x.max()+1),int(y.max()+1)]
+    crop=mask[box[1]:box[3],box[0]:box[2]]
+    h,w=crop.shape;s=224/max(h,w)
+    im=Image.fromarray(crop.astype("uint8")*255).resize((max(1,round(w*s)),max(1,round(h*s))),Image.Resampling.NEAREST)
+    a=np.zeros((256,256),bool);v=np.asarray(im)>127;yy=(256-v.shape[0])//2;xx=(256-v.shape[1])//2;a[yy:yy+v.shape[0],xx:xx+v.shape[1]]=v
+    return a,box
+def compare(source,mask,box):
+    import numpy as np
+    from scipy import ndimage
+    from PIL import Image
+    if len(box)!=4 or not (0<=box[0]<box[2]<=source.width and 0<=box[1]<box[3]<=source.height):raise ValueError("unobserved source projection")
+    # Exact crop has tight bounds. Expand within panel to get actual neutral
+    # source border; never stretch independently or rotate/mirror to fake match.
+    x0,y0,x1,y1=box
+    crop=source.crop((max(0,x0-4),max(0,y0-4),min(source.width,x1+4),min(source.height,y1+4)))
+    a,ab=normalize(binary_mask(crop));b,bb=normalize(mask)
+    inter=int(np.count_nonzero(a&b));union=int(np.count_nonzero(a|b))
+    labs,n=ndimage.label(mask);counts=np.bincount(labs.ravel());counts[0]=0
+    return {"iou":inter/max(1,union),"source_bbox_in_crop":ab,"render_bbox":bb,"source_area_norm":int(a.sum()),"render_area_norm":int(b.sum()),
+            "render_major_components":int(np.count_nonzero(counts>mask.sum()*.015)),
+            "aspect_difference":abs((ab[2]-ab[0])/max(1,ab[3]-ab[1])-(bb[2]-bb[0])/max(1,bb[3]-bb[1])),
+            "alignment":"uniform scale + center only; no flip/rotation/anisotropic scaling; diagnostic, not acceptance"}
+def render_one(j,root,out,exe):
+    from PIL import Image
+    import numpy as np
+    folder=root/j["folder"];row=j["row"];model=folder/"candidate.glb";source=folder/"source.png"
+    if sha(model)!=j["candidate_sha256"] or sha(source)!=row["source_sha256"] or sha(folder/"job_receipt.json")!=j["native_job_receipt_sha256"]:raise ValueError("visual exact source/candidate changed")
+    work=folder/"render";work.mkdir(exist_ok=False)
+    (work/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated candidate render"\n[display]\nwindow/size/viewport_width=512\nwindow/size/viewport_height=512\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+    shutil.copyfile(GAME/"tools/vibe_native_render.gd",work/"capture.gd")
+    env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")};env["LIBGL_ALWAYS_SOFTWARE"]="1"
+    xvfb=shutil.which("xvfb-run")
+    if not xvfb:raise RuntimeError("existing hosted Xvfb renderer unavailable; no terminal visual result")
+    args=[xvfb,"-a","-s","-screen 0 1024x768x24",str(exe),"--path",str(work),"--rendering-method","gl_compatibility","--resolution","512x512","--script","res://capture.gd","--",str(model),str(work),row["species"]]
+    try:r=subprocess.run(args,capture_output=True,text=True,timeout=90,env=env)
+    except subprocess.TimeoutExpired:raise RuntimeError("native render timeout; transient retry on existing lane")
+    log=work/"capture.log";log.write_text(r.stdout+"\n"+r.stderr)
+    if "xvfb-run: error" in log.read_text():raise RuntimeError("host renderer unavailable; no permanent marker")
+    reasons=[];metrics={};artifacts=[];captured=False
+    try:
+        if r.returncode==0 and (work/"capture.json").is_file() and not any(x in log.read_text() for x in ("ERROR:","WARNING:")):
+            rec=native.read_json(work/"capture.json")
+            if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3.stable.official.77dcf97d8" or rec.get("display")=="headless"
+                or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=["side","front","dorsal","iso","motion"]
+                or rec.get("production_activation") is not False or rec.get("visual_approval") is not False):raise ValueError("native renderer receipt mismatch")
+            exact_source=Image.open(source).convert("RGB")
+            for name in ("side","front","dorsal","iso","motion"):
+                photo=work/(name+".png")
+                with Image.open(photo) as im:
+                    a=np.asarray(im.convert("RGB"))
+                    if im.size!=(512,512) or a.std()<3:raise ValueError("empty or wrong-resolution actual native frame")
+                artifacts.append(lane.collect_blob(out,photo,sha(photo),"native_color_frame",name))
+                if name in ("side","front","dorsal"):
+                    p=work/(name+"_mask.png")
+                    with Image.open(p) as im:
+                        a=np.asarray(im.convert("RGB"))
+                        if im.size!=(512,512):raise ValueError("wrong mask dimensions")
+                        mask=a.min(axis=2)>200
+                    if not 500<mask.sum()<512*512*.85:raise ValueError("empty/invalid actual native mask")
+                    if mask[:2].any() or mask[-2:].any() or mask[:,:2].any() or mask[:,-2:].any():reasons.append("RENDER_CLIPPED_"+name.upper())
+                    artifacts.append(lane.collect_blob(out,p,sha(p),"native_mask",name))
+                    box=j["source_panels"].get(name)
+                    if box is None:reasons.append("SOURCE_VIEW_UNOBSERVED_"+name.upper());continue
+                    try:
+                        metrics[name]=compare(exact_source,mask,box)
+                        # Diagnostic reason, not calibrated accept/reject.
+                        if metrics[name]["iou"]<.65:reasons.append("SOURCE_RENDER_SILHOUETTE_MISMATCH_"+name.upper())
+                        if metrics[name]["render_major_components"]!=1:reasons.append("RENDER_FRAGMENTED_OUTLINE_"+name.upper())
+                    except ValueError:reasons.append("SOURCE_MASK_UNRESOLVED_"+name.upper())
+            captured=True
+            artifacts.append(lane.collect_blob(out,work/"capture.json",sha(work/"capture.json"),"native_render_receipt","capture"))
+        else:reasons.append("NATIVE_RENDER_EXECUTION_ERROR")
+    except (ValueError,OSError,KeyError,TypeError) as e:
+        captured=False;reasons.append("NATIVE_RENDER_DIAGNOSTIC_ERROR: "+str(e)[:160])
+    topo=native.actual_glb(model)["topology"]
+    if any(topo[k] for k in ("welded_boundary_edges","welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals")):reasons.append("REST_TOPOLOGY_REPAIR_REQUIRED")
+    reasons.extend(["INDEPENDENT_VISUAL_THRESHOLDS_NOT_CALIBRATED","TRUE_VENTRAL_OR_HIDDEN_SURFACE_UNVERIFIED","MONO_VIEW_MASKS_DO_NOT_PROVE_SEAM_SELF_INTERSECTION_OR_GROUND_CONTACT"])
+    artifacts.append(lane.collect_blob(out,log,sha(log),"native_renderer_log","capture.log"))
+    doc={"schema":SCHEMA,"visual_key":j["visual_key"],"native_key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
+         "candidate_sha256":j["candidate_sha256"],"native_job_receipt_sha256":j["native_job_receipt_sha256"],"status":"RENDER_DIAGNOSTICS_HOLD" if captured else "HOLD_RENDER_EXECUTION",
+         "native_renderer_capture":captured,"source_projection_diagnostics":metrics,"rest_topology":topo,"repair_reasons":reasons,
+         "native_render_verified":captured,"visual_approval":False,"production_activation":False,"artifacts":list({x["name"]:x for x in artifacts}.values())}
+    # Candidate-bearing report remains HOLD even when actual render captures
+    # cleanly; no threshold is calibrated for independent anatomical approval.
+    if not valid(row,doc):raise ValueError("visual terminal identity/cap mismatch")
+    lane.dump(out/j["visual_name"],doc)
+    return {"species":row["species"],"status":doc["status"],"repair_reasons":reasons}
+def render(plan_path,out):
+    d=read_plan(plan_path);out=lane.external(out);out.mkdir(exist_ok=False)
+    exe=native.turkey_target43()
+    if not exe:raise RuntimeError("exact Godot 4.3 renderer unavailable")
+    results=[]
+    for j in d["jobs"]:
+        try:results.append(render_one(j,plan_path.parent,out,exe))
+        except (ValueError,OSError,RuntimeError,KeyError,subprocess.SubprocessError) as e:results.append({"species":j["row"]["species"],"status":"HOLD_VISUAL_RETRY","reason":str(e)[:220]})
+    return {"results":results}
+def upload(plan_path,out,repo):
+    d=read_plan(plan_path);by={j["visual_name"]:j["row"] for j in d["jobs"]};assets=lane.release_inventory(repo);uploaded=[]
+    for p in sorted(out.glob("vibe-native-visual-*.json")):
+        row=by.get(p.name);doc=native.read_json(p)
+        if row is None or not valid(row,doc):raise ValueError("invalid visual upload")
+        pending=[]
+        for f in doc["artifacts"]:
+            blob=out/f["name"]
+            if blob.is_symlink() or not blob.is_file() or blob.stat().st_size!=f["bytes"] or sha(blob)!=f["sha256"]:raise ValueError("visual artifact bytes changed")
+            if f["name"] in assets:
+                if not lane.matches_remote(assets[f["name"]],f):raise ValueError("immutable visual artifact conflict")
+            else:pending.append(blob)
+        if pending:
+            lane.gh("release","upload",lane.TAG,*map(str,pending),"--repo",repo);assets=lane.release_inventory(repo)
+            if any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in doc["artifacts"]):raise ValueError("visual candidate upload not verified")
+        if p.name not in assets:
+            lane.gh("release","upload",lane.TAG,str(p),"--repo",repo);assets=lane.release_inventory(repo)
+        if not lane.matches_remote(assets.get(p.name,{}),{"bytes":p.stat().st_size,"sha256":sha(p)}):raise ValueError("visual terminal not verified")
+        uploaded.append(p.name)
+    return {"uploaded":uploaded}
+def main():
+    p=argparse.ArgumentParser();sub=p.add_subparsers(dest="mode",required=True)
+    for mode in ("prepare","render","upload"):
+        q=sub.add_parser(mode);q.add_argument("--plan",type=Path,required=True);q.add_argument("--out",type=Path,required=True)
+        if mode!="render":q.add_argument("--repo",required=True)
+    a=p.parse_args()
+    result=prepare(a.plan,a.out,a.repo) if a.mode=="prepare" else render(a.plan,a.out) if a.mode=="render" else upload(a.plan,a.out,a.repo)
+    print(json.dumps(result,ensure_ascii=False,sort_keys=True))
+if __name__=="__main__":main()

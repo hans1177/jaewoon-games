@@ -116,6 +116,8 @@ jobs:
             godot-games/sea-ledger/tools/vibe_native_job.py
             godot-games/sea-ledger/tools/vibe_native_batch.py
             godot-games/sea-ledger/tools/vibe_native_source_lane.py
+            godot-games/sea-ledger/tools/vibe_native_visual_lane.py
+            godot-games/sea-ledger/tools/vibe_native_render.gd
             godot-games/sea-ledger/tools/vibe_missing_source_inventory.py
             godot-games/sea-ledger/tools/vibe_pending_source_evidence.json
             godot-games/sea-ledger/tools/char_sheet_score.py
@@ -208,6 +210,45 @@ jobs:
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_source_lane.py" upload --out "$RUNNER_TEMP/vibe-source-terminal" --repo "$GITHUB_REPOSITORY"
           echo 'Vibe source queue executed; exact bounded candidate bytes and HOLD receipts retained. No game promotion without independent native/visual approval.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Select exact already persisted candidates for independent real renderer
+        id: visual_plan
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
+          echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
+      - name: Existing compatibility Xvfb renderer only when a new visual is pending
+        if: steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          if [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
+            python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+            mkdir "$RUNNER_TEMP/vibe-source-engine"
+            curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-source-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+            unzip -q "$RUNNER_TEMP/vibe-source-engine/godot.zip" -d "$RUNNER_TEMP/vibe-source-engine"
+            GD="$RUNNER_TEMP/vibe-source-engine/Godot_v4.3-stable_linux.x86_64"
+            echo "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd  $GD" | sha256sum --check
+            "$GD" --version | grep -q '^4.3.stable.official.77dcf97d8'
+            echo "VIBE_GODOT43_BIN=$GD" >> "$GITHUB_ENV"
+          fi
+          sudo apt-get -qq update >/dev/null || true
+          sudo apt-get -qq install -y --no-install-recommends xvfb xauth libgl1 libegl1 libxi6 libxkbcommon0 libxrandr2 libxinerama1 libxcursor1 >/dev/null
+      - name: Actual independent native visual diagnostics without re-baking
+        if: steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_visual_lane.py" render --plan "$RUNNER_TEMP/vibe-visual-input/visual_plan.json" --out "$RUNNER_TEMP/vibe-visual-terminal" > "$RUNNER_TEMP/vibe-visual-result.json"
+          echo "Native visual result: $(jq -c '.results' "$RUNNER_TEMP/vibe-visual-result.json")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain exact native rendered candidate diagnosis, no game activation
+        if: steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_native_visual_lane.py" upload --plan "$RUNNER_TEMP/vibe-visual-input/visual_plan.json" --out "$RUNNER_TEMP/vibe-visual-terminal" --repo "$GITHUB_REPOSITORY"
+
   build:
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
