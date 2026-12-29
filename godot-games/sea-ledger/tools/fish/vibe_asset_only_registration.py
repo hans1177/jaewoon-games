@@ -6,10 +6,11 @@ import re
 import json
 from pathlib import Path
 import shutil
+import sys
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
 
-ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","orca","stingray","oyster","lobster","manta")}
+ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","turkey","orca","stingray","oyster","lobster","manta")}
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
@@ -30,7 +31,7 @@ def asset_path(species):
 
 
 def source_paths(reg,species,commit):
-    family="birds" if species=="quail" else "fish"
+    family="birds" if species in ("quail","turkey") else "fish"
     prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
@@ -287,7 +288,7 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
-    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True)
+    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD else None)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
     dest=out/"candidate_stage";dest.mkdir()
     reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
@@ -367,7 +368,10 @@ def stage_batch(reg,jobs,plan_path,out,commit,registry):
             result=stage(reg,j,plan_path,sub,commit,registry)
             return result,sub/"candidate_stage"
         except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
-            return {"species":sp,"route":ROUTE,"status":"HOLD","reason":str(e)[:260]},None
+            reason=re.sub(r"(?i)(bearer\\s+)[A-Za-z0-9._-]+",r"\\1[redacted]",str(e))
+            reason=re.sub(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+","[redacted]",reason)[:260]
+            print("Asset-only registration HOLD "+sp+": "+reason,file=sys.stderr)
+            return {"species":sp,"route":ROUTE,"status":"HOLD","reason":reason},None
     with ThreadPoolExecutor(max_workers=min(MAX_ASSET_WORKERS,len(jobs))) as pool:
         finished=list(pool.map(one,jobs))
     accepted=[(r,p) for r,p in finished if p is not None]
