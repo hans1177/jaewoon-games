@@ -14,9 +14,52 @@ SUPPORTED={"turkey","stingray","dolphin","orca","oyster","lobster","manta"}
 MAX_VISUAL=2
 MAX_VISUAL_BYTES=12*1024*1024
 def sha(p):return native.digest(p)
+def exact_dolphin_supplement(row):
+    """Only exact linked committed creative source, not biological scan.
+    Invalid/missing metadata never becomes an observed source approval.
+    """
+    if row["species"]!="dolphin":return None
+    path=GAME/"tools/fish/references/dolphin_ventral_reference.png"
+    receipt=path.with_name("dolphin_ventral_reference_receipt.json")
+    if not path.exists() and not receipt.exists():return None
+    try:
+        source=GAME/"tools/fish/references/dolphin_reference.png"
+        commit=lane.git("rev-parse","HEAD")
+        def committed(p):
+            if p.is_symlink() or not p.is_file():raise ValueError("uncommitted supplement path")
+            blob=lane.git("hash-object","--no-filters",str(p))
+            if blob!=lane.git("rev-parse",commit+":"+p.relative_to(lane.ROOT).as_posix()):raise ValueError("supplement working tree changed")
+            return blob
+        b=committed(path);r=committed(receipt);parent=committed(source)
+        d=native.read_json(receipt)
+        if (d.get("schema")!="sea-ledger-native-reference-supplement-v1" or d.get("target_asset_key")!="zoo_dolphin" or d.get("platform")!="godot"
+            or d.get("source_origin")!="generated_original" or d.get("parent_source_sha256")!=row["source_sha256"] or sha(source)!=row["source_sha256"]
+            or d.get("parent_source_git_blob")!=parent or d.get("source_sha256")!=sha(path) or d.get("source_git_blob")!=b or d.get("source_bytes")!=path.stat().st_size
+            or d.get("view")!="ventral" or d.get("orientation")!="head_left" or d.get("reference_kind")!="creative_inferred_supplement_not_physical_scan"
+            or d.get("project_original") is not True or d.get("construction_attempt") is not True or d.get("source_semantics_verified") is not False
+            or d.get("visual_approval") is not False or d.get("production_activation") is not False):raise ValueError("linked creative supplement provenance mismatch")
+        from PIL import Image
+        with Image.open(path) as im:
+            box=d["bbox"]
+            if len(box)!=4 or not all(type(n)==int for n in box) or not (0<=box[0]<box[2]<=im.width and 0<=box[1]<box[3]<=im.height):raise ValueError("supplement bbox invalid")
+        return {"status":"LINKED_CREATIVE_REFERENCE_HOLD","source_sha256":sha(path),"receipt_sha256":sha(receipt),"source_git_blob":b,"receipt_git_blob":r,
+            "bbox":box,"source_semantics_verified":False,"actual_biological_scan":False}
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+        return {"status":"HOLD_INVALID_SUPPLEMENT","reason":str(e)[:160]}
 def key(row):
     recipe={p:sha(GAME/p) for p in ("tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd")}
-    return hashlib.sha256(json.dumps({"native_key":row["key"],"source_sha256":row["source_sha256"],"engine_sha256":lane.TARGET43,"recipe":recipe},sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    # Preserve already persisted visual keys for exact reviewed unchanged species.
+    if row["species"]!="dolphin":
+        try:
+            path=GAME/"tools/fish/vibe_visual_recipe_compat.json"
+            commit=lane.git("rev-parse","HEAD")
+            if path.is_symlink() or lane.git("hash-object","--no-filters",str(path))!=lane.git("rev-parse",commit+":"+path.relative_to(lane.ROOT).as_posix()):raise ValueError("visual compatibility not committed")
+            d=native.read_json(path)
+            if d.get("schema")=="sea-ledger-vibe-visual-compat-v1" and row["species"] in d["unchanged_species"] and recipe==d["to"]:recipe=d["from"]
+        except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):pass
+    identity={"native_key":row["key"],"source_sha256":row["source_sha256"],"engine_sha256":lane.TARGET43,"recipe":recipe}
+    if row["species"]=="dolphin":identity["ventral_supplement"]=exact_dolphin_supplement(row)
+    return hashlib.sha256(json.dumps(identity,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 def download(repo,asset,item,dest):
     if not lane.matches_remote(item,asset):raise ValueError("remote exact artifact size/digest/state mismatch")
     raw=lane.gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(item["id"]))
@@ -36,7 +79,7 @@ def valid(row,doc):
         or doc.get("status") not in ("RENDER_DIAGNOSTICS_HOLD","HOLD_RENDER_EXECUTION")):return False
     if not lane.HEX.fullmatch(doc.get("candidate_sha256","")):return False
     rows=doc.get("artifacts",[])
-    if not isinstance(rows,list) or not 0<len(rows)<=11:return False
+    if not isinstance(rows,list) or not 0<len(rows)<=(12 if row["species"]=="dolphin" else 11):return False
     names=set();total=0
     for f in rows:
         m=lane.BLOB.fullmatch(f["name"])
@@ -110,8 +153,12 @@ def prepare(plan_path,out,repo):
             source_job=plan_path.parent/row["job"];source=native.validate_reference(native.read_json(source_job),source_job)
             shutil.copyfile(source,folder/"source.png")
             if sha(folder/"source.png")!=row["source_sha256"]:raise ValueError("source bytes changed")
+            supplement=exact_dolphin_supplement(row)
+            if supplement and supplement.get("status")=="LINKED_CREATIVE_REFERENCE_HOLD":
+                shutil.copyfile(GAME/"tools/fish/references/dolphin_ventral_reference.png",folder/"ventral_source.png")
+                if sha(folder/"ventral_source.png")!=supplement["source_sha256"]:raise ValueError("supplement source changed")
             jobs.append({"row":row,"visual_key":key(row),"visual_name":visual,"folder":folder.name,"candidate_sha256":model["sha256"],
-                         "native_job_receipt_sha256":terminal["job_receipt_sha256"],"source_panels":source_panels(row["species"],report,producer)})
+                         "native_job_receipt_sha256":terminal["job_receipt_sha256"],"source_panels":source_panels(row["species"],report,producer),"ventral_supplement":supplement})
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
             decisions.append({"species":row["species"],"status":"HOLD_VISUAL_INTAKE","reason":str(e)[:220]})
     plan={"schema":PLAN,"source_commit":doc["source_commit"],"jobs":jobs,"decisions":decisions}
@@ -122,7 +169,7 @@ def read_plan(path):
     if d.get("schema")!=PLAN or d.get("source_commit")!=lane.git("rev-parse","HEAD") or len(d.get("jobs",[]))>MAX_VISUAL:raise ValueError("visual source plan mismatch")
     for j in d["jobs"]:
         r=j["row"]
-        if r["species"] not in SUPPORTED or j["folder"]!=r["species"] or j["visual_key"]!=key(r) or j["visual_name"]!="vibe-native-visual-"+key(r)+".json":
+        if r["species"] not in SUPPORTED or j["folder"]!=r["species"] or j["visual_key"]!=key(r) or j["visual_name"]!="vibe-native-visual-"+key(r)+".json" or j.get("ventral_supplement")!=exact_dolphin_supplement(r):
             raise ValueError("visual recipe identity mismatch")
     return d
 def binary_mask(image):
@@ -175,29 +222,33 @@ def render_one(j,root,out,exe):
     except subprocess.TimeoutExpired:raise RuntimeError("native render timeout; transient retry on existing lane")
     log=work/"capture.log";log.write_text(r.stdout+"\n"+r.stderr)
     if "xvfb-run: error" in log.read_text():raise RuntimeError("host renderer unavailable; no permanent marker")
-    reasons=[];metrics={};artifacts=[];captured=False
+    reasons=[];metrics={};hidden={};artifacts=[];captured=False
     raw=log.read_text();lines=raw.splitlines();environmental=[];unexpected=[]
     for i,line in enumerate(lines):
         if "WARNING:" not in line and "ERROR:" not in line:continue
         if line=="WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver." and i+1<len(lines) and lines[i+1].strip()=="at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)":environmental.append(line)
         else:unexpected.append(line)
     try:
+        names=["side","front","dorsal","ventral","iso","motion"] if row["species"]=="dolphin" else ["side","front","dorsal","iso","motion"]
         if r.returncode==0 and (work/"capture.json").is_file() and not unexpected:
             rec=native.read_json(work/"capture.json")
             if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3-stable (official)" or rec.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or rec.get("display")=="headless"
-                or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=["side","front","dorsal","iso","motion"]
+                or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=names
                 or rec.get("production_activation") is not False or rec.get("visual_approval") is not False):raise ValueError("native renderer receipt mismatch")
             if row["species"] in ("dolphin","lobster"):
                 dorsal=rec["rows"][2]
                 if dorsal.get("direction")!=[0,1,0] or dorsal.get("up")!=[-1,0,0]:raise ValueError("source-aligned dorsal camera receipt mismatch")
+            if row["species"]=="dolphin":
+                ventral=rec["rows"][3]
+                if ventral.get("direction")!=[0,-1,0] or ventral.get("up")!=[1,0,0]:raise ValueError("source-aligned ventral camera receipt mismatch")
             exact_source=Image.open(source).convert("RGB")
-            for name in ("side","front","dorsal","iso","motion"):
+            for name in names:
                 photo=work/(name+".png")
                 with Image.open(photo) as im:
                     a=np.asarray(im.convert("RGB"))
                     if im.size!=(512,512) or a.std()<3:raise ValueError("empty or wrong-resolution actual native frame")
                 artifacts.append(lane.collect_blob(out,photo,sha(photo),"native_color_frame",name))
-                if name in ("side","front","dorsal"):
+                if name in ("side","front","dorsal","ventral"):
                     p=work/(name+"_mask.png")
                     with Image.open(p) as im:
                         a=np.asarray(im.convert("RGB"))
@@ -206,6 +257,23 @@ def render_one(j,root,out,exe):
                     if not 500<mask.sum()<512*512*.85:raise ValueError("empty/invalid actual native mask")
                     if mask[:2].any() or mask[-2:].any() or mask[:,:2].any() or mask[:,-2:].any():reasons.append("RENDER_CLIPPED_"+name.upper())
                     artifacts.append(lane.collect_blob(out,p,sha(p),"native_mask",name))
+                    if name=="ventral":
+                        from scipy import ndimage
+                        _,bb=normalize(mask);labs,_=ndimage.label(mask);counts=np.bincount(labs.ravel());counts[0]=0
+                        hidden={"native_mask_bbox":bb,"native_mask_area":int(mask.sum()),"major_components":int(np.count_nonzero(counts>mask.sum()*.015)),
+                            "source_observed_biological_scan":False,"source_kind":"inferred_game_geometry","anatomical_hidden_surface_verified":False}
+                        supplement=j.get("ventral_supplement")
+                        if supplement and supplement.get("status")=="LINKED_CREATIVE_REFERENCE_HOLD":
+                            path=folder/"ventral_source.png"
+                            if sha(path)!=supplement["source_sha256"]:raise ValueError("creative reference supplement changed")
+                            with Image.open(path) as im:metrics[name]=compare(im.convert("RGB"),mask,supplement["bbox"])
+                            metrics[name]["source_projection"]="linked_creative_inferred_supplement"
+                            metrics[name]["source_semantics_verified"]=False
+                            hidden["creative_reference"]=supplement
+                            reasons.append("VENTRAL_CREATIVE_SOURCE_SEMANTICS_NOT_VERIFIED")
+                        else:reasons.append("VENTRAL_CREATIVE_REFERENCE_ABSENT_OR_INVALID")
+                        if hidden["major_components"]!=1:reasons.append("RENDER_FRAGMENTED_OUTLINE_VENTRAL")
+                        continue
                     box=j["source_panels"].get(name)
                     if box is None:reasons.append("SOURCE_VIEW_UNOBSERVED_"+name.upper());continue
                     try:
@@ -232,7 +300,7 @@ def render_one(j,root,out,exe):
     artifacts.append(lane.collect_blob(out,log,sha(log),"native_renderer_log","capture.log"))
     doc={"schema":SCHEMA,"visual_key":j["visual_key"],"native_key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
          "candidate_sha256":j["candidate_sha256"],"native_job_receipt_sha256":j["native_job_receipt_sha256"],"status":"RENDER_DIAGNOSTICS_HOLD" if captured else "HOLD_RENDER_EXECUTION",
-         "native_renderer_capture":captured,"source_projection_diagnostics":metrics,"rest_topology":topo,"repair_reasons":reasons,"environmental_renderer_warnings":environmental,
+         "native_renderer_capture":captured,"source_projection_diagnostics":metrics,**({"hidden_surface_diagnostics":hidden} if row["species"]=="dolphin" else {}),"rest_topology":topo,"repair_reasons":reasons,"environmental_renderer_warnings":environmental,
          "native_render_verified":captured,"visual_approval":False,"production_activation":False,"artifacts":list({x["name"]:x for x in artifacts}.values())}
     # Candidate-bearing report remains HOLD even when actual render captures
     # cleanly; no threshold is calibrated for independent anatomical approval.
