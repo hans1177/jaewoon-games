@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "117cbcde426f54b1b0a28cead4707c82340ec210",
-      "sha256": "824de24c45fb86c11cb0d436b26c98eb1c4cf61896502dd6704d490bbd03575f"
+      "blob": "4fcef9021b70bc72240a1e75ece03b20bfd4f05e",
+      "sha256": "08d2ad815a538c8388d6722478989348741ac9178120e2af6718f84f7bced356"
     },
     "families": {
       "stingray": {
@@ -44,6 +44,6 @@
         "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef"
       }
     },
-    "review": "Exact additive compatibility only: alias call relocation and top-level existing batch_version, nested existing mapping retained; current seven family producer/worker/source/runner behavior unchanged. Future exact batch source requires separately reviewed unchanged-family bindings."
+    "review": "Exact additive source-backed family dispatch (compact galliform, observed-ventral ray, bivalve family, dual-source fusiform). Existing seven selected producer/worker/source/runner paths unchanged; retain their exact previous cached batch and nested identity. New family recipes have separate content keys. Existing active game assets never overwritten."
   }
 }

@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "pelican",
+  "reference": "pelican_reference.png",
+  "reference_sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+  "reference_git_blob": "bea3227c57e29ca4b5d77062a05af808996696a5",
+  "bytes": 1632326,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing bird reference. Source image bytes unmodified; no claimed model version, remote seed or generation ID.",
+    "anatomy_text_references": [
+      "https://animaldiversity.org/accounts/Pelecanus_onocrotalus/",
+      "https://datazone.birdlife.org/species/factsheet/great-white-pelican-pelecanus-onocrotalus"
+    ],
+    "taxon": "Pelecanus onocrotalus, adult (sex not inferred)",
+    "existing_game_species": "pelican, Animals/zoo_pelican conceptual identity; rare in Istanbul and Venice. Great white pelican is Old World taxon; local occurrence not certified for every era/port. Existing separate knowledge card not reused."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "source-native pixels; bbox xyxy right/bottom exclusive, diagnostic foreground components, not approved crop windows",
+    "foreground_method": "Median opaque border RGB [254,254,254]; max channel difference >35; binary closing 3×3; connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          49,
+          22,
+          857,
+          639
+        ],
+        "foreground_pixels": 184125
+      },
+      {
+        "view": "front",
+        "bbox": [
+          999,
+          19,
+          1309,
+          635
+        ],
+        "foreground_pixels": 105971
+      },
+      {
+        "view": "dorsal_overhead_folded_wing",
+        "bbox": [
+          171,
+          652,
+          1252,
+          1009
+        ],
+        "foreground_pixels": 209607
+      }
+    ],
+    "limit": "Three isolated silhouettes; dorsal bottom margin 15px. White plumage threshold diagnostic can miss pale edges and side/front toe attachment is partly hidden; use native review before crop or anatomy. Dorsal scale differs. Native giant bill/pouch and four-webbed-toe adapter not supported; no duck substitution. Source-only HOLD."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Large tapered multicolor bill, throat pouch, cream-white feathers with darker primary ends, short pink scaled legs and webbed feet; exact hidden fourth toe and gular deformation not verified. No semantic/native approval inferred.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
