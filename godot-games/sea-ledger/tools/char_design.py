@@ -207,5 +207,9 @@ for k, s in enumerate(pick):
                  'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model'],
                  'draw_events':draw_events[event_start:], 'provider':'local_stable_diffusion_cpp'})
     print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
+    if AUTO:
+        # Auto mode deliberately uploads no Actions artifact; preserve the bounded
+        # attempt trace in the existing runner log/step summary without another storage path.
+        print('VIBE_DRAW_EVENTS', s['id'], json.dumps(draw_events[event_start:], ensure_ascii=False), flush=True)
 json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), ensure_ascii=False, indent=1)
 print('CHAR_DONE', sum(1 for m in meta if m['ok']), '/', len(pick))
