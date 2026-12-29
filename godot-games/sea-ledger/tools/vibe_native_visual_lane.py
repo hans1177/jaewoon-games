@@ -173,7 +173,7 @@ def render_one(j,root,out,exe):
     try:
         if r.returncode==0 and (work/"capture.json").is_file() and not any(x in log.read_text() for x in ("ERROR:","WARNING:")):
             rec=native.read_json(work/"capture.json")
-            if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3.stable.official.77dcf97d8" or rec.get("display")=="headless"
+            if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3-stable (official)" or rec.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or rec.get("display")=="headless"
                 or not rec.get("adapter") or [x.get("name") for x in rec.get("rows",[])]!=["side","front","dorsal","iso","motion"]
                 or rec.get("production_activation") is not False or rec.get("visual_approval") is not False):raise ValueError("native renderer receipt mismatch")
             exact_source=Image.open(source).convert("RGB")
