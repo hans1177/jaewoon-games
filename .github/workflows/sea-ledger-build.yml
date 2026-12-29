@@ -90,8 +90,8 @@ permissions:
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
   # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+  group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' }}
 jobs:
   # Existing source queue, same 15-minute recovery schedule. On main
   # pushes, an exact reference/recipe diff must match before loading anything.
@@ -463,6 +463,11 @@ jobs:
           fi
 
   build:
+    # One publisher at a time across push, regular schedule and manual jobs.
+    # Keep an active release intact; GitHub retains only the latest pending job.
+    concurrency:
+      group: sea-ledger-preview-publisher-main
+      cancel-in-progress: false
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -591,29 +596,61 @@ jobs:
           ls -la ../../dist
           test -s ../../dist/SeaLedger-windows.zip
       - name: Publish preview release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           tag=sea-ledger-latest
+          # The job lock serializes release changes, but Actions does not promise
+          # FIFO. Never replace a newer published source or Android version code.
+          exists=false
+          release_error="$RUNNER_TEMP/sea-ledger-preview-release-error.txt"
+          if prior_body=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.body // ""' 2>"$release_error"); then
+            exists=true
+            prior_sha=$(sed -nE 's/^바다의 장부\(Godot 4\) 자동 미리보기 빌드 · 소스 ([0-9a-f]{12})$/\1/p' <<< "$prior_body")
+            prior_run=$(sed -nE 's/^빌드 번호: ([0-9]+)$/\1/p' <<< "$prior_body")
+            [[ "$prior_sha" =~ ^[0-9a-f]{12}$ ]] || { echo 'PREVIEW_RELEASE_SOURCE_UNKNOWN'; exit 1; }
+            if grep -q '^빌드 번호:' <<< "$prior_body"; then
+              [[ "$prior_run" =~ ^[1-9][0-9]*$ ]] || { echo 'PREVIEW_RELEASE_RUN_UNKNOWN'; exit 1; }
+            fi
+            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$prior_sha...$GITHUB_SHA" --jq '.status')
+            case "$relation" in
+              ahead|identical) ;;
+              behind)
+                echo 'PREVIEW_RELEASE_SKIPPED_OLDER_SOURCE' >> "$GITHUB_STEP_SUMMARY"
+                echo 'published=false' >> "$GITHUB_OUTPUT"; exit 0 ;;
+              *) echo 'PREVIEW_RELEASE_SOURCE_DIVERGED_OR_UNKNOWN'; exit 1 ;;
+            esac
+            if { [ -n "$prior_run" ] && [ "$GITHUB_RUN_NUMBER" -lt "$prior_run" ]; } ||
+               { [ "$relation" = identical ] && [ -z "$prior_run" ]; }; then
+              echo 'PREVIEW_RELEASE_SKIPPED_OLDER_OR_UNKNOWN_ANDROID_VERSION' >> "$GITHUB_STEP_SUMMARY"
+              echo 'published=false' >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          elif ! grep -q 'HTTP 404' "$release_error"; then
+            echo 'PREVIEW_RELEASE_LOOKUP_FAILED'; exit 1
+          fi
           notes="바다의 장부(Godot 4) 자동 미리보기 빌드 · 소스 ${GITHUB_SHA::12}
+          빌드 번호: ${GITHUB_RUN_NUMBER}
 
           - 윈도우: SeaLedger-windows.zip 받아서 압축 풀고 SeaLedger.exe 실행
           - 안드로이드(시험용): SeaLedger-android-test.apk 를 폰에서 받아 설치(출처를 알 수 없는 앱 허용 필요)
           - 웹: SeaLedger-web.zip (itch.io 업로드용)
           - 화면: pc_ko.png · phone_ko.png · pc_en/ja/zh.png"
           # 지우고 다시 만들면 그 사이에 취소될 때 링크가 404 가 된다(GPT 8064009857). 있으면 파일만 덮어쓰고 제목·대상만 고친다.
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          if [ "$exists" = true ]; then
             gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber dist/*
             git tag -f "$tag" "$GITHUB_SHA" && git push -f "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "refs/tags/$tag" > /dev/null 2>&1 || echo "TAG_MOVE_SKIPPED"
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" --prerelease
           else
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" dist/*
           fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
           echo "SEA_LEDGER_RELEASE=https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" | tee -a "$GITHUB_STEP_SUMMARY"
       # [itch.io 데모 자동 업로드] 오너가 itch 프로젝트를 만들고 BUTLER_API_KEY(시크릿)·ITCH_TARGET(변수, 예: 사용자/sea-ledger)를 넣었을 때만.
       # butler·itch 업로드는 무료. 없으면 이유만 남기고 건너뜀.
       - name: Capture real screens (PC and phone)
+        if: steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -632,7 +669,7 @@ jobs:
           test -s shots/pc_ko.png
           gh release upload sea-ledger-latest --repo "$GITHUB_REPOSITORY" --clobber shots/*.png || echo "SHOTS_UPLOAD_SKIPPED"
       - name: Push web demo to itch.io (only when configured)
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ steps.publish.outputs.published == 'true' && github.event_name != 'pull_request' }}
         continue-on-error: true
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
@@ -644,7 +681,7 @@ jobs:
           unzip -q -o butler.zip -d butler && chmod +x butler/butler
           ./butler/butler push dist/SeaLedger-web.zip "$ITCH_TARGET:html5" --userversion "${GITHUB_SHA::7}"
       - name: Free AI design review to the collaboration board
-        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -702,13 +739,13 @@ jobs:
       # [키 없는 공개 무료 AI] 키·요금이 전혀 없는 공개 모델(Gemma 3 4B, Gemma 이용약관)을 빌드 서버 CPU에서 직접 돌린다.
       # GPT가 쓰는 Qwen3 로컬 검수와 같은 방식. 키 있는 무료 API가 이미 의견을 남겼으면 건너뛴다.
       - name: Restore open model cache
-        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         uses: actions/cache@v4
         with:
           path: ~/openai-local
           key: open-vlm-gemma3-4b-q4km-qwen25vl7b-llama-b13642-v3
       - name: Free AI departments meeting (no key, runs on the build server)
-        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review }}
+        if: ${{ steps.publish.outputs.published == 'true' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.ai_review) }}
         continue-on-error: true
         timeout-minutes: 40
         env:
