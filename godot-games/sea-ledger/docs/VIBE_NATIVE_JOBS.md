@@ -2,6 +2,14 @@
 
 This is an **executable local staging dispatcher**, not a game registration workflow. It does not place anything in the game, modify production assets, write to Roblox, import external geometry/motion, perform paid AI calls, or grant automatic visual approval. It uses real producer recipes rather than fake placeholder outputs. The existing game source and active-use material stage remain authoritative. Existing mandatory deployment checks are unaffected; no new workflow/CI gate is added.
 
+## 운영 보존 기준 — 실제 자동 등록 성공 경로 (2026-12-29 오너 지시)
+
+- 기존 Sea Ledger `native_source` 자동 경로는 원화 입고 → 정확한 원본·레시피 식별 → 제작/보정 → 실제 Godot 검증 → 기존 게시자 PR → 병합까지 연결된다. 로컬 스테이징 디스패처와 구분한다.
+- 실제 최초 자동 등록은 [#22807](https://github.com/hans1177/jaewoon-games/pull/22807), 메인 `cb0698db0388c378203e3428675a14433fd037fa`에서 돌고래 지식카드 전용 모델로 완료했다. 해당 레지스트리와 증거는 보존한다. 이 사례가 모든 종 또는 조업/사냥 배치의 승인으로 확대되는 것은 아니다.
+- 오너 지시: 지금 정상 동작하는 자동 실행·등록 연결을 다른 작업이 임의로 끄거나 대체하거나 수동 작업으로 되돌리지 않는다. 이미 검증 및 등록된 동일 원본·동일 레시피·동일 결과는 재제작/재검사하지 않는다. 변경된 대상은 해당 부분만 기존 경로로 처리한다.
+- 기존 등록물/원화/증거·콘텐츠 해시·출처·승인 범위와 현재 권한·보안·배포 조건을 유지한다. 개선은 기존 경로를 보존하는 작은 PR과 정확한 증거로 한다. 새 필수 검사·별도 스케줄러·중복 엔진·무조건 자동 승인·임의 게임 배치를 추가하지 않는다.
+- 실제 오너의 별도 변경 지시 없이 자동 실행 일정/게시자/레지스트리 사용 여부를 끄거나 삭제하지 않는다. 이상이 발견되면 기존 협업/검증 경로로 정확한 변경 기록과 원인을 확인하고 보고한다. 이 문서는 저장소 권한 자체를 변경하지 않는다.
+
 ## Run
 
 From the repository checkout:
