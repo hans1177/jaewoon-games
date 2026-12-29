@@ -1,0 +1,838 @@
+{
+  "schema": "sea-ledger-fusiform-local-observation-v1",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "engine_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
+  "target43_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "barracuda",
+        "lod": "mobile",
+        "source_side_sha256": "86c9d572912158e9ef6f5068446521c9bf2d64de9f491b42f8d97159c90f69e2",
+        "source_supplement_sha256": "58bdfe1d28708728108f42f1fc1b082edde37b62c4ef5467e69f18c2e7158c41",
+        "glb": "zoo_barracuda_original.glb",
+        "glb_sha256": "22e8b7640514d6450da0eb3ca2082f94d5d5780856e1d24f075d50a01ac1418d",
+        "triangles": 1214,
+        "bones": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 19,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 286888,
+      "body_master": {
+        "file": "zoo_barracuda_original.glb",
+        "bodyWeldedVertices": 594,
+        "bodyTriangles": 1184,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004362162668257952,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 13,
+        "triangles": 1214,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0822329968214035,
+            "loopEndpointMeters": 7.45058059692383e-09,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.102453984320164,
+            "loopEndpointMeters": 3.72529029846191e-09,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.201310783624649,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.316270917654037,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.224685117602348,
+            "loopEndpointMeters": 0.115182384848595,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.18814929574728,
+            "loopEndpointMeters": 0.0939048752188683,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.17068325355649,
+            "loopEndpointMeters": 5.46892934584486e-13,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.190849499776959,
+            "loopEndpointMeters": 8.83472288382148e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.122405800968409,
+            "loopEndpointMeters": 1.95719742634992e-08,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.172305803745985,
+            "loopEndpointMeters": 2.44472753152536e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.385572195053101,
+            "loopEndpointMeters": 9.36357762160167e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.206655599176884,
+            "loopEndpointMeters": 6.63567512049212e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.206655599176884,
+            "loopEndpointMeters": 6.63567512049212e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "115044dd4d0492442bc76c69ab9cff3672e1516aaca75959be5787c0da86da8b"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "barracuda",
+        "lod": "pc",
+        "source_side_sha256": "86c9d572912158e9ef6f5068446521c9bf2d64de9f491b42f8d97159c90f69e2",
+        "source_supplement_sha256": "58bdfe1d28708728108f42f1fc1b082edde37b62c4ef5467e69f18c2e7158c41",
+        "glb": "zoo_barracuda_original.glb",
+        "glb_sha256": "3af7cf5ffe6f61944e518f2ac5a7bfb3322814592bf1e8b3edf324aae86b8ff0",
+        "triangles": 3150,
+        "bones": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 19,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 558672,
+      "body_master": {
+        "file": "zoo_barracuda_original.glb",
+        "bodyWeldedVertices": 1562,
+        "bodyTriangles": 3120,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004428795073181391,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 13,
+        "triangles": 3150,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0822329968214035,
+            "loopEndpointMeters": 7.45058059692383e-09,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.102453984320164,
+            "loopEndpointMeters": 3.72529029846191e-09,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.201310783624649,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.316270917654037,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.224685117602348,
+            "loopEndpointMeters": 0.115182384848595,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.18814929574728,
+            "loopEndpointMeters": 0.0939048752188683,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.17068325355649,
+            "loopEndpointMeters": 5.46892934584486e-13,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.190849499776959,
+            "loopEndpointMeters": 8.83472288382148e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.122405800968409,
+            "loopEndpointMeters": 1.95719742634992e-08,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.172305803745985,
+            "loopEndpointMeters": 2.44472753152536e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.385572195053101,
+            "loopEndpointMeters": 9.36357762160167e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.206655599176884,
+            "loopEndpointMeters": 6.63567512049212e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.206655599176884,
+            "loopEndpointMeters": 6.63567512049212e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "1f5ae52ddd7d0a94ecd8456ea361a45c1f57cb43cb9d22649a1e66e808862a03"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "flying_fish",
+        "lod": "mobile",
+        "source_side_sha256": "6603135a6059787002cfed4788d6c32cccc70da0f084545e0b7f3e9081e7d24c",
+        "source_supplement_sha256": "993471317fe4a3d0af40fa61df779a330ec5f05913416c858a9110052ea4e35e",
+        "glb": "zoo_flying_fish_original.glb",
+        "glb_sha256": "dfbe12902e147eb3609c57200a1a20225bfd37529503f2d3e3241bdd2a7079e7",
+        "triangles": 1220,
+        "bones": 12,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 18,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 265392,
+      "body_master": {
+        "file": "zoo_flying_fish_original.glb",
+        "bodyWeldedVertices": 594,
+        "bodyTriangles": 1184,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004774306435137987,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 12,
+        "triangles": 1220,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0697014778852463,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0856767408549786,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.170077584683895,
+            "loopEndpointMeters": 2.23517417907715e-08,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.273378729820251,
+            "loopEndpointMeters": 2.98023223876953e-08,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.192834421992302,
+            "loopEndpointMeters": 0.0976908728480339,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.159973852336407,
+            "loopEndpointMeters": 0.0796056836843491,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.142256975173988,
+            "loopEndpointMeters": 3.76429844326648e-14,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.164522990584373,
+            "loopEndpointMeters": 7.90788268201226e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.103211518377066,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.14260408654809,
+            "loopEndpointMeters": 1.97906557808381e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.300956979393959,
+            "loopEndpointMeters": 7.73571831591546e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.173102341592312,
+            "loopEndpointMeters": 5.58793722404971e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.173102341592312,
+            "loopEndpointMeters": 5.58793722404971e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "603f1b690ccc927ca1c7231179e3666ab13e7ab9c69bff1c7e5e660db987cf44"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "flying_fish",
+        "lod": "pc",
+        "source_side_sha256": "6603135a6059787002cfed4788d6c32cccc70da0f084545e0b7f3e9081e7d24c",
+        "source_supplement_sha256": "993471317fe4a3d0af40fa61df779a330ec5f05913416c858a9110052ea4e35e",
+        "glb": "zoo_flying_fish_original.glb",
+        "glb_sha256": "e56838fcd534d70b2f2e0e40275bddee176036fdcdfc9104f69fa8692144c402",
+        "triangles": 3156,
+        "bones": 12,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 18,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 531016,
+      "body_master": {
+        "file": "zoo_flying_fish_original.glb",
+        "bodyWeldedVertices": 1562,
+        "bodyTriangles": 3120,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004848990589380264,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 12,
+        "triangles": 3156,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0697014778852463,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0856767408549786,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.170077584683895,
+            "loopEndpointMeters": 2.23517417907715e-08,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.273378729820251,
+            "loopEndpointMeters": 2.98023223876953e-08,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.192834421992302,
+            "loopEndpointMeters": 0.0976908728480339,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.159973852336407,
+            "loopEndpointMeters": 0.0796056836843491,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.142256975173988,
+            "loopEndpointMeters": 3.76429844326648e-14,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.164522990584373,
+            "loopEndpointMeters": 7.90788268201226e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.103211518377066,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.14260408654809,
+            "loopEndpointMeters": 1.97906557808381e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.300956979393959,
+            "loopEndpointMeters": 7.73571831591546e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.173102341592312,
+            "loopEndpointMeters": 5.58793722404971e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.173102341592312,
+            "loopEndpointMeters": 5.58793722404971e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "52c3f852f5ab9d109eb1258e3094f70063aefca569fb54fc0f35bb72728c258e"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "swordfish",
+        "lod": "mobile",
+        "source_side_sha256": "c18476f64d4fa4f9897699b99a61b7973fb875d85b0cfb0299cefbe9aae6c924",
+        "source_supplement_sha256": "6a718a88f719b1c3e05da3df9ca51d42744a941a998989af82bf3cacd0305665",
+        "glb": "zoo_swordfish_original.glb",
+        "glb_sha256": "adf138d41eb291a814157349466df2e041328b77c235445d4a236b255afac356",
+        "triangles": 1222,
+        "bones": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 19,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 286632,
+      "body_master": {
+        "file": "zoo_swordfish_original.glb",
+        "bodyWeldedVertices": 594,
+        "bodyTriangles": 1184,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004030883312225342,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 13,
+        "triangles": 1222,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.042488805949688,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0507991407066584,
+            "loopEndpointMeters": 4.65661287307739e-10,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.10444900020957,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.165897250175476,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.118004344403744,
+            "loopEndpointMeters": 0.0596402287483215,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.0971303097903728,
+            "loopEndpointMeters": 0.0485498756170273,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.101181864738464,
+            "loopEndpointMeters": 8.64604232393013e-13,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.119586303830147,
+            "loopEndpointMeters": 5.70087943865816e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0633928552269936,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.083074476569891,
+            "loopEndpointMeters": 1.97906224741473e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.193224780261517,
+            "loopEndpointMeters": 4.30284800845282e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.103695224970579,
+            "loopEndpointMeters": 6.40284314457062e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.103695224970579,
+            "loopEndpointMeters": 6.40284314457062e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "986425193ce44413ba65e02e661e8a79a63903059e360760066bd47cb37d893e"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "swordfish",
+        "lod": "pc",
+        "source_side_sha256": "c18476f64d4fa4f9897699b99a61b7973fb875d85b0cfb0299cefbe9aae6c924",
+        "source_supplement_sha256": "6a718a88f719b1c3e05da3df9ca51d42744a941a998989af82bf3cacd0305665",
+        "glb": "zoo_swordfish_original.glb",
+        "glb_sha256": "a9b0619dbad536621511ce4d13bd7aaa77fd9db44613424a3627cd93047f55df",
+        "triangles": 3158,
+        "bones": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 19,
+        "status": "REVIEW_HOLD",
+        "reason": "hidden anatomy inferred; independent fin poses and front registration not established",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "bytes": 529536,
+      "body_master": {
+        "file": "zoo_swordfish_original.glb",
+        "bodyWeldedVertices": 1562,
+        "bodyTriangles": 3120,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.004094223957508802,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 13,
+        "triangles": 3158,
+        "meshCount": 1,
+        "surfaces": 3,
+        "failures": 0,
+        "clip_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.042488805949688,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0507991407066584,
+            "loopEndpointMeters": 4.65661287307739e-10,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.10444900020957,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.165897250175476,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.118004344403744,
+            "loopEndpointMeters": 0.0596402287483215,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.0971303097903728,
+            "loopEndpointMeters": 0.0485498756170273,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.101181864738464,
+            "loopEndpointMeters": 8.64604232393013e-13,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.119586303830147,
+            "loopEndpointMeters": 5.70087943865816e-12,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0633928552269936,
+            "loopEndpointMeters": 0.0,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.083074476569891,
+            "loopEndpointMeters": 1.97906224741473e-09,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.193224780261517,
+            "loopEndpointMeters": 4.30284800845282e-12,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.103695224970579,
+            "loopEndpointMeters": 6.40284314457062e-09,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.103695224970579,
+            "loopEndpointMeters": 6.40284314457062e-09,
+            "pass": true
+          }
+        ]
+      },
+      "native48_log_sha256": "b75d8199fff7b845e2a3239fd2c4ae1bea9a33581f26a32ba1baf1d0f18bf5b1"
+    }
+  ]
+}
