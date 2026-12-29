@@ -396,10 +396,17 @@ jobs:
           [ "$(git branch --show-current)" = "$branch" ]
           stage="$RUNNER_TEMP/vibe-registration-stage/candidate_stage"
           # Materialize verifies current exact source/config/registry scope again
-          # on freshly fetched main, and writes only the three allowlisted files.
+          # on freshly fetched main; one exact registry plus per-asset model/proof.
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" materialize --stage-dir "$stage" > "$RUNNER_TEMP/vibe-registration-publish.json"
           mapfile -t files < <(jq -r '.paths[]' "$RUNNER_TEMP/vibe-registration-publish.json")
-          [ "${#files[@]}" -eq 3 ]
+          route=$(jq -r '.route // "knowledge_only"' "$RUNNER_TEMP/vibe-registration-publish.json")
+          expected=3
+          if [ "$route" = asset_only_batch ]; then
+            n=$(jq -r .asset_count "$RUNNER_TEMP/vibe-registration-publish.json")
+            [[ "$n" =~ ^[1-3]$ ]]
+            expected=$((2*n+1))
+          fi
+          [ "${#files[@]}" -eq "$expected" ]
           git add --sparse -f -- "${files[@]}"
           printf '%s\n' "${files[@]}" | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-expected.txt"
           git diff --cached --name-only | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-actual.txt"
