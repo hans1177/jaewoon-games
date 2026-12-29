@@ -94,6 +94,9 @@ def job_key(job,jobpath,source_commit):
             key.update(active_receipt_sha256=actual,source_commit=source_commit)
     elif kind=="active_fish":
         key.update(active_fish_identity(job,jobpath,source_commit))
+    elif kind=="active_outfit":
+        import vibe_outfit_stage as outfit
+        key.update(outfit.identity(job,source_commit))
     elif kind=="missing_knowledge":
         r=native.validate_reference(job,jobpath)
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
@@ -317,6 +320,9 @@ def worker(item,source_commit,timeout):
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
         elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
+        elif key["kind"]=="active_outfit":
+            import vibe_outfit_stage as outfit
+            outfit.run(job,out,report,key,timeout)
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
