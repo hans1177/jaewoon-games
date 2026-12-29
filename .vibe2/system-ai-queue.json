@@ -458124,6 +458124,82 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-b523897ee2fa9f31250a424c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e0f8bd7db449deeda2f2cb07b42086a51b9eb391",
+        "qa-auto-source-head:9ff4a54bcb85a86d5678317a00c26b8f63884988",
+        "qa-auto-source-blob:0c097b7d167ae2c9e76c05899efd4ded913cc62b:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-558e7fe76142e180f8987a17",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/dolphin_ventral_texture_repair.py",
+        "godot-games/sea-ledger/tools/fish/vibe_dolphin_motion_recheck.py",
+        "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_transfer.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:59d617fd8e3aabcbd90c5bde8aebfad9fc3cd7ce",
+        "qa-auto-source-head:042a6d44e9e5221dc855ae6220bc7e00ecb467ff",
+        "qa-auto-source-blob:a746ec09899ce77c74c54409724924f1dd954cb2:godot-games/sea-ledger/tools/fish/dolphin_ventral_texture_repair.py",
+        "qa-auto-source-blob:7fe427c54dca416cf345ce3f1db453a19ca55f56:godot-games/sea-ledger/tools/fish/vibe_dolphin_motion_recheck.py",
+        "qa-auto-source-blob:b6616328fd847d00d83df803df1dbcf467a6b4fb:godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_transfer.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -461573,6 +461649,11 @@
       "createdAt": "2026-12-29T08:25:29.000Z"
     },
     {
+      "runId": "52484912454",
+      "head": "042a6d44e9e5221dc855ae6220bc7e00ecb467ff",
+      "createdAt": "2026-12-29T08:48:26.000Z"
+    },
+    {
       "runId": "52485539141",
       "head": "8dca420acc1528e63ca545493d08bea4eb5b3e26",
       "createdAt": "2026-12-29T08:52:32.000Z"
@@ -461696,6 +461777,11 @@
       "runId": "52576536053",
       "head": "0aeb688281541c50a5cca7593b4809a35581eda7",
       "createdAt": "2026-12-29T17:36:38.000Z"
+    },
+    {
+      "runId": "52631188435",
+      "head": "9ff4a54bcb85a86d5678317a00c26b8f63884988",
+      "createdAt": "2026-12-29T22:51:20.000Z"
     }
   ]
 }
