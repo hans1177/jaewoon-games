@@ -34,7 +34,10 @@ def planned_key(commit):
 def stage(plan_path,out,repo):
     doc=lane.plan_read(plan_path);out=lane.external(out);out.mkdir(exist_ok=False);commit=doc["source_commit"]
     rows=[r for r in doc["rows"] if r["species"]=="dolphin" and r["source_sha256"]==maker.PARENT]
+    registered=next((x for x in doc.get("discovery",[]) if x.get("species")=="dolphin" and x.get("status") in ("SKIP_REGISTERED_EXACT","HOLD_REGISTERED_REVISION_REQUIRED")),None)
     result={"status":"NO_EXACT_DOLPHIN_REPAIR_SOURCE","production_activation":False}
+    if registered is not None:
+        result={"status":registered["status"],"reason":registered.get("reason"),"existing_runtime_preserved":True,"production_activation":False}
     if len(rows)==1:
         r=rows[0]
         try:
