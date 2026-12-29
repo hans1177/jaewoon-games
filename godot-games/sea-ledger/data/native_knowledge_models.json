@@ -1,5 +1,33 @@
 {
   "models": {
+    "am_bald_eagle": {
+      "asset": "am_bald_eagle_review",
+      "candidate_sha256": "b51028607c43c4eee92f7b06f730c4d210704c7ba52838b6febfbaab044f7f15",
+      "canonical_bird_slot": {
+        "card_id": "am_bald_eagle",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "df346608465792063c5e0e3da19d0aa50b19db262a4ae23411eea8f61d18fade",
+      "route": "asset_only",
+      "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "am_condor": {
+      "asset": "am_condor_review",
+      "candidate_sha256": "a0183ab64d2f5e55f68cba96e1b80459ca869c1206a01675fbf46efe1b3cc3bd",
+      "canonical_bird_slot": {
+        "card_id": "am_condor",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "0270968de0b12ef384f1d53f239e075b74ec0eb39ce8c7f48ca2f4763f71fb05",
+      "route": "asset_only",
+      "source_sha256": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "good_gum_arabic": {
       "asset": "good_gum_arabic_review",
       "candidate_sha256": "77b4bc341fa4ab0eff15fb64cfa1fd136f4e1ea57cb8f9586ce10ca89983f064",
@@ -127,6 +155,20 @@
       "registration_proof_sha256": "bc37971f1e5e0c6a0dd5187c53f30ca0c581a0fec651a2e251ff70512c836c47",
       "route": "asset_only",
       "source_sha256": "993471317fe4a3d0af40fa61df779a330ec5f05913416c858a9110052ea4e35e",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_frigatebird": {
+      "asset": "zoo_frigatebird_review",
+      "candidate_sha256": "2860bfac558364053a14cba03c28b78f5236eb649f64ab57a297e93a874c0dcc",
+      "canonical_bird_slot": {
+        "card_id": "zoo_frigatebird",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "d7d042aa3563c22357a76c183bd9c36bebaba82813e0b4a87934d7da90246bd8",
+      "route": "asset_only",
+      "source_sha256": "08192fe0e3fbdc586d87e1ccc3be41b581c57aa97a5d6e5b96256f70e7a0a974",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
