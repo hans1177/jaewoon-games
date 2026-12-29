@@ -145,6 +145,87 @@ def validate_reference(job,jobpath):
     # No inference of approval: explicit intake attestation is recorded, not production approval.
     return ref
 
+def turkey_geometry_reference(job,ref):
+    """Only current committed original, explicit attempt intent; never approve live."""
+    canonical=GAME/"tools/birds/references/turkey_reference.png"
+    receipt=canonical.with_suffix(".receipt.json")
+    if (ref!=canonical.resolve() or canonical.is_symlink() or receipt.is_symlink()
+        or digest(ref)!=job.get("reference_sha256") or digest(receipt)!=job.get("reference_receipt_sha256")):
+        raise ValueError("turkey geometry requires exact canonical original and receipt")
+    data=read_json(receipt)
+    raw=ref.read_bytes();blob=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+bytes([0])+raw).hexdigest()
+    if (data.get("schema")!="sea-ledger-bird-reference-intake-v1" or data.get("platform")!="godot"
+        or data.get("species")!="turkey" or data.get("reference")!=canonical.name
+        or data.get("reference_sha256")!=digest(ref) or data.get("reference_git_blob")!=blob
+        or data.get("bytes")!=len(raw) or data.get("reference_origin")!=job.get("reference_origin")
+        or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
+        or any(data.get(k) is not False for k in ("source_semantics_verified","geometry_produced","visual_approval","production_activation"))):
+        raise ValueError("invalid canonical original receipt")
+    if any((GAME/p).exists() for p in ("assets/animals/turkey.glb","assets/beasts/turkey.glb")):
+        raise ValueError("existing live turkey model; do not duplicate")
+    return receipt,data
+
+def turkey_geometry(job,ref,out,report,timeout,life,jobpath):
+    if job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("turkey geometry is game candidate only")
+    receipt,source=turkey_geometry_reference(job,validate_reference(job,jobpath))
+    implementation=GAME/"tools/birds/turkey_native_mesh.py"
+    report.update(recipe_family="turkey_source_geometry",implementation_sha256=digest(implementation),
+                  reference_receipt_sha256=digest(receipt))
+    stage=out/"turkey_geometry_stage"
+    code=call(implementation,["--reference",ref,"--reference-sha256",digest(ref),"--output",stage],out,timeout,report)
+    if code!=0:
+        report.update(status="HOLD",reason="specialized turkey source geometry refused; see producer.log",retry_same_identity=False)
+        return
+    manifest=within(stage,"manifest.json");actual=read_json(manifest)
+    if (actual.get("schema")!="sea-ledger-turkey-source-mesh-v1" or actual.get("status")!="REVIEW_HOLD"
+        or actual.get("species")!="turkey" or actual.get("source_sha256")!=digest(ref) or actual.get("geometry_produced") is not True
+        or any(actual.get(k) is not False for k in ("source_semantics_verified","native_render_verified","visual_approval","production_activation"))):
+        raise ValueError("invalid source geometry review receipt")
+    boxes=[x["bbox"] for x in actual["source_panels"]]
+    expected=[x["bbox"] for x in source["layout"]["panels"]]
+    if boxes!=expected:raise ValueError("source panel bounds changed from canonical measured receipt")
+    results=[]
+    for row in actual.get("outputs",[]):
+        lod=row["lod"];p=within(stage,row["file"])
+        if lod not in ("pc","mobile") or p.name!=("turkey.glb" if lod=="pc" else "turkey_mobile.glb"):
+            raise ValueError("unexpected turkey candidate artifact")
+        m=check_bird_file(p,row["sha256"],lod)
+        if m["triangles"]!=row["triangles"] or m["joints"]!=79 or len(m["clips"])!=12:
+            raise ValueError("turkey geometry/animation counts mismatch")
+        if m["topology"]["welded_boundary_edges"] or m["topology"]["welded_nonmanifold_edges"]:
+            m["measured_issues"].append("rest welded edge incidence")
+        motion=row.get("motion_recipe_attempts",{})
+        if set(motion)!= {"Walk","Run"} or any(not 1<=len(x)<=2 or x[0].get("key_count")!=33 or (len(x)==2 and x[1].get("key_count")!=97) for x in motion.values()):
+            raise ValueError("invalid bounded motion repair receipt")
+        if any(x[-1].get("reason")!="SIMULATED_CLEAR_NATIVE_REQUIRED" for x in motion.values()):m["measured_issues"].append("interpolated foot contact HOLD")
+        repaired={}
+        if row.get("pre_repair_sha256"):
+            before=within(stage,"before_motion_repair/"+p.name)
+            obs=GAME/"tools/birds/turkey_motion_observation.json"
+            if digest(before)!=row["pre_repair_sha256"] or digest(obs)!=row.get("native_contact_observation_sha256"):
+                raise ValueError("motion repair evidence changed")
+            repaired={"pre_repair_candidate":before.relative_to(out).as_posix(),"pre_repair_sha256":digest(before),
+                      "native_contact_observation_sha256":digest(obs),"repair_scope":row["repair_scope"],
+                      "native_motion_result":row.get("native_motion_result","NATIVE_RECHECK_REQUIRED")}
+            post=row.get("native_4_3_post_repair")
+            if post is not None:
+                if read_json(obs).get("post_repair",{}).get(lod)!={"sha256":m["sha256"],"gait":post}:
+                    raise ValueError("native motion result SHA mismatch")
+                repaired["native_4_3_post_repair"]=post
+                if row.get("observed_visual_hold"):repaired["observed_visual_hold"]=row["observed_visual_hold"]
+                if any(x["min_toe_y_m"]<-.0005 or x["max_adjacent_stance_slide_m"]>.003 for x in post.values()):
+                    m["measured_issues"].append("native interpolated foot contact HOLD after one repair")
+        results.append({**m,"candidate":p.relative_to(out).as_posix(),"attempts":1,"motion_recipe_attempts":motion,**repaired})
+    if sorted(x["lod"] for x in results)!=["mobile","pc"]:raise ValueError("missing authored turkey LOD")
+    ports=[k for k,p in life["ports"].items() if any("turkey" in p.get(f,[]) for f in ("common","rare"))]
+    report.update(status="REVIEW_HOLD",reason="SOURCE_BOUND_TURKEY_GEOMETRY_HOLD: hidden surfaces, motion/contact, visual and exact runtime acceptance required",
+                  outputs=results,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=digest(manifest),
+                  source_panels=actual["source_panels"],geometry_produced=True,hidden_surface_status=actual["hidden_surface_status"],
+                  runtime_candidate_mapping={"existing_hunting_species":"turkey","existing_hunting_ports":sorted(ports),
+                    "runtime_pc_target":"res://assets/animals/turkey.glb","mobile_candidate":"turkey_mobile.glb",
+                    "runtime_registration":False,"asset_ready_changed":False},
+                  source_semantics_verified=False)
+
 def run(job,jobpath,out,report,timeout):
     if job.get("schema")!=SCHEMA or job.get("platform")!="godot": raise ValueError("Godot-only job schema required")
     kind=job.get("kind")
@@ -220,6 +301,9 @@ def run(job,jobpath,out,report,timeout):
         life=read_json(GAME/"data/life.json")
         if species not in life["species"] or not any(species in port.get(field,[]) for port in life["ports"].values() for field in ("common","rare")):
             raise ValueError("turkey is not an existing canonical hunting slot")
+        if job.get("turkey_geometry_candidate") is True:
+            turkey_geometry(job,ref,out,report,timeout,life,jobpath)
+            return
         implementation=GAME/"tools/birds/galliform_turkey.py"
         report.update(recipe_family="turkey_rig_profile",implementation_sha256=digest(implementation))
         stage=out/"turkey_rig_stage";stage.mkdir()

@@ -1,0 +1,71 @@
+{
+  "schema": "sea-ledger-turkey-native-motion-observation-v1",
+  "source_sha256": "1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24",
+  "engine": "4.3.stable.official.77dcf97d8",
+  "sample_hz": 60,
+  "mode": "headless native Skeleton3D/AnimationPlayer; not real renderer or device",
+  "production_activation": false,
+  "visual_approval": false,
+  "baseline": {
+    "pc": {
+      "sha256": "53bcec9dae1971560ec009a84dba6a49aa4861c9198d69d8b22318223c176867",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.003850202774629,
+          "min_toe_y_m": -0.00225858343765
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00223745265975595,
+          "min_toe_y_m": -0.00085709989071
+        }
+      }
+    },
+    "mobile": {
+      "sha256": "7444dd2dee9db7d0e3f0b4612c895f00273de0f8cca1eb17839143e5c945ad35",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.003850202774629,
+          "min_toe_y_m": -0.00225858343765
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00223745265975595,
+          "min_toe_y_m": -0.00085709989071
+        }
+      }
+    }
+  },
+  "post_repair": {
+    "pc": {
+      "sha256": "24b97c3e5c5a8f7a5985f527fe638786d8aab0314d26fd1689837364005ab8e7",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.00361775560304523,
+          "min_toe_y_m": -0.00075873499736
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00204329215921462,
+          "min_toe_y_m": -0.0007281890139
+        }
+      }
+    },
+    "mobile": {
+      "sha256": "e2a1ec1f1fef62a47f48f8a97997b0ee80796b897a9523e2474efd6eb35e0022",
+      "gait": {
+        "Walk": {
+          "max_adjacent_stance_slide_m": 0.00361775560304523,
+          "min_toe_y_m": -0.00075873499736
+        },
+        "Run": {
+          "max_adjacent_stance_slide_m": 0.00204329215921462,
+          "min_toe_y_m": -0.0007281890139
+        }
+      }
+    },
+    "result": "NATIVE_CONTACT_REMAINS_HOLD",
+    "auto_lod_import_warning": "Ignoring face with non-finite normal in LOD generation",
+    "folded_span_m": 0.273848086595535,
+    "glide_span_m": 1.21800005435944,
+    "landing_span_m": 0.273848086595535,
+    "max_loop_endpoint_delta_m": 5.96119207330048e-8
+  }
+}

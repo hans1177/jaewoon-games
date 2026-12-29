@@ -110,3 +110,42 @@ are callable; only the beast/goods hooks are added to the common dispatcher.
 The optional outfit adoption and repair planner need their exact existing
 history/current source/runner inputs; their autonomous scheduling remains
 separate from this source-only composition.
+
+## Canonical original folder discovery and source-bound turkey geometry (review only)
+
+The same common worker accepts `--discover --history-dir <external-dir>`.
+It scans direct-child `tools/birds/references/*_reference.png` and
+`tools/fish/references/*_reference.png` in the current exact committed
+checkout, pairs each with exactly one canonical receipt, verifies source
+bytes/Git blob/origin and existing specialist route, skips existing exact
+runtime models, and emits ordinary bounded jobs automatically. Missing
+receipt, unsupported species, uncommitted/tampered input, or ambiguous
+authority is HOLD, not a generic fallback or a live game placement.
+Existing ledger dedup verifies final and retained review artifacts.
+Maximum 256 entries/family, 64 jobs, 4 workers; no new schedule, paid API,
+or mandatory check. An original producer must supply the provenance sidecar
+automatically. This is the common queue intake, not a new worker.
+
+The canonical turkey original (1536x1024; SHA-256
+`1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24`)
+is measured as three distinct components, no destructive half-image crop.
+The specialized candidate builds a continuous silhouette loft with source
+texture, independently articulated folded feathers, fused skinned leg chains,
+79 galliform joints and 12 clips. Both authored LODs stay below current
+16k/6k triangle budgets. The actual 4.3 headless pose probe is
+`tools/birds/turkey_native_motion.gd` (copy into a disposable fixture project
+alongside `turkey.glb` and `turkey_mobile.glb`; execute with the exact official
+Godot 4.3). It is not a real renderer or full game. Actual prior native
+foot-contact evidence is hash-bound to the exact baseline GLB; one repair
+changes only Walking/Running animation sampling 33 -> 97 keys, retains
+baseline bytes and records the result. The exact post-repair contact
+measurements and visual wing deployment defect remain HOLD. No blind replay.
+
+The current runtime already knows `turkey` in 37 hunting ports and checks
+model existence at `res://assets/animals/turkey.glb`; do NOT copy a review
+candidate there. The candidate receipt reports that existing mapping only.
+The producer never writes game assets, readiness data, or arbitrary spawn
+locations. Three views are not a complete reconstruction of the unseen
+rear/ventral anatomy. Real mesh flight visuals still fail; specialized
+dorsal corrective morph and exact native/render approval are needed before
+any registration. The existing 768x512 rig-only route remains unchanged.
