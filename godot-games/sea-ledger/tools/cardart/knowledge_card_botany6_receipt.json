@@ -1,0 +1,192 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json, data/knowledge.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "cfbb1e586a27691f8255f5360dfefc559b523754",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "bot_acacia",
+      "source_sha256": "2e1cfb605c894caf9c111089649092fbbc32bf8938f02a5095c639013885aa55",
+      "source_git_blob": "fc8f0f45c68a9023d10aae47e813b1c61639de0e",
+      "source_bytes": 3438735,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_acacia_reference.png",
+      "output_sha256": "17bc40d46379f7a0efc4ee0268977360be5e2c6c70ea6f7ea13902cdc9c75e91",
+      "output_bytes": 61258,
+      "output_path": "assets/cards/bot_acacia.webp",
+      "output_git_blob": "718d7ec3b04ed9feff29fe6939ca5070ed721d3a",
+      "field": "Botany",
+      "canonical_sites": [
+        "agadir_argan",
+        "saint_louis_river"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_acacia",
+        "needs": []
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_dragon_tree",
+      "source_sha256": "f39924603f330dbf2a2e0b0f6afd6530d986a2e6b15ebd92703e0524e5141b3f",
+      "source_git_blob": "157149124ab7421f255ea1da169386791f23b7e9",
+      "source_bytes": 3442211,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_dragon_tree_reference.png",
+      "output_sha256": "50208b3de8ea62f4c75d84f4d55dd6d45796f99c99c56ffed55db396f10d8a98",
+      "output_bytes": 61716,
+      "output_path": "assets/cards/bot_dragon_tree.webp",
+      "output_git_blob": "185ec13706e5152caec2c796ea224d53b04fd980",
+      "field": "Botany",
+      "canonical_sites": [
+        "las_palmas_dragon"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_dragon_tree",
+        "needs": [
+          "bot_herbarium"
+        ]
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_cedar_lebanon",
+      "source_sha256": "231dae0df674dde7c935479fb963217de9173b101d93c855dfc92aaa2e3c1f05",
+      "source_git_blob": "0b26269c67e3d640975ef290a3185a63cd15e7ca",
+      "source_bytes": 3262487,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_cedar_lebanon_reference.png",
+      "output_sha256": "961d06456390484a97dec9e072883b0f625f1e3b124599e2b296b772570bd8ea",
+      "output_bytes": 58930,
+      "output_path": "assets/cards/bot_cedar_lebanon.webp",
+      "output_git_blob": "b36e8d41d2b855dbb296f231e6691e1c531e7bff",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_24"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_cedar_lebanon",
+        "needs": []
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_date_palm",
+      "source_sha256": "40c97487cfe3199d10064fd1cfb72084e3a4b5dd8566759d0c2d5c1e32f59545",
+      "source_git_blob": "2f7377d667cb1a8d2f8a2d3965d7cdc4e5d7be1f",
+      "source_bytes": 3566464,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_date_palm_reference.png",
+      "output_sha256": "f26ebd26dd38b2b224b62e70c74af63bac0e21868b2642c2ebd5db2f96476f46",
+      "output_bytes": 71714,
+      "output_path": "assets/cards/bot_date_palm.webp",
+      "output_git_blob": "2539a1516d7e010a87f841fd4ace7b1e75813f0d",
+      "field": "Botany",
+      "canonical_sites": [
+        "alex_pharos2",
+        "algiers_oasis",
+        "acre_crusader",
+        "damietta_nile",
+        "basra_canals"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_date_palm",
+        "needs": []
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_indigo_plant",
+      "source_sha256": "9e8725b18ed895817369933e904a2c955c9c2629e30170e84db8429610fc8359",
+      "source_git_blob": "d562fdcf6a99de821cdbb13315678bc06ecf329f",
+      "source_bytes": 3167605,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_indigo_plant_reference.png",
+      "output_sha256": "41536fc96e1bb7fb2c5aeac341cf5af7cbb88bb5f2b0433ca9c67d2d231a4f77",
+      "output_bytes": 61744,
+      "output_path": "assets/cards/bot_indigo_plant.webp",
+      "output_git_blob": "b74a2950d45e7c4e4d77566f2084ccf8355e4509",
+      "field": "Botany",
+      "canonical_sites": [
+        "surat_bazaar",
+        "calcutta_silk"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_indigo_plant",
+        "needs": []
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_papyrus",
+      "source_sha256": "cf7e84756a00c4f840eb099b459087884888685dd907d82fb263e17b92b5b0b3",
+      "source_git_blob": "44cae521b6cda2d348675b25a351b7c2dc46cd8b",
+      "source_bytes": 3428441,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "source_path": "tools/cardart/references/bot_papyrus_reference.png",
+      "output_sha256": "af97c2f4796225133ce52b552ec7cb60f7395977105b96c3fc98eaae5dae0dd9",
+      "output_bytes": 63724,
+      "output_path": "assets/cards/bot_papyrus.webp",
+      "output_git_blob": "bc9c60a8dc4b4410afb6aa5236c5356de45f2981",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_24"
+      ],
+      "canonical_research": {
+        "disc": "botany",
+        "id": "bot_papyrus",
+        "needs": []
+      },
+      "subject": "Representative natural subject in characteristic habitat; no assertion of exact taxon or exact survey-site reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_SOURCE_AND_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}
