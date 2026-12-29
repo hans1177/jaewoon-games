@@ -72,10 +72,22 @@ shard, shards = int(os.environ.get('CHAR_SHARD', '0')), int(os.environ.get('CHAR
 if CREATURE:
     # One global rotation, then disjoint slices even when fewer slots than workers remain.
     start = 0 if os.getenv('VIBE_AUTO') == '1' else slot * d['per_run'] * shards % max(1,len(subs))
-    pick = (subs[start:]+subs[:start])[shard::shards][:d['per_run']]
+    ranked = (subs[start:]+subs[:start])[shard::shards]
+    pick = ranked[:d['per_run']]
 else:
     pick = [subs[((slot * d['per_run'] + i) * shards + shard) % len(subs)] for i in range(d['per_run'])]
     pick = list({x['id']: x for x in pick}.values())
+# Only the existing scheduled single runner can use one optional ordinary
+# subject. A special bake/reference path may need an extra semantic/native
+# step, so it is never an optional subject. Preserve the original two picks.
+optional = None
+if AUTO and ITEM and shards == 1 and shard == 0 and d['per_run'] == 2 and len(pick) == 2:
+    picked_ids = {r['id'] for r in pick}
+    optional = next((r for r in ranked[len(pick):] if r['id'] not in picked_ids and
+                     not any(r.get(k) for k in ('bake','reference_layout','reference_priority'))), None)
+if AUTO:
+    print('VIBE_QUEUE_LIMIT', json.dumps({'primary':len(pick),'optional_max':int(optional is not None),
+                                         'exposure_reserve_sec':600}), flush=True)
 budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
 left = lambda: budget - (time.time() - t0)
 # Local image inference has no per-request provider quota. The runner and subject
@@ -136,9 +148,46 @@ def item_score(png):
     return round(0.35 * clean + 0.2 * mid + 0.2 * size + 0.25 * det, 4)
 
 
+def optional_budget(remaining, events, primary_meta, unavailable):
+    """Use measured same-run full-size draw times, never a guessed quota or
+    tiny preview. Reserve the worst-case existing exposure check (600 s)
+    from the existing generation window, so an extra subject cannot extend it.
+    The 3.5 multiplier covers the unchanged 0.62 quality-attempt cutoff.
+    """
+    import math
+    exposure_reserve = 600
+    if unavailable:
+        return 0., 'runtime_unavailable', None
+    if len(primary_meta) != 2 or not all(r.get('ok') is True for r in primary_meta):
+        return 0., 'primary_not_complete', None
+    if any(e.get('status') in ('runtime_unavailable','engine_error','timeout') for e in events):
+        return 0., 'prior_engine_failure', None
+    observed = [e['sec'] for e in events if e.get('status') == 'drawn' and
+                len(e.get('resolution',[])) == 2 and e['resolution'][0] * e['resolution'][1] >= 512*512 and
+                isinstance(e.get('sec'),(int,float)) and math.isfinite(e['sec']) and e['sec'] > 0]
+    if len(observed) < 2:
+        return 0., 'insufficient_full_size_draw_history', None
+    required = max(900., math.ceil(3.5*max(observed)+180))
+    if remaining < required+exposure_reserve:
+        return 0., 'insufficient_reserved_budget', required
+    return remaining-exposure_reserve, 'admitted', required
+
 meta = []
-for k, s in enumerate(pick):
-    share = left() / (len(pick) - k); ts = time.time(); used = lambda: time.time() - ts
+# Iterate the fixed primary picks first. The optional candidate is not part of
+# their denominator and cannot shrink their original allotted quality budgets.
+for k, s in enumerate(pick + ([optional] if optional is not None else [])):
+    ts = time.time(); used = lambda: time.time() - ts
+    extra = k >= len(pick)
+    if extra:
+        remaining = left()
+        share, why, required = optional_budget(remaining, draw_events, meta, runtime_unavailable)
+        print('VIBE_QUEUE_EXTRA', json.dumps({'id':s['id'],'decision':why,'remaining_sec':round(remaining,2),
+                                               'required_generation_sec':required,'admitted_generation_sec':round(share,2),
+                                               'exposure_reserve_sec':600}), flush=True)
+        if not share:
+            break
+    else:
+        share = left() / (len(pick) - k)
     if left() < 300 or (AUTO and runtime_unavailable):
         break
     subject_deadline = ts + share if AUTO else float('inf')
@@ -234,6 +283,7 @@ for k, s in enumerate(pick):
     meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': best[3] if ITEM and best else prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
                  'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model'],
                  'draw_events':draw_events[event_start:], 'provider':'local_stable_diffusion_cpp',
+                 **({'adaptive_extra':True} if extra else {}),
                  **({'reference_receipt':reference_receipt} if reference_receipt else {})})
     print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
     if AUTO:
