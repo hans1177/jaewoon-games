@@ -119,6 +119,9 @@ func run():
 		["dorsal",clips[1],0.0,Vector3(0,1,0),dorsal_up,true],
 		["iso",clips[0],0.0,Vector3(1,0.65,1),Vector3.UP,false],
 		["motion",clips[2],0.35,Vector3(1,0.25,1),Vector3.UP,false]]
+	if species=="dolphin":
+		## Creative hidden-surface diagnostic only; not an observed scan.
+		views.insert(3,["ventral",clips[0],0.0,Vector3(0,-1,0),Vector3(1,0,0),true])
 	for view in views:
 		var ok=await capture(view[0],view[1],view[2],view[3],view[4],view[5])
 		if not ok:
