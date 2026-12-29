@@ -457515,29 +457515,93 @@
       "impactComponents": null,
       "createdAt": "2026-12-29T11:43:24.864Z",
       "updatedAt": "2026-12-29T11:43:24.864Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1b9ff6c4231e5785d9779394",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "godot-games/sea-ledger/tools/vibe_native_registration_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4057183ff6653f2ce16bae786b17f2c6e65ceaba",
+        "qa-auto-source-head:78966cb72c94b5960908521cc86543fafcc44b4e",
+        "qa-auto-source-blob:559b087666850f45a32bfa5e96a009ee7af5994c:godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "qa-auto-source-blob:d36887c4f76b1f730223d65580a398d85fc10248:godot-games/sea-ledger/tools/vibe_native_registration_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-8c01a0b80152352117ca15b9",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/compact_galliform_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/bivalve_family_generator.py",
+        "godot-games/sea-ledger/tools/fish/bivalve_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/flat_ray_family.py",
+        "godot-games/sea-ledger/tools/fish/fusiform_generator.py",
+        "godot-games/sea-ledger/tools/fish/fusiform_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6337435fbe9c83938b460d5b5fa22d58bad63cb3",
+        "qa-auto-source-head:f508e44be14b0779cbc22c152abc3282871fc594",
+        "qa-auto-source-blob:7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73:godot-games/sea-ledger/tools/birds/compact_galliform_motion_probe.gd",
+        "qa-auto-source-blob:ccf6d6f32fb515428c4565f99a1130816a799ab7:godot-games/sea-ledger/tools/fish/bivalve_family_generator.py",
+        "qa-auto-source-blob:6f337bc4b7ecb28e6908cf56b3ed7f708e93a85e:godot-games/sea-ledger/tools/fish/bivalve_family_stage.py",
+        "qa-auto-source-blob:cb8b24049774fc3ab6d093ff27738eb7cf899d45:godot-games/sea-ledger/tools/fish/flat_ray_family.py",
+        "qa-auto-source-blob:b88d978ea91fc14f6bfb433cd7afd46408b423e5:godot-games/sea-ledger/tools/fish/fusiform_generator.py",
+        "qa-auto-source-blob:ef04cef5d9a74ea0b07c19567cf7c89b85a74ca9:godot-games/sea-ledger/tools/fish/fusiform_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51056550177",
-      "head": "a53a812efba4415d116fbd8e85a5185b51f58c90",
-      "createdAt": "2026-12-22T12:23:39.000Z"
-    },
-    {
-      "runId": "51058000385",
-      "head": "cd7cfe7c6711abf3e70b171c09f763283c861a1e",
-      "createdAt": "2026-12-22T12:31:01.000Z"
-    },
-    {
-      "runId": "51058315281",
-      "head": "054b7be9fe9b9fd940017e6a5c6e83df00e37447",
-      "createdAt": "2026-12-22T12:32:37.000Z"
-    },
-    {
-      "runId": "51060059792",
-      "head": "a9d7241d7fbb6a0c612c5f9c6baf86ac7a1129e5",
-      "createdAt": "2026-12-22T12:41:24.000Z"
-    },
     {
       "runId": "51063494574",
       "head": "af2c6ed75dc28bde233778fc1c0e5d06b27b1912",
@@ -461109,6 +461173,11 @@
       "createdAt": "2026-12-29T09:34:39.000Z"
     },
     {
+      "runId": "52494181939",
+      "head": "f508e44be14b0779cbc22c152abc3282871fc594",
+      "createdAt": "2026-12-29T09:46:07.000Z"
+    },
+    {
       "runId": "52498791659",
       "head": "68b50a710f9959445f2947117fb605f683a379e1",
       "createdAt": "2026-12-29T10:14:16.000Z"
@@ -461122,6 +461191,11 @@
       "runId": "52512679363",
       "head": "c149a106eeac96fb594c09e109da21aaeba64335",
       "createdAt": "2026-12-29T11:39:34.000Z"
+    },
+    {
+      "runId": "52523241505",
+      "head": "78966cb72c94b5960908521cc86543fafcc44b4e",
+      "createdAt": "2026-12-29T12:44:07.000Z"
     }
   ]
 }
