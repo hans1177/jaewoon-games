@@ -52,11 +52,11 @@ static func tech_goal() -> String:
 		line += "\n" + L.t("FS_TECH_NEXT", {"tech": GameState.Race.tech_name("diving"), "need": ", ".join(fields), "after": ", ".join(after)})
 	return line
 
-static func guide(pending: Array) -> Dictionary:
+static func guide(pending: Array, observed := false) -> Dictionary:
 	if pending.is_empty(): return {}
 	var G = GameState
 	if pending.any(func(id): return Knowledge.status(G.reported, G.discovered, str(id)) == "ready"):
-		return {"hint": L.t("FS_REPORT_LOCAL" if G.has_scholar(G.port_id) else "FS_REPORT_OTHER"), "action": "report" if G.has_scholar(G.port_id) else "tree"}
+		return {"hint": L.t(("FO_REPORT_LOCAL" if G.has_scholar(G.port_id) else "FO_REPORT_OTHER") if observed else ("FS_REPORT_LOCAL" if G.has_scholar(G.port_id) else "FS_REPORT_OTHER")), "action": "report" if G.has_scholar(G.port_id) else "tree"}
 	var needed := "zoology"
 	var ds: Array = Knowledge.data().disciplines
 	var required := 0
