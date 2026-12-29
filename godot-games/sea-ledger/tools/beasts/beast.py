@@ -338,6 +338,10 @@ def coat(s,J,p,n,dist):
         br=V(.155,.092,.052); c=mix(o*br,o*V(.33,.215,.125),sm(.35,.85,ns)*.6+sm(.3,1.,top)*.25*(1-legs)); c=mix(c,o*br*.55,legs*.8); c=mix(c,o*V(.40,.285,.18),face*muz*.9)
     elif s['coat']=='boar':
         br=V(.105,.080,.062); c=mix(o*br,o*V(.27,.215,.16),sm(.35,.8,fine)*.55); c=mix(c,o*br*.45,np.maximum(legs,sm(.5,1.,top))*.8); c=mix(c,o*V(.18,.14,.12),muz*.8); ln=np.where((top>.55)&(face<.3),ln*1.5,ln); ln=np.where(muz>.6,.003,ln)
+    elif s['coat']=='arctic_fox':
+        # Separate winter-white fox, never reuse red fox pigment.
+        c=mix(o*V(.70,.71,.72),o*V(.88,.89,.90),sm(.25,.80,ns))
+        c=mix(c,o*V(.94,.94,.92),np.maximum(sm(.10,-.50,top)*(1-legs),face*muz*.65))
     elif s['coat']=='fox':
         rd=V(.40,.175,.065); c=mix(o*rd,o*V(.50,.29,.13),sm(.3,.8,ns)); c=mix(c,o*wh,np.maximum(sm(.05,-.5,top)*(1-legs),face*np.maximum(muz*sm(.45,-.1,top),sm(.0,-.5,top)))); c=mix(c,o*dk*.6,legs*sm(.30*L,.16*L,y)); c=np.where(isT[:,None],mix(o*rd,o*wh,sm(j['tail5'][1]+.02,j['tail5'][1]-.05,y)),c)
     else:   # 갈색 사냥개
@@ -372,7 +376,7 @@ def extras(s,J,N,dist):
         u=HR@nrm(V(.62*x,.10,.78)); o_=h+v(.022*x,.0165,.070); g_=np.linspace(0,.16*S,200); d_=dist(o_+g_[:,None]*u); EY=s.get('eyeyz'); o_,u=(o_,u) if EY is None else (V(0,EY[0],EY[1]),V(x*1.,0,0)); g_=g_ if EY is None else np.linspace(.004*S,.16*S,300); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-.0060*S); R_e=.0135*S
         if s.get('slice') and s.get('_head_sheet',False):
             hk,_,_=HD_().fit(s['ref'],REF[s['ref']]); m_=REF[s['ref']]['m']; ex=HD_().H_[s['ref']][2]/hk*m_; R_e=max(.0045,{'rabbit':22,'cat':21,'cow':17,'horse':18,'deer':17,'cheetah':17}.get(s['ref'],14)/hk*m_); u=nrm(V(.75*x,0,.66)) if ex/max(abs(ex),1e-6) and s['coat'] in('cat','tiger','lion','leopard','wolf','fox','dog','bear') else nrm(V(1.*x,0,.30)); o_=V(ex*x*.55,EY[0],EY[1]-.02*S); g_=np.linspace(0,.30*S,400); d_=dist(o_+g_[:,None]*u); c=o_+u*(g_[np.argmax(d_>0)]-R_e*.62)
-        g=ball(c,V(1,1,1.)*R_e,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)) if not s.get('slice') else u; k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head') if not(s.get('slice') and s.get('_head_sheet',False)) else None
+        g=ball(c,V(1,1,1.)*R_e,nu=14,nv=20); f=nrm(V(.60*x,.02,.80)) if not s.get('slice') else u; k=(g[2]@f); iris={'wolf':V(.62,.40,.10),'tiger':V(.60,.42,.10),'lion':V(.55,.36,.10),'leopard':V(.52,.50,.18),'fox':V(.55,.32,.07),'arctic_fox':V(.46,.34,.19),'cat':V(.42,.45,.12)}.get(s['coat'] if s['name']!='rabbit' else '',V(.16,.08,.035)); col=np.where((k>.93)[:,None],V(.004,.004,.005),np.where((k>.60)[:,None],iris,V(.10,.075,.06))); add('eyes',g,col,'head') if not(s.get('slice') and s.get('_head_sheet',False)) else None
         # 귀: 앞이 움푹한 세모
         e=J['ear_'+sd]; H_=(.098 if not s['round'] else .078)*S*s['ear']; rows=[]; nr=9; ns=9
         for i in range(nr):
@@ -396,7 +400,7 @@ def extras(s,J,N,dist):
                 for k in range(co-1): a=i*co+k; t+=[[a,a+1,a+co],[a+1,a+co+1,a+co]]
             t=np.array(t); a=p[t]; fn=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros_like(p); [np.add.at(n,t[:,i],fn) for i in range(3)]; n=nrm(n); n=n if n[:,2].mean()>0 else -n
             add('ears',(p,t,n),V(.3,.25,.2),'ear_'+sd,.003,V(0,1,0)); add('ears',(p-n*.0025*S,t,-n),V(.3,.25,.2),'ear_'+sd,.006,V(0,1,0)); s['_ear']=1
-        gy={'wolf':V(.24,.17,.11),'cat':{'hyena':V(.22,.15,.09),'rabbit':V(.46,.33,.22)}.get(s['name'],V(.17,.12,.08)),'hoof':{'cow':V(.24,.085,.035),'sheep':V(.55,.45,.34),'goat':V(.17,.135,.10),'pig':V(.52,.28,.24),'horse':V(.24,.09,.035),'ox':V(.32,.22,.14),'deer':V(.22,.13,.07),'moose':V(.07,.04,.028),'bison':V(.06,.045,.038),'buffalo':V(.07,.065,.066),'reindeer':V(.17,.13,.10),'zebra':V(.45,.42,.37)}.get(s['name'],V(.2,.15,.1)),'dog':V(.12,.07,.04),'bear':V(.12,.07,.04),'boar':V(.07,.055,.045),'fox':V(.05,.04,.035),'lion':V(.40,.26,.13)}.get(s['coat'],V(.05,.04,.03)); add('ears',(p,t,n),gy,'ear_'+sd,.010,V(0,1,0)) if not s.get('_ear') else None; None if s.get('_ear') else add('mouth',(p-n*.0035*S,t,-n),V(.30,.19,.15) if s['name'] in('rabbit','pig') else V(.10,.070,.055),'ear_'+sd)
+        gy={'wolf':V(.24,.17,.11),'cat':{'hyena':V(.22,.15,.09),'rabbit':V(.46,.33,.22)}.get(s['name'],V(.17,.12,.08)),'hoof':{'cow':V(.24,.085,.035),'sheep':V(.55,.45,.34),'goat':V(.17,.135,.10),'pig':V(.52,.28,.24),'horse':V(.24,.09,.035),'ox':V(.32,.22,.14),'deer':V(.22,.13,.07),'moose':V(.07,.04,.028),'bison':V(.06,.045,.038),'buffalo':V(.07,.065,.066),'reindeer':V(.17,.13,.10),'zebra':V(.45,.42,.37)}.get(s['name'],V(.2,.15,.1)),'dog':V(.12,.07,.04),'bear':V(.12,.07,.04),'boar':V(.07,.055,.045),'fox':V(.05,.04,.035),'arctic_fox':V(.80,.81,.79),'lion':V(.40,.26,.13)}.get(s['coat'],V(.05,.04,.03)); add('ears',(p,t,n),gy,'ear_'+sd,.010,V(0,1,0)) if not s.get('_ear') else None; None if s.get('_ear') else add('mouth',(p-n*.0035*S,t,-n),V(.30,.19,.15) if s['name'] in('rabbit','pig') else V(.10,.070,.055),'ear_'+sd)
         for q,bn,cnt in((('fpaw_','fpaw_',4),('hpaw_','hpaw_',4)) if not s.get('hoof') else ()):
             p0=J[q+sd]
             for dx,dz in((-.021,.052),(-.0085,.072),(.0085,.072),(.021,.052)): add('horn',spike(p0+cv(dx,-.024,dz+.006),p0+cv(dx*1.05,-.043,dz+.004+.014*s['claw']),(.0046 if s['claw'] else .0125)*S0,bend=cv(0,.004,.002)),V(.05,.042,.036),bn+sd)
