@@ -1,0 +1,63 @@
+{
+  "schema": "sea-ledger-active-garment-reference-intake-v1",
+  "platform": "godot",
+  "reference": "gambeson_m_reference.png",
+  "reference_sha256": "1e6b592977417db059c670b588ab7f9a446098312e393cbe1f385a91f965998b",
+  "reference_git_blob": "57e8cde60cef3c13475349794adbafefdaab1a52",
+  "bytes": 2206353,
+  "image": {
+    "format": "PNG",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "garment_part": "gambeson",
+  "sex": "m",
+  "existing_outfit": "soldier",
+  "existing_foe_use": "shield normal/elite foe via land_battle.gd outfit selector",
+  "existing_material": "linen",
+  "parent_obj": {
+    "path": "tools/people/src/gambeson_m.obj",
+    "git_blob": "9d59d6cb341103d8f640920b643788e69e0caaf5",
+    "sha256": "a33f7bb385923e9966e627c8c5752381ed9b58d5c05c043a42deeeb826b5ee77",
+    "bytes": 263320,
+    "provenance": "Existing source README identifies original GPT geometry based on MakeHuman CC0 Toigo fisherman sweater. Existing raw OBJ preserved."
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen",
+    "conditioning": "Text-only from actual current role/material and existing source description; not generated from mesh render. Exact source OBJ association is identity only.",
+    "no_legacy_roblox": true
+  },
+  "layout": {
+    "kind": "garment_front_side_back",
+    "panels": [
+      {
+        "view": "front",
+        "region": "left"
+      },
+      {
+        "view": "side",
+        "region": "center"
+      },
+      {
+        "view": "back",
+        "region": "right"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY",
+    "notes": "Coherent garment shape and material reference; margins near outer sleeves. Existing OBJ silhouette/UV compatibility not measured."
+  },
+  "visual_observation": "Brown quilted padded linen, vertical quilting and diamond yoke, simple closure and standing collar. Concept closure/collar and quilting placement may differ from existing OBJ.",
+  "intended_use": "Material detail study for existing immutable garment geometry; no automatic style or geometry changes allowed",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "mesh_conditioned": false,
+  "uv_fit_verified": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
