@@ -242,6 +242,11 @@ func _show_card() -> void:
 	var lines := _next_studies(id)
 	if lines.is_empty(): _paragraph(L.t("KRP_NO_NEXT"))
 	for line in lines: _paragraph(line)
+	if str(origin.get("method", "")) == "fishery":
+		var goal: String = load("res://scripts/fish_knowledge.gd").tech_goal()
+		if goal != "":
+			_heading(L.t("FS_TECH_HEAD"))
+			_paragraph(goal)
 	if GameState.Race.live:
 		_local_research(d, disc)
 	# 시대 도래·관계 보상 등 실제 결과 외의 내용은 쓰지 않는다.
