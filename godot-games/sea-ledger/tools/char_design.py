@@ -26,7 +26,7 @@ if CREATURE:
     slots = {n for port in life['ports'].values() for field in ('common','rare') for n in port.get(field, [])}
     owned = set(json.loads((game/'assets/beasts/beasts.json').read_text()))
     # Sparse checkout still has the full Git tree. Never assume an unreadable tree is empty.
-    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref','tools/birds/references'], text=True)
+    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref','tools/birds/references'], text=True, env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")})
     owned.update(Path(path).stem for path in paths.splitlines() if path.endswith('.glb') or path.startswith('tools/beasts/ref/') and path.endswith('.png'))
     owned.update(path.stem for path in (game/'assets').rglob('*.glb'))
     owned.update(Path(p).stem.removesuffix('_skin') for p in paths.splitlines() if p.endswith('_skin.jpg'))
@@ -37,7 +37,7 @@ if CREATURE:
     if os.getenv('VIBE_AUTO') == '1':
         ready = set((Path(out)/'ready.txt').read_text().splitlines())
         hold_file = Path(out)/'hold.txt'
-        if hold_file.is_file(): held = set(hold_file.read_text().splitlines()) & {'cr_an_turkey'}
+        if hold_file.is_file(): held = set(hold_file.read_text().splitlines()) & {r['id'] for r in d['subjects']}
     aliases = {'wolf_pack_alpha':'wolf','korean_tiger':'tiger','grizzly':'bear','wild_boar':'boar',
                'bengal_tiger':'tiger','lion_pride':'lion','frost_wolf':'wolf','snow_bear':'bear'}
     missing = {}
@@ -89,7 +89,20 @@ if AUTO:
     print('VIBE_QUEUE_LIMIT', json.dumps({'primary':len(pick),'optional_max':int(optional is not None),
                                          'exposure_reserve_sec':600}), flush=True)
 budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
-left = lambda: budget - (time.time() - t0)
+# Actual scheduled handoffs are synchronous, but their measured time is separate
+# from the existing 5,400s generation quality budget. The real job ceiling still
+# applies to every draw and handoff. Manual creator behavior is unchanged.
+HANDOFF = AUTO and os.getenv('VIBE_IMMEDIATE_HANDOFF') == '1'
+handoff_elapsed = 0.
+handoff_failed = False
+job_deadline = float('inf')
+if HANDOFF:
+    from char_handoff import finish_subject, MAX_HANDOFF, DEFAULT_HANDOFF, clean_env
+    started = float(os.environ['VIBE_JOB_STARTED_UNIX'])
+    if not 0 <= t0-started < 9600: raise SystemExit('scheduled job start evidence unavailable')
+    job_deadline = time.monotonic() + (started + 9600 - 720 - t0)   # 120s checkout/startup pad + 600s final publisher/cache tail
+left = lambda: budget - (time.time() - t0 - handoff_elapsed)
+hard_left = lambda: job_deadline-time.monotonic()
 # Local image inference has no per-request provider quota. The runner and subject
 # deadlines still bound time. No second image provider is configured/verified.
 subject_deadline = float('inf')
@@ -106,12 +119,12 @@ def draw(prompt, seed, w, h, png, init=None):
              'resolution':[w,h], 'fallback':'none_verified', 'refined':init is not None}
     draw_events.append(event)
     start = time.monotonic()
-    remaining = min(left(), subject_deadline - time.time()) if AUTO else max(60, left())
+    remaining = min(left(), subject_deadline - time.time(), hard_left()) if AUTO else max(60, left())
     if AUTO and remaining < 60:
         event.update(status='subject_budget_exhausted', sec=0)
         return False
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=remaining)
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=remaining, **({"env":clean_env()} if HANDOFF else {}))
     except subprocess.TimeoutExpired:
         event.update(status='timeout', sec=round(time.monotonic()-start,2))
         print('CHAR_DRAW_TIMEOUT', seed, 'next candidate/subject within budget', flush=True)
@@ -179,8 +192,10 @@ for k, s in enumerate(pick + ([optional] if optional is not None else [])):
     ts = time.time(); used = lambda: time.time() - ts
     extra = k >= len(pick)
     if extra:
-        remaining = left()
+        remaining = min(left(),hard_left())
         share, why, required = optional_budget(remaining, draw_events, meta, runtime_unavailable)
+        if handoff_failed: share,why=0., "prior_handoff_hold"
+        if HANDOFF and share and hard_left() < share+DEFAULT_HANDOFF: share,why=0., "insufficient_job_handoff_headroom"
         print('VIBE_QUEUE_EXTRA', json.dumps({'id':s['id'],'decision':why,'remaining_sec':round(remaining,2),
                                                'required_generation_sec':required,'admitted_generation_sec':round(share,2),
                                                'exposure_reserve_sec':600}), flush=True)
@@ -188,7 +203,10 @@ for k, s in enumerate(pick + ([optional] if optional is not None else [])):
             break
     else:
         share = left() / (len(pick) - k)
-    if left() < 300 or (AUTO and runtime_unavailable):
+    if left() < 300 or hard_left() < 300 or (AUTO and runtime_unavailable):
+        break
+    if HANDOFF and not extra and hard_left() < share:
+        print('VIBE_PRIMARY_HOLD', s['id'], 'full original generation share no longer fits hard job tail', flush=True)
         break
     subject_deadline = ts + share if AUTO else float('inf')
     event_start = len(draw_events)
@@ -290,5 +308,20 @@ for k, s in enumerate(pick + ([optional] if optional is not None else [])):
         # Auto mode deliberately uploads no Actions artifact; preserve the bounded
         # attempt trace in the existing runner log/step summary without another storage path.
         print('VIBE_DRAW_EVENTS', s['id'], json.dumps(draw_events[event_start:], ensure_ascii=False), flush=True)
+    if HANDOFF:
+        # Do not consume promised remaining primary generation time. Extra
+        # work can use only actual spare job headroom and remains optional.
+        reserve = max(0.,left()) if k < len(pick)-1 else 0.
+        allowance = max(0.,min(hard_left()-reserve,MAX_HANDOFF.get(s['id'],DEFAULT_HANDOFF)))
+        started_handoff=time.monotonic()
+        try:
+            result=finish_subject(meta[-1],Path(png).resolve(),Path(out).resolve(),allowance)
+            if result.get('status')=='HOLD': handoff_failed=True
+        except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+            handoff_failed=True
+            print('VIBE_SUBJECT_HANDOFF_ERROR', s['id'], str(e)[:500], flush=True)
+        finally:
+            handoff_elapsed += time.monotonic()-started_handoff
+        # No waiting for scheduled recovery between successful subjects.
 json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), ensure_ascii=False, indent=1)
-print('CHAR_DONE', sum(1 for m in meta if m['ok']), '/', len(pick))
+print('CHAR_DONE', sum(1 for m in meta if m['ok']), '/', len(meta) if AUTO else len(pick))

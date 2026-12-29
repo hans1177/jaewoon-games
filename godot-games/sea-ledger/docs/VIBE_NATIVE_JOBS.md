@@ -68,3 +68,45 @@ python godot-games/sea-ledger/tools/vibe_volume_review.py --asset /local/origina
 For an avian master use `--domain avian`. This optional read-only mesh measurement is not a print instruction, new mandatory CI, or asset generation. It measures actual rest geometry: welded boundaries/nonmanifold edges, degenerate faces, normal values/opposition, oriented edge consistency, connected shell signed volume, and **bounded obvious noncoplanar** triangle-pair intersections. It rejects articulated/morphing or unbaked/instanced mesh transforms as static master candidates. It does not measure physical thickness, infer missing geometry, prove no intersections (coplanar/tangent/shared-contact/nesting not covered), or certify a printer/material. Even a clean static result only earns TOPOLOGY_REVIEW_READY, never physical-print approval or production activation.
 
 Measured local test: closed, outward-oriented tetrahedron 4 triangles, signed volume 1/6 m³, no detected defects = TOPOLOGY_REVIEW_READY; open tetra (3 boundary edges), reversed tetra (−1/6 m³), degenerate face, nonmanifold duplicate (3 edges), and two crossing shells (3 proper triangle-pair hits) all HOLD. Actual latest V11 mallard PC/mobile game meshes both HOLD as static masters: open feather membranes, 1080/572 boundary edges, opposed face normals and proper noncoplanar intersections. Mobile bounded scan completed (12,193 precise candidates, 1082 proper pair hits); PC partial scan stopped at 2,000,000 broad comparisons (16,580 precise candidates, 1288 hits, incomplete). These are geometry diagnostics from the actual GLB, not visual approval or a claim all such overlaps are incorrect in game animation.
+
+
+## Existing active beast, exact trade-good profile, outfit adoption and repair planning
+
+The previously standalone specialist contracts are now installed in the existing
+dispatcher. `active_beast` requires the original full actual main-play observation,
+an exact committed Godot model/source/texture/rig bundle and species-specific
+recipe identity. The existing dog has a head texture and matching mapping but
+its exact original head PNG is absent; the adapter retains the original and
+records a precise HOLD. It does not reconstruct an original from the baked
+texture or import Roblox assets. Changed reason-specific committed recipes can
+make one external candidate only when original sources and local dependencies
+are present. The history reuses an exact complete candidate bundle or NO_CHANGE,
+retains an exact measured HOLD as HOLD (not success), and refuses an identical
+retry, including tampered staged files. A changed source/recipe/runner identity
+can be newly scheduled. See `tools/beasts/VIBE_ACTIVE_BEAST.md`.
+
+`goods_profile` is the existing exact project-original GoodIcon route, not an
+actual observed play receipt. The current known gum Arabic material profile can
+produce a review-only candidate without changing geometry/binary prefix; exact
+apple, potato and milk remain NO_CHANGE. It is not a new all-goods generator
+or runtime approval. Common history verifies the exact slot/hash and candidate
+receipt and retains the existing bounded active retry limit. See
+`tools/goods3d/VIBE_GOODS_PROFILE.md` (the hook proposal is now installed).
+
+`tools/people/outfit_adopt.py` is an optional consumer of the existing exact
+active_outfit batch receipt. It requires the actual target Godot 4.3 and an
+already prepared external disposable project; no actual target-engine adoption
+is asserted. It compares exact existing role bindings/pose, keeps original
+overlap HOLD and exports an external review-only texture bundle only when the
+native comparison succeeds. No new live route or production apply.
+
+`tools/vibe_repair_queue.py` uses the same hash-chained common history and
+current explicit candidate queue to create at most one bounded changed-input
+repair plan. It does not invent a new model, use a different producer, retry
+an unchanged deterministic HOLD or execute a second repair lineage. The caller
+must execute the emitted exact standard queue using the existing common worker.
+No new scheduler or automatic live activation is introduced. The four modules
+are callable; only the beast/goods hooks are added to the common dispatcher.
+The optional outfit adoption and repair planner need their exact existing
+history/current source/runner inputs; their autonomous scheduling remains
+separate from this source-only composition.
