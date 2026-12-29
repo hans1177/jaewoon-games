@@ -8974,26 +8974,26 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "f4e042b8a399ec12743ef9da4bbb3bb0ef440a38",
+     "sourceRevision": "b7aeecff121c0939c73667748f5bf990e6a24d15",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "localInput": {
       "layout": "FRONT_REAR_SIDE_3X1",
       "tilePixels": 384,
-      "inputSha256": "88a467274b0f3c0d537c6e9a21c765dce77b39db23712fdb4556cc49c58e1581",
+      "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "467c29a669f99bc9bbf35af253b58a832356e70c29eb27a95402e91c80f88852",
-       "601393c49a351f6e1c0c130ad7df22021b273f5fc95e5bab0f27ed6fa3617790",
-       "1cc8cd558a0181c80c37f1a516e759227a2e63143a5bf713c5f14637db5e58bf"
+       "418b16428176fbc801ee7f26966e80ce4a5af41dbdb12a48cf7d620f63c2c81a",
+       "8ea5b2a1d3f1cc80ba2473dc0e9351225401f371032a71b4a72dbf5f891c237f",
+       "fc58ba26c5107e7f0131e8d52267e55b140ea3b1d7ade274444bb9d433a7c10a"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "467c29a669f99bc9bbf35af253b58a832356e70c29eb27a95402e91c80f88852",
-      "601393c49a351f6e1c0c130ad7df22021b273f5fc95e5bab0f27ed6fa3617790",
-      "1cc8cd558a0181c80c37f1a516e759227a2e63143a5bf713c5f14637db5e58bf"
+      "418b16428176fbc801ee7f26966e80ce4a5af41dbdb12a48cf7d620f63c2c81a",
+      "8ea5b2a1d3f1cc80ba2473dc0e9351225401f371032a71b4a72dbf5f891c237f",
+      "fc58ba26c5107e7f0131e8d52267e55b140ea3b1d7ade274444bb9d433a7c10a"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9002,7 +9002,44 @@
      "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "b2e80ab8c4ce8c2f-b2e80ab8c4ce8c2f",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "triangles": 494,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "418b16428176fbc801ee7f26966e80ce4a5af41dbdb12a48cf7d620f63c2c81a",
+       "bytes": 285114
+      },
+      {
+       "name": "rear.png",
+       "sha256": "8ea5b2a1d3f1cc80ba2473dc0e9351225401f371032a71b4a72dbf5f891c237f",
+       "bytes": 274928
+      },
+      {
+       "name": "side.png",
+       "sha256": "fc58ba26c5107e7f0131e8d52267e55b140ea3b1d7ade274444bb9d433a7c10a",
+       "bytes": 277258
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
+     "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION"
+    }
    },
    {
     "name": "zoo_puffin",
@@ -137074,7 +137111,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52541706661",
+   "runId": "52545369644",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
@@ -137083,14 +137120,21 @@
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 0,
    "newOriginalCount": 0,
-   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
+   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
    "sceneRenderedCount": 0,
-   "renderedCount": 0,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false
+   "nativeRuntimeVerified": false,
+   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
+   "visualObservationCount": 1,
+   "sceneVisualObservationCount": 0,
+   "visionRoute": "LOCAL",
+   "localVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED",
+   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
-  "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED"
  }
 }
