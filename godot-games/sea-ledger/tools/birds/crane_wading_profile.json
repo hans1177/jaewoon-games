@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-wading-family-profiles-v1",
+  "profiles": {
+    "crane": {
+      "label": "두루미",
+      "card": "zoo_crane",
+      "source_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+      "source_git_blob": "22967f238dd462da24a59b926c914f5022b3f096",
+      "receipt_git_blob": "8b9ae49aade7eb99bd194b5766a9d841d1c1e17e",
+      "standing_height_m": 1.12,
+      "side_origin_x": 398,
+      "ground_y": 983,
+      "head_top_y": 25,
+      "front_height_px": 474,
+      "front_foot_span_px": 48,
+      "body": {"center":[391,462],"half_length":218,"half_height":146,"half_width":117,"tail":[641,687]},
+      "neck": [[253,350,62],[198,285,36],[183,229,27],[206,171,29],[229,112,31],[206,63,42]],
+      "beak": [[154,76,19],[96,91,9],[43,106,2.6]],
+      "leg": [[397,577],[391,650],[421,727],[411,947]],
+      "leg_radii_px": [16,12,10,7],
+      "toe_length_px": 88,
+      "toe_span_px": 53,
+      "webbed": false,
+      "wing": {
+        "center":[1121,704],
+        "left":[[1121,698],[1064,688],[997,682],[927,670],[855,681],[779,697],[750,721],[742,747],[752,770],[782,802],[849,821],[921,830],[1003,840],[1070,852],[1121,834]],
+        "right":[[1121,698],[1178,688],[1247,683],[1316,670],[1385,681],[1464,696],[1497,719],[1502,746],[1493,770],[1460,802],[1394,821],[1322,831],[1241,839],[1174,852],[1121,834]],
+        "dorsal_px_per_m":380,
+        "root":[296,372],
+        "folded_length_px":343,
+        "folded_depth_px":200
+      },
+      "status":"ATTEMPT_HOLD",
+      "inference":"Corrected representative common-crane-type source; exact standing side/front and spread dorsal, long slender neck, pointed bill, unwebbed toes. Existing long-leg wader profile; measured source-native visible landmark proposals, hidden depth and feather articulation inferred. Original source preserved; knowledge-only review." 
+    }
+  }
+}
