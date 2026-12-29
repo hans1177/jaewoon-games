@@ -38,6 +38,20 @@
       "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
       "status": "REGISTERED_EXACT"
     },
+    "zoo_duck": {
+      "asset": "zoo_duck_review",
+      "candidate_sha256": "e4e2b3dd8151e54c6d84b6769712961ec871731bda91d418e8b88d0f90bcc927",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "duck"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "760f75b68798013d3b6376040c9f96e8eaf753e6da2c1d9ad895b941ad548c31",
+      "route": "asset_only",
+      "source_sha256": "511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "zoo_dugong": {
       "asset": "zoo_dugong_review",
       "candidate_sha256": "74303fe4b124b64bb6ad0456a4f64f14d8586d291e0809c99dc241b1169095d0",
@@ -99,6 +113,16 @@
       "registration_proof_sha256": "30ab0be55066491d15dd405615356ef28b37f455d94367c5ac50b8042d03dcfa",
       "route": "asset_only",
       "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_lobster_spiny": {
+      "asset": "zoo_lobster_spiny_review",
+      "candidate_sha256": "6b583528af6d61f90caeda20f5f90f9d6cbafeecb4bcfbd849d45914440e8bd7",
+      "production_activation": false,
+      "registration_proof_sha256": "3f7ee2e9d18daf7d564a9499fedb6193bf9aae463c98844951d1c24ab6ad3fb0",
+      "route": "asset_only",
+      "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
@@ -229,6 +253,20 @@
       "registration_proof_sha256": "46c95d4b3386da8c99a26d8733e2949a1ea2af514d482752cb9509d33e33822a",
       "route": "asset_only",
       "source_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_wildduck": {
+      "asset": "zoo_wildduck_review",
+      "candidate_sha256": "a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "wildduck"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf",
+      "route": "asset_only",
+      "source_sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     }
