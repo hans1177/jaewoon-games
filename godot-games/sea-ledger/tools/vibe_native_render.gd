@@ -109,10 +109,14 @@ func run():
 	camera.make_current()
 	if not setup_model(args[0]):
 		fail("exact candidate import or animation unavailable");return
+	## Source-bound camera convention: +Z=head, +Y=height. For the exact
+	## dolphin/lobster horizontal dorsal sheet, image right=-Z, up=-X.
+	## Do not derive the rotation by optimizing silhouette overlap.
+	var dorsal_up=Vector3(-1,0,0) if species in ["dolphin","lobster"] else Vector3(0,0,1)
 	var views=[
 		["side",clips[0],0.0,Vector3(1,0,0),Vector3.UP,true],
 		["front",clips[0],0.0,Vector3(0,0,1),Vector3.UP,true],
-		["dorsal",clips[1],0.0,Vector3(0,1,0),Vector3(0,0,1),true],
+		["dorsal",clips[1],0.0,Vector3(0,1,0),dorsal_up,true],
 		["iso",clips[0],0.0,Vector3(1,0.65,1),Vector3.UP,false],
 		["motion",clips[2],0.35,Vector3(1,0.25,1),Vector3.UP,false]]
 	for view in views:
