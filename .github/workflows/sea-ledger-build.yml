@@ -410,7 +410,29 @@ jobs:
           head=$(git rev-parse HEAD)
           [ "$(gh pr view "$pr" --json headRefOid -q .headRefOid)" = "$head" ]
           [ "$(gh pr view "$pr" --json baseRefName -q .baseRefName)" = main ]
-          gh pr merge "$pr" --squash --match-head-commit "$head" --auto
+          # Existing auto-merge can reject a clean branch with no configured
+          # required protection rules. Keep the exact staged PR and use the
+          # ordinary protected merge operation only for that observed error.
+          if ! merge_output=$(gh pr merge "$pr" --squash --match-head-commit "$head" --auto 2>&1); then
+            printf '%s\n' "$merge_output"
+            if [[ "$merge_output" == *"Protected branch rules not configured for this branch"* ]]; then
+              info=$(gh pr view "$pr" --json state,headRefOid,baseRefName,mergeable,mergeStateStatus)
+              if [ "$(jq -r .state <<< "$info")" = MERGED ]; then
+                echo "Exact registration PR already merged."
+              else
+                [ "$(jq -r .state <<< "$info")" = OPEN ]
+                [ "$(jq -r .headRefOid <<< "$info")" = "$head" ]
+                [ "$(jq -r .baseRefName <<< "$info")" = main ]
+                [ "$(jq -r .mergeable <<< "$info")" = MERGEABLE ]
+                [ "$(jq -r .mergeStateStatus <<< "$info")" = CLEAN ]
+                gh pr merge "$pr" --squash --match-head-commit "$head"
+              fi
+            else
+              exit 1
+            fi
+          else
+            printf '%s\n' "$merge_output"
+          fi
 
   build:
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
