@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_9b2c4585be88289733a3be0b",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "ASSISTANT_OR_AUTOMATION_CODING",
-      "task": {
-        "taskId": "merged-pr-8341",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "1aee1fa008aec6fcbc9c4a8c3ad91dc4d13ea1e2",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8341,
-        "baseBranch": "main",
-        "headBranch": "chatgpt/island-village-legacy-source-repair-20261018",
-        "baseSha": "1aee1fa008aec6fcbc9c4a8c3ad91dc4d13ea1e2",
-        "headSha": "0f1392c830a102cf87bde02290e0ba23bae6e451",
-        "mergeCommitSha": "e89cf2843e3dd0300a623d82fad8b04c0365b304",
-        "mergedAt": "2026-10-17T16:22:58Z",
-        "authorLogin": "hans1177",
-        "titleHash": "3c06b49311e1681463ad898e5bd6fe513b23b0ff26cc6af36a8e7e75692bb8cc",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "chatgpt/island-village-legacy-source-repair-20261018",
-        "candidateSha": "0f1392c830a102cf87bde02290e0ba23bae6e451"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 63,
-        "deletedLineCount": 357,
-        "changedFiles": [
-          "qa/vibe2-existing-web-assessment.test.mjs",
-          "web-games/island-village/index.html"
-        ],
-        "codingRelevantFiles": [
-          "qa/vibe2-existing-web-assessment.test.mjs",
-          "web-games/island-village/index.html"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8341",
-        "merge-commit:e89cf2843e3dd0300a623d82fad8b04c0365b304",
-        "base-main:1aee1fa008aec6fcbc9c4a8c3ad91dc4d13ea1e2"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_e71042bec29d451777ae8bd5",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710229,6 +710111,136 @@
         "pull-request:22789",
         "merge-commit:dcc98caab141db312f2aa451e6d27e58780730e4",
         "base-main:94e579859a1bdbaba1f1edee964a29b5e9e09ea8"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_aa2159d0988eb5967c19f0e3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-22793",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "59d617fd8e3aabcbd90c5bde8aebfad9fc3cd7ce",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 22793,
+        "baseBranch": "main",
+        "headBranch": "vibe/sea-ledger-dolphin-texture-proof-transfer-combined",
+        "baseSha": "59d617fd8e3aabcbd90c5bde8aebfad9fc3cd7ce",
+        "headSha": "7386023be5efa55fd0a2aebb91266d2afbb21834",
+        "mergeCommitSha": "042a6d44e9e5221dc855ae6220bc7e00ecb467ff",
+        "mergedAt": "2026-12-29T08:48:22Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e32f6ee006457af5098130b9c5cf233d03818be80def20cd7d7b12603c50a0fe",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/sea-ledger-dolphin-texture-proof-transfer-combined",
+        "candidateSha": "7386023be5efa55fd0a2aebb91266d2afbb21834"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 810,
+        "deletedLineCount": 36,
+        "changedFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/tools/fish/dolphin_ventral_texture_repair.py",
+          "godot-games/sea-ledger/tools/fish/evidence/dolphin_ventral_texture_repair_evidence.json",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_motion_recheck.py",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_lane.py",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_transfer.py",
+          "godot-games/sea-ledger/tools/vibe_native_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/tools/fish/dolphin_ventral_texture_repair.py",
+          "godot-games/sea-ledger/tools/fish/evidence/dolphin_ventral_texture_repair_evidence.json",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_motion_recheck.py",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_lane.py",
+          "godot-games/sea-ledger/tools/fish/vibe_dolphin_texture_transfer.py",
+          "godot-games/sea-ledger/tools/vibe_native_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:22793",
+        "merge-commit:042a6d44e9e5221dc855ae6220bc7e00ecb467ff",
+        "base-main:59d617fd8e3aabcbd90c5bde8aebfad9fc3cd7ce"
       ],
       "capabilityDomains": [],
       "safety": {
