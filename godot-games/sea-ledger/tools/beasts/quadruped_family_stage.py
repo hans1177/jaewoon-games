@@ -44,22 +44,39 @@ def identity(job,jobpath,source_commit):
         old=p["preserve_legacy"]
         if old["path"]!="assets/beasts/"+p["life_species"]+".glb" or shared.git("rev-parse",source_commit+":godot-games/sea-ledger/"+old["path"])!=old["git_blob"]:
             raise ValueError("existing legacy source identity changed")
-        if d.get("provenance",{}).get("independent_of_legacy_roblox") is not True or p.get("source_origin")!="generated_original":
+        if d.get("provenance",{}).get("independent_of_legacy_roblox") is not True or p.get("source_origin") not in ("generated_original","generated_original_composite"):
             raise ValueError("fresh independent Godot source required")
     paths=["tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/fish/flat_ray_stage.py","data/life.json","scripts/beast.gd","shaders/beast_fur.gdshader"]
     parents=d.get("parents",[])
     if fresh:
-        if parents:raise ValueError("fresh original must not reuse old parent source")
+        expected_parents=p.get("source_parent_paths",[])
+        if p["source_origin"]=="generated_original":
+            if parents or expected_parents:raise ValueError("fresh original must not reuse old parent source")
+        elif len(parents)!=2 or len(expected_parents)!=2:
+            raise ValueError("fresh corrected source requires exact two independent original parents")
+        else:
+            proof_fields=("path","receipt_path","git_blob","sha256","receipt_git_blob")
+            if [{k:row.get(k) for k in proof_fields} for row in parents]!=expected_parents:
+                raise ValueError("corrected fresh parent binding mismatch")
     elif not isinstance(parents,list) or len(parents) not in (2,3):raise ValueError("exact two-view or corrected three-parent composite required")
     seen=set()
     for row in parents:
         raw=row.get("path","");rp=row.get("receipt_path","")
         if raw.startswith("godot-games/sea-ledger/"):raw=raw[len("godot-games/sea-ledger/"):]
         if rp.startswith("godot-games/sea-ledger/"):rp=rp[len("godot-games/sea-ledger/"):]
-        if not raw.startswith("tools/beasts/references/") or not rp.startswith("tools/beasts/references/") or ".." in Path(raw).parts or ".." in Path(rp).parts or raw==rel or raw in seen:raise ValueError("invalid source parent path")
+        # A source-only fresh correction can reference its exact archived original;
+        # otherwise keep legacy reference-only path restriction.
+        roots=("tools/beasts/references/","tools/beasts/evidence/") if fresh else ("tools/beasts/references/",)
+        if not raw.startswith(roots) or not rp.startswith(roots) or ".." in Path(raw).parts or ".." in Path(rp).parts or raw==rel or raw in seen:raise ValueError("invalid source parent path")
         seen.add(raw)
         actual=shared.committed(raw,source_commit);proof=shared.committed(rp,source_commit)
         if actual["blob"]!=row.get("git_blob") or actual["sha256"]!=row.get("sha256") or proof["blob"]!=row.get("receipt_git_blob"):raise ValueError("changed parent source identity")
+        if fresh:
+            parent=read(rp)
+            if (parent.get("species")!=species or parent.get("platform")!="godot" or parent.get("reference_git_blob")!=actual["blob"]
+                or parent.get("reference_sha256")!=actual["sha256"] or parent.get("provenance",{}).get("independent_of_legacy_roblox") is not True
+                or parent.get("production_activation") is not False):
+                raise ValueError("corrected original parent proof changed")
         paths.extend([raw,rp])
     if len(parents)==3:
         prior=d.get("transformation",{}).get("prior_composite",{})
