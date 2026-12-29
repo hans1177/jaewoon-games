@@ -1,0 +1,264 @@
+extends ColorRect
+## Read-only model catalog. Separate from knowledge discovery and gameplay routing.
+const MV = preload("res://scripts/model_view.gd")
+const REGISTRY = "res://data/native_knowledge_models.json"
+const WORDS = {
+	"title": ["3D 자산 검수", "3D asset review", "3D素材確認", "3D资产预览"],
+	"search": ["이름 검색", "Search model", "名前検索", "搜索名称"],
+	"hold": ["검수 대기 · 게임 미적용", "Review pending · inactive", "確認待ち・未適用", "待检查 · 未应用"],
+	"registered": ["3D 등록", "Registered 3D", "3D登録", "已注册3D"],
+	"missing": ["미등록", "Unregistered", "未登録", "未注册"],
+	"all": ["전체", "All", "すべて", "全部"],
+	"hunt": ["사냥", "Hunt", "狩猟", "狩猎"],
+	"knowledge": ["지식·조업", "Knowledge/fishing", "知識・漁業", "知识／渔业"],
+	"pending_categories": ["교역·선박·복장·건축 등: 검수 목록 미연결", "Trade, ships, clothing, buildings: catalog not linked", "交易・船・服・建物：未接続", "贸易、船只、服装、建筑：目录未连接"],
+	"none": ["등록된 모델 없음", "No registered model", "登録モデルなし", "暂无已注册模型"],
+	"failed": ["모델을 읽지 못함", "Model unavailable", "モデル読込不可", "模型无法加载"],
+	"clips": ["실제 모션 없음", "No animation clips", "モーションなし", "无动画"],
+	"replay": ["처음부터", "Replay all", "最初から", "重新播放"],
+	"close": ["닫기", "Close", "閉じる", "关闭"]
+}
+var rows: Array[Dictionary] = []
+var list: ItemList
+var mode := 0
+var group_mode := 0
+var search_query := ""
+var preview: CenterContainer
+var status_label: Label
+var clip_label: Label
+var view
+var sequence: Array[Dictionary] = []
+var clip_index := -1
+var elapsed := 0.0
+var scale_ui := 1.0
+var selected_id := ""
+
+static func word(key: String) -> String:
+	var i := ["ko", "en", "ja", "zh_CN"].find(L.lang)
+	return WORDS[key][maxi(i, 0)]
+
+static func title_text() -> String:
+	return word("title")
+
+static func valid_sha(value: Variant) -> bool:
+	var s := str(value)
+	return s.length() == 64 and s.is_valid_hex_number()
+
+static func catalog() -> Array[Dictionary]:
+	# Counts are canonical route entries, not unique biological species.
+	# A review model can exist without the separate hunting slot being active.
+	var out: Array[Dictionary] = []
+	var by := {}
+	var know = load("res://scripts/knowledge.gd")
+	for node in know.data().get("nodes", []):
+		if not node is Dictionary or str(node.get("disc", "")) != "zoology": continue
+		var id := str(node.get("id", ""))
+		if id.is_empty(): continue
+		by[id] = {"id": id, "path": "", "held": false, "name": GameState.card_name(id), "group": word("knowledge")}
+	var fishing: Dictionary = load("res://scripts/fishing_view.gd").MODEL
+	for fish in fishing:
+		var asset := str(fishing[fish])
+		if not asset.ends_with("_original"): continue
+		var id := asset.trim_suffix("_original")
+		if not by.has(id): by[id] = {"id": id, "path": "", "held": false, "name": str(fish), "group": word("knowledge")}
+		var path := "res://assets/animals/" + asset + ".glb"
+		if ResourceLoader.exists(path, "PackedScene"): by[id].path = path
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGISTRY)) if FileAccess.file_exists(REGISTRY) else {}
+	var models: Variant = doc.get("models", {}) if doc is Dictionary and doc.get("schema") == "sea-ledger-native-knowledge-model-registry-v1" else {}
+	if models is Dictionary:
+		var rule := RegEx.new()
+		rule.compile("^zoo_[a-z0-9_]+$")
+		for id in models:
+			if not id is String or rule.search(id) == null or not by.has(id): continue
+			var row: Variant = models[id]
+			if not row is Dictionary or not valid_sha(row.get("candidate_sha256")) or not valid_sha(row.get("registration_proof_sha256")) or not valid_sha(row.get("source_sha256")): continue
+			var held: bool = row.get("route") == "asset_only"
+			var exact: String = id + ("_review" if held else "_original")
+			if row.get("asset") != exact: continue
+			if held:
+				if row.get("status") != "ASSET_REGISTERED_REVIEW_HOLD" or row.get("production_activation") != false or row.get("visual_approval") != false: continue
+			elif row.get("route") != "knowledge_only" or row.get("status") != "REGISTERED_EXACT": continue
+			var path := ("res://assets/vibe_review/" if held else "res://assets/animals/") + exact + ".glb"
+			if not ResourceLoader.exists(path, "PackedScene"): continue
+			by[id].path = path
+			by[id].held = held
+	for entry in by.values(): out.append(entry)
+	var life: Dictionary = GameState.Life.data()
+	var species: Dictionary = life.get("species", {})
+	for id in species:
+		var path := "res://assets/beasts/%s.glb" % id
+		if not ResourceLoader.exists(path, "PackedScene"): path = "res://assets/animals/%s.glb" % id
+		if not ResourceLoader.exists(path, "PackedScene"): path = ""
+		out.append({"id": "hunt:" + str(id), "path": path, "held": false,
+			"name": str(species[id].get("name", id)), "group": word("hunt")})
+	out.sort_custom(func(a, b): return a.id < b.id)
+	return out
+
+func setup(u: float) -> void:
+	scale_ui = maxf(0.72, u)
+	color = Color(0.045, 0.065, 0.09, 0.98)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var margin := MarginContainer.new()
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for key in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		margin.add_theme_constant_override(key, int(24 * scale_ui))
+	var col := VBoxContainer.new()
+	margin.add_child(col)
+	col.add_theme_constant_override("separation", int(12 * scale_ui))
+	var header := HBoxContainer.new()
+	col.add_child(header)
+	var title := Label.new()
+	title.text = title_text()
+	title.add_theme_font_size_override("font_size", int(26 * scale_ui))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close: Button = UISkin.button(word("close"), "ink", Vector2(110, 46) * scale_ui)
+	header.add_child(close)
+	close.pressed.connect(queue_free)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(body)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = 300 * scale_ui
+	body.add_child(left)
+	var search := LineEdit.new()
+	search.placeholder_text = word("search")
+	search.custom_minimum_size.y = 46 * scale_ui
+	left.add_child(search)
+	var category := OptionButton.new()
+	category.custom_minimum_size.y = 44 * scale_ui
+	left.add_child(category)
+	category.add_item(word("all"))
+	category.add_item(word("knowledge"))
+	category.add_item(word("hunt"))
+	category.item_selected.connect(func(i):
+		group_mode = i
+		_filter(search_query))
+	var filter := OptionButton.new()
+	filter.custom_minimum_size.y = 44 * scale_ui
+	left.add_child(filter)
+	var pending := Label.new()
+	pending.text = word("pending_categories")
+	pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pending.add_theme_font_size_override("font_size", maxi(12, int(14 * scale_ui)))
+	left.add_child(pending)
+	list = ItemList.new()
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("v_separation", int(14 * scale_ui))
+	left.add_child(list)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(right)
+	status_label = Label.new()
+	right.add_child(status_label)
+	preview = CenterContainer.new()
+	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(preview)
+	clip_label = Label.new()
+	clip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(clip_label)
+	var controls := HBoxContainer.new()
+	controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_child(controls)
+	for info in [["−", -8.0], ["+", 8.0]]:
+		var b: Button = UISkin.button(info[0], "paper", Vector2(75, 48) * scale_ui)
+		controls.add_child(b)
+		b.pressed.connect(func():
+			if is_instance_valid(view) and view.cam:
+				view.cam.fov = clampf(view.cam.fov - info[1], 18.0, 65.0))
+	var replay: Button = UISkin.button(word("replay"), "gold", Vector2(180, 48) * scale_ui)
+	controls.add_child(replay)
+	replay.pressed.connect(func():
+		if not sequence.is_empty():
+			clip_index = -1
+			_next_clip())
+	rows = catalog()
+	var n: int = rows.filter(func(row): return row.path != "").size()
+	filter.add_item("%s %d" % [word("all"), rows.size()])
+	filter.add_item("%s %d" % [word("registered"), n])
+	filter.add_item("%s %d" % [word("missing"), rows.size() - n])
+	filter.item_selected.connect(func(i):
+		mode = i
+		_filter(search_query))
+	list.item_selected.connect(func(i): _select(str(list.get_item_metadata(i))))
+	search.text_changed.connect(_filter)
+	_filter("")
+
+func _filter(query: String) -> void:
+	search_query = query
+	list.clear()
+	var q := query.strip_edges().to_lower()
+	for row in rows:
+		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")): continue
+		if (mode == 1 and row.path == "") or (mode == 2 and row.path != ""): continue
+		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
+		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else " · 3D")))
+		list.set_item_metadata(i, row.id)
+		if row.id == selected_id: list.select(i)
+	if list.item_count > 0 and list.get_selected_items().is_empty():
+		list.select(0)
+		_select(str(list.get_item_metadata(0)))
+	elif list.item_count == 0:
+		_clear_model()
+		status_label.text = word("none")
+
+func _clear_model() -> void:
+	sequence.clear()
+	clip_index = -1
+	selected_id = ""
+	clip_label.text = ""
+	if is_instance_valid(view):
+		preview.remove_child(view)
+		view.queue_free()
+	view = null
+
+func _select(id: String) -> void:
+	if id == selected_id: return
+	_clear_model()
+	for row in rows:
+		if row.id != id: continue
+		selected_id = id
+		status_label.text = str(row.name) + " · " + word("hold" if row.held else "registered")
+		if row.path == "":
+			status_label.text = str(row.name) + " · " + word("missing")
+			return
+		view = MV.new()
+		preview.add_child(view)
+		var px := maxi(180, int(360 * scale_ui))
+		if not view.show_model(row.path, px, false, true, true):
+			_clear_model()
+			status_label.text = word("failed")
+			return
+		# Only actual imported AnimationPlayer data. RESET is a bind-pose
+		# helper, not a playable motion. Never edit the shared animation assets.
+		for node in view.holder.find_children("*", "AnimationPlayer", true, false):
+			var player := node as AnimationPlayer
+			player.stop()
+			for clip in player.get_animation_list():
+				if clip == "RESET" or str(clip).ends_with("/RESET"): continue
+				var length := player.get_animation(clip).length
+				if length <= 0.0: continue
+				sequence.append({"player": player, "clip": clip, "length": length})
+		if sequence.is_empty(): clip_label.text = word("clips")
+		else: _next_clip()
+		return
+
+func _next_clip() -> void:
+	if sequence.is_empty(): return
+	if clip_index >= 0:
+		var old: AnimationPlayer = sequence[clip_index].player
+		if is_instance_valid(old): old.stop()
+	clip_index = (clip_index + 1) % sequence.size()
+	var entry: Dictionary = sequence[clip_index]
+	var player: AnimationPlayer = entry.player
+	player.play(entry.clip)
+	player.seek(0.0, true)
+	elapsed = 0.0
+	clip_label.text = "%d / %d  ·  %s" % [clip_index + 1, sequence.size(), entry.clip]
+
+func _process(delta: float) -> void:
+	if clip_index < 0 or sequence.is_empty(): return
+	elapsed += delta
+	if elapsed >= float(sequence[clip_index].length): _next_clip()
