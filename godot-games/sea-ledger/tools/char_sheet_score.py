@@ -98,6 +98,75 @@ def creature_score(png):
     return round(.5 * min(heights) / max(heights) + .5 * min(detail), 4), []
 
 
+def avian_sheet_score(png):
+    """Numeric layout intake only: side-left, front-upper-right, dorsal-lower-right.
+    Does not identify species, prove viewing direction, or approve a bake.
+    """
+    try:
+        with Image.open(png) as im:
+            if im.format != 'PNG' or im.size != (768, 512):
+                return 0., ['avian_resolution']
+            rgba = np.asarray(im.convert('RGBA'))
+    except (OSError, ValueError):
+        return 0., ['decode']
+    if rgba[:, :, 3].min() != 255:
+        return 0., ['alpha']
+    a = rgba[:, :, :3].astype(np.float32)
+    edge = np.concatenate((a[:5].reshape(-1, 3), a[-5:].reshape(-1, 3),
+                           a[:, :5].reshape(-1, 3), a[:, -5:].reshape(-1, 3)))
+    bg = np.median(edge, axis=0)
+    fg = np.abs(a - bg).max(2) > 35
+    reasons, panels, detail = [], [], []
+    if bg.min() < 145 or np.abs(edge-bg).mean() > 12:
+        reasons.append('background')
+    # Match the native avian recipe's expected arrangement, rather than the
+    # quadruped top-side/bottom-front/bottom-rear layout.
+    for name, rows, cols in [('side', slice(None), slice(384)),
+                             ('front', slice(256), slice(384,None)),
+                             ('dorsal', slice(256,None), slice(384,None))]:
+        m = fg[rows, cols]
+        y, x = np.where(m)
+        if m.mean() < .055 or m.mean() > .72:
+            reasons.append(name+'_coverage')
+            continue
+        if any(b.sum() >= 6 for b in (m[:3], m[-3:], m[:, :3], m[:, -3:])):
+            reasons.append(name+'_clipped')
+        if int(np.ptp(x))+1 < m.shape[1]*.18 or int(np.ptp(y))+1 < m.shape[0]*.22:
+            reasons.append(name+'_size')
+        if name == 'side' and x.min() >= a.shape[1]*.15:
+            reasons.append('side_position')
+        if name == 'front' and y.min() >= a.shape[0]*.20:
+            reasons.append('front_position')
+        g = a[rows, cols].mean(2)
+        lap = np.abs(4*g[1:-1,1:-1] - g[:-2,1:-1] - g[2:,1:-1] - g[1:-1,:-2] - g[1:-1,2:])
+        inner = m[1:-1,1:-1] & m[:-2,1:-1] & m[2:,1:-1] & m[1:-1,:-2] & m[1:-1,2:]
+        sharp = float(lap[inner].mean()) if inner.any() else 0.
+        if sharp < 3: reasons.append(name+'_blur')
+        detail.append(min(1.,sharp/22))
+        crop = g[y.min():y.max()+1,x.min():x.max()+1]
+        panels.append(np.asarray(Image.fromarray(crop).resize((64,64))))
+    for i,panel in enumerate(panels):
+        for other in panels[:i]:
+            if min(np.abs(panel-v).mean() for v in (other,other[:,::-1])) < 7:
+                reasons.append('duplicate')
+    # Cheap bounded major-component count on a quarter-resolution silhouette.
+    # This is an intake heuristic, not native geometry or view recognition.
+    small = np.asarray(Image.fromarray(fg.astype('uint8')*255).resize((192,128), Image.Resampling.NEAREST)).copy()>0
+    seen = np.zeros(small.shape, dtype=bool); major = 0; h,w=small.shape
+    for yy,xx in zip(*np.where(small)):
+        if seen[yy,xx]: continue
+        stack=[(yy,xx)];seen[yy,xx]=True;count=0
+        while stack:
+            y,x=stack.pop();count+=1
+            for ny,nx in ((y-1,x),(y+1,x),(y,x-1),(y,x+1)):
+                if 0<=ny<h and 0<=nx<w and small[ny,nx] and not seen[ny,nx]:
+                    seen[ny,nx]=True;stack.append((ny,nx))
+        if count>h*w*.025:major+=1
+    if major!=3: reasons.append('three_major_components')
+    if reasons: return 0., sorted(set(reasons))
+    return round(.5+.5*min(detail),4), []
+
+
 if __name__ == '__main__':
     for p in sys.argv[1:]:
         print(p.split('/')[-1], score(p))
