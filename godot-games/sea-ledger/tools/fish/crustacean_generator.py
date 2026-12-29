@@ -221,7 +221,7 @@ def animations(g,bones):
     arr.append(quat_axis(angle,axis))
    ai=g.acc(np.asarray(arr,dtype="<f4"),"VEC4",5126);an["samplers"].append({"input":ti,"output":ai,"interpolation":"LINEAR"});an["channels"].append({"sampler":len(an["samplers"])-1,"target":{"node":i+1,"path":"rotation"}})
   g.j["animations"].append(an)
-def produce(reference,out,lod):
+def produce(reference,out,lod,*,repair_projection=True):
  if sha(reference)!=SOURCE_SHA:raise ValueError("exact source mismatch")
  im=Image.open(reference)
  if im.mode!="RGB" or im.size!=(1254,1254):raise ValueError("source mode")
@@ -232,7 +232,7 @@ def produce(reference,out,lod):
  # accepted shell pixel, never colour-paint new imagery.
  oldmask=((a.max(2)-a.min(2))>.045)|(a.mean(2)<.53)
  suspect=(rgb.mean(2)>160)&(np.ptp(rgb.astype(float),axis=2)<35)
- mask=oldmask&~suspect
+ mask=(oldmask&~suspect) if repair_projection else oldmask
  if mask.sum()<.15*mask.size:raise ValueError("shell texture coverage too low")
  near0=distance_transform_edt(~oldmask,return_distances=False,return_indices=True);oldtex=rgb[near0[0],near0[1]]
  distance,near=distance_transform_edt(~mask,return_indices=True);tex=rgb[near[0],near[1]]
@@ -243,7 +243,7 @@ def produce(reference,out,lod):
  xx=np.clip(np.rint(coords[:,0]*1254),0,1253).astype(int);yy=np.clip(np.rint(coords[:,1]*750),0,749).astype(int)
  before=oldtex[yy,xx].astype(float);after=tex[yy,xx].astype(float)
  is_suspect=lambda q:(q.mean(1)>160)&(np.ptp(q,axis=1)<35)
- repair={"source_rejected_neutral_bright_pixels":int(np.sum(oldmask&suspect)),"sample_vertices":len(xx),"neutral_bright_before":int(is_suspect(before).sum()),"neutral_bright_after":int(is_suspect(after).sum()),"source_remap_distance_px_p95":float(np.percentile(distance[yy,xx],95))}
+ repair={"operation_enabled":repair_projection,"source_detected_neutral_bright_pixels":int(np.sum(oldmask&suspect)),"source_rejected_neutral_bright_pixels":int(np.sum(oldmask&suspect)) if repair_projection else 0,"sample_vertices":len(xx),"neutral_bright_before":int(is_suspect(before).sum()),"neutral_bright_after":int(is_suspect(after).sum()),"source_remap_distance_px_p95":float(np.percentile(distance[yy,xx],95))}
  if repair["neutral_bright_after"]>repair["neutral_bright_before"]:raise ValueError("texture repair regression")
  g=GLB("Sea Ledger source-bound clawed lobster candidate");j=g.j;tx=g.tx(out/"shell.png","image/png")
  j["materials"]=[{"name":"Observed dorsal shell; inferred underside","pbrMetallicRoughness":{"baseColorTexture":{"index":tx},"metallicFactor":0,"roughnessFactor":.55}},{"name":"Eyes","pbrMetallicRoughness":{"baseColorFactor":[.035,.024,.015,1],"metallicFactor":0,"roughnessFactor":.18}},{"name":"Observed tooth sample","pbrMetallicRoughness":{"baseColorTexture":{"index":tx},"metallicFactor":0,"roughnessFactor":.48}}]
