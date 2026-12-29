@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/levant_bld_warehouse",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 175216,
+  "triangles": 462,
+  "sourceSha256": "7c650ee14fab624897f408022e36f4f2be795d2876225985f5fdffd3a5ef3c38",
+  "sha256": "7c650ee14fab624897f408022e36f4f2be795d2876225985f5fdffd3a5ef3c38",
+  "sourceGitBlobSha1": "d9eedd08996c89564385f2bfafc4852590ed20a5",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "96bf02274d2fbe712584d7893f7e34857b183323",
+  "workflowRun": "52259409318",
+  "params": {
+    "port": "levant",
+    "style": "levant",
+    "kind": "bld_warehouse"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 462,
+    "bytes": 175216
+  }
+}
