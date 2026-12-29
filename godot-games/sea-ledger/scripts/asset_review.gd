@@ -27,7 +27,7 @@ const WORDS = {
 	"build_counts": ["빌드 제작 현황", "Build production counts", "ビルド制作集計", "构建制作统计"],
 	"source_line": ["대상 %d · 원화 %d (확인 %d)", "Targets %d · source %d (%d verified)", "対象 %d・原画 %d（確認 %d）", "目标 %d · 原画 %d（已验证 %d）"],
 	"source_model_line": ["등록 %d · 기존 검증 %d · 기존 %d · 없음 %d", "Registered %d · prior proof %d · legacy %d · missing %d", "登録 %d・旧確認 %d・既存 %d・なし %d", "注册 %d · 旧验证 %d · 现有 %d · 缺失 %d"],
-	"source_candidate_line": ["확인된 실물 ≥%d · 전체 제작 수 미확인", "Verified models ≥%d · total made unknown", "確認済み実物 ≥%d・制作総数未確認", "已验证实体 ≥%d · 制作总数未知"],
+	"source_candidate_line": ["확인된 실물 >=%d · 전체 제작 수 미확인", "Verified models >=%d · total made unknown", "確認済み実物 >=%d・制作総数未確認", "已验证实体 >=%d · 制作总数未知"],
 	"source_unknown": ["제작 현황 미포함 빌드", "No production snapshot in this build", "制作集計なし", "构建未含制作统计"],
 	"bird": ["조류", "Birds", "鳥類", "鸟类"],
 	"fish": ["어류", "Fish", "魚類", "鱼类"],
