@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/japan_workshop_loom",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 150812,
+  "triangles": 350,
+  "sourceSha256": "93bd2f157759fd03c9e3738c3ed376aebc79703a6fc211f024547e1d05cd76f9",
+  "sha256": "93bd2f157759fd03c9e3738c3ed376aebc79703a6fc211f024547e1d05cd76f9",
+  "sourceGitBlobSha1": "84e9a5fc86eca7a26c7992bf18c7e4076b3b59fc",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "59d617fd8e3aabcbd90c5bde8aebfad9fc3cd7ce",
+  "workflowRun": "52484744550",
+  "params": {
+    "port": "japan",
+    "style": "japan",
+    "kind": "workshop_loom"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 350,
+    "bytes": 150812
+  }
+}
