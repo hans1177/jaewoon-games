@@ -200,14 +200,14 @@ jobs:
           set -euo pipefail
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_batch.py" --queue "$RUNNER_TEMP/vibe-source-pending.json" --history-dir "$RUNNER_TEMP/vibe-source-history" --workers 2 --timeout 180 > "$RUNNER_TEMP/vibe-source-batch.json"
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" finish --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --batch "$RUNNER_TEMP/vibe-source-batch.json" --history "$RUNNER_TEMP/vibe-source-history" --out "$RUNNER_TEMP/vibe-source-terminal"
-      - name: Retain compact exact source HOLD receipts in existing Concepts release
+      - name: Retain exact content-addressed native candidates and HOLD receipts
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_source_lane.py" upload --out "$RUNNER_TEMP/vibe-source-terminal" --repo "$GITHUB_REPOSITORY"
-          echo 'Vibe source queue executed; compact exact HOLD receipts retained. No game promotion without independent native/visual approval.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Vibe source queue executed; exact bounded candidate bytes and HOLD receipts retained. No game promotion without independent native/visual approval.' >> "$GITHUB_STEP_SUMMARY"
   build:
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
