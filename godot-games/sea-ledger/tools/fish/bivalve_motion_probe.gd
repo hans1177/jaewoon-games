@@ -11,7 +11,7 @@ func _initialize():
 	var aps=scene.find_children("*","AnimationPlayer",true,false)
 	var sks=scene.find_children("*","Skeleton3D",true,false)
 	var meshes=scene.find_children("*","MeshInstance3D",true,false)
-	if aps.size()!=1 or sks.size()!=1 or meshes.size()!=2:
+	if aps.size()!=1 or sks.size()!=1 or meshes.size()!=4:
 		print("missing native instances ",aps.size()," ",sks.size()," ",meshes.size());quit(1);return
 	var ap:AnimationPlayer=aps[0]
 	var sk:Skeleton3D=sks[0]
