@@ -14,6 +14,10 @@ SCHEMA="sea-ledger-vibe-source-terminal-v2"
 MAX_BLOB=8*1024*1024
 MAX_JOB_BYTES=16*1024*1024
 MAX_RUN_BYTES=32*1024*1024
+# Exact measured specialist bundles fit these conservative per-lineage caps.
+# Unknown families retain the full existing per-job cap.
+CAP_MIB={"turkey":16,"stingray":8,"dolphin":8,"orca":8,"oyster":8,"lobster":12,"manta":8}
+def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
@@ -23,7 +27,10 @@ SHA=re.compile(r"^[0-9a-f]{40}$")
 SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_reference(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
- "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd",
+ "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd","tools/vibe_native_dispatch_compat.json",
+ "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
+ "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
+ "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py",
  "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
@@ -46,10 +53,63 @@ def relevant(before,after):
     if after!=git("rev-parse","HEAD"):raise ValueError("source diff must match exact checked-out main head")
     files=git("diff","--name-only",before,after,"--","godot-games/sea-ledger").splitlines()
     return any(SOURCE_CHANGE.fullmatch(p) or p in RECIPE_CHANGES for p in files)
-def plan(out):
+def reverified_external_jobs(queue,out,commit):
+    """Reverify only the existing trusted workflow output before enqueue.
+    No anonymous raw, arbitrary job path, or persistent local authority.
+    """
+    if queue is None:return [],[]
+    import vibe_github_source_intake as ingress
+    expected=Path(os.environ.get("RUNNER_TEMP","/invalid"))/"vibe-inbox-intake"/"external_queue.json"
+    if (os.environ.get("GITHUB_ACTIONS")!="true" or os.environ.get("GITHUB_JOB")!="native_source" or os.environ.get("GITHUB_REPOSITORY_ID")!=str(ingress.REPO_ID)
+        or os.environ.get("GITHUB_REF")!=ingress.REF or not os.environ.get("GH_TOKEN") or queue.is_symlink() or queue.resolve()!=expected.resolve()):
+        return [],[{"status":"HOLD","reason":"TRUSTED_INBOX_WORKFLOW_CONTEXT_REQUIRED"}]
+    try:
+        d=native.read_json(queue)
+        if d.get("schema")!=batch.QUEUE_SCHEMA or len(d.get("jobs",[]))>batch.MAX_JOBS:raise ValueError("invalid exact inbox queue")
+        if not d["jobs"]:return [],[]
+        inventory=ingress.inventory();verified=[];results=[];seen=set()
+        for j in d["jobs"]:
+            try:
+                raw=Path(j["job"]);old=raw.resolve()
+                if raw.is_symlink() or not old.is_relative_to(queue.parent.resolve()) or old.name!="candidate_job.json":raise ValueError("invalid external candidate job path")
+                job=native.read_json(old)
+                if job.get("species") not in {"wildduck","duck"} or job.get("candidate_only") is not True or job.get("production_activation") is not False or job.get("visual_approval") is not False:raise ValueError("invalid candidate-only scope")
+                receipt=native.read_json(native.within(old.parent,"provisional_intake.json"))
+                path=ingress.PFX+receipt["canonical_path"];_,source=ingress.exact_current(ROOT,GAME,commit,path)
+                if source["source_sha256"]!=job["reference_sha256"]:raise ValueError("current exact source changed")
+                k=ingress.source_key(source);names=sorted(n for n in inventory if n.startswith("vibe-native-inbox-"+k+"-"))
+                if not 0<len(names)<=8:raise ValueError("verified durable intake absent or ambiguous")
+                matched=False
+                for name in names:
+                    rec=ingress.fetch_record(inventory[name],name)
+                    # Remote actor/run/commit/owner-original revalidated, then
+                    # transport calls validate_handoff on exact restored bytes.
+                    result=ingress.restored_record(GAME,out/"verified_inbox",rec,name,ingress.run_api,ingress.commit_api)
+                    if result.get("queue_mode")!="EXTERNAL_CANDIDATE_JOB" or result.get("job_sha256")!=native.digest(old):continue
+                    new=native.within(out/"verified_inbox",result["job"])
+                    if native.digest(new)!=result["job_sha256"]:raise ValueError("restored external job changed")
+                    identity=(job["species"],job["reference_sha256"])
+                    if identity not in seen:
+                        seen.add(identity);verified.append({"job":new.relative_to(out).as_posix()})
+                    results.append({"species":job["species"],"status":"VERIFIED_AUTHENTICATED_INBOX_ATTEMPT_ONLY"});matched=True;break
+                if not matched:raise ValueError("trusted origin or current authoritative receipt changed")
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:results.append({"status":"HOLD","reason":"INBOX_REVERIFY: "+str(e)[:180]})
+        return verified,results
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+        return [],[{"status":"HOLD","reason":"INBOX_REVERIFY: "+str(e)[:180]}]
+def plan(out,external_queue=None):
     out=external(out);out.mkdir(parents=True,exist_ok=False)
     commit=git("rev-parse","HEAD")
+    external_jobs,external_scan=reverified_external_jobs(external_queue,out,commit)
+    # Token is used only for trusted metadata/reverification, not canonical
+    # planner, native batch, local producer or artifact generation.
+    os.environ.pop("GH_TOKEN",None);os.environ.pop("GITHUB_TOKEN",None)
     q,jobs,scan=batch.discover_reference_jobs(out,commit)
+    seen={(native.read_json(out/j["job"])["species"],native.read_json(out/j["job"])["reference_sha256"]) for j in jobs}
+    for j in external_jobs:
+        item=native.read_json(out/j["job"]);k=(item["species"],item["reference_sha256"])
+        if k not in seen and len(jobs)<batch.MAX_JOBS:jobs.append(j);seen.add(k)
+    scan.extend(external_scan)
     rows=[]
     for job in jobs:
         path=out/job["job"];data=native.read_json(path)
@@ -62,7 +122,7 @@ def plan(out):
             if "dependencies" in identity:identity["dependencies"]=PLANNED_DEPS
             key=batch.h(batch.encoded(identity))
             rows.append({"key":key,"job":job["job"],"species":data["species"],"source_sha256":data["reference_sha256"],
-                         "terminal_name":"vibe-native-v2-"+key+".json"})
+                         "terminal_name":"vibe-native-v2-"+key+".json","durable_cap_bytes":durable_cap(data["species"])})
         except (ValueError,OSError,KeyError,subprocess.SubprocessError) as e:
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
@@ -73,7 +133,7 @@ def plan_read(path):
     if d.get("schema")!="sea-ledger-vibe-source-plan-v1" or d.get("source_commit")!=git("rev-parse","HEAD") or len(d.get("rows",[]))>batch.MAX_JOBS:
         raise ValueError("invalid source plan or checked-out source changed")
     for row in d["rows"]:
-        if not HEX.fullmatch(row["key"]) or row["terminal_name"]!="vibe-native-v2-"+row["key"]+".json":
+        if not HEX.fullmatch(row["key"]) or row["terminal_name"]!="vibe-native-v2-"+row["key"]+".json" or row.get("durable_cap_bytes")!=durable_cap(row["species"]):
             raise ValueError("invalid exact terminal name")
     return d
 def terminal_valid(row,p):
@@ -170,17 +230,24 @@ def restore(plan_path,receipts,out,repo):
             total+=f["bytes"];restored.append(name)
     return {"restored":restored,"bytes":total,"production_activation":False}
 def select(plan_path,receipts,out):
-    d=plan_read(plan_path);out=external(out);rows=[];decisions=[]
-    for row in d["rows"]:
+    d=plan_read(plan_path);out=external(out);rows=[];decisions=[];reserved=0
+    # Explicit current owner priority for new measured repair specialists;
+    # existing exact persisted candidates skip before consuming budget.
+    ordered=sorted(enumerate(d["rows"]),key=lambda x:(0 if x[1]["species"] in ("lobster","manta") else 1,x[0]))
+    for _,row in ordered:
         p=receipts/row["terminal_name"]
         if (receipts/(row["terminal_name"]+".invalid")).exists() or (p.exists() and not terminal_valid(row,p)):
             decisions.append({"key":row["key"],"species":row["species"],"status":"HOLD_INVALID_TERMINAL"});continue
         if p.exists():
             decisions.append({"key":row["key"],"species":row["species"],"status":"SKIP_PERSISTED_EXACT_HOLD"});continue
+        cap=row["durable_cap_bytes"]
+        if reserved+cap>MAX_RUN_BYTES:
+            decisions.append({"key":row["key"],"species":row["species"],"status":"DEFERRED_DURABLE_CAP","reason":"exact candidate storage reservation; next existing recovery after prior receipt","reserved_bytes":reserved,"required_bytes":cap});continue
+        reserved+=cap
         rows.append({"job":str((plan_path.parent/row["job"]).resolve())})
-        decisions.append({"key":row["key"],"species":row["species"],"status":"PENDING"})
+        decisions.append({"key":row["key"],"species":row["species"],"status":"PENDING","reserved_bytes":cap})
     dump(out,{"schema":batch.QUEUE_SCHEMA,"jobs":rows})
-    return {"pending":len(rows),"decisions":decisions}
+    return {"pending":len(rows),"decisions":decisions,"reserved_bytes":reserved}
 def adoption_decision(report):
     """Callable fail-closed gate for existing candidate publisher; no auto-positive
     path until a real independent source/visual/native/render verifier exists."""
@@ -227,7 +294,7 @@ def finish(plan_path,batch_path,history,out):
             name="vibe-native-blob-"+expected+path.suffix.lower()
             if name in artifacts:continue
             size=path.stat().st_size
-            if job_bytes+size>MAX_JOB_BYTES or run_bytes+size>MAX_RUN_BYTES:raise ValueError("durable native candidate byte cap")
+            if job_bytes+size>row["durable_cap_bytes"] or run_bytes+size>MAX_RUN_BYTES:raise ValueError("durable native candidate byte cap")
             f=collect_blob(out,path,expected,kind,rel);artifacts[name]=f
             job_bytes+=size;run_bytes+=size
         record={"schema":SCHEMA,"key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
@@ -277,7 +344,7 @@ def upload(out,repo):
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="mode",required=True)
     r=sub.add_parser("relevant");r.add_argument("--before");r.add_argument("--after");r.add_argument("--scheduled",action="store_true")
-    r=sub.add_parser("plan");r.add_argument("--out",type=Path,required=True)
+    r=sub.add_parser("plan");r.add_argument("--out",type=Path,required=True);r.add_argument("--external-queue",type=Path)
     r=sub.add_parser("fetch");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--repo",required=True)
     r=sub.add_parser("restore");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--out",type=Path,required=True);r.add_argument("--repo",required=True)
     r=sub.add_parser("select");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--out",type=Path,required=True)
@@ -285,7 +352,7 @@ def main():
     r=sub.add_parser("upload");r.add_argument("--out",type=Path,required=True);r.add_argument("--repo",required=True)
     a=p.parse_args()
     if a.mode=="relevant":result={"relevant":a.scheduled or relevant(a.before,a.after)}
-    elif a.mode=="plan":result=plan(a.out)
+    elif a.mode=="plan":result=plan(a.out,a.external_queue)
     elif a.mode=="fetch":result=fetch(a.plan,a.receipts,a.repo)
     elif a.mode=="restore":result=restore(a.plan,a.receipts,a.out,a.repo)
     elif a.mode=="select":result=select(a.plan,a.receipts,a.out)
