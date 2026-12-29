@@ -325,17 +325,50 @@ def embedded_skin_sha(candidate):
     view=doc["bufferViews"][images[0]["bufferView"]];offset=view.get("byteOffset",0);n=view["byteLength"]
     if view.get("buffer",0)!=0 or not 0<n<=bs-offset:raise ValueError("invalid exact embedded side source bounds")
     return hashlib.sha256(raw[at+8+offset:at+8+offset+n]).hexdigest()
+def quadruped_animation_alias(raw,old,new):
+    """Reversible GLB JSON-name-only correction. The binary chunk and all
+    animation sampler/channel entries remain byte-identical."""
+    if {old,new}!={"sit_loop","sit_rest_loop"} or len(raw)<28 or struct.unpack_from("<4sII",raw)!=(b"glTF",2,len(raw)):raise ValueError("unsupported exact animation alias")
+    size,tag=struct.unpack_from("<I4s",raw,12);at=20+size
+    if tag!=b"JSON" or at+8>len(raw):raise ValueError("invalid GLB JSON chunk")
+    bs,bk=struct.unpack_from("<I4s",raw,at)
+    if bk!=b"BIN\x00" or at+8+bs!=len(raw):raise ValueError("invalid exact GLB binary")
+    body=raw[20:at].rstrip(b" ");doc=json.loads(body)
+    animations=doc["animations"];names=[x["name"] for x in animations]
+    if len(names)!=len(set(names)) or names.count(old)!=1 or new in names or "sit" not in names or "sit_rest" in names:raise ValueError("exact sit animation collision contract mismatch")
+    old_token=('"name":"'+old+'"').encode();new_token=('"name":"'+new+'"').encode()
+    if body.count(old_token)!=1:raise ValueError("animation name metadata not unique")
+    changed=body.replace(old_token,new_token,1)
+    expected=json.loads(body);expected["animations"][names.index(old)]["name"]=new
+    if json.loads(changed)!=expected:raise ValueError("animation alias modifies other GLB metadata")
+    result=changed+b" "*(-len(changed)%4);binchunk=raw[at:]
+    out=struct.pack("<4sII",b"glTF",2,20+len(result)+len(binchunk))+struct.pack("<I4s",len(result),b"JSON")+result+binchunk
+    return out,hashlib.sha256(binchunk).hexdigest()
+def quadruped_alias_proof(before,after):
+    check,binsha=quadruped_animation_alias(before,"sit_loop","sit_rest_loop")
+    inverse,backsha=quadruped_animation_alias(after,"sit_rest_loop","sit_loop")
+    if check!=after or inverse!=before or binsha!=backsha:raise ValueError("quadruped alias is not exact reversible metadata")
+    return {"schema":"sea-ledger-quadruped-import-alias-v1","before_sha256":hashlib.sha256(before).hexdigest(),
+            "after_sha256":hashlib.sha256(after).hexdigest(),"binary_chunk_sha256":binsha,
+            "original_name":"sit_loop","alias_name":"sit_rest_loop","metadata_only":True,"motion_approval":False,"visual_approval":False,"production_activation":False}
 def quadruped_proof_ok(reg,species,commit,candidate,decision):
     try:
         proof=decision["quadruped_stage_proof"];raw=proof["manifest_json"]
         if len(raw.encode())>65536 or hashlib.sha256(raw.encode()).hexdigest()!=proof["manifest_sha256"]:return False
         m=json.loads(raw);r=m["rows"][0];actual=reg.native.actual_glb(candidate)
+        alias=decision.get("quadruped_import_alias");original_sha=actual["sha256"];expected_clips=r["clips"]
+        if alias is not None:
+            if species!="leopard":return False
+            after=candidate.read_bytes();before,_=quadruped_animation_alias(after,"sit_rest_loop","sit_loop")
+            if alias!=quadruped_alias_proof(before,after):return False
+            original_sha=alias["before_sha256"];expected_clips=["sit_rest_loop" if x=="sit_loop" else x for x in expected_clips]
         stage=batch_catalog.family_stage(species);motion=m.get("native_motion_proof") or {};metric=motion.get("metrics") or {}
         return (species in LAND_ROUTES and m["species"]==species and decision["id"]==batch_catalog.land_asset_key(species)
             and decision["route"]==ROUTE and m["schema"]=="sea-ledger-quadruped-family-producer-v1" and m["status"]=="REVIEW_HOLD"
             and len(m["rows"])==1 and r["lod"]=="mobile" and m["single_all_device_lod"] is True and m["source_texture_embedded"] is True
             and m["source_sha256"]==decision["source_sha256"]==source(reg,species,commit)
-            and r["candidate_sha256"]==actual["sha256"]==decision["candidate_sha256"] and r["topology"]==actual["topology"]
+            and r["candidate_sha256"]==original_sha and actual["sha256"]==decision["candidate_sha256"] and r["topology"]==actual["topology"]
+            and expected_clips==actual["clips"]
             and m["source_skin_sha256"]==embedded_skin_sha(candidate)
             and m["intended_open_nonbody_proof"] is True and stage.intended_open_layout(species,m["source_sha256"],actual,m["body_index_repair"],m["source_skin_sha256"])
             and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD")
@@ -442,9 +475,17 @@ def stage(reg,j,plan_path,out,commit,registry):
         if not any(x["sha256"]==m["native_motion_proof"]["sha256"] and x["source_artifact"]==str(Path(job["stage_manifest"]).parent/m["native_motion_proof"]["artifact"]) for x in t["artifacts"]):raise ValueError("exact 4.3 quadruped motion proof absent")
         decision["quadruped_stage_proof"]={"manifest_sha256":reg.sha(mp),"manifest_json":mp.read_text(),"single_all_device_lod":True,"visual_approval":False,"motion_approval":False}
         if not quadruped_proof_ok(reg,sp,commit,p,decision):raise ValueError("quadruped exact source/body/expected open parts or target4.3 metrics HOLD")
+        if sp=="leopard":
+            # Exact observed target 4.3 editor importer strips _loop and
+            # collided with the distinct sit clip. Do not rerun the maker.
+            before=p.read_bytes();after,_=quadruped_animation_alias(before,"sit_loop","sit_rest_loop")
+            alias=quadruped_alias_proof(before,after);fixed=folder/"candidate_import_alias.glb"
+            with fixed.open("xb") as f:f.write(after)
+            decision.update(quadruped_import_alias=alias,candidate_sha256=reg.sha(fixed),metrics=geometry(reg,fixed));p=fixed
+            if not quadruped_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact quadruped alias proof changed")
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
     runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD or "waterfowl_open_surface" in decision or sp in LAND_ROUTES else None)
-    if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
+    if not proof_ok(reg,runtime,id,decision["candidate_sha256"]) or ("quadruped_import_alias" in decision and runtime.get("quadruped_import_alias_verified") is not True):raise ValueError("asset-only native proof missing")
     dest=out/"candidate_stage";dest.mkdir()
     reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
         "runtime_proof":runtime,"production_activation":False})
@@ -481,7 +522,7 @@ def verify_item(reg,stage,current,m,proof_local):
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
     if (runtime.get("generated_optional_lod_diagnostic") or {}).get("intentional_waterfowl_feather_surfaces") is True and not waterfowl_open_surface_ok(reg,m["id"],current,reg.native.actual_glb(p),decision):raise ValueError("staged waterfowl boundary proof changed")
-    if sp in LAND_ROUTES and not quadruped_proof_ok(reg,sp,current,p,decision):raise ValueError("staged quadruped proof changed")
+    if sp in LAND_ROUTES and (not quadruped_proof_ok(reg,sp,current,p,decision) or (sp=="leopard" and (not decision.get("quadruped_import_alias") or runtime.get("quadruped_import_alias_verified") is not True))):raise ValueError("staged quadruped proof changed")
     if sp==GOOD:
         _,identity=goods_identity(reg,current)
         if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]
