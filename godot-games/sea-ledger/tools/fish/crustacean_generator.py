@@ -27,6 +27,14 @@ BODY=[(355,356,10,7),(384,355,39,22),(428,355,67,41),(510,355,91,61),(600,360,11
 ABDOMEN=[(760,818,91,52),(815,884,93,51),(879,944,88,47),(938,1003,79,42),(996,1060,73,39),(1054,1120,65,34)]
 FAN=[[(1100,320),(1148,238),(1193,199),(1216,229)],[(1102,338),(1162,279),(1201,263),(1230,302)],[(1105,356),(1171,356),(1224,367),(1235,380)],[(1102,381),(1165,443),(1207,476),(1230,437)],[(1100,402),(1145,503),(1198,546),(1218,532)]]
 ANT=[[(369,343),(302,340),(237,338),(161,332),(84,311),(15,271)],[(369,382),(303,389),(232,396),(154,416),(81,443),(16,477)]]
+# Visible dorsal tooth landmarks (x,y, approximate observed radius in pixels).
+# The independent side panel corroborates crusher rounded nodules vs small
+# cutter teeth, but does not supply a second exact matched tooth count.
+TEETH={
+("L","fixed"):[(234,220,9),(209,225,10),(182,231,11),(147,245,10),(126,249,7),(108,259,4)],
+("L","movable"):[(226,236,8),(198,250,10),(155,271,8),(126,286,5)],
+("R","fixed"):[(132,461,3),(147,467,3),(160,472,4),(171,476,3),(181,480,3),(197,486,4),(215,491,3),(219,493,2),(231,495,2)],
+("R","movable"):[(111,477,2),(123,482,2),(137,489,3),(147,493,4),(166,501,4),(179,503,3),(192,506,4),(200,508,2),(211,508,2),(222,510,3),(234,510,2),(245,509,2)]}
 CLIPS={"Idle":(3.,True),"Walk":(1.4,True),"Antenna_Scan":(2.4,True),"Claw_Display":(2.,True),"Tail_Flex":(1.2,True),"Alert":(.8,False)}
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -35,7 +43,7 @@ def uv(p):return [(760-p[2]/SCALE)/1254,(356+p[0]/SCALE)/750]
 def norm(v):return v/max(np.linalg.norm(v),1e-12)
 class Build:
  def __init__(self,lod):
-  self.lod=lod;self.bones=[("root",None,np.zeros(3))];self.parts=[];self.groups={};self.attachments=[]
+  self.lod=lod;self.bones=[("root",None,np.zeros(3))];self.parts=[];self.groups={};self.attachments=[];self.tooth_evidence=[]
  def bone(self,name,parent,origin):
   self.bones.append((name,parent,np.asarray(origin)));self.groups[name]=len(self.bones)-1;return len(self.bones)-1
  def loft(self,name,points,radii,depth,bone,steps=None,material=0):
@@ -105,7 +113,62 @@ class Build:
   inward=norm(axis-nearest);new=nearest+inward*(4*SCALE)
   self.attachments.append({"source_xy":xy,"old_nearest_vertex_distance_m":float(np.min(np.linalg.norm(shell-old,axis=1))),"anchor_offset_inward_m":float(np.linalg.norm(new-nearest)),"source_to_anchor_m":float(np.linalg.norm(old-new))})
   return (760-new[2]/SCALE,356+new[0]/SCALE),new[1]/SCALE
- def appendages(self,body):
+ @staticmethod
+ def section(mesh,z):
+  # Exact generated triangle/longitudinal plane intersection, so a mobile
+  # station does not lose a tooth simply because its nearest vertex is sparse.
+  p,f=mesh;edges=p[f[:,[0,1,1,2,2,0]]].reshape(-1,2,3)
+  a,b=edges[:,0],edges[:,1];za=a[:,2]-z;zb=b[:,2]-z
+  good=(za*zb<=0)&(np.abs(za-zb)>1e-10)
+  t=za[good]/(za[good]-zb[good])
+  return a[good]+(b[good]-a[good])*t[:,None]
+ def claw_teeth(self,side,fixed,movable,fixed_bone,movable_bone,rgb):
+  """Recover only witnessed individual nodules that physically fit the
+  existing jaw gap. Anchors measured on actual candidate shell surfaces.
+  Refuse unsupported source pixels and insufficient opposing-jaw clearance.
+  """
+  for which,own,other,bone,sign in (("fixed",fixed,movable,fixed_bone,1),("movable",movable,fixed,movable_bone,-1)):
+   for k,(sx,sy,rad) in enumerate(TEETH[side,which]):
+    row={"claw":side,"jaw":which,"source_xy":[sx,sy],"source_radius_px":rad}
+    # Within annotated tooth patch, require original warm, non-background
+    # pixels; use the closest such source pixel and retain exact coordinates.
+    radius=max(2,int(rad*.55));a=rgb[sy-radius:sy+radius+1,sx-radius:sx+radius+1].astype(float)
+    warm=(a[:,:,0]-a[:,:,2]>24)&(a[:,:,0]>100)&(a.mean(2)<220)
+    yy,xx=np.where(warm)
+    if not len(xx):
+     row.update(status="HOLD_NO_VISIBLE_WARM_TOOTH_PIXEL");self.tooth_evidence.append(row);continue
+    u=int(np.argmin((xx-radius)**2+(yy-radius)**2));tx=sx-radius+int(xx[u]);ty=sy-radius+int(yy[u])
+    z=(760-sx)*SCALE
+    # Choose inner surface point at source longitudinal station. Avoid
+    # inventing a floating tooth when the opposite generated jaw overlaps.
+    near=self.section(own,z)
+    if len(near)<3:
+     row.update(status="HOLD_NO_JAW_SURFACE");self.tooth_evidence.append(row);continue
+    q=near[np.argmax(near[:,0]*sign)].copy()
+    opposite=self.section(other,z)
+    if not len(opposite):
+     row.update(status="HOLD_NO_OPPOSING_JAW_EVIDENCE");self.tooth_evidence.append(row);continue
+    gap=float(np.min(opposite[:,0]*sign)-q[0]*sign)
+    protrusion=min(rad*SCALE*.78,gap*.36)
+    if protrusion<.00045:
+     row.update(status="HOLD_INSUFFICIENT_JAW_GAP",gap_m=gap);self.tooth_evidence.append(row);continue
+    inward=np.array([sign,0.,0.]);base=q-inward*.00055
+    pts=[base, q, q+inward*protrusion*.48,q+inward*protrusion]
+    width=max(.00035,min(rad*SCALE*.78,protrusion*(1.0 if side=="L" else .76)))
+    if side=="L":r=[0,width,width*.87,0];d=[0,width*.73,width*.68,0]
+    else:r=[0,width,width*.42,0];d=[0,width*.70,width*.32,0]
+    name=f"visible {side} {which} tooth {k+1}"
+    self.loft(name,pts,r,d,bone,steps=10 if self.lod=="pc" else 7,material=2)
+    name,pp,ff,nn,_,bi,ma=self.parts[-1]
+    # Dedicated texture sample uses directly observed tooth texture instead
+    # of projecting the newly protruding mesh onto the grey background.
+    uvv=np.empty((len(pp),2),float)
+    uvv[:,0]=(tx+np.clip(-(pp[:,2]-q[2])/SCALE,-radius*.6,radius*.6))/1254
+    uvv[:,1]=(ty+np.clip((pp[:,1]-q[1])/SCALE,-radius*.6,radius*.6))/750
+    self.parts[-1]=(name,pp,ff,nn,uvv,bi,ma)
+    row.update(status="SOURCE_TOOTH_FIT",sample_xy=[tx,ty],gap_m=gap,protrusion_m=protrusion,anchor_m=q.tolist(),bone=self.bones[bone][0])
+    self.tooth_evidence.append(row)
+ def appendages(self,body,rgb):
   for side,tracks in LEGS.items():
    for i,track in enumerate(tracks):
     parent=body;root,h=self.root_anchor(track[0],40);track=[root]+track[1:];heights=[h,26,11,3]
@@ -119,8 +182,9 @@ class Build:
     self.path(f"claw {side} arm{k+1}",arm[k:k+2],heights[k:k+2],[30,26] if k==0 else [28,25],[20,18],bb)
    palm=data["palm"];bb=self.bone(f"claw_{side}_palm",parent,pos(*palm[0],45));pr,fr=data["r"]
    self.path("crusher palm" if side=="L" else "cutter palm",palm,[45,45,42],[30,pr,fr],[22,pr*.53,fr*.45],bb)
-   self.path("fixed chela "+side,data["fixed"],[42,40,38,34],[fr,fr*.86,fr*.42,1.5],[fr*.43,fr*.40,fr*.2,1],bb)
-   finger=data["finger"];fb=self.bone(f"claw_{side}_finger",bb,pos(*finger[0],42));self.path("movable chela "+side,finger,[42,40,37,34],[fr*.58,fr*.62,fr*.40,1.5],[fr*.38,fr*.35,fr*.2,1],fb)
+   self.path("fixed chela "+side,data["fixed"],[42,40,38,34],[fr,fr*.86,fr*.42,1.5],[fr*.43,fr*.40,fr*.2,1],bb);fixed=self.parts[-1][1:3]
+   finger=data["finger"];fb=self.bone(f"claw_{side}_finger",bb,pos(*finger[0],42));self.path("movable chela "+side,finger,[42,40,37,34],[fr*.58,fr*.62,fr*.40,1.5],[fr*.38,fr*.35,fr*.2,1],fb);movable=self.parts[-1][1:3]
+   self.claw_teeth(side,fixed,movable,bb,fb,rgb)
   for side,track in zip(("L","R"),ANT):
    parent=body
    for k in range(len(track)-1):
@@ -147,7 +211,7 @@ def animations(g,bones):
     elif name.startswith("antenna_"):
      side=1 if name[8]=="L" else -1;idx=int(name[-1]);angle=side*(.13 if clip=="Antenna_Scan" else .055)*math.sin(wave-idx*.36)
     elif name.endswith("_finger"):
-     side=1 if name[5]=="L" else -1;angle=side*(.30 if clip=="Claw_Display" else .06)*(.5-.5*math.cos(wave))
+     angle=(.30 if clip=="Claw_Display" else .06)*(.5-.5*math.cos(wave))
     elif name.startswith("abdomen_"):
      axis=0;idx=int(name[-1]);angle=(.23 if clip=="Tail_Flex" else .018)*en*math.sin(wave-idx*.30)
     elif name.startswith("fan_"):
@@ -161,12 +225,28 @@ def produce(reference,out,lod):
  if sha(reference)!=SOURCE_SHA:raise ValueError("exact source mismatch")
  im=Image.open(reference)
  if im.mode!="RGB" or im.size!=(1254,1254):raise ValueError("source mode")
- rgb=np.array(im)[:750];a=rgb.astype(float)/255;mask=((a.max(2)-a.min(2))>.045)|(a.mean(2)<.53)
- near=distance_transform_edt(~mask,return_distances=False,return_indices=True);tex=rgb[near[0],near[1]]
+ rgb=np.array(im)[:750];a=rgb.astype(float)/255
+ # Original masks admitted neutral light edge pixels from the grey backdrop.
+ # Reject just the measured neutral-bright contaminant, retaining actual warm
+ # highlights/teeth. Replace only rejected/outside samples by nearest observed
+ # accepted shell pixel, never colour-paint new imagery.
+ oldmask=((a.max(2)-a.min(2))>.045)|(a.mean(2)<.53)
+ suspect=(rgb.mean(2)>160)&(np.ptp(rgb.astype(float),axis=2)<35)
+ mask=oldmask&~suspect
+ if mask.sum()<.15*mask.size:raise ValueError("shell texture coverage too low")
+ near0=distance_transform_edt(~oldmask,return_distances=False,return_indices=True);oldtex=rgb[near0[0],near0[1]]
+ distance,near=distance_transform_edt(~mask,return_indices=True);tex=rgb[near[0],near[1]]
  out.mkdir(parents=True,exist_ok=False);Image.fromarray(tex).save(out/"shell.png")
- b=Build(lod);body=b.body();b.appendages(body)
+ b=Build(lod);body=b.body();b.appendages(body,rgb)
+ # Quantify the same UV sample positions under old/new atlas mapping.
+ coords=np.concatenate([u for name,p,f,n,u,bo,ma in b.parts if ma==0])
+ xx=np.clip(np.rint(coords[:,0]*1254),0,1253).astype(int);yy=np.clip(np.rint(coords[:,1]*750),0,749).astype(int)
+ before=oldtex[yy,xx].astype(float);after=tex[yy,xx].astype(float)
+ is_suspect=lambda q:(q.mean(1)>160)&(np.ptp(q,axis=1)<35)
+ repair={"source_rejected_neutral_bright_pixels":int(np.sum(oldmask&suspect)),"sample_vertices":len(xx),"neutral_bright_before":int(is_suspect(before).sum()),"neutral_bright_after":int(is_suspect(after).sum()),"source_remap_distance_px_p95":float(np.percentile(distance[yy,xx],95))}
+ if repair["neutral_bright_after"]>repair["neutral_bright_before"]:raise ValueError("texture repair regression")
  g=GLB("Sea Ledger source-bound clawed lobster candidate");j=g.j;tx=g.tx(out/"shell.png","image/png")
- j["materials"]=[{"name":"Observed dorsal shell; inferred underside","pbrMetallicRoughness":{"baseColorTexture":{"index":tx},"metallicFactor":0,"roughnessFactor":.55}},{"name":"Eyes","pbrMetallicRoughness":{"baseColorFactor":[.035,.024,.015,1],"metallicFactor":0,"roughnessFactor":.18}}]
+ j["materials"]=[{"name":"Observed dorsal shell; inferred underside","pbrMetallicRoughness":{"baseColorTexture":{"index":tx},"metallicFactor":0,"roughnessFactor":.55}},{"name":"Eyes","pbrMetallicRoughness":{"baseColorFactor":[.035,.024,.015,1],"metallicFactor":0,"roughnessFactor":.18}},{"name":"Observed tooth sample","pbrMetallicRoughness":{"baseColorTexture":{"index":tx},"metallicFactor":0,"roughnessFactor":.48}}]
  j["nodes"]=[{"name":KEY,"children":[1]}]
  for name,pa,o in b.bones:j["nodes"].append({"name":name,"translation":(o-(b.bones[pa][2] if pa is not None else 0)).tolist()})
  for i,(name,pa,o) in enumerate(b.bones):
@@ -174,17 +254,18 @@ def produce(reference,out,lod):
  ib=np.tile(np.eye(4),(len(b.bones),1,1));ib[:,3,:3]=-np.asarray([x[2] for x in b.bones])
  j["skins"]=[{"joints":list(range(1,len(b.bones)+1)),"skeleton":1,"inverseBindMatrices":g.acc(ib.reshape(-1,16).astype("<f4"),"MAT4",5126)}]
  tris=0;prims=[]
- for mat in (0,1):
+ for mat in (0,1,2):
   pp=[];ff=[];nn=[];uvs=[];jo=[];we=[];offset=0
   for name,p,f,n,uvv,bone,material in b.parts:
    if material!=mat:continue
    pp.extend(p);ff.extend(f+offset);nn.extend(n);uvs.extend(uvv);jo.extend([[bone,0,0,0]]*len(p));we.extend([[1,0,0,0]]*len(p));offset+=len(p)
+  if not pp:continue
   tris+=len(ff)
   att={"POSITION":g.acc(np.asarray(pp,dtype="<f4"),"VEC3",5126,34962,True),"NORMAL":g.acc(np.asarray(nn,dtype="<f4"),"VEC3",5126,34962),"TEXCOORD_0":g.acc(np.asarray(uvs,dtype="<f4"),"VEC2",5126,34962),"JOINTS_0":g.acc(np.asarray(jo,dtype="u1"),"VEC4",5121,34962),"WEIGHTS_0":g.acc(np.asarray(we,dtype="<f4"),"VEC4",5126,34962)}
   prims.append({"attributes":att,"indices":g.acc(np.asarray(ff,dtype="<u4").ravel(),"SCALAR",5125,34963),"material":mat})
  j["meshes"]=[{"name":"articulated lobster parts","primitives":prims}];j["nodes"].append({"name":"lobster mesh","mesh":0,"skin":0});j["nodes"][0]["children"].append(len(j["nodes"])-1)
  animations(g,b.bones);glb=out/(KEY+"_original.glb");g.save(glb)
- doc={"schema":"sea-ledger-crustacean-candidate-v2","source_sha256":SOURCE_SHA,"asset_key":KEY,"lod":lod,"glb_sha256":sha(glb),"triangles":tris,"parts":len(b.parts),"bones":len(b.bones),"walking_pairs":4,"claws":2,"abdomen_segments":6,"fan_paddles":5,"long_antennae":2,"root_attachments":b.attachments,"individual_parts_watertight":True,"clips":list(CLIPS),"source_conflict":"Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.","visual_approval":False,"native_render_verified":False,"production_activation":False,"status":"REVIEW_HOLD"}
+ doc={"schema":"sea-ledger-crustacean-candidate-v3","source_sha256":SOURCE_SHA,"asset_key":KEY,"lod":lod,"glb_sha256":sha(glb),"triangles":tris,"parts":len(b.parts),"bones":len(b.bones),"walking_pairs":4,"claws":2,"abdomen_segments":6,"fan_paddles":5,"long_antennae":2,"root_attachments":b.attachments,"texture_repair":repair,"teeth_evidence":b.tooth_evidence,"source_side_corroboration":"Side panel shows larger rounded crusher nodules and smaller cutter teeth; not used as exact repeated count.","individual_parts_watertight":True,"clips":list(CLIPS),"source_conflict":"Dorsal upper-side four walking roots; lower side five. Unmatched lower x637 omitted using four homologous root stations. Hidden depth and underside inferred.","visual_approval":False,"native_render_verified":False,"production_activation":False,"status":"REVIEW_HOLD"}
  (out/"receipt.json").write_text(json.dumps(doc,indent=2)+"\n");return doc
 if __name__=="__main__":
  p=argparse.ArgumentParser(description=__doc__);p.add_argument("--reference",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--lod",choices=("pc","mobile"),required=True);a=p.parse_args();print(json.dumps(produce(a.reference,a.output,a.lod)))
