@@ -37,7 +37,11 @@ const WORDS = {
 	"mollusk": ["연체동물", "Mollusks", "軟体動物", "软体动物"],
 	"crustacean": ["갑각류", "Crustaceans", "甲殻類", "甲壳类"],
 	"cnidarian": ["자포동물", "Cnidarians", "刺胞動物", "刺胞动物"],
-	"echinoderm": ["극피동물", "Echinoderms", "棘皮動物", "棘皮动物"]
+	"echinoderm": ["극피동물", "Echinoderms", "棘皮動物", "棘皮动物"],
+	"land_mammal": ["육상포유류", "Land mammals", "陸生哺乳類", "陆生哺乳类"],
+	"land_domestic": ["가축·동료·기존 동물", "Livestock, pets & existing", "家畜・仲間・既存動物", "家畜、伙伴与已有动物"],
+	"land_reptile": ["육상파충류", "Land reptiles", "陸生爬虫類", "陆生爬行类"],
+	"insect": ["곤충", "Insects", "昆虫", "昆虫"]
 }
 var rows: Array[Dictionary] = []
 var list: ItemList
