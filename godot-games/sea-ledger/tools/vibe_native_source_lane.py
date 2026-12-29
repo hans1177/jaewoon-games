@@ -43,6 +43,8 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
+ "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
+ "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
  "tools/beasts/ref/guineafowl_side.png","tools/beasts/ref/pheasant_side.png",
  "tools/fish/whale_shark_stage.py","tools/fish/whale_shark_profile.py","tools/fish/baleen_family_stage.py","tools/fish/baleen_family.py","tools/fish/baleen_family_profiles.json",
  "tools/fish/flat_ray_family.py","tools/fish/flat_ray_family_profiles.json","tools/fish/bivalve_family_stage.py","tools/fish/bivalve_family_generator.py","tools/fish/bivalve_family_profiles.json","tools/fish/fusiform_stage.py","tools/fish/fusiform_generator.py",
@@ -144,7 +146,7 @@ def plan(out,external_queue=None):
             if "dependencies" in identity:identity["dependencies"]=PLANNED_DEPS
             key=batch.h(batch.encoded(identity))
             rows.append({"key":key,"job":job["job"],"species":data["species"],"source_sha256":data["reference_sha256"],
-                         "terminal_name":"vibe-native-v2-"+key+".json","durable_cap_bytes":durable_cap(data["species"])})
+                         "terminal_name":"vibe-native-v2-"+key+".json","durable_cap_bytes":durable_cap(data["species"]),"recipe_family":identity.get("recipe_family")})
         except (ValueError,OSError,KeyError,subprocess.SubprocessError) as e:
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
@@ -393,7 +395,7 @@ def select(plan_path,receipts,out):
             decisions.append({"key":row["key"],"species":row["species"],"status":"DEFERRED_DURABLE_CAP","reason":"exact candidate storage reservation; next existing recovery after prior receipt","reserved_bytes":reserved,"required_bytes":cap});continue
         reserved+=cap
         rows.append({"job":str((plan_path.parent/row["job"]).resolve())})
-        decisions.append({"key":row["key"],"species":row["species"],"status":"PENDING","reserved_bytes":cap})
+        decisions.append({"key":row["key"],"species":row["species"],"status":"PENDING","reserved_bytes":cap,"recipe_family":row.get("recipe_family")})
     dump(out,{"schema":batch.QUEUE_SCHEMA,"jobs":rows})
     return {"pending":len(rows),"decisions":decisions,"reserved_bytes":reserved}
 def adoption_decision(report):
