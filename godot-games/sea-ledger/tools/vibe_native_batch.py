@@ -79,7 +79,10 @@ def job_key(job,jobpath,source_commit):
     if job.get("schema")!=native.SCHEMA or job.get("platform")!="godot":raise ValueError("Godot-only job schema required")
     kind=job.get("kind");species=str(job.get("species",""))
     key={"kind":kind,"species":species,"dispatcher":native.digest(Path(native.__file__)),"batch_version":native.digest(Path(__file__))}
-    if kind=="active_materials":
+    if kind=="interior_stage":
+        from interiors import vibe_interior_adapter as interior
+        key.update(interior.identity(job,jobpath,source_commit))
+    elif kind=="active_materials":
         r=(jobpath.parent/str(job["active_receipt"])).resolve()
         actual=native.digest(r)
         if actual!=job.get("active_receipt_sha256"):raise ValueError("active receipt SHA mismatch")
@@ -94,11 +97,20 @@ def job_key(job,jobpath,source_commit):
             key.update(active_receipt_sha256=actual,source_commit=source_commit)
     elif kind=="active_fish":
         key.update(active_fish_identity(job,jobpath,source_commit))
+    elif kind=="active_outfit":
+        import vibe_outfit_stage as outfit
+        key.update(outfit.identity(job,source_commit))
     elif kind=="missing_knowledge":
         r=native.validate_reference(job,jobpath)
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
         if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
+        elif species=="turkey":
+            life_file=GAME/"data/life.json";life=native.read_json(life_file)
+            if species not in life["species"] or not any(species in port.get(field,[]) for port in life["ports"].values() for field in ("common","rare")):
+                raise ValueError("turkey is not an existing canonical hunting slot")
+            key.update(implementation=source_sha("birds/galliform_turkey.py"),layout_scorer=source_sha("char_sheet_score.py"),
+                       hunting_catalog_sha256=native.digest(life_file))
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
@@ -144,6 +156,14 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
+        if receipt.get("recipe_family")=="turkey_rig_profile":
+            data=native.read_json(p)
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-turkey-rig-profile-v1"
+                or data.get("status")!="SOURCE_BOUND_RECIPE_ONLY_HOLD" or data.get("source_sha256")!=receipt.get("reference_sha256")
+                or any(data.get(k) is not False for k in ("geometry_produced","native_render_verified","visual_approval","production_activation"))):
+                raise ValueError("turkey review-only recipe identity mismatch")
+            # Deduplicate exact recipe-only bytes, never treat a JSON as a GLB.
+            out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe","").endswith("vibe_active_stage.py"):
             for row in native.read_json(p).get("rows",[]):
                 if row.get("candidate"):out.append(((p.parent/row["candidate"]).relative_to(stage).as_posix(),row["output_sha256"]))
@@ -317,6 +337,9 @@ def worker(item,source_commit,timeout):
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
         elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
+        elif key["kind"]=="active_outfit":
+            import vibe_outfit_stage as outfit
+            outfit.run(job,out,report,key,timeout)
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
@@ -360,6 +383,16 @@ def main():
                     artifact_ok=reusable_artifacts(stage,r)
                     if artifact_ok and not entry.get("replay_learned"):
                         event={"event":"duplicate_verified","run":run_id,"index":index,"key":k,"prior_receipt":previous["job_receipt"],"status":"DUPLICATE_VERIFIED_REVIEW_ONLY"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key.get("kind")=="interior_stage" and attempts.get(k,0)>=(2 if key.get("target_43") and r.get("reason")=="recipe timeout; owned subprocess tree stopped" else 1):
+                        event={"event":"interior_retry_limit","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD",
+                               "reason":"bounded interior attempts exhausted; wait for changed source/runner"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key.get("kind")=="missing_knowledge" and key.get("species")=="turkey" and attempts.get(k,0)>=(2 if r.get("reason")=="recipe timeout; owned subprocess tree stopped" else 1):
+                        event={"event":"turkey_recipe_retry_limit","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD",
+                               "reason":"bounded recipe-only attempts exhausted; wait for changed source/recipe"}
                         results.append(event);history_append(path,history,event);continue
                     if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"]=="active_fish" else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,

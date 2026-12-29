@@ -1,9 +1,15 @@
 """Bake original active female wardrobe and male/female sailor cloth atlases. No geometry changes.
 Uses existing Godot incl. palette-independent texture sources, existing UV/mesh data;
 does not alter body/geometry/rig/skin weights/texture coordinates. No Roblox.
+
+Optional outfit specialist: --sex f --outfit cooper --output /outside/game/stage
+reads current Human.CLOTH and existing part routing, skips declared bake routes,
+and stages only eligible missing textile atlas triplets with a per-part receipt.
+HOLD keeps the original. READY_NATIVE_REVIEW is a candidate, not runtime approval.
+Omit --outfit for the existing exact female/sailor recipe and output format.
 """
 from pathlib import Path
-import numpy as np,struct,json,hashlib,sys
+import numpy as np,struct,json,hashlib,sys,re,math,os,tempfile
 from scipy import ndimage as nd
 from PIL import Image,ImageDraw
 import argparse
@@ -13,8 +19,19 @@ ap.add_argument('--people',type=Path,default=H.parent.parent/'assets/people',hel
 ap.add_argument('--refs',type=Path,default=H/'ref/active_garment_bake')
 ap.add_argument('--sex',choices=('m','f'),required=True)
 ap.add_argument('--output',type=Path,required=True,help='isolated output folder (never modifies original model)')
+ap.add_argument('--outfit',help='optional exact existing Human.CLOTH outfit; only missing textile routes are staged')
+ap.add_argument('--human-script',type=Path,default=H.parent.parent/'scripts/human.gd',help='existing Godot Human material/part routing')
 args=ap.parse_args()
-T=args.people/'tex';O=args.output;O.mkdir(parents=True,exist_ok=True)
+T=args.people/'tex';O=args.output
+if args.outfit:
+ # Never write an optional recipe into live assets, overwrite prior receipts or
+ # replace already-used original files. Each run has its own isolated directory.
+ project=H.parent.parent.resolve()
+ if O.resolve().is_relative_to(project) or O.resolve().is_relative_to(args.people.resolve()):
+  raise SystemExit('Outfit staging output must be outside game/project assets')
+ if O.exists() and (not O.is_dir() or any(O.iterdir())):
+  raise SystemExit('Outfit staging output must be empty; keep prior receipts')
+O.mkdir(parents=True,exist_ok=True)
 sex=args.sex
 src=args.people/f'human_{sex}.glb'
 # These UV transforms are tied to the exact existing Godot model. A changed model
@@ -40,7 +57,10 @@ def sample(im,uv):
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def bake(name,kind,scale=.6,variant=''):
  p,no,uv,tr=get(name);n=512
- lo=uv.min(0);hi=uv.max(0);range_=hi-lo;start=lo-range_*.025;span=range_*1.05;u=(uv-start)/span
+ lo=uv.min(0);hi=uv.max(0);range_=hi-lo
+ if args.outfit and (not all(np.isfinite(a).all() for a in (p,no,uv)) or np.any(range_<=1e-9) or not len(tr)):
+  return {'sex':sex,'piece':name,'material':kind,'variant':variant,'status':'HOLD_INVALID_UV_KEEP_ORIGINAL','files':[]}
+ start=lo-range_*.025;span=range_*1.05;u=(uv-start)/span
  pos=np.zeros((n,n,3),np.float32);norm=np.zeros_like(pos);valid=np.zeros((n,n),bool);bad=np.zeros((n,n),bool);hits=np.zeros((n,n),np.int16)
  for face in tr:
   a=u[face]*n;b0=a[0];v0=a[1]-b0;v1=a[2]-b0;den=v0[0]*v1[1]-v0[1]*v1[0]
@@ -63,6 +83,8 @@ def bake(name,kind,scale=.6,variant=''):
  for e,items in edge.items():
   if len(items)!=1 or e[0]==e[1]:continue
   a,c=items[0];draw.line([tuple((u[a]*n).tolist()),tuple((u[c]*n).tolist())],fill=255,width=1);count+=1
+ if args.outfit and not valid.any():
+  return {'sex':sex,'piece':name,'material':kind,'variant':variant,'status':'HOLD_EMPTY_UV_KEEP_ORIGINAL','files':[]}
  if bad.any():
   report={'sex':sex,'piece':name,'material':kind,'variant':variant,'triangles':int(len(tr)),'vertices':int(len(p)),'uv_min':lo.tolist(),'uv_max':hi.tolist(),'shader_transform':start.tolist()+(1/span).tolist(),'occupancy':float(valid.mean()),'overlap_conflict_pixels':int(bad.sum()),'occupied_pixels':int(valid.sum()),'physical_boundary_edges':count,'status':'HOLD_OVERLAPPING_UV_KEEP_ORIGINAL','files':[]}
   print(json.dumps(report));return report
@@ -168,5 +190,111 @@ if sex=='f':
  spec=[('jerkin','leather',.6,''),('jerkin_skirt','leather',.6,''),('coat','velvet',.6,''),('coat_skirt','velvet',.6,''),('doublet','satin',6.,''),('doublet_in','satin',6.,''),('caftan','brocade',.45,''),('caftan_skirt','brocade',.45,''),('doublet','linen',9.,''),('doublet_in','linen',9.,''),('caftan','brocade',.45,'plain'),('caftan_skirt','brocade',.45,'plain')]
 # Actual sailor defaults in Malabar/NewSpain: Human.apply substitutes shirt for doublet.
 spec += [('shirt','linen',9.,''),('wide','linen',9.,''),('sash','linen',1.,'')]
-rows=[bake(n,k,scale,v) for n,k,scale,v in spec]
-(O/'receipt.json').write_text(json.dumps({'source':str(src.name),'source_sha256':sha(src),'rig_positions':{k:J[k].tolist() for k in ['pelvis','upperarm_l','lowerarm_l','hand_l','calf_l','foot_l']},'reference_source':'Original project Godot fabric PBR and original generated reference; female/actual sailor UVs independently measured','pieces':rows},indent=2))
+def outfit_plan():
+ # Current Human.apply selects real parts; fail closed if these exact routing
+ # anchors are altered, rather than guessing a different runtime wardrobe.
+ gd=args.human_script.read_text(encoding='utf-8')
+ anchors=[
+  'for q in ["pirate_shirt", "gambeson"]:',
+  'if look.outfit in ["sailor", "lungi", "kurta", "cooper"] and parts.has("shirt"):',
+  'if look.outfit in LOOSE and parts.has("loose_top"):',
+  'if on.has("doublet") and not on.has("jerkin"): on["doublet_in"] = on["doublet"]',
+  'if on.has("hose") and not booted: on["hose_low"] = on["hose"]',
+  'var key := "%s:%s" % [n, kind]',
+  'if kind == "brocade" and n in ["caftan", "caftan_skirt"] and str(look.get("nation", "")) != "ottoman": key += ":plain"',
+ ]
+ if any(a not in gd for a in anchors):raise SystemExit('Human routing changed; remeasure exact outfit recipe')
+ cloth=gd.split('const CLOTH := {',1)[1].split('const HATS :=',1)[0]
+ entry=re.search(r'^\s*"'+re.escape(args.outfit)+r'": \{([^{}]*)\}',cloth,re.M)
+ if not entry:raise SystemExit('Unknown or unrecognized exact Human.CLOTH outfit')
+ # Parse the entire current one-line dictionary. Metal is not textile; any
+ # unfamiliar expression fails closed. Colors remain authoritative in Godot.
+ item=re.compile(r'\s*"([a-z0-9_]+)"\s*:\s*(?:\["([a-z0-9_:]+)",\s*Color\([^()]+\),\s*([0-9.]+)\]|"([a-z]+)")\s*(?:,|$)')
+ pos=0;parts={};skipped=[]
+ while pos<len(entry[1]):
+  m=item.match(entry[1],pos)
+  if not m:raise SystemExit('Unrecognized garment material declaration')
+  pos=m.end();name,kind,scale,metal=m.groups()
+  if name in parts:raise SystemExit('Duplicate garment piece')
+  if metal:skipped.append({'sex':sex,'piece':name,'material':metal,'status':'KEEP_NON_TEXTILE','files':[]});continue
+  scale=float(scale)
+  if not math.isfinite(scale) or not 0<scale<=20:raise SystemExit('Unsafe unknown textile scale')
+  parts[name]=(kind,scale)
+ mesh_names={n.get('name') for n in nodes if 'mesh' in n}
+ def replace(a,b):
+  if a in parts and b in mesh_names:parts[b]=parts.pop(a)
+ for q in ('pirate_shirt','gambeson'):
+  if q in parts and q not in mesh_names and 'doublet' in mesh_names:replace(q,'doublet')
+ if args.outfit in ('sailor','lungi','kurta','cooper'):replace('doublet','shirt')
+ loose=re.search(r'^const LOOSE := \[([^\]]+)\]',gd,re.M)
+ if not loose:raise SystemExit('Unknown loose garment routing')
+ if args.outfit in re.findall(r'"([a-z_]+)"',loose[1]) and 'loose_top' in mesh_names:
+  if 'shirt' in parts:replace('shirt','loose_top')
+  else:replace('doublet','loose_top')
+  for q in ('git','goreum'):replace(q,q+'_l')
+ if 'doublet' in parts and 'jerkin' not in parts and 'doublet_in' in mesh_names:parts['doublet_in']=parts['doublet']
+ # Both shoe-dependent hose slots may be used by the same outfit. No actual
+ # shoe selection or runtime placement is changed.
+ if 'hose' in parts and 'hose_low' in mesh_names:parts['hose_low']=parts['hose']
+ marker='const ACTIVE_GARMENT_BAKES_F := {' if sex=='f' else 'const ACTIVE_GARMENT_BAKES := {'
+ routes=gd.split(marker,1)[1].split('}',1)[0]
+ existing=dict(re.findall(r'"([a-z0-9_:]+)"\s*:\s*\["([a-z0-9_]+)"',routes))
+ requests=[]
+ for name,(kind,scale) in sorted(parts.items()):
+  variants=('', 'plain') if kind=='brocade' and name in ('caftan','caftan_skirt') else ('',)
+  for variant in variants:
+   row={'sex':sex,'piece':name,'material':kind,'variant':variant,'files':[]}
+   key=name+':'+kind+(':'+variant if variant else '')
+   if name not in mesh_names:
+    row['status']='HOLD_NO_EXISTING_MESH_KEEP_ORIGINAL';skipped.append(row);continue
+   if key in existing:
+    row['status']='KEEP_EXISTING_DECLARED_ROUTE' if all((T/(existing[key]+q+'.jpg')).is_file() for q in ('dif','nor','rou')) else 'HOLD_DECLARED_ROUTE_FILES_UNAVAILABLE'
+    skipped.append(row);continue
+   if kind not in ('linen','leather','satin','wool','velvet','brocade') or not all((T/f'fab_{kind}_{q}.jpg').is_file() for q in ('dif','nor','rou')):
+    row['status']='HOLD_UNSUPPORTED_OR_MISSING_MATERIAL_KEEP_ORIGINAL';skipped.append(row);continue
+   requests.append((name,kind,scale,variant))
+ # Current stage filenames omit non-linen material type; never overwrite a
+ # previous job or produce conflicting names even if future outfit logic changes.
+ keys=[(n,'linen' if k=='linen' else 'plain' if v=='plain' else '') for n,k,_,v in requests]
+ if len(keys)!=len(set(keys)):raise SystemExit('Conflicting staged atlas names')
+ return requests,skipped,sha(args.human_script)
+
+if args.outfit:
+ spec,rows,route_hash=outfit_plan()
+ target=O
+ for n,k,scale,v in spec:
+  # Keep each atlas triplet transactional. A failure does not block the other
+  # garment parts or leave a partially usable atlas in the stage manifest.
+  try:
+   with tempfile.TemporaryDirectory(prefix='.piece-',dir=target) as tmp:
+    O=Path(tmp)
+    try:
+     row=bake(n,k,scale,v)
+     row['material_source_sha256']={q:sha(T/f'fab_{k}_{q}.jpg') for q in ('dif','nor','rou')}
+     ref=args.refs/f'{k}_original_ref.jpg'
+     if v!='plain' and ref.is_file():row['original_reference_sha256']=sha(ref)
+     if row['status']=='READY_NATIVE_REVIEW':
+      if len(row['files'])!=3:raise ValueError('incomplete atlas triplet')
+      for file in row['files']:
+       path=O/file['file']
+       if not path.is_file() or sha(path)!=file['sha256']:raise ValueError('invalid atlas digest')
+       with Image.open(path) as im:
+        if im.size!=(512,512):raise ValueError('invalid atlas dimensions')
+        im.verify()
+      dest=target/'pieces'/f'{n}__{k}__{v or "default"}'
+      dest.parent.mkdir(exist_ok=True)
+      if dest.exists():raise ValueError('staged part already exists')
+      os.replace(O,dest)
+      row['stage_path']=dest.relative_to(target).as_posix()
+    finally:
+     O=target
+  except (OSError,ValueError,KeyError,IndexError,RuntimeError,FloatingPointError,StopIteration,struct.error) as e:
+   row={'sex':sex,'piece':n,'material':k,'variant':v,'status':'HOLD_RECIPE_FAILURE_KEEP_ORIGINAL','reason':type(e).__name__,'files':[]}
+  rows.append(row)
+ receipt={'source':str(src.name),'source_sha256':sha(src),'route_source_sha256':route_hash,
+          'outfit':args.outfit,'requested_sex':sex,'stage_only':True,'automatic_game_activation':False,
+          'pieces':rows}
+ (O/'receipt.json').write_text(json.dumps(receipt,indent=2))
+else:
+ rows=[bake(n,k,scale,v) for n,k,scale,v in spec]
+ (O/'receipt.json').write_text(json.dumps({'source':str(src.name),'source_sha256':sha(src),'rig_positions':{k:J[k].tolist() for k in ['pelvis','upperarm_l','lowerarm_l','hand_l','calf_l','foot_l']},'reference_source':'Original project Godot fabric PBR and original generated reference; female/actual sailor UVs independently measured','pieces':rows},indent=2))
