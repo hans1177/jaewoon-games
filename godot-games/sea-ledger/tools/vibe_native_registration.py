@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Knowledge-only automatic registration staging. No direct main write.
+Independent calibrated source/render proof plus native load are mandatory.
+Empty current production calibration leaves all present candidates on HOLD.
+"""
+import argparse,hashlib,json,math,os,re,shutil,subprocess
+from pathlib import Path
+import vibe_native_job as native
+import vibe_native_source_lane as lane
+import vibe_native_visual_lane as visual
+GAME=native.GAME
+ROOT=native.ROOT
+POLICY="tools/vibe_native_registration_policy.json"
+REGISTRY="data/native_knowledge_models.json"
+SCHEMA="sea-ledger-native-knowledge-registration-v1"
+POLICY_SCHEMA="sea-ledger-native-registration-policy-v1"
+REGISTRY_SCHEMA="sea-ledger-native-knowledge-model-registry-v1"
+VIEWS={"side","front","dorsal","ventral"}
+ROUTES={"dolphin":"zoo_dolphin","orca":"zoo_orca","stingray":"zoo_stingray","oyster":"zoo_oyster"}
+HEX=re.compile(r"^[0-9a-f]{64}$")
+def sha(p):return native.digest(p)
+def committed(rel,commit):
+    if not isinstance(rel,str) or Path(rel).is_absolute() or ".." in Path(rel).parts or "\\" in rel:raise ValueError("registration source path outside scope")
+    p=GAME/rel
+    if p.is_symlink() or not p.is_file():raise ValueError("missing registry/policy source")
+    full=p.relative_to(ROOT).as_posix()
+    blob=lane.git("rev-parse",commit+":"+full)
+    if lane.git("hash-object","--no-filters",str(p))!=blob:raise ValueError("registration source changed")
+    return p
+def inspect_artifact(record,folder,kind,name):
+    a=next((x for x in record["artifacts"] if x.get("kind")==kind and x.get("source_artifact")==name),None)
+    if not a:raise ValueError("exact "+kind+" "+name+" absent")
+    if not lane.BLOB.fullmatch(a["name"]) or not HEX.fullmatch(a.get("sha256","")):raise ValueError("invalid content-addressed artifact")
+    p=native.within(folder,a["name"])
+    if p.stat().st_size!=a["bytes"] or sha(p)!=a["sha256"]:raise ValueError("registration artifact hash mismatch")
+    return p
+def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_receipt,artifact_dir,benchmark):
+    """Pure evidence gate; no mutation. Production caller supplies exact committed policy and benchmark."""
+    p=policy.get("calibrated_profiles",{}).get(species)
+    route=ROUTES.get(species)
+    if policy.get("schema")!=POLICY_SCHEMA or route is None or policy.get("routes",{}).get(species)!=route:
+        return {"status":"HOLD","reason":"NO_EXISTING_APPROVED_KNOWLEDGE_ROUTE"}
+    if not isinstance(p,dict) or p.get("status")!="CALIBRATED":
+        return {"status":"HOLD","reason":"NO_INDEPENDENT_CALIBRATED_PROFILE"}
+    try:
+        from PIL import Image
+        import numpy as np
+        required=set(p["required_views"])
+        if required!=VIEWS or p["profile_id"]!=benchmark.get("profile_id") or benchmark.get("schema")!="sea-ledger-native-registration-calibration-v1" or benchmark.get("native_renderer_verified") is not True or benchmark.get("visual_approval") is not True or benchmark.get("species")!=species:
+            raise ValueError("independent calibration benchmark not valid")
+        source_digest=sha(source);model_digest=sha(candidate)
+        if (source_receipt.get("schema")!="sea-ledger-original-source-art-v1" or source_receipt.get("platform")!="godot"
+            or source_receipt.get("target_asset_key")!=route or source_receipt.get("source_sha256")!=source_digest
+            or source_receipt.get("source_origin") not in ("generated_original","user_original","CC0")
+            or source_receipt.get("project_original") is not True or source_receipt.get("source_semantics_verified") is not True
+            or source_receipt.get("semantic_verifier_sha256")!=p["source_verifier_sha256"] or not HEX.fullmatch(p["source_verifier_sha256"])
+            or source_receipt.get("production_activation") is not False or source_receipt.get("visual_approval") is not False
+            or set(source_receipt.get("observed_views",{}))!=required):
+            raise ValueError("exact semantic source or observed ventral evidence missing")
+        if (terminal.get("source_sha256")!=source_digest or terminal.get("species")!=species or terminal.get("status")!="REVIEW_HOLD"
+            or terminal.get("visual_approval") is not False or terminal.get("production_activation") is not False
+            or model_digest not in terminal.get("candidate_sha256s",[]) or job.get("reference_sha256")!=source_digest
+            or job.get("production_activation") is not False or job.get("visual_approval") is not False
+            or job.get("native_43_motion_proof",{}).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS"
+            or job.get("native_43_motion_proof",{}).get("engine_sha256")!=lane.TARGET43
+            or job.get("technical_motion_verified") is not True):
+            raise ValueError("exact clean native motion proof missing")
+        if (visual_receipt.get("schema")!=visual.SCHEMA or visual_receipt.get("native_key")!=terminal.get("key") or visual_receipt.get("candidate_sha256")!=model_digest
+            or visual_receipt.get("source_sha256")!=source_digest or visual_receipt.get("species")!=species
+            or visual_receipt.get("native_job_receipt_sha256")!=terminal.get("job_receipt_sha256")
+            or visual_receipt.get("native_renderer_capture") is not True or visual_receipt.get("native_render_verified") is not True
+            or visual_receipt.get("production_activation") is not False or visual_receipt.get("repair_reasons")!=[]):
+            raise ValueError("real exact native visual diagnostics have unresolved reasons")
+        capture=native.read_json(inspect_artifact(visual_receipt,artifact_dir,"native_render_receipt","capture"))
+        if (capture.get("schema")!="sea-ledger-native-render-v1" or capture.get("engine")!="4.3-stable (official)" or capture.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8"
+            or capture.get("display")=="headless" or not capture.get("adapter") or capture.get("production_activation") is not False
+            or not required.issubset({x["name"] for x in capture.get("rows",[]) if x.get("mask") is True})):
+            raise ValueError("real complete native render proof missing")
+        actual=native.actual_glb(candidate)
+        if (actual["triangles"]>p["max_triangles"] or actual["joints"]<p["min_joints"] or not set(p["required_clips"]).issubset(actual["clips"])
+            or any(actual["topology"][k] for k in ("welded_boundary_edges","welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))):
+            raise ValueError("actual candidate geometry, runtime budget or motion mismatch")
+        metrics={}
+        with Image.open(source) as im:
+            for view in sorted(required):
+                mask=inspect_artifact(visual_receipt,artifact_dir,"native_mask",view)
+                color=inspect_artifact(visual_receipt,artifact_dir,"native_color_frame",view)
+                with Image.open(color) as c:
+                    if c.size!=(512,512) or np.asarray(c.convert("RGB")).std()<3:raise ValueError("actual native color invalid")
+                with Image.open(mask) as m:
+                    if m.size!=(512,512):raise ValueError("actual native mask invalid")
+                    a=np.asarray(m.convert("RGB")).min(axis=2)>200
+                if not 500<a.sum()<512*512*.85 or a[:2].any() or a[-2:].any() or a[:,:2].any() or a[:,-2:].any():raise ValueError("actual native silhouette clipped/empty")
+                box=source_receipt["observed_views"][view]["bbox"]
+                x=visual.compare(im.convert("RGB"),a,box)
+                old=visual_receipt.get("source_projection_diagnostics",{}).get(view,{})
+                if abs(x["iou"]-float(old.get("iou",-1)))>1e-9:raise ValueError("visual reported metric not reproduced")
+                threshold=p["min_iou"][view];aspect=p["max_aspect_difference"][view]
+                if not .5<=threshold<=1.0 or not 0<=aspect<=.5 or x["iou"]<threshold or x["aspect_difference"]>aspect or x["render_major_components"]!=1:
+                    raise ValueError("independent calibrated silhouette rejection "+view)
+                metrics[view]=x
+        return {"status":"REGISTRATION_CANDIDATE_READY","route":"knowledge_only","id":route,"candidate_sha256":model_digest,"source_sha256":source_digest,
+                "profile_id":p["profile_id"],"metrics":metrics,"production_activation":False}
+    except (ValueError,KeyError,TypeError,OSError,StopIteration) as e:return {"status":"HOLD","reason":str(e)[:260]}
+def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof,scope=None):
+    if decision.get("status")!="REGISTRATION_CANDIDATE_READY" or decision.get("route")!="knowledge_only" or decision.get("id") not in ROUTES.values():raise ValueError("no positive independent registration proof")
+    if (runtime_proof.get("schema")!="sea-ledger-registration-runtime-proof-v1" or runtime_proof.get("engine_sha256")!=lane.TARGET43
+        or runtime_proof.get("candidate_sha256")!=decision["candidate_sha256"] or runtime_proof.get("id")!=decision["id"]
+        or runtime_proof.get("actual_godot_load") is not True or runtime_proof.get("actual_consumer_route") is not True
+        or runtime_proof.get("discovered_gate") is not True or runtime_proof.get("existing_fishing_preserved") is not True):
+        raise ValueError("actual existing runtime consumer probe missing")
+    if sha(candidate)!=decision["candidate_sha256"] or registry.get("schema")!=REGISTRY_SCHEMA or not isinstance(registry.get("models"),dict):
+        raise ValueError("registration input identity mismatch")
+    id=decision["id"];asset=id+"_original"
+    if id in registry["models"]:raise ValueError("existing registration preserved")
+    rel="assets/animals/"+asset+".glb"
+    if (GAME/rel).exists() or lane.git("ls-tree",source_commit,"--",(GAME/rel).relative_to(ROOT).as_posix()):raise ValueError("existing live model preserved")
+    out=lane.external(out);out.mkdir(exist_ok=False)
+    proof={"schema":SCHEMA,"source_commit":source_commit,"decision":decision,"runtime_proof":runtime_proof,"production_activation":False}
+    lane.dump(out/"registration_proof.json",proof)
+    proof_hash=sha(out/"registration_proof.json")
+    registry=json.loads(json.dumps(registry))
+    registry["models"][id]={"asset":asset,"route":"knowledge_only","status":"REGISTERED_EXACT","candidate_sha256":decision["candidate_sha256"],"source_sha256":decision["source_sha256"],"registration_proof_sha256":proof_hash}
+    (out/"native_knowledge_models.json").write_text(json.dumps(registry,indent=2,sort_keys=True)+"\n")
+    shutil.copyfile(candidate,out/(asset+".glb"))
+    manifest={"schema":"sea-ledger-native-registration-stage-v1","source_commit":source_commit,"id":id,"route":"knowledge_only","status":"STAGED_PR_ONLY",
+              "files":[{"local":asset+".glb","path":rel,"sha256":decision["candidate_sha256"]},{"local":"native_knowledge_models.json","path":REGISTRY,"sha256":sha(out/"native_knowledge_models.json")},
+                       {"local":"registration_proof.json","path":"tools/registration_evidence/"+id+"_"+proof_hash+".json","sha256":proof_hash}],
+              "direct_main_write":False,"production_activation":False,"scope":scope or {}}
+    lane.dump(out/"registration_manifest.json",manifest)
+    return manifest
+def runtime_probe(candidate,id,registry,out,commit):
+    """Actual Godot4.3 import/load of exact candidates and model_view consumer.
+    Isolated GameState/L and catalog adapters, not a full game/device render.
+    """
+    engine=native.turkey_target43()
+    if not engine:raise ValueError("exact target 4.3 unavailable")
+    if id not in ROUTES.values():raise ValueError("unsupported exact knowledge id")
+    out=lane.external(out);out.mkdir(exist_ok=False)
+    (out/"scripts").mkdir();(out/"assets/animals").mkdir(parents=True);(out/"data").mkdir()
+    view=committed("scripts/model_view.gd",commit);fish=committed("scripts/fishing_view.gd",commit);catalog=committed("data/knowledge.json",commit)
+    herring=committed("assets/animals/zoo_herring_original.glb",commit)
+    probe=committed("tools/vibe_native_registration_probe.gd",commit)
+    shutil.copyfile(view,out/"scripts/model_view.gd");shutil.copyfile(probe,out/"probe.gd")
+    shutil.copyfile(candidate,out/"assets/animals"/(id+"_original.glb"));shutil.copyfile(herring,out/"assets/animals/zoo_herring_original.glb")
+    m=re.search(r"^const MODEL := (\{[^\n]+\})$",fish.read_text(),re.M)
+    if not m or "zoo_herring_original" not in json.loads(m.group(1)).values():raise ValueError("exact fishing MODEL contract changed")
+    (out/"scripts/fishing_view.gd").write_text("extends Node\nconst MODEL := "+m.group(1)+"\n")
+    nodes={n["id"]:n["disc"] for n in native.read_json(catalog)["nodes"] if n.get("id") in (id,"zoo_herring")}
+    if nodes!={id:"zoology","zoo_herring":"zoology"}:raise ValueError("canonical knowledge nodes absent")
+    (out/"scripts/knowledge.gd").write_text("extends Node\nstatic func node(id:String)->Dictionary:\n\treturn {\"disc\": "+json.dumps(nodes,ensure_ascii=False)+".get(id, \"\")}\n")
+    (out/"state.gd").write_text("extends Node\nvar discovered:Dictionary={}\n")
+    (out/"local.gd").write_text("extends Node\nfunc _load_settings()->Dictionary:\n\treturn {}\n")
+    (out/"data/native_knowledge_models.json").write_text(json.dumps(registry))
+    (out/"proof.tscn").write_text('[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://probe.gd" id="1"]\n[node name="Proof" type="Node"]\nscript = ExtResource("1")\n')
+    (out/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated exact knowledge registration"\nrun/main_scene="res://proof.tscn"\n[autoload]\nGameState="*res://state.gd"\nL="*res://local.gd"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+    env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+    logs=[]
+    for name,args in (("import",["--headless","--path",str(out),"--editor","--import","--quit"]),
+                      ("route",["--headless","--path",str(out),"--",id])):
+        r=subprocess.run([str(engine),*args],capture_output=True,text=True,timeout=90,env=env);log=out/(name+".log");log.write_text(r.stdout+"\n"+r.stderr)
+        if r.returncode!=0 or any(x in log.read_text() for x in ("ERROR:","WARNING:")):raise ValueError("actual native registration runtime fixture failed/warned "+name)
+        logs.append({"name":name,"sha256":sha(log)})
+    lines=[x for x in r.stdout.splitlines() if x.startswith("{")]
+    result=json.loads(lines[-1]) if lines else {}
+    if result.get("id")!=id or result.get("engine")!="4.3-stable (official)" or result.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or any(result.get(k) is not True for k in ("actual_godot_load","actual_consumer_route","discovered_gate","existing_fishing_preserved","unsupported_registration_refused")):
+        raise ValueError("actual native registration consumer proof incomplete")
+    return {**result,"schema":"sea-ledger-registration-runtime-proof-v1","engine_sha256":lane.TARGET43,"candidate_sha256":sha(candidate),
+            "existing_herring_sha256":sha(herring),"model_view_sha256":sha(view),"fishing_model_source_sha256":sha(fish),"logs":logs,
+            "scope":"isolated actual consumer source + exact candidate/existing herring native imports; not full game, visual or device approval"}
+def stage_verified(plan_path,out):
+    """Token-free exact stage from an authenticated prepare plan.
+    Re-evaluate evidence and run actual consumer; supplied PASS cannot skip.
+    """
+    d=native.read_json(plan_path)
+    commit=lane.git("rev-parse","HEAD")
+    if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit or len(d.get("jobs",[]))>1:raise ValueError("exact registration intake mismatch")
+    policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
+    out=lane.external(out);out.mkdir(exist_ok=False);results=[]
+    for j in d["jobs"]:
+        species=j["species"]
+        if species not in ROUTES:raise ValueError("unknown registry route")
+        p=policy.get("calibrated_profiles",{}).get(species,{})
+        if p.get("status")!="CALIBRATED":continue
+        rel=p["benchmark_path"]
+        if not rel.startswith("tools/registration_evidence/") or ".." in Path(rel).parts:raise ValueError("invalid benchmark path")
+        benchmark_path=committed(rel,commit)
+        if sha(benchmark_path)!=p["benchmark_sha256"]:raise ValueError("calibration benchmark identity mismatch")
+        verifier=committed(p["source_verifier_path"],commit)
+        if not p["source_verifier_path"].startswith("tools/") or sha(verifier)!=p["source_verifier_sha256"]:raise ValueError("semantic verifier identity mismatch")
+        folder=plan_path.parent/species;source=committed("tools/fish/references/"+species+"_reference.png",commit)
+        src_receipt=native.read_json(committed("tools/fish/references/"+species+"_reference_receipt.json",commit))
+        if src_receipt.get("source_git_blob")!=lane.git("hash-object","--no-filters",str(source)):raise ValueError("exact source Git blob mismatch")
+        if sha(folder/"terminal.json")!=j["terminal_sha256"] or sha(folder/"visual.json")!=j["visual_sha256"]:raise ValueError("authenticated terminal bytes changed")
+        terminal=native.read_json(folder/"terminal.json");job=native.read_json(folder/"job.json")
+        if sha(folder/"job.json")!=terminal["job_receipt_sha256"]:raise ValueError("exact native receipt bytes changed")
+        vr=native.read_json(folder/"visual.json");candidate=folder/"candidate.glb"
+        row=j.get("row",{})
+        if row.get("species")!=species or not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,vr):raise ValueError("exact terminal/visual authority mismatch")
+        if sha(candidate)!=j["candidate_sha256"]:raise ValueError("exact candidate bytes changed")
+        # Recompute the evidence gate, not a caller's claimed result.
+        decision=evaluate(policy,species,src_receipt,source,candidate,terminal,job,vr,folder,native.read_json(benchmark_path))
+        if decision["status"]!="REGISTRATION_CANDIDATE_READY":results.append({"species":species,**decision});continue
+        if decision["id"] in registry["models"] or (GAME/"assets/animals"/(decision["id"]+"_original.glb")).exists():
+            results.append({"species":species,"status":"HOLD_EXISTING_RUNTIME"});continue
+        test_registry=json.loads(json.dumps(registry))
+        test_registry["models"][decision["id"]]={"asset":decision["id"]+"_original","route":"knowledge_only","status":"REGISTERED_EXACT","candidate_sha256":decision["candidate_sha256"],"registration_proof_sha256":"0"*64}
+        proof=runtime_probe(candidate,decision["id"],test_registry,out/"runtime_fixture",commit)
+        scope=registration_scope(species,p,commit)
+        manifest=_stage_candidate(decision,candidate,registry,out/"candidate_stage",commit,proof,scope)
+        results.append({"species":species,"status":manifest["status"],"manifest":"candidate_stage/registration_manifest.json"})
+    return {"results":results,"production_activation":False}
+def prepare_registration(plan_path,out,repo):
+    """Authenticated exact release intake only after a committed profile is calibrated."""
+    d=lane.plan_read(plan_path);commit=d["source_commit"];policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
+    out=lane.external(out);out.mkdir(exist_ok=False);jobs=[]
+    if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed registration policy/registry mismatch")
+    profiles=policy.get("calibrated_profiles",{})
+    if any(p.get("status")=="CALIBRATED" for p in profiles.values()):
+        inventory=lane.release_inventory(repo)
+        for row in d["rows"]:
+            sp=row["species"]
+            if sp not in ROUTES or profiles.get(sp,{}).get("status")!="CALIBRATED" or ROUTES[sp] in registry.get("models",{}):continue
+            vname="vibe-native-visual-"+visual.key(row)+".json"
+            if row["terminal_name"] not in inventory or vname not in inventory:continue
+            folder=out/sp;folder.mkdir()
+            try:
+                t=visual.remote_json(repo,inventory[row["terminal_name"]],folder/"terminal.json")
+                v=visual.remote_json(repo,inventory[vname],folder/"visual.json")
+                if not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,v) or v.get("repair_reasons")!=[]:continue
+                job=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
+                visual.download(repo,job,inventory[job["name"]],folder/"job.json")
+                a=visual.pick_candidate(native.read_json(folder/"job.json"),t)
+                if a["sha256"]!=v["candidate_sha256"]:continue
+                visual.download(repo,a,inventory[a["name"]],folder/"candidate.glb")
+                total=0
+                for art in v["artifacts"]:
+                    if total+art["bytes"]>visual.MAX_VISUAL_BYTES:raise ValueError("registration visual intake cap")
+                    visual.download(repo,art,inventory[art["name"]],folder/art["name"]);total+=art["bytes"]
+                jobs.append({"species":sp,"row":row,"terminal_sha256":sha(folder/"terminal.json"),"visual_sha256":sha(folder/"visual.json"),"candidate_sha256":a["sha256"]})
+                break
+            except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
+    lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
+    return {"pending":len(jobs),"production_activation":False}
+def registration_scope(species,profile,commit):
+    paths=[POLICY,REGISTRY,"scripts/model_view.gd","scripts/fishing_view.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb",
+           "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd",
+           "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
+           "tools/fish/references/"+species+"_reference.png","tools/fish/references/"+species+"_reference_receipt.json",
+           "tools/fish/fish_gltf.py","tools/fish/swim_motion.py","tools/fish/flat_ray_stage.py",profile["benchmark_path"],profile["source_verifier_path"]]
+    if species=="stingray":paths+=["tools/fish/flat_ray_generator.py","tools/fish/flat_ray_motion_probe.gd"]
+    else:
+        paths+=["tools/fish/marine_native_stage.py"]
+        if species in ("dolphin","orca"):paths+=["tools/fish/cetacean_generator.py","tools/fish/cetacean_motion_probe.gd"]
+        if species=="orca":paths+=["tools/fish/orca_profile.py"]
+        if species=="oyster":paths+=["tools/fish/bivalve_generator.py","tools/fish/bivalve_motion_probe.gd"]
+    return {rel:lane.git("hash-object","--no-filters",str(committed(rel,commit))) for rel in sorted(set(paths))}
+def verify_publish(stage,current):
+    """Recheck exact source scope and exact three staged paths at current main.
+    No authorization from synthetic, external or stale manifests.
+    """
+    stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
+    if (m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("status")!="STAGED_PR_ONLY" or m.get("route")!="knowledge_only"
+        or m.get("direct_main_write") is not False or m.get("production_activation") is not False or not re.fullmatch(r"[0-9a-f]{40}",m.get("source_commit",""))
+        or m["id"] not in ROUTES.values() or current!=lane.git("rev-parse","HEAD") or not m.get("scope")):
+        raise ValueError("not an authenticated production staging manifest")
+    species=next(k for k,v in ROUTES.items() if v==m["id"])
+    policy=native.read_json(committed(POLICY,current));profile=policy.get("calibrated_profiles",{}).get(species,{})
+    if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or profile.get("status")!="CALIBRATED":raise ValueError("no committed independent profile")
+    if m["scope"]!=registration_scope(species,profile,current):raise ValueError("current main source/recipe/config scope changed")
+    proof=native.read_json(stage/"registration_proof.json");ph=sha(stage/"registration_proof.json");asset=m["id"]+"_original"
+    decision=proof.get("decision",{});runtime=proof.get("runtime_proof",{})
+    if (proof.get("schema")!=SCHEMA or proof.get("source_commit")!=m["source_commit"] or proof.get("production_activation") is not False
+        or decision.get("status")!="REGISTRATION_CANDIDATE_READY" or decision.get("id")!=m["id"] or decision.get("route")!="knowledge_only"
+        or decision.get("profile_id")!=profile["profile_id"] or decision.get("production_activation") is not False
+        or runtime.get("schema")!="sea-ledger-registration-runtime-proof-v1" or runtime.get("engine_sha256")!=lane.TARGET43
+        or runtime.get("candidate_sha256")!=decision.get("candidate_sha256") or runtime.get("id")!=m["id"]
+        or any(runtime.get(k) is not True for k in ("actual_godot_load","actual_consumer_route","discovered_gate","existing_fishing_preserved","unsupported_registration_refused"))):
+        raise ValueError("staged independent proof invalid")
+    expected={asset+".glb":"assets/animals/"+asset+".glb","native_knowledge_models.json":REGISTRY,
+              "registration_proof.json":"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
+    if len(m["files"])!=3 or {f["local"]:f["path"] for f in m["files"]}!=expected:raise ValueError("registration path allowlist mismatch")
+    for f in m["files"]:
+        p=native.within(stage,f["local"])
+        if sha(p)!=f["sha256"]:raise ValueError("staged registration bytes changed")
+        if f["path"]!=REGISTRY and ((GAME/f["path"]).exists() or lane.git("ls-tree",current,"--",(GAME/f["path"]).relative_to(ROOT).as_posix())):
+            raise ValueError("existing runtime/evidence path preserved")
+    registry=native.read_json(committed(REGISTRY,current));after=native.read_json(stage/"native_knowledge_models.json")
+    if m["id"] in registry["models"]:raise ValueError("existing registered id preserved")
+    want=json.loads(json.dumps(registry));want["models"][m["id"]]={"asset":asset,"route":"knowledge_only","status":"REGISTERED_EXACT","candidate_sha256":decision["candidate_sha256"],
+        "source_sha256":decision["source_sha256"],"registration_proof_sha256":ph}
+    if after!=want or sha(stage/(asset+".glb"))!=decision["candidate_sha256"]:raise ValueError("registry change not exact one authorized id")
+    return {"ready":True,"paths":[(GAME/f["path"]).relative_to(ROOT).as_posix() for f in m["files"]],"source_commit":m["source_commit"]}
+def materialize(stage,current):
+    verified=verify_publish(stage,current)
+    m=native.read_json(stage/"registration_manifest.json")
+    for f in m["files"]:
+        dest=GAME/f["path"];dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(stage/f["local"],dest)
+        if sha(dest)!=f["sha256"]:raise ValueError("materialized exact bytes mismatch")
+    return verified
+def status(commit):
+    policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
+    if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed policy registry mismatch")
+    return {"eligible_profiles":[k for k,p in policy.get("calibrated_profiles",{}).items() if k in ROUTES and p.get("status")=="CALIBRATED"],
+            "current_routes":ROUTES,"production_activation":False,"status":"HOLD_NO_CALIBRATED_PROFILE" if not policy.get("calibrated_profiles") else "EVIDENCE_REQUIRED"}
+def main():
+    p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="mode",required=True)
+    sub.add_parser("status")
+    q=sub.add_parser("prepare");q.add_argument("--plan",type=Path,required=True);q.add_argument("--out",type=Path,required=True);q.add_argument("--repo",required=True)
+    q=sub.add_parser("stage");q.add_argument("--plan",type=Path,required=True);q.add_argument("--out",type=Path,required=True)
+    for mode in ("verify","materialize"):
+        q=sub.add_parser(mode);q.add_argument("--stage-dir",type=Path,required=True)
+    a=p.parse_args()
+    current=lane.git("rev-parse","HEAD")
+    if a.mode=="status":result=status(current)
+    elif a.mode=="prepare":result=prepare_registration(a.plan,a.out,a.repo)
+    elif a.mode=="stage":result=stage_verified(a.plan,a.out)
+    elif a.mode=="verify":result=verify_publish(a.stage_dir,current)
+    else:result=materialize(a.stage_dir,current)
+    print(json.dumps(result,sort_keys=True))
+if __name__=="__main__":main()

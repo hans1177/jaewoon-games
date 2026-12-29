@@ -119,7 +119,7 @@ func run():
 		var ok=await capture(view[0],view[1],view[2],view[3],view[4],view[5])
 		if not ok:
 			fail("real frame capture failed: "+view[0]);return
-	var data={"schema":"sea-ledger-native-render-v1","engine":Engine.get_version_info().string,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"rows":rows,"visual_approval":false,"production_activation":false}
+	var data={"schema":"sea-ledger-native-render-v1","engine":Engine.get_version_info().string,"engine_hash":Engine.get_version_info().hash,"display":DisplayServer.get_name(),"adapter":RenderingServer.get_video_adapter_name(),"rows":rows,"visual_approval":false,"production_activation":false}
 	var f=FileAccess.open(output+"/capture.json",FileAccess.WRITE)
 	if f==null:
 		fail("cannot retain capture record");return

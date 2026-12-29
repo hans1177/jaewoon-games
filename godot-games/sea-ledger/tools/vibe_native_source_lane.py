@@ -24,6 +24,8 @@ SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd",
+ "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
+ "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
  "tools/birds/turkey_native_motion.gd","tools/birds/turkey_contact_repair.py","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",

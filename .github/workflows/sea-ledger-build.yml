@@ -118,6 +118,12 @@ jobs:
             godot-games/sea-ledger/tools/vibe_native_source_lane.py
             godot-games/sea-ledger/tools/vibe_native_visual_lane.py
             godot-games/sea-ledger/tools/vibe_native_render.gd
+            godot-games/sea-ledger/tools/vibe_native_registration.py
+            godot-games/sea-ledger/tools/vibe_native_registration_probe.gd
+            godot-games/sea-ledger/tools/vibe_native_registration_policy.json
+            godot-games/sea-ledger/tools/registration_evidence
+            godot-games/sea-ledger/data/native_knowledge_models.json
+            godot-games/sea-ledger/scripts/model_view.gd
             godot-games/sea-ledger/tools/vibe_missing_source_inventory.py
             godot-games/sea-ledger/tools/vibe_pending_source_evidence.json
             godot-games/sea-ledger/tools/char_sheet_score.py
@@ -248,6 +254,76 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_visual_lane.py" upload --plan "$RUNNER_TEMP/vibe-visual-input/visual_plan.json" --out "$RUNNER_TEMP/vibe-visual-terminal" --repo "$GITHUB_REPOSITORY"
+
+      - name: Select independently calibrated exact knowledge registration candidates
+        id: registration_plan
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
+          echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-registration-plan-summary.json")" >> "$GITHUB_OUTPUT"
+      - name: Actual exact load and knowledge consumer readiness, dormant without calibration
+        id: registration_stage
+        if: steps.registration_plan.outputs.count != '' && steps.registration_plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          if [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
+            python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+            mkdir "$RUNNER_TEMP/vibe-source-engine"
+            curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-source-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+            unzip -q "$RUNNER_TEMP/vibe-source-engine/godot.zip" -d "$RUNNER_TEMP/vibe-source-engine"
+            GD="$RUNNER_TEMP/vibe-source-engine/Godot_v4.3-stable_linux.x86_64"
+            echo "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd  $GD" | sha256sum --check
+            "$GD" --version | grep -q '^4.3.stable.official.77dcf97d8'
+            export VIBE_GODOT43_BIN="$GD"
+          fi
+          git sparse-checkout add "$PROJ/assets/animals/zoo_herring_original.glb"
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" stage --plan "$RUNNER_TEMP/vibe-registration-input/registration_plan.json" --out "$RUNNER_TEMP/vibe-registration-stage" > "$RUNNER_TEMP/vibe-registration-result.json"
+          echo "Registration result: $(jq -c '.results' "$RUNNER_TEMP/vibe-registration-result.json")" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq -r '.results | any(.status == "STAGED_PR_ONLY")' "$RUNNER_TEMP/vibe-registration-result.json")" = true ]; then
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" verify --stage-dir "$RUNNER_TEMP/vibe-registration-stage/candidate_stage"
+            echo ready=true >> "$GITHUB_OUTPUT"
+          fi
+      - name: Existing short-lived asset publisher for verified registration only
+        if: steps.registration_stage.outputs.ready == 'true'
+        id: registration_publisher
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Submit exact knowledge-only registration through existing PR flow
+        if: steps.registration_stage.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ steps.registration_publisher.outputs.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          gh auth setup-git
+          git fetch --no-tags --depth=1 origin main
+          branch="vibe/sea-knowledge-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch" FETCH_HEAD
+          [ "$(git branch --show-current)" = "$branch" ]
+          stage="$RUNNER_TEMP/vibe-registration-stage/candidate_stage"
+          # Materialize verifies current exact source/config/registry scope again
+          # on freshly fetched main, and writes only the three allowlisted files.
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" materialize --stage-dir "$stage" > "$RUNNER_TEMP/vibe-registration-publish.json"
+          mapfile -t files < <(jq -r '.paths[]' "$RUNNER_TEMP/vibe-registration-publish.json")
+          [ "${#files[@]}" -eq 3 ]
+          git add --sparse -f -- "${files[@]}"
+          printf '%s\n' "${files[@]}" | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-expected.txt"
+          git diff --cached --name-only | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-actual.txt"
+          cmp "$RUNNER_TEMP/vibe-registration-expected.txt" "$RUNNER_TEMP/vibe-registration-actual.txt"
+          git -c user.name='Vibe Maker' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '바다의 장부 검증된 지식 전용 3D 등록'
+          git push origin "HEAD:refs/heads/$branch"
+          pr=$(gh pr create --base main --head "$branch" --title '바다의 장부 검증된 지식 전용 3D 자동 등록' --body "독립 원화·실제 렌더·Godot 로딩 검증 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          head=$(git rev-parse HEAD)
+          [ "$(gh pr view "$pr" --json headRefOid -q .headRefOid)" = "$head" ]
+          [ "$(gh pr view "$pr" --json baseRefName -q .baseRefName)" = main ]
+          gh pr merge "$pr" --squash --match-head-commit "$head" --auto
 
   build:
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
