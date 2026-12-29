@@ -30,8 +30,11 @@ MARINE_SUPPORTED={"dolphin","orca","oyster"}
 CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 # New source-bound family variants use the existing pool and terminal format.
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
-FAMILY_SPECIALISTS={"quail":("birds","compact_galliform_stage"),"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED}}
-FAMILY_FISH=set(FAMILY_SPECIALISTS)-{"quail"}
+COMPOSITE_BIRDS={"guineafowl","pheasant"}
+FAMILY_BIRDS={"quail"}|COMPOSITE_BIRDS
+BALEEN_SUPPORTED={"blue_whale","humpback"}
+FAMILY_SPECIALISTS={**{s:("birds","compact_galliform_stage") for s in FAMILY_BIRDS},"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
+FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
 def family_stage(species):
     folder,module=FAMILY_SPECIALISTS[species]
     # Existing specialist scripts also use sibling absolute imports. Only append
@@ -102,7 +105,7 @@ def reviewed_shared_dispatch_alias(key,species,source_commit):
     dispatcher bytes require a new explicit scoped compatibility mapping;
     family recipe/source/runner changes remain independent and invalidate key.
     """
-    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey","gum_arabic"}:return
+    if species not in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|{"turkey","gum_arabic","skate","pearl_oyster"}|FUSIFORM_SUPPORTED:return
     p=GAME/"tools/vibe_native_dispatch_compat.json"
     if not p.is_file() or p.is_symlink():return
     try:
@@ -243,9 +246,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("flat_ray_family_observed_ventral","fusiform"):
+        if receipt.get("recipe_family") in ("flat_ray_family_observed_ventral","fusiform","baleen_family"):
             data=native.read_json(p)
-            expected="sea-ledger-flat-ray-stage-v1" if receipt["recipe_family"]=="flat_ray_family_observed_ventral" else "sea-ledger-fusiform-stage-v1"
+            expected={"flat_ray_family_observed_ventral":"sea-ledger-flat-ray-stage-v1","fusiform":"sea-ledger-fusiform-stage-v1","baleen_family":"sea-ledger-baleen-stage-v1"}[receipt["recipe_family"]]
             if receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or any(data.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("family stage receipt mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family")=="turkey_source_geometry":
@@ -503,6 +506,44 @@ def worker(item,source_commit,timeout):
         (out/"job_receipt.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     return report
 
+def registered_review_state(species,source_sha,commit):
+    """Existing exact asset-only model: no remake or live placement.
+    Source drift/incomplete proof is an explicit revision HOLD, not a re-bake."""
+    r=GAME/"data/native_knowledge_models.json"
+    if not r.is_file():return None
+    ids=["zoo_"+species]+(["pac_humpback"] if species=="humpback" else [])
+    doc=native.read_json(r);models=doc.get("models",{})
+    found=[(i,models[i]) for i in ids if i in models and models[i].get("route")=="asset_only"]
+    if not found:return None
+    try:
+        if len(found)!=1 or doc.get("schema")!="sea-ledger-native-knowledge-model-registry-v1":raise ValueError("ambiguous review registry")
+        id,row=found[0];expected="zoo_"+species+"_review"
+        def obj(path):
+            rel="godot-games/sea-ledger/"+path
+            n=int(subprocess.check_output(["git","-C",str(ROOT),"cat-file","-s",commit+":"+rel],text=True,timeout=10))
+            if not 0<n<=8*1024*1024:raise ValueError("review asset byte cap")
+            return subprocess.check_output(["git","-C",str(ROOT),"show",commit+":"+rel],timeout=10)
+        if hashlib.sha256(obj("data/native_knowledge_models.json")).hexdigest()!=native.digest(r):
+            raise ValueError("registry not exact committed bytes")
+        if (row.get("status")!="ASSET_REGISTERED_REVIEW_HOLD" or row.get("asset")!=expected or row.get("source_sha256")!=source_sha
+            or row.get("visual_approval") is not False or row.get("production_activation") is not False):
+            raise ValueError("registered source or scope changed")
+        ph=row["registration_proof_sha256"];ch=row["candidate_sha256"]
+        if not re.fullmatch(r"[0-9a-f]{64}",ph) or not re.fullmatch(r"[0-9a-f]{64}",ch):raise ValueError("invalid review identity")
+        pb=obj("tools/registration_evidence/"+id+"_"+ph+".json")
+        if hashlib.sha256(pb).hexdigest()!=ph or hashlib.sha256(obj("assets/vibe_review/"+expected+".glb")).hexdigest()!=ch:
+            raise ValueError("registered proof or model bytes changed")
+        proof=json.loads(pb);d=proof.get("decision",{});runtime=proof.get("runtime_proof",{})
+        if (proof.get("schema")!="sea-ledger-native-knowledge-registration-v1" or proof.get("production_activation") is not False
+            or d.get("id")!=id or d.get("route")!="asset_only" or d.get("source_sha256")!=source_sha or d.get("candidate_sha256")!=ch
+            or runtime.get("candidate_sha256")!=ch or runtime.get("actual_godot_load") is not True
+            or runtime.get("actual_consumer_route") is not False or runtime.get("asset_review_inactive") is not True):
+            raise ValueError("exact inactive registration proof missing")
+        return {"status":"SKIP_REGISTERED_EXACT_REVIEW","reason":"EXACT_REGISTERED_SOURCE_MODEL_PROOF","source_sha256":source_sha}
+    except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+        return {"status":"HOLD_REGISTERED_REVISION_REQUIRED","reason":str(e)[:220]}
+
+
 def discover_reference_jobs(run,source_commit):
     """Bounded direct-child scan; exact source/sidecar only, no Roblox or live placement.
     User-authorized drop folders are intake; source receipt is not visual approval.
@@ -510,7 +551,7 @@ def discover_reference_jobs(run,source_commit):
     life=native.read_json(GAME/"data/life.json")
     jobs=[];results=[]
     # Existing exact species routes; no generic fallback/surrogate.
-    bird_supported=set(native.BIRDS)|{"guineafowl","turkey","quail"}
+    bird_supported=set(native.BIRDS)|{"turkey"}|FAMILY_BIRDS
     fish_supported=set(FISH)|RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|FAMILY_FISH
     for family,supported in (("birds",bird_supported),("fish",fish_supported)):
         folder=GAME/"tools"/family/"references"
@@ -569,11 +610,16 @@ def discover_reference_jobs(run,source_commit):
                     if layout.get("kind")!="avian_side_front_dorsal" or len(layout.get("panels",[]))!=3:
                         raise ValueError("SPECIALIZED_BIRD_LAYOUT_REQUIRED")
                     origin=d.get("reference_origin")
-                    if species=="guineafowl" and sha!=native.GUINEA_HASH:raise ValueError("EXACT_GUINEAFOWL_SOURCE_REQUIRED")
+                    if species in COMPOSITE_BIRDS:
+                        if origin!="generated_original_composite":raise ValueError("EXACT_COMPOSITE_BIRD_SOURCE_REQUIRED")
+                        # Existing generic native job validator understands original art. The
+                        # exact composite receipt and both parent hashes are additionally
+                        # independently checked by compact_galliform_stage.identity below.
+                        origin="generated_original"
                 else:
                     if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!="zoo_"+species
                         or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=len(raw)
-                        or d.get("project_original") is not True or (not (species in FAMILY_FISH and ((species=="skate" and d.get("source_review")=="HOLD_MISSING_TRUE_FRONT; preserve ventral as observed source") or (species=="pearl_oyster" and d.get("source_review")=="HOLD_LAYOUT_ANATOMY_PENDING; no visual approval") or (species in FUSIFORM_SUPPORTED and d.get("source_kind")=="supplemental_dorsal_front_correction_v1" and d.get("source_review")=="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"))) and "authorized construction attempt only" not in str(d.get("source_review","")) and not ((species=="dolphin" and d.get("source_review")=="HOLD specialized marine mammal profile not yet implemented" and sha=="2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6") or (species=="orca" and d.get("source_review")=="HOLD specialized cetacean profile not yet implemented" and sha=="267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119") or (species=="manta" and d.get("source_review")=="source_only; construction attempt review pending" and sha=="0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667")))):
+                        or d.get("project_original") is not True or (not (species in FAMILY_FISH and ((species=="skate" and d.get("source_review")=="HOLD_MISSING_TRUE_FRONT; preserve ventral as observed source") or (species=="pearl_oyster" and d.get("source_review")=="HOLD_LAYOUT_ANATOMY_PENDING; no visual approval") or (species=="whale_shark" and d.get("source_review")=="HOLD specialized whale-shark profile not yet implemented") or (species in FUSIFORM_SUPPORTED and d.get("source_kind")=="supplemental_dorsal_front_correction_v1" and d.get("source_review")=="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"))) and "authorized construction attempt only" not in str(d.get("source_review","")) and not ((species=="dolphin" and d.get("source_review")=="HOLD specialized marine mammal profile not yet implemented" and sha=="2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6") or (species=="orca" and d.get("source_review")=="HOLD specialized cetacean profile not yet implemented" and sha=="267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119") or (species=="manta" and d.get("source_review")=="source_only; construction attempt review pending" and sha=="0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667")))):
                         raise ValueError("FISH_SOURCE_RECEIPT_IDENTITY_MISMATCH")
                     origin=d.get("source_origin")
                     if species in CLOSED_LOOP_SUPPORTED and not (GAME/"tools/fish/marine_closed_loop_stage.py").is_file():raise ValueError("CLOSED_LOOP_SPECIALIST_NOT_INSTALLED")
@@ -581,6 +627,9 @@ def discover_reference_jobs(run,source_commit):
                     if species=="stingray" and not (GAME/"tools/fish/flat_ray_stage.py").is_file():
                         raise ValueError("RAY_SPECIALIST_NOT_INSTALLED")
                 if origin not in ("user_original","generated_original","CC0"):raise ValueError("SOURCE_ORIGIN_NOT_AUTHORIZED")
+                registered=registered_review_state(species,sha,source_commit)
+                if registered:
+                    row.update(registered);results.append(row);continue
                 if len(jobs)>=MAX_JOBS:row.update(status="DEFERRED",reason="BOUNDED_QUEUE_CAP");results.append(row);continue
                 job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
                      "reference":str(source.resolve()),"reference_sha256":sha,"reference_receipt_sha256":receipt_sha,
@@ -589,6 +638,7 @@ def discover_reference_jobs(run,source_commit):
                      "requested_quality":"game_candidate"}
                 if species=="turkey" and family=="birds":job["turkey_geometry_candidate"]=True
                 if species in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|FAMILY_FISH and family=="fish":job["reference_proof"]="source_receipt_sha256:"+receipt_sha
+                if species in COMPOSITE_BIRDS and family=="birds":job["reference_proof"]="exact generated-original composite parent-bound receipt "+receipt_sha+"; attempt only"
                 name=family+"_"+species+".json"
                 with (run/name).open("x",encoding="utf-8") as f:json.dump(job,f,ensure_ascii=False,separators=(",",":"))
                 jobs.append({"job":name})

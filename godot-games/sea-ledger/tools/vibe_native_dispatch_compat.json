@@ -2,8 +2,8 @@
   "schema": "sea-ledger-vibe-dispatch-compat-v2",
   "batch": {
     "to": {
-      "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
-      "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+      "blob": "e4ac1a2591c8613bb3fcb31b1e98c96d01c96cab",
+      "sha256": "7dc24e5e45ea2fc510a3c11a5ec6a56ca1531b53a42068cf103903439d2f4b92"
     },
     "families": {
       "stingray": {
@@ -45,8 +45,39 @@
       },
       "gum_arabic": {
         "batch_version": "824de24c45fb86c11cb0d436b26c98eb1c4cf61896502dd6704d490bbd03575f"
+      },
+      "skate": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+      },
+      "pearl_oyster": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "barracuda": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "swordfish": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "flying_fish": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
       }
     },
-    "review": "Exact additive source-backed family dispatch only. Existing seven selected producer paths and existing exact gum_arabic category profile unchanged; preserve their previous batch identities and original seven nested aliases. New family variants use new content keys; no live overwrite."
+    "review": "Exact additive composite bird, whale shark and baleen source-backed family dispatch. Existing unchanged selected producer branches retain exact prior shared/nested batch identities; existing asset-only registry proof skips completed exact source. New distinct families use new keys; no live overwrite."
   }
 }

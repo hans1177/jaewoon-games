@@ -230,7 +230,7 @@ def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof
               "direct_main_write":False,"production_activation":False,"scope":scope or {}}
     lane.dump(out/"registration_manifest.json",manifest)
     return manifest
-def runtime_probe(candidate,id,registry,out,commit,asset_only=False):
+def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_proof=None):
     """Actual Godot4.3 import/load of exact candidates and model_view consumer.
     Isolated GameState/L and catalog adapters, not a full game/device render.
     """
@@ -280,14 +280,38 @@ def runtime_probe(candidate,id,registry,out,commit,asset_only=False):
             and all(lines[i].strip()=="WARNING: Ignoring face with non-finite normal in LOD generation."
                 and i+1<len(lines) and lines[i+1].strip()=="at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)" for i in warn))
         if optional_lod:
-            topology=native.actual_glb(candidate)["topology"]
-            if any(topology[k] for k in ("invalid_or_missing_normals","degenerate_faces","welded_boundary_edges","welded_nonmanifold_edges")):
+            authored=native.actual_glb(candidate);topology=authored["topology"]
+            fatal=any(topology[k] for k in ("invalid_or_missing_normals","degenerate_faces","welded_nonmanifold_edges"))
+            boundary=topology["welded_boundary_edges"];unchanged_material=False
+            # Exact previously adopted static gum artwork already has open
+            # authored boundaries. Only its verified material-only variant can
+            # retain this single generated-LOD warning, with no new geometry.
+            if not fatal and boundary and asset_only and id=="good_gum_arabic" and isinstance(material_proof,dict):
+                try:
+                    _,identity=assets.goods_identity(sys.modules[__name__],commit)
+                    original=committed("assets/goods3d_glb/gum_arabic.glb",commit)
+                    prior=native.actual_glb(original)
+                    unchanged_material=(material_proof.get("id")==id and material_proof.get("route")=="asset_only"
+                        and material_proof.get("recipe_family")=="goods_profile" and material_proof.get("visual_approval") is False
+                        and material_proof.get("production_activation") is False and material_proof.get("source_sha256")==identity["runtime_sha256"]==prior["sha256"]
+                        and material_proof.get("candidate_sha256")==authored["sha256"] and material_proof.get("slot_scope_sha256")==identity["slot_scope_sha256"]
+                        and HEX.fullmatch(material_proof.get("profile_receipt_sha256","")) is not None
+                        and material_proof.get("metrics")=={k:authored[k] for k in ("sha256","bytes","triangles","joints","clips","topology")}
+                        and all(prior[k]==authored[k] for k in ("triangles","joints","clips","topology"))
+                        and not authored["joints"] and not authored["clips"])
+                except (ImportError,ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):unchanged_material=False
+            if fatal or (boundary and not unchanged_material):
                 optional_lod=False
             else:
                 generated_lod_diagnostic={"warning_count":len(warn),"warning":lines[warn[0]].strip(),"site":lines[warn[0]+1].strip(),
-                    "log_sha256":sha(log),"authored_candidate_normals_and_topology_clean":True,"generated_optional_lod_quality_verified":False,
-                    "source_attribution":"not established by importer diagnostic"}
-                print("Registration optional generated LOD diagnostic retained; authored mesh clean; actual route still required: "+json.dumps(generated_lod_diagnostic,sort_keys=True),file=sys.stderr)
+                    "log_sha256":sha(log),"authored_candidate_normals_and_topology_clean":not bool(boundary),
+                    "authored_candidate_fatal_topology_clean":True,"authored_boundary_edge_count":boundary,
+                    "generated_optional_lod_quality_verified":False,"source_attribution":"not established by importer diagnostic"}
+                if unchanged_material:
+                    generated_lod_diagnostic.update(material_only_original_geometry_unchanged=True,authored_closed_boundary_verified=False,
+                        original_authored_boundary_edge_count=prior["topology"]["welded_boundary_edges"],original_sha256=prior["sha256"],
+                        profile_receipt_sha256=material_proof["profile_receipt_sha256"])
+                print("Registration optional generated LOD diagnostic retained; actual route still required: "+json.dumps(generated_lod_diagnostic,sort_keys=True),file=sys.stderr)
         if r.returncode!=0 or errors or (warn and not optional_lod):
             # The previous run lost the only actual failure reason. Emit
             # bounded diagnostic lines to stderr (stdout is reserved JSON).

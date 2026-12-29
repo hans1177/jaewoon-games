@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact existing hunting-slot specialist adapter. No automatic registration.
 Uses existing canonical folder job, shared queue identity and content cache;
-called only for the game-label-aligned quail source. Other birds unchanged.
+called only for an exact game-label-aligned source profile. Other birds unchanged.
 """
 import argparse,json,hashlib,os,shutil,subprocess,sys
 from pathlib import Path
@@ -15,6 +15,10 @@ from fish import flat_ray_stage as shared
 PROFILES={"quail":{"label":"자고새","source_subject":"creative_partridge_for_game_label",
  "source":"tools/birds/references/quail_reference.png","receipt":"tools/birds/references/quail_reference.receipt.json",
  "profile":"tools/birds/compact_galliform_quail_profile.json"}}
+for _species,_label in (("guineafowl","뿔닭"),("pheasant","꿩")):
+ PROFILES[_species]={"label":_label,"source_subject":"creative_"+_species+"_composite_for_game_label",
+ "source":"tools/birds/references/"+_species+"_reference.png","receipt":"tools/birds/references/"+_species+"_reference.receipt.json",
+ "profile":"tools/birds/compact_galliform_"+_species+"_profile.json"}
 SUPPORTED=set(PROFILES)
 GENERATOR="tools/birds/compact_galliform_source.py"
 PROBE="tools/birds/compact_galliform_motion_probe.gd"
@@ -26,7 +30,7 @@ RECIPE_FILES=("tools/birds/compact_galliform_stage.py",GENERATOR,PROBE,
 # Accept only exact committed historical bytes, never fetch or trust missing
 # changed data. A full checkout must still pass the normal byte checks.
 SPARSE_AUDITED={"docs/ART_REQUESTS.json":{"blob":"705490639cf89f9754c4502f3b75a958d0478547","sha256":"9700379ec2a9669019b5fe6d5e9447f17542085835c4ce8ac0fa1e297ffbe5ab"},"scripts/hunt_view.gd":{"blob":"372b63395539018950ef1109aa64991f3c8478f5","sha256":"083cce66640a027c3c715af6a92e9c134eac7ad46b7968e63b9213fbbf30c990"}}
-SPARSE_ART_LABELS={"quail":"자고새"}
+SPARSE_ART_LABELS={"quail":"자고새","guineafowl":"뿔닭","pheasant":"꿩"}
 def sha(p):return native.digest(p)
 def recipe_binding(rel,commit):
  p=GAME/rel
@@ -36,6 +40,27 @@ def recipe_binding(rel,commit):
   raise ValueError("omitted source lacks exact prior audited sparse identity: "+rel)
  return dict(pinned)
 
+def composite_bindings(species,receipt,commit):
+ # Raw source and source-conditioned supplemental image stay independently
+ # bound; the exact composite receipt is already committed/profile-pinned.
+ if species not in {"guineafowl","pheasant"}:raise ValueError("unsupported composite species")
+ proof=receipt["provenance"];raw=proof["side_source"];supp=proof["supplement_source"]
+ parents={}
+ for p,expected in ((raw,"tools/beasts/ref/"+species+"_side.png"),(supp,"tools/birds/references/"+species+"_front_dorsal_reference.png")):
+  if p.get("path")!=expected:raise ValueError("source parent path mismatch")
+  want={"blob":p["git_blob"],"sha256":p["sha256"]};local=GAME/expected
+  if local.exists() or local.is_symlink() or p is supp:
+   actual=shared.committed(expected,commit)
+  else:
+   full=local.relative_to(ROOT).as_posix()
+   if shared.git("ls-files","-v","--",full)!="S "+full or shared.git("rev-parse",commit+":"+full)!=want["blob"]:
+    raise ValueError("source parent sparse identity mismatch")
+   actual=want
+  if actual!=want:raise ValueError("exact source parent changed")
+  parents[expected]=actual
+ if proof["assembly"].get("interpolation")!="none; no scaling or recoloring" or proof["assembly"].get("side_mirror")!="horizontal flip, paste full 1024×1024 raw at [0,500]":
+  raise ValueError("composite transformation identity mismatch")
+ return parents
 def identity(job,jobpath,source_commit):
  if (job.get("species") not in SUPPORTED or job.get("kind")!="missing_knowledge"
      or job.get("requested_quality","game_candidate")!="game_candidate"):
@@ -48,12 +73,13 @@ def identity(job,jobpath,source_commit):
      or job.get("reference_receipt_sha256")!=rc["sha256"]
      or receipt.get("schema")!="sea-ledger-bird-reference-intake-v1" or receipt.get("species")!=species or receipt.get("platform")!="godot"
      or receipt.get("reference")!=Path(source).name or receipt.get("reference_sha256")!=src["sha256"] or receipt.get("reference_git_blob")!=src["blob"]
-     or receipt.get("reference_origin")!="generated_original" or receipt.get("bytes")!=ref.stat().st_size
+     or receipt.get("reference_origin")!=("generated_original" if species=="quail" else "generated_original_composite") or receipt.get("bytes")!=ref.stat().st_size
      or receipt.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or receipt.get("status")!="SOURCE_ONLY_HOLD"
      or any(receipt.get(k) is not False for k in ("source_semantics_verified","geometry_produced","visual_approval","production_activation"))
-     or receipt.get("canonical_mapping",{}).get("runtime_label_ko")!=label
-     or receipt.get("canonical_mapping",{}).get("runtime_key")!=species):
-  raise ValueError("exact canonical partridge-label source/receipt identity refused")
+     or (species=="quail" and (receipt.get("canonical_mapping",{}).get("runtime_label_ko")!=label
+     or receipt.get("canonical_mapping",{}).get("runtime_key")!=species))):
+  raise ValueError("exact canonical galliform source/receipt identity refused")
+ if species!="quail":files.update(composite_bindings(species,receipt,source_commit))
  if profile.get("source_subject")!=binding["source_subject"] or profile.get("runtime_species")!=species or profile.get("display_label")!=label:
   raise ValueError("source subject not aligned to existing label")
  life=native.read_json(GAME/"data/life.json");art_path=GAME/"docs/ART_REQUESTS.json"
@@ -70,7 +96,7 @@ def identity(job,jobpath,source_commit):
  if not isinstance(ready,list) or species in ready:raise ValueError("existing registry preserved or invalid")
  for rel in ("assets/animals/"+species+".glb","assets/beasts/"+species+".glb"):
   p=GAME/rel
-  if p.exists() or shared.git("ls-tree",source_commit,"--",p.relative_to(ROOT).as_posix()):raise ValueError("existing live quail model, no duplicate")
+  if p.exists() or shared.git("ls-tree",source_commit,"--",p.relative_to(ROOT).as_posix()):raise ValueError("existing live galliform model, no duplicate")
  return {"recipe_family":"compact_galliform","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],
          "profile_sha256":files[profile_path]["sha256"],"implementation":files[GENERATOR]["sha256"],"recipe_sources":files,
          "target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}

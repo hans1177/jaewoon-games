@@ -6,13 +6,15 @@ import re
 import json
 from pathlib import Path
 import shutil
+import sys
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
 
-ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","orca","stingray","oyster","lobster","manta")}
+ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","turkey","guineafowl","pheasant","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
+COMPOSITE_BIRDS={"guineafowl","pheasant"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
 MAX_ASSET_BATCH = 3
@@ -30,7 +32,7 @@ def asset_path(species):
 
 
 def source_paths(reg,species,commit):
-    family="birds" if species=="quail" else "fish"
+    family="birds" if species in ({"quail","turkey"}|COMPOSITE_BIRDS) else "fish"
     prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
@@ -133,14 +135,18 @@ def source(reg,species,commit):
             raise ValueError("original fish receipt identity mismatch")
         if species in FUSIFORM:side_source(reg,species,commit,d)
         cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
-        if not any(x.get("id")==ASSET_ROUTES[species] and x.get("disc")=="zoology" for x in cat):
+        card_id="pac_humpback" if species=="humpback" else ASSET_ROUTES[species]
+        if not any(x.get("id")==card_id and x.get("disc")=="zoology" for x in cat):
             raise ValueError("existing canonical zoology id missing")
     else:
         if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
-            or d.get("reference_origin") not in ("generated_original","user_original","CC0")
+            or (d.get("reference_origin")!="generated_original_composite" if species in COMPOSITE_BIRDS else d.get("reference_origin") not in ("generated_original","user_original","CC0"))
             or d.get("reference")!=p.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
             or d.get("bytes")!=p.stat().st_size or d.get("status")!="SOURCE_ONLY_HOLD"):
             raise ValueError("original bird receipt identity mismatch")
+        if species in COMPOSITE_BIRDS:
+            from birds import compact_galliform_stage as compact
+            compact.composite_bindings(species,d,commit)
         life=reg.native.read_json(reg.committed("data/life.json",commit))
         if species not in life["species"]:raise ValueError("existing canonical animal id missing")
     return sha
@@ -171,6 +177,9 @@ def scope(reg,species,commit):
     # during publishing. An intervening recipe/source change fails closed.
     values["export_presets.cfg"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/export_presets.cfg")
     values["tools/"+family+"/(tree)"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/tools/"+family)
+    if species in COMPOSITE_BIRDS:
+        path="tools/beasts/ref/"+species+"_side.png"
+        values[path]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+path)
     return values
 
 
@@ -287,7 +296,7 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
-    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True)
+    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD else None)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
     dest=out/"candidate_stage";dest.mkdir()
     reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
@@ -367,7 +376,10 @@ def stage_batch(reg,jobs,plan_path,out,commit,registry):
             result=stage(reg,j,plan_path,sub,commit,registry)
             return result,sub/"candidate_stage"
         except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
-            return {"species":sp,"route":ROUTE,"status":"HOLD","reason":str(e)[:260]},None
+            reason=re.sub(r"(?i)(bearer\\s+)[A-Za-z0-9._-]+",r"\\1[redacted]",str(e))
+            reason=re.sub(r"(?:gh[pousr]_|github_pat_)[A-Za-z0-9_]+","[redacted]",reason)[:260]
+            print("Asset-only registration HOLD "+sp+": "+reason,file=sys.stderr)
+            return {"species":sp,"route":ROUTE,"status":"HOLD","reason":reason},None
     with ThreadPoolExecutor(max_workers=min(MAX_ASSET_WORKERS,len(jobs))) as pool:
         finished=list(pool.map(one,jobs))
     accepted=[(r,p) for r,p in finished if p is not None]
