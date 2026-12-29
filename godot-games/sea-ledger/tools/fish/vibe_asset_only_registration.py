@@ -10,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 import subprocess
 
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","orca","stingray","oyster","lobster","manta")}
+GOOD = "gum_arabic"
+ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
@@ -48,7 +50,77 @@ def side_source(reg,species,commit,receipt):
     return reg.sha(p)
 
 
+def goods_identity(reg,commit):
+    # Existing actual category specialist and exact current direct GoodIcon slot.
+    import vibe_goods_adapter as goods
+    job={"schema":reg.native.SCHEMA,"platform":"godot","kind":goods.KIND,"good":GOOD}
+    identity=goods.identity(job,Path("."),commit)
+    if identity.get("good")!=GOOD or identity.get("profile")!=goods.PROFILE or identity.get("runtime_path")!="res://assets/goods3d_glb/gum_arabic.glb":
+        raise ValueError("exact original goods profile no longer available")
+    return goods,identity
+
+
+def prepare_goods(reg,d,out,repo,inventory,registry,remaining):
+    if ASSET_ROUTES[GOOD] in registry["models"] or remaining<=0:return None
+    if reg.lane.git("ls-tree",d["source_commit"],"--","godot-games/sea-ledger/"+asset_path(GOOD)):return None
+    try:
+        import vibe_category_source_lane as category
+        _,identity=goods_identity(reg,d["source_commit"])
+        names=sorted(n for n in inventory if reg.lane.CATEGORY_TERMINAL.fullmatch(n))
+        if not 0<len(names)<=8:return None
+        folder=out/GOOD;folder.mkdir()
+        candidates=[]
+        for name in names:
+            probe=folder/(name+".check.json")
+            try:
+                t=reg.visual.remote_json(repo,inventory[name],probe)
+                row={"key":t["key"],"species":GOOD,**{k:identity[k] for k in ("runtime_sha256","runtime_path","slot_scope_sha256")}}
+                if (name!=category.terminal_name(row) or not category.valid(row,t)
+                    or any(not reg.lane.matches_remote(inventory.get(a["name"],{}),a) for a in t["artifacts"])):continue
+                candidates.append((probe,t,row))
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):continue
+        if not candidates or len({t["candidate_sha256"] for _,t,_ in candidates})!=1:return None
+        probe,t,row=candidates[0]
+        paths={"candidate":"candidate.glb","job_receipt":"job.json","profile_receipt":"profile.json"}
+        model=next(a for a in t["artifacts"] if a["kind"]=="candidate")
+        if model["bytes"]>min(remaining,reg.lane.MAX_BLOB):return None
+        shutil.copyfile(probe,folder/"terminal.json")
+        for a in t["artifacts"]:reg.visual.download(repo,a,inventory[a["name"]],folder/paths[a["kind"]])
+        return {"species":GOOD,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),"candidate_sha256":model["sha256"]}
+    except (ImportError,ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):return None
+
+
+def goods_decision(reg,j,folder,commit):
+    import vibe_category_source_lane as category
+    goods,identity=goods_identity(reg,commit)
+    t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
+    row=j["row"];p=folder/"candidate.glb";profile=folder/"profile.json"
+    if (row.get("species")!=GOOD or any(row.get(k)!=identity[k] for k in ("runtime_sha256","runtime_path","slot_scope_sha256"))
+        or not category.valid(row,t) or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]
+        or reg.sha(folder/"job.json")!=t["job_receipt_sha256"] or reg.sha(p)!=j["candidate_sha256"]
+        or t["candidate_sha256"]!=j["candidate_sha256"] or job.get("recipe_family")!="goods_profile"
+        or job.get("canonical_good")!=GOOD or job.get("status")!="REVIEW_HOLD"
+        or any(job.get(k)!=identity[k] for k in ("runtime_sha256","runtime_path","slot_scope_sha256"))
+        or any(job.get(k) is not False for k in ("visual_approval","production_activation"))):
+        raise ValueError("exact persisted goods category identity mismatch")
+    art={a["kind"]:a for a in t["artifacts"]}
+    if any(reg.sha(folder/f)!=art[k]["sha256"] for k,f in (("candidate","candidate.glb"),("job_receipt","job.json"),("profile_receipt","profile.json"))):
+        raise ValueError("persisted category proof bytes changed")
+    if job.get("stage_manifest_sha256")!=reg.sha(profile):raise ValueError("exact material profile receipt changed")
+    original=reg.GAME/identity["runtime_path"].removeprefix("res://")
+    a,b=goods.validate_profile(original,p,reg.native.read_json(profile))
+    if a["sha256"]!=identity["runtime_sha256"] or b["sha256"]!=j["candidate_sha256"]:raise ValueError("material-only source or output changed")
+    metrics=geometry(reg,p)
+    if metrics["joints"] or metrics["clips"] or metrics["triangles"]>12000:raise ValueError("static trade good budget mismatch")
+    return {"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":ASSET_ROUTES[GOOD],"candidate_sha256":reg.sha(p),
+        "source_sha256":identity["runtime_sha256"],"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
+        "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,"recipe_family":"goods_profile",
+        "slot_scope_sha256":identity["slot_scope_sha256"],"profile_receipt_sha256":reg.sha(profile),
+        "visual_approval":False,"production_activation":False}
+
+
 def source(reg,species,commit):
+    if species==GOOD:return goods_identity(reg,commit)[1]["runtime_sha256"]
     raw,receipt,family=source_paths(reg,species,commit)
     p=reg.committed(raw,commit);d=reg.native.read_json(reg.committed(receipt,commit))
     sha=reg.sha(p);blob=reg.lane.git("hash-object","--no-filters",str(p))
@@ -75,6 +147,19 @@ def source(reg,species,commit):
 
 
 def scope(reg,species,commit):
+    if species==GOOD:
+        _,identity=goods_identity(reg,commit)
+        paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
+                "tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
+                "tools/vibe_native_source_lane.py","tools/vibe_category_source_lane.py","tools/vibe_goods_adapter.py",
+                "tools/vibe_active_stage.py","tools/goods3d/cargo_material_profile.py","scripts/model_view.gd",
+                "scripts/fishing_view.gd","scripts/good_icon.gd","data/knowledge.json","data/goods3d.json","data/ports.json",
+                "ASSET_SOURCES.md","assets/animals/zoo_herring_original.glb","assets/goods3d_glb/gum_arabic.glb",
+                "assets/goods3d_glb/gum_arabic.json","export_presets.cfg"]
+        values={r:reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+r) for r in paths}
+        for r in ("tools/vibe_refine.py","tools/vibe_material_audit.py"):values["repo:"+r]=reg.lane.git("rev-parse",commit+":"+r)
+        values["goods_slot_scope_sha256"]=identity["slot_scope_sha256"]
+        return values
     raw,receipt,family=source_paths(reg,species,commit)
     paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
         "tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
@@ -146,6 +231,9 @@ def prepare(reg,d,out,repo,inventory,registry):
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
+    if len(jobs)<MAX_ASSET_BATCH:
+        good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
+        if good:jobs.append(good)
     return jobs
 
 
@@ -173,26 +261,31 @@ def proof_ok(reg,r,id,candidate_sha):
 
 def stage(reg,j,plan_path,out,commit,registry):
     sp=j["species"];id=ASSET_ROUTES[sp];folder=plan_path.parent/sp
-    row=j["row"];t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
-    p=folder/"candidate.glb";source_sha=source(reg,sp,commit)
-    if (row["species"]!=sp or row["source_sha256"]!=source_sha or not reg.lane.terminal_valid(row,folder/"terminal.json")
-        or t["status"]!="REVIEW_HOLD" or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]
-        or reg.sha(folder/"job.json")!=t["job_receipt_sha256"] or job.get("reference_sha256")!=source_sha
-        or any(job.get(k) is not False for k in ("production_activation","visual_approval"))
-        or choose(reg,job,t)["sha256"]!=j["candidate_sha256"] or reg.sha(p)!=j["candidate_sha256"]):
-        raise ValueError("exact asset intake identity mismatch")
-    if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
-        raise ValueError("existing registration or review model preserved")
-    side_sha=None
-    if sp in FUSIFORM:
-        _,receipt,_=source_paths(reg,sp,commit)
-        side_sha=side_source(reg,sp,commit,reg.native.read_json(reg.committed(receipt,commit)))
-        if job.get("side_source_sha256")!=side_sha:raise ValueError("native dual-source side lineage changed")
-    metrics=geometry(reg,p)
-    decision={"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":id,"candidate_sha256":reg.sha(p),
-              "source_sha256":source_sha,"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
-              "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
-              "visual_approval":False,"production_activation":False}
+    if sp==GOOD:
+        if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
+            raise ValueError("existing registration preserved")
+        p=folder/"candidate.glb";decision=goods_decision(reg,j,folder,commit)
+    else:
+        row=j["row"];t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
+        p=folder/"candidate.glb";source_sha=source(reg,sp,commit)
+        if (row["species"]!=sp or row["source_sha256"]!=source_sha or not reg.lane.terminal_valid(row,folder/"terminal.json")
+            or t["status"]!="REVIEW_HOLD" or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]
+            or reg.sha(folder/"job.json")!=t["job_receipt_sha256"] or job.get("reference_sha256")!=source_sha
+            or any(job.get(k) is not False for k in ("production_activation","visual_approval"))
+            or choose(reg,job,t)["sha256"]!=j["candidate_sha256"] or reg.sha(p)!=j["candidate_sha256"]):
+            raise ValueError("exact asset intake identity mismatch")
+        if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
+            raise ValueError("existing registration or review model preserved")
+        side_sha=None
+        if sp in FUSIFORM:
+            _,receipt,_=source_paths(reg,sp,commit)
+            side_sha=side_source(reg,sp,commit,reg.native.read_json(reg.committed(receipt,commit)))
+            if job.get("side_source_sha256")!=side_sha:raise ValueError("native dual-source side lineage changed")
+        metrics=geometry(reg,p)
+        decision={"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":id,"candidate_sha256":reg.sha(p),
+                  "source_sha256":source_sha,"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
+                  "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
+                  "visual_approval":False,"production_activation":False}
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
     runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
@@ -230,6 +323,11 @@ def verify_item(reg,stage,current,m,proof_local):
     if sp in FUSIFORM:
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
+    if sp==GOOD:
+        _,identity=goods_identity(reg,current)
+        if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]
+            or not re.fullmatch(r"[0-9a-f]{64}",decision.get("profile_receipt_sha256",""))
+            or decision["metrics"]["joints"] or decision["metrics"]["clips"] or decision["metrics"]["triangles"]>12000):raise ValueError("staged goods material identity changed")
     expected={model:asset_path(sp),proof_local:"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
     registry=reg.native.read_json(reg.committed(reg.REGISTRY,current))
     if m["id"] in registry["models"]:raise ValueError("existing registration preserved")
