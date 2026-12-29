@@ -6,11 +6,16 @@ import re
 import json
 from pathlib import Path
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 import subprocess
 
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","orca","stingray","oyster","lobster","manta")}
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
+BATCH_ROUTE = "asset_only_batch"
+MAX_ASSET_BATCH = 3
+MAX_ASSET_BATCH_BYTES = 16 * 1024 * 1024
+MAX_ASSET_WORKERS = 2
 STATUS = "ASSET_REGISTERED_REVIEW_HOLD"
 
 
@@ -114,9 +119,11 @@ def choose(reg,job,terminal):
 
 
 def prepare(reg,d,out,repo,inventory,registry):
+    jobs=[];seen=set();reserved=0
     for row in d["rows"]:
+        if len(jobs)>=MAX_ASSET_BATCH:break
         sp=row["species"]
-        if sp not in ASSET_ROUTES or ASSET_ROUTES[sp] in registry["models"]:continue
+        if sp not in ASSET_ROUTES or sp in seen or ASSET_ROUTES[sp] in registry["models"]:continue
         path=asset_path(sp)
         if reg.lane.git("ls-tree",d["source_commit"],"--","godot-games/sea-ledger/"+path):continue
         item=inventory.get(row["terminal_name"])
@@ -134,11 +141,12 @@ def prepare(reg,d,out,repo,inventory,registry):
             reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
             j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
+            if reserved+candidate["bytes"]>MAX_ASSET_BATCH_BYTES:continue
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
-            return {"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
-                    "candidate_sha256":candidate["sha256"]}
+            jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
+                    "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
-    return None
+    return jobs
 
 
 def geometry(reg,candidate):
@@ -203,15 +211,15 @@ def stage(reg,j,plan_path,out,commit,registry):
     return {"species":sp,"status":"STAGED_PR_ONLY","route":ROUTE,"manifest":"candidate_stage/registration_manifest.json"}
 
 
-def verify(reg,stage,current,m):
+def verify_item(reg,stage,current,m,proof_local):
     sp=next((s for s,i in ASSET_ROUTES.items() if i==m.get("id")),None)
     if (sp is None or m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("status")!="STAGED_PR_ONLY"
         or m.get("route")!=ROUTE or m.get("direct_main_write") is not False or m.get("production_activation") is not False
         or not re.fullmatch(r"[0-9a-f]{40}",m.get("source_commit",""))
         or current!=reg.lane.git("rev-parse","HEAD") or m.get("scope")!=scope(reg,sp,current)):
         raise ValueError("exact asset-only publish scope changed")
-    proof=reg.native.read_json(stage/"registration_proof.json");decision=proof["decision"];runtime=proof["runtime_proof"]
-    ph=reg.sha(stage/"registration_proof.json");model=asset_name(sp)+".glb";p=reg.native.within(stage,model)
+    proof_path=reg.native.within(stage,proof_local);proof=reg.native.read_json(proof_path);decision=proof["decision"];runtime=proof["runtime_proof"]
+    ph=reg.sha(proof_path);model=asset_name(sp)+".glb";p=reg.native.within(stage,model)
     if (proof.get("schema")!=reg.SCHEMA or proof.get("source_commit")!=m["source_commit"] or proof.get("production_activation") is not False
         or decision.get("status")!="ASSET_TECHNICAL_IMPORT_CANDIDATE_READY" or decision.get("route")!=ROUTE or decision.get("id")!=m["id"]
         or decision.get("visual_approval") is not False or decision.get("production_activation") is not False
@@ -222,15 +230,92 @@ def verify(reg,stage,current,m):
     if sp in FUSIFORM:
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
-    expected={model:asset_path(sp),"native_knowledge_models.json":reg.REGISTRY,
-              "registration_proof.json":"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
-    if len(m["files"])!=3 or {f["local"]:f["path"] for f in m["files"]}!=expected:raise ValueError("asset-only path allowlist mismatch")
+    expected={model:asset_path(sp),proof_local:"tools/registration_evidence/"+m["id"]+"_"+ph+".json"}
+    registry=reg.native.read_json(reg.committed(reg.REGISTRY,current))
+    if m["id"] in registry["models"]:raise ValueError("existing registration preserved")
+    return expected,registry_row(sp,decision,ph)
+
+
+def verify_files(reg,stage,current,m,expected,registry_delta):
+    if len(m["files"])!=len(expected) or {f["local"]:f["path"] for f in m["files"]}!=expected:raise ValueError("asset-only path allowlist mismatch")
     for f in m["files"]:
         if reg.sha(reg.native.within(stage,f["local"]))!=f["sha256"]:raise ValueError("staged bytes changed")
         if f["path"]!=reg.REGISTRY and ((reg.GAME/f["path"]).exists() or reg.lane.git("ls-tree",current,"--","godot-games/sea-ledger/"+f["path"])):
             raise ValueError("existing runtime/evidence preserved")
     registry=reg.native.read_json(reg.committed(reg.REGISTRY,current))
-    if m["id"] in registry["models"]:raise ValueError("existing registration preserved")
-    registry["models"][m["id"]]=registry_row(sp,decision,ph)
+    if set(registry_delta)&set(registry["models"]):raise ValueError("existing registration preserved")
+    registry["models"].update(registry_delta)
     if reg.native.read_json(stage/"native_knowledge_models.json")!=registry:raise ValueError("registry delta not exact")
-    return {"ready":True,"route":ROUTE,"paths":[(reg.GAME/f["path"]).relative_to(reg.ROOT).as_posix() for f in m["files"]],"source_commit":m["source_commit"]}
+    return {"ready":True,"route":m["route"],"asset_count":len(registry_delta),
+        "paths":[(reg.GAME/f["path"]).relative_to(reg.ROOT).as_posix() for f in m["files"]],"source_commit":m["source_commit"]}
+
+
+def verify(reg,stage,current,m):
+    expected,row=verify_item(reg,stage,current,m,"registration_proof.json")
+    expected["native_knowledge_models.json"]=reg.REGISTRY
+    return verify_files(reg,stage,current,m,expected,{m["id"]:row})
+
+
+def stage_batch(reg,jobs,plan_path,out,commit,registry):
+    """One publication, exact successful independent imports only. Two bounded
+    existing engine imports may run concurrently; each has its own workspace."""
+    if not 1<=len(jobs)<=MAX_ASSET_BATCH or len({j["species"] for j in jobs})!=len(jobs) or any(j.get("route")!=ROUTE or j["species"] not in ASSET_ROUTES for j in jobs):
+        raise ValueError("bounded asset-only intake required")
+    if sum((plan_path.parent/j["species"]/"candidate.glb").stat().st_size for j in jobs)>MAX_ASSET_BATCH_BYTES:
+        raise ValueError("asset-only intake byte cap")
+    def one(j):
+        sp=j["species"];sub=out/("asset_"+sp);sub.mkdir()
+        try:
+            result=stage(reg,j,plan_path,sub,commit,registry)
+            return result,sub/"candidate_stage"
+        except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+            return {"species":sp,"route":ROUTE,"status":"HOLD","reason":str(e)[:260]},None
+    with ThreadPoolExecutor(max_workers=min(MAX_ASSET_WORKERS,len(jobs))) as pool:
+        finished=list(pool.map(one,jobs))
+    accepted=[(r,p) for r,p in finished if p is not None]
+    if not accepted:return [r for r,_ in finished]
+    dest=out/"candidate_stage";dest.mkdir()
+    merged=json.loads(json.dumps(registry));files=[];items=[]
+    for result,p in accepted:
+        m=reg.native.read_json(p/"registration_manifest.json");id=m["id"]
+        # Existing exact single-stage proof and registry delta are retained,
+        # but its per-item registry file is not copied into the aggregate.
+        proof_local=id+"_registration_proof.json"
+        for f in m["files"]:
+            if f["path"]==reg.REGISTRY:continue
+            local=proof_local if f["local"]=="registration_proof.json" else f["local"]
+            source_path=reg.native.within(p,f["local"])
+            if reg.sha(source_path)!=f["sha256"]:raise ValueError("asset staged bytes changed")
+            shutil.copyfile(source_path,dest/local)
+            files.append({**f,"local":local})
+        original=reg.native.read_json(p/"native_knowledge_models.json")
+        if id in merged["models"] or set(original["models"])-set(registry["models"])!={id}:
+            raise ValueError("aggregate registry collision")
+        merged["models"][id]=original["models"][id]
+        items.append({"id":id,"scope":m["scope"],"proof_local":proof_local})
+    (dest/"native_knowledge_models.json").write_text(json.dumps(merged,indent=2,sort_keys=True)+"\n")
+    files.append({"local":"native_knowledge_models.json","path":reg.REGISTRY,"sha256":reg.sha(dest/"native_knowledge_models.json")})
+    manifest={"schema":"sea-ledger-native-registration-stage-v1","source_commit":commit,"route":BATCH_ROUTE,"status":"STAGED_PR_ONLY",
+              "asset_count":len(items),"items":items,"files":files,"direct_main_write":False,"production_activation":False}
+    reg.lane.dump(dest/"registration_manifest.json",manifest)
+    return [r for r,_ in finished]
+
+
+def verify_batch(reg,stage,current,m):
+    items=m.get("items",[])
+    if (m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("route")!=BATCH_ROUTE or m.get("status")!="STAGED_PR_ONLY"
+        or m.get("direct_main_write") is not False or m.get("production_activation") is not False
+        or not 1<=len(items)<=MAX_ASSET_BATCH or m.get("asset_count")!=len(items)
+        or len({i["id"] for i in items})!=len(items) or len(m["files"])!=2*len(items)+1):
+        raise ValueError("invalid exact asset-only aggregate manifest")
+    expected={"native_knowledge_models.json":reg.REGISTRY};delta={};total=0
+    for item in items:
+        id=item["id"];proof_local=id+"_registration_proof.json"
+        if item.get("proof_local")!=proof_local:raise ValueError("invalid aggregate proof name")
+        single={**m,"route":ROUTE,"id":id,"scope":item["scope"]}
+        paths,row=verify_item(reg,stage,current,single,proof_local)
+        if set(expected)&set(paths) or id in delta:raise ValueError("aggregate path collision")
+        total+=reg.native.within(stage,row["asset"]+".glb").stat().st_size
+        if total>MAX_ASSET_BATCH_BYTES:raise ValueError("aggregate asset byte cap")
+        expected.update(paths);delta[id]=row
+    return verify_files(reg,stage,current,m,expected,delta)

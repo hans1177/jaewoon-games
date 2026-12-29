@@ -316,16 +316,15 @@ def stage_verified(plan_path,out):
     """
     d=native.read_json(plan_path)
     commit=lane.git("rev-parse","HEAD")
-    if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit or len(d.get("jobs",[]))>1:raise ValueError("exact registration intake mismatch")
+    if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit:raise ValueError("exact registration intake mismatch")
     policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
+    if d["jobs"] and all(j.get("route")=="asset_only" for j in d["jobs"]):
+        from fish import vibe_asset_only_registration as assets
+        return {"results":assets.stage_batch(sys.modules[__name__],d["jobs"],plan_path,out,commit,registry),"production_activation":False}
+    if len(d["jobs"])>1 or any(j.get("route")=="asset_only" for j in d["jobs"]):raise ValueError("single calibrated knowledge route or exact asset-only batch required")
     for j in d["jobs"]:
         species=j["species"]
-        if j.get("route")=="asset_only":
-            from fish import vibe_asset_only_registration as assets
-            try:results.append(assets.stage(sys.modules[__name__],j,plan_path,out,commit,registry))
-            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:results.append({"species":species,"route":"asset_only","status":"HOLD","reason":str(e)[:260]})
-            continue
         if species not in ROUTES:raise ValueError("unknown registry route")
         p=policy.get("calibrated_profiles",{}).get(species,{})
         if p.get("status")!="CALIBRATED":continue
@@ -406,8 +405,7 @@ def prepare_registration(plan_path,out,repo):
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
     if not jobs:
         from fish import vibe_asset_only_registration as assets
-        candidate=assets.prepare(sys.modules[__name__],d,out,repo,inventory,registry)
-        if candidate:jobs.append(candidate)
+        jobs.extend(assets.prepare(sys.modules[__name__],d,out,repo,inventory,registry))
     lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
     return {"pending":len(jobs),"production_activation":False}
 def registration_scope(species,profile,commit):
@@ -431,9 +429,9 @@ def verify_publish(stage,current):
     No authorization from synthetic, external or stale manifests.
     """
     stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
-    if m.get("route")=="asset_only":
+    if m.get("route") in ("asset_only","asset_only_batch"):
         from fish import vibe_asset_only_registration as assets
-        return assets.verify(sys.modules[__name__],stage,current,m)
+        return assets.verify_batch(sys.modules[__name__],stage,current,m) if m["route"]=="asset_only_batch" else assets.verify(sys.modules[__name__],stage,current,m)
     if (m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("status")!="STAGED_PR_ONLY" or m.get("route")!="knowledge_only"
         or m.get("direct_main_write") is not False or m.get("production_activation") is not False or not re.fullmatch(r"[0-9a-f]{40}",m.get("source_commit",""))
         or m["id"] not in ROUTES.values() or current!=lane.git("rev-parse","HEAD") or not m.get("scope")):
