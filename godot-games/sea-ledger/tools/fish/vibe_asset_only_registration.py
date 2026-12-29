@@ -325,6 +325,78 @@ def waterfowl_open_surface_ok(reg,id,commit,authored,decision):
             and all(m.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
     except (ValueError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError):return False
 
+def ratite_route(species):
+    return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","ratite_family_stage")
+
+
+def ratite_receipts(reg,repo,inventory,folder,job,t,candidate):
+    if job.get("recipe_family")!="ratite_source":raise ValueError("exact ratite producer required")
+    def fetch(rel,digest,name,cap=65536):
+        rows=[x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==digest]
+        if len(rows)!=1 or not 0<rows[0]["bytes"]<=cap:raise ValueError("exact ratite proof artifact absent or oversized")
+        reg.visual.download(repo,rows[0],inventory[rows[0]["name"]],folder/name)
+    manifest=job["stage_manifest"]
+    fetch(manifest,job["stage_manifest_sha256"],"ratite_manifest.json")
+    m=reg.native.read_json(folder/"ratite_manifest.json")
+    rows=[x for x in m["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(rows)!=1:raise ValueError("exact ratite candidate manifest row missing")
+    row=rows[0];parent=Path(manifest).parent
+    if candidate.get("source_artifact")!=str(parent/row["candidate"]):raise ValueError("exact ratite candidate path changed")
+    fetch(str(parent/row["receipt"]),row["receipt_sha256"],"ratite_producer.json")
+    motion=row.get("native",{})
+    if motion.get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":raise ValueError("ratite requires genuine target4.3 ground-only motion proof")
+    fetch(str(parent/motion["artifact"]),motion["sha256"],"ratite_native.log")
+
+
+def ratite_proof(reg,folder,job,t,candidate):
+    paths={"manifest":folder/"ratite_manifest.json","producer":folder/"ratite_producer.json","native_log":folder/"ratite_native.log"}
+    values={}
+    for name,path in paths.items():
+        digest=reg.sha(path);raw=path.read_bytes()
+        if not 0<len(raw)<=65536:raise ValueError("ratite proof byte bound")
+        values[name+"_sha256"]=digest;values[name+"_text"]=raw.decode("utf-8")
+        if not any(x["sha256"]==digest and x["source_artifact"].startswith(str(Path(job["stage_manifest"]).parent)+"/") for x in t["artifacts"]):
+            raise ValueError("ratite exact retained proof absent")
+    if values["manifest_sha256"]!=job["stage_manifest_sha256"]:raise ValueError("ratite manifest digest differs")
+    return values
+
+
+def ratite_proof_ok(reg,species,commit,candidate,decision):
+    try:
+        if not ratite_route(species):return False
+        stage=batch_catalog.family_stage(species)
+        proof=decision["ratite_stage_proof"]
+        for name in ("manifest","producer","native_log"):
+            raw=proof[name+"_text"].encode("utf-8")
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=proof[name+"_sha256"]:return False
+        m=json.loads(proof["manifest_text"]);producer=json.loads(proof["producer_text"])
+        selected=[x for x in m["rows"] if x.get("sha256")==decision["candidate_sha256"]]
+        if len(selected)!=1:return False
+        row=selected[0];motion=row["native"];metric=motion["metrics"]
+        a=stage.check_file(candidate,decision["candidate_sha256"],row["lod"],species)
+        logs=proof["native_log_text"].splitlines()
+        diagnostics=[json.loads(x) for x in logs if x.startswith("{")]
+        profile_sha=reg.sha(reg.committed(stage.PROFILE_PATH,commit))
+        return (decision.get("id")==batch_catalog.bird_asset_key(species) and decision.get("route")==ROUTE
+            and m.get("schema")=="sea-ledger-ratite-stage-v1" and m.get("species")==species and m.get("status")=="REVIEW_HOLD"
+            and m.get("source_sha256")==decision.get("source_sha256")==source(reg,species,commit)
+            and m.get("profile_sha256")==profile_sha and m.get("native_runner_sha256")==reg.lane.TARGET43
+            and sorted(x.get("lod") for x in m["rows"])==["mobile","pc"]
+            and producer.get("schema")=="sea-ledger-ratite-family-candidate-v1" and producer.get("species")==species
+            and producer.get("source_sha256")==m["source_sha256"] and producer.get("profile_sha256")==profile_sha
+            and producer.get("sha256")==a["sha256"]==decision["candidate_sha256"] and producer.get("lod")==row["lod"]
+            and row["receipt_sha256"]==proof["producer_sha256"] and motion["sha256"]==proof["native_log_sha256"]
+            and producer.get("flightless") is True and producer.get("joints")==a["joints"]==stage.expected_joints(species)
+            and producer.get("triangles")==a["triangles"] and set(producer.get("clips",[]))==stage.EXPECTED_MOTION
+            and not a["measured_issues"] and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS"
+            and diagnostics==[metric] and not any("ERROR:" in x or "WARNING:" in x for x in logs)
+            and str(metric.get("engine","")).startswith("4.3") and metric.get("grounded_only_exact") is True
+            and metric.get("bones")==a["joints"] and metric.get("failures")==0 and len(metric.get("rows",[]))==7
+            and {x.get("clip") for x in metric["rows"]}==stage.EXPECTED_MOTION and all(x.get("pass") is True for x in metric["rows"])
+            and all(m.get(k) is False and producer.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+    except (ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
+
+
 def quadruped_receipt(reg,repo,inventory,folder,job,t):
     rel=job["stage_manifest"];sha_=job["stage_manifest_sha256"]
     a=next(x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==sha_)
@@ -440,6 +512,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             if reserved+candidate["bytes"]>MAX_ASSET_BATCH_BYTES:continue
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
             if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
+            if ratite_route(sp):ratite_receipts(reg,repo,inventory,folder,j,t,candidate)
             if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
@@ -501,6 +574,9 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    if ratite_route(sp):
+        decision["ratite_stage_proof"]=ratite_proof(reg,folder,job,t,choose(reg,job,t))
+        if not ratite_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact ratite grounded-only source and target4.3 motion proof HOLD")
     binding=marine_card_binding(sp)
     if binding is not None:decision["canonical_marine_card_binding"]=binding
     if sp in WATERFOWL and job.get("recipe_family")=="waterfowl_source":
@@ -558,6 +634,7 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    if ratite_route(sp) and not ratite_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged ratite ground-only proof changed")
     binding=marine_card_binding(sp)
     if binding is not None and decision.get("canonical_marine_card_binding")!=binding:raise ValueError("canonical marine card/model binding changed")
     if (runtime.get("generated_optional_lod_diagnostic") or {}).get("intentional_waterfowl_feather_surfaces") is True and not waterfowl_open_surface_ok(reg,m["id"],current,reg.native.actual_glb(p),decision):raise ValueError("staged waterfowl boundary proof changed")

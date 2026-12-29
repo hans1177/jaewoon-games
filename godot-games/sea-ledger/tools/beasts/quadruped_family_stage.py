@@ -67,14 +67,29 @@ def identity(job,jobpath,source_commit):
         # A source-only fresh correction can reference its exact archived original;
         # otherwise keep legacy reference-only path restriction.
         roots=("tools/beasts/references/","tools/beasts/evidence/") if fresh else ("tools/beasts/references/",)
+        if fresh and p.get("source_recovery"):
+            # The exact recovered Godot source pair is pinned by profile and receipts;
+            # no arbitrary legacy ref image path allowed.
+            roots=roots+("tools/beasts/ref/",)
         if not raw.startswith(roots) or not rp.startswith(roots) or ".." in Path(raw).parts or ".." in Path(rp).parts or raw==rel or raw in seen:raise ValueError("invalid source parent path")
         seen.add(raw)
         actual=shared.committed(raw,source_commit);proof=shared.committed(rp,source_commit)
         if actual["blob"]!=row.get("git_blob") or actual["sha256"]!=row.get("sha256") or proof["blob"]!=row.get("receipt_git_blob"):raise ValueError("changed parent source identity")
         if fresh:
-            parent=read(rp)
+            parent=read(rp);prov=parent.get("provenance",{})
+            independent=prov.get("independent_of_legacy_roblox") is True
+            recovery=p.get("source_recovery")
+            if recovery:
+                source_original=expected_parents[0]
+                if row==parents[0]:
+                    independent=(parent.get("reference_origin")=="existing_godot_original_recovered" and
+                        all(prov.get(k)==recovery[k] for k in ("source_pr","source_commit","source_path")))
+                else:
+                    condition=prov.get("conditioned_on",{})
+                    independent=(parent.get("reference_origin")=="generated_original" and prov.get("only_missing_views") is True
+                        and condition.get("git_blob")==source_original["git_blob"] and condition.get("sha256")==source_original["sha256"])
             if (parent.get("species")!=species or parent.get("platform")!="godot" or parent.get("reference_git_blob")!=actual["blob"]
-                or parent.get("reference_sha256")!=actual["sha256"] or parent.get("provenance",{}).get("independent_of_legacy_roblox") is not True
+                or parent.get("reference_sha256")!=actual["sha256"] or not independent
                 or parent.get("production_activation") is not False):
                 raise ValueError("corrected original parent proof changed")
         paths.extend([raw,rp])
@@ -87,6 +102,7 @@ def identity(job,jobpath,source_commit):
         old=read(rp)
         if old.get("species")!=species or old.get("reference_sha256")!=actual["sha256"] or old.get("reference_git_blob")!=actual["blob"]:raise ValueError("archived prior receipt mismatch")
         paths.extend([raw,rp])
+    if p.get("source_anatomy",{}).get("source_antler_profile"):paths.append("tools/beasts/cervid_source.py")
     if p.get("observed_review"):paths.append(p["observed_review"]["observation"])
     bindings={f:shared.committed(f,source_commit) for f in paths}
     return {"recipe_family":"quadruped_existing_beast","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],
