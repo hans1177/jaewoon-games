@@ -13,17 +13,28 @@ var sway_c := 0.0
 var sway_t := 0.0
 
 
-## Only existing discovered zoology IDs with an exact live fishing model registration.
-## No fallback/surrogate, candidate directory scan, or separate GLB registry.
+## Existing discovered zoology IDs with exact live fishing or approved knowledge-only registration.
+## No fallback, surrogate, candidate folder scan, or fishing placement from the knowledge registry.
 static func marine_specimen_path(id: String) -> String:
 	if not GameState.discovered.has(id) or not id.begins_with("zoo_"): return ""
 	var k: Dictionary = load("res://scripts/knowledge.gd").node(id)
 	if str(k.get("disc", "")) != "zoology": return ""
 	var exact := id + "_original"
 	var active: Dictionary = load("res://scripts/fishing_view.gd").MODEL
-	if not active.values().has(exact): return ""
+	if not active.values().has(exact) and not _registered_knowledge_model(id, exact): return ""
 	var path := "res://assets/animals/%s.glb" % exact
 	return path if ResourceLoader.exists(path, "PackedScene") else ""
+
+static func _registered_knowledge_model(id: String, exact: String) -> bool:
+	var path := "res://data/native_knowledge_models.json"
+	if not FileAccess.file_exists(path): return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary or parsed.get("schema") != "sea-ledger-native-knowledge-model-registry-v1": return false
+	var models: Variant = parsed.get("models", {})
+	if not models is Dictionary: return false
+	var row: Variant = models.get(id, {})
+	if not row is Dictionary: return false
+	return row.get("asset") == exact and row.get("route") == "knowledge_only" and row.get("status") == "REGISTERED_EXACT" and str(row.get("candidate_sha256", "")).length() == 64 and str(row.get("registration_proof_sha256", "")).length() == 64
 
 func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false) -> bool:
 	var still := false
