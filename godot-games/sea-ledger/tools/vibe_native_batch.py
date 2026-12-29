@@ -136,6 +136,7 @@ def job_key(job,jobpath,source_commit):
                 key.update(turkey_geometry_candidate=True,geometry_implementation=source_sha("birds/turkey_native_mesh.py"),
                            reference_receipt_sha256=native.digest(receipt),motion_observation=source_sha("birds/turkey_motion_observation.json"),
                            geometry_dispatcher=source_sha("vibe_native_job.py"),native_motion_probe=source_sha("birds/turkey_native_motion.gd"),
+                           contact_repair_implementation=source_sha("birds/turkey_contact_repair.py"),
                            target_43_sha256=native.TURKEY_TARGET43_SHA if native.turkey_target43() else None,dependencies=dependency_identity())
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
@@ -195,6 +196,16 @@ def candidate_records(stage,receipt):
             for row in receipt["outputs"]:
                 if row.get("pre_repair_candidate"):
                     out.append((row["pre_repair_candidate"],row["pre_repair_sha256"]))
+            correction=receipt.get("native_contact_repair")
+            if correction:
+                if correction.get("attempts")!=1 or correction.get("production_activation") is not False or correction.get("visual_approval") is not False:
+                    raise ValueError("invalid bounded contact repair")
+                if sorted((x["lod"],x["source_sha256"]) for x in correction["outputs"])!=sorted((x["lod"],x["sha256"]) for x in receipt["outputs"]):
+                    raise ValueError("contact repair baseline mismatch")
+                for x in correction["outputs"]:
+                    out.append((x["candidate"],x["sha256"]))
+                for log in correction["native_43_motion_proof"]["logs"]:
+                    out.append((log["artifact"],log["sha256"]))
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family")=="turkey_rig_profile":
             data=native.read_json(p)

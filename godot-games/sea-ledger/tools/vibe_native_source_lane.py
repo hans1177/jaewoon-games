@@ -2,7 +2,7 @@
 """Existing common native source lane, exact canonical folder receipts and immutable HOLD memory.
 No AI provider, no new recurring schedule, no live asset copy, no token in producers.
 """
-import argparse,hashlib,json,os,re,subprocess,sys
+import argparse,hashlib,json,os,re,shutil,subprocess,sys
 from pathlib import Path
 import vibe_native_batch as batch
 import vibe_native_job as native
@@ -10,7 +10,12 @@ ROOT=native.ROOT
 GAME=native.GAME
 TARGET43=native.TURKEY_TARGET43_SHA
 PLANNED_DEPS={"numpy":"2.3.5","scipy":"1.17.0","Pillow":"13.0.0"}
-SCHEMA="sea-ledger-vibe-source-terminal-v1"
+SCHEMA="sea-ledger-vibe-source-terminal-v2"
+MAX_BLOB=8*1024*1024
+MAX_JOB_BYTES=16*1024*1024
+MAX_RUN_BYTES=32*1024*1024
+BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png)$")
+TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
@@ -19,7 +24,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
- "tools/birds/turkey_native_motion.gd","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",
+ "tools/birds/turkey_native_motion.gd","tools/birds/turkey_contact_repair.py","tools/fish/flat_ray_stage.py","tools/fish/flat_ray_generator.py",
  "tools/fish/flat_ray_motion_probe.gd","tools/fish/fish_gltf.py","tools/fish/swim_motion.py",
  "data/life.json","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json")}
 def git(*args):
@@ -51,7 +56,7 @@ def plan(out):
             if "dependencies" in identity:identity["dependencies"]=PLANNED_DEPS
             key=batch.h(batch.encoded(identity))
             rows.append({"key":key,"job":job["job"],"species":data["species"],"source_sha256":data["reference_sha256"],
-                         "terminal_name":"vibe-native-"+key+".json"})
+                         "terminal_name":"vibe-native-v2-"+key+".json"})
         except (ValueError,OSError,KeyError,subprocess.SubprocessError) as e:
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
@@ -62,7 +67,7 @@ def plan_read(path):
     if d.get("schema")!="sea-ledger-vibe-source-plan-v1" or d.get("source_commit")!=git("rev-parse","HEAD") or len(d.get("rows",[]))>batch.MAX_JOBS:
         raise ValueError("invalid source plan or checked-out source changed")
     for row in d["rows"]:
-        if not HEX.fullmatch(row["key"]) or row["terminal_name"]!="vibe-native-"+row["key"]+".json":
+        if not HEX.fullmatch(row["key"]) or row["terminal_name"]!="vibe-native-v2-"+row["key"]+".json":
             raise ValueError("invalid exact terminal name")
     return d
 def terminal_valid(row,p):
@@ -74,8 +79,36 @@ def terminal_valid(row,p):
             and d.get("production_activation") is False and d.get("visual_approval") is False
             and HEX.fullmatch(d.get("job_receipt_sha256","")) is not None
             and (d["status"]=="HOLD" or bool(d.get("candidate_sha256s")))
+            and manifest_valid(d)
             and all(HEX.fullmatch(x) for x in d.get("candidate_sha256s",[])))
     except (ValueError,OSError,TypeError,KeyError):return False
+def manifest_valid(d):
+    files=d.get("artifacts",[])
+    if not isinstance(files,list) or len(files)>20:return False
+    names=set();total=0;hashes=set()
+    for f in files:
+        if not isinstance(f,dict):return False
+        name=f.get("name","");m=BLOB.fullmatch(name)
+        if not m or m.group(1)!=f.get("sha256") or name in names:return False
+        n=f.get("bytes")
+        if type(n)!=int or not 0<n<=MAX_BLOB:return False
+        names.add(name);hashes.add(f["sha256"]);total+=n
+    return total<=MAX_JOB_BYTES and set(d.get("candidate_sha256s",[]))<=hashes and d.get("job_receipt_sha256") in hashes
+
+def matches_remote(item,record):
+    return (item.get("state")=="uploaded" and item.get("size")==record["bytes"]
+        and item.get("digest")=="sha256:"+record["sha256"])
+
+def collect_blob(out,path,expected,kind,rel):
+    if path.is_symlink() or not path.is_file() or native.digest(path)!=expected:raise ValueError("candidate bytes changed")
+    ext=path.suffix.lower()
+    if ext not in (".glb",".json",".log",".png") or not 0<path.stat().st_size<=MAX_BLOB:raise ValueError("candidate byte/type cap")
+    name="vibe-native-blob-"+expected+ext
+    dest=out/name
+    if not dest.exists():shutil.copyfile(path,dest)
+    if native.digest(dest)!=expected:raise ValueError("artifact digest mismatch")
+    return {"name":name,"sha256":expected,"bytes":dest.stat().st_size,"kind":kind,"source_artifact":rel}
+
 def gh(*args):
     # OAuth token provided by the workflow step only; never serialize it.
     out=subprocess.check_output(["gh",*args],timeout=45)
@@ -88,7 +121,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if re.fullmatch(r"vibe-native-[0-9a-f]{64}\.json",item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
@@ -104,9 +137,32 @@ def fetch(plan_path,receipt_dir,repo):
             if len(raw)!=item["size"] or item.get("digest")!="sha256:"+hashlib.sha256(raw).hexdigest():raise ValueError("remote hash mismatch")
             p=receipt_dir/name;p.write_bytes(raw)
             if not terminal_valid(row,p):raise ValueError("remote terminal identity mismatch")
+            manifest=native.read_json(p)
+            if any(not matches_remote(assets.get(f["name"],{}),f) for f in manifest["artifacts"]):
+                raise ValueError("candidate missing or remote digest mismatch")
         except (ValueError,OSError,subprocess.SubprocessError):
             (receipt_dir/(name+".invalid")).write_text("existing immutable receipt could not be verified; no duplicate execution")
-    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() for r in d["rows"])}
+    return {"remote_candidates":sum((receipt_dir/r["terminal_name"]).is_file() and not (receipt_dir/(r["terminal_name"]+".invalid")).exists() for r in d["rows"])}
+def restore(plan_path,receipts,out,repo):
+    """Materialize verified previous candidate bytes only in an external
+    workspace. This is a proof handoff, never a runtime asset copy."""
+    d=plan_read(plan_path);out=external(out);out.mkdir(exist_ok=False)
+    assets=release_inventory(repo);total=0;restored=[]
+    for row in d["rows"]:
+        p=receipts/row["terminal_name"]
+        if not p.exists():continue
+        if (receipts/(row["terminal_name"]+".invalid")).exists() or not terminal_valid(row,p):raise ValueError("invalid exact receipt")
+        record=native.read_json(p)
+        for f in record["artifacts"]:
+            name=f["name"];dest=out/name
+            if dest.exists():continue
+            item=assets.get(name,{})
+            if not matches_remote(item,f) or total+f["bytes"]>MAX_RUN_BYTES:raise ValueError("proof restoration cap or remote digest mismatch")
+            raw=gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(item["id"]))
+            if len(raw)!=f["bytes"] or hashlib.sha256(raw).hexdigest()!=f["sha256"]:raise ValueError("candidate download mismatch")
+            with dest.open("xb") as h:h.write(raw)
+            total+=f["bytes"];restored.append(name)
+    return {"restored":restored,"bytes":total,"production_activation":False}
 def select(plan_path,receipts,out):
     d=plan_read(plan_path);out=external(out);rows=[];decisions=[]
     for row in d["rows"]:
@@ -127,14 +183,14 @@ def adoption_decision(report):
     if report.get("source_semantics_verified") is not True:blockers.append("EXACT_SOURCE_SEMANTICS_NOT_VERIFIED")
     if report.get("native_render_verified") is not True:blockers.append("ACTUAL_NATIVE_RENDER_NOT_VERIFIED")
     if report.get("visual_approval") is not True:blockers.append("VISUAL_QUALITY_NOT_VERIFIED")
-    if report.get("native_43_motion_proof",{}).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":blockers.append("NATIVE43_MOTION_NOT_FULLY_VERIFIED")
+    if ((report.get("native_contact_repair") or {}).get("native_43_motion_proof") or report.get("native_43_motion_proof",{})).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":blockers.append("NATIVE43_MOTION_NOT_FULLY_VERIFIED")
     # No existing calibrated bird/ray positive visual publisher contract:
     # never turn supplied booleans into permission to copy an asset.
     blockers.append("INDEPENDENT_VERIFIED_BIRD_RAY_PROMOTION_CONTRACT_NOT_INSTALLED")
     return {"status":"HOLD","reasons":blockers,"production_activation":False,"visual_approval":False}
 def finish(plan_path,batch_path,history,out):
     d=plan_read(plan_path);doc=native.read_json(batch_path);history=external(history);out=external(out);out.mkdir(exist_ok=False)
-    rows={r["key"]:r for r in d["rows"]};made=[]
+    rows={r["key"]:r for r in d["rows"]};made=[];run_bytes=0
     for event in doc.get("results",[]):
         row=rows.get(event.get("key"))
         if not row or event.get("event")!="completed":continue
@@ -147,14 +203,30 @@ def finish(plan_path,batch_path,history,out):
         if status in ("REVIEW_HOLD","READY_FOR_NATIVE_VISUAL_REVIEW"):
             if not batch.reusable_artifacts(stage,report):continue
             output_hashes=[x["sha256"] for x in report.get("outputs",[]) if x.get("candidate")]
+            output_hashes.extend(x["sha256"] for x in (report.get("native_contact_repair") or {}).get("outputs",[]))
             if not output_hashes:continue
             status="REVIEW_HOLD"
         elif status=="HOLD" and report.get("retry_same_identity") is False:
             if "timeout" in str(report.get("reason","")).lower():continue
         else:continue
+        # Persist exact verified job receipt plus candidate/proof records, never
+        # an unlisted generated file or imported cache. Native renders must be
+        # explicitly present in the producer's verified candidate records.
+        paths=[(str(Path(event["job_receipt"]).name),event["job_receipt_sha256"],"job_receipt")]
+        if status=="REVIEW_HOLD":
+            paths.extend((rel,sha,"candidate_or_proof") for rel,sha in batch.candidate_records(stage,report))
+        artifacts={};job_bytes=0
+        for rel,expected,kind in paths:
+            path=batch.resolved_file(stage,rel)
+            name="vibe-native-blob-"+expected+path.suffix.lower()
+            if name in artifacts:continue
+            size=path.stat().st_size
+            if job_bytes+size>MAX_JOB_BYTES or run_bytes+size>MAX_RUN_BYTES:raise ValueError("durable native candidate byte cap")
+            f=collect_blob(out,path,expected,kind,rel);artifacts[name]=f
+            job_bytes+=size;run_bytes+=size
         record={"schema":SCHEMA,"key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
                 "source_commit":d["source_commit"],"status":status,"job_receipt_sha256":event["job_receipt_sha256"],
-                "candidate_sha256s":output_hashes,"reason":str(report.get("reason",""))[:500],"adoption":adoption_decision(report),
+                "candidate_sha256s":output_hashes,"artifacts":list(artifacts.values()),"reason":str(report.get("reason",""))[:500],"adoption":adoption_decision(report),
                 "production_activation":False,"visual_approval":False}
         p=out/row["terminal_name"];dump(p,record)
         if not terminal_valid(row,p):raise ValueError("terminal schema failed")
@@ -162,15 +234,33 @@ def finish(plan_path,batch_path,history,out):
     return {"terminal_receipts":made,"production_activation":False}
 def upload(out,repo):
     assets=release_inventory(repo);uploaded=[]
-    for p in sorted(out.glob("vibe-native-*.json")):
+    for p in sorted(out.glob("vibe-native-v2-*.json")):
         d=native.read_json(p);row={"key":d["key"],"source_sha256":d["source_sha256"],"species":d["species"]}
-        if p.name!="vibe-native-"+row["key"]+".json" or not terminal_valid(row,p):raise ValueError("unsafe terminal upload")
+        if p.name!="vibe-native-v2-"+row["key"]+".json" or not terminal_valid(row,p):raise ValueError("unsafe terminal upload")
+        # Artifact-first publication. A partial failure never publishes a
+        # terminal marker; retry can reuse already-uploaded exact blobs.
+        pending_blobs=[]
+        for f in d["artifacts"]:
+            blob=out/f["name"]
+            if blob.is_symlink() or not blob.is_file() or blob.stat().st_size!=f["bytes"] or native.digest(blob)!=f["sha256"]:
+                raise ValueError("local candidate digest mismatch")
+            prior=assets.get(f["name"])
+            if prior:
+                if not matches_remote(prior,f):raise ValueError("immutable candidate name conflict")
+                continue
+            pending_blobs.append(blob)
+        if pending_blobs:
+            gh("release","upload",TAG,*map(str,pending_blobs),"--repo",repo)
+            assets=release_inventory(repo)
+            if any(not matches_remote(assets.get(f["name"],{}),f) for f in d["artifacts"]):raise ValueError("candidate upload not verified")
+            uploaded.extend(x.name for x in pending_blobs)
         before=assets.get(p.name)
         if before:
-            if before.get("digest")!="sha256:"+native.digest(p):raise ValueError("immutable receipt name conflict")
+            if before.get("digest")!="sha256:"+native.digest(p) or before.get("size")!=p.stat().st_size or before.get("state")!="uploaded":raise ValueError("immutable receipt name conflict")
             continue
         gh("release","upload",TAG,str(p),"--repo",repo)
         uploaded.append(p.name)
+        assets=release_inventory(repo)
     if uploaded:
         checked=release_inventory(repo)
         for name in uploaded:
@@ -183,6 +273,7 @@ def main():
     r=sub.add_parser("relevant");r.add_argument("--before");r.add_argument("--after");r.add_argument("--scheduled",action="store_true")
     r=sub.add_parser("plan");r.add_argument("--out",type=Path,required=True)
     r=sub.add_parser("fetch");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--repo",required=True)
+    r=sub.add_parser("restore");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--out",type=Path,required=True);r.add_argument("--repo",required=True)
     r=sub.add_parser("select");r.add_argument("--plan",type=Path,required=True);r.add_argument("--receipts",type=Path,required=True);r.add_argument("--out",type=Path,required=True)
     r=sub.add_parser("finish");r.add_argument("--plan",type=Path,required=True);r.add_argument("--batch",type=Path,required=True);r.add_argument("--history",type=Path,required=True);r.add_argument("--out",type=Path,required=True)
     r=sub.add_parser("upload");r.add_argument("--out",type=Path,required=True);r.add_argument("--repo",required=True)
@@ -190,6 +281,7 @@ def main():
     if a.mode=="relevant":result={"relevant":a.scheduled or relevant(a.before,a.after)}
     elif a.mode=="plan":result=plan(a.out)
     elif a.mode=="fetch":result=fetch(a.plan,a.receipts,a.repo)
+    elif a.mode=="restore":result=restore(a.plan,a.receipts,a.out,a.repo)
     elif a.mode=="select":result=select(a.plan,a.receipts,a.out)
     elif a.mode=="finish":result=finish(a.plan,a.batch,a.history,a.out)
     else:result=upload(a.out,a.repo)
