@@ -1,0 +1,144 @@
+{
+  "mule": {
+    "source": "tools/beasts/references/mule_reference.png",
+    "receipt": "tools/beasts/references/mule_reference.png.receipt.json",
+    "source_sha256": "f5cd2c169fa6bdd03c5a68676c78e04b9c68917e7eb9e4c115f69296c5dd3281",
+    "source_git_blob": "b7d02140aa85b42cdbd25b07876f616bdb7eff25",
+    "source_receipt_git_blob": "239f3583b53746a52a22930b98d79ae929897d85",
+    "asset_id": "mule",
+    "runtime_slot": "port_traffic_and_country",
+    "source_dimensions": [
+      1536,
+      1024
+    ],
+    "side_crop": [
+      0,
+      0,
+      1090,
+      1024
+    ],
+    "front_crop": [
+      1100,
+      0,
+      1536,
+      455
+    ],
+    "rear_crop": [
+      1100,
+      455,
+      1536,
+      1024
+    ],
+    "side_fit_factor": 0.46,
+    "source_scale_anchor": {
+      "withers_y": 306,
+      "ground_y": 948,
+      "creative_height_m": 1.35
+    },
+    "head_tail_landmarks_pixels": {
+      "nose": [
+        67,
+        374
+      ],
+      "eye": [
+        171,
+        235
+      ],
+      "ear": [
+        208,
+        166
+      ],
+      "head": [
+        217,
+        254
+      ],
+      "neck2": [
+        280,
+        313
+      ],
+      "neck1": [
+        344,
+        404
+      ],
+      "tail1": [
+        967,
+        376
+      ],
+      "tail2": [
+        989,
+        460
+      ],
+      "tail3": [
+        1002,
+        553
+      ],
+      "tail4": [
+        1013,
+        665
+      ],
+      "tail5": [
+        1013,
+        800
+      ]
+    },
+    "ear_cut_polygon_pixels": [
+      [
+        129,
+        46
+      ],
+      [
+        229,
+        46
+      ],
+      [
+        235,
+        145
+      ],
+      [
+        219,
+        177
+      ],
+      [
+        195,
+        176
+      ],
+      [
+        147,
+        153
+      ]
+    ],
+    "ear_tip_y": 55,
+    "side_body_sample_x": [
+      500,
+      750
+    ],
+    "fixed_inferred_width_ratios": [
+      0.75,
+      0.52
+    ],
+    "profile": {
+      "earside": 0,
+      "ear": 1.65,
+      "fur": 0.25,
+      "mane": 2.4,
+      "tailfur": 2.7,
+      "tailr": 0.42,
+      "mw": 1.1,
+      "reach": 1.45,
+      "tris": 9000
+    },
+    "required_clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "triangle_budget": 12000,
+    "joints": 39,
+    "notes": "Mule equid single hoof only, no camel/toed padded feet or antelope horns; source side overlap means mirrored far legs inferred. Existing four-leg producer plus measured individual rear leg and front/rear gross width. Creative scale, hidden dorsal and underside not observed.",
+    "max_body_width_ratio": 0.8,
+    "repair_basis": "Measured gross width candidate remained unresolved topology; one conservative width cap based on earlier exact source test yielded closed body with narrow index-only repair. Re-evaluate exact candidate, no automatic positive approval."
+  }
+}

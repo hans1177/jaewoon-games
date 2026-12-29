@@ -19,7 +19,7 @@ func run():
 	var actual_load=instance is Node3D
 	var alias_required=asset_only and id=="zoo_leopard"
 	var alias_verified=false
-	if alias_required and instance!=null:
+	if asset_only and instance!=null:
 		for player in instance.find_children("*","AnimationPlayer",true,false):
 			if player.has_animation("sit") and player.has_animation("sit_rest"):
 				var looped=player.get_animation("sit_rest")

@@ -10,7 +10,7 @@ sys.path.insert(0,str(GAME/"tools"))
 import vibe_native_job as native
 from fish import flat_ray_stage as shared
 PROFILES=json.loads(Path(__file__).with_name("quadruped_family_profiles.json").read_text())
-SUPPORTED=frozenset(PROFILES)
+SUPPORTED=frozenset(k for k,p in PROFILES.items() if not p.get("source_hold"))
 EXTRA_PINS={"fast-simplification":"0.2.0","scikit-image":"0.26.0"}
 def asset_key(species):
     if species not in SUPPORTED:raise ValueError("unsupported quadruped profile")
@@ -27,19 +27,30 @@ def identity(job,jobpath,source_commit):
     src=shared.committed(rel,source_commit);rc=shared.committed(receipt,source_commit);d=read(receipt)
     if (ref!=(GAME/rel).resolve() or src!={"blob":p["source_git_blob"],"sha256":p["source_sha256"]} or rc["blob"]!=p["source_receipt_git_blob"] or d.get("schema")!="sea-ledger-beast-reference-intake-v1" or d.get("platform")!="godot" or d.get("species")!=species
         or d.get("reference")!=ref.name or d.get("reference_sha256")!=src["sha256"] or d.get("reference_git_blob")!=src["blob"] or d.get("bytes")!=ref.stat().st_size
-        or d.get("reference_origin")!="generated_original_composite" or d.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or d.get("status")!="SOURCE_ONLY_HOLD"
+        or d.get("reference_origin")!=p.get("source_origin","generated_original_composite") or d.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or d.get("status")!="SOURCE_ONLY_HOLD"
         or job.get("reference_proof")!="source_receipt_sha256:"+rc["sha256"] or job.get("reference_receipt_sha256")!=rc["sha256"]
         or d.get("layout",{}).get("kind")!="quadruped_side_front_rear"
-        or any(d.get(k) is not False for k in ("source_semantics_verified","geometry_produced","rig_generated","native_render_verified","visual_approval","production_activation"))):raise ValueError("exact composite source receipt mismatch")
+        or any(d.get(k) is not False for k in ("source_semantics_verified","geometry_produced","rig_generated","native_render_verified","visual_approval","production_activation"))):raise ValueError("exact source receipt mismatch")
     im=d.get("image",{})
     if im.get("format")!="PNG" or im.get("mode")!="RGB" or im.get("alpha") is not False or im.get("width")!=im.get("height") or not isinstance(im.get("width"),int):raise ValueError("square RGB source required")
     life=read("data/life.json").get("species",{})
-    if life.get(species,{}).get("key")!=p["life_key"]:raise ValueError("canonical Life identity missing")
-    for path in ("assets/beasts/"+species+".glb","assets/animals/zoo_"+species+"_original.glb","assets/animals/"+species+".glb"):
+    if life.get(p.get("life_species",species),{}).get("key")!=p["life_key"]:raise ValueError("canonical Life identity missing")
+    fresh=p.get("independent_review_only") is True
+    current_paths=["assets/animals/"+p["asset_id"]+"_original.glb","assets/animals/"+p["asset_id"]+".glb"]
+    if not fresh:current_paths.extend(["assets/beasts/"+species+".glb","assets/animals/"+species+".glb"])
+    for path in current_paths:
         if (GAME/path).exists() or shared.git("ls-tree",source_commit,"--","godot-games/sea-ledger/"+path):raise ValueError("existing exact model preserved")
+    if fresh:
+        old=p["preserve_legacy"]
+        if old["path"]!="assets/beasts/"+p["life_species"]+".glb" or shared.git("rev-parse",source_commit+":godot-games/sea-ledger/"+old["path"])!=old["git_blob"]:
+            raise ValueError("existing legacy source identity changed")
+        if d.get("provenance",{}).get("independent_of_legacy_roblox") is not True or p.get("source_origin")!="generated_original":
+            raise ValueError("fresh independent Godot source required")
     paths=["tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/fish/flat_ray_stage.py","data/life.json","scripts/beast.gd","shaders/beast_fur.gdshader"]
     parents=d.get("parents",[])
-    if not isinstance(parents,list) or len(parents) not in (2,3):raise ValueError("exact two-view or corrected three-parent composite required")
+    if fresh:
+        if parents:raise ValueError("fresh original must not reuse old parent source")
+    elif not isinstance(parents,list) or len(parents) not in (2,3):raise ValueError("exact two-view or corrected three-parent composite required")
     seen=set()
     for row in parents:
         raw=row.get("path","");rp=row.get("receipt_path","")
@@ -59,7 +70,7 @@ def identity(job,jobpath,source_commit):
         old=read(rp)
         if old.get("species")!=species or old.get("reference_sha256")!=actual["sha256"] or old.get("reference_git_blob")!=actual["blob"]:raise ValueError("archived prior receipt mismatch")
         paths.extend([raw,rp])
-    paths.append(p["observed_review"]["observation"])
+    if p.get("observed_review"):paths.append(p["observed_review"]["observation"])
     bindings={f:shared.committed(f,source_commit) for f in paths}
     return {"recipe_family":"quadruped_existing_beast","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],
             "implementation":bindings["tools/beasts/quadruped_family_stage.py"]["sha256"],"recipe_sources":bindings,
@@ -186,12 +197,13 @@ def embed_skin(original,skin,metadata,out):
 def intended_open_layout(species,source_sha,actual,repair,skin_sha):
     """Exact reviewed closed body plus distinct legacy open extras; not a
     claim of anatomical/material equivalence or closed whole-model topology."""
-    p=PROFILES[species];obs=p["observed_review"];top=actual["topology"];parts=top["primitives"]
+    p=PROFILES[species];obs=p.get("observed_review");top=actual["topology"];parts=top["primitives"]
+    if not obs:return False
     if (source_sha!=p["source_sha256"] or skin_sha!=obs["source_skin_sha256"]
         or actual["triangles"]!=obs["triangles"] or actual["joints"]!=p["joints"] or len(actual["clips"])!=obs["clips"]
         or len(parts)!=len(obs["parts"]) or any(top[k] for k in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))
         or top["welded_boundary_edges"]!=sum(x["boundary"] for x in obs["parts"])
-        or not isinstance(repair,dict) or repair.get("status")!="MICRO_BODY_INDEX_REPAIR" or repair.get("vertex_arrays_unchanged") is not True
+        or not isinstance(repair,dict) or repair.get("status")!=obs.get("body_repair_status","MICRO_BODY_INDEX_REPAIR") or repair.get("vertex_arrays_unchanged") is not True
         or repair.get("before")!=obs["body_repair_before"] or repair.get("after")!=obs["body_repair_after"]):
         return False
     return all(a["mesh"]==b["mesh"] and a["primitive"]==0 and a["triangles"]==b["triangles"] and a["welded_boundary_edges"]==b["boundary"]
@@ -205,12 +217,14 @@ def produce(reference,stage,species):
         if actual_deps[n]!=v:raise ValueError("exact existing quadruped dependency mismatch: "+n)
     stage.mkdir(exist_ok=False);legacy=stage/"legacy";legacy.mkdir()
     # Existing exact maker CLI, no independent geometry implementation.
-    result=subprocess.run([sys.executable,str(GAME/"tools/beasts/beast.py"),p["maker_arg"],str(legacy),str(reference)],capture_output=True,text=True,timeout=780)
+    args=[sys.executable,str(GAME/"tools/beasts/beast.py"),p["maker_arg"],str(legacy),str(reference)]
+    if p["maker_arg"]=="source_family":args.append(species)
+    result=subprocess.run(args,capture_output=True,text=True,timeout=780)
     (stage/"producer.log").write_text(result.stdout+"\n"+result.stderr)
     if result.returncode:raise ValueError("existing beast maker refused source, inspect exact producer log")
     original=legacy/(species+".glb");skin=legacy/(species+"_skin.jpg");meta=legacy/"beasts.json"
     if not all(x.is_file() for x in (original,skin,meta)):raise ValueError("existing maker output incomplete")
-    data=native.read_json(meta)[species];candidate=stage/("zoo_"+species+"_original.glb")
+    data=native.read_json(meta)[species];candidate=stage/(p["asset_id"]+"_original.glb")
     body_repair=embed_skin(original,skin,data,candidate)
     a=native.actual_glb(candidate)
     required={"idle","walk","run","die"}
