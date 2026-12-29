@@ -1,0 +1,299 @@
+{
+  "attempts": [
+    {
+      "actual_blender_render_sha256s": [
+        "690a36d8ea22502edda1e52ea41591c3d2d8213123deb124010aad7c2137f0ce",
+        "52fdb5fc40979bd3c65757817138a9b211e4b3e5f1783f68f536c18b55d4cf27"
+      ],
+      "attempt": "dorsal_recipe",
+      "outputs": [
+        {
+          "lod": "pc",
+          "sha256": "a8590ae77f9c813b74168da9ee6c791e08a3c436a11c647093f3590706bbcac5",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8665585987946621,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7393465541345208,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8177079610778137,
+              "major_candidate_components": 1
+            }
+          }
+        },
+        {
+          "lod": "mobile",
+          "sha256": "3a3b1e9b467a020385feb2b26fc09eedfc8a45133c53feac3fb1228332387465",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8626690499477252,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7306066097161101,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8084532052884836,
+              "major_candidate_components": 1
+            }
+          }
+        }
+      ],
+      "reason": "BASELINE_VISIBLE_WING_ROOT_SEAM_AND_TAIL_COMB"
+    },
+    {
+      "actual_blender_render_sha256s": [
+        "9c502c55690275db8b41a9f0623d3fb2d61f70d92efcb43cda12b00995af4075",
+        "3e8e12f9e20259ad8611601d5221e99c83ffb72e80fead99d16bb3e17c086785"
+      ],
+      "attempt": "seam_repair",
+      "outputs": [
+        {
+          "lod": "pc",
+          "sha256": "ffc89a407375e755488473ca255946ec373571ccb30b15bf9c09aa710bcab534",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8665585987946621,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7578465022469127,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8169568833130105,
+              "major_candidate_components": 1
+            }
+          }
+        },
+        {
+          "lod": "mobile",
+          "sha256": "ed9036250801071c99ccfbb3e27398985d569107103cd2d2f48f3d647cc3aa0b",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8626690499477252,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7492610227091704,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8078350788810817,
+              "major_candidate_components": 1
+            }
+          }
+        }
+      ],
+      "reason": "REJECTED_FOLDED_VANE_COLLAPSE"
+    },
+    {
+      "actual_blender_render_sha256s": [
+        "288835d1f9db28fe5c1dbaa865314a2e887ba350c9d7bd608b3132cd4b52727d",
+        "e405e7000ed5f2d558c8185d44e129a3ebe495ab91a26959c74abc8650fa50de"
+      ],
+      "attempt": "seam_repair2",
+      "outputs": [
+        {
+          "lod": "pc",
+          "sha256": "64e50fd945a6aebc3649b1f29e730af67fa0d19340951d71a8b27c0fb4aa2695",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8665585987946621,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7596041289773332,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8090506539711791,
+              "major_candidate_components": 1
+            }
+          }
+        },
+        {
+          "lod": "mobile",
+          "sha256": "dfa43a3f0f03d2d23c457507d71ff06fd4db9ca11fc87f3900805a0b1e86c37c",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8626690499477252,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7503635912170551,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8011527819687306,
+              "major_candidate_components": 1
+            }
+          }
+        }
+      ],
+      "reason": "REJECTED_SIDE_TAIL_FLATTENED"
+    },
+    {
+      "actual_blender_render_sha256s": [
+        "e3d0625c83487f09a8fa075874e718e24b8aaa6df601210d25619fb9da92b8a8",
+        "e8565268279fb826609bfcc67c94266d6786419f038feda3e0a54772798caac6"
+      ],
+      "attempt": "seam_repair3",
+      "outputs": [
+        {
+          "lod": "pc",
+          "sha256": "19cd260a4d4b4a19d0929faab9a0d4543399c7f7ea3b9a11e5e1ea2a5711a831",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8665585987946621,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7596041289773332,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.824305715528936,
+              "major_candidate_components": 1
+            }
+          }
+        },
+        {
+          "lod": "mobile",
+          "sha256": "d80b44e3d200e64b725b7e4fbf699698c044601ac83c1afec01b2eb918b7ed2f",
+          "source_projection_metrics": {
+            "dorsal_deployed": {
+              "iou": 0.8626690499477252,
+              "major_candidate_components": 1
+            },
+            "front_folded": {
+              "iou": 0.7503635912170551,
+              "major_candidate_components": 1
+            },
+            "side_folded": {
+              "iou": 0.8146036097316484,
+              "major_candidate_components": 1
+            }
+          }
+        }
+      ],
+      "reason": "REVIEW_HOLD_WING_ROOT_IMPROVED_TAIL_GAPS_REMAIN"
+    }
+  ],
+  "baseline_recipe": "c4d8d7c7515b47dc2c29504f895f83b881dd71dd",
+  "final_actual_job_receipt_sha256": "10489226826089c91c03f98f34557856b1f19b62066fe536a7ef64ec6685cf03",
+  "native_43_contact_repair": {
+    "attempts": 1,
+    "native_43_motion_proof": {
+      "engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+      "import_profile": {
+        "animation_fps": 60,
+        "generate_lods": false,
+        "remove_immutable_tracks": false
+      },
+      "logs": [
+        {
+          "artifact": "turkey_geometry_stage/native_contact_v2/import_43.log",
+          "exit_code": 0,
+          "sha256": "ddf4cf8a312ad31d06ecd1eee96129585ca32dae1835ef2eb594a73ffee8e937"
+        },
+        {
+          "artifact": "turkey_geometry_stage/native_contact_v2/motion_43.log",
+          "exit_code": 0,
+          "sha256": "1628c72df1895a8faebf3f89d2ff37790bcdd31c036a8e6c29fc085878128de3"
+        }
+      ],
+      "metrics": [
+        {
+          "asset": "turkey",
+          "gait": {
+            "Run": {
+              "max_adjacent_stance_slide_m": 0.00059717777185142,
+              "min_toe_y_m": -0.00014998298138,
+              "nominal_root_speed_m_s": 1.10398856012004
+            },
+            "Walk": {
+              "max_adjacent_stance_slide_m": 0.000655870826449245,
+              "min_toe_y_m": -0.00015005748719,
+              "nominal_root_speed_m_s": 0.384024595012698
+            }
+          },
+          "idle_span": 0.273848086595535,
+          "joints": 79,
+          "skinned_meshes": 4
+        },
+        {
+          "asset": "turkey_mobile",
+          "gait": {
+            "Run": {
+              "max_adjacent_stance_slide_m": 0.00059717777185142,
+              "min_toe_y_m": -0.00014998298138,
+              "nominal_root_speed_m_s": 1.10398856012004
+            },
+            "Walk": {
+              "max_adjacent_stance_slide_m": 0.000655870826449245,
+              "min_toe_y_m": -0.00015005748719,
+              "nominal_root_speed_m_s": 0.384024595012698
+            }
+          },
+          "idle_span": 0.273848086595535,
+          "joints": 79,
+          "skinned_meshes": 4
+        }
+      ],
+      "native_render_verified": false,
+      "production_activation": false,
+      "status": "NATIVE43_TECHNICAL_MOTION_PASS",
+      "visual_approval": false
+    },
+    "original_motion_proof_sha256s": [
+      "ddf4cf8a312ad31d06ecd1eee96129585ca32dae1835ef2eb594a73ffee8e937",
+      "1e96f78a64f34a515ed3b4b9c5120323e7a587184d5fd445d90a762b91131711"
+    ],
+    "outputs": [
+      {
+        "candidate": "turkey_geometry_stage/native_contact_v2/turkey.glb",
+        "candidate_sha256": "aacba6fa90112ec9ad0d6f0516be3a64ab8d24c2660658763c4020274b6d4723",
+        "lod": "pc",
+        "production_activation": false,
+        "root_shift_m": {
+          "Run": 0.00047735658139,
+          "Walk": 0.00148522642106
+        },
+        "scope": "EXACT_WALK_RUN_ROOT_TRANSLATION_ONLY",
+        "sha256": "aacba6fa90112ec9ad0d6f0516be3a64ab8d24c2660658763c4020274b6d4723",
+        "source_sha256": "19cd260a4d4b4a19d0929faab9a0d4543399c7f7ea3b9a11e5e1ea2a5711a831",
+        "visual_approval": false
+      },
+      {
+        "candidate": "turkey_geometry_stage/native_contact_v2/turkey_mobile.glb",
+        "candidate_sha256": "344f88e240a01e607649dd3c60f4341093334f5ad65cd36e77f4fb64a44eab7b",
+        "lod": "mobile",
+        "production_activation": false,
+        "root_shift_m": {
+          "Run": 0.00047735658139,
+          "Walk": 0.00148522642106
+        },
+        "scope": "EXACT_WALK_RUN_ROOT_TRANSLATION_ONLY",
+        "sha256": "344f88e240a01e607649dd3c60f4341093334f5ad65cd36e77f4fb64a44eab7b",
+        "source_sha256": "d80b44e3d200e64b725b7e4fbf699698c044601ac83c1afec01b2eb918b7ed2f",
+        "visual_approval": false
+      }
+    ],
+    "production_activation": false,
+    "status": "NATIVE43_TECHNICAL_MOTION_PASS",
+    "visual_approval": false
+  },
+  "native_renderer_verified": false,
+  "observed_defect": "visible shoulder root seam and narrow mechanical tail; dorsal texture bleeding into upright neck",
+  "production_activation": false,
+  "repair_scope": "source envelope folded wing, preserve vane cross section, tapered source-side layered tail, retain exact deployed dorsal target and gait skeleton",
+  "schema": "sea-ledger-turkey-envelope-repair-observation-v1",
+  "source_sha256": "1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24",
+  "visual_approval": false
+}
