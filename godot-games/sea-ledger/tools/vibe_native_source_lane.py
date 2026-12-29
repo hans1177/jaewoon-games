@@ -144,12 +144,15 @@ def discover_land_sources(commit):
             if (data.get("schema")!="sea-ledger-beast-reference-intake-v1" or data.get("platform")!="godot"
                 or data.get("species")!=sp or data.get("reference")!=row["source"] or data.get("reference_git_blob")!=blob
                 or data.get("bytes")!=n or not HEX.fullmatch(data.get("reference_sha256",""))
+                or data.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or data.get("status")!="SOURCE_ONLY_HOLD"
+                or data.get("layout",{}).get("kind") not in ("quadruped_side_front_rear","quadruped_side_front_dorsal")
                 or data.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
                 or any(data.get(k) is not False for k in ("visual_approval","production_activation"))):
                 raise ValueError("LAND_SOURCE_RECEIPT_IDENTITY_HOLD")
-            mapping=data.get("canonical_mapping") or {};card=mapping.get("card_id")
+            mapping=data.get("canonical_mapping") or {};card=mapping.get("card_id") or data.get("target_asset_key")
+            if card==sp and card not in knowledge:card=None
             if mapping.get("runtime_key") not in (None,sp):raise ValueError("LAND_RUNTIME_MAPPING_MISMATCH")
-            if card is not None and (not isinstance(card,str) or card not in knowledge or not (card=="zoo_"+sp or card.endswith("_"+sp))):
+            if card is not None and (not isinstance(card,str) or card not in knowledge or not (card==sp or card=="zoo_"+sp or card.endswith("_"+sp))):
                 raise ValueError("LAND_CARD_MAPPING_MISMATCH")
             if card is None and "zoo_"+sp in knowledge:card="zoo_"+sp
             if sp not in life and not card:raise ValueError("LAND_CANONICAL_SLOT_NOT_PROVEN")
