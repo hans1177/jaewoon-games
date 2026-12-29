@@ -1,0 +1,120 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "guineafowl",
+  "reference": "guineafowl_reference.png",
+  "reference_sha256": "18688921c76ea987479399a68daa964ac7960b49c759a7cf8429a125326d310a",
+  "reference_git_blob": "3451eb930264fc31dc6bc30f1e1be7fe4464a445",
+  "bytes": 2868868,
+  "image": {
+    "format": "PNG",
+    "width": 2304,
+    "height": 2150,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in ImageGen for original prior side and new source-conditioned missing front+dorsal only; deterministic assembly",
+    "existing_game_species": "guineafowl / Animals/guinea_fowl conceptual identity / 뿔닭 / 18 common ports",
+    "taxon": "Numida meleagris adult, sex not inferred",
+    "side_source": {
+      "path": "tools/beasts/ref/guineafowl_side.png",
+      "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+      "source_pr": 22260,
+      "sha256": "2bdd1651f3899fcc6713711a486eee0880116040a399ad3b3f7a377b9ce578fb",
+      "git_blob": "ca53b57c3c856b0238a0df6c4abdbea9a3657f12",
+      "bytes": 821493,
+      "orientation": "right-facing, exact original raw preserved"
+    },
+    "supplement_source": {
+      "path": "tools/birds/references/guineafowl_front_dorsal_reference.png",
+      "sha256": "ed49afd7352dbf10d2ccbef77aa81807d73da8f0e8ee1514dfb10036017763a5",
+      "git_blob": "9392fb4b4bf3c59b15daf78cd02801c1f115509a",
+      "bytes": 2249656,
+      "orientation": "front and spread-wing dorsal, parent side visual conditioning, independent original, no regenerated side"
+    },
+    "assembly": {
+      "canvas": [
+        2304,
+        2150
+      ],
+      "background_rgb": [
+        200,
+        200,
+        200
+      ],
+      "side_mirror": "horizontal flip, paste full 1024×1024 raw at [0,500]",
+      "front_crop": [
+        0,
+        0,
+        490,
+        1024
+      ],
+      "front_paste": [
+        1240,
+        0
+      ],
+      "dorsal_crop": [
+        490,
+        0,
+        1536,
+        1024
+      ],
+      "dorsal_paste": [
+        1200,
+        1100
+      ],
+      "interpolation": "none; no scaling or recoloring",
+      "generator": "Pillow lossless RGB PNG assembly; exact raw retained"
+    },
+    "previous_source_recovery": "Earlier pilot #22614/#22616 three-view raw SHA acf13c07... not in existing PR, cloud source filename/hash search or Library search; do not claim replacement of that candidate. This assembly uses exact extant #22260 side."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "composite native pixels, bbox xyxy, right/bottom exclusive",
+    "foreground_method": "Existing turkey_native_mesh.read_source: light neutral median border, max difference >35, binary closing iterations3, 3 components >1.5%, view order validated. Source layout only.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          56,
+          558,
+          967,
+          1465
+        ],
+        "pixels": 313384
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1319,
+          53,
+          1701,
+          959
+        ],
+        "pixels": 171023
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1230,
+          1124,
+          2203,
+          2083
+        ],
+        "pixels": 341457
+      }
+    ],
+    "limit": "Inferred source-conditioned new views do not certify real dimensions, feather anatomy or bilateral symmetry. Side was right-facing and mirrored explicitly. Vertical scale differs across source views. Guineafowl compact vs pheasant long tail require independent profiles. No turkey or duck substitute."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
