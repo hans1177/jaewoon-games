@@ -99,6 +99,12 @@ def job_key(job,jobpath,source_commit):
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
         if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
+        elif species=="turkey":
+            life_file=GAME/"data/life.json";life=native.read_json(life_file)
+            if species not in life["species"] or not any(species in port.get(field,[]) for port in life["ports"].values() for field in ("common","rare")):
+                raise ValueError("turkey is not an existing canonical hunting slot")
+            key.update(implementation=source_sha("birds/galliform_turkey.py"),layout_scorer=source_sha("char_sheet_score.py"),
+                       hunting_catalog_sha256=native.digest(life_file))
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
@@ -144,6 +150,14 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
+        if receipt.get("recipe_family")=="turkey_rig_profile":
+            data=native.read_json(p)
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-turkey-rig-profile-v1"
+                or data.get("status")!="SOURCE_BOUND_RECIPE_ONLY_HOLD" or data.get("source_sha256")!=receipt.get("reference_sha256")
+                or any(data.get(k) is not False for k in ("geometry_produced","native_render_verified","visual_approval","production_activation"))):
+                raise ValueError("turkey review-only recipe identity mismatch")
+            # Deduplicate exact recipe-only bytes, never treat a JSON as a GLB.
+            out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe","").endswith("vibe_active_stage.py"):
             for row in native.read_json(p).get("rows",[]):
                 if row.get("candidate"):out.append(((p.parent/row["candidate"]).relative_to(stage).as_posix(),row["output_sha256"]))
