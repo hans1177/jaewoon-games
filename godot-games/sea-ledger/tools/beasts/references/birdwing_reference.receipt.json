@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "birdwing",
+  "canonical_knowledge_card": "pac_birdwing",
+  "animal_family": "insect",
+  "reference": "birdwing_reference.png",
+  "reference_sha256": "8f391836d5be7fe6168da03fe1a8cac3ca950ad11b359f14be38d36d60c07c2a",
+  "reference_git_blob": "22fe2779ed95760777f59dc4836f1a2ecf23d123",
+  "bytes": 1889531,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Ornithoptera-type tropical birdwing representative",
+    "existing_game_species": "canonical Zoology card pac_birdwing; no hunting placement asserted",
+    "canonical_knowledge_card": "pac_birdwing",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "insect_dorsal_ventral_side",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "dorsal",
+        "region": "left"
+      },
+      {
+        "view": "ventral",
+        "region": "middle"
+      },
+      {
+        "view": "side",
+        "region": "right"
+      }
+    ],
+    "limit": "Side view shows folded/upturned wings unlike spread panels; leg occlusion and exact six-leg identity need verification."
+  },
+  "visual_observation": "Distinct black-green dorsal and yellow-green underside wing patterns, two antennae, separate lateral view, abdomen/wing surfaces clear.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
