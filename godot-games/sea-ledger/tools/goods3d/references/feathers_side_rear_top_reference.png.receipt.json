@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "feathers",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_side_rear_top_trade_good_reference",
+  "source_path": "tools/goods3d/references/feathers_side_rear_top_reference.png",
+  "source_sha256": "eceb19ad686bf3ecda6a37927a5af180dcc0594a3999b881cbcff01c4ed87a6a",
+  "source_git_blob": "687d231f278f50f24f3ef22c392d0c9fd53630e1",
+  "source_bytes": 1873141,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1849418,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "pinned_source_commit": "1b03b7085eb26670806c08fa25ad618a8fcc57cd",
+  "existing_runtime": {
+    "model_path": "assets/goods3d_glb/feathers.glb",
+    "model_git_blob": "34c8ab5125c4c79027ce8ae7df7740382509badd",
+    "model_bytes": 201064,
+    "legacy_meta_path": "assets/goods3d_glb/feathers.json",
+    "legacy_meta_git_blob": "17ec938e0a0acf7b467b815e41e993f7aa66c317",
+    "legacy_recipe": "stabilityai/TripoSR (MIT)",
+    "legacy_front_iou": 0.5185,
+    "archived_input_art_name": "feathers.png",
+    "archived_input_art_sha256": "6a92f3b1d55c36b49aa8bcf62da929f4481a5cdec11ef2ff3998f11388e5acf2",
+    "archived_input_matches_conditioning_icon": false,
+    "archived_input_note": "Meta records different original input SHA; that exact high-resolution source not available at committed Godot goods_hd path. Not fetched from Roblox; current exact Godot display icon and adopted model thumbnail used as visual conditioning only."
+  },
+  "conditioned_on": [
+    {
+      "path": "assets/goods/feathers.png",
+      "sha256": "e90e17bd8891285c880f2d4cbe4f638add63cbba3ce8ff87b778d921ef33d652",
+      "git_blob": "c8bf4b0d66ce64ce7b06394c9d7650435f93ac3f",
+      "dimensions": [
+        128,
+        128
+      ],
+      "role": "current Godot display icon"
+    },
+    {
+      "path": "assets/goods3d_ai/feathers.png",
+      "sha256": "baaa9dfd8588eb8f8d75d7021253d239e2d59560c009cacb8e6d3fae98abad6b",
+      "git_blob": "2180d184e697ddfbc28e7fc4242acc5da08e6c0c",
+      "dimensions": [
+        192,
+        192
+      ],
+      "role": "current adopted Godot native thumbnail"
+    }
+  ],
+  "view_layout": {
+    "left": "side_or_edge",
+    "center": "reverse_or_broad_opposite",
+    "right": "top_oblique"
+  },
+  "notes": "Two crossed cream and charcoal feathers, thin left edge, broad opposite center, oblique right. Shafts and vane texture preserved; fine barb positions inferred, not baked geometry proof.",
+  "source_integrity_boundary": "Actual generated output visually inspected; PNG byte hash, complete chunk CRCs and header validated. Hidden surfaces are creative inference, not measured native geometry. No asset, icon or live route change."
+}
