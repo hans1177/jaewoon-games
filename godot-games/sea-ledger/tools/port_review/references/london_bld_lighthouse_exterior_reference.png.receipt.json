@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "london_bld_lighthouse",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "existing_landmark_exterior_front_side_rear_reference",
+  "source_path": "tools/port_review/references/london_bld_lighthouse_exterior_reference.png",
+  "source_sha256": "13352ee6062ff59ff50f6ab0c32d8fdfb45c547dd40102124aecf974af6778f7",
+  "source_git_blob": "497cc91802948b267f0bf036a00ae9b42a51d12b",
+  "source_bytes": 1376491,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1354541,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "existing_runtime": {
+    "port": null,
+    "placement": "existing fallback when kit.landmark is absent; port_center+(118,top,4), yaw0, target_size40",
+    "model_path": "assets/shared/town/london_bld_lighthouse.glb",
+    "model_provenance": "Legacy build-time shared source route; no committed Godot GLB copy, not fetched or recopied; current active route untouched",
+    "pinned_source_commit": "8b2780876ada3378d28136bca62bf4dce101fd7d",
+    "consumer": {
+      "path": "scripts/main.gd",
+      "git_blob": "aff98377e9bd3e6d92d11aa542da68288c1f54cc"
+    },
+    "kit": {
+      "path": "data/port_kits.json",
+      "git_blob": "ef73d5adb35da38c8503b76f4718d6633f731dab"
+    },
+    "asset_manifest": {
+      "path": "asset_manifest.json",
+      "git_blob": "c87cdcc7f42c84e25ba3414180017f9725830fc7"
+    },
+    "era_data": {
+      "path": "data/port_eras_1517.json",
+      "git_blob": "1b66a387cd17a84812e6560d54ee965cbe2b89aa"
+    },
+    "new_placement": false
+  },
+  "conditioned_on": [
+    {
+      "path": "docs/a7_ports4.jpg",
+      "sha256": "d7b65697e7d1f7d3f360d4756dd8a5436bac39da8482ccdf081daa7faddabd68",
+      "git_blob": "1c9c8f25b1fbe0f9f58adc6dbedb48d401d7a5fc",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "observed_region": "far-right tall pale beacon with green crown visible in both lower Nagasaki/Havana quadrants"
+    }
+  ],
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear"
+  },
+  "notes": "Tall angular tapered pale stone shaft, modest base and patinated green open crown reflect existing visible silhouette. Door, window pattern and material seams inferred; no lamp mechanism or named historical site claimed. Fallback shared ID preserved; no new placement. Godot screenshot is existing historical repository preview, not fresh exact current model render; appearance continuity inferred from current unchanged binding and screenshot only. Source-only; hidden footprint, roof, underside, material history and exact native geometry unverified.",
+  "source_integrity_boundary": "Actual generated render visually inspected; PNG exact byte hash, header and all chunk CRCs verified. No native model, code, test, game replacement or terrain work."
+}
