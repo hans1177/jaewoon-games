@@ -17,6 +17,7 @@ d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtem
 slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
 subs = d['subjects']; ITEM = d.get('kind') == 'item'
 CREATURE = d.get('layout') == 'side_front_rear'
+AUTO = CREATURE and os.getenv('VIBE_AUTO') == '1'
 if CREATURE:
     from pathlib import Path
     if score is not None: from char_sheet_score import creature_score
@@ -53,6 +54,7 @@ if CREATURE:
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('pending='+str(bool(subs)).lower(),file=f)
             print('leopard='+str(any(r.get('bake')=='leopard' for r in bake)).lower(),file=f)
+            print('planned_subjects='+str(min(len(subs),d['per_run'])),file=f)
         sys.exit(0)
     if score is None: raise SystemExit('원화 검사 도구 설치 필요')
     print('VIBE_MISSING',len(subs),'of',len(d['subjects']),flush=True)
@@ -67,18 +69,44 @@ else:
     pick = list({x['id']: x for x in pick}.values())
 budget = float(os.environ.get('CHAR_BUDGET_SEC', '3000')); t0 = time.time()
 left = lambda: budget - (time.time() - t0)
+# Local image inference has no per-request provider quota. The runner and subject
+# deadlines still bound time. No second image provider is configured/verified.
+subject_deadline = float('inf')
+draw_events = []
+runtime_unavailable = False
 
 
 def draw(prompt, seed, w, h, png, init=None):
     cmd = [cli, '--diffusion-model', os.path.join(mdir, 'dit.gguf'), '--llm', os.path.join(mdir, 'llm.gguf'), '--vae', os.path.join(mdir, 'vae.safetensors'),
            '-p', prompt, '-n', d['negative'], '--cfg-scale', '1.0', '--steps', '8', '-W', str(w), '-H', str(h), '-s', str(seed),
            '-t', str(os.cpu_count() or 4), '-o', png] + (['--init-img', init, '--strength', '0.6'] if init else [])
+    global runtime_unavailable
+    event = {'provider':'local_stable_diffusion_cpp', 'model': d['model'], 'seed':seed,
+             'resolution':[w,h], 'fallback':'none_verified', 'refined':init is not None}
+    draw_events.append(event)
+    start = time.monotonic()
+    remaining = min(left(), subject_deadline - time.time()) if AUTO else max(60, left())
+    if AUTO and remaining < 60:
+        event.update(status='subject_budget_exhausted', sec=0)
+        return False
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(60, left()))
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=remaining)
     except subprocess.TimeoutExpired:
+        event.update(status='timeout', sec=round(time.monotonic()-start,2))
+        print('CHAR_DRAW_TIMEOUT', seed, 'next candidate/subject within budget', flush=True)
+        return False
+    except OSError as error:
+        if not AUTO:
+            raise
+        runtime_unavailable = True
+        event.update(status='runtime_unavailable', error=str(error)[:400], sec=round(time.monotonic()-start,2))
+        print('CHAR_ENGINE_UNAVAILABLE', seed, str(error)[:400], flush=True)
         return False
     if r.returncode or not os.path.exists(png):
-        print('CHAR_ENGINE_FAIL code', r.returncode, (r.stderr or r.stdout)[-800:].strip()); return False
+        # Do not mislabel local engine failures as a free-provider quota.
+        event.update(status='engine_error', returncode=r.returncode, error=(r.stderr or r.stdout)[-800:].strip(), sec=round(time.monotonic()-start,2))
+        print('CHAR_ENGINE_FAIL code', r.returncode, event['error']); return False
+    event.update(status='drawn', sec=round(time.monotonic()-start,2))
     return True
 
 
@@ -102,13 +130,21 @@ def item_score(png):
 meta = []
 for k, s in enumerate(pick):
     share = left() / (len(pick) - k); ts = time.time(); used = lambda: time.time() - ts
-    if left() < 300:
+    if left() < 300 or (AUTO and runtime_unavailable):
         break
+    subject_deadline = ts + share if AUTO else float('inf')
+    event_start = len(draw_events)
     prompt = s['text'] + ', ' + d['always']; png = os.path.join(out, s['id'] + '.png')
     base = (slot * 7919 + zlib.crc32(s['id'].encode())) % 2147483000
     drafts, best, final = [], None, None
     if ITEM:   # 물건은 정사각 두세 장 중 최고점
         for i in range(3):
+            failed = draw_events[event_start:]
+            # Failures of the local process aren't a quality retry. Leave an
+            # unavailable installation to the next scheduled recovery; two
+            # consecutive engine errors hand control to the next subject.
+            if AUTO and (runtime_unavailable or (len(failed)>=2 and all(x['status']=='engine_error' for x in failed[-2:]))):
+                break
             if used() > share * 0.62:
                 break
             f = os.path.join(tmp, f"{s['id']}_{i}.png")
@@ -123,7 +159,7 @@ for k, s in enumerate(pick):
                                                  ('front facing camera',0,256,256),('rear facing away',256,256,256)]):
                     view = f + '.view.png'
                     if os.path.exists(view): os.unlink(view)
-                    if left()<90 or not draw(s['text']+', single full body '+angle+', neutral stance, all paws visible, wide margins, plain uniform light gray background, no shadows',base+i*10+j,w,256,view):
+                    if min(left(), subject_deadline - time.time())<90 or not draw(s['text']+', single full body '+angle+', neutral stance, all paws visible, wide margins, plain uniform light gray background, no shadows',base+i*10+j,w,256,view):
                         break
                     with Image.open(view) as v: sheet.paste(v.convert('RGB'),(x,y))
                 else:
@@ -168,7 +204,8 @@ for k, s in enumerate(pick):
     if final:
         open(png, 'wb').write(open(final[2], 'rb').read())
     meta.append({'id': s['id'], 'nation': s['nation'], 'prompt': best[3] if ITEM and best else prompt, 'negative': d['negative'], 'seed': best[2] if best else base + 7, 'ok': bool(final), 'sec': int(used()),
-                 'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model']})
+                 'way': final[1] if final else None, 'score': final[0] if final else None, 'drafts': drafts, 'model': d['model'],
+                 'draw_events':draw_events[event_start:], 'provider':'local_stable_diffusion_cpp'})
     print(f"CHAR {s['id']} ok={bool(final)} score={final[0] if final else None} way={final[1] if final else None} drafts={[x['score'] for x in drafts]} sec={int(used())}", flush=True)
 json.dump(meta, open(os.path.join(out, 'meta.json'), 'w'), ensure_ascii=False, indent=1)
 print('CHAR_DONE', sum(1 for m in meta if m['ok']), '/', len(pick))
