@@ -256,12 +256,32 @@ def runtime_probe(candidate,id,registry,out,commit):
     (out/"proof.tscn").write_text('[gd_scene load_steps=2 format=3]\n[ext_resource type="Script" path="res://probe.gd" id="1"]\n[node name="Proof" type="Node"]\nscript = ExtResource("1")\n')
     (out/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated exact knowledge registration"\nrun/main_scene="res://proof.tscn"\n[autoload]\nGameState="*res://state.gd"\nL="*res://local.gd"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
     env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
-    logs=[]
-    for name,args in (("import",["--headless","--audio-driver","Dummy","--path",str(out),"--editor","--import","--quit"]),
+    logs=[];generated_lod_diagnostic=None
+    for name,args in (("import",["--headless","--audio-driver","Dummy","--verbose","--path",str(out),"--editor","--import","--quit"]),
                       ("route",["--headless","--audio-driver","Dummy","--path",str(out),"--",id])):
         r=subprocess.run([str(engine),*args],capture_output=True,text=True,timeout=90,env=env);log=out/(name+".log");log.write_text(r.stdout+"\n"+r.stderr)
         raw=r.stdout+"\n"+r.stderr
-        if r.returncode!=0 or any(x in raw for x in ("ERROR:","WARNING:")):
+        lines=raw.splitlines()
+        warn=[i for i,line in enumerate(lines) if "WARNING:" in line]
+        errors=[i for i,line in enumerate(lines) if "ERROR:" in line]
+        # Actual 4.3 host emitted this single exact diagnostic during optional
+        # importer-generated LOD simplification (import exit 0). It does not
+        # prove the generated LOD is sound. The authored candidate mesh is
+        # independently checked, and the actual consumer route must still be
+        # completely clean. No project import setting or geometry is changed.
+        optional_lod=(name=="import" and r.returncode==0 and not errors and len(warn)==1
+            and lines[warn[0]].strip()=="WARNING: Ignoring face with non-finite normal in LOD generation."
+            and warn[0]+1<len(lines) and lines[warn[0]+1].strip()=="at: generate_lods (scene/resources/3d/importer_mesh.cpp:521)")
+        if optional_lod:
+            topology=native.actual_glb(candidate)["topology"]
+            if any(topology[k] for k in ("invalid_or_missing_normals","degenerate_faces","welded_boundary_edges","welded_nonmanifold_edges")):
+                optional_lod=False
+            else:
+                generated_lod_diagnostic={"warning_count":1,"warning":lines[warn[0]].strip(),"site":lines[warn[0]+1].strip(),
+                    "log_sha256":sha(log),"authored_candidate_normals_and_topology_clean":True,"generated_optional_lod_quality_verified":False,
+                    "source_attribution":"not established by importer diagnostic"}
+                print("Registration optional generated LOD diagnostic retained; authored mesh clean; actual route still required: "+json.dumps(generated_lod_diagnostic,sort_keys=True),file=sys.stderr)
+        if r.returncode!=0 or errors or (warn and not optional_lod):
             # The previous run lost the only actual failure reason. Emit
             # bounded diagnostic lines to stderr (stdout is reserved JSON).
             # Never downgrade unknown warnings/errors or print credentials.
@@ -281,6 +301,7 @@ def runtime_probe(candidate,id,registry,out,commit):
         raise ValueError("actual native registration consumer proof incomplete")
     return {**result,"schema":"sea-ledger-registration-runtime-proof-v1","engine_sha256":lane.TARGET43,"candidate_sha256":sha(candidate),
             "existing_herring_sha256":sha(herring),"model_view_sha256":sha(view),"fishing_model_source_sha256":sha(fish),"logs":logs,
+            **({"generated_optional_lod_diagnostic":generated_lod_diagnostic} if generated_lod_diagnostic else {}),
             "scope":"isolated actual consumer source + exact candidate/existing herring native imports; not full game, visual or device approval"}
 def stage_verified(plan_path,out):
     """Token-free exact stage from an authenticated prepare plan.
