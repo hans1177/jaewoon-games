@@ -258,5 +258,332 @@
       },
       "semantic_limit": "Original closed body and existing legacy open accessory classes; not whole-model closed topology, not anatomy or visual approval."
     }
+  },
+  "moose": {
+    "source": "tools/beasts/references/moose_reference.png",
+    "life_key": "Animals/am_moose",
+    "life_species": "moose",
+    "maker_arg": "source_family",
+    "joints": 39,
+    "triangle_budget": 18000,
+    "legacy_all_device": true,
+    "asset_id": "am_moose",
+    "source_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+    "source_git_blob": "449570055c6c510db51ccdbbc8b02978d426d04b",
+    "source_receipt_git_blob": "71439136eb3b284b5254e4bf06dc873a7be637de",
+    "source_origin": "generated_original_composite",
+    "independent_review_only": true,
+    "preserve_legacy": {
+      "path": "assets/beasts/moose.glb",
+      "git_blob": "ba74b9002db60afe56127fad03853ed3bf521478"
+    },
+    "source_anatomy": {
+      "family": "cervid_palmate_hoof",
+      "scale_m_per_unit": 0.0061,
+      "hand": {
+        "nose": [
+          283.69140625,
+          205.078125
+        ],
+        "eye": [
+          339.84375,
+          155.2734375
+        ],
+        "ear": [
+          367.1875,
+          136.71875
+        ],
+        "head": [
+          355.46875,
+          168.45703125
+        ],
+        "neck2": [
+          391.6015625,
+          177.734375
+        ],
+        "neck1": [
+          422.36328125,
+          197.75390625
+        ],
+        "tail1": [
+          676.7578125,
+          205.078125
+        ],
+        "tail2": [
+          686.5234375,
+          215.8203125
+        ],
+        "tail3": [
+          693.359375,
+          231.93359375
+        ],
+        "tail4": [
+          698.2421875,
+          244.140625
+        ],
+        "tail5": [
+          703.125,
+          253.90625
+        ]
+      },
+      "side_cut": [
+        [
+          [
+            268.5546875,
+            39.0625
+          ],
+          [
+            473.6328125,
+            39.0625
+          ],
+          [
+            473.6328125,
+            125.48828125
+          ],
+          [
+            395.99609375,
+            139.16015625
+          ],
+          [
+            371.09375,
+            142.578125
+          ],
+          [
+            341.30859375,
+            142.08984375
+          ],
+          [
+            316.40625,
+            139.6484375
+          ],
+          [
+            268.5546875,
+            134.27734375
+          ]
+        ]
+      ],
+      "source_antler_profile": {
+        "side_polygon": [
+          [
+            0.2685546875,
+            0.078125
+          ],
+          [
+            0.478515625,
+            0.078125
+          ],
+          [
+            0.478515625,
+            0.2578125
+          ],
+          [
+            0.4033203125,
+            0.2763671875
+          ],
+          [
+            0.376953125,
+            0.298828125
+          ],
+          [
+            0.33935546875,
+            0.298828125
+          ],
+          [
+            0.2666015625,
+            0.267578125
+          ]
+        ],
+        "side_exclusions": [
+          [
+            [
+              0.341796875,
+              0.201171875
+            ],
+            [
+              0.35791015625,
+              0.203125
+            ],
+            [
+              0.38134765625,
+              0.2119140625
+            ],
+            [
+              0.3837890625,
+              0.2451171875
+            ],
+            [
+              0.376953125,
+              0.2626953125
+            ],
+            [
+              0.365234375,
+              0.2666015625
+            ],
+            [
+              0.353515625,
+              0.2490234375
+            ]
+          ]
+        ],
+        "front_polygons": [
+          [
+            [
+              0.21484375,
+              0.0341796875
+            ],
+            [
+              0.4130859375,
+              0.0341796875
+            ],
+            [
+              0.4130859375,
+              0.1728515625
+            ],
+            [
+              0.4365234375,
+              0.203125
+            ],
+            [
+              0.474609375,
+              0.216796875
+            ],
+            [
+              0.478515625,
+              0.251953125
+            ],
+            [
+              0.447265625,
+              0.2490234375
+            ],
+            [
+              0.21484375,
+              0.248046875
+            ]
+          ],
+          [
+            [
+              0.7861328125,
+              0.0341796875
+            ],
+            [
+              0.5888671875,
+              0.0341796875
+            ],
+            [
+              0.5888671875,
+              0.1728515625
+            ],
+            [
+              0.56640625,
+              0.203125
+            ],
+            [
+              0.533203125,
+              0.216796875
+            ],
+            [
+              0.529296875,
+              0.251953125
+            ],
+            [
+              0.556640625,
+              0.2490234375
+            ],
+            [
+              0.7861328125,
+              0.248046875
+            ]
+          ]
+        ],
+        "front_floor": 0.943359375,
+        "front_crown": 0.0537109375,
+        "side_floor": 0.8896484375,
+        "side_crown": 0.1142578125,
+        "front_center": 0.5,
+        "voxel_px": 12,
+        "triangle_budget_per_antler": 3400
+      },
+      "shape": {
+        "hoof": 1,
+        "claw": 0,
+        "tailr": 0.6,
+        "earside": 1,
+        "fur": 0.42,
+        "mane": 1.4,
+        "tailfur": 0.6,
+        "round": 0,
+        "coat": "hoof",
+        "ear": 1.05,
+        "mw": 1.45,
+        "reach": 1.75,
+        "dewlap": 1
+      }
+    },
+    "source_parent_paths": [
+      {
+        "path": "tools/beasts/ref/moose_side.png",
+        "receipt_path": "tools/beasts/ref/moose_side.receipt.json",
+        "git_blob": "11edf68b59a5fed323f01f6929ab474c2fdb33d9",
+        "sha256": "a2e2ef54c71efc4bf13cbea1a8fbe74655a2372cdc2fa626987d28d14696eab8",
+        "receipt_git_blob": "c62ce253fb2c591ac7f1c976a92277ff2d2f5cfe"
+      },
+      {
+        "path": "tools/beasts/ref/moose_front_rear.png",
+        "receipt_path": "tools/beasts/ref/moose_front_rear.receipt.json",
+        "git_blob": "beaf24042e78c5a7e64824216964dd4e99607898",
+        "sha256": "ae5b17f91ccf1d77c03cf1c30f44c9e7999ef8f740467fbd9aea7037bb1987ab",
+        "receipt_git_blob": "a75c1e11d9f259d4a59e316905396169302b4fca"
+      }
+    ],
+    "source_recovery": {
+      "source_pr": 22259,
+      "source_commit": "15cdfbf4cfe385540b77525d2bb00596d3e43e14",
+      "source_path": "tools/beasts/ref/moose_side.png"
+    },
+    "notes": "One independent moose source for Life moose and am_moose review; zoo_elk knowledge alias not duplicated or activated. Old Godot model untouched.",
+    "observed_review": {
+      "observation": "tools/beasts/evidence/moose_independent_cervid_observation.json",
+      "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
+      "source_skin_sha256": "da3a27019232dbf0117d95301bc5c860e7d8f189c5ddadbd715a484994240954",
+      "triangles": 17874,
+      "clips": 20,
+      "parts": [
+        {
+          "mesh": "body",
+          "triangles": 9000,
+          "boundary": 0
+        },
+        {
+          "mesh": "eyes",
+          "triangles": 960,
+          "boundary": 0
+        },
+        {
+          "mesh": "ears",
+          "triangles": 634,
+          "boundary": 66
+        },
+        {
+          "mesh": "mouth",
+          "triangles": 480,
+          "boundary": 64
+        },
+        {
+          "mesh": "antlers",
+          "triangles": 6800,
+          "boundary": 0
+        }
+      ],
+      "body_repair_status": "NO_BODY_REPAIR_NEEDED",
+      "body_repair_before": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "body_repair_after": {
+        "boundary_edges": 0,
+        "nonmanifold_edges": 0
+      },
+      "semantic_limit": "Both source visual-hull antlers and body closed, legacy ears/mouth 130 open edges. Hidden depth inferred, no visual or gameplay approval."
+    }
   }
 }
