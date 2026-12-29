@@ -1,4 +1,321 @@
 {
+ "insect_antlion_larva": {
+  "base": {
+   "abd_r": 0.22,
+   "antenna": 0.05,
+   "head_r": 0.1,
+   "mandible": 0.35,
+   "stance": 0.09,
+   "thorax_r": 0.1
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "abdomen is too wide and rounded compared to a true elongated antlion larva silhouette",
+    "mandibles are slightly thick and could be more scythe-like"
+   ]
+  },
+  "history": [
+   {
+    "after": 93.6,
+    "before": 93.6
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 93.6,
+  "tabu": [
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "stance",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "mandible",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ]
+  ]
+ },
+ "insect_cicada": {
+  "base": {
+   "abd_r": 0.13,
+   "antenna": 0.05,
+   "head_r": 0.12,
+   "stance": 0.14,
+   "thorax_r": 0.13,
+   "wing_len": 0.75
+  },
+  "donor": null,
+  "gemini": {
+   "after": 6,
+   "before": 6,
+   "issues": [
+    "Wings are a bit too angled upwards",
+    "Head proportions are slightly large",
+    "Abdomen shape lacks classic cicada taper"
+   ]
+  },
+  "history": [
+   {
+    "after": 80.2,
+    "before": 80.2
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 80.2,
+  "tabu": [
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "thorax_r",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    -1
+   ]
+  ]
+ },
+ "insect_dragonfly": {
+  "base": {
+   "abd_r": 0.03,
+   "antenna": 0.04,
+   "head_r": 0.07,
+   "stance": 0.1,
+   "thorax_r": 0.06,
+   "wing_len": 0.55
+  },
+  "donor": null,
+  "gemini": {
+   "after": 9,
+   "before": 9,
+   "issues": [
+    "Wings could be slightly longer for classic dragonfly proportions",
+    "Abdomen is slightly short relative to wingspan"
+   ]
+  },
+  "history": [
+   {
+    "after": 62.5,
+    "before": 62.5
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 62.5,
+  "tabu": [
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "abd_r",
+    1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "head_r",
+    1
+   ],
+   [
+    "thorax_r",
+    1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "abd_r",
+    1
+   ]
+  ]
+ },
+ "insect_firefly": {
+  "base": {
+   "abd_r": 0.08,
+   "antenna": 0.22,
+   "head_r": 0.07,
+   "stance": 0.14,
+   "thorax_r": 0.08,
+   "wing_len": 0.55
+  },
+  "donor": null,
+  "gemini": {
+   "after": 7,
+   "before": 7,
+   "issues": [
+    "Abdomen is slightly too elongated",
+    "Antennae are a bit stiff and thin"
+   ]
+  },
+  "history": [
+   {
+    "after": 66.6,
+    "before": 66.6
+   }
+  ],
+  "params": {},
+  "plan": "hexa",
+  "round": 1,
+  "score": 66.6,
+  "tabu": [
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "antenna",
+    1
+   ],
+   [
+    "antenna",
+    -1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "wing_len",
+    -1
+   ],
+   [
+    "head_r",
+    -1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "wing_len",
+    1
+   ],
+   [
+    "abd_r",
+    -1
+   ],
+   [
+    "stance",
+    -1
+   ],
+   [
+    "antenna",
+    -1
+   ]
+  ]
+ },
  "insect_stag_beetle": {
   "gemini": null,
   "history": [
