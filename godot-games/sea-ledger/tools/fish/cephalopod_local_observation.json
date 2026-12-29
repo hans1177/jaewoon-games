@@ -1,0 +1,522 @@
+{
+  "schema": "sea-ledger-cephalopod-local-observation-v1",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "target43_verified": false,
+  "source_scope": "Octopus only: corrected ventral eight arms; original dorsal eight and side. Original lower ventral rejected. Squid/cuttlefish contradictory appendage panels remain HOLD.",
+  "visual_approval": false,
+  "production_activation": false,
+  "rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-cephalopod-candidate-v1",
+        "species": "octopus",
+        "lod": "mobile",
+        "source_sha256": "c50664ad4cfcfc7f1d0e5cc78a451cc976caa2d5aa35877923455a6a81d387a7",
+        "ventral_sha256": "994636dffba5d2bbf851e68d028edffc6313b8c0542c3158ad91fc7c4bfab69c",
+        "glb": "zoo_octopus_original.glb",
+        "glb_sha256": "6aa5605775e0053f3205db9c09975f190409989ea31802b6829ffca5261280b4",
+        "triangles": 6636,
+        "bones": 34,
+        "clips": [
+          "Idle",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Feed",
+          "Alert",
+          "Flee_Start"
+        ],
+        "arm_count": 8,
+        "tentacle_count": 0,
+        "sucker_ring_count": 96,
+        "status": "REVIEW_HOLD",
+        "reason": "Corrected ventral has eight continuous arms, dorsal source eight; side and dorsal scales not physically registered. Sucker interiors, depth, web/mantle joins and hidden organs inferred; original invalid lower ventral not used.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "actual_glb": {
+        "file": "zoo_octopus_original.glb",
+        "sha256": "6aa5605775e0053f3205db9c09975f190409989ea31802b6829ffca5261280b4",
+        "bytes": 659792,
+        "triangles": 6636,
+        "joints": 34,
+        "clips": [
+          "Idle",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Feed",
+          "Alert",
+          "Flee_Start"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 6636,
+          "welded_boundary_edges": 576,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "octopus",
+              "primitive": 0,
+              "triangles": 300,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "octopus",
+              "primitive": 1,
+              "triangles": 3456,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "octopus",
+              "primitive": 2,
+              "triangles": 2880,
+              "welded_boundary_edges": 576,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "body_master": {
+        "file": "zoo_octopus_original.glb",
+        "bodyWeldedVertices": 152,
+        "bodyTriangles": 300,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.01113264262676239,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "arm_count": 8,
+        "bones": 34,
+        "failures": 0,
+        "mesh_count": 1,
+        "method": "actual AnimationPlayer.advance with per-arm global pose; no visual/gameplay proof",
+        "rows": [
+          {
+            "advance_steps": 24,
+            "clip": "Idle",
+            "each_arm_max_displacement": [
+              0.059814453125,
+              0.0700685083866119,
+              0.0499019511044025,
+              0.0724334791302681,
+              0.0650101080536842,
+              0.0960892960429192,
+              0.09046421200037,
+              0.0558195188641548
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Swim_Slow",
+            "each_arm_max_displacement": [
+              0.104183919727802,
+              0.135459318757057,
+              0.108816742897034,
+              0.129854187369347,
+              0.119643926620483,
+              0.19739630818367,
+              0.1871667355299,
+              0.119716115295887
+            ],
+            "loop_endpoint": [
+              0.0,
+              3.72529029846191e-09,
+              1.86264514923096e-09,
+              0.0,
+              0.0,
+              7.45058059692383e-09,
+              0.0,
+              3.72529029846191e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Swim_Fast",
+            "each_arm_max_displacement": [
+              0.160388916730881,
+              0.216378688812256,
+              0.182663723826408,
+              0.201446071267128,
+              0.188711255788803,
+              0.32072713971138,
+              0.304284363985062,
+              0.199990808963776
+            ],
+            "loop_endpoint": [
+              3.72529029846191e-09,
+              0.0,
+              1.86264514923096e-09,
+              7.45058059692383e-09,
+              7.45058059692383e-09,
+              0.0,
+              2.98023223876953e-08,
+              7.45058059692383e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Feed",
+            "each_arm_max_displacement": [
+              0.126338258385658,
+              0.167561903595924,
+              0.137954041361809,
+              0.158143073320389,
+              0.146698817610741,
+              0.246501579880714,
+              0.233999207615852,
+              0.151943892240524
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              7.45058059692383e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Alert",
+            "each_arm_max_displacement": [
+              0.0698761120438576,
+              0.100374855101109,
+              0.0842035934329033,
+              0.0864295437932014,
+              0.070643849670887,
+              0.110508948564529,
+              0.105023719370365,
+              0.0690241530537605
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Flee_Start",
+            "each_arm_max_displacement": [
+              0.117802947759628,
+              0.178454965353012,
+              0.16024374961853,
+              0.148940294981003,
+              0.123607814311981,
+              0.202969878911972,
+              0.194790601730347,
+              0.13408787548542
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          }
+        ],
+        "triangles": 6636
+      },
+      "native48_log_sha256": "5255193ec7e51b80e07f416c1394c4217b7127f009b74c9ff733afb5114165c2"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-cephalopod-candidate-v1",
+        "species": "octopus",
+        "lod": "pc",
+        "source_sha256": "c50664ad4cfcfc7f1d0e5cc78a451cc976caa2d5aa35877923455a6a81d387a7",
+        "ventral_sha256": "994636dffba5d2bbf851e68d028edffc6313b8c0542c3158ad91fc7c4bfab69c",
+        "glb": "zoo_octopus_original.glb",
+        "glb_sha256": "ca6973c5e830f6586df9bc358b4d12a691ac09a195c1f222ad25a22a0b683fc1",
+        "triangles": 17120,
+        "bones": 34,
+        "clips": [
+          "Idle",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Feed",
+          "Alert",
+          "Flee_Start"
+        ],
+        "arm_count": 8,
+        "tentacle_count": 0,
+        "sucker_ring_count": 192,
+        "status": "REVIEW_HOLD",
+        "reason": "Corrected ventral has eight continuous arms, dorsal source eight; side and dorsal scales not physically registered. Sucker interiors, depth, web/mantle joins and hidden organs inferred; original invalid lower ventral not used.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "actual_glb": {
+        "file": "zoo_octopus_original.glb",
+        "sha256": "ca6973c5e830f6586df9bc358b4d12a691ac09a195c1f222ad25a22a0b683fc1",
+        "bytes": 1428700,
+        "triangles": 17120,
+        "joints": 34,
+        "clips": [
+          "Idle",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Feed",
+          "Alert",
+          "Flee_Start"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 17120,
+          "welded_boundary_edges": 1536,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "octopus",
+              "primitive": 0,
+              "triangles": 800,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "octopus",
+              "primitive": 1,
+              "triangles": 8640,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "octopus",
+              "primitive": 2,
+              "triangles": 7680,
+              "welded_boundary_edges": 1536,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "body_master": {
+        "file": "zoo_octopus_original.glb",
+        "bodyWeldedVertices": 402,
+        "bodyTriangles": 800,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.011664114892482758,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "arm_count": 8,
+        "bones": 34,
+        "failures": 0,
+        "mesh_count": 1,
+        "method": "actual AnimationPlayer.advance with per-arm global pose; no visual/gameplay proof",
+        "rows": [
+          {
+            "advance_steps": 24,
+            "clip": "Idle",
+            "each_arm_max_displacement": [
+              0.059814453125,
+              0.0700685083866119,
+              0.0499019511044025,
+              0.0724334791302681,
+              0.0650101080536842,
+              0.0960892960429192,
+              0.09046421200037,
+              0.0558195188641548
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Swim_Slow",
+            "each_arm_max_displacement": [
+              0.104183919727802,
+              0.135459318757057,
+              0.108816742897034,
+              0.129854187369347,
+              0.119643926620483,
+              0.19739630818367,
+              0.1871667355299,
+              0.119716115295887
+            ],
+            "loop_endpoint": [
+              0.0,
+              3.72529029846191e-09,
+              1.86264514923096e-09,
+              0.0,
+              0.0,
+              7.45058059692383e-09,
+              0.0,
+              3.72529029846191e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Swim_Fast",
+            "each_arm_max_displacement": [
+              0.160388916730881,
+              0.216378688812256,
+              0.182663723826408,
+              0.201446071267128,
+              0.188711255788803,
+              0.32072713971138,
+              0.304284363985062,
+              0.199990808963776
+            ],
+            "loop_endpoint": [
+              3.72529029846191e-09,
+              0.0,
+              1.86264514923096e-09,
+              7.45058059692383e-09,
+              7.45058059692383e-09,
+              0.0,
+              2.98023223876953e-08,
+              7.45058059692383e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Feed",
+            "each_arm_max_displacement": [
+              0.126338258385658,
+              0.167561903595924,
+              0.137954041361809,
+              0.158143073320389,
+              0.146698817610741,
+              0.246501579880714,
+              0.233999207615852,
+              0.151943892240524
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              7.45058059692383e-09
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Alert",
+            "each_arm_max_displacement": [
+              0.0698761120438576,
+              0.100374855101109,
+              0.0842035934329033,
+              0.0864295437932014,
+              0.070643849670887,
+              0.110508948564529,
+              0.105023719370365,
+              0.0690241530537605
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          },
+          {
+            "advance_steps": 24,
+            "clip": "Flee_Start",
+            "each_arm_max_displacement": [
+              0.117802947759628,
+              0.178454965353012,
+              0.16024374961853,
+              0.148940294981003,
+              0.123607814311981,
+              0.202969878911972,
+              0.194790601730347,
+              0.13408787548542
+            ],
+            "loop_endpoint": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "pass": true
+          }
+        ],
+        "triangles": 17120
+      },
+      "native48_log_sha256": "cd16b0b76fe9d197fffe50ff433aee92ec3e68d597128f64a68e19136e8f2cc8"
+    }
+  ]
+}
