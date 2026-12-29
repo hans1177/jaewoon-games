@@ -57,6 +57,8 @@ on:
       # Schedule and manual creator events are unchanged; any other matched path still builds.
       - '!godot-games/sea-ledger/docs/VIBE_NATIVE_JOBS.md'
       - '!godot-games/sea-ledger/tools/birds/galliform_turkey.py'
+      - '!godot-games/sea-ledger/tools/birds/turkey_source_preflight.py'
+      - '!godot-games/sea-ledger/tools/birds/turkey_retry_budget.py'
       - '!godot-games/sea-ledger/tools/char_design.py'
       - '!godot-games/sea-ledger/tools/char_sheet_score.py'
       - '!godot-games/sea-ledger/tools/turkey_intake.py'
@@ -687,7 +689,7 @@ jobs:
             ordinary_state=$(env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/char_handoff.py" --ordinary-ready --assets concepts/release-assets.jsonl)
             jq -r '.ready[]' <<< "$ordinary_state" >> concepts/ready.txt
             jq -r '.hold[]' <<< "$ordinary_state" >> concepts/hold.txt
-            turkey_state=$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/release-assets.jsonl) || turkey_state=HOLD
+            turkey_state=$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/release-assets.jsonl --reserve-retry) || turkey_state=HOLD
             case "$turkey_state" in
               READY) echo cr_an_turkey >> concepts/ready.txt ;;
               NONE) ;;
@@ -695,21 +697,70 @@ jobs:
             esac
           fi
           python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
-      - name: Restore image model cache
+      - name: Restore portable image executable only
         if: steps.inventory.outputs.pending != 'false'
-        uses: actions/cache@v4
+        id: image_binary_cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/sdcpp/bin
+          key: chardesign-sdcpp-bin-${{ runner.os }}-${{ runner.arch }}-ubuntu24-${{ env.SDCPP_COMMIT }}-avx2-fma-f16c-v1
+      - name: Restore previous exact full cache for binary migration only
+        if: steps.inventory.outputs.pending != 'false' && steps.image_binary_cache.outputs.cache-hit != 'true'
+        id: image_legacy_cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
         with:
           path: ~/sdcpp
           key: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v2-portable
-          restore-keys: chardesign-zimage-q3-qwen3-4b-sdcpp-${{ env.SDCPP_COMMIT }}-v1
-      - name: Build stable-diffusion.cpp (CPU) and fetch free models
+      - name: Build or verify existing portable stable-diffusion.cpp executable
         if: steps.inventory.outputs.pending != 'false'
+        id: image_bin_ready
+        env:
+          BINARY_CACHE_HIT: ${{ steps.image_binary_cache.outputs.cache-hit }}
+          LEGACY_CACHE_HIT: ${{ steps.image_legacy_cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
           D=~/sdcpp; mkdir -p "$D"; cd "$D"
-          # 서버마다 CPU 가 달라 한 CPU 전용으로 만든 엔진은 다른 서버에서 켜지자마자 죽는다(2026-12-26 전부 0장) → AVX2 공통판
-          bin_started=$(date +%s); rebuilt=no
-          if [ ! -f bin/portable ] || [ ! -x bin/sd-cli ]; then
+          identity="$SDCPP_COMMIT|ubuntu24-x86_64|Release|SD_BUILD_SHARED_LIBS=OFF|GGML_NATIVE=OFF|GGML_AVX2=ON|GGML_FMA=ON|GGML_F16C=ON"
+          # Pinned CLI --help exits before model initialization. Test the actual
+          # restored executable and loader on this runner, without inference.
+          compatible_bin() {
+            [ -f bin/portable ] && [ ! -L bin/portable ] && [ -s bin/sd-cli ] && [ -x bin/sd-cli ] && [ ! -L bin/sd-cli ] || return 1
+            [ "$(uname -m)" = x86_64 ] || return 1
+            local flags flag
+            flags=$(grep -m1 '^flags[[:space:]]*:' /proc/cpuinfo) || return 1
+            for flag in avx2 fma f16c; do grep -qw "$flag" <<< "$flags" || return 1; done
+            file -b bin/sd-cli | grep -Eq 'ELF 64-bit.*x86-64' || return 1
+            timeout 20 bin/sd-cli --help > "$D/bin-help.txt" 2>&1 || return 1
+            grep -Fq 'Usage:' "$D/bin-help.txt" || return 1
+            for flag in --diffusion-model --llm --vae --steps --cfg-scale; do grep -Fq -- "$flag" "$D/bin-help.txt" || return 1; done
+          }
+          exact_bin_record() {
+            [ -f bin/portable.identity ] && [ ! -L bin/portable.identity ] && [ -f bin/sd-cli.sha256 ] && [ ! -L bin/sd-cli.sha256 ] || return 1
+            [ "$(cat bin/portable.identity)" = "$identity" ] || return 1
+            local expected
+            expected=$(cat bin/sd-cli.sha256)
+            [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || return 1
+            [ "$expected" = "$(sha256sum bin/sd-cli | cut -d' ' -f1)" ] || return 1
+            compatible_bin
+          }
+          write_bin_record() {
+            printf '%s\n' "$identity" > bin/portable.identity
+            sha256sum bin/sd-cli | cut -d' ' -f1 > bin/sd-cli.sha256
+          }
+          bin_started=$(date +%s); rebuilt=no; cache_source=cold
+          if [ "$BINARY_CACHE_HIT" = true ] && exact_bin_record; then
+            cache_source=binary
+          elif [ "$LEGACY_CACHE_HIT" = true ] && { exact_bin_record || { [ ! -e bin/portable.identity ] && [ ! -e bin/sd-cli.sha256 ] && compatible_bin; }; }; then
+            # The exact legacy portable cache came from the existing pinned
+            # AVX2 build. Migrate just its executable after the local probe.
+            cache_source=exact_legacy
+            write_bin_record
+          else
+            if [ "$BINARY_CACHE_HIT" = true ] || [ "$LEGACY_CACHE_HIT" = true ]; then
+              echo 'VIBE_IMAGE_BIN_CACHE_INVALID: safe existing cold build fallback'
+            fi
             rebuilt=yes
             rm -rf bin src
             git clone -q --recurse-submodules --shallow-submodules https://github.com/leejet/stable-diffusion.cpp src
@@ -719,14 +770,45 @@ jobs:
             mkdir -p bin; cp build/bin/sd-cli bin/ 2>/dev/null || cp build/bin/sd bin/sd-cli
             touch bin/portable
             rm -rf src build
+            compatible_bin || { echo 'Portable executable incompatible on this runner'; exit 1; }
+            write_bin_record
           fi
-          echo "VIBE_IMAGE_BIN rebuilt=$rebuilt elapsed_sec=$(($(date +%s)-bin_started))"
+          bytes=$(du -sb bin | cut -f1); save=false
+          # No weights or unexpected directory contents are ever included.
+          if [ "$bytes" -le 134217728 ] && [ "$(find bin -mindepth 1 -maxdepth 1 | wc -l)" -eq 4 ] &&
+             [ "$(find bin -mindepth 1 -maxdepth 1 -type f | wc -l)" -eq 4 ]; then
+            save=true
+          fi
+          echo "VIBE_IMAGE_BIN rebuilt=$rebuilt cache_source=$cache_source elapsed_sec=$(($(date +%s)-bin_started)) bytes=$bytes cache_eligible=$save sha256=$(cat bin/sd-cli.sha256)"
+          echo "save=$save" >> "$GITHUB_OUTPUT"
+      - name: Save only validated small portable executable
+        if: steps.inventory.outputs.pending != 'false' && steps.image_binary_cache.outputs.cache-hit != 'true' && steps.image_bin_ready.outputs.save == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/sdcpp/bin
+          key: chardesign-sdcpp-bin-${{ runner.os }}-${{ runner.arch }}-ubuntu24-${{ env.SDCPP_COMMIT }}-avx2-fma-f16c-v1
+      - name: Fetch existing free model weights (not cached again)
+        if: steps.inventory.outputs.pending != 'false'
+        env:
+          LEGACY_CACHE_HIT: ${{ steps.image_legacy_cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          D=~/sdcpp; cd "$D"
           weights_started=$(date +%s); fetched=0
           M=$(python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/$PROJ/tools/char_design.json'))['model'];print(d['diffusion'],d['llm'],d['vae'])")
           set -- $M
-          [ -s dit.gguf ] || { curl -fsSL --retry 3 -o dit.gguf "$1"; fetched=$((fetched+1)); }
-          [ -s llm.gguf ] || { curl -fsSL --retry 3 -o llm.gguf "$2"; fetched=$((fetched+1)); }
-          [ -s vae.safetensors ] || { curl -fsSL --retry 3 -o vae.safetensors "$3"; fetched=$((fetched+1)); }
+          # A failed/partial legacy restore cannot be treated as a valid
+          # model file. Fresh downloads keep the exact current URLs/bytes path.
+          fetch_weight() {
+            if [ "$LEGACY_CACHE_HIT" = true ] && [ -s "$1" ]; then return 0; fi
+            curl -fsSL --retry 3 -o "$1.part" "$2"
+            [ -s "$1.part" ]; mv "$1.part" "$1"
+            fetched=$((fetched+1))
+          }
+          fetch_weight dit.gguf "$1"
+          fetch_weight llm.gguf "$2"
+          fetch_weight vae.safetensors "$3"
           echo "VIBE_IMAGE_WEIGHTS fetched=$fetched elapsed_sec=$(($(date +%s)-weights_started))"
           sha256sum dit.gguf llm.gguf vae.safetensors | tee hashes.txt
       - name: Fetch exposure checker before scheduled generation
