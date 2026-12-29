@@ -614,7 +614,13 @@ def canonical_bird_slot(species,life,knowledge,receipt):
 def bird_composite_bindings(species,receipt,commit):
     """Generic exact first-party composite provenance; maker identity remains required."""
     proof=receipt.get("provenance") or {};assembly=proof.get("assembly") or {}
-    if receipt.get("reference_origin")!="generated_original_composite" or assembly.get("interpolation")!="none; no scaling or recoloring":
+    normal=assembly.get("interpolation")=="none; no scaling or recoloring"
+    # Exact independently authored flamingo composite uses a different literal.
+    # Its immutable source and all lossless crop/paste transforms are fixed.
+    wader=(species=="flamingo" and receipt.get("reference_sha256")=="a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678"
+        and assembly=={"canvas":[2400,2150],"background_rgb":[200,200,200],"side_mirror":"horizontal flip, full 1024×1024 paste at [0,500]",
+                       "front_crop":[0,0,355,1024],"front_paste":[1320,0],"dorsal_crop":[355,0,1536,1024],"dorsal_paste":[1200,1100],"interpolation":"none, no resize or recolor"})
+    if receipt.get("reference_origin")!="generated_original_composite" or not (normal or wader):
         raise ValueError("exact lossless composite provenance required")
     for key,rel in (("side_source","tools/beasts/ref/"+species+"_side.png"),("supplement_source","tools/birds/references/"+species+"_front_dorsal_reference.png")):
         a=proof.get(key) or {};full="godot-games/sea-ledger/"+rel

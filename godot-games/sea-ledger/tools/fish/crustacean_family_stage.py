@@ -23,6 +23,9 @@ SUPPORTED=frozenset(PROFILES)
 def source_path(species):
     if species not in SUPPORTED:raise ValueError("unsupported exact crustacean profile")
     return "tools/fish/references/"+species+"_dorsal_corrected_v2.png"
+def canonical_card_key(species):
+    if species not in SUPPORTED:raise ValueError("unsupported crustacean species")
+    return PROFILES[species]["canonical_card_id"]
 def sha(p):return native.digest(p)
 def identity(job,jobpath,source_commit):
     species=job.get("species")
@@ -47,9 +50,9 @@ def identity(job,jobpath,source_commit):
            "tools/fish/fish_gltf.py","tools/fish/swim_motion.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
            "data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json",orig,orig_receipt)
     bindings={f:shared.committed(f,source_commit) for f in files}
-    key="zoo_"+species
-    if not any(n.get("id")==key and n.get("disc")=="zoology" for n in native.read_json(GAME/"data/knowledge.json")["nodes"]):raise ValueError("canonical zoology slot absent")
-    if not any(native.read_json(GAME/f).get("cards",{}).get(key,{}).get("field")=="Zoology" for f in ("data/sea_cards.json","data/explore.json","data/story.json")):raise ValueError("canonical card absent")
+    key="zoo_"+species;card=canonical_card_key(species)
+    if not any(n.get("id")==card and n.get("disc")=="zoology" for n in native.read_json(GAME/"data/knowledge.json")["nodes"]):raise ValueError("canonical zoology slot absent")
+    if not any(native.read_json(GAME/f).get("cards",{}).get(card,{}).get("field")=="Zoology" for f in ("data/sea_cards.json","data/explore.json","data/story.json")):raise ValueError("canonical card absent")
     rel="godot-games/sea-ledger/assets/animals/"+key+"_original.glb"
     if shared.git("ls-tree",source_commit,"--",rel) or (ROOT/rel).exists():raise ValueError("existing native model preserved")
     return {"recipe_family":p["family"],"reference_sha256":p["source_sha"],"source_receipt_sha256":rc["sha256"],

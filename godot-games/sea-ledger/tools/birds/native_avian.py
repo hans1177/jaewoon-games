@@ -74,7 +74,23 @@ print('measured panels',side_box,front_box,back_box,'body axis ratios',ratio_x,r
 def region(x0,y0,x1,y1):
  a=im[y0:y1,x0:x1].copy();bg=np.median(np.concatenate((a[:10].reshape(-1,3),a[:,:8].reshape(-1,3),a[:,-8:].reshape(-1,3))),axis=0)
  fg=nd.binary_opening((np.max(np.abs(a-bg),axis=2)>(14 if GOOSE else 23))|(np.ptp(a,axis=2)>(12 if GOOSE else 21)),iterations=1)
- lab,c=nd.label(fg);fg=lab==(1+np.argmax(np.bincount(lab.ravel())[1:]));fg=nd.binary_fill_holes(nd.binary_closing(fg,iterations=2))
+ lab,c=nd.label(fg);counts=np.bincount(lab.ravel());body=lab==(1+np.argmax(counts[1:]))
+ if SPEC['caruncle'] and (x0,y0,x1,y1)==(1000,0,1325,500):
+  # Exact Muscovy frontal source has a very pale neck: default mask can
+  # split the observed head from the body. Recover continuity only here
+  # when the original distinct head/body are demonstrably contained.
+  heads=[]
+  for label,bb in enumerate(nd.find_objects(lab),1):
+   if bb and counts[label]>1000 and bb[0].start<=25 and bb[0].stop<=180 and bb[1].start>55 and bb[1].stop<270 and not np.any(body&(lab==label)):
+    heads.append(lab==label)
+  if len(heads)==1:
+   head=heads[0];alt=nd.binary_opening((np.max(np.abs(a-bg),axis=2)>10)|(np.ptp(a,axis=2)>10),iterations=1)
+   al,an=nd.label(alt);ac=np.bincount(al.ravel());joined=al==(1+np.argmax(ac[1:])) if an else np.zeros_like(alt)
+   roi=joined[55:126,125:195]
+   if (np.count_nonzero(joined&head)>=.98*head.sum() and np.count_nonzero(joined&body)>=.98*body.sum()
+       and joined.sum()<=1.20*(head.sum()+body.sum()) and np.count_nonzero(roi.sum(1)>3)>=10):
+    body=joined;METRICS['muscovy_front_mask_continuity']={'head_pixels':int(head.sum()),'body_pixels':int((lab==(1+np.argmax(counts[1:]))).sum()),'joined_pixels':int(joined.sum()),'bill_roi_valid_rows':int(np.count_nonzero(roi.sum(1)>3))}
+ fg=nd.binary_fill_holes(nd.binary_closing(body,iterations=2))
  near=nd.distance_transform_edt(~nd.binary_erosion(fg,iterations=2),return_distances=False,return_indices=True)
  return a[near[0],near[1]],fg,(x0,y0)
 side,side_fg,side_o=region(0,90,905,860);front,front_fg,front_o=region(1000,0,1325,500);back,back_fg,back_o=region(725,505,1536,1024)
@@ -353,7 +369,9 @@ front_valid=front_fg&(~front_excluded)
 front_nn=nd.distance_transform_edt(~front_valid,return_distances=False,return_indices=True)
 front_body_tex=front.copy();front_body_tex[front_excluded]=front[front_nn[0][front_excluded],front_nn[1][front_excluded]]
 METRICS['front_body_bill_pixels_removed']=int(front_excluded.sum())
-fw=np.quantile(np.count_nonzero(front_bill,axis=1)[np.count_nonzero(front_bill,axis=1)>3],.85)
+bill_rows=np.count_nonzero(front_bill,axis=1);bill_rows=bill_rows[bill_rows>3]
+if not len(bill_rows):raise SystemExit("HOLD: front bill region missing after source-mask measurement")
+fw=np.quantile(bill_rows,.85)
 bill_width=np.clip(fw*.52/263/2,.031,.055)
 cent=[];rxx=[];ryy=[];yc=[]
 # Root reaches beneath continuous head surface and rounded distal spatula finishes as capsule, never a blade.

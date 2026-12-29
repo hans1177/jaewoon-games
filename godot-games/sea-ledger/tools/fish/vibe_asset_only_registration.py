@@ -148,7 +148,8 @@ def source(reg,species,commit):
         if species in batch_catalog.MARINE_SPECIALISTS:
             batch_catalog.marine_exact_identity(species,p,reg.committed(receipt,commit),commit)
         cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
-        card_id="pac_humpback" if species=="humpback" else ASSET_ROUTES[species]
+        selector=getattr(batch_catalog.family_stage(species),"canonical_card_key",None) if species in batch_catalog.MARINE_SPECIALISTS else None
+        card_id=selector(species) if callable(selector) else ("pac_humpback" if species=="humpback" else ASSET_ROUTES[species])
         if not any(x.get("id")==card_id and x.get("disc")=="zoology" for x in cat):
             raise ValueError("existing canonical zoology id missing")
     else:
@@ -273,15 +274,22 @@ def waterfowl_open_surface_ok(reg,id,commit,authored,decision):
         # Only measured exact expected counts qualify.
         # The exact producer fixes drake curls at 9x5 (24 boundary
         # edges each), only mallard; the actual persisted candidate must agree.
-        expected=[7*vertices_boundary,34*vertices_boundary+(48 if sp=="wildduck" else 0)];top=authored["topology"];parts=top["primitives"]
+        expected=[7*vertices_boundary+(48 if sp=="wildduck" else 0),34*vertices_boundary];top=authored["topology"];parts=top["primitives"]
         core=p["quality_metrics"]["core_topology"]
         producer=reg.committed("tools/birds/native_avian.py",commit)
+        producer_sha=reg.sha(producer);producer_ok=p["producer_sha256"]==producer_sha
+        if not producer_ok and sp in ("goose","wildduck"):
+            policy=reg.native.read_json(reg.committed("tools/birds/waterfowl_retry_policy.json",commit))
+            wrapper=reg.committed("tools/birds/waterfowl_family_stage.py",commit)
+            producer_ok=(policy.get("schema")=="sea-ledger-waterfowl-retry-policy-v1" and policy.get("producer_to")=={"blob":reg.lane.git("hash-object","--no-filters",str(producer)),"sha256":producer_sha}
+                and policy.get("to")=={"blob":reg.lane.git("hash-object","--no-filters",str(wrapper)),"sha256":reg.sha(wrapper)}
+                and policy.get("producer_from",{}).get("sha256")==p["producer_sha256"] and policy.get("unchanged_sources",{}).get(sp,{}).get("sha256")==decision["source_sha256"])
         return (decision["id"]==id and decision["route"]=="asset_only" and decision["source_sha256"]==evidence["source_sha256"]==m["source_sha256"]==source(reg,sp,commit)
             and evidence["candidate_sha256"]==decision["candidate_sha256"]==authored["sha256"]==row["sha256"]==p["sha256"]
             and m["schema"]=="sea-ledger-waterfowl-stage-v1" and m["species"]==p["species"]==sp and p["lod"]==lod
             and m["status"]=="REVIEW_HOLD" and m["native_runner_sha256"]==reg.lane.TARGET43
             and row["receipt_sha256"]==evidence["producer_receipt_sha256"] and evidence["native_motion_status"]==(row.get("native") or {}).get("status")
-            and p["source_reference_sha256"]==m["producer_input"]["producer_input_sha256"] and p["producer_sha256"]==reg.sha(producer)
+            and p["source_reference_sha256"]==m["producer_input"]["producer_input_sha256"] and producer_ok
             and p["status"]=="BUILD_UNREVIEWED_HOLD" and p["measured_retry_reasons"]==[] and row["producer_issues"]==[]
             and core["closed_manifold_edges"] is True and core["signed_volume_units3"]>0
             and not any(core[k] for k in ("boundary_edges","nonmanifold_edges","degenerate_faces","near_degenerate_faces"))
