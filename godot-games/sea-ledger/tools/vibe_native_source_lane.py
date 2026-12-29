@@ -32,7 +32,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd","tools/vibe_native_dispatch_compat.json",
  "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
  "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
- "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py","tools/fish/vibe_dolphin_motion_recheck.py","tools/fish/vibe_dolphin_texture_lane.py","tools/fish/vibe_dolphin_texture_transfer.py","tools/fish/dolphin_ventral_texture_repair.py",
+ "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py","tools/fish/vibe_dolphin_motion_recheck.py","tools/fish/vibe_dolphin_texture_lane.py","tools/fish/vibe_dolphin_registered_identity.py","tools/fish/vibe_dolphin_texture_transfer.py","tools/fish/dolphin_ventral_texture_repair.py",
  "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
@@ -112,6 +112,16 @@ def plan(out,external_queue=None):
         item=native.read_json(out/j["job"]);k=(item["species"],item["reference_sha256"])
         if k not in seen and len(jobs)<batch.MAX_JOBS:jobs.append(j);seen.add(k)
     scan.extend(external_scan)
+    # First live registered viewer: preserve exact existing model and classify
+    # any source/recipe/registry drift as an explicit revision hold, never
+    # silently skip changed input or enqueue an overwrite.
+    from fish import vibe_dolphin_registered_identity as registered
+    state=registered.registered_state(GAME,ROOT,commit)
+    jobs=[j for j in jobs if native.read_json(out/j["job"]).get("species")!="dolphin"]
+    scan=[x for x in scan if x.get("species") not in ("dolphin","dolphin_ventral")]
+    scan.append(state)
+    if state.get("status")=="SKIP_REGISTERED_EXACT":
+        scan.append({"family":"fish","species":"dolphin_ventral","source":"dolphin_ventral_reference.png","status":"SKIP_LINKED_REGISTERED_SUPPLEMENT","reason":"EXACT_LINKED_SOURCE_ALREADY_REGISTERED"})
     rows=[]
     for job in jobs:
         path=out/job["job"];data=native.read_json(path)
