@@ -38,7 +38,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_image_ingress.py","tools/vibe_authenticated_upload.py","tools/vibe_github_source_intake.py",
  "tools/fish/marine_closed_loop_stage.py","tools/fish/crustacean_generator.py","tools/fish/crustacean_auto_repair.py","tools/fish/crustacean_motion_probe.gd",
  "tools/fish/manta_profile.py","tools/fish/manta_motion_probe.gd","tools/vibe_specialist_repair.py","tools/vibe_correction_memory.py","tools/fish/vibe_correction_memory_live.py","tools/fish/vibe_dolphin_motion_recheck.py","tools/fish/vibe_dolphin_texture_lane.py","tools/fish/vibe_dolphin_registered_identity.py","tools/fish/vibe_dolphin_texture_transfer.py","tools/fish/dolphin_ventral_texture_repair.py",
- "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json",
+ "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json","tools/fish/vibe_asset_only_registration.py",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
