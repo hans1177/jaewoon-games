@@ -6,15 +6,17 @@ import re
 import json
 from pathlib import Path
 import shutil
+import vibe_native_batch as batch_catalog
 import sys
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
 
-ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","quail","turkey","guineafowl","pheasant","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
+ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
+BIRD_ROUTES=set(batch_catalog.FAMILY_BIRDS)|set(batch_catalog.native.BIRDS)|{"turkey"}
+ASSET_ROUTES.update({s:"zoo_"+s for s in BIRD_ROUTES|set(batch_catalog.MARINE_SPECIALISTS)})
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
-COMPOSITE_BIRDS={"guineafowl","pheasant"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
 MAX_ASSET_BATCH = 3
@@ -32,8 +34,8 @@ def asset_path(species):
 
 
 def source_paths(reg,species,commit):
-    family="birds" if species in ({"quail","turkey"}|COMPOSITE_BIRDS) else "fish"
-    prefix="tools/"+family+"/references/"+species+("_dorsal_front_corrected_v1" if species in FUSIFORM else "_reference")
+    family="birds" if species in BIRD_ROUTES else "fish"
+    prefix=(batch_catalog.marine_source_path(species)[:-4] if family=="fish" else "tools/birds/references/"+species+"_reference")
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
     if len(available)!=1:raise ValueError("exact one committed source receipt required")
@@ -121,6 +123,14 @@ def goods_decision(reg,j,folder,commit):
         "visual_approval":False,"production_activation":False}
 
 
+def bird_slot(reg,species,commit,d=None):
+    if d is None:
+        _,receipt,_=source_paths(reg,species,commit);d=reg.native.read_json(reg.committed(receipt,commit))
+    life=reg.native.read_json(reg.committed("data/life.json",commit))
+    knowledge=reg.native.read_json(reg.committed("data/knowledge.json",commit))
+    return batch_catalog.canonical_bird_slot(species,life,knowledge,d)
+
+
 def source(reg,species,commit):
     if species==GOOD:return goods_identity(reg,commit)[1]["runtime_sha256"]
     raw,receipt,family=source_paths(reg,species,commit)
@@ -134,21 +144,22 @@ def source(reg,species,commit):
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
             raise ValueError("original fish receipt identity mismatch")
         if species in FUSIFORM:side_source(reg,species,commit,d)
+        if species in batch_catalog.MARINE_SPECIALISTS:
+            batch_catalog.marine_exact_identity(species,p,reg.committed(receipt,commit),commit)
         cat=reg.native.read_json(reg.committed("data/knowledge.json",commit))["nodes"]
         card_id="pac_humpback" if species=="humpback" else ASSET_ROUTES[species]
         if not any(x.get("id")==card_id and x.get("disc")=="zoology" for x in cat):
             raise ValueError("existing canonical zoology id missing")
     else:
         if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
-            or (d.get("reference_origin")!="generated_original_composite" if species in COMPOSITE_BIRDS else d.get("reference_origin") not in ("generated_original","user_original","CC0"))
+            or d.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
             or d.get("reference")!=p.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
             or d.get("bytes")!=p.stat().st_size or d.get("status")!="SOURCE_ONLY_HOLD"):
             raise ValueError("original bird receipt identity mismatch")
-        if species in COMPOSITE_BIRDS:
-            from birds import compact_galliform_stage as compact
-            compact.composite_bindings(species,d,commit)
-        life=reg.native.read_json(reg.committed("data/life.json",commit))
-        if species not in life["species"]:raise ValueError("existing canonical animal id missing")
+        if d.get("reference_origin")=="generated_original_composite":
+            if species not in batch_catalog.FAMILY_BIRDS:raise ValueError("composite requires exact trusted bird profile")
+            batch_catalog.bird_composite_bindings(species,d,commit)
+        bird_slot(reg,species,commit,d)
     return sha
 
 
@@ -177,7 +188,7 @@ def scope(reg,species,commit):
     # during publishing. An intervening recipe/source change fails closed.
     values["export_presets.cfg"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/export_presets.cfg")
     values["tools/"+family+"/(tree)"]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/tools/"+family)
-    if species in COMPOSITE_BIRDS:
+    if family=="birds" and reg.native.read_json(reg.committed(receipt,commit)).get("reference_origin")=="generated_original_composite":
         path="tools/beasts/ref/"+species+"_side.png"
         values[path]=reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+path)
     return values
@@ -258,7 +269,8 @@ def geometry(reg,candidate):
 def registry_row(species,decision,proof_hash):
     return {"asset":asset_name(species),"route":ROUTE,"status":STATUS,
             "candidate_sha256":decision["candidate_sha256"],"source_sha256":decision["source_sha256"],
-            "registration_proof_sha256":proof_hash,"visual_approval":False,"production_activation":False}
+            "registration_proof_sha256":proof_hash,"visual_approval":False,"production_activation":False,
+            **({"canonical_bird_slot":decision["canonical_bird_slot"]} if "canonical_bird_slot" in decision else {})}
 
 
 def proof_ok(reg,r,id,candidate_sha):
@@ -295,6 +307,7 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "source_sha256":source_sha,"native_key":row["key"],"native_job_receipt_sha256":t["job_receipt_sha256"],
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
+    if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
     runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD else None)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
@@ -332,6 +345,7 @@ def verify_item(reg,stage,current,m,proof_local):
     if sp in FUSIFORM:
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
+    if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
     if sp==GOOD:
         _,identity=goods_identity(reg,current)
         if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]
