@@ -254,8 +254,18 @@ jobs:
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
-      - name: Existing compatibility Xvfb renderer only when a new visual is pending
-        if: steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0'
+      - name: Select exact persisted dolphin motion recheck
+        id: motion_plan
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/fish/vibe_dolphin_motion_recheck.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --out "$RUNNER_TEMP/vibe-motion-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-motion-plan-summary.json"
+          echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          echo "Native motion recheck: $(jq -c .decision "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Existing compatibility Xvfb renderer only when visual or motion proof pending
+        if: (steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0') || (steps.motion_plan.outputs.count != '' && steps.motion_plan.outputs.count != '0')
         run: |
           set -euo pipefail
           if [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
@@ -283,6 +293,20 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$PROJ/tools/vibe_native_visual_lane.py" upload --plan "$RUNNER_TEMP/vibe-visual-input/visual_plan.json" --out "$RUNNER_TEMP/vibe-visual-terminal" --repo "$GITHUB_REPOSITORY"
+
+      - name: Actual exact dolphin native motion recheck without re-baking
+        if: steps.motion_plan.outputs.count != '' && steps.motion_plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/fish/vibe_dolphin_motion_recheck.py" run --plan "$RUNNER_TEMP/vibe-motion-input/plan.json" --out "$RUNNER_TEMP/vibe-motion-terminal" > "$RUNNER_TEMP/vibe-motion-result.json"
+          echo "Native motion proof: $(jq -c . "$RUNNER_TEMP/vibe-motion-result.json")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain independently rechecked exact native motion proof
+        if: steps.motion_plan.outputs.count != '' && steps.motion_plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/fish/vibe_dolphin_motion_recheck.py" upload --plan "$RUNNER_TEMP/vibe-motion-input/plan.json" --out "$RUNNER_TEMP/vibe-motion-terminal" --repo "$GITHUB_REPOSITORY"
 
       - name: Select independently calibrated exact knowledge registration candidates
         id: registration_plan

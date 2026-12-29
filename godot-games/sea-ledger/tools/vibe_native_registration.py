@@ -34,7 +34,7 @@ def inspect_artifact(record,folder,kind,name):
     p=native.within(folder,a["name"])
     if p.stat().st_size!=a["bytes"] or sha(p)!=a["sha256"]:raise ValueError("registration artifact hash mismatch")
     return p
-def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_receipt,artifact_dir,benchmark):
+def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_receipt,artifact_dir,benchmark,motion_recheck=None):
     """Pure evidence gate; no mutation. Production caller supplies exact committed policy and benchmark."""
     p=policy.get("calibrated_profiles",{}).get(species)
     route=ROUTES.get(species)
@@ -57,13 +57,21 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
             or source_receipt.get("production_activation") is not False or source_receipt.get("visual_approval") is not False
             or set(source_receipt.get("observed_views",{}))!=required):
             raise ValueError("exact semantic source or observed ventral evidence missing")
+        old_motion=job.get("native_43_motion_proof",{})
+        motion_clean=(old_motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS" and old_motion.get("engine_sha256")==lane.TARGET43 and job.get("technical_motion_verified") is True)
+        recheck_hash=None
+        if not motion_clean and species=="dolphin" and motion_recheck is not None:
+            from fish import vibe_dolphin_motion_recheck as mr
+            mobile=Path(artifact_dir)/"mobile_candidate.glb";proof=Path(artifact_dir)/"motion_recheck.json"
+            if (not mobile.is_symlink() and mobile.is_file() and sha(mobile)==mr.CANDIDATES["mobile"] and model_digest==mr.CANDIDATES["pc"]
+                and not proof.is_symlink() and proof.is_file() and native.read_json(proof)==motion_recheck
+                and mr.validate(motion_recheck,terminal,job,artifact_dir)):
+                motion_clean=True;recheck_hash=sha(proof)
         if (terminal.get("source_sha256")!=source_digest or terminal.get("species")!=species or terminal.get("status")!="REVIEW_HOLD"
             or terminal.get("visual_approval") is not False or terminal.get("production_activation") is not False
             or model_digest not in terminal.get("candidate_sha256s",[]) or job.get("reference_sha256")!=source_digest
             or job.get("production_activation") is not False or job.get("visual_approval") is not False
-            or job.get("native_43_motion_proof",{}).get("status")!="NATIVE43_TECHNICAL_MOTION_PASS"
-            or job.get("native_43_motion_proof",{}).get("engine_sha256")!=lane.TARGET43
-            or job.get("technical_motion_verified") is not True):
+            or not motion_clean):
             raise ValueError("exact clean native motion proof missing")
         if (visual_receipt.get("schema")!=visual.SCHEMA or visual_receipt.get("native_key")!=terminal.get("key") or visual_receipt.get("candidate_sha256")!=model_digest
             or visual_receipt.get("source_sha256")!=source_digest or visual_receipt.get("species")!=species
@@ -100,7 +108,7 @@ def evaluate(policy,species,source_receipt,source,candidate,terminal,job,visual_
                     raise ValueError("independent calibrated silhouette rejection "+view)
                 metrics[view]=x
         return {"status":"REGISTRATION_CANDIDATE_READY","route":"knowledge_only","id":route,"candidate_sha256":model_digest,"source_sha256":source_digest,
-                "profile_id":p["profile_id"],"metrics":metrics,"production_activation":False}
+                "profile_id":p["profile_id"],"metrics":metrics,**({"independent_motion_recheck_sha256":recheck_hash} if recheck_hash else {}),"production_activation":False}
     except (ValueError,KeyError,TypeError,OSError,StopIteration) as e:return {"status":"HOLD","reason":str(e)[:260]}
 def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof,scope=None):
     if decision.get("status")!="REGISTRATION_CANDIDATE_READY" or decision.get("route")!="knowledge_only" or decision.get("id") not in ROUTES.values():raise ValueError("no positive independent registration proof")
@@ -199,7 +207,12 @@ def stage_verified(plan_path,out):
         if row.get("species")!=species or not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,vr):raise ValueError("exact terminal/visual authority mismatch")
         if sha(candidate)!=j["candidate_sha256"]:raise ValueError("exact candidate bytes changed")
         # Recompute the evidence gate, not a caller's claimed result.
-        decision=evaluate(policy,species,src_receipt,source,candidate,terminal,job,vr,folder,native.read_json(benchmark_path))
+        motion=None
+        if j.get("motion_recheck_sha256"):
+            p0=folder/"motion_recheck.json"
+            if p0.is_symlink() or sha(p0)!=j["motion_recheck_sha256"]:raise ValueError("exact motion recheck receipt changed")
+            motion=native.read_json(p0)
+        decision=evaluate(policy,species,src_receipt,source,candidate,terminal,job,vr,folder,native.read_json(benchmark_path),motion)
         if decision["status"]!="REGISTRATION_CANDIDATE_READY":results.append({"species":species,**decision});continue
         if decision["id"] in registry["models"] or (GAME/"assets/animals"/(decision["id"]+"_original.glb")).exists():
             results.append({"species":species,"status":"HOLD_EXISTING_RUNTIME"});continue
@@ -230,14 +243,23 @@ def prepare_registration(plan_path,out,repo):
                 if not lane.terminal_valid(row,folder/"terminal.json") or not visual.valid(row,v) or v.get("repair_reasons")!=[]:continue
                 job=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
                 visual.download(repo,job,inventory[job["name"]],folder/"job.json")
-                a=visual.pick_candidate(native.read_json(folder/"job.json"),t)
+                j=native.read_json(folder/"job.json");a=visual.pick_candidate(j,t)
                 if a["sha256"]!=v["candidate_sha256"]:continue
                 visual.download(repo,a,inventory[a["name"]],folder/"candidate.glb")
                 total=0
                 for art in v["artifacts"]:
                     if total+art["bytes"]>visual.MAX_VISUAL_BYTES:raise ValueError("registration visual intake cap")
                     visual.download(repo,art,inventory[art["name"]],folder/art["name"]);total+=art["bytes"]
-                jobs.append({"species":sp,"row":row,"terminal_sha256":sha(folder/"terminal.json"),"visual_sha256":sha(folder/"visual.json"),"candidate_sha256":a["sha256"]})
+                motion_hash=None
+                if sp=="dolphin" and j.get("native_43_motion_proof",{}).get("status")=="NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD":
+                    from fish import vibe_dolphin_motion_recheck as mr
+                    motion=mr.intake(t,j,inventory,folder,repo)
+                    if motion is None:continue
+                    mobile=next(f for f in t["artifacts"] if f["sha256"]==mr.CANDIDATES["mobile"] and f["name"].endswith(".glb"))
+                    if mobile["bytes"]>5*1024*1024:raise ValueError("mobile proof candidate cap")
+                    visual.download(repo,mobile,inventory[mobile["name"]],folder/"mobile_candidate.glb")
+                    motion_hash=sha(folder/"motion_recheck.json")
+                jobs.append({"species":sp,"row":row,"terminal_sha256":sha(folder/"terminal.json"),"visual_sha256":sha(folder/"visual.json"),"candidate_sha256":a["sha256"],**({"motion_recheck_sha256":motion_hash} if motion_hash else {})})
                 break
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
     lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
@@ -252,6 +274,7 @@ def registration_scope(species,profile,commit):
     else:
         paths+=["tools/fish/marine_native_stage.py"]
         if species in ("dolphin","orca"):paths+=["tools/fish/cetacean_generator.py","tools/fish/cetacean_motion_probe.gd"]
+        if species=="dolphin":paths+=["tools/fish/vibe_dolphin_motion_recheck.py"]
         if species=="orca":paths+=["tools/fish/orca_profile.py"]
         if species=="oyster":paths+=["tools/fish/bivalve_generator.py","tools/fish/bivalve_motion_probe.gd"]
     return {rel:lane.git("hash-object","--no-filters",str(committed(rel,commit))) for rel in sorted(set(paths))}
