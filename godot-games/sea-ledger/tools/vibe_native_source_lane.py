@@ -27,7 +27,7 @@ EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-
 TAG="sea-ledger-concepts"
 HEX=re.compile(r"^[0-9a-f]{64}$")
 SHA=re.compile(r"^[0-9a-f]{40}$")
-SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_reference(?:\.png|\.receipt\.json|_receipt\.json)$")
+SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
  "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_active_stage.py",
@@ -43,9 +43,13 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
+ "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py",
  "tools/birds/waterfowl_family_stage.py","tools/birds/waterfowl_source_profiles.json","tools/birds/requirements.txt","tools/birds/build_birds.py","tools/birds/native_avian.py","tools/birds/native_proof.gd",
  "tools/beasts/ref/duck_side.png","tools/beasts/ref/goose_side.png",
  "tools/beasts/ref/guineafowl_side.png","tools/beasts/ref/pheasant_side.png",
+ "tools/fish/crustacean_family_stage.py","tools/fish/crustacean_family_generator.py","tools/fish/crustacean_family_profiles.json","tools/fish/crustacean_family_motion_probe.gd",
+ "tools/fish/sirenian_family_stage.py","tools/fish/sirenian_family.py","tools/fish/sirenian_family_profiles.json","tools/fish/sirenian_motion_probe.gd",
+ "tools/fish/cephalopod_family_stage.py","tools/fish/cephalopod_family_generator.py","tools/fish/cephalopod_motion_probe.gd",
  "tools/fish/whale_shark_stage.py","tools/fish/whale_shark_profile.py","tools/fish/baleen_family_stage.py","tools/fish/baleen_family.py","tools/fish/baleen_family_profiles.json",
  "tools/fish/flat_ray_family.py","tools/fish/flat_ray_family_profiles.json","tools/fish/bivalve_family_stage.py","tools/fish/bivalve_family_generator.py","tools/fish/bivalve_family_profiles.json","tools/fish/fusiform_stage.py","tools/fish/fusiform_generator.py",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
@@ -413,14 +417,21 @@ def adoption_decision(report):
     return {"status":"HOLD","reasons":blockers,"production_activation":False,"visual_approval":False}
 def finish(plan_path,batch_path,history,out):
     d=plan_read(plan_path);doc=native.read_json(batch_path);history=external(history);out=external(out);out.mkdir(exist_ok=False)
-    rows={r["key"]:r for r in d["rows"]};made=[];run_bytes=0
+    rows={r["key"]:r for r in d["rows"]};made=[];quarantined=[];run_bytes=0
     for event in doc.get("results",[]):
         row=rows.get(event.get("key"))
         if not row or event.get("event")!="completed":continue
-        stage,report=batch.event_receipt(history,event)
-        if (report.get("source_commit")!=d["source_commit"] or report.get("reference_sha256")!=row["source_sha256"]
-            or report.get("production_activation") is not False):
-            raise ValueError("native batch result source or activation mismatch")
+        report={}
+        try:
+            stage,report=batch.event_receipt(history,event)
+            if (report.get("source_commit")!=d["source_commit"] or report.get("reference_sha256")!=row["source_sha256"]
+                or report.get("production_activation") is not False or report.get("visual_approval") is not False):
+                raise ValueError("native batch result source or activation mismatch")
+        except (ValueError,OSError,TypeError,KeyError) as e:
+            # Invalid/incomplete identity is never a terminal or uploadable
+            # model, but it must not discard neighboring exact completed jobs.
+            quarantined.append({"species":row["species"],"key":row["key"],"status":"HOLD_RESULT_IDENTITY","reason":str(e)[:220],"producer_reason":str(report.get("reason",""))[:220]})
+            continue
         status=report.get("status")
         output_hashes=[]
         if status in ("REVIEW_HOLD","READY_FOR_NATIVE_VISUAL_REVIEW"):
@@ -466,7 +477,7 @@ def finish(plan_path,batch_path,history,out):
         p=out/row["terminal_name"];dump(p,record)
         if not terminal_valid(row,p):raise ValueError("terminal schema failed")
         made.append(p.name)
-    return {"terminal_receipts":made,"production_activation":False}
+    return {"terminal_receipts":made,"quarantined":quarantined,"production_activation":False}
 def upload(out,repo):
     assets=release_inventory(repo);uploaded=[]
     for p in sorted(out.glob("vibe-native-v2-*.json")):
