@@ -2,7 +2,7 @@
 """Exact-source adapter for the existing three-species waterfowl producer.
 No second geometry maker, no new queue, no visual approval or runtime placement.
 """
-import argparse,json,os,re,shutil,subprocess,sys
+import argparse,hashlib,json,os,re,shutil,subprocess,sys
 from importlib.metadata import version,PackageNotFoundError
 from pathlib import Path
 GAME=Path(__file__).resolve().parents[2];ROOT=GAME.parents[1]
@@ -10,6 +10,7 @@ sys.path.insert(0,str(GAME/"tools"))
 import vibe_native_job as native
 from fish import flat_ray_stage as shared
 PROFILE="tools/birds/waterfowl_source_profiles.json"
+SELF="tools/birds/waterfowl_family_stage.py";RETRY_POLICY="tools/birds/waterfowl_retry_policy.json"
 WRAPPER="tools/birds/build_birds.py";PRODUCER="tools/birds/native_avian.py";PROBE="tools/birds/native_proof.gd";REQUIREMENTS="tools/birds/requirements.txt"
 PROFILES=json.loads((GAME/PROFILE).read_text(encoding="utf-8"))
 if PROFILES.get("schema")!="sea-ledger-waterfowl-source-profiles-v1":raise ValueError("waterfowl profile schema")
@@ -29,6 +30,26 @@ def source_parent(proof,expected,commit,allow_sparse=False):
   actual=want
  if actual!=want:raise ValueError("waterfowl source parent changed")
  return actual
+def scoped_retry_policy(files,sp,src,source_commit):
+ policy=shared.committed(RETRY_POLICY,source_commit);d=native.read_json(GAME/RETRY_POLICY)
+ if d.get("schema")!="sea-ledger-waterfowl-retry-policy-v1" or d.get("to")!=files[SELF] or d.get("profiles")!=files[PROFILE]:raise ValueError("exact waterfowl retry recipe identity mismatch")
+ previous=d["from"]
+ if not re.fullmatch(r"[0-9a-f]{40}",previous.get("blob","")) or not re.fullmatch(r"[0-9a-f]{64}",previous.get("sha256","")):raise ValueError("invalid previous wrapper identity")
+ if sp in ("goose","wildduck"):
+  # Preserve existing complete dual-LOD keys only for the exact unchanged
+  # source/profile reviewed in the committed compatibility policy.
+  if d["unchanged_sources"].get(sp)!=src:raise ValueError("waterfowl unchanged source identity mismatch")
+  files[SELF]=previous
+  return None
+ raw=d["prior_duck_terminal_json"];prior=json.loads(raw)
+ if (sp!="duck" or d.get("prior_duck_terminal_sha256")!=hashlib.sha256(raw.encode()).hexdigest()
+     or prior.get("schema")!="sea-ledger-vibe-source-terminal-v2" or prior.get("species")!=sp or prior.get("source_sha256")!=src["sha256"]
+     or prior.get("status")!="HOLD" or prior.get("reason")!="waterfowl producer has no actual pc candidate"
+     or prior.get("candidate_sha256s")!=[] or any(prior.get(k) is not False for k in ("visual_approval","production_activation"))
+     or not re.fullmatch(r"[0-9a-f]{64}",prior.get("key","")) or not re.fullmatch(r"[0-9a-f]{64}",prior.get("job_receipt_sha256",""))):
+  raise ValueError("exact prior duck bounded retry proof mismatch")
+ files[RETRY_POLICY]=policy
+ return {"requested_lods":["mobile"],"prior_key":prior["key"],"prior_terminal_sha256":d["prior_duck_terminal_sha256"],"reason":prior["reason"]}
 def identity(job,jobpath,source_commit):
  sp=job.get("species")
  if sp not in SUPPORTED or job.get("kind")!="missing_knowledge" or job.get("requested_quality","game_candidate")!="game_candidate":raise ValueError("unsupported exact waterfowl species")
@@ -53,7 +74,8 @@ def identity(job,jobpath,source_commit):
  for rel in ("assets/animals/"+sp+".glb","assets/beasts/"+sp+".glb","assets/birds/"+sp+".glb","assets/animals/zoo_"+sp+"_original.glb","assets/vibe_review/zoo_"+sp+"_review.glb"):
   p=GAME/rel
   if p.exists() or shared.git("ls-tree",source_commit,"--",p.relative_to(ROOT).as_posix()):raise ValueError("existing live/review waterfowl asset; no duplicate")
- return {"recipe_family":"waterfowl_source","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"profile_sha256":files[PROFILE]["sha256"],"implementation":files[PRODUCER]["sha256"],"recipe_sources":files,"extra_dependencies":EXTRA_PINS,"target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}
+ retry=scoped_retry_policy(files,sp,src,source_commit)
+ return {**({"waterfowl_retry":retry} if retry else {}),"recipe_family":"waterfowl_source","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"profile_sha256":files[PROFILE]["sha256"],"implementation":files[PRODUCER]["sha256"],"recipe_sources":files,"extra_dependencies":EXTRA_PINS,"target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}
 def runtime_dependencies():
  requirements=dict(line.strip().split("==",1) for line in (GAME/REQUIREMENTS).read_text().splitlines() if "==" in line)
  if any(requirements.get(n)!=v for n,v in EXTRA_PINS.items()):raise ValueError("existing waterfowl extra dependency pins changed")
@@ -102,23 +124,27 @@ def run(job,jobpath,out,report,key,timeout):
  stage=out/"waterfowl_stage";stage.mkdir()
  (stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated waterfowl source review"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  producer_input,input_layout=prepare_producer_input(copy,stage,sp)
- code=native.call(GAME/WRAPPER,[producer_input,"--species",sp,"--lod","both","--output-dir",stage],out,timeout,report)
+ retry=key.get("waterfowl_retry");requested=["mobile"] if retry else ["pc","mobile"]
+ code=native.call(GAME/WRAPPER,[producer_input,"--species",sp,"--lod","mobile" if retry else "both","--output-dir",stage],out,timeout,report)
  if code:report.update(status="HOLD",reason="existing waterfowl producer refused source; changed recipe required",retry_same_identity=False);return
  index=stage/(sp+"_production_HOLD.json");d=native.read_json(index);exe=native.turkey_target43()
- if d.get("reference_sha256")!=input_layout["producer_input_sha256"] or d.get("species")!=sp or d.get("approved") is not False or sorted(r["lod"] for r in d["outputs"])!=["mobile","pc"]:raise ValueError("waterfowl producer index identity mismatch")
+ if d.get("reference_sha256")!=input_layout["producer_input_sha256"] or d.get("species")!=sp or d.get("approved") is not False or sorted(r["lod"] for r in d["outputs"])!=sorted(requested):raise ValueError("waterfowl producer index identity mismatch")
  if (native.TURKEY_TARGET43_SHA if exe else None)!=key["target_43_sha256"]:raise ValueError("waterfowl target identity mismatch")
- rows=[];outputs=[]
+ rows=[];outputs=[];missing=[]
  for row in d["outputs"]:
   b=row.get("best_candidate");lod=row["lod"]
-  if not b:report.update(status="HOLD",reason="waterfowl producer has no actual "+lod+" candidate",retry_same_identity=False);return
+  if not b:missing.append({"lod":lod,"reason":"NO_ACTUAL_CANDIDATE"});continue
   p=native.within(stage,b["file"]);rp=native.within(stage,p.with_suffix(".receipt.json").name);r=native.read_json(rp)
   if r.get("source_reference_sha256")!=input_layout["producer_input_sha256"] or r.get("species")!=sp or r.get("lod")!=lod or r.get("sha256")!=b["sha256"] or r.get("producer_sha256")!=key["implementation"] or r.get("status")!="BUILD_UNREVIEWED_HOLD":raise ValueError("waterfowl candidate receipt mismatch")
   actual=native.check_bird_file(p,b["sha256"],lod)
   if actual["measured_issues"] or actual["joints"]!=58 or len(actual["clips"])!=14:
-   report.update(status="HOLD",reason="waterfowl candidate static structure failed",retry_same_identity=False);return
+   missing.append({"lod":lod,"reason":"STATIC_STRUCTURE_FAILED"});continue
   rows.append({"lod":lod,"candidate":p.name,"sha256":b["sha256"],"receipt":rp.name,"receipt_sha256":sha(rp),"producer_issues":b["issues"],"native":native_probe(exe,stage,p,lod,sp,actual["triangles"])})
   outputs.append({**actual,"candidate":p.relative_to(out).as_posix(),"attempts":len(row["attempts"]),"producer_issues":b["issues"]})
+ if not outputs:
+  report.update(status="HOLD",reason="waterfowl no actual valid requested candidate",requested_lods=requested,missing_lods=missing,retry_same_identity=False);return
  reason="Source-conditioned inferred hidden geometry; existing producer/native metrics and visual review separate"
- manifest={"schema":"sea-ledger-waterfowl-stage-v1","species":sp,"source_sha256":key["reference_sha256"],"profile_sha256":key["profile_sha256"],"native_runner_sha256":key["target_43_sha256"],"actual_extra_dependencies":actual_deps,"producer_input":input_layout,"producer_index":index.name,"producer_index_sha256":sha(index),"rows":rows,"status":"REVIEW_HOLD","reason":reason,"retry_same_identity":False,"visual_approval":False,"native_render_verified":False,"production_activation":False}
+ coverage={} if sorted(r["lod"] for r in rows)==["mobile","pc"] else {"requested_lods":requested,"available_lods":[r["lod"] for r in rows],"missing_lods":missing,"variant_coverage":"single_actual_review_candidate","all_device_compatibility_verified":False,"waterfowl_retry":retry}
+ manifest={**coverage,"schema":"sea-ledger-waterfowl-stage-v1","species":sp,"source_sha256":key["reference_sha256"],"profile_sha256":key["profile_sha256"],"native_runner_sha256":key["target_43_sha256"],"actual_extra_dependencies":actual_deps,"producer_input":input_layout,"producer_index":index.name,"producer_index_sha256":sha(index),"rows":rows,"status":"REVIEW_HOLD","reason":reason,"retry_same_identity":False,"visual_approval":False,"native_render_verified":False,"production_activation":False}
  mp=stage/"manifest.json";mp.write_text(json.dumps(manifest,indent=2)+"\n")
- report.update(status="REVIEW_HOLD",recipe_family="waterfowl_source",reference_sha256=key["reference_sha256"],reference_views_verified=["side","front","dorsal"],outputs=outputs,stage_manifest=mp.relative_to(out).as_posix(),stage_manifest_sha256=sha(mp),reason=reason,retry_same_identity=False,visual_approval=False,native_render_verified=False,production_activation=False)
+ report.update(**coverage,status="REVIEW_HOLD",recipe_family="waterfowl_source",reference_sha256=key["reference_sha256"],reference_views_verified=["side","front","dorsal"],outputs=outputs,stage_manifest=mp.relative_to(out).as_posix(),stage_manifest_sha256=sha(mp),reason=reason,retry_same_identity=False,visual_approval=False,native_render_verified=False,production_activation=False)

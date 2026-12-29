@@ -218,6 +218,14 @@ def choose(reg,job,terminal):
             return chosen
         return pc
     except (ValueError,StopIteration):pass
+    # Existing waterfowl producer can retain one real mobile variant when the
+    # PC attempt failed. No invented PC or all-device/motion approval.
+    if job.get("recipe_family")=="waterfowl_source" and job.get("variant_coverage")=="single_actual_review_candidate":
+        if job.get("all_device_compatibility_verified") is not False or job.get("available_lods")!=["mobile"] or job.get("requested_lods") not in (["mobile"],["pc","mobile"]):raise ValueError("invalid single waterfowl variant coverage")
+        mobile=[r for r in ordinary if str(r.get("candidate","")).endswith(".glb")]
+        if len(mobile)!=1 or mobile[0].get("lod")!="mobile" or not 0<mobile[0].get("triangles",0)<=6000 or mobile[0].get("measured_issues")!=[]:
+            raise ValueError("no exact valid single waterfowl mobile candidate")
+        return artifact(mobile[0])
     # Existing static/single-model fish producers may omit the LOD label.
     outputs=[r for r in ordinary if r.get("lod") is None and str(r.get("candidate","")).endswith(".glb")]
     if len(outputs)!=1:raise ValueError("no exact unique asset candidate")
