@@ -215,6 +215,29 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Existing exact Godot original category queue (trade goods)
+        if: steps.scope.outputs.enabled == 'true' && (steps.plan.outputs.count == '0' || steps.pending.outputs.count == '0')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # No broad asset tree, no Roblox original and no second scheduler.
+          git sparse-checkout add \
+            "$PROJ/tools/vibe_category_source_lane.py" \
+            "$PROJ/tools/vibe_goods_queue.py" \
+            "$PROJ/tools/vibe_goods_adapter.py" \
+            "$PROJ/tools/vibe_active_stage.py" \
+            "$PROJ/tools/goods3d/cargo_material_profile.py" \
+            "$PROJ/ASSET_SOURCES.md" \
+            "$PROJ/data/ports.json" "$PROJ/data/goods3d.json" "$PROJ/scripts/good_icon.gd" \
+            "$PROJ/assets/goods3d_glb/apple.glb" "$PROJ/assets/goods3d_glb/potato.glb" \
+            "$PROJ/assets/goods3d_glb/milk.glb" "$PROJ/assets/goods3d_glb/gum_arabic.glb" \
+            tools/vibe_refine.py tools/vibe_material_audit.py
+          if ! python3 -c 'import numpy; from PIL import Image' 2>/dev/null; then
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 Pillow==13.0.0
+          fi
+          python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
+          echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Bounded existing free native dependencies
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
