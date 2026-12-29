@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/canton_stall_p_tea_cure",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 152656,
+  "triangles": 999,
+  "sourceSha256": "4bfa1b80942f1774000ef479a33f32117b515e8eaf090ad981a18a02c0963277",
+  "sha256": "4bfa1b80942f1774000ef479a33f32117b515e8eaf090ad981a18a02c0963277",
+  "sourceGitBlobSha1": "090f28deadc99fe7f3aee3a5942917bd223d3d72",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "canton",
+    "style": "china",
+    "good": "p_tea_cure"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 999,
+    "bytes": 152656
+  }
+}

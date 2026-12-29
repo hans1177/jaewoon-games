@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/calicut_stall_b_calicut_cloth_cotton",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 130912,
+  "triangles": 308,
+  "sourceSha256": "527ef84bf16ef4f48572b721b30b8b860ac55aefb3355bf3f9bb1466e2bfd3eb",
+  "sha256": "527ef84bf16ef4f48572b721b30b8b860ac55aefb3355bf3f9bb1466e2bfd3eb",
+  "sourceGitBlobSha1": "8058802a0fffff0cd0414f4855f266e0a2d583ed",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "efabbb94348eeea8b2b600ea976372b082fdeda2",
+  "workflowRun": "52069514012",
+  "params": {
+    "port": "calicut",
+    "style": "thatch",
+    "good": "b_calicut_cloth_cotton"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 308,
+    "bytes": 130912
+  }
+}
