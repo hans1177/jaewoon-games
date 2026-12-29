@@ -13,8 +13,8 @@
 | 원화 합본 | [#22904](https://github.com/hans1177/jaewoon-games/pull/22904), main `50dad0ea170de981ffc445b041f355660aaf58ad`: 원화·증거만 78개 경로 추가 | 원화 확보를 3D 등록 완료로 읽지 않는다 |
 | 신규 실제 등록 | `data/native_knowledge_models.json` at `d6eb990cb98727de64a399c8c32ce2fda73310d1`: 18종(해양 14+조류 4), 돌고래 1종 `REGISTERED_EXACT`, 17종 `ASSET_REGISTERED_REVIEW_HOLD` | 실제 등록은 보존. 플레이 활성/시각 검토는 별도. 중복 제작 금지 |
 | 기존 조업 | 실제 정확 개체별 어류 모델 11종 | 등록이 이미 확인된 동일 결과는 유지 |
-| 공통 가족 연결 | [#22907](https://github.com/hans1177/jaewoon-games/pull/22907) main `d6eb990cb98727de64a399c8c32ce2fda73310d1` | 기존 `native_source` 자동 흐름에서 프로필·원화 보강·증거 연결 사용 |
-| 다음 해양 가족 | [#22911](https://github.com/hans1177/jaewoon-games/pull/22911) 초안 검토 중(7종 대상) | 기존 제작기로 단계별 실행, 정확한 결과 등록 증거 기준으로만 수치 갱신 |
+| 공통 가족 연결 | [#22907](https://github.com/hans1177/jaewoon-games/pull/22907) main `d6eb990cb98727de64a399c8c32ce2fda73310d1` | 기존 `native_source` 자동 흐름에서 프로필·원화 보강·증거 연결 사용; [실행 52508417410](https://github.com/hans1177/jaewoon-games/actions/runs/52508417410) 완료 상태 불일치로 실패, 신규 등록 없음(수정 중) |
+| 다음 가족 | [#22911](https://github.com/hans1177/jaewoon-games/pull/22911) 7종(해양 4+물가 조류 3), [분리 소스 초안 #22913](https://github.com/hans1177/jaewoon-games/pull/22913) 검토 중 | 기존 제작기로 단계별 실행, 정확한 결과 등록 증거 기준으로만 수치 갱신 |
 | 최신 확인 APK | 이전 출처 `50dad0ea170de981ffc445b041f355660aaf58ad` | 이후 소스 병합이 실제 APK 출시에 들어갔는지 기존 릴리스로 확인 |
 
 위 숫자는 **시간이 찍힌 확인 기록**이며 실시간 상수로 만들지 않는다. 기존 `vibe_native_source_lane.py`, `vibe_native_batch.py`, `vibe_native_registration.py`, 기존 `.github/workflows/sea-ledger-build.yml`의 정상 연결을 보존한다. 신뢰 가능한 커밋된 가족별 제작기는 정확한 지원 목록 `SUPPORTED`, 필요한 경우 `source_path(species)`, 기존 `identity/run` 계약으로 연결한다. 등록된 결과는 기존 동일 레시피 증거/호환 키를 보존하고 다시 만들지 않는다. 정본에 존재하지 않거나 원화/해부 검증이 모자란 대상은 HOLD하고 보완할 면을 기록한다. 가족별 프로필 데이터로 여러 종을 확장하며 종마다 새 독립 자동화나 별도 스케줄러를 만드는 방식은 금지한다.
