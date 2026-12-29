@@ -43,8 +43,11 @@ def identity(job,jobpath,source_commit):
  files[cardrel]=shared.committed(cardrel,source_commit)
  if not isinstance(card,dict) or card.get("field")!="Zoology" or card.get("name")!=p["label"]:raise ValueError("exact raptor card label mismatch")
  if s!="seaeagle" and r.get("canonical_mapping",{}).get("card_id")!=p["card"]:raise ValueError("canonical source-card binding mismatch")
- ready=native.read_json(GAME/"data/animal_ready.json");files["data/animal_ready.json"]=shared.committed("data/animal_ready.json",source_commit)
- if not isinstance(ready,list) or s in ready:raise ValueError("existing active bird preserved")
+ # The canonical readiness file is an exact JSON array, not a JSON-object
+ # receipt. Keep the ready-species exclusion and exact committed binding.
+ files["data/animal_ready.json"]=shared.committed("data/animal_ready.json",source_commit)
+ ready=json.loads((GAME/"data/animal_ready.json").read_text(encoding="utf-8"))
+ if not isinstance(ready,list) or any(not isinstance(x,str) for x in ready) or s in ready:raise ValueError("existing active bird preserved")
  for rel in ("assets/animals/"+s+".glb","assets/beasts/"+s+".glb","assets/birds/"+s+".glb","assets/animals/"+p["card"]+"_original.glb"):
   pp=GAME/rel
   if pp.exists() or shared.git("ls-tree",source_commit,"--",pp.relative_to(ROOT).as_posix()):raise ValueError("existing model preserved")
