@@ -202,6 +202,44 @@ func _look(id: String) -> void:
 	c.position = pt(Vector2(400, 360)) - c.size * 0.5
 	c.scale = Vector2.ONE * 0.86
 	create_tween().tween_property(c, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Artwork remains the default. A model only loads after the player explicitly asks for it.
+	if s >= 2:
+		var mv_script = load("res://scripts/model_view.gd")
+		var model_path: String = mv_script.marine_specimen_path(id)
+		if model_path != "":
+			var slot := [null]
+			var art_processing := c.is_processing()
+			var h := maxf(44.0, 48.0 * u)
+			var toggle := UISkin.button("3D", "paper", Vector2(maxf(110.0, 150.0 * u), h))
+			toggle.add_theme_font_size_override("font_size", maxi(16, int(20 * u)))
+			toggle.position = pt(Vector2(400, 360)) + Vector2(-toggle.custom_minimum_size.x * 0.5, 320 * u - h - 8 * u)
+			toggle.tooltip_text = "3D · " + GameState.card_name(id)
+			sh.add_child(toggle)
+			toggle.pressed.connect(func():
+				if is_instance_valid(slot[0]):
+					slot[0].queue_free()
+					slot[0] = null
+					c.show()
+					c.set_process(art_processing)
+					toggle.text = "3D"
+					toggle.tooltip_text = "3D · " + GameState.card_name(id)
+					return
+				# Size matches the existing left image area; no second permanent viewport.
+				var px := maxi(1, int(448 * u))
+				var view = mv_script.new()
+				sh.add_child(view)
+				view.size = Vector2(px, px)
+				view.position = pt(Vector2(400, 360)) - view.size * 0.5
+				if not view.show_model(model_path, px, false, true):
+					view.queue_free()
+					toggle.disabled = true
+					return
+				slot[0] = view
+				c.hide()
+				c.set_process(false)
+				toggle.text = "2D"
+				toggle.tooltip_text = "2D · " + GameState.card_name(id)
+				sh.move_child(toggle, -1))
 	var v := VBoxContainer.new()
 	v.position = pt(Vector2(660, 130))
 	v.custom_minimum_size.x = 520 * u

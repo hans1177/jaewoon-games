@@ -3,6 +3,7 @@ extends RefCounted
 ## 값·조건은 원판에서 뽑은 data/life.json 그대로. 상태는 GameState.saga.life_* 에 저장. 화면(미니게임)은 결과만 보고하고, 보상 계산은 여기서만 한다.
 
 const Knowledge = preload("res://scripts/knowledge.gd")
+const FishKnowledge = preload("res://scripts/fish_knowledge.gd")
 const KINDS := ["hunt", "catch", "harvest", "craft", "cook"]
 static var _d: Dictionary = {}
 
@@ -86,11 +87,12 @@ static func fish_start(seed_n: int) -> Dictionary:
 	if not _day_use("catch", int(data().fish.per_day)):
 		return {}
 	GameState.save_game()
-	return {"seed": seed_n, "schools": schools(seed_n), "sea": here().sea, "kinds": here().kinds, "duration": float(data().fish.duration)}
+	return {"seed": seed_n, "schools": schools(seed_n), "sea": here().sea, "kinds": (here().kinds as Array).duplicate(), "port": GameState.port_id, "duration": float(data().fish.duration)}
 
 ## hauls = [{i: 무리 번호(0부터), q: 1.0|0.5}], elapsed = 실제 걸린 초
 static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictionary:
 	var used := {}
+	var accepted: Array = []
 	var fish := 0
 	var n := 0
 	var cap := int(floor(maxf(0.0, elapsed) / float(data().fish.min)))
@@ -102,13 +104,24 @@ static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictio
 			continue
 		used[i] = true
 		n += 1
-		fish += maxi(1, int(floor(int(run.schools[i]) * (1.0 if float(h.q) >= 1.0 else 0.5) + 0.5)))
+		var count_ := maxi(1, int(floor(int(run.schools[i]) * (1.0 if float(h.q) >= 1.0 else 0.5) + 0.5)))
+		fish += count_
+		# Preserve the old settlement math for all callers. Only its two real haul qualities support scientific evidence.
+		accepted.append({"i": i, "count": count_, "eligible": float(h.q) in [1.0, 0.5]})
 	var before := GameState.cargo.duplicate()
 	var lost := put("fish", fish) if fish > 0 else 0
 	var g: Variant = here().get("good")
 	if g != null and n >= 3 and int(run.seed) % 100 < int(here().chance) * 2:
 		lost += put(str(g), 1)
-	return _done("catch", before, n, lost)
+	var study := {}
+	# The observation is attached to this real session and this port, not the port roster alone.
+	if run.get("fish_study_settled", false) != true and run.get("lesson", false) != true and str(run.get("port", "")) == GameState.port_id and run.get("kinds") == here().kinds and run.get("sea") == here().sea and run.schools == schools(int(run.seed)):
+		run["fish_study_settled"] = true
+		var loaded := maxi(0, int(GameState.cargo.get("fish", 0)) - int(before.get("fish", 0)))
+		study = FishKnowledge.register(accepted, loaded, run.kinds, here())
+	var out := _done("catch", before, n, lost)
+	if not study.is_empty(): out["fish_study"] = study
+	return out
 
 ## 화물이 는 만큼만 생활 기록에 남긴다(원판 recordCargoGain)
 static func _done(kind: String, before: Dictionary, n: int, lost: int) -> Dictionary:
