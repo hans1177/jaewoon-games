@@ -70,6 +70,13 @@ on:
       - '!godot-games/sea-ledger/tools/vibe_native_batch.py'
       - '!godot-games/sea-ledger/tools/vibe_native_job.py'
       - '!godot-games/sea-ledger/tools/vibe_outfit_stage.py'
+      - '!godot-games/sea-ledger/tools/people/outfit_adopt.py'
+      - '!godot-games/sea-ledger/tools/people/outfit_adoption_probe.gd'
+      - '!godot-games/sea-ledger/tools/beasts/VIBE_ACTIVE_BEAST.md'
+      - '!godot-games/sea-ledger/tools/vibe_beast_stage.py'
+      - '!godot-games/sea-ledger/tools/goods3d/VIBE_GOODS_PROFILE.md'
+      - '!godot-games/sea-ledger/tools/vibe_goods_adapter.py'
+      - '!godot-games/sea-ledger/tools/vibe_repair_queue.py'
       - '.github/workflows/sea-ledger-build.yml'
       # 로블록스 원본 규칙·데이터가 바뀌면 동등성·표류 검사를 다시 돈다(공용화)
       - 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/**'

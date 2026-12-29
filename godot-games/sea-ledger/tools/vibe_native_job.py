@@ -156,6 +156,14 @@ def run(job,jobpath,out,report,timeout):
         import vibe_outfit_stage as outfit
         outfit.run(job,out,report,outfit.identity(job,report["source_commit"]),timeout)
         return
+    if kind=="active_beast":
+        import vibe_beast_stage as beast
+        beast.native_job(job,jobpath,out,report,timeout,report["source_commit"])
+        return
+    if kind=="goods_profile":
+        import vibe_goods_adapter as goods
+        goods.run(job,jobpath,out,report,goods.identity(job,jobpath,report["source_commit"]),timeout)
+        return
     if kind=="active_materials":
         receipt=(jobpath.parent/str(job["active_receipt"])).resolve()
         if digest(receipt)!=job.get("active_receipt_sha256"): raise ValueError("active receipt SHA mismatch")
