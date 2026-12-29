@@ -62,7 +62,8 @@ def identity(job,jobpath,source_commit):
     if card.get("field")!="Zoology" or card.get("name")!=p["label"]:raise ValueError("knowledge card label mismatch")
     found=True;break
   if not found:raise ValueError("exact wader knowledge card absent")
- ready=native.read_json(GAME/"data/animal_ready.json");files["data/animal_ready.json"]=shared.committed("data/animal_ready.json",source_commit)
+ files["data/animal_ready.json"]=shared.committed("data/animal_ready.json",source_commit)
+ ready=json.loads((GAME/"data/animal_ready.json").read_text(encoding="utf-8"))
  if not isinstance(ready,list) or s in ready:raise ValueError("existing active bird preserved")
  for rel in ("assets/animals/"+s+".glb","assets/beasts/"+s+".glb","assets/birds/"+s+".glb","assets/animals/zoo_"+s+"_original.glb"):
   pp=GAME/rel

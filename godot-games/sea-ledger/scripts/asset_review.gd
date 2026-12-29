@@ -18,7 +18,15 @@ const WORDS = {
 	"current": ["기존 사용", "Current runtime", "既存使用", "现有使用"],
 	"legacy_preview": ["기존 공유 모델 · 신규 미리보기 제외", "Legacy shared model · preview excluded", "既存共有モデル・プレビュー除外", "旧共享模型 · 不预览"],
 	"knowledge": ["지식·조업", "Knowledge/fishing", "知識・漁業", "知识／渔业"],
-	"pending_categories": ["선박·복장·건축 등: 검수 목록 미연결", "Ships, clothing, buildings: catalog not linked", "船・服・建物：未接続", "船只、服装、建筑：目录未连接"],
+	"pending_categories": ["주민 복장은 제작 현황에서 확인 (공용 몸체)", "See production counts for outfits (shared bodies)", "住民服は制作集計（共用ボディ）", "居民服装见制作统计（共用身体）"],
+	"ships": ["선박", "Ships", "船", "船只"],
+	"clothing": ["주민 복장", "Resident outfits", "住民服", "居民服装"],
+	"buildings": ["랜드마크·등대", "Landmarks & lighthouses", "ランドマーク・灯台", "地标与灯塔"],
+	"stand_in": ["대체 모델", "Stand-in model", "代替モデル", "替代模型"],
+	"route_line": ["연결 대상 %d · 실제 연결 %s · 고유 모델 %s", "Routes %d · present %s · unique models %s", "対象 %d・接続 %s・固有モデル %s", "目标 %d · 已连接 %s · 独立模型 %s"],
+	"route_status": ["대체 %d · 없음 %s", "Stand-ins %d · missing %s", "代替 %d・なし %s", "替代 %d · 缺失 %s"],
+	"wardrobe_bindings": ["재질 바인딩 %d · 공용 몸체 (완성복 수 아님)", "Material bindings %d · shared bodies (not full outfits)", "素材バインド %d・共用ボディ（衣装完成数ではない）", "材质绑定 %d · 共用身体（非完整服装数）"],
+	"route_unknown": ["원화·베이크 검증·전체 제작 수 미확인", "Source, exact bake proof and total made unknown", "原画・ベイク証明・制作総数未確認", "原画、烘焙证明与制作总数未知"],
 	"none": ["등록된 모델 없음", "No registered model", "登録モデルなし", "暂无已注册模型"],
 	"failed": ["모델을 읽지 못함", "Model unavailable", "モデル読込不可", "模型无法加载"],
 	"clips": ["실제 모션 없음", "No animation clips", "モーションなし", "无动画"],
@@ -182,6 +190,32 @@ static func catalog() -> Array[Dictionary]:
 		if path.is_empty() and represented_hunt.has(id): continue
 		out.append({"id": "hunt:" + str(id), "path": path, "held": false, "proven": false,
 			"name": str(species[id].get("name", id)), "group": word("hunt")})
+
+	# Canonical ship routes use the existing game resolver. Stand-ins are
+	# visible but never marked as their own proven baked assets.
+	var ship_feel = load("res://scripts/ship_feel.gd")
+	for id in GameState.data.get("Ships", {}):
+		var ship_path: String = ship_feel.model(str(id))
+		if not ResourceLoader.exists(ship_path, "PackedScene"): ship_path = ""
+		var stand_in := not ship_path.is_empty() and ship_path.get_file().get_basename() != str(id)
+		var ship_name: String = L.name_of("ship", str(id), str(GameState.data.Ships[id].get("name", id)))
+		if stand_in: ship_name += " · " + word("stand_in")
+		out.append({"id": "ship:" + str(id), "path": ship_path, "held": false, "proven": false, "name": ship_name, "group": word("ships")})
+	# Distinct current visible landmark/lighthouse route; no procedural
+	# structures, hidden plazas or new placements.
+	var kits_doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_kits.json"))
+	if kits_doc is Dictionary and kits_doc.get("kits") is Dictionary:
+		var seen := {}
+		for pid in GameState.data.get("Ports", {}):
+			var kit: Variant = kits_doc.kits.get(pid, kits_doc.kits.get("lisbon", {}))
+			if not kit is Dictionary: continue
+			var raw_name: Variant = kit.get("landmark")
+			var name := str(raw_name) if raw_name is String and not str(raw_name).is_empty() else "london_bld_lighthouse"
+			if seen.has(name): continue
+			seen[name] = true
+			var path := "res://assets/shared/town/" + name + ".glb"
+			if not ResourceLoader.exists(path, "PackedScene"): path = ""
+			out.append({"id": "building:" + name, "path": path, "held": false, "proven": false, "name": name.replace("_", " "), "group": word("buildings")})
 	out.sort_custom(func(a, b): return a.id < b.id)
 	return out
 
@@ -195,6 +229,8 @@ static func source_count_snapshot() -> Dictionary:
 	return d
 
 static func source_count_text(d: Dictionary, key: String) -> String:
+	var routes: Variant = d.get("route_counts", {})
+	if routes is Dictionary and routes.get(key) is Dictionary: return route_count_text(routes[key])
 	var raw: Variant = d.get("total", {}) if key == "" else d.get("category_counts", {}).get(key, {})
 	if not raw is Dictionary: return word("source_unknown")
 	for name in ["target_total", "source_present", "source_verified", "registered_catalog", "prior_baked_hash_verified", "legacy_model_present", "model_missing", "candidate_verified_minimum"]:
@@ -204,8 +240,19 @@ static func source_count_text(d: Dictionary, key: String) -> String:
 	var date := stamp.substr(0, 16).replace("T", " ") + " UTC" if stamp.length() >= 16 else ""
 	return (date + "\n" if not date.is_empty() else "") + (word("source_line") % [int(raw.target_total), int(raw.source_present), int(raw.source_verified)]) + "\n" + (word("source_model_line") % [int(raw.registered_catalog), int(raw.prior_baked_hash_verified), int(raw.legacy_model_present), int(raw.model_missing)]) + "\n" + (word("source_candidate_line") % [int(raw.candidate_verified_minimum)])
 
+
+static func route_count_text(raw: Dictionary) -> String:
+	var targets: Variant = raw.get("target_total")
+	if targets == null: return word("source_unknown")
+	var v := func(key: String): return "?" if raw.get(key) == null else str(int(raw[key]))
+	var result := word("route_line") % [int(targets), v.call("route_present"), v.call("unique_assets")]
+	result += "\n" + word("route_status") % [int(raw.get("stand_in", 0)), v.call("model_missing")]
+	if raw.has("material_bindings_present"):
+		result += "\n" + word("wardrobe_bindings") % int(raw.material_bindings_present)
+	return result + "\n" + word("route_unknown")
+
 func _in_group(row: Dictionary) -> bool:
-	var groups := ["", "knowledge", "hunt", "other", "goods"]
+	var groups := ["", "knowledge", "hunt", "other", "goods", "ships", "buildings"]
 	return group_mode == 0 or row.group == word(groups[group_mode])
 
 func _update_filter_counts() -> void:
@@ -263,6 +310,8 @@ func setup(u: float) -> void:
 	category.add_item(word("hunt"))
 	category.add_item(word("other"))
 	category.add_item(word("goods"))
+	category.add_item(word("ships"))
+	category.add_item(word("buildings"))
 	category.item_selected.connect(func(i):
 		group_mode = i
 		_update_filter_counts()
@@ -288,12 +337,18 @@ func setup(u: float) -> void:
 	var snapshot := source_count_snapshot()
 	if not snapshot.is_empty():
 		var selector := OptionButton.new()
-		selector.add_item(word("build_counts") + " · " + word("all"))
+		selector.add_item(word("build_counts") + " · " + word("knowledge") + "/" + word("hunt"))
 		var keys: Array[String] = [""]
 		for key in snapshot.category_counts:
 			if key is String and WORDS.has(key):
 				keys.append(key)
 				selector.add_item(word(key))
+		var routes: Variant = snapshot.get("route_counts", {})
+		if routes is Dictionary:
+			for key in routes:
+				if key is String and WORDS.has(key) and routes[key] is Dictionary:
+					keys.append(key)
+					selector.add_item(word(key))
 		right.add_child(selector)
 		var summary := Label.new()
 		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
