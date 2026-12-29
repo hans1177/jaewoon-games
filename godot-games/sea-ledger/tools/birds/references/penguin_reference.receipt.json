@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "penguin",
+  "reference": "penguin_reference.png",
+  "reference_sha256": "be3624ca9d13d11d92c4dea7be2d5f3c9de5ee15f83ba33971cea564e78c5bda",
+  "reference_git_blob": "bd47a172a92ba1cbef1693dc267ef3c307d96d81",
+  "bytes": 1770034,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox or knowledge-card source; model/version/seed not asserted",
+    "taxon": "Spheniscus demersus adult",
+    "existing_game_species": "zoo_penguin, 아프리카펭귄; canonical Zoology knowledge node and card verified at ece740a2cf855dab84930f434382ca4f25bc58fa",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SPECIALIZED_AVIAN_SOURCE_LAYOUT_HOLD",
+    "coordinates": "Approximate manually observed panel extents xyxy right/bottom exclusive; not exact measured masks",
+    "foreground_method": "Visual review only; no segmentation acceptance or pixel count asserted.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          115,
+          40,
+          768,
+          978
+        ]
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1025,
+          8,
+          1328,
+          470
+        ]
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          998,
+          490,
+          1355,
+          1006
+        ]
+      }
+    ],
+    "limit": "Flightless swimming/flipper adaptation required; pose and hidden-surface fit pending."
+  },
+  "visual_observation": "Black-white plumage, pink eye patches, single breast band, sparse belly spots, webbed feet, flippers. Dorsal flippers slightly spread; no flying bird assumptions.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
