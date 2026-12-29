@@ -93,6 +93,121 @@ concurrency:
   group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 jobs:
+  # Existing source queue, same 15-minute recovery schedule. On main
+  # pushes, an exact reference/recipe diff must match before loading anything.
+  native_source:
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event.schedule == '7,22,37,52 * * * *') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+    concurrency:
+      group: sea-ledger-vibe-native-source-main
+      cancel-in-progress: false
+    env:
+      PROJ: godot-games/sea-ledger
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+          fetch-depth: 2
+          sparse-checkout: |
+            godot-games/sea-ledger/tools/vibe_native_job.py
+            godot-games/sea-ledger/tools/vibe_native_batch.py
+            godot-games/sea-ledger/tools/vibe_native_source_lane.py
+            godot-games/sea-ledger/tools/vibe_missing_source_inventory.py
+            godot-games/sea-ledger/tools/vibe_pending_source_evidence.json
+            godot-games/sea-ledger/tools/char_sheet_score.py
+            godot-games/sea-ledger/tools/birds
+            godot-games/sea-ledger/tools/fish
+            godot-games/sea-ledger/data/life.json
+            godot-games/sea-ledger/data/knowledge.json
+            godot-games/sea-ledger/data/sea_cards.json
+            godot-games/sea-ledger/data/explore.json
+            godot-games/sea-ledger/data/story.json
+            godot-games/sea-ledger/data/animal_ready.json
+            godot-games/sea-ledger/scripts/fishing_view.gd
+          sparse-checkout-cone-mode: false
+      - name: Exact source push or scheduled recovery
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = schedule ]; then
+            result=$(python3 "$PROJ/tools/vibe_native_source_lane.py" relevant --scheduled)
+          else
+            [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]] || exit 0
+            [ "$BEFORE" != 0000000000000000000000000000000000000000 ] || exit 0
+            if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$BEFORE"
+            fi
+            result=$(python3 "$PROJ/tools/vibe_native_source_lane.py" relevant --before "$BEFORE" --after "$(git rev-parse HEAD)")
+          fi
+          echo "enabled=$(jq -r .relevant <<< "$result")" >> "$GITHUB_OUTPUT"
+      - name: Discover exact canonical originals and plan existing queue
+        id: plan
+        if: steps.scope.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" plan --out "$RUNNER_TEMP/vibe-source-plan" > "$RUNNER_TEMP/vibe-source-plan-summary.json"
+          echo "count=$(jq '.rows | length' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          # The optional canonical missing-source inventory is an audit here,
+          # not authorization to regenerate a source or an active asset.
+          if [ -f "$PROJ/tools/vibe_missing_source_inventory.py" ]; then
+            git ls-tree -r --name-only HEAD -- "$PROJ" | sed "s@^$PROJ/@@" > "$RUNNER_TEMP/vibe-source-tree.txt"
+            if env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_missing_source_inventory.py" --root "$PROJ" --audit-tree "$RUNNER_TEMP/vibe-source-tree.txt" --output "$RUNNER_TEMP/vibe-missing-source-requests.json"; then
+              echo "Missing source/card requests (tree inventory, no automatic regeneration): $(jq '.requests | length' "$RUNNER_TEMP/vibe-missing-source-requests.json")" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo 'Missing-source inventory HOLD; existing committed source queue continues.' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - name: Download verified immutable source result receipts
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_native_source_lane.py" fetch --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --repo "$GITHUB_REPOSITORY"
+      - name: Skip exact already-processed source and recipe
+        id: pending
+        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
+          echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
+      - name: Bounded existing free native dependencies
+        if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+      - name: Exact official Godot target only for new pending sources
+        if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/vibe-source-engine"
+          curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-source-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/vibe-source-engine/godot.zip" -d "$RUNNER_TEMP/vibe-source-engine"
+          GD="$RUNNER_TEMP/vibe-source-engine/Godot_v4.3-stable_linux.x86_64"
+          echo "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd  $GD" | sha256sum --check
+          "$GD" --version | grep -q '^4.3.stable.official.77dcf97d8'
+          echo "VIBE_GODOT43_BIN=$GD" >> "$GITHUB_ENV"
+      - name: Existing bounded Vibe queue and native candidate checks
+        if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_batch.py" --queue "$RUNNER_TEMP/vibe-source-pending.json" --history-dir "$RUNNER_TEMP/vibe-source-history" --workers 2 --timeout 180 > "$RUNNER_TEMP/vibe-source-batch.json"
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" finish --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --batch "$RUNNER_TEMP/vibe-source-batch.json" --history "$RUNNER_TEMP/vibe-source-history" --out "$RUNNER_TEMP/vibe-source-terminal"
+      - name: Retain compact exact source HOLD receipts in existing Concepts release
+        if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_native_source_lane.py" upload --out "$RUNNER_TEMP/vibe-source-terminal" --repo "$GITHUB_REPOSITORY"
+          echo 'Vibe source queue executed; compact exact HOLD receipts retained. No game promotion without independent native/visual approval.' >> "$GITHUB_STEP_SUMMARY"
   build:
     if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04

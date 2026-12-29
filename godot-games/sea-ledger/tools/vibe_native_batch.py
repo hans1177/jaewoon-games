@@ -15,6 +15,7 @@ import time
 import uuid
 import sys
 import importlib
+from importlib.metadata import version,PackageNotFoundError
 
 import vibe_native_job as native
 
@@ -24,6 +25,7 @@ QUEUE_SCHEMA="sea-ledger-godot-vibe-queue-v1"
 EVENT_SCHEMA="sea-ledger-godot-vibe-history-v1"
 SHEET_FISH={"seabream","seabass","skipjack","sardine","croaker"}
 FISH=SHEET_FISH | {"cod","herring","mackerel","salmon","tuna","mahi"}
+RAY_SUPPORTED={"stingray"}
 KNOWN_REPAIR_REASONS={"core silhouette","head retention","bill silhouette","bill attachment","fold clearance","fold span",
                       "uv overlap","uv coverage","triangle budget","foot contact","clip continuity"}
 MAX_WORKERS=4
@@ -31,6 +33,13 @@ MAX_JOBS=64
 
 def h(data):return hashlib.sha256(data).hexdigest()
 def encoded(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode("utf-8")
+def dependency_identity():
+    out={}
+    for n in ("numpy","scipy","Pillow"):
+        try:out[n]=version(n)
+        except PackageNotFoundError:out[n]=None
+    return out
+
 def source_sha(rel):
     p=GAME/"tools"/rel
     return native.digest(p) if p.is_file() else None
@@ -109,7 +118,12 @@ def job_key(job,jobpath,source_commit):
     elif kind=="missing_knowledge":
         r=native.validate_reference(job,jobpath)
         key.update(reference_sha256=native.digest(r),requested_quality=job.get("requested_quality","game_candidate"))
-        if species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
+        if job.get("reference_receipt_sha256"):
+            key["reference_receipt_sha256"]=job["reference_receipt_sha256"]
+        if species in RAY_SUPPORTED:
+            from fish import flat_ray_stage as ray
+            key.update(ray.identity(job,jobpath,source_commit),dependencies=dependency_identity())
+        elif species in native.BIRDS:key.update(wrapper=source_sha("birds/build_birds.py"),implementation=source_sha("birds/native_avian.py"))
         elif species=="guineafowl":key.update(implementation=source_sha("birds/guineafowl_profile.py"))
         elif species=="turkey":
             life_file=GAME/"data/life.json";life=native.read_json(life_file)
@@ -117,6 +131,12 @@ def job_key(job,jobpath,source_commit):
                 raise ValueError("turkey is not an existing canonical hunting slot")
             key.update(implementation=source_sha("birds/galliform_turkey.py"),layout_scorer=source_sha("char_sheet_score.py"),
                        hunting_catalog_sha256=native.digest(life_file))
+            if job.get("turkey_geometry_candidate") is True:
+                receipt,_=native.turkey_geometry_reference(job,r)
+                key.update(turkey_geometry_candidate=True,geometry_implementation=source_sha("birds/turkey_native_mesh.py"),
+                           reference_receipt_sha256=native.digest(receipt),motion_observation=source_sha("birds/turkey_motion_observation.json"),
+                           geometry_dispatcher=source_sha("vibe_native_job.py"),native_motion_probe=source_sha("birds/turkey_native_motion.gd"),
+                           target_43_sha256=native.TURKEY_TARGET43_SHA if native.turkey_target43() else None,dependencies=dependency_identity())
         elif species in FISH:key.update(wrapper=source_sha("fish/batch_original_fish.py"),implementation=source_sha("fish/"+("herring" if species in SHEET_FISH else species)+"_generator.py"),repair=source_sha("fish/mesh_repair.py"),
                                         gltf=source_sha("fish/fish_gltf.py"),motion=source_sha("fish/swim_motion.py"))
     else:raise ValueError("unsupported job kind")
@@ -162,6 +182,20 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
+        if receipt.get("recipe_family")=="turkey_source_geometry":
+            data=native.read_json(p)
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-turkey-source-mesh-v1"
+                or data.get("status")!="REVIEW_HOLD" or data.get("source_sha256")!=receipt.get("reference_sha256")
+                or any(data.get(k) is not False for k in ("source_semantics_verified","native_render_verified","visual_approval","production_activation"))
+                or sorted(x.get("lod") for x in data.get("outputs",[]))!=["mobile","pc"]
+                or sorted((x["lod"],x["sha256"]) for x in data["outputs"])!=sorted((x["lod"],x["sha256"]) for x in receipt["outputs"])):
+                raise ValueError("turkey geometry review receipt identity mismatch")
+            for log in receipt.get("native_43_motion_proof",{}).get("logs",[]):
+                out.append((log["artifact"],log["sha256"]))
+            for row in receipt["outputs"]:
+                if row.get("pre_repair_candidate"):
+                    out.append((row["pre_repair_candidate"],row["pre_repair_sha256"]))
+            out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family")=="turkey_rig_profile":
             data=native.read_json(p)
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-turkey-rig-profile-v1"
@@ -372,6 +406,9 @@ def worker(item,source_commit,timeout):
         elif key["kind"]=="active_outfit":
             import vibe_outfit_stage as outfit
             outfit.run(job,out,report,key,timeout)
+        elif key["species"] in RAY_SUPPORTED and key["kind"]=="missing_knowledge":
+            from fish import flat_ray_stage as ray
+            ray.run(job,jobpath,out,report,key,timeout)
         elif key["species"] in FISH and key["kind"]=="missing_knowledge":fish(job,jobpath,out,report,key,timeout)
         else:native.run(job,jobpath,out,report,timeout)
         if native.digest(jobpath)!=item["job_sha256"] or job_key(job,jobpath,source_commit)[0]!=item["key_hash"]:raise ValueError("job or exact source changed during run")
@@ -382,14 +419,109 @@ def worker(item,source_commit,timeout):
         (out/"job_receipt.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     return report
 
+def discover_reference_jobs(run,source_commit):
+    """Bounded direct-child scan; exact source/sidecar only, no Roblox or live placement.
+    User-authorized drop folders are intake; source receipt is not visual approval.
+    """
+    life=native.read_json(GAME/"data/life.json")
+    jobs=[];results=[]
+    # Existing exact species routes; no generic fallback/surrogate.
+    bird_supported=set(native.BIRDS)|{"guineafowl","turkey"}
+    fish_supported=set(FISH)|set(globals().get("RAY_SUPPORTED",set()))
+    for family,supported in (("birds",bird_supported),("fish",fish_supported)):
+        folder=GAME/"tools"/family/"references"
+        if not folder.exists():continue
+        if folder.is_symlink() or not folder.is_dir():
+            results.append({"family":family,"status":"HOLD","reason":"REFERENCE_FOLDER_NOT_CANONICAL"});continue
+        files=sorted(folder.glob("*.png"))
+        for source in files[:256]:
+            row={"family":family,"source":source.name,"status":"HOLD"}
+            try:
+                match=re.fullmatch(r"([a-z][a-z0-9_]{0,79})_reference\.png",source.name)
+                if not match:raise ValueError("UNSUPPORTED_CANONICAL_FILENAME")
+                species=match.group(1);row["species"]=species
+                paths=["assets/animals/"+species+".glb","assets/beasts/"+species+".glb"] if family=="birds" else ["assets/animals/zoo_"+species+"_original.glb"]
+                # Sparse hosted checkout can omit actual runtime model blobs;
+                # the exact committed tree still proves an existing slot.
+                def committed_exists(rel):
+                    full=(GAME/rel).relative_to(ROOT).as_posix()
+                    return bool(subprocess.run(["git","-C",str(ROOT),"ls-tree",source_commit,"--",full],capture_output=True,text=True,timeout=10).stdout.strip())
+                if any((GAME/p).exists() or committed_exists(p) for p in paths):
+                    row.update(status="SKIP_EXISTING_RUNTIME",reason="EXACT_RUNTIME_ASSET_EXISTS");results.append(row);continue
+                if species not in supported:
+                    raise ValueError("SPECIALIZED_ADAPTER_NOT_INSTALLED_OR_SUPPORTED")
+                if family=="birds" and (species not in life["species"] or not any(species in p.get(f,[]) for p in life["ports"].values() for f in ("common","rare"))):
+                    raise ValueError("NO_EXISTING_CANONICAL_HUNTING_SLOT")
+                if source.is_symlink() or not source.is_file() or source.stat().st_size>32*1024*1024:
+                    raise ValueError("SOURCE_NOT_CANONICAL_OR_TOO_LARGE")
+                candidates=[source.with_suffix(".receipt.json"),source.with_name(source.stem+"_receipt.json")]
+                present=[p for p in candidates if p.exists() or p.is_symlink()]
+                if len(present)!=1:raise ValueError("EXACT_SOURCE_PROVENANCE_RECEIPT_REQUIRED")
+                receipt=present[0]
+                if receipt.is_symlink() or not receipt.is_file() or receipt.stat().st_size>64*1024:
+                    raise ValueError("INVALID_CANONICAL_SOURCE_RECEIPT")
+                d=native.read_json(receipt);raw=source.read_bytes()
+                sha=native.digest(source);blob=hashlib.sha1(b"blob "+str(len(raw)).encode("ascii")+bytes([0])+raw).hexdigest()
+                receipt_sha=native.digest(receipt)
+                # Bind to the recorded checkout, not just a filename or newly
+                # fabricated sidecar. The source producer commits its own receipt.
+                for path,want in ((source,blob),(receipt,hashlib.sha1(b"blob "+str(receipt.stat().st_size).encode("ascii")+bytes([0])+receipt.read_bytes()).hexdigest())):
+                    rel=path.relative_to(ROOT).as_posix()
+                    got=subprocess.run(["git","-C",str(ROOT),"rev-parse",source_commit+":"+rel],capture_output=True,text=True,check=False,timeout=10)
+                    if got.returncode or got.stdout.strip()!=want:raise ValueError("SOURCE_OR_RECEIPT_NOT_EXACT_COMMITTED_ORIGINAL")
+                if (d.get("platform")!="godot" or any(d.get(k) is not False for k in ("visual_approval","production_activation"))):
+                    raise ValueError("SOURCE_RECEIPT_SCOPE_NOT_GODOT_HOLD")
+                if family=="birds":
+                    if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
+                        or d.get("reference")!=source.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
+                        or d.get("bytes")!=len(raw) or d.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or d.get("status")!="SOURCE_ONLY_HOLD"
+                        or d.get("source_semantics_verified") is not False or d.get("geometry_produced") is not False):
+                        raise ValueError("BIRD_SOURCE_RECEIPT_IDENTITY_MISMATCH")
+                    layout=d.get("layout",{})
+                    if layout.get("kind")!="avian_side_front_dorsal" or len(layout.get("panels",[]))!=3:
+                        raise ValueError("SPECIALIZED_BIRD_LAYOUT_REQUIRED")
+                    origin=d.get("reference_origin")
+                    if species=="guineafowl" and sha!=native.GUINEA_HASH:raise ValueError("EXACT_GUINEAFOWL_SOURCE_REQUIRED")
+                else:
+                    if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!="zoo_"+species
+                        or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=len(raw)
+                        or d.get("project_original") is not True or "authorized construction attempt only" not in str(d.get("source_review",""))):
+                        raise ValueError("FISH_SOURCE_RECEIPT_IDENTITY_MISMATCH")
+                    origin=d.get("source_origin")
+                    if species=="stingray" and not (GAME/"tools/fish/flat_ray_stage.py").is_file():
+                        raise ValueError("RAY_SPECIALIST_NOT_INSTALLED")
+                if origin not in ("user_original","generated_original","CC0"):raise ValueError("SOURCE_ORIGIN_NOT_AUTHORIZED")
+                if len(jobs)>=MAX_JOBS:row.update(status="DEFERRED",reason="BOUNDED_QUEUE_CAP");results.append(row);continue
+                job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
+                     "reference":str(source.resolve()),"reference_sha256":sha,"reference_receipt_sha256":receipt_sha,
+                     "reference_origin":origin,"reference_review":"approved_for_attempt",
+                     "reference_proof":"Owner-authorized canonical original folder; exact committed source receipt "+receipt_sha+"; attempt only, not visual/native approval.",
+                     "requested_quality":"game_candidate"}
+                if species=="turkey" and family=="birds":job["turkey_geometry_candidate"]=True
+                if species=="stingray" and family=="fish":job["reference_proof"]="source_receipt_sha256:"+receipt_sha
+                name=family+"_"+species+".json"
+                with (run/name).open("x",encoding="utf-8") as f:json.dump(job,f,ensure_ascii=False,separators=(",",":"))
+                jobs.append({"job":name})
+                row.update(status="QUEUED_ATTEMPT_ONLY",source_sha256=sha,reference_receipt_sha256=receipt_sha)
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+                row.update(status="HOLD",reason=str(e)[:260])
+            results.append(row)
+        if len(files)>256:results.append({"family":family,"status":"DEFERRED","reason":"BOUNDED_FOLDER_SCAN","remaining":len(files)-256})
+    queue={"schema":QUEUE_SCHEMA,"jobs":jobs}
+    q=run/"discovered_queue.json"
+    with q.open("x",encoding="utf-8") as f:json.dump(queue,f,ensure_ascii=False,separators=(",",":"))
+    return q,jobs,results
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--queue",type=Path,required=True);p.add_argument("--history-dir",type=Path,required=True)
+    p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group(required=True);mode.add_argument("--queue",type=Path);mode.add_argument("--discover",action="store_true");p.add_argument("--history-dir",type=Path,required=True)
     p.add_argument("--workers",type=int,default=2);p.add_argument("--timeout",type=int,default=900)
-    a=p.parse_args();q=a.queue.resolve();base=a.history_dir.resolve()
+    a=p.parse_args();q=a.queue.resolve() if a.queue else None;base=a.history_dir.resolve()
     if base.is_relative_to(ROOT.resolve()):raise SystemExit("external history/staging directory required")
     if not 1<=a.workers<=MAX_WORKERS or not 1<=a.timeout<=900:raise SystemExit("bounded workers 1..4 and timeout 1..900 required")
-    queue=native.read_json(q);jobs=queue.get("jobs",[])
-    if queue.get("schema")!=QUEUE_SCHEMA or not 1<=len(jobs)<=MAX_JOBS:raise SystemExit("queue schema / 1..64 explicit jobs required")
+    jobs=[]
+    if q:
+        queue=native.read_json(q);jobs=queue.get("jobs",[])
+        if queue.get("schema")!=QUEUE_SCHEMA or not 1<=len(jobs)<=MAX_JOBS:raise SystemExit("queue schema / 1..64 explicit jobs required")
     base.mkdir(parents=True,exist_ok=True);lock=base/"queue.lock"
     try:lock.mkdir()
     except FileExistsError:raise SystemExit("queue already running or interrupted; preserve lock/history for review")
@@ -402,6 +534,8 @@ def main():
                 if not event.get("learning_replay") and event.get("status")=="READY_FOR_NATIVE_VISUAL_REVIEW":training[event.get("key")]=event
         source_commit=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
         run_id=uuid.uuid4().hex;run=base/"runs"/run_id;run.mkdir(parents=True);results=[];items=[];seen={}
+        discovery=[]
+        if a.discover:q,jobs,discovery=discover_reference_jobs(run,source_commit)
         for index,entry in enumerate(jobs):
             try:
                 jp=(q.parent/str(entry["job"])).resolve();job=native.read_json(jp);k,key=job_key(job,jp,source_commit)
@@ -429,6 +563,10 @@ def main():
                         event={"event":"turkey_recipe_retry_limit","run":run_id,"index":index,"key":k,
                                "prior_receipt":previous["job_receipt"],"status":"HOLD",
                                "reason":"bounded recipe-only attempts exhausted; wait for changed source/recipe"}
+                        results.append(event);history_append(path,history,event);continue
+                    if key.get("kind")=="missing_knowledge" and key.get("species") in RAY_SUPPORTED and attempts.get(k,0)>=1:
+                        event={"event":"ray_recipe_retry_limit","run":run_id,"index":index,"key":k,
+                               "prior_receipt":previous["job_receipt"],"status":"HOLD","reason":"bounded ray attempt exhausted; wait changed exact source/recipe/native runner"}
                         results.append(event);history_append(path,history,event);continue
                     if key.get("runtime_path") and attempts.get(k,0)>=(1 if key["kind"] in ("active_fish","active_beast") else 2):
                         event={"event":"active_retry_limit","run":run_id,"index":index,"key":k,
@@ -469,7 +607,7 @@ def main():
                       "same_as_index":waiting["same_as_index"],"status":"DUPLICATE_VERIFIED_SAME_RUN_REVIEW_ONLY" if verified else "DUPLICATE_HELD_SAME_RUN"}
             results[results.index(waiting)]=resolved;history_append(path,history,resolved)
         summary={"schema":"sea-ledger-godot-vibe-batch-receipt-v1","run":run_id,"workers":a.workers,
-                 "production_activation":False,"visual_approval":False,"results":sorted(results,key=lambda x:x["index"])}
+                 "production_activation":False,"visual_approval":False,"results":sorted(results,key=lambda x:x["index"]),**({"discovery":discovery} if a.discover else {})}
         (run/"batch_receipt.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
         print(json.dumps(summary,indent=2,ensure_ascii=False))
     finally:lock.rmdir()
