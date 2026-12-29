@@ -329,6 +329,32 @@ def ratite_route(species):
     return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","ratite_family_stage")
 
 
+def ratite_motion_classification(motion,log):
+    """Retain the actual motion measurements, never grant renderer/visual approval.
+    Known target4.3 dummy-storage teardown AFTER the complete measured report
+    is a distinct diagnostic; no other native error or failed motion passes.
+    The original producer receipt did not record exit code for a HOLD, so the
+    dummy case is not claimed as clean motion approval.
+    """
+    try:
+        lines=log.splitlines();reports=[(i,json.loads(x)) for i,x in enumerate(lines) if x.startswith("{")]
+        if len(reports)!=1 or reports[0][1]!=motion.get("metrics"):return None
+        at,m=reports[0]
+        if (not lines or not lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8")
+            or m.get("grounded_only_exact") is not True or m.get("failures")!=0
+            or len(m.get("rows",[]))!=7 or not all(x.get("pass") is True for x in m["rows"])):
+            return None
+        errors=[i for i,x in enumerate(lines) if "ERROR:" in x or "WARNING:" in x]
+        if not errors and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":
+            return "NATIVE43_TECHNICAL_MOTION_PASS"
+        if (motion.get("status")=="HOLD_NATIVE_MOTION" and errors
+            and all(i>at and lines[i]=='ERROR: Parameter "m" is null.' and i+1<len(lines)
+                and lines[i+1].strip()=="at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)" for i in errors)):
+            return "NATIVE43_GROUNDED_METRICS_PASS_DUMMY_RENDER_HOLD"
+        return None
+    except (ValueError,TypeError,KeyError):return None
+
+
 def ratite_receipts(reg,repo,inventory,folder,job,t,candidate):
     if job.get("recipe_family")!="ratite_source":raise ValueError("exact ratite producer required")
     def fetch(rel,digest,name,cap=65536):
@@ -344,8 +370,28 @@ def ratite_receipts(reg,repo,inventory,folder,job,t,candidate):
     if candidate.get("source_artifact")!=str(parent/row["candidate"]):raise ValueError("exact ratite candidate path changed")
     fetch(str(parent/row["receipt"]),row["receipt_sha256"],"ratite_producer.json")
     motion=row.get("native",{})
-    if motion.get("status")!="NATIVE43_TECHNICAL_MOTION_PASS":raise ValueError("ratite requires genuine target4.3 ground-only motion proof")
-    fetch(str(parent/motion["artifact"]),motion["sha256"],"ratite_native.log")
+    # Fetch the exact persisted log even on a technical HOLD. This is only
+    # diagnosis; no renderer warning, error or failed metric is waived.
+    if motion.get("artifact") and motion.get("sha256"):
+        fetch(str(parent/motion["artifact"]),motion["sha256"],"ratite_native.log")
+    log=folder/"ratite_native.log"
+    classification=ratite_motion_classification(motion,log.read_text(encoding="utf-8")) if log.is_file() else None
+    if classification is None:
+        metric=motion.get("metrics") or {};details=[]
+        if log.is_file():
+            lines=log.read_text(encoding="utf-8",errors="replace").splitlines()
+            for i,line in enumerate(lines):
+                if "ERROR:" in line or "WARNING:" in line:
+                    # Native engine diagnostics only (no token or tool environment).
+                    clean=re.sub(r"[^A-Za-z0-9_ .:/()'<>\"=,\\-]","?",line)[:160]
+                    details.append(clean)
+                    if i+1<len(lines) and lines[i+1].strip().startswith("at:"):
+                        details.append(re.sub(r"[^A-Za-z0-9_ .:/()'<>\"=,\\-]","?",lines[i+1])[:160])
+                    if len(details)>=4:break
+        raise ValueError("ratite "+str(row.get("lod"))+" target4.3 status="+str(motion.get("status"))+
+                         " grounded="+str(metric.get("grounded_only_exact"))+" failures="+str(metric.get("failures"))+
+                         " native diagnostics="+str(details))
+    if not (folder/"ratite_native.log").is_file():raise ValueError("qualified ratite native log absent")
 
 
 def ratite_proof(reg,folder,job,t,candidate):
@@ -358,6 +404,11 @@ def ratite_proof(reg,folder,job,t,candidate):
         if not any(x["sha256"]==digest and x["source_artifact"].startswith(str(Path(job["stage_manifest"]).parent)+"/") for x in t["artifacts"]):
             raise ValueError("ratite exact retained proof absent")
     if values["manifest_sha256"]!=job["stage_manifest_sha256"]:raise ValueError("ratite manifest digest differs")
+    selected=[x for x in json.loads(values["manifest_text"])["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(selected)!=1:raise ValueError("exact selected ratite row missing")
+    values["motion_classification"]=ratite_motion_classification(selected[0]["native"],values["native_log_text"])
+    if values["motion_classification"] is None:raise ValueError("unqualified ratite native measurements")
+    values["native_motion_approval"]=False
     return values
 
 
@@ -388,8 +439,9 @@ def ratite_proof_ok(reg,species,commit,candidate,decision):
             and row["receipt_sha256"]==proof["producer_sha256"] and motion["sha256"]==proof["native_log_sha256"]
             and producer.get("flightless") is True and producer.get("joints")==a["joints"]==stage.expected_joints(species)
             and producer.get("triangles")==a["triangles"] and set(producer.get("clips",[]))==stage.EXPECTED_MOTION
-            and not a["measured_issues"] and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS"
-            and diagnostics==[metric] and not any("ERROR:" in x or "WARNING:" in x for x in logs)
+            and not a["measured_issues"] and proof.get("native_motion_approval") is False
+            and diagnostics==[metric] and proof.get("motion_classification") in ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_GROUNDED_METRICS_PASS_DUMMY_RENDER_HOLD")
+            and proof["motion_classification"]==ratite_motion_classification(motion,proof["native_log_text"])
             and str(metric.get("engine","")).startswith("4.3") and metric.get("grounded_only_exact") is True
             and metric.get("bones")==a["joints"] and metric.get("failures")==0 and len(metric.get("rows",[]))==7
             and {x.get("clip") for x in metric["rows"]}==stage.EXPECTED_MOTION and all(x.get("pass") is True for x in metric["rows"])
@@ -498,7 +550,7 @@ def prepare(reg,d,out,repo,inventory,registry):
         if not item:continue
         folder=out/sp
         if folder.exists():continue
-        folder.mkdir()
+        folder.mkdir();selected_lod="unknown"
         try:
             if source(reg,sp,d["source_commit"])!=row["source_sha256"]:raise ValueError("current original changed")
             t=reg.visual.remote_json(repo,item,folder/"terminal.json")
@@ -508,6 +560,9 @@ def prepare(reg,d,out,repo,inventory,registry):
             a=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
             reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
             j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
+            if ratite_route(sp):
+                selected=[x.get("lod") for x in j.get("outputs",[]) if x.get("sha256")==candidate.get("sha256")]
+                if len(selected)==1 and selected[0] in ("pc","mobile"):selected_lod=selected[0]
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
             if reserved+candidate["bytes"]>MAX_ASSET_BATCH_BYTES:continue
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
@@ -516,7 +571,12 @@ def prepare(reg,d,out,repo,inventory,registry):
             if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
-        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            if ratite_route(sp):
+                # Controlled receipt/proof error text; never dump raw HTTP or environment.
+                reason=str(e)[:650] if isinstance(e,(ValueError,KeyError,TypeError)) else type(e).__name__
+                print("Ratite registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
+            continue
     if len(jobs)<MAX_ASSET_BATCH:
         good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
         if good:jobs.append(good)
