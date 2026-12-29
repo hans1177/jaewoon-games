@@ -30,10 +30,27 @@ MARINE_SUPPORTED={"dolphin","orca","oyster"}
 CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 # New source-bound family variants use the existing pool and terminal format.
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
-COMPOSITE_BIRDS={"guineafowl","pheasant"}
-FAMILY_BIRDS={"quail"}|COMPOSITE_BIRDS
+# Trusted existing maker modules only; each module's exact committed SUPPORTED
+# profile registry determines species. Source receipts never choose a module.
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage")
+def installed_bird_profiles():
+    routes={}
+    for module in TRUSTED_BIRD_MAKERS:
+        if not (GAME/"tools/birds"/(module+".py")).is_file():continue
+        path=str(GAME/"tools/birds")
+        if path not in sys.path:sys.path.append(path)
+        stage=importlib.import_module("birds."+module)
+        supported=stage.SUPPORTED
+        if not isinstance(supported,(set,frozenset,tuple,list)) or not callable(stage.identity) or not callable(stage.run):
+            raise ValueError("invalid trusted bird maker profile registry")
+        for species in supported:
+            if not re.fullmatch(r"[a-z][a-z0-9_]{0,79}",species) or species in routes:raise ValueError("ambiguous trusted bird profile")
+            routes[species]=("birds",module)
+    return routes
+BIRD_SPECIALISTS=installed_bird_profiles()
+FAMILY_BIRDS=set(BIRD_SPECIALISTS)
 BALEEN_SUPPORTED={"blue_whale","humpback"}
-FAMILY_SPECIALISTS={**{s:("birds","compact_galliform_stage") for s in FAMILY_BIRDS},"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
+FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
 def family_stage(species):
     folder,module=FAMILY_SPECIALISTS[species]
@@ -237,10 +254,22 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
-        if receipt.get("recipe_family")=="compact_galliform":
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-compact-galliform-stage-v1" or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
+            if receipt["recipe_family"]=="waterfowl_source":
+                source=data["producer_input"]
+                if source.get("source_sha256")!=receipt["reference_sha256"]:raise ValueError("waterfowl producer source changed")
+                if source.get("kind")=="lossless_source_panel_compaction":
+                    if source.get("artifact")!="producer_reference.png" or source.get("resampling") is not False:raise ValueError("waterfowl compact source identity")
+                    q=native.within(p.parent,source["artifact"])
+                    if native.digest(q)!=source["producer_input_sha256"]:raise ValueError("waterfowl compact source digest")
+                    out.append((q.relative_to(stage).as_posix(),source["producer_input_sha256"]))
+                elif source.get("kind")!="identity" or source.get("producer_input_sha256")!=receipt["reference_sha256"]:raise ValueError("waterfowl source layout identity")
+                idx=native.within(p.parent,data["producer_index"])
+                if native.digest(idx)!=data["producer_index_sha256"]:raise ValueError("waterfowl producer index digest")
+                out.append((idx.relative_to(stage).as_posix(),data["producer_index_sha256"]))
             for row in data["rows"]:
                 out.append(((p.parent/row["receipt"]).relative_to(stage).as_posix(),row["receipt_sha256"]))
                 proof=row.get("native_motion_proof") or row.get("native")
@@ -506,6 +535,41 @@ def worker(item,source_commit,timeout):
         (out/"job_receipt.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     return report
 
+def canonical_bird_slot(species,life,knowledge,receipt):
+    """Existing game animal or exact canonical zoology card; no spawn permission."""
+    mapping=receipt.get("canonical_mapping") or {}
+    runtime_key=mapping.get("runtime_key")
+    if runtime_key is not None and runtime_key!=species:raise ValueError("bird canonical runtime mapping mismatch")
+    nodes={n.get("id") for n in knowledge.get("nodes",[]) if n.get("disc")=="zoology" and isinstance(n.get("id"),str)}
+    declared=mapping.get("card_id")
+    candidates=sorted(n for n in nodes if n=="zoo_"+species or n.endswith("_"+species))
+    if declared is not None:
+        if declared not in nodes or not (declared=="zoo_"+species or declared.endswith("_"+species)):raise ValueError("bird canonical card mapping mismatch")
+        card=declared
+    else:card="zoo_"+species if "zoo_"+species in nodes else (candidates[0] if len(candidates)==1 else None)
+    life_key=species if species in life.get("species",{}) else None
+    if not life_key and not card:raise ValueError("no existing canonical animal or knowledge card")
+    return {"life_species":life_key,"card_id":card}
+
+
+def bird_composite_bindings(species,receipt,commit):
+    """Generic exact first-party composite provenance; maker identity remains required."""
+    proof=receipt.get("provenance") or {};assembly=proof.get("assembly") or {}
+    if receipt.get("reference_origin")!="generated_original_composite" or assembly.get("interpolation")!="none; no scaling or recoloring":
+        raise ValueError("exact lossless composite provenance required")
+    for key,rel in (("side_source","tools/beasts/ref/"+species+"_side.png"),("supplement_source","tools/birds/references/"+species+"_front_dorsal_reference.png")):
+        a=proof.get(key) or {};full="godot-games/sea-ledger/"+rel
+        if a.get("path")!=rel or not re.fullmatch(r"[0-9a-f]{40}",a.get("git_blob","")) or not re.fullmatch(r"[0-9a-f]{64}",a.get("sha256","")):
+            raise ValueError("exact composite parent identity required")
+        cmd=["git","-C",str(ROOT)]
+        blob=subprocess.check_output(cmd+["rev-parse",commit+":"+full],text=True,timeout=10).strip()
+        size=int(subprocess.check_output(cmd+["cat-file","-s",blob],text=True,timeout=10))
+        if blob!=a["git_blob"] or size!=a.get("bytes") or not 0<size<=32*1024*1024:raise ValueError("composite parent committed size/blob mismatch")
+        data=subprocess.check_output(cmd+["cat-file","-p",blob],timeout=10)
+        if len(data)!=size or hashlib.sha256(data).hexdigest()!=a["sha256"]:raise ValueError("composite parent raw hash mismatch")
+    return True
+
+
 def registered_review_state(species,source_sha,commit):
     """Existing exact asset-only model: no remake or live placement.
     Source drift/incomplete proof is an explicit revision HOLD, not a re-bake."""
@@ -548,7 +612,7 @@ def discover_reference_jobs(run,source_commit):
     """Bounded direct-child scan; exact source/sidecar only, no Roblox or live placement.
     User-authorized drop folders are intake; source receipt is not visual approval.
     """
-    life=native.read_json(GAME/"data/life.json")
+    life=native.read_json(GAME/"data/life.json");knowledge=native.read_json(GAME/"data/knowledge.json")
     jobs=[];results=[]
     # Existing exact species routes; no generic fallback/surrogate.
     bird_supported=set(native.BIRDS)|{"turkey"}|FAMILY_BIRDS
@@ -579,8 +643,6 @@ def discover_reference_jobs(run,source_commit):
                     row.update(status="SKIP_EXISTING_RUNTIME",reason="EXACT_RUNTIME_ASSET_EXISTS");results.append(row);continue
                 if species not in supported:
                     raise ValueError("SPECIALIZED_ADAPTER_NOT_INSTALLED_OR_SUPPORTED")
-                if family=="birds" and (species not in life["species"] or not any(species in p.get(f,[]) for p in life["ports"].values() for f in ("common","rare"))):
-                    raise ValueError("NO_EXISTING_CANONICAL_HUNTING_SLOT")
                 if source.is_symlink() or not source.is_file() or source.stat().st_size>32*1024*1024:
                     raise ValueError("SOURCE_NOT_CANONICAL_OR_TOO_LARGE")
                 candidates=[source.with_suffix(".receipt.json"),source.with_name(source.stem+"_receipt.json")]
@@ -610,11 +672,13 @@ def discover_reference_jobs(run,source_commit):
                     if layout.get("kind")!="avian_side_front_dorsal" or len(layout.get("panels",[]))!=3:
                         raise ValueError("SPECIALIZED_BIRD_LAYOUT_REQUIRED")
                     origin=d.get("reference_origin")
-                    if species in COMPOSITE_BIRDS:
-                        if origin!="generated_original_composite":raise ValueError("EXACT_COMPOSITE_BIRD_SOURCE_REQUIRED")
-                        # Existing generic native job validator understands original art. The
-                        # exact composite receipt and both parent hashes are additionally
-                        # independently checked by compact_galliform_stage.identity below.
+                    canonical_bird_slot(species,life,knowledge,d)
+                    composite=origin=="generated_original_composite"
+                    if composite:
+                        if species not in FAMILY_BIRDS:raise ValueError("COMPOSITE_REQUIRES_TRUSTED_FAMILY")
+                        bird_composite_bindings(species,d,source_commit)
+                        # Generic transport origin is original; immutable receipt remains
+                        # composite and exact maker profile independently validates it.
                         origin="generated_original"
                 else:
                     if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!="zoo_"+species
@@ -638,7 +702,7 @@ def discover_reference_jobs(run,source_commit):
                      "requested_quality":"game_candidate"}
                 if species=="turkey" and family=="birds":job["turkey_geometry_candidate"]=True
                 if species in RAY_SUPPORTED|MARINE_SUPPORTED|CLOSED_LOOP_SUPPORTED|FAMILY_FISH and family=="fish":job["reference_proof"]="source_receipt_sha256:"+receipt_sha
-                if species in COMPOSITE_BIRDS and family=="birds":job["reference_proof"]="exact generated-original composite parent-bound receipt "+receipt_sha+"; attempt only"
+                if family=="birds" and d.get("reference_origin")=="generated_original_composite":job["reference_proof"]="exact generated-original composite parent-bound receipt "+receipt_sha+"; attempt only"
                 name=family+"_"+species+".json"
                 with (run/name).open("x",encoding="utf-8") as f:json.dump(job,f,ensure_ascii=False,separators=(",",":"))
                 jobs.append({"job":name})

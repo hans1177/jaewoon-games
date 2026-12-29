@@ -242,7 +242,13 @@ jobs:
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+          extra=()
+          if jq -e 'any(.decisions[]?; .status == "PENDING" and .recipe_family == "waterfowl_source")' "$RUNNER_TEMP/vibe-source-pending-summary.json" >/dev/null; then
+            # Existing waterfowl maker requirements, preserving the common
+            # native-source numpy/scipy/Pillow identity for all other jobs.
+            extra=(xatlas==0.0.11 fast-simplification==0.2.0 scikit-image==0.26.0)
+          fi
+          python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 "${extra[@]}"
       - name: Exact official Godot target only for new pending sources
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
