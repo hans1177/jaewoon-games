@@ -21,6 +21,8 @@ LAND_ROUTES=set(batch_catalog.FAMILY_BEASTS)
 ASSET_ROUTES.update({s:batch_catalog.land_asset_key(s) for s in LAND_ROUTES})
 GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
+OIL="whale_oil"
+ASSET_ROUTES[OIL]="good_whale_oil"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
@@ -40,7 +42,7 @@ def asset_path(species):
 
 def source_paths(reg,species,commit):
     family="beasts" if species in LAND_ROUTES else ("birds" if species in BIRD_ROUTES else "fish")
-    prefix=(batch_catalog.land_source_path(species)[:-4] if family=="beasts" else (batch_catalog.marine_source_path(species)[:-4] if family=="fish" else "tools/birds/references/"+species+"_reference"))
+    prefix=(batch_catalog.land_source_path(species)[:-4] if family=="beasts" else (batch_catalog.marine_source_path(species)[:-4] if family=="fish" else batch_catalog.bird_source_path(species)[:-4]))
     available=[prefix+suffix for suffix in ("_receipt.json",".receipt.json")
         if reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+prefix+suffix)]
     if family=="beasts" and batch_catalog.land_custom_receipt(species):
@@ -141,6 +143,84 @@ def marine_card_binding(species):
     return {"canonical_card_id":batch_catalog.marine_source_asset_key(species),"resource_id":ASSET_ROUTES[species]}
 
 
+def container_identity(reg,commit):
+    import vibe_goods_container_adapter as adapter
+    job={"schema":reg.native.SCHEMA,"platform":"godot","kind":adapter.KIND,"good":OIL}
+    identity=adapter.identity(job,Path("."),commit)
+    if identity.get("good")!=OIL or identity.get("profile")!=adapter.PROFILE or identity.get("material_only") is not False:
+        raise ValueError("exact existing container source route unavailable")
+    return adapter,identity
+
+
+def prepare_container(reg,d,out,repo,inventory,registry,remaining):
+    if ASSET_ROUTES[OIL] in registry["models"] or remaining<=0:return None
+    if reg.lane.git("ls-tree",d["source_commit"],"--","godot-games/sea-ledger/"+asset_path(OIL)):return None
+    try:
+        import vibe_category_source_lane as category
+        adapter,identity=container_identity(reg,d["source_commit"])
+        names=sorted(n for n in inventory if reg.lane.CATEGORY_TERMINAL.fullmatch(n))
+        if not 0<len(names)<=8:return None
+        folder=out/OIL;folder.mkdir()
+        candidates=[]
+        fields=("runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256")
+        for name in names:
+            probe=folder/(name+".check.json")
+            try:
+                t=reg.visual.remote_json(repo,inventory[name],probe)
+                if t.get("kind")!=adapter.KIND or t.get("good")!=OIL:continue
+                row={"key":t["key"],"species":OIL,"kind":adapter.KIND,"good":OIL,**{k:identity[k] for k in fields}}
+                if (name!=category.terminal_name(row) or not category.valid(row,t)
+                    or any(not reg.lane.matches_remote(inventory.get(x["name"],{}),x) for x in t["artifacts"])):continue
+                candidates.append((probe,t,row))
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):continue
+        if not candidates or len({(t["candidate_sha256"],t["mobile_candidate_sha256"]) for _,t,_ in candidates})!=1:return None
+        probe,t,row=candidates[0]
+        model=next(x for x in t["artifacts"] if x["kind"]=="candidate")
+        if model["bytes"]>min(remaining,reg.lane.MAX_BLOB):return None
+        shutil.copyfile(probe,folder/"terminal.json")
+        local={"candidate":"candidate.glb","job_receipt":"job.json","profile_receipt":"profile.json"}
+        for x in t["artifacts"]:
+            if x["kind"] in local:reg.visual.download(repo,x,inventory[x["name"]],folder/local[x["kind"]])
+        return {"species":OIL,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),"candidate_sha256":model["sha256"]}
+    except (ImportError,ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):return None
+
+
+def container_decision(reg,j,folder,commit):
+    import vibe_category_source_lane as category
+    adapter,identity=container_identity(reg,commit)
+    t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
+    row=j["row"];p=folder/"candidate.glb";profile=folder/"profile.json"
+    fields=("runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256")
+    if (row.get("species")!=OIL or row.get("kind")!=adapter.KIND or any(row.get(k)!=identity[k] for k in fields)
+        or not category.valid(row,t) or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]
+        or reg.sha(folder/"job.json")!=t["job_receipt_sha256"] or reg.sha(p)!=j["candidate_sha256"]
+        or t["candidate_sha256"]!=j["candidate_sha256"] or job.get("recipe_family")!=adapter.KIND
+        or job.get("canonical_good")!=OIL or job.get("status")!="REVIEW_HOLD" or any(job.get(k)!=identity[k] for k in fields)
+        or any(job.get(k) is not False for k in ("visual_approval","production_activation","native_render_verified"))):
+        raise ValueError("exact persisted geometry-changing container receipt mismatch")
+    art={x["kind"]:x for x in t["artifacts"]}
+    for role,filename in (("candidate","candidate.glb"),("job_receipt","job.json"),("profile_receipt","profile.json")):
+        if reg.sha(folder/filename)!=art[role]["sha256"]:raise ValueError("exact container retained proof changed")
+    if job.get("stage_manifest_sha256")!=reg.sha(profile):raise ValueError("exact container profile receipt changed")
+    outputs=job.get("outputs",[])
+    if (len(outputs)!=2 or sorted(x.get("lod") for x in outputs)!=["mobile","pc"]
+        or any(x.get("geometry_unchanged") is not False or x.get("source_closed_container_proof") is not True for x in outputs)
+        or next(x for x in outputs if x["lod"]=="mobile")["sha256"]!=t["mobile_candidate_sha256"]
+        or next(x for x in outputs if x["lod"]=="pc")["sha256"]!=t["candidate_sha256"]):
+        raise ValueError("exact two actual container variant proof absent")
+    a=adapter.validate_profile(p,profile,reg.committed(adapter.OBSERVATION,commit),"pc")
+    metrics=geometry(reg,p)
+    raw=profile.read_bytes()
+    if not 0<len(raw)<=65536 or a["sha256"]!=metrics["sha256"]:raise ValueError("bounded source container proof")
+    return {"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":ASSET_ROUTES[OIL],
+        "candidate_sha256":reg.sha(p),"source_sha256":identity["runtime_sha256"],"native_key":row["key"],
+        "native_job_receipt_sha256":t["job_receipt_sha256"],"native_terminal_sha256":j["terminal_sha256"],
+        "metrics":metrics,"recipe_family":adapter.KIND,"slot_scope_sha256":identity["slot_scope_sha256"],
+        "source_reference_sha256":identity["source_reference_sha256"],"source_receipt_sha256":identity["source_receipt_sha256"],
+        "profile_receipt_sha256":reg.sha(profile),"profile_receipt_text":raw.decode("utf-8"),"geometry_unchanged":False,
+        "retained_mobile_candidate_sha256":t["mobile_candidate_sha256"],"visual_approval":False,"production_activation":False}
+
+
 def bird_slot(reg,species,commit,d=None):
     if d is None:
         _,receipt,_=source_paths(reg,species,commit);d=reg.native.read_json(reg.committed(receipt,commit))
@@ -151,6 +231,7 @@ def bird_slot(reg,species,commit,d=None):
 
 def source(reg,species,commit):
     if species==GOOD:return goods_identity(reg,commit)[1]["runtime_sha256"]
+    if species==OIL:return container_identity(reg,commit)[1]["runtime_sha256"]
     raw,receipt,family=source_paths(reg,species,commit)
     p=reg.committed(raw,commit);d=reg.native.read_json(reg.committed(receipt,commit))
     sha=reg.sha(p);blob=reg.lane.git("hash-object","--no-filters",str(p))
@@ -172,11 +253,15 @@ def source(reg,species,commit):
         if not any(x.get("id")==card_id and x.get("disc")=="zoology" for x in cat):
             raise ValueError("existing canonical zoology id missing")
     else:
-        if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
+        corrected=batch_catalog.bird_corrected_source(species)
+        expected_schema="sea-ledger-bird-reference-correction-v1" if corrected else "sea-ledger-bird-reference-intake-v1"
+        if (d.get("schema")!=expected_schema or d.get("species")!=species
             or d.get("reference_origin") not in ("generated_original","user_original","CC0","generated_original_composite")
             or d.get("reference")!=p.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
             or d.get("bytes")!=p.stat().st_size or d.get("status")!="SOURCE_ONLY_HOLD"):
             raise ValueError("original bird receipt identity mismatch")
+        if corrected:
+            batch_catalog.bird_correction_identity(species,p,reg.committed(receipt,commit),commit)
         if d.get("reference_origin")=="generated_original_composite":
             if species not in batch_catalog.FAMILY_BIRDS:raise ValueError("composite requires exact trusted bird profile")
             batch_catalog.bird_composite_bindings(species,d,commit)
@@ -185,6 +270,15 @@ def source(reg,species,commit):
 
 
 def scope(reg,species,commit):
+    if species==OIL:
+        adapter,identity=container_identity(reg,commit)
+        paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
+               "tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py",
+               "tools/vibe_native_source_lane.py","tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","scripts/model_view.gd",
+               "scripts/fishing_view.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb","export_presets.cfg",*identity["source_files"]]
+        values={r:reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+r) for r in set(paths)}
+        values["container_slot_scope_sha256"]=identity["slot_scope_sha256"]
+        return values
     if species==GOOD:
         _,identity=goods_identity(reg,commit)
         paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
@@ -580,6 +674,9 @@ def prepare(reg,d,out,repo,inventory,registry):
     if len(jobs)<MAX_ASSET_BATCH:
         good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
         if good:jobs.append(good)
+        elif len(jobs)<MAX_ASSET_BATCH:
+            closed=prepare_container(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
+            if closed:jobs.append(closed)
     return jobs
 
 
@@ -608,10 +705,10 @@ def proof_ok(reg,r,id,candidate_sha):
 
 def stage(reg,j,plan_path,out,commit,registry):
     sp=j["species"];id=ASSET_ROUTES[sp];folder=plan_path.parent/sp
-    if sp==GOOD:
+    if sp in (GOOD,OIL):
         if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
             raise ValueError("existing registration preserved")
-        p=folder/"candidate.glb";decision=goods_decision(reg,j,folder,commit)
+        p=folder/"candidate.glb";decision=(goods_decision(reg,j,folder,commit) if sp==GOOD else container_decision(reg,j,folder,commit))
     else:
         row=j["row"];t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
         p=folder/"candidate.glb";source_sha=source(reg,sp,commit)
@@ -702,6 +799,14 @@ def verify_item(reg,stage,current,m,proof_local):
         qm=json.loads(decision["quadruped_stage_proof"]["manifest_json"])
         if not quadruped_proof_ok(reg,sp,current,p,decision) or (quadruped_alias_required(qm) and (not decision.get("quadruped_import_alias") or runtime.get("quadruped_import_alias_verified") is not True)):
             raise ValueError("staged quadruped proof changed")
+    if sp==OIL:
+        adapter,identity=container_identity(reg,current)
+        raw=decision.get("profile_receipt_text","").encode("utf-8")
+        if (decision.get("recipe_family")!=adapter.KIND or decision.get("geometry_unchanged") is not False or not 0<len(raw)<=65536
+            or hashlib.sha256(raw).hexdigest()!=decision.get("profile_receipt_sha256") or any(decision.get(k)!=identity[k] for k in ("slot_scope_sha256","source_reference_sha256","source_receipt_sha256"))
+            or [x["sha256"] for x in json.loads(raw).get("outputs",[]) if x.get("variant")=="mobile"]!=[decision.get("retained_mobile_candidate_sha256")]):
+            raise ValueError("exact staged container source proof changed")
+        adapter.validate_profile(p,raw,reg.committed(adapter.OBSERVATION,current),"pc")
     if sp==GOOD:
         _,identity=goods_identity(reg,current)
         if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]

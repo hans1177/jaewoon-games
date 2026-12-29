@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -49,6 +49,29 @@ def installed_bird_profiles():
     return routes
 BIRD_SPECIALISTS=installed_bird_profiles()
 FAMILY_BIRDS=set(BIRD_SPECIALISTS)
+def bird_source_path(species):
+    stage=family_stage(species) if species in FAMILY_BIRDS else None
+    selector=getattr(stage,"source_path",None) if stage else None
+    source=selector(species) if callable(selector) else "tools/birds/references/"+species+"_reference.png"
+    standard="tools/birds/references/"+species+"_reference.png"
+    corrected="tools/birds/references/"+species+"_pose_corrected_reference.png"
+    if source!=standard and not (BIRD_SPECIALISTS.get(species)==("birds","crane_wading_stage") and source==corrected):
+        raise ValueError("trusted bird source selector outside exact canonical scope")
+    return source
+def bird_corrected_source(species):
+    return (BIRD_SPECIALISTS.get(species)==("birds","crane_wading_stage")
+        and bird_source_path(species)=="tools/birds/references/"+species+"_pose_corrected_reference.png")
+def bird_correction_identity(species,source,receipt,commit):
+    if not bird_corrected_source(species) or source.resolve()!=(GAME/bird_source_path(species)).resolve():
+        raise ValueError("exact trusted corrected bird source required")
+    stage=family_stage(species)
+    if receipt.resolve()!=(GAME/stage.receipt_path(species)).resolve():raise ValueError("exact corrected bird receipt path required")
+    rs=native.digest(receipt)
+    job={"schema":native.SCHEMA,"platform":"godot","kind":"missing_knowledge","species":species,
+         "reference":str(source.resolve()),"reference_sha256":native.digest(source),"reference_receipt_sha256":rs,
+         "reference_origin":"generated_original","reference_review":"approved_for_attempt","reference_proof":"source_receipt_sha256:"+rs,
+         "requested_quality":"game_candidate"}
+    return stage.identity(job,source,commit)
 def bird_asset_key(species):
     stage=family_stage(species) if species in FAMILY_BIRDS else None
     selector=getattr(stage,"asset_key",None) if stage else None
@@ -59,7 +82,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -266,6 +289,9 @@ def job_key(job,jobpath,source_commit):
     elif kind=="goods_profile":
         import vibe_goods_adapter as goods
         key.update(goods.identity(job,jobpath,source_commit))
+    elif kind=="goods_container_profile":
+        import vibe_goods_container_adapter as container
+        key.update(container.identity(job,jobpath,source_commit))
     elif kind=="active_materials":
         r=(jobpath.parent/str(job["active_receipt"])).resolve()
         actual=native.digest(r)
@@ -363,9 +389,9 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
-        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source"):
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
             if receipt["recipe_family"]=="waterfowl_source":
                 source=data["producer_input"]
@@ -384,9 +410,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -644,6 +670,9 @@ def worker(item,source_commit,timeout):
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
         elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
+        elif key["kind"]=="goods_container_profile":
+            import vibe_goods_container_adapter as container
+            container.run(job,jobpath,out,report,key,timeout)
         elif key["kind"]=="active_outfit":
             import vibe_outfit_stage as outfit
             outfit.run(job,out,report,key,timeout)
@@ -686,7 +715,7 @@ def canonical_bird_slot(species,life,knowledge,receipt):
     selector=getattr(stage,"asset_key",None) if stage else None
     trusted=bird_asset_key(species) if callable(selector) else None
     if trusted is not None:
-        if trusted not in nodes or (declared is not None and declared!=trusted) or mapping.get("canonical_card_key") not in (None,trusted):raise ValueError("trusted bird canonical card mismatch")
+        if trusted not in nodes or (declared is not None and declared!=trusted) or mapping.get("canonical_card_key") not in (None,trusted) or receipt.get("canonical_card_key") not in (None,trusted):raise ValueError("trusted bird canonical card mismatch")
         return {"life_species":species if species in life.get("species",{}) else None,"card_id":trusted}
     candidates=sorted(n for n in nodes if n=="zoo_"+species or n.endswith("_"+species))
     if declared is not None:
@@ -785,6 +814,9 @@ def discover_reference_jobs(run,source_commit):
             row={"family":family,"source":source.name,"status":"HOLD"}
             try:
                 match=re.fullmatch(r"([a-z][a-z0-9_]{0,79})_reference\.png",source.name)
+                if family=="birds":
+                    selected=[sp for sp in FAMILY_BIRDS if bird_corrected_source(sp) and source.name==Path(bird_source_path(sp)).name]
+                    if len(selected)==1:match=re.fullmatch(r"("+re.escape(selected[0])+r")_pose_corrected_reference\.png",source.name)
                 if not match and family=="fish":
                     corrected=re.fullmatch(r"([a-z][a-z0-9_]{0,79})_dorsal_front_corrected_v1\.png",source.name)
                     if corrected and corrected.group(1) in FUSIFORM_SUPPORTED:match=corrected
@@ -793,6 +825,10 @@ def discover_reference_jobs(run,source_commit):
                         if len(selected)==1:match=re.fullmatch(r"("+re.escape(selected[0])+r")_[a-z0-9_]+\.png",source.name)
                 if not match:raise ValueError("UNSUPPORTED_CANONICAL_FILENAME")
                 species=match.group(1);row["species"]=species
+                if family=="birds" and species in FAMILY_BIRDS and source.name!=Path(bird_source_path(species)).name:
+                    if bird_corrected_source(species) and source.name==species+"_reference.png":
+                        row.update(status="SKIP_SUPERSEDED_SOURCE",reason="PRESERVED_ORIGINAL_PARENT_OF_TRUSTED_CORRECTED_SOURCE");results.append(row);continue
+                    raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
                 if family=="fish" and species in FUSIFORM_SUPPORTED|set(MARINE_SPECIALISTS) and source.name!=Path(marine_source_path(species)).name:raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
                 paths=["assets/animals/"+species+".glb","assets/beasts/"+species+".glb"] if family=="birds" else ["assets/animals/zoo_"+species+"_original.glb"]
                 if family=="birds" and species in FAMILY_BIRDS:
@@ -828,7 +864,9 @@ def discover_reference_jobs(run,source_commit):
                 if (d.get("platform")!="godot" or any(d.get(k) is not False for k in ("visual_approval","production_activation"))):
                     raise ValueError("SOURCE_RECEIPT_SCOPE_NOT_GODOT_HOLD")
                 if family=="birds":
-                    if (d.get("schema")!="sea-ledger-bird-reference-intake-v1" or d.get("species")!=species
+                    corrected=bird_corrected_source(species)
+                    expected_schema="sea-ledger-bird-reference-correction-v1" if corrected else "sea-ledger-bird-reference-intake-v1"
+                    if (d.get("schema")!=expected_schema or d.get("species")!=species
                         or d.get("reference")!=source.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
                         or d.get("bytes")!=len(raw) or d.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or d.get("status")!="SOURCE_ONLY_HOLD"
                         or d.get("source_semantics_verified") is not False or d.get("geometry_produced") is not False):
@@ -836,8 +874,10 @@ def discover_reference_jobs(run,source_commit):
                     layout=d.get("layout",{})
                     rear_profile=(BIRD_SPECIALISTS.get(species)==("birds","ratite_family_stage")
                         and family_stage(species).PROFILES[species].get("third_view")=="rear" and layout.get("kind")=="avian_side_front_rear")
-                    if (layout.get("kind")!="avian_side_front_dorsal" and not rear_profile) or len(layout.get("panels",[]))!=3:
+                    corrected_layout=corrected and isinstance(layout.get("panels"),list) and [x[0] if isinstance(x,list) and len(x)==6 else None for x in layout["panels"]]==["side","front","dorsal"]
+                    if (layout.get("kind")!="avian_side_front_dorsal" and not rear_profile and not corrected_layout) or len(layout.get("panels",[]))!=3:
                         raise ValueError("SPECIALIZED_BIRD_LAYOUT_REQUIRED")
+                    if corrected:bird_correction_identity(species,source,receipt,source_commit)
                     origin=d.get("reference_origin")
                     canonical_bird_slot(species,life,knowledge,d)
                     composite=origin=="generated_original_composite"

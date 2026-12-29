@@ -1,0 +1,16 @@
+{
+  "schema":"sea-ledger-narwhal-source-profile-v1",
+  "profile": {
+    "key":"zoo_narwhal", "source_sha256":"f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8", "source_git_blob":"b290c6641c9a67dbf8a5ec89a1adcfeb3066fc91", "source_bytes":1670882, "receipt_git_blob":"bb0e6d9aa72cfee2c6c3b88fdf4d2e02f5385868",
+    "views":[[0,400],[400,820],[820,1254]], "bounds":[[12,119,1242,340],[12,432,1211,786],[365,853,880,1181]],
+    "side0":355,"side_length":887,"side_center":218,"top0":355,"top_length":856,"top_center":609,"umax":0.866,
+    "side_upper_occlusion":[],"side_lower_occlusion":[[513,619]],"top_occlusion":[[505,617],[1091,1211]],"top_end":[592,622],
+    "pect_root_u":0.21,"pect_span_root":0.076,"pect_span_tip":0.207,"pect_root_y":-0.048,"pect_tip_y":-0.126,"pect_pitch":0.045,"pect_root_inset":0.018,"pect_thickness":0.006,
+    "pectoral":[[516,531],[526,501],[543,472],[570,443],[590,432],[604,434],[609,446],[606,467],[592,493],[574,509],[550,527],[533,535]],
+    "fluke_l":[[1073,606],[1088,596],[1111,576],[1126,543],[1147,505],[1174,482],[1197,470],[1205,473],[1205,487],[1198,510],[1208,547],[1211,568],[1204,588],[1193,601],[1176,609],[1151,613],[1104,616]],
+    "fluke_r":[[1073,613],[1088,622],[1111,640],[1126,673],[1148,710],[1173,736],[1197,748],[1205,746],[1205,732],[1198,708],[1208,672],[1211,646],[1204,626],[1193,616],[1176,609],[1151,609],[1104,608]],
+    "fluke_thickness":0.004,"fluke_cant":0.012,"motion_time":1.12,"motion_amp":0.81,
+    "tusk":{"side_tip":[12,212],"side_base":[355,205],"base_radius_px":8.0,"tip_radius_px":0.9,"root_inset_u":0.012,"front_offset_u":0.009,"helix_turns":10,"helix_depth_fraction":0.06},
+    "description":"Distinct narwhal exact side/top/front source, single visible tapered helical tusk, no external dorsal fin. Normalized scale; hidden tooth core and fine groove depths inferred, source visual not certified."
+  }
+}
