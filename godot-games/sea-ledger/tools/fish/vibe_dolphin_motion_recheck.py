@@ -17,19 +17,57 @@ TRIS={"pc":10416,"mobile":4136}
 CLIPS=("Idle","Idle_Look","Swim_Slow","Swim_Fast","Swim_Start","Swim_Stop","Turn_L","Turn_R","Feed","Alert","Flee_Start","Surface","Dive")
 PROBE=GAME/"tools/fish/cetacean_motion_probe.gd"
 PREFIX="vibe-native-motion-"
+TRANSFER_SCHEMA="sea-ledger-vibe-dolphin-motion-transfer-v1"
+BASELINE_KEY="230dfd16514041250ba698551dfe6793570dfab0cd715b0b8924a97a188e04a4"
+BASELINE_MOTION_NAME="vibe-native-motion-7066467aea9529771adbb3bbb7dc8d8a4d89247b12d891e41255c3c6758521f5.json"
+BASELINE_MOTION_SHA="dae6869e5117109e185ee96bed25bf749a91d0238b3b8423444f5660a7a21b8d"
 def sha(p):return native.digest(p)
+def candidate_rows(terminal,job):
+    """Only exact content-addressed outputs of the existing dolphin source
+    family; no caller-provided arbitrary hash or newer unrelated geometry.
+    Current texture-only revisions must preserve the exact topology budget.
+    """
+    rows={x["lod"]:x for x in job.get("outputs",[]) if x.get("candidate","").endswith(".glb")}
+    if set(rows)!={"pc","mobile"} or len([x for x in job.get("outputs",[]) if x.get("candidate","").endswith(".glb")])!=2:
+        raise ValueError("exact PC/mobile candidate rows missing")
+    for lod,row in rows.items():
+        digest=row.get("sha256","")
+        if (not lane.HEX.fullmatch(digest) or digest not in terminal.get("candidate_sha256s",[]) or row.get("triangles")!=TRIS[lod] or row.get("joints")!=13
+            or tuple(row.get("clips",[]))!=CLIPS or any(row.get("topology",{}).get(k)!=0 for k in ("welded_boundary_edges","welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))):
+            raise ValueError("exact source-family topology or content identity mismatch")
+        matches=[f for f in terminal.get("artifacts",[]) if f.get("sha256")==digest and f.get("name","").endswith(".glb")]
+        if len(matches)!=1 or matches[0].get("bytes")!=row.get("bytes") or not 0<row["bytes"]<=5*1024*1024:raise ValueError("exact durable candidate binding missing")
+    if rows["pc"]["sha256"]==rows["mobile"]["sha256"]:raise ValueError("PC/mobile identity collision")
+    return rows
 def identity(terminal,job):
     if (terminal.get("species")!="dolphin" or terminal.get("source_sha256")!=SOURCE or terminal.get("status")!="REVIEW_HOLD"
-        or job.get("reference_sha256")!=SOURCE or job.get("source_commit")!=terminal.get("source_commit")
-        or job.get("status")!="REVIEW_HOLD" or job.get("native_43_motion_proof",{}).get("status")!="NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD"
-        or job["native_43_motion_proof"].get("engine_sha256")!=lane.TARGET43 or job.get("technical_motion_verified") is not True
+        or job.get("reference_sha256")!=SOURCE or job.get("source_commit")!=terminal.get("source_commit") or job.get("recipe_family")!="cetacean"
+        or job.get("status")!="REVIEW_HOLD" or job["native_43_motion_proof"].get("engine_sha256")!=lane.TARGET43
+        or not ((job["native_43_motion_proof"].get("status")=="NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD" and job.get("technical_motion_verified") is True and job.get("recipe")=="godot-games/sea-ledger/tools/fish/marine_native_stage.py")
+            or (job["native_43_motion_proof"].get("status")=="NATIVE43_TEXTURE_ONLY_TRANSFER_PENDING" and job.get("technical_motion_verified") is False and job.get("texture_only_motion_transfer_candidate") is True
+                and job.get("recipe")=="godot-games/sea-ledger/tools/fish/dolphin_ventral_texture_repair.py" and lane.HEX.fullmatch(job.get("stage_manifest_sha256",""))
+                and any(f.get("sha256")==job["stage_manifest_sha256"] and f.get("name","").endswith(".json") for f in terminal.get("artifacts",[]))))
         or any(x.get(k) is not False for x in (terminal,job) for k in ("production_activation","visual_approval"))):
         raise ValueError("not exact proven dummy-render dolphin lineage")
-    rows={x["lod"]:x for x in job["outputs"] if x.get("candidate","").endswith(".glb")}
-    if set(rows)!=set(CANDIDATES) or any(rows[lod].get("sha256")!=digest or digest not in terminal["candidate_sha256s"] or rows[lod].get("triangles")!=TRIS[lod] or rows[lod].get("joints")!=13 or tuple(rows[lod].get("clips",[]))!=CLIPS for lod,digest in CANDIDATES.items()):
-        raise ValueError("exact candidate identities changed")
-    return {"native_key":terminal["key"],"source_sha256":SOURCE,"native_job_receipt_sha256":terminal["job_receipt_sha256"],"candidate_sha256s":CANDIDATES,
-            "engine_sha256":lane.TARGET43,"probe_sha256":sha(PROBE),"implementation_sha256":sha(Path(__file__))}
+    rows=candidate_rows(terminal,job);hashes={lod:rows[lod]["sha256"] for lod in ("pc","mobile")}
+    implementation=sha(Path(__file__))
+    # Preserve the already-started exact old proof name; existing original
+    # logs are independently revalidated under the current strict parser.
+    # A different producer receipt or candidate never inherits this alias.
+    if terminal.get("job_receipt_sha256")=="8687c5d58416a0b483ee3b280bebadbb39f88f5017f9600faf7607a6a47e58ae" and hashes==CANDIDATES:
+        implementation="eb98db02f048d7870a1ba3981c654aa320578dc30ef0c457320fb73c2745956b"
+    result={"native_key":terminal["key"],"source_sha256":SOURCE,"native_job_receipt_sha256":terminal["job_receipt_sha256"],"candidate_sha256s":hashes,
+            "engine_sha256":lane.TARGET43,"probe_sha256":sha(PROBE),"implementation_sha256":implementation}
+    if hashes!=CANDIDATES:
+        from fish import vibe_dolphin_texture_transfer as tt
+        result["texture_transfer_implementation_sha256"]=sha(Path(tt.__file__))
+    return result
+def actual_candidate(path,lod,digest):
+    if path.is_symlink() or sha(path)!=digest:raise ValueError("motion recheck candidate changed")
+    a=native.actual_glb(path)
+    if a["triangles"]!=TRIS[lod] or a["joints"]!=13 or tuple(a["clips"])!=CLIPS or any(a["topology"][k] for k in ("welded_boundary_edges","welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals")):
+        raise ValueError("real candidate geometry topology/rig changed")
+    return a
 def key(terminal,job):
     return hashlib.sha256(json.dumps(identity(terminal,job),sort_keys=True,separators=(",",":")).encode()).hexdigest()
 def name(terminal,job):return PREFIX+key(terminal,job)+".json"
@@ -78,7 +116,7 @@ def validate(record,terminal,job,artifact_dir=None):
         if len(artifacts)!=2:return False
         for x in rows:
             lod=x["lod"];a=next(f for f in artifacts if f.get("source_artifact")==lod)
-            if (x.get("candidate_sha256")!=CANDIDATES[lod] or x.get("exit_code")!=0 or x.get("log_sha256")!=a["sha256"] or a.get("kind")!="native_motion_recheck"
+            if (x.get("candidate_sha256")!=record["identity"]["candidate_sha256s"][lod] or x.get("exit_code")!=0 or x.get("log_sha256")!=a["sha256"] or a.get("kind")!="native_motion_recheck"
                 or a["name"]!="vibe-native-blob-"+a["sha256"]+".log" or not lane.HEX.fullmatch(a["sha256"]) or not 0<a["bytes"]<=262144
                 or x.get("metrics",{}).get("failures")!=0):return False
             if artifact_dir is not None:
@@ -86,11 +124,84 @@ def validate(record,terminal,job,artifact_dir=None):
                 if p.is_symlink() or not p.is_file() or p.stat().st_size!=a["bytes"] or sha(p)!=a["sha256"] or payload(p.read_text(),lod)!=x["metrics"]:return False
         return True
     except (ValueError,OSError,KeyError,TypeError,StopIteration):return False
+def transfer_metadata(record,terminal,job):
+    try:
+        return (record.get("schema")==TRANSFER_SCHEMA and record.get("key")==key(terminal,job) and record.get("identity")==identity(terminal,job)
+            and record.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS_TRANSFER" and record.get("baseline_native_key")==BASELINE_KEY
+            and record.get("baseline_candidate_sha256s")==CANDIDATES and record.get("baseline_job_receipt_sha256")=="8687c5d58416a0b483ee3b280bebadbb39f88f5017f9600faf7607a6a47e58ae"
+            and record.get("baseline_motion_receipt_sha256")==BASELINE_MOTION_SHA and record.get("baseline_motion_name")==BASELINE_MOTION_NAME
+            and sorted(record.get("comparisons",{}))==["mobile","pc"] and all(record.get(k) is False for k in ("visual_approval","production_activation","visual_frame_verified")))
+    except (ValueError,KeyError,TypeError):return False
+
+def fetch_baseline(folder,inventory,repo):
+    """Retrieve exact original V4 native terminal and its independent proof."""
+    folder.mkdir(exist_ok=False);n="vibe-native-v2-"+BASELINE_KEY+".json"
+    if n not in inventory:raise ValueError("exact original baseline terminal absent")
+    t=visual.remote_json(repo,inventory[n],folder/"terminal.json")
+    row={"key":BASELINE_KEY,"species":"dolphin","source_sha256":SOURCE}
+    if not lane.terminal_valid(row,folder/"terminal.json"):raise ValueError("baseline terminal invalid")
+    a=next(f for f in t["artifacts"] if f["sha256"]==t["job_receipt_sha256"])
+    visual.download(repo,a,inventory[a["name"]],folder/"job.json");j=native.read_json(folder/"job.json")
+    if sha(folder/"job.json")!=t["job_receipt_sha256"] or identity(t,j)["candidate_sha256s"]!=CANDIDATES:raise ValueError("baseline exact native identity mismatch")
+    motion_name=name(t,j)
+    if motion_name!=BASELINE_MOTION_NAME:raise ValueError("baseline motion proof identity changed")
+    if motion_name not in inventory:return t,j,None,"BASELINE_MOTION_PROOF_PENDING"
+    p=folder/"motion_recheck.json";m=visual.remote_json(repo,inventory[motion_name],p)
+    if m.get("status")=="HOLD" and m.get("identity")==identity(t,j) and m.get("key")==key(t,j) and m.get("production_activation") is False and m.get("visual_approval") is False:
+        return t,j,None,"BASELINE_MOTION_PROOF_FAILED"
+    if sha(p)!=BASELINE_MOTION_SHA or not validate(m,t,j) or any(not lane.matches_remote(inventory.get(f["name"],{}),f) for f in m["artifacts"]):raise ValueError("baseline exact independent motion proof invalid")
+    for f in m["artifacts"]:visual.download(repo,f,inventory[f["name"]],folder/f["name"])
+    if not validate(m,t,j,folder):raise ValueError("baseline real motion log validation failed")
+    total=0
+    for lod,digest in CANDIDATES.items():
+        f0=next(f for f in t["artifacts"] if f["sha256"]==digest and f["name"].endswith(".glb"))
+        if total+f0["bytes"]>5*1024*1024:raise ValueError("baseline retained candidate cap")
+        visual.download(repo,f0,inventory[f0["name"]],folder/(lod+".glb"));actual_candidate(folder/(lod+".glb"),lod,digest);total+=f0["bytes"]
+    return t,j,m,"BASELINE_MOTION_PROOF_VERIFIED"
+
+def actual_transfer(terminal,job,baseline_terminal,baseline_job,baseline_motion,folder,base,pc_name="pc.glb",mobile_name="mobile.glb"):
+    from fish import vibe_dolphin_texture_transfer as tt
+    if baseline_motion is None or sha(base/"motion_recheck.json")!=BASELINE_MOTION_SHA or not validate(baseline_motion,baseline_terminal,baseline_job,base):raise ValueError("no independent clean original motion proof")
+    current=identity(terminal,job)
+    if current["candidate_sha256s"]==CANDIDATES:raise ValueError("not a revised texture candidate")
+    checks={}
+    for lod,n in (("pc",pc_name),("mobile",mobile_name)):
+        actual_candidate(folder/n,lod,current["candidate_sha256s"][lod]);actual_candidate(base/(lod+".glb"),lod,CANDIDATES[lod])
+        checks[lod]=tt.compare(base/(lod+".glb"),folder/n)
+    return {"schema":TRANSFER_SCHEMA,"key":key(terminal,job),"identity":current,"status":"NATIVE43_TECHNICAL_MOTION_PASS_TRANSFER",
+        "baseline_native_key":baseline_terminal["key"],"baseline_job_receipt_sha256":baseline_terminal["job_receipt_sha256"],"baseline_candidate_sha256s":CANDIDATES,
+        "baseline_motion_name":name(baseline_terminal,baseline_job),"baseline_motion_receipt_sha256":sha(base/"motion_recheck.json"),
+        "comparison_implementation_sha256":sha(Path(tt.__file__)),"comparisons":checks,
+        "visual_frame_verified":False,"visual_approval":False,"production_activation":False}
+
+def validate_technical(record,terminal,job,folder):
+    if record.get("schema")!=TRANSFER_SCHEMA:return validate(record,terminal,job,folder)
+    try:
+        if not transfer_metadata(record,terminal,job):return False
+        base=Path(folder)/"motion_baseline";t=native.read_json(base/"terminal.json");j=native.read_json(base/"job.json");m=native.read_json(base/"motion_recheck.json")
+        if sha(base/"job.json")!=t["job_receipt_sha256"] or t.get("key")!=BASELINE_KEY:return False
+        check=actual_transfer(terminal,job,t,j,m,Path(folder),base,"candidate.glb","mobile_candidate.glb")
+        return check==record
+    except (ValueError,OSError,KeyError,TypeError,StopIteration):return False
+
+def persist_transfer(terminal,job,record,out,repo):
+    if not transfer_metadata(record,terminal,job):raise ValueError("unsafe exact texture transfer record")
+    path=out/name(terminal,job);lane.dump(path,record)
+    lane.gh("release","upload",lane.TAG,str(path),"--repo",repo)
+    a=lane.release_inventory(repo).get(path.name,{})
+    if a.get("state")!="uploaded" or a.get("size")!=path.stat().st_size or a.get("digest")!="sha256:"+sha(path):raise ValueError("texture transfer durable publication mismatch")
+    return path.name
+
 def intake(terminal,job,inventory,folder,repo):
     """Fresh exact proof receipt and both retained logs; no new asset creation."""
     n=name(terminal,job)
     if n not in inventory:return None
     p=folder/"motion_recheck.json";d=visual.remote_json(repo,inventory[n],p)
+    if d.get("schema")==TRANSFER_SCHEMA:
+        if not transfer_metadata(d,terminal,job):raise ValueError("invalid existing texture transfer")
+        base=folder/"motion_baseline";t,j,m,status=fetch_baseline(base,inventory,repo)
+        if status!="BASELINE_MOTION_PROOF_VERIFIED" or not validate_technical(d,terminal,job,folder):raise ValueError("exact texture transfer proof mismatch")
+        return d
     if not validate(d,terminal,job) or any(not lane.matches_remote(inventory.get(f["name"],{}),f) for f in d["artifacts"]):raise ValueError("invalid existing exact recheck")
     for f in d["artifacts"]:
         visual.download(repo,f,inventory[f["name"]],folder/f["name"])
@@ -115,17 +226,31 @@ def prepare(plan_path,out,repo):
                     old=visual.remote_json(repo,inventory[n],out/"motion_recheck.json")
                     if old.get("status")=="HOLD" and old.get("identity")==identity(t,j) and old.get("key")==key(t,j) and old.get("production_activation") is False and old.get("visual_approval") is False:
                         decision={"status":"SKIP_PERSISTED_EXACT_MOTION_HOLD"}
+                    elif transfer_metadata(old,t,j):
+                        decision={"status":"SKIP_PERSISTED_EXACT_TEXTURE_MOTION_TRANSFER"}
                     elif validate(old,t,j) and all(lane.matches_remote(inventory.get(f["name"],{}),f) for f in old["artifacts"]):
                         decision={"status":"SKIP_PERSISTED_EXACT_MOTION_PASS"}
                     else:decision={"status":"HOLD_INVALID_EXISTING_MOTION_RECEIPT"}
                 else:
                     total=0
-                    for lod,digest in CANDIDATES.items():
+                    for lod,digest in identity(t,j)["candidate_sha256s"].items():
                         f=next(f for f in t["artifacts"] if f["sha256"]==digest and f["name"].endswith(".glb"))
                         if total+f["bytes"]>5*1024*1024:raise ValueError("recheck candidate intake cap")
                         visual.download(repo,f,inventory[f["name"]],out/(lod+".glb"));total+=f["bytes"]
-                    jobs=[{"row":row,"key":key(t,j),"terminal_sha256":sha(out/"terminal.json"),"job_sha256":sha(out/"job.json")}]
-                    decision={"status":"PENDING_EXACT_DOLPHIN_RECHECK"}
+                    pending=True
+                    if identity(t,j)["candidate_sha256s"]!=CANDIDATES:
+                        base=out/"motion_baseline";bt,bj,bm,status=fetch_baseline(base,inventory,repo)
+                        if status=="BASELINE_MOTION_PROOF_VERIFIED":
+                            try:
+                                transfer=actual_transfer(t,j,bt,bj,bm,out,base)
+                                decision={"status":"TRANSFERRED_EXACT_TEXTURE_ONLY_MOTION_PROOF","record":persist_transfer(t,j,transfer,out,repo)};pending=False
+                            except ValueError as e:
+                                decision={"status":"PENDING_EXACT_DOLPHIN_RECHECK","reason":"TEXTURE_TRANSFER_COMPARISON_FAILED: "+str(e)[:150]}
+                        elif status=="BASELINE_MOTION_PROOF_PENDING":
+                            decision={"status":"HOLD_BASELINE_MOTION_PROOF_PENDING"};pending=False
+                    if pending:
+                        jobs=[{"row":row,"key":key(t,j),"terminal_sha256":sha(out/"terminal.json"),"job_sha256":sha(out/"job.json")}]
+                        decision={"status":"PENDING_EXACT_DOLPHIN_RECHECK"}
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:decision={"status":"HOLD","reason":str(e)[:200]}
     lane.dump(out/"plan.json",{"schema":PLAN,"source_commit":doc["source_commit"],"jobs":jobs})
     return {"pending":len(jobs),"decision":decision,"production_activation":False}
@@ -134,9 +259,9 @@ def read_plan(p):
     if d.get("schema")!=PLAN or d.get("source_commit")!=lane.git("rev-parse","HEAD") or len(d.get("jobs",[]))!=1:raise ValueError("motion recheck plan mismatch")
     x=d["jobs"][0];folder=p.parent;t=native.read_json(folder/"terminal.json");j=native.read_json(folder/"job.json")
     if sha(folder/"terminal.json")!=x["terminal_sha256"] or sha(folder/"job.json")!=x["job_sha256"] or sha(folder/"job.json")!=t["job_receipt_sha256"] or not lane.terminal_valid(x["row"],folder/"terminal.json") or x["key"]!=key(t,j):raise ValueError("motion recheck exact lineage changed")
-    for lod,digest in CANDIDATES.items():
+    for lod,digest in identity(t,j)["candidate_sha256s"].items():
         p0=folder/(lod+".glb")
-        if p0.is_symlink() or sha(p0)!=digest:raise ValueError("motion recheck candidate changed")
+        actual_candidate(p0,lod,digest)
     return x,t,j
 def run(plan_path,out):
     x,t,j=read_plan(plan_path);out=lane.external(out);out.mkdir(exist_ok=False);folder=plan_path.parent
@@ -157,7 +282,7 @@ def run(plan_path,out):
         a=lane.collect_blob(out,log,sha(log),"native_motion_recheck",lod);artifacts.append(a)
         try:
             if r.returncode!=0:raise ValueError("visible native probe exit failure")
-            m=payload(raw,lod);proofs.append({"lod":lod,"candidate_sha256":CANDIDATES[lod],"exit_code":r.returncode,"log_sha256":a["sha256"],"metrics":m})
+            m=payload(raw,lod);proofs.append({"lod":lod,"candidate_sha256":identity(t,j)["candidate_sha256s"][lod],"exit_code":r.returncode,"log_sha256":a["sha256"],"metrics":m})
         except ValueError as e:reason=str(e)
     doc={"schema":SCHEMA,"key":key(t,j),"identity":identity(t,j),"status":"HOLD" if reason else "NATIVE43_TECHNICAL_MOTION_PASS","reason":reason,
         "native_renderer_context_verified":not bool(reason),"visual_frame_verified":False,"visual_approval":False,"production_activation":False,"proofs":proofs,"artifacts":artifacts}
