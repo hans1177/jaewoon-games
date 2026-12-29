@@ -3008,7 +3008,12 @@ func _open_view(v: Control) -> void:
 		panel_box.visible = true
 		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
 		refresh()
-		msg.text = "\n".join(add))
+		msg.text = "\n".join(add)
+		# Optional result shortcut, never reports or advances research for the player.
+		if GameState.port_id == port_id and _out.get("fish_study_action", "") == "report" and GameState.has_scholar(port_id):
+			_focus_facility.call_deferred(L.t("KN_CARD"))
+		elif _out.get("fish_study_action", "") == "tree":
+			_open_tree.call_deferred())
 
 func _life_tab() -> void:
 	var GS = GameState
