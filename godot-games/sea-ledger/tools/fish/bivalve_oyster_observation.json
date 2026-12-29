@@ -1,19 +1,184 @@
 {
-  "schema": "sea-ledger-bivalve-native-observation-v1",
+  "schema": "sea-ledger-bivalve-native-observation-v2",
   "source_commit": "6093b96ee8cd9e6d74463fad5120da45133a798e",
   "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
-  "producer_blob": "b9af9e90d002493bc452d2c22cb4313495f59bda",
-  "probe_blob": "f7e39d8766bab8bccacaa16c50fefd854ff36332",
+  "producer_blob": "f0ecb4a3401579e9aef039cc293989aeb320fcb5",
+  "probe_blob": "934e3ffae623de239ee52df5ad9c3e49679fd0a3",
   "native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
   "pc": {
-    "sha256": "82c367fc9848975cbb15b74f36acd22cd991a399b2e8c0fef8e258e21accf31a",
-    "bytes": 1772892,
-    "triangles": 28672,
+    "receipt": {
+      "schema": "sea-ledger-bivalve-candidate-v2",
+      "species": "oyster",
+      "asset_key": "zoo_oyster",
+      "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
+      "source_bytes": 2072663,
+      "lod": "pc",
+      "glb": "zoo_oyster_original.glb",
+      "glb_sha256": "6b935bf3a05a7848c65e6b3ce489e7a2f26c82dce8bd066f7a070bf7b8d93678",
+      "geometry": {
+        "lower": {
+          "triangles": 14336,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.000009351320210739035
+        },
+        "upper": {
+          "triangles": 14336,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.000009351320210738856
+        },
+        "mantle": {
+          "triangles": 5760,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.00009610312062199942,
+          "minimum_closed_seam_clearance_m": 0.0021169192729711727,
+          "visible_source_polygon": [
+            [
+              350,
+              966
+            ],
+            [
+              401,
+              942
+            ],
+            [
+              461,
+              925
+            ],
+            [
+              536,
+              919
+            ],
+            [
+              624,
+              932
+            ],
+            [
+              710,
+              941
+            ],
+            [
+              790,
+              963
+            ],
+            [
+              846,
+              1000
+            ],
+            [
+              879,
+              1068
+            ],
+            [
+              852,
+              1114
+            ],
+            [
+              795,
+              1142
+            ],
+            [
+              722,
+              1154
+            ],
+            [
+              668,
+              1170
+            ],
+            [
+              600,
+              1162
+            ],
+            [
+              542,
+              1148
+            ],
+            [
+              463,
+              1112
+            ],
+            [
+              397,
+              1065
+            ],
+            [
+              362,
+              1015
+            ]
+          ],
+          "depth_inferred": true,
+          "actual_surface_outside_vertices": 0,
+          "maximum_attachment_inset_m": 0.00005000000000000143
+        },
+        "ligament": {
+          "triangles": 288,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 7.829987907750933e-8,
+          "lower_anchor_m": [
+            0.0011405430274552659,
+            -0.0018458818066194585,
+            0.0033501561317214163
+          ],
+          "upper_anchor_m": [
+            0.0011405430274552659,
+            0.0012341868656676283,
+            0.0033501561317214163
+          ],
+          "measured_unbridged_anchor_gap_m": [
+            0.0033120987019765575,
+            0.0034835681620077317,
+            0.0059496599771972445,
+            0.006099192173283162
+          ],
+          "bridge_endpoint_error_m": 0,
+          "hinge_patch": [
+            280,
+            906,
+            405,
+            985
+          ],
+          "width_radius_m": 0.006962546020955874,
+          "depth_radius_m": 0.0015780263289270225
+        }
+      },
+      "clips": [
+        "Idle",
+        "Open",
+        "Inspect_Open",
+        "Close",
+        "Alert_Close"
+      ],
+      "hinge_m": [
+        0,
+        0,
+        0
+      ],
+      "dorsal_bounds": [
+        13,
+        4,
+        442,
+        710
+      ],
+      "side_bounds": [
+        14,
+        17,
+        775,
+        288
+      ],
+      "approximation": "Valve thickness, underside, tissue depth and hinge 3D structure are inferred. The visible mantle/hinge source landmarks and textures are used; not exact anatomical reconstruction.",
+      "visual_approval": false,
+      "production_activation": false,
+      "native_render_verified": false,
+      "status": "REVIEW_HOLD"
+    },
     "native": {
       "bones": 3,
       "engine": "4.3-stable (official)",
       "failures": 0,
-      "meshes": 2,
+      "meshes": 4,
       "rows": [
         {
           "clip": "Idle",
@@ -71,17 +236,183 @@
           "start_deg": 57.9999993372673
         }
       ]
-    }
+    },
+    "bytes": 2183248
   },
   "mobile": {
-    "sha256": "8ae19a2d2c286370d1fc418e79e15f9f639879878450ed1d5b4aa903e7cb3a0b",
-    "bytes": 1131848,
-    "triangles": 8640,
+    "receipt": {
+      "schema": "sea-ledger-bivalve-candidate-v2",
+      "species": "oyster",
+      "asset_key": "zoo_oyster",
+      "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
+      "source_bytes": 2072663,
+      "lod": "mobile",
+      "glb": "zoo_oyster_original.glb",
+      "glb_sha256": "4625c9b5423015ef25310db137747ef29cb8907cb9d5bee7c3785729b3f0d2ec",
+      "geometry": {
+        "lower": {
+          "triangles": 4320,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.000009295087702334818
+        },
+        "upper": {
+          "triangles": 4320,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.000009295087702334818
+        },
+        "mantle": {
+          "triangles": 2304,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 0.00009600954395046256,
+          "minimum_closed_seam_clearance_m": 0.0019025347086214337,
+          "visible_source_polygon": [
+            [
+              350,
+              966
+            ],
+            [
+              401,
+              942
+            ],
+            [
+              461,
+              925
+            ],
+            [
+              536,
+              919
+            ],
+            [
+              624,
+              932
+            ],
+            [
+              710,
+              941
+            ],
+            [
+              790,
+              963
+            ],
+            [
+              846,
+              1000
+            ],
+            [
+              879,
+              1068
+            ],
+            [
+              852,
+              1114
+            ],
+            [
+              795,
+              1142
+            ],
+            [
+              722,
+              1154
+            ],
+            [
+              668,
+              1170
+            ],
+            [
+              600,
+              1162
+            ],
+            [
+              542,
+              1148
+            ],
+            [
+              463,
+              1112
+            ],
+            [
+              397,
+              1065
+            ],
+            [
+              362,
+              1015
+            ]
+          ],
+          "depth_inferred": true,
+          "actual_surface_outside_vertices": 0,
+          "maximum_attachment_inset_m": 0.00005000000000000143
+        },
+        "ligament": {
+          "triangles": 144,
+          "boundary_edges": 0,
+          "nonmanifold_edges": 0,
+          "volume_m3": 2.6901251101590972e-8,
+          "lower_anchor_m": [
+            0.002679035273660461,
+            -0.0005,
+            0.0005
+          ],
+          "upper_anchor_m": [
+            0.002679035273660461,
+            0.0005,
+            0.0005
+          ],
+          "measured_unbridged_anchor_gap_m": [
+            0.0010342903237215968,
+            0.0010591833379567238,
+            0.0013594293273857328,
+            0.0013722053756121666
+          ],
+          "bridge_endpoint_error_m": 0,
+          "hinge_patch": [
+            280,
+            906,
+            405,
+            985
+          ],
+          "width_radius_m": 0.008,
+          "depth_radius_m": 0.001488148412806094
+        }
+      },
+      "clips": [
+        "Idle",
+        "Open",
+        "Inspect_Open",
+        "Close",
+        "Alert_Close"
+      ],
+      "hinge_m": [
+        0,
+        0,
+        0
+      ],
+      "dorsal_bounds": [
+        13,
+        4,
+        442,
+        710
+      ],
+      "side_bounds": [
+        14,
+        17,
+        775,
+        288
+      ],
+      "approximation": "Valve thickness, underside, tissue depth and hinge 3D structure are inferred. The visible mantle/hinge source landmarks and textures are used; not exact anatomical reconstruction.",
+      "visual_approval": false,
+      "production_activation": false,
+      "native_render_verified": false,
+      "status": "REVIEW_HOLD"
+    },
     "native": {
       "bones": 3,
       "engine": "4.3-stable (official)",
       "failures": 0,
-      "meshes": 2,
+      "meshes": 4,
       "rows": [
         {
           "clip": "Idle",
@@ -139,21 +470,172 @@
           "start_deg": 57.9999993372673
         }
       ]
-    }
+    },
+    "bytes": 1426996
   },
   "render": {
     "engine": "Blender 4.3.2 Cycles CPU",
-    "closed_sha256": "2d7766626f07b5d5ed7866e7b3c4b4acbfa9237cd8187a7823f2fadf572004ad",
-    "open_sha256": "62ed3fee6dcdf21afb6cce7c97163c2c74ee2d6ee7db0bee881fbbcfb50f805f",
-    "visual": "Actual imported GLB, no generated substitute. Exterior layered source texture and two valves visible. Opened hinge visible gap and missing soft body; dim/framing imperfect."
+    "matched_camera_lighting": true,
+    "previous_closed_sha256": "33f314e0ee0b99a6dfe697a9cb0617b73dc4fd73d5995428f3f1554d04416176",
+    "previous_open_sha256": "512dd9ada74d8b77e862be97eac1820e6ea3cb1abce1c36052934f7c8a2bf7d4",
+    "after_closed_sha256": "55106f69a6db92615c2764f4b0050a5b813668a9a3aa42a5e7ca5d093d8a5fa9",
+    "after_open_sha256": "76ed26898e9ad581ac73926e8de7a5513f66e9c8a7ba26988db81549c7de7553",
+    "visual": "Actual imported GLBs and identical camera/lighting. Open previous empty; after has visible source-textured soft tissue and a narrow dark hinge attachment. Shell silhouette remains. Depth inferred; hinge contour still simplified, not commercial approval."
   },
   "limitations": [
     "Godot headless dummy cleanup emits mesh_get_surface_count null; motion probe returned 0, not native visual verification.",
-    "Shell-only inferred thickness/underside, missing soft organism, visible hinge gap; not complete living oyster.",
-    "No game runtime asset, activation, native render, performance or automatic queue claim."
+    "Exact source profile landmarks are witnessed and manually annotated; deterministic generation/shape fit for this specimen only, no general species auto annotation claim.",
+    "Mantle depth and hinge geometry are estimated from perspective and shell cavity; single image not anatomical scan. Visual remains REVIEW_HOLD.",
+    "Measured hinge endpoint error is deterministic geometry/skin endpoint comparison, not native collision/render verification. Native motion clips preserved; no game activation."
   ],
   "status": "REVIEW_HOLD",
   "visual_approval": false,
   "production_activation": false,
-  "native_render_verified": false
+  "native_render_verified": false,
+  "previous_shell_only": {
+    "producer_blob": "b9af9e90d002493bc452d2c22cb4313495f59bda",
+    "probe_blob": "f7e39d8766bab8bccacaa16c50fefd854ff36332",
+    "pc": {
+      "sha256": "82c367fc9848975cbb15b74f36acd22cd991a399b2e8c0fef8e258e21accf31a",
+      "bytes": 1772892,
+      "triangles": 28672,
+      "native": {
+        "bones": 3,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "meshes": 2,
+        "rows": [
+          {
+            "clip": "Idle",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 6.99978874351969,
+            "max_step_120hz_deg": 0.018953348059962,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.749695223678938,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Inspect_Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 61.9999971718477,
+            "max_step_120hz_deg": 0.0333449835280035,
+            "min_deg": 57.9999993372673,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.963603088105401,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Alert_Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 1.65467138304354,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          }
+        ]
+      }
+    },
+    "mobile": {
+      "sha256": "8ae19a2d2c286370d1fc418e79e15f9f639879878450ed1d5b4aa903e7cb3a0b",
+      "bytes": 1131848,
+      "triangles": 8640,
+      "native": {
+        "bones": 3,
+        "engine": "4.3-stable (official)",
+        "failures": 0,
+        "meshes": 2,
+        "rows": [
+          {
+            "clip": "Idle",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 6.99978874351969,
+            "max_step_120hz_deg": 0.018953348059962,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.749695223678938,
+            "min_deg": 3.99995557278493,
+            "pass": true,
+            "start_deg": 3.99995557278493
+          },
+          {
+            "clip": "Inspect_Open",
+            "end_deg": 57.9999993372673,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 61.9999971718477,
+            "max_step_120hz_deg": 0.0333449835280035,
+            "min_deg": 57.9999993372673,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 0.963603088105401,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          },
+          {
+            "clip": "Alert_Close",
+            "end_deg": 3.99995557278493,
+            "hinge_drift_m": 0,
+            "lower_rotation_rad": 0,
+            "max_deg": 57.9999993372673,
+            "max_step_120hz_deg": 1.65467138304354,
+            "min_deg": 3.99976005861994,
+            "pass": true,
+            "start_deg": 57.9999993372673
+          }
+        ]
+      }
+    },
+    "render": {
+      "engine": "Blender 4.3.2 Cycles CPU",
+      "closed_sha256": "2d7766626f07b5d5ed7866e7b3c4b4acbfa9237cd8187a7823f2fadf572004ad",
+      "open_sha256": "62ed3fee6dcdf21afb6cce7c97163c2c74ee2d6ee7db0bee881fbbcfb50f805f",
+      "visual": "Actual imported GLB, no generated substitute. Exterior layered source texture and two valves visible. Opened hinge visible gap and missing soft body; dim/framing imperfect."
+    }
+  }
 }
