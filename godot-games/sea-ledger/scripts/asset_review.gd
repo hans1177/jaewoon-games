@@ -13,8 +13,11 @@ const WORDS = {
 	"all": ["전체", "All", "すべて", "全部"],
 	"hunt": ["사냥", "Hunt", "狩猟", "狩猎"],
 	"other": ["기타 등록 자산", "Other registered assets", "その他の登録素材", "其他已注册资产"],
+	"goods": ["교역품", "Trade goods", "交易品", "贸易品"],
+	"current": ["기존 사용", "Current runtime", "既存使用", "现有使用"],
+	"legacy_preview": ["기존 공유 모델 · 신규 미리보기 제외", "Legacy shared model · preview excluded", "既存共有モデル・プレビュー除外", "旧共享模型 · 不预览"],
 	"knowledge": ["지식·조업", "Knowledge/fishing", "知識・漁業", "知识／渔业"],
-	"pending_categories": ["교역·선박·복장·건축 등: 검수 목록 미연결", "Trade, ships, clothing, buildings: catalog not linked", "交易・船・服・建物：未接続", "贸易、船只、服装、建筑：目录未连接"],
+	"pending_categories": ["선박·복장·건축 등: 검수 목록 미연결", "Ships, clothing, buildings: catalog not linked", "船・服・建物：未接続", "船只、服装、建筑：目录未连接"],
 	"none": ["등록된 모델 없음", "No registered model", "登録モデルなし", "暂无已注册模型"],
 	"failed": ["모델을 읽지 못함", "Model unavailable", "モデル読込不可", "模型无法加载"],
 	"clips": ["실제 모션 없음", "No animation clips", "モーションなし", "无动画"],
@@ -92,6 +95,23 @@ static func catalog() -> Array[Dictionary]:
 		if ResourceLoader.exists(path, "PackedScene"):
 			by[id].path = path
 			by[id].proven = proven_prior_fish(id, path, proof)
+	# Existing canonical trade goods, not the 2D texture map. The exact
+	# existing GoodIcon runtime route handles aliases; imported 3D existence
+	# is mandatory. Shared cargo fallback is classified but not newly loaded.
+	var goods: Dictionary = GameState.data.get("Goods", {})
+	var good_rows := {}
+	var good_rule := RegEx.new()
+	good_rule.compile("^[a-z][a-z0-9_]{0,74}$")
+	for gid in goods:
+		if not gid is String or good_rule.search(gid) == null: continue
+		var id := "good_" + str(gid)
+		var path: String = GoodIcon.model_path(gid)
+		if path == "" or not ResourceLoader.exists(path, "PackedScene"): path = ""
+		var legacy_shared := path.begins_with("res://assets/shared/cargo/")
+		good_rows[id] = {"id": id, "path": path, "held": false, "proven": false,
+			"name": GameState.good_name(gid), "group": word("goods"),
+			"preview_allowed": not legacy_shared}
+		by[id] = good_rows[id]
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGISTRY)) if FileAccess.file_exists(REGISTRY) else {}
 	var models: Variant = doc.get("models", {}) if doc is Dictionary and doc.get("schema") == "sea-ledger-native-knowledge-model-registry-v1" else {}
 	if models is Dictionary:
@@ -112,6 +132,14 @@ static func catalog() -> Array[Dictionary]:
 			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
+			if held and good_rows.has(id) and str(good_rows[id].path) != "" and good_rows[id].path != path:
+				# Keep the currently used legacy model visible as a separate
+				# replacement target. Registering inspection does not replace it.
+				var live: Dictionary = good_rows[id].duplicate(true)
+				live.id = "trade_live:" + str(id).trim_prefix("good_")
+				live.name = str(live.name) + " · " + word("current")
+				out.append(live)
+				by[id] = good_rows[id].duplicate(true)
 			if not by.has(id):
 				by[id] = {"id": id, "path": "", "held": false, "proven": false,
 					"name": str(species[hunt_id].get("name", hunt_id)) if canonical_hunt else str(id),
@@ -125,6 +153,7 @@ static func catalog() -> Array[Dictionary]:
 			by[id].path = path
 			by[id].held = held
 			by[id].proven = true
+			by[id].preview_allowed = true
 	for entry in by.values(): out.append(entry)
 	for id in species:
 		var path := "res://assets/beasts/%s.glb" % id
@@ -176,6 +205,7 @@ func setup(u: float) -> void:
 	category.add_item(word("knowledge"))
 	category.add_item(word("hunt"))
 	category.add_item(word("other"))
+	category.add_item(word("goods"))
 	category.item_selected.connect(func(i):
 		group_mode = i
 		_filter(search_query))
@@ -236,7 +266,7 @@ func _filter(query: String) -> void:
 	list.clear()
 	var q := query.strip_edges().to_lower()
 	for row in rows:
-		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")) or (group_mode == 3 and row.group != word("other")): continue
+		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")) or (group_mode == 3 and row.group != word("other")) or (group_mode == 4 and row.group != word("goods")): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
 		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
@@ -268,6 +298,9 @@ func _select(id: String) -> void:
 		status_label.text = str(row.name) + " · " + word("hold" if row.held else ("registered" if row.proven else "replacement"))
 		if row.path == "":
 			status_label.text = str(row.name) + " · " + word("missing")
+			return
+		if not bool(row.get("preview_allowed", true)):
+			clip_label.text = word("legacy_preview")
 			return
 		view = MV.new()
 		preview.add_child(view)
