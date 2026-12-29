@@ -1,0 +1,127 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "goose",
+  "reference": "goose_reference.png",
+  "reference_sha256": "928ecc95bbbdb3584c108782184233934394e235479388a155bd277bbe5ac1e8",
+  "reference_git_blob": "795eb449724957275a70ad5cf7a6ee1aedee9974",
+  "bytes": 2226365,
+  "image": {
+    "format": "PNG",
+    "width": 2440,
+    "height": 2150,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in ImageGen missing front/dorsal conditioned on exact prior side, deterministic lossless assembly",
+    "taxon": "Anser anser adult",
+    "side_source": {
+      "path": "tools/beasts/ref/goose_side.png",
+      "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+      "source_pr": 22260,
+      "sha256": "3a4d722763502102fd131246d08a44d3455307ec744a54defd2b883d9a853f4f",
+      "git_blob": "ee2460d7c4f5bf02f96c461b6b5161fe7e2be5f6",
+      "bytes": 562511,
+      "orientation": "right-facing exact raw retained"
+    },
+    "supplement_source": {
+      "path": "tools/birds/references/goose_front_dorsal_reference.png",
+      "sha256": "67daa2fa086198e170d3b4ffce6c45888f881dadb015a37984e4816d8277157c",
+      "git_blob": "0823c024dbd57f0b24c1627b68afe76cbde67f52",
+      "bytes": 1797043,
+      "orientation": "front and top-down wings spread"
+    },
+    "assembly": {
+      "canvas": [
+        2440,
+        2150
+      ],
+      "background_rgb": [
+        200,
+        200,
+        200
+      ],
+      "side_mirror": "horizontal flip, paste full 1024×1024 raw at [0,500]",
+      "front_crop": [
+        0,
+        0,
+        370,
+        1024
+      ],
+      "front_paste": [
+        1240,
+        0
+      ],
+      "dorsal_crop": [
+        370,
+        0,
+        1536,
+        1024
+      ],
+      "dorsal_paste": [
+        1200,
+        1100
+      ],
+      "interpolation": "none; no scaling or recoloring",
+      "generator": "Pillow lossless RGB PNG assembly; exact raw retained"
+    },
+    "previous_source_recovery": {
+      "prior_reference_sha256": "1d3c3328fdad0b980674ce077970d8eba13ebf7e11e3a5862d98ea8630625ff7",
+      "status": "PRIOR_ORIGINAL_UNRECOVERED",
+      "evidence": "Current committed waterfowl README/evidence, no exact prior raw in accessible Library title search or local PNG hash scan; prior model provenance remains unchanged. This is a distinct source, not the old model reference."
+    }
+  },
+  "canonical_mapping": {
+    "runtime_key": "goose",
+    "runtime_label_ko": "기러기",
+    "source_subject": "Anser anser adult"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "native pixels, bbox xyxy, right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          89,
+          556,
+          929,
+          1468
+        ],
+        "pixels": 224531
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1298,
+          133,
+          1598,
+          886
+        ],
+        "pixels": 101048
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1218,
+          1186,
+          2333,
+          1965
+        ],
+        "pixels": 264192
+      }
+    ],
+    "limit": "Creative inferred views; exact relative biological scale, anatomy and visual approval unverified."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
