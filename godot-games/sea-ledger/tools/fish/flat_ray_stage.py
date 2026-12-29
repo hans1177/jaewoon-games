@@ -58,7 +58,7 @@ def identity(job,jobpath,source_commit):
         or job.get("reference_proof")!="source_receipt_sha256:"+receipt["sha256"]
         or approval.get("source_sha256")!=SOURCE_SHA or approval.get("target_asset_key")!="zoo_stingray"
         or approval.get("source_git_blob")!=SOURCE_BLOB or approval.get("source_origin")!="generated_original"
-        or approval.get("source_review")!="authorized construction attempt only; independent model fit and native visual verification pending."
+        or approval.get("source_review")!="authorized construction attempt only; independent model fit and native visual verification pending"
         or approval.get("visual_approval") is not False or approval.get("production_activation") is not False):
         raise ValueError("exact approved-for-attempt original/receipt identity mismatch")
     files={p:committed(p,source_commit) for p in RECIPE_FILES}
