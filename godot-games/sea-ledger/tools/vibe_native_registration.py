@@ -230,25 +230,32 @@ def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof
               "direct_main_write":False,"production_activation":False,"scope":scope or {}}
     lane.dump(out/"registration_manifest.json",manifest)
     return manifest
-def runtime_probe(candidate,id,registry,out,commit):
+def runtime_probe(candidate,id,registry,out,commit,asset_only=False):
     """Actual Godot4.3 import/load of exact candidates and model_view consumer.
     Isolated GameState/L and catalog adapters, not a full game/device render.
     """
     engine=native.turkey_target43()
     if not engine:raise ValueError("exact target 4.3 unavailable")
-    if id not in ROUTES.values():raise ValueError("unsupported exact knowledge id")
+    from fish import vibe_asset_only_registration as assets
+    if asset_only:
+        if id not in assets.ASSET_ROUTES.values():raise ValueError("unsupported exact inactive asset id")
+    elif id not in ROUTES.values():raise ValueError("unsupported exact knowledge id")
     out=lane.external(out);out.mkdir(exist_ok=False)
     (out/"scripts").mkdir();(out/"assets/animals").mkdir(parents=True);(out/"data").mkdir()
+    if asset_only:(out/"assets/vibe_review").mkdir()
     view=committed("scripts/model_view.gd",commit);fish=committed("scripts/fishing_view.gd",commit);catalog=committed("data/knowledge.json",commit)
     herring=committed("assets/animals/zoo_herring_original.glb",commit)
     probe=committed("tools/vibe_native_registration_probe.gd",commit)
     shutil.copyfile(view,out/"scripts/model_view.gd");shutil.copyfile(probe,out/"probe.gd")
-    shutil.copyfile(candidate,out/"assets/animals"/(id+"_original.glb"));shutil.copyfile(herring,out/"assets/animals/zoo_herring_original.glb")
+    target=(out/"assets/vibe_review"/(id+"_review.glb")) if asset_only else (out/"assets/animals"/(id+"_original.glb"))
+    shutil.copyfile(candidate,target);shutil.copyfile(herring,out/"assets/animals/zoo_herring_original.glb")
     m=re.search(r"^const MODEL := (\{[^\n]+\})$",fish.read_text(),re.M)
     if not m or "zoo_herring_original" not in json.loads(m.group(1)).values():raise ValueError("exact fishing MODEL contract changed")
     (out/"scripts/fishing_view.gd").write_text("extends Node\nconst MODEL := "+m.group(1)+"\n")
     nodes={n["id"]:n["disc"] for n in native.read_json(catalog)["nodes"] if n.get("id") in (id,"zoo_herring")}
-    if nodes!={id:"zoology","zoo_herring":"zoology"}:raise ValueError("canonical knowledge nodes absent")
+    if asset_only:
+        if nodes.get("zoo_herring")!="zoology" or (id in nodes and nodes[id]!="zoology"):raise ValueError("canonical asset fixture nodes changed")
+    elif nodes!={id:"zoology","zoo_herring":"zoology"}:raise ValueError("canonical knowledge nodes absent")
     (out/"scripts/knowledge.gd").write_text("extends Node\nstatic func node(id:String)->Dictionary:\n\treturn {\"disc\": "+json.dumps(nodes,ensure_ascii=False)+".get(id, \"\")}\n")
     (out/"state.gd").write_text("extends Node\nvar discovered:Dictionary={}\n")
     (out/"local.gd").write_text("extends Node\nfunc _load_settings()->Dictionary:\n\treturn {}\n")
@@ -258,7 +265,7 @@ def runtime_probe(candidate,id,registry,out,commit):
     env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
     logs=[];generated_lod_diagnostic=None
     for name,args in (("import",["--headless","--audio-driver","Dummy","--verbose","--path",str(out),"--editor","--import","--quit"]),
-                      ("route",["--headless","--audio-driver","Dummy","--path",str(out),"--",id])):
+                      ("route",["--headless","--audio-driver","Dummy","--path",str(out),"--",id]+(["asset_only"] if asset_only else []))):
         r=subprocess.run([str(engine),*args],capture_output=True,text=True,timeout=90,env=env);log=out/(name+".log");log.write_text(r.stdout+"\n"+r.stderr)
         raw=r.stdout+"\n"+r.stderr
         lines=raw.splitlines()
@@ -297,12 +304,12 @@ def runtime_probe(candidate,id,registry,out,commit):
         logs.append({"name":name,"sha256":sha(log)})
     lines=[x for x in r.stdout.splitlines() if x.startswith("{")]
     result=json.loads(lines[-1]) if lines else {}
-    if result.get("id")!=id or result.get("engine")!="4.3-stable (official)" or result.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or any(result.get(k) is not True for k in ("actual_godot_load","actual_consumer_route","discovered_gate","existing_fishing_preserved","unsupported_registration_refused")):
+    if result.get("id")!=id or result.get("engine")!="4.3-stable (official)" or result.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or any(result.get(k) is not True for k in ("actual_godot_load","discovered_gate","existing_fishing_preserved","unsupported_registration_refused")) or (asset_only and (result.get("actual_consumer_route") is not False or result.get("asset_review_inactive") is not True)) or (not asset_only and result.get("actual_consumer_route") is not True):
         raise ValueError("actual native registration consumer proof incomplete")
     return {**result,"schema":"sea-ledger-registration-runtime-proof-v1","engine_sha256":lane.TARGET43,"candidate_sha256":sha(candidate),
             "existing_herring_sha256":sha(herring),"model_view_sha256":sha(view),"fishing_model_source_sha256":sha(fish),"logs":logs,
             **({"generated_optional_lod_diagnostic":generated_lod_diagnostic} if generated_lod_diagnostic else {}),
-            "scope":"isolated actual consumer source + exact candidate/existing herring native imports; not full game, visual or device approval"}
+            "scope":("isolated actual asset import/load and inactive consumer route + existing herring; not visual or game activation" if asset_only else "isolated actual consumer source + exact candidate/existing herring native imports; not full game, visual or device approval")}
 def stage_verified(plan_path,out):
     """Token-free exact stage from an authenticated prepare plan.
     Re-evaluate evidence and run actual consumer; supplied PASS cannot skip.
@@ -314,6 +321,11 @@ def stage_verified(plan_path,out):
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
     for j in d["jobs"]:
         species=j["species"]
+        if j.get("route")=="asset_only":
+            from fish import vibe_asset_only_registration as assets
+            try:results.append(assets.stage(sys.modules[__name__],j,plan_path,out,commit,registry))
+            except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:results.append({"species":species,"route":"asset_only","status":"HOLD","reason":str(e)[:260]})
+            continue
         if species not in ROUTES:raise ValueError("unknown registry route")
         p=policy.get("calibrated_profiles",{}).get(species,{})
         if p.get("status")!="CALIBRATED":continue
@@ -357,8 +369,8 @@ def prepare_registration(plan_path,out,repo):
     out=lane.external(out);out.mkdir(exist_ok=False);jobs=[]
     if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed registration policy/registry mismatch")
     profiles=policy.get("calibrated_profiles",{})
+    inventory=lane.release_inventory(repo)
     if any(p.get("status")=="CALIBRATED" for p in profiles.values()):
-        inventory=lane.release_inventory(repo)
         for row in d["rows"]:
             sp=row["species"]
             if sp not in ROUTES or profiles.get(sp,{}).get("status")!="CALIBRATED" or ROUTES[sp] in registry.get("models",{}):continue
@@ -392,6 +404,10 @@ def prepare_registration(plan_path,out,repo):
                 jobs.append({"species":sp,"row":row,"terminal_sha256":sha(folder/"terminal.json"),"visual_sha256":sha(folder/"visual.json"),"candidate_sha256":a["sha256"],**({"motion_recheck_sha256":motion_hash} if motion_hash else {})})
                 break
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
+    if not jobs:
+        from fish import vibe_asset_only_registration as assets
+        candidate=assets.prepare(sys.modules[__name__],d,out,repo,inventory,registry)
+        if candidate:jobs.append(candidate)
     lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
     return {"pending":len(jobs),"production_activation":False}
 def registration_scope(species,profile,commit):
@@ -415,6 +431,9 @@ def verify_publish(stage,current):
     No authorization from synthetic, external or stale manifests.
     """
     stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
+    if m.get("route")=="asset_only":
+        from fish import vibe_asset_only_registration as assets
+        return assets.verify(sys.modules[__name__],stage,current,m)
     if (m.get("schema")!="sea-ledger-native-registration-stage-v1" or m.get("status")!="STAGED_PR_ONLY" or m.get("route")!="knowledge_only"
         or m.get("direct_main_write") is not False or m.get("production_activation") is not False or not re.fullmatch(r"[0-9a-f]{40}",m.get("source_commit",""))
         or m["id"] not in ROUTES.values() or current!=lane.git("rev-parse","HEAD") or not m.get("scope")):
