@@ -3,7 +3,7 @@
 Independent calibrated source/render proof plus native load are mandatory.
 Empty current production calibration leaves all present candidates on HOLD.
 """
-import argparse,hashlib,json,math,os,re,shutil,subprocess
+import argparse,hashlib,json,math,os,re,shutil,subprocess,sys
 from pathlib import Path
 import vibe_native_job as native
 import vibe_native_source_lane as lane
@@ -53,7 +53,15 @@ def creative_source_inputs(profile,source_receipt,source,bundle):
     """Exact four-view creative reference. This does not prove specimen anatomy."""
     from PIL import Image
     import numpy as np
-    from fish import cetacean_generator as maker
+    # Existing standalone fish makers use sibling absolute imports. Give
+    # this exact committed source folder the same import scope as native
+    # production without changing or rebuilding any candidate.
+    fish_dir=GAME/"tools/fish"
+    sys.path.insert(0,str(fish_dir))
+    try:
+        from fish import cetacean_generator as maker
+    finally:
+        sys.path.remove(str(fish_dir))
     if not isinstance(bundle,dict):raise ValueError("linked independent creative source proof absent")
     evidence=native.read_json(bundle["evidence"]);supp=native.read_json(bundle["ventral_receipt"])
     if (sha(bundle["evidence"])!=profile["source_semantic_evidence_sha256"] or sha(bundle["verifier"])!=profile["source_verifier_sha256"]
