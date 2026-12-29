@@ -140,6 +140,20 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "zoo_crane": {
+      "asset": "zoo_crane_review",
+      "candidate_sha256": "baaeb0d5400d5c85388ca630bfd7c9d42fef89ca280a3a4c35a5b976762d5ad6",
+      "canonical_bird_slot": {
+        "card_id": "zoo_crane",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "4407c7bbca53b5f834b5c145eb91612427ff976ceafc10af3b95b054828542dd",
+      "route": "asset_only",
+      "source_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "zoo_dolphin": {
       "asset": "zoo_dolphin_original",
       "candidate_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
@@ -329,6 +343,16 @@
       "registration_proof_sha256": "cfdb5adb3092e8089e486a91f26fdc910bd46504261e9f3def1fcf598a2228aa",
       "route": "asset_only",
       "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_narwhal": {
+      "asset": "zoo_narwhal_review",
+      "candidate_sha256": "ae31c17668d4e6b7b1f5c0975d034967c82cdec210f5822c162b9a51c9333a8c",
+      "production_activation": false,
+      "registration_proof_sha256": "8a25ba55f769c3580f4211425d653555ddd6db87cfa08c7c8a0e17dc156f3b0c",
+      "route": "asset_only",
+      "source_sha256": "f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
