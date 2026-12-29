@@ -6,7 +6,9 @@ const WORDS = {
 	"title": ["3D 자산 검수", "3D asset review", "3D素材確認", "3D资产预览"],
 	"search": ["이름 검색", "Search model", "名前検索", "搜索名称"],
 	"hold": ["검수 대기 · 게임 미적용", "Review pending · inactive", "確認待ち・未適用", "待检查 · 未应用"],
-	"registered": ["3D 등록", "Registered 3D", "3D登録", "已注册3D"],
+	"registered": ["베이크 등록", "Proven baked", "ベイク登録", "已验证烘焙"],
+	"replacement": ["기존·미확인 (교체 대상)", "Legacy/unverified · replace", "既存・未確認（交換対象）", "旧有／未验证 · 待替换"],
+	"background": ["절차형 지형·바다·하늘·조명은 제거 대상 제외", "Procedural terrain, sea, sky, lighting excluded", "地形・海・空・照明は除外", "程序化地形、海、天空、灯光除外"],
 	"missing": ["미등록", "Unregistered", "未登録", "未注册"],
 	"all": ["전체", "All", "すべて", "全部"],
 	"hunt": ["사냥", "Hunt", "狩猟", "狩猎"],
@@ -44,6 +46,26 @@ static func valid_sha(value: Variant) -> bool:
 	var s := str(value)
 	return s.length() == 64 and s.is_valid_hex_number()
 
+## Shared exact prior producer proof from the committed recipe/model/source
+## identity audit. This is not a new QA gate or a replacement instruction.
+## Raw sources may be stripped in exports; verified committed build evidence
+## is retained in the catalog. If raw GLB is present, reject a changed byte hash.
+static func prior_baked_proof() -> Dictionary:
+	var path := "res://data/native_asset_review_proof.json"
+	if not FileAccess.file_exists(path): return {}
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not doc is Dictionary or doc.get("schema") != "sea-ledger-native-asset-review-proof-v1": return {}
+	var rows: Variant = doc.get("reviewed_active_fish", {})
+	return rows if rows is Dictionary else {}
+
+static func proven_prior_fish(id: String, path: String, proof: Dictionary) -> bool:
+	var row: Variant = proof.get(id, {})
+	if not row is Dictionary or row.get("proof") != "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY": return false
+	if row.get("runtime_path") != path.trim_prefix("res://") or not valid_sha(row.get("candidate_sha256")) or not valid_sha(row.get("source_sha256")): return false
+	if str(row.get("model_git_blob", "")).length() != 40 or str(row.get("source_git_blob", "")).length() != 40: return false
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: return false
+	return ResourceLoader.exists(path, "PackedScene")
+
 static func catalog() -> Array[Dictionary]:
 	# Counts are canonical route entries, not unique biological species.
 	# A review model can exist without the separate hunting slot being active.
@@ -54,15 +76,18 @@ static func catalog() -> Array[Dictionary]:
 		if not node is Dictionary or str(node.get("disc", "")) != "zoology": continue
 		var id := str(node.get("id", ""))
 		if id.is_empty(): continue
-		by[id] = {"id": id, "path": "", "held": false, "name": GameState.card_name(id), "group": word("knowledge")}
+		by[id] = {"id": id, "path": "", "held": false, "proven": false, "name": GameState.card_name(id), "group": word("knowledge")}
+	var proof := prior_baked_proof()
 	var fishing: Dictionary = load("res://scripts/fishing_view.gd").MODEL
 	for fish in fishing:
 		var asset := str(fishing[fish])
 		if not asset.ends_with("_original"): continue
 		var id := asset.trim_suffix("_original")
-		if not by.has(id): by[id] = {"id": id, "path": "", "held": false, "name": str(fish), "group": word("knowledge")}
+		if not by.has(id): by[id] = {"id": id, "path": "", "held": false, "proven": false, "name": str(fish), "group": word("knowledge")}
 		var path := "res://assets/animals/" + asset + ".glb"
-		if ResourceLoader.exists(path, "PackedScene"): by[id].path = path
+		if ResourceLoader.exists(path, "PackedScene"):
+			by[id].path = path
+			by[id].proven = proven_prior_fish(id, path, proof)
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(REGISTRY)) if FileAccess.file_exists(REGISTRY) else {}
 	var models: Variant = doc.get("models", {}) if doc is Dictionary and doc.get("schema") == "sea-ledger-native-knowledge-model-registry-v1" else {}
 	if models is Dictionary:
@@ -82,6 +107,7 @@ static func catalog() -> Array[Dictionary]:
 			if not ResourceLoader.exists(path, "PackedScene"): continue
 			by[id].path = path
 			by[id].held = held
+			by[id].proven = true
 	for entry in by.values(): out.append(entry)
 	var life: Dictionary = GameState.Life.data()
 	var species: Dictionary = life.get("species", {})
@@ -89,7 +115,7 @@ static func catalog() -> Array[Dictionary]:
 		var path := "res://assets/beasts/%s.glb" % id
 		if not ResourceLoader.exists(path, "PackedScene"): path = "res://assets/animals/%s.glb" % id
 		if not ResourceLoader.exists(path, "PackedScene"): path = ""
-		out.append({"id": "hunt:" + str(id), "path": path, "held": false,
+		out.append({"id": "hunt:" + str(id), "path": path, "held": false, "proven": false,
 			"name": str(species[id].get("name", id)), "group": word("hunt")})
 	out.sort_custom(func(a, b): return a.id < b.id)
 	return out
@@ -140,7 +166,7 @@ func setup(u: float) -> void:
 	filter.custom_minimum_size.y = 44 * scale_ui
 	left.add_child(filter)
 	var pending := Label.new()
-	pending.text = word("pending_categories")
+	pending.text = word("pending_categories") + "\n" + word("background")
 	pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pending.add_theme_font_size_override("font_size", maxi(12, int(14 * scale_ui)))
 	left.add_child(pending)
@@ -175,10 +201,12 @@ func setup(u: float) -> void:
 			clip_index = -1
 			_next_clip())
 	rows = catalog()
-	var n: int = rows.filter(func(row): return row.path != "").size()
+	var n: int = rows.filter(func(row): return row.path != "" and row.proven).size()
+	var missing: int = rows.filter(func(row): return row.path == "").size()
 	filter.add_item("%s %d" % [word("all"), rows.size()])
 	filter.add_item("%s %d" % [word("registered"), n])
-	filter.add_item("%s %d" % [word("missing"), rows.size() - n])
+	filter.add_item("%s %d" % [word("replacement"), rows.size() - n - missing])
+	filter.add_item("%s %d" % [word("missing"), missing])
 	filter.item_selected.connect(func(i):
 		mode = i
 		_filter(search_query))
@@ -192,9 +220,9 @@ func _filter(query: String) -> void:
 	var q := query.strip_edges().to_lower()
 	for row in rows:
 		if (group_mode == 1 and row.group != word("knowledge")) or (group_mode == 2 and row.group != word("hunt")): continue
-		if (mode == 1 and row.path == "") or (mode == 2 and row.path != ""): continue
+		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
-		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else " · 3D")))
+		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
 		list.set_item_metadata(i, row.id)
 		if row.id == selected_id: list.select(i)
 	if list.item_count > 0 and list.get_selected_items().is_empty():
@@ -220,7 +248,7 @@ func _select(id: String) -> void:
 	for row in rows:
 		if row.id != id: continue
 		selected_id = id
-		status_label.text = str(row.name) + " · " + word("hold" if row.held else "registered")
+		status_label.text = str(row.name) + " · " + word("hold" if row.held else ("registered" if row.proven else "replacement"))
 		if row.path == "":
 			status_label.text = str(row.name) + " · " + word("missing")
 			return
