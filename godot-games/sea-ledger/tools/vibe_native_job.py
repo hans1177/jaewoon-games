@@ -148,6 +148,14 @@ def validate_reference(job,jobpath):
 def run(job,jobpath,out,report,timeout):
     if job.get("schema")!=SCHEMA or job.get("platform")!="godot": raise ValueError("Godot-only job schema required")
     kind=job.get("kind")
+    if kind=="interior_stage":
+        from interiors import vibe_interior_adapter as interior
+        interior.run(job,jobpath,out,report,interior.identity(job,jobpath,report["source_commit"]),timeout)
+        return
+    if kind=="active_outfit":
+        import vibe_outfit_stage as outfit
+        outfit.run(job,out,report,outfit.identity(job,report["source_commit"]),timeout)
+        return
     if kind=="active_materials":
         receipt=(jobpath.parent/str(job["active_receipt"])).resolve()
         if digest(receipt)!=job.get("active_receipt_sha256"): raise ValueError("active receipt SHA mismatch")
@@ -197,6 +205,42 @@ def run(job,jobpath,out,report,timeout):
                   additional_reference_request=["rear view (tail and back anatomy)","underside/ventral view (wing underside and body contact)"])
     if quality=="volumetric_master":
         report.update(reason="MASTER_RECIPE_UNAVAILABLE: current three-view game-mesh recipes do not reconstruct unseen surfaces, closed solid, or high-detail master; provide rear and underside reference and implement measured master recipe")
+        return
+    if species=="turkey":
+        # Specialized galliform rig recipe only; no duck mesh or GLB fallback.
+        # Intake still requires exact original hash and explicit approved_for_attempt.
+        life=read_json(GAME/"data/life.json")
+        if species not in life["species"] or not any(species in port.get(field,[]) for port in life["ports"].values() for field in ("common","rare")):
+            raise ValueError("turkey is not an existing canonical hunting slot")
+        implementation=GAME/"tools/birds/galliform_turkey.py"
+        report.update(recipe_family="turkey_rig_profile",implementation_sha256=digest(implementation))
+        stage=out/"turkey_rig_stage";stage.mkdir()
+        manifest=stage/"turkey_rig_recipe_HOLD.json"
+        code=call(implementation,["--reference",ref,"--reference-sha256",digest(ref),"--out",manifest],stage,timeout,report)
+        if code!=0:
+            # Preserve the local specialist's actual bounded refusal reason;
+            # do not replay a deterministic bad source as if it were a model.
+            log=stage/"producer.log"
+            with log.open("rb") as f:
+                f.seek(max(0,log.stat().st_size-500))
+                tail=f.read().decode("utf-8",errors="replace").strip()
+            report.update(status="HOLD",reason="turkey rig recipe refused: "+tail[:400],
+                          retry_same_identity=False,
+                          next_input="new exact specialized side/front/dorsal reference or changed recipe")
+            return
+        actual=read_json(manifest)
+        if (actual.get("schema")!="sea-ledger-turkey-rig-profile-v1" or actual.get("status")!="SOURCE_BOUND_RECIPE_ONLY_HOLD"
+            or actual.get("species")!=species or actual.get("source_sha256")!=digest(ref)
+            or any(actual.get(k) is not False for k in ("geometry_produced","native_render_verified","visual_approval","production_activation"))
+            or actual.get("source_semantics_verified") is not False
+            or actual.get("structure_proof",{}).get("status")!="SYNTHETIC_STRUCTURE_ONLY"):
+            raise ValueError("invalid turkey recipe-only receipt")
+        proof=actual["structure_proof"]
+        if len(actual.get("joints",[]))!=proof.get("joints") or len(actual.get("clips",[]))!=proof.get("clips"):
+            raise ValueError("turkey structure recipe count mismatch")
+        report.update(status="REVIEW_HOLD",reason="SOURCE_BOUND_TURKEY_RIG_RECIPE_ONLY: species-specific geometry/skin/native verification not yet available",
+                      outputs=[],stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=digest(manifest),
+                      source_numeric_layout_score=actual["numeric_layout_score"],structure_proof=proof)
         return
     if species=="guineafowl":
         # Tested exact reference-specific species profile; deliberately reject different input
