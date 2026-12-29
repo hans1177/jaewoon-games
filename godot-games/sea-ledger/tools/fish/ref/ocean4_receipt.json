@@ -1,0 +1,188 @@
+{
+  "task": "Supervisor #20742 comment 8108463561 fish orthographic side reference order",
+  "authoring": "OpenAI built-in ImageGen original natural-history art; independent prompt informed by primary morphological descriptions only; no photo copied; AI artistic reference, not an authoritative measured specimen/validated taxonomic plate",
+  "project_sources": [
+    {
+      "path": "godot-games/sea-ledger/data/life.json",
+      "blob": "2b4278ba412f0e78767351ac15f424a71b6eefdb",
+      "note": "generic fishing config, no per-fish taxonomic definitions"
+    },
+    {
+      "path": "roblox-games/mare-essentia/docs/zoology/card_production.tsv",
+      "blob": "7fac2742002ccbeb70cd631334f9e8306f2f0afa",
+      "note": "group/species and morphology distinctions"
+    }
+  ],
+  "export": "RGBA 1774×887 originals; remove alpha values 1–7 (technical extremely-low-opacity isolated haze cutoff, foreground alpha≥8 retained before resampling); aspect-preserving Lanczos resize to 1800×900, centered at (100,50) on opaque exact RGB (200,200,200) canvas 2000×1000; lossless PNG, no geometry redesign. Verify all zero-alpha background pixel samples exactly #C8C8C8 and outer margins.",
+  "visual_review": "Entire fish head left, tail right, all visible, no crop, closed mouth, no props or text; major fin arrangement consistent with visual description. Fine fin-ray counts/dimension ratios not measured, therefore not certified. Reference-only art, no 3D, taxonomy binding, habitat, behavior, game integration or production claim.",
+  "rejected_raw": {
+    "tuna_first": "b1851c55fb21a0db653bb48c0f0d94ece4c41074 (mouth open)",
+    "barracuda_first": "826d894b0185498a3b542539b1794a6739a4b7b9 (tiny visible teeth gap)"
+  },
+  "items": [
+    {
+      "id": "tuna",
+      "raw_blob": "1bcef3e4fef3b77dca5f6806be2e743ebf1b0e3a",
+      "raw_sha256": "710b0292409ed3d2983ccacdf2977a182c6913881fc182f1ecf0b0f226fb4377",
+      "raw_bytes": 1382469,
+      "raw_size": [
+        1774,
+        887
+      ],
+      "alpha_low_removed": 18227,
+      "scaled_size": [
+        1800,
+        900
+      ],
+      "center_offset": [
+        100,
+        50
+      ],
+      "high_alpha_bbox": [
+        132,
+        116,
+        1882,
+        849
+      ],
+      "output_blob": "36746c6df3756f8b7e59778f093c2fc6743668a0",
+      "output_sha256": "b6571134078f97b355be975a4167a94d57feaae5d79d0cb9649b1d480674bf64",
+      "output_bytes": 1096443,
+      "output_size": [
+        2000,
+        1000
+      ],
+      "mode": "RGB",
+      "exact_background_pixels": 1444331,
+      "background_non_200_pixels": 0,
+      "game_id": "zoo_tuna",
+      "project_taxon": "Thunnini group; Mediterranean species not fixed",
+      "reference_species": "Thunnus thynnus as visual representative, no taxonomic binding",
+      "primary": "https://www.fisheries.noaa.gov/species/western-atlantic-bluefin-tuna",
+      "observed": "robust streamlined spindle, short pectoral, two main dorsals, rear finlets above/below and crescent tail; closed-mouth corrected",
+      "path": "tools/fish/ref/tuna.png"
+    },
+    {
+      "id": "swordfish",
+      "raw_blob": "065bf3d2693c908bca69da87754c401acc3b31e0",
+      "raw_sha256": "a513ab53bfe0d1dca6582674fc1e016f7cc987550eaae0e57b7005966171b224",
+      "raw_bytes": 811203,
+      "raw_size": [
+        1774,
+        887
+      ],
+      "alpha_low_removed": 21801,
+      "scaled_size": [
+        1800,
+        900
+      ],
+      "center_offset": [
+        100,
+        50
+      ],
+      "high_alpha_bbox": [
+        118,
+        180,
+        1887,
+        781
+      ],
+      "output_blob": "95c8fbfe1fb5a412e4e88b99923001bd87ee0860",
+      "output_sha256": "c18476f64d4fa4f9897699b99a61b7973fb875d85b0cfb0299cefbe9aae6c924",
+      "output_bytes": 600254,
+      "output_size": [
+        2000,
+        1000
+      ],
+      "mode": "RGB",
+      "exact_background_pixels": 1730367,
+      "background_non_200_pixels": 0,
+      "game_id": "zoo_swordfish",
+      "project_taxon": "Xiphias gladius",
+      "reference_species": "Xiphias gladius",
+      "primary": "https://www.fisheries.noaa.gov/species/north-atlantic-swordfish/overview",
+      "observed": "long rostrum, anterior crescent dorsal, tiny second dorsal, separated anal fins, broad crescent tail; no paired pelvic fins or marlin-like sail",
+      "path": "tools/fish/ref/swordfish.png"
+    },
+    {
+      "id": "mahi",
+      "raw_blob": "2b6c6db559f38b5fd15b6e26e2c5ff7efec858e7",
+      "raw_sha256": "b259aac5d3f24c92e649a630a3c164c08dd7b35aa99fe4fd6bad95d226d0a7c1",
+      "raw_bytes": 1825562,
+      "raw_size": [
+        1774,
+        887
+      ],
+      "alpha_low_removed": 91810,
+      "scaled_size": [
+        1800,
+        900
+      ],
+      "center_offset": [
+        100,
+        50
+      ],
+      "high_alpha_bbox": [
+        112,
+        151,
+        1887,
+        851
+      ],
+      "output_blob": "eb839db12755e7e038df1f46692e1dd4ff31025d",
+      "output_sha256": "2329b25bfa2f90f997cbeb67e8c8f8a36ccbe6af7f32a6e9cd381fc7697bcd21",
+      "output_bytes": 1339553,
+      "output_size": [
+        2000,
+        1000
+      ],
+      "mode": "RGB",
+      "exact_background_pixels": 1416475,
+      "background_non_200_pixels": 0,
+      "game_id": "zoo_mahi",
+      "project_taxon": "Coryphaena hippurus",
+      "reference_species": "Coryphaena hippurus adult male visual",
+      "primary": "https://www.fisheries.noaa.gov/species/atlantic-mahi-mahi",
+      "observed": "blunt male forehead, tapering body, continuous elongated dorsal, gold/blue-green spotted flanks, forked tail",
+      "path": "tools/fish/ref/mahi.png"
+    },
+    {
+      "id": "barracuda",
+      "raw_blob": "b09e78046c9e02609e6caf2186a0f6237a77b183",
+      "raw_sha256": "f5744ff65249abd52787d05313ee21feafda1d24ec1d4ca9af650393fcb5360a",
+      "raw_bytes": 963878,
+      "raw_size": [
+        1774,
+        887
+      ],
+      "alpha_low_removed": 11746,
+      "scaled_size": [
+        1800,
+        900
+      ],
+      "center_offset": [
+        100,
+        50
+      ],
+      "high_alpha_bbox": [
+        123,
+        283,
+        1889,
+        690
+      ],
+      "output_blob": "8c2c7acf08ed35f43c1fa0ccbc43666cce6991a8",
+      "output_sha256": "86c9d572912158e9ef6f5068446521c9bf2d64de9f491b42f8d97159c90f69e2",
+      "output_bytes": 734000,
+      "output_size": [
+        2000,
+        1000
+      ],
+      "mode": "RGB",
+      "exact_background_pixels": 1661287,
+      "background_non_200_pixels": 0,
+      "game_id": "zoo_barracuda",
+      "project_taxon": "Sphyraena spp. group, species not fixed",
+      "reference_species": "Sphyraena barracuda as visual representative, no taxonomic binding",
+      "primary": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/great-barracuda/",
+      "observed": "narrow elongated body, pointed jaw, two separated dorsals, dark lower blotches, forked tail with pale tips; closed-mouth corrected",
+      "path": "tools/fish/ref/barracuda.png"
+    }
+  ]
+}
