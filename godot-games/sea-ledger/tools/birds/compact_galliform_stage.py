@@ -22,14 +22,27 @@ RECIPE_FILES=("tools/birds/compact_galliform_stage.py",GENERATOR,PROBE,
  "tools/birds/turkey_native_mesh.py","tools/birds/galliform_turkey.py","tools/fish/fish_gltf.py",
  "tools/fish/flat_ray_stage.py","data/life.json","data/animal_ready.json","scripts/hunt_view.gd",
  "docs/ART_REQUESTS.json")
+# Existing hosted sparse checkout omits these two previously audited paths.
+# Accept only exact committed historical bytes, never fetch or trust missing
+# changed data. A full checkout must still pass the normal byte checks.
+SPARSE_AUDITED={"docs/ART_REQUESTS.json":{"blob":"705490639cf89f9754c4502f3b75a958d0478547","sha256":"9700379ec2a9669019b5fe6d5e9447f17542085835c4ce8ac0fa1e297ffbe5ab"},"scripts/hunt_view.gd":{"blob":"372b63395539018950ef1109aa64991f3c8478f5","sha256":"083cce66640a027c3c715af6a92e9c134eac7ad46b7968e63b9213fbbf30c990"}}
+SPARSE_ART_LABELS={"quail":"자고새"}
 def sha(p):return native.digest(p)
+def recipe_binding(rel,commit):
+ p=GAME/rel
+ if p.exists() or p.is_symlink() or rel not in SPARSE_AUDITED:return shared.committed(rel,commit)
+ full=p.relative_to(ROOT).as_posix();pinned=SPARSE_AUDITED[rel]
+ if shared.git("ls-files","-v","--",full)!="S "+full or shared.git("rev-parse",commit+":"+full)!=pinned["blob"]:
+  raise ValueError("omitted source lacks exact prior audited sparse identity: "+rel)
+ return dict(pinned)
+
 def identity(job,jobpath,source_commit):
  if (job.get("species") not in SUPPORTED or job.get("kind")!="missing_knowledge"
      or job.get("requested_quality","game_candidate")!="game_candidate"):
   raise ValueError("unsupported compact galliform profile")
  species=job["species"];binding=PROFILES[species];label=binding["label"];source=binding["source"];receipt_path=binding["receipt"];profile_path=binding["profile"]
  ref=native.validate_reference(job,jobpath);src=shared.committed(source,source_commit);rc=shared.committed(receipt_path,source_commit)
- files={f:shared.committed(f,source_commit) for f in RECIPE_FILES+(profile_path,)}
+ files={f:recipe_binding(f,source_commit) for f in RECIPE_FILES+(profile_path,)}
  profile=native.read_json(GAME/profile_path);receipt=native.read_json(GAME/receipt_path)
  if (ref!=(GAME/source).resolve() or src["sha256"]!=profile["source_sha256"] or src["blob"]!=profile["source_git_blob"] or rc["blob"]!=profile["source_receipt_git_blob"]
      or job.get("reference_receipt_sha256")!=rc["sha256"]
@@ -43,10 +56,15 @@ def identity(job,jobpath,source_commit):
   raise ValueError("exact canonical partridge-label source/receipt identity refused")
  if profile.get("source_subject")!=binding["source_subject"] or profile.get("runtime_species")!=species or profile.get("display_label")!=label:
   raise ValueError("source subject not aligned to existing label")
- life=native.read_json(GAME/"data/life.json");art=native.read_json(GAME/"docs/ART_REQUESTS.json")
+ life=native.read_json(GAME/"data/life.json");art_path=GAME/"docs/ART_REQUESTS.json"
+ if art_path.is_file():
+  art=native.read_json(art_path)
+  art_label=any(isinstance(v,list) and any(isinstance(r,dict) and r.get("id")==species and r.get("name")==label for r in v) for v in art.values())
+ else:
+  art_label=files["docs/ART_REQUESTS.json"]==SPARSE_AUDITED["docs/ART_REQUESTS.json"] and SPARSE_ART_LABELS.get(species)==label
  if (life.get("species",{}).get(species,{}).get("name")!=label
      or not any(species in p.get("common",[]) or species in p.get("rare",[]) for p in life["ports"].values())
-     or not any(isinstance(v,list) and any(isinstance(r,dict) and r.get("id")==species and r.get("name")==label for r in v) for v in art.values())):
+     or not art_label):
   raise ValueError("existing game-label hunting slot absent or altered")
  ready=json.loads((GAME/"data/animal_ready.json").read_text())
  if not isinstance(ready,list) or species in ready:raise ValueError("existing registry preserved or invalid")
