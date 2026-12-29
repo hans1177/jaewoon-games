@@ -4,6 +4,7 @@ No new scheduler or publisher. No visual approval or hunting/knowledge activatio
 """
 import re
 import json
+import hashlib
 from pathlib import Path
 import shutil
 import vibe_native_batch as batch_catalog
@@ -223,6 +224,66 @@ def choose(reg,job,terminal):
     return artifact(outputs[0])
 
 
+WATERFOWL={"wildduck","duck","goose"}
+def waterfowl_receipts(reg,repo,inventory,folder,job,t,candidate):
+    def fetch(rel,expected,path):
+        a=next(x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==expected)
+        if a["bytes"]>65536:raise ValueError("waterfowl proof size cap")
+        reg.visual.download(repo,a,inventory[a["name"]],folder/path)
+    mpath=job["stage_manifest"];fetch(mpath,job["stage_manifest_sha256"],"waterfowl_manifest.json")
+    m=reg.native.read_json(folder/"waterfowl_manifest.json")
+    row=next(x for x in m["rows"] if x["sha256"]==candidate["sha256"])
+    fetch(str(Path(mpath).parent/row["receipt"]),row["receipt_sha256"],"waterfowl_producer_receipt.json")
+
+def waterfowl_open_surface_evidence(reg,species,commit,job,t,folder,candidate):
+    if species not in WATERFOWL or job.get("recipe_family")!="waterfowl_source":return None
+    mpath=folder/"waterfowl_manifest.json";rpath=folder/"waterfowl_producer_receipt.json"
+    m=reg.native.read_json(mpath);r=reg.native.read_json(rpath)
+    row=next(x for x in m["rows"] if x["sha256"]==candidate["sha256"])
+    if (reg.sha(mpath)!=job["stage_manifest_sha256"] or reg.sha(rpath)!=row["receipt_sha256"]
+        or not any(x["sha256"]==reg.sha(rpath) and x["source_artifact"]==str(Path(job["stage_manifest"]).parent/row["receipt"]) for x in t["artifacts"])
+        or not any(x["sha256"]==reg.sha(mpath) and x["source_artifact"]==job["stage_manifest"] for x in t["artifacts"])):
+        raise ValueError("waterfowl persisted open surface proof changed")
+    return {"species":species,"manifest_sha256":reg.sha(mpath),"producer_receipt_sha256":reg.sha(rpath),
+            "manifest_json":mpath.read_text(),"producer_receipt_json":rpath.read_text(),
+            "candidate_sha256":candidate["sha256"],"lod":row["lod"],"source_sha256":job["reference_sha256"],
+            "native_motion_status":(row.get("native") or {}).get("status"),"native_motion_approval":False}
+
+def waterfowl_open_surface_ok(reg,id,commit,authored,decision):
+    """Only known authored thin feather boundaries, no print or motion claim."""
+    try:
+        evidence=decision["waterfowl_open_surface"];sp=evidence["species"];lod=evidence["lod"]
+        if id!="zoo_"+sp or sp not in WATERFOWL or lod not in ("pc","mobile"):return False
+        if any(decision.get(k) is not False for k in ("visual_approval","production_activation")) or evidence.get("native_motion_approval") is not False:return False
+        mraw=evidence["manifest_json"];rraw=evidence["producer_receipt_json"]
+        if len(mraw.encode())>65536 or len(rraw.encode())>65536:return False
+        if hashlib.sha256(mraw.encode()).hexdigest()!=evidence["manifest_sha256"] or hashlib.sha256(rraw.encode()).hexdigest()!=evidence["producer_receipt_sha256"]:return False
+        m=json.loads(mraw);p=json.loads(rraw);row=next(x for x in m["rows"] if x["lod"]==lod)
+        vertices_boundary=24 if lod=="pc" else 12
+        # Original signed waterfowl recipe: seven discrete tail vanes and
+        # 34 wing vanes; only mallard has two curling tail vanes.
+        # Only measured exact expected counts qualify.
+        # The exact producer fixes drake curls at 9x5 (24 boundary
+        # edges each), only mallard; the actual persisted candidate must agree.
+        expected=[7*vertices_boundary,34*vertices_boundary+(48 if sp=="wildduck" else 0)];top=authored["topology"];parts=top["primitives"]
+        core=p["quality_metrics"]["core_topology"]
+        producer=reg.committed("tools/birds/native_avian.py",commit)
+        return (decision["id"]==id and decision["route"]=="asset_only" and decision["source_sha256"]==evidence["source_sha256"]==m["source_sha256"]==source(reg,sp,commit)
+            and evidence["candidate_sha256"]==decision["candidate_sha256"]==authored["sha256"]==row["sha256"]==p["sha256"]
+            and m["schema"]=="sea-ledger-waterfowl-stage-v1" and m["species"]==p["species"]==sp and p["lod"]==lod
+            and m["status"]=="REVIEW_HOLD" and m["native_runner_sha256"]==reg.lane.TARGET43
+            and row["receipt_sha256"]==evidence["producer_receipt_sha256"] and evidence["native_motion_status"]==(row.get("native") or {}).get("status")
+            and p["source_reference_sha256"]==m["producer_input"]["producer_input_sha256"] and p["producer_sha256"]==reg.sha(producer)
+            and p["status"]=="BUILD_UNREVIEWED_HOLD" and p["measured_retry_reasons"]==[] and row["producer_issues"]==[]
+            and core["closed_manifold_edges"] is True and core["signed_volume_units3"]>0
+            and not any(core[k] for k in ("boundary_edges","nonmanifold_edges","degenerate_faces","near_degenerate_faces"))
+            and p["assembly_printability"]=="NOT_ASSESSED: articulated feathers are separate thin surfaces; core topology alone does not certify printing"
+            and p["triangles"]==authored["triangles"] and p["joints"]==authored["joints"]==58 and set(p["clips"])==set(authored["clips"])
+            and len(parts)==2 and [x["primitive"] for x in parts]==[0,1] and [x["welded_boundary_edges"] for x in parts]==expected
+            and top["welded_boundary_edges"]==sum(expected) and not any(top[k] for k in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))
+            and all(m.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+    except (ValueError,OSError,TypeError,KeyError,StopIteration,subprocess.SubprocessError):return False
+
 def prepare(reg,d,out,repo,inventory,registry):
     jobs=[];seen=set();reserved=0
     for row in d["rows"]:
@@ -248,6 +309,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
             if reserved+candidate["bytes"]>MAX_ASSET_BATCH_BYTES:continue
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
+            if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
@@ -308,8 +370,10 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    if sp in WATERFOWL and job.get("recipe_family")=="waterfowl_source":
+        decision["waterfowl_open_surface"]=waterfowl_open_surface_evidence(reg,sp,commit,job,t,folder,choose(reg,job,t))
     test=json.loads(json.dumps(registry));test["models"][id]=registry_row(sp,decision,"0"*64)
-    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD else None)
+    runtime=reg.runtime_probe(p,id,test,out/"runtime_fixture",commit,asset_only=True,material_proof=decision if sp==GOOD or "waterfowl_open_surface" in decision else None)
     if not proof_ok(reg,runtime,id,decision["candidate_sha256"]):raise ValueError("asset-only native proof missing")
     dest=out/"candidate_stage";dest.mkdir()
     reg.lane.dump(dest/"registration_proof.json",{"schema":reg.SCHEMA,"source_commit":commit,"decision":decision,
@@ -346,6 +410,7 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    if (runtime.get("generated_optional_lod_diagnostic") or {}).get("intentional_waterfowl_feather_surfaces") is True and not waterfowl_open_surface_ok(reg,m["id"],current,reg.native.actual_glb(p),decision):raise ValueError("staged waterfowl boundary proof changed")
     if sp==GOOD:
         _,identity=goods_identity(reg,current)
         if (decision.get("recipe_family")!="goods_profile" or decision.get("slot_scope_sha256")!=identity["slot_scope_sha256"]
