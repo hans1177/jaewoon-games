@@ -1,0 +1,466 @@
+{
+  "schema": "sea-ledger-whale-shark-local-observation-v1",
+  "source_git_blob": "198761ad29d3acde92e7dbf119ccb05636fb2002",
+  "source_receipt_blob": "1e2cfaad7d14ce52ec7354eb64254148dcf0ff83",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "engine_sha256": "282e94c68452b889e85f8ce42bc08ddc3bab8fce0633c567ddd4856c02e1942a",
+  "target43_verified": false,
+  "mouth_gap_observed_at_side_x31_y196_231": true,
+  "dorsal_tail_contradicts_sagittal_side": "side profile used; dorsal tail not used",
+  "visual_approval": false,
+  "production_activation": false,
+  "rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "whale_shark",
+        "lod": "mobile",
+        "source_side_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+        "source_supplement_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+        "glb": "zoo_whale_shark_original.glb",
+        "glb_sha256": "d5086e3947bc66866504b30c62fd2001878e757f369a5f3b4b029ad26c55cc5b",
+        "triangles": 1292,
+        "bones": 15,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 21,
+        "status": "REVIEW_HOLD",
+        "reason": "open mouth visible; oral cavity depth inferred; dorsal tail contradictory; side tail used; native visual review pending",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "actual_glb": {
+        "file": "zoo_whale_shark_original.glb",
+        "sha256": "d5086e3947bc66866504b30c62fd2001878e757f369a5f3b4b029ad26c55cc5b",
+        "bytes": 371600,
+        "triangles": 1292,
+        "joints": 15,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 1292,
+          "welded_boundary_edges": 60,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "whale_shark",
+              "primitive": 0,
+              "triangles": 1248,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "whale_shark",
+              "primitive": 1,
+              "triangles": 24,
+              "welded_boundary_edges": 32,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "whale_shark",
+              "primitive": 2,
+              "triangles": 20,
+              "welded_boundary_edges": 28,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "body_master": {
+        "file": "zoo_whale_shark_original.glb",
+        "bodyWeldedVertices": 626,
+        "bodyTriangles": 1248,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.011294197291135788,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 15,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0562246758490801,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0562246739864349,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0675439639016986,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0675757229328156,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.138511322438717,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.138511463999748,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.222466759383678,
+            "loopEndpointMeters": 2.10734238947907e-08,
+            "maxTailDisplacementMeters": 0.222467929124832,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.157418288290501,
+            "loopEndpointMeters": 0.078857459127903,
+            "maxTailDisplacementMeters": 0.0800813436508179,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.128578528761864,
+            "loopEndpointMeters": 0.0642067641019821,
+            "maxTailDisplacementMeters": 0.128628730773926,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.128992199897766,
+            "loopEndpointMeters": 8.29220752392862e-13,
+            "maxTailDisplacementMeters": 0.130929484963417,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.151797980070114,
+            "loopEndpointMeters": 7.22769890812436e-12,
+            "maxTailDisplacementMeters": 0.155537307262421,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0838620029389858,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0838620215654373,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.11096502840519,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.078056700527668,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.269493840634823,
+            "loopEndpointMeters": 5.83659249403512e-12,
+            "maxTailDisplacementMeters": 0.160676002502441,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.138132154941559,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.0774185061454773,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.138132154941559,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.0774184912443161,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "meshCount": 1,
+        "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+        "model": "zoo_whale_shark_original.glb",
+        "surfaces": 3,
+        "triangles": 1292
+      },
+      "native48_log_sha256": "72e9315f983befddf0f950885adfa274be20956b77992382b974c12cd1fb8c3e",
+      "split_profile_byte_identical": true
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-fusiform-candidate-v1",
+        "species": "whale_shark",
+        "lod": "pc",
+        "source_side_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+        "source_supplement_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+        "glb": "zoo_whale_shark_original.glb",
+        "glb_sha256": "5cdcbcc68b9ed0587a87248e3a37f5df6552e014643808d1e0573188e261ee99",
+        "triangles": 3260,
+        "bones": 15,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "meshes": 1,
+        "material_surfaces": 3,
+        "body_profile_anchor_count": 21,
+        "status": "REVIEW_HOLD",
+        "reason": "open mouth visible; oral cavity depth inferred; dorsal tail contradictory; side tail used; native visual review pending",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "actual_glb": {
+        "file": "zoo_whale_shark_original.glb",
+        "sha256": "5cdcbcc68b9ed0587a87248e3a37f5df6552e014643808d1e0573188e261ee99",
+        "bytes": 656060,
+        "triangles": 3260,
+        "joints": 15,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 3260,
+          "welded_boundary_edges": 60,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "whale_shark",
+              "primitive": 0,
+              "triangles": 3216,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "whale_shark",
+              "primitive": 1,
+              "triangles": 24,
+              "welded_boundary_edges": 32,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "whale_shark",
+              "primitive": 2,
+              "triangles": 20,
+              "welded_boundary_edges": 28,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "body_master": {
+        "file": "zoo_whale_shark_original.glb",
+        "bodyWeldedVertices": 1610,
+        "bodyTriangles": 3216,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.011469838209450245,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "native48": {
+        "bones": 15,
+        "clips": [
+          {
+            "clip": "Idle",
+            "lateralSpanMeters": 0.0562246758490801,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0562246739864349,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Idle_Look",
+            "lateralSpanMeters": 0.0675439639016986,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0675757229328156,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Slow",
+            "lateralSpanMeters": 0.138511322438717,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.138511463999748,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Fast",
+            "lateralSpanMeters": 0.222466759383678,
+            "loopEndpointMeters": 2.10734238947907e-08,
+            "maxTailDisplacementMeters": 0.222467929124832,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Start",
+            "lateralSpanMeters": 0.157418288290501,
+            "loopEndpointMeters": 0.078857459127903,
+            "maxTailDisplacementMeters": 0.0800813436508179,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Swim_Stop",
+            "lateralSpanMeters": 0.128578528761864,
+            "loopEndpointMeters": 0.0642067641019821,
+            "maxTailDisplacementMeters": 0.128628730773926,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_L",
+            "lateralSpanMeters": 0.128992199897766,
+            "loopEndpointMeters": 8.29220752392862e-13,
+            "maxTailDisplacementMeters": 0.130929484963417,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Turn_R",
+            "lateralSpanMeters": 0.151797980070114,
+            "loopEndpointMeters": 7.22769890812436e-12,
+            "maxTailDisplacementMeters": 0.155537307262421,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Feed",
+            "lateralSpanMeters": 0.0838620029389858,
+            "loopEndpointMeters": 0.0,
+            "maxTailDisplacementMeters": 0.0838620215654373,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Alert",
+            "lateralSpanMeters": 0.11096502840519,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.078056700527668,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Flee_Start",
+            "lateralSpanMeters": 0.269493840634823,
+            "loopEndpointMeters": 5.83659249403512e-12,
+            "maxTailDisplacementMeters": 0.160676002502441,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Surface",
+            "lateralSpanMeters": 0.138132154941559,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.0774185061454773,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          },
+          {
+            "clip": "Dive",
+            "lateralSpanMeters": 0.138132154941559,
+            "loopEndpointMeters": 9.31329457998231e-10,
+            "maxTailDisplacementMeters": 0.0774184912443161,
+            "nativeAdvanceSteps": 20,
+            "pass": true
+          }
+        ],
+        "failures": 0,
+        "meshCount": 1,
+        "method": "actual AnimationPlayer.advance and bone global poses; not scene displacement or APK proof",
+        "model": "zoo_whale_shark_original.glb",
+        "surfaces": 3,
+        "triangles": 3260
+      },
+      "native48_log_sha256": "2a497801607ba00bccbf429cf8c1b3522ff066b0e78194a0821fbedf454faa42",
+      "split_profile_byte_identical": true
+    }
+  ]
+}
