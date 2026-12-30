@@ -1,0 +1,442 @@
+{
+  "schema": "sea-ledger-peafowl-closed-train-profile-v1",
+  "profiles": {
+    "peafowl": {
+      "runtime_species": "peafowl",
+      "label": "공작",
+      "card": "zoo_peacock",
+      "source_sha256": "2c04e56412c6b2f346979da5a39308011929bcea9c5b3f70ae45b1c87f33ea1a",
+      "source_git_blob": "c079cfc37e107712457f12061e8458d295ff5424",
+      "receipt_git_blob": "34c6c0068b243c5a5259357762c091f16a9622b8",
+      "threshold": 12,
+      "background_rgb": [
+        254,
+        254,
+        254
+      ],
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          46,
+          23,
+          1173,
+          619
+        ],
+        [
+          1251,
+          20,
+          1462,
+          630
+        ],
+        [
+          31,
+          702,
+          1508,
+          953
+        ]
+      ],
+      "authoring_height_m": 0.9,
+      "head_top_y": [
+        70,
+        73
+      ],
+      "side_origin_x": 280,
+      "front_center_x": 1357,
+      "side_core_bottom_y": 440,
+      "side_pelvis": [
+        300,
+        370
+      ],
+      "side_chest": [
+        190,
+        315
+      ],
+      "side_neck": [
+        120,
+        188
+      ],
+      "side_head": [
+        112,
+        94
+      ],
+      "side_beak_base": [
+        81,
+        105
+      ],
+      "side_beak_tip": [
+        47,
+        114
+      ],
+      "side_beak_cut_y": [
+        85,
+        122
+      ],
+      "beak_curve": [
+        [
+          83,
+          104,
+          10
+        ],
+        [
+          69,
+          108,
+          7
+        ],
+        [
+          55,
+          111,
+          3
+        ],
+        [
+          47,
+          114,
+          1
+        ]
+      ],
+      "side_tail_base": [
+        465,
+        319
+      ],
+      "side_tail_tip": [
+        1169,
+        581
+      ],
+      "side_leg": [
+        [
+          286,
+          399
+        ],
+        [
+          292,
+          443
+        ],
+        [
+          312,
+          491
+        ],
+        [
+          306,
+          589
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1388,
+        "R": 1328
+      },
+      "front_toe_span_px": 76,
+      "side_forward_toe": [
+        243,
+        606
+      ],
+      "side_rear_toe": [
+        344,
+        599
+      ],
+      "leg_radii_px": [
+        22,
+        16,
+        9,
+        8
+      ],
+      "claw_curve_px": 5,
+      "digit_radius_px": 4,
+      "side_body_clip": [
+        [
+          46,
+          114
+        ],
+        [
+          73,
+          88
+        ],
+        [
+          96,
+          73
+        ],
+        [
+          120,
+          69
+        ],
+        [
+          140,
+          91
+        ],
+        [
+          152,
+          132
+        ],
+        [
+          148,
+          172
+        ],
+        [
+          156,
+          202
+        ],
+        [
+          172,
+          226
+        ],
+        [
+          219,
+          222
+        ],
+        [
+          267,
+          219
+        ],
+        [
+          317,
+          229
+        ],
+        [
+          373,
+          239
+        ],
+        [
+          420,
+          259
+        ],
+        [
+          450,
+          286
+        ],
+        [
+          475,
+          327
+        ],
+        [
+          493,
+          365
+        ],
+        [
+          498,
+          402
+        ],
+        [
+          492,
+          431
+        ],
+        [
+          464,
+          440
+        ],
+        [
+          405,
+          440
+        ],
+        [
+          353,
+          429
+        ],
+        [
+          299,
+          422
+        ],
+        [
+          245,
+          418
+        ],
+        [
+          201,
+          397
+        ],
+        [
+          157,
+          368
+        ],
+        [
+          124,
+          334
+        ],
+        [
+          103,
+          297
+        ],
+        [
+          87,
+          260
+        ],
+        [
+          84,
+          225
+        ],
+        [
+          91,
+          188
+        ],
+        [
+          105,
+          153
+        ],
+        [
+          109,
+          130
+        ],
+        [
+          91,
+          120
+        ]
+      ],
+      "front_body_clip": [
+        [
+          1357,
+          72
+        ],
+        [
+          1377,
+          81
+        ],
+        [
+          1384,
+          110
+        ],
+        [
+          1375,
+          137
+        ],
+        [
+          1380,
+          167
+        ],
+        [
+          1395,
+          220
+        ],
+        [
+          1421,
+          238
+        ],
+        [
+          1441,
+          267
+        ],
+        [
+          1458,
+          311
+        ],
+        [
+          1460,
+          349
+        ],
+        [
+          1447,
+          387
+        ],
+        [
+          1432,
+          415
+        ],
+        [
+          1404,
+          434
+        ],
+        [
+          1320,
+          438
+        ],
+        [
+          1284,
+          418
+        ],
+        [
+          1264,
+          391
+        ],
+        [
+          1257,
+          354
+        ],
+        [
+          1254,
+          320
+        ],
+        [
+          1266,
+          278
+        ],
+        [
+          1288,
+          245
+        ],
+        [
+          1322,
+          219
+        ],
+        [
+          1335,
+          167
+        ],
+        [
+          1342,
+          136
+        ],
+        [
+          1337,
+          112
+        ],
+        [
+          1338,
+          86
+        ]
+      ],
+      "crest_base": [
+        119,
+        87
+      ],
+      "crest_side_tips": [
+        [
+          122,
+          31
+        ],
+        [
+          132,
+          26
+        ],
+        [
+          144,
+          30
+        ],
+        [
+          155,
+          35
+        ],
+        [
+          166,
+          43
+        ],
+        [
+          176,
+          55
+        ],
+        [
+          181,
+          69
+        ]
+      ],
+      "crest_front_tips": [
+        1331,
+        1340,
+        1349,
+        1358,
+        1368,
+        1378,
+        1385
+      ],
+      "dorsal_train_x": [
+        520,
+        1500
+      ],
+      "source_limit": "Exact standing folded wings and closed ornamental train. Source-measured side droop/dorsal width; representative seven visible crest shafts, concealed feathers/body depth/undersides inferred. Grounded review choreography only; open train fan and airborne silhouette not supplied, no substitute or claim peafowl cannot fly. No physical contact/collision or visual approval. Front source train is foreshortened and ends higher than source side; side/dorsal control train shape; exact front full-body match is not asserted.",
+      "visual_approval": false,
+      "production_activation": false,
+      "train_side_x": [
+        432,
+        1166
+      ]
+    }
+  }
+}
