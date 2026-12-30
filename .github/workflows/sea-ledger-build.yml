@@ -244,6 +244,7 @@ jobs:
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Existing exact Godot original category queue (trade goods)
+        id: category_source
         if: steps.scope.outputs.enabled == 'true' && (steps.plan.outputs.count == '0' || steps.pending.outputs.count == '0')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -272,6 +273,10 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}] }' "$RUNNER_TEMP/vibe-category-source.json"
+          if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Bounded existing free native dependencies
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
@@ -386,12 +391,14 @@ jobs:
 
       - name: Select independently calibrated exact knowledge registration candidates
         id: registration_plan
-        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        if: (steps.plan.outputs.count != '' && steps.plan.outputs.count != '0') || (steps.plan.outputs.count == '0' && steps.category_source.outcome == 'success' && steps.category_source.outputs.ready == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/downstream_plan.json" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
+          plan="$RUNNER_TEMP/vibe-source-plan/downstream_plan.json"
+          if [ "${{ steps.plan.outputs.count }}" = "0" ]; then plan="$RUNNER_TEMP/vibe-source-plan/plan.json"; fi
+          python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$plan" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-registration-plan-summary.json")" >> "$GITHUB_OUTPUT"
       - name: Actual exact load and knowledge consumer readiness, dormant without calibration
         id: registration_stage
