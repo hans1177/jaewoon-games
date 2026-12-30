@@ -461296,6 +461296,82 @@
       "impactComponents": null,
       "createdAt": "2026-12-30T19:38:07.494Z",
       "updatedAt": "2026-12-30T19:38:07.494Z"
+    },
+    {
+      "id": "sys-qa-source-sync-4bfb31b8e74d8bab8531811e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/tern_seabird_stage.py",
+        "godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a928c2208115aa42f36c1509a8d595fae87e52bf",
+        "qa-auto-source-head:1b47a850876a67741cafe1f527d125016f56f49e",
+        "qa-auto-source-blob:2f55cfc497ef019eec7e71b6db9a802e7d704edf:godot-games/sea-ledger/tools/birds/tern_seabird_stage.py",
+        "qa-auto-source-blob:cd5a31f06a5116ad47e6b48ea0d18df9a7a24151:godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "qa-auto-source-blob:4f6f81c361021eef5f8456da03bcdca9b9b44026:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-3db5c8c9ba2fc84cb94fe049",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/vibe_native_batch.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e01f896b740943e1b8e00f194e9b57cf64ffa642",
+        "qa-auto-source-head:114606a22e5faefcc840a0be208993c35071be1c",
+        "qa-auto-source-blob:04cfd5759463faa95a46b22ce884b7893173d04a:godot-games/sea-ledger/tools/vibe_native_batch.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -464465,9 +464541,19 @@
       "createdAt": "2026-12-30T06:21:54.000Z"
     },
     {
+      "runId": "52694851367",
+      "head": "1b47a850876a67741cafe1f527d125016f56f49e",
+      "createdAt": "2026-12-30T06:28:07.000Z"
+    },
+    {
       "runId": "52694922686",
       "head": "e01f896b740943e1b8e00f194e9b57cf64ffa642",
       "createdAt": "2026-12-30T06:28:39.000Z"
+    },
+    {
+      "runId": "52695484833",
+      "head": "114606a22e5faefcc840a0be208993c35071be1c",
+      "createdAt": "2026-12-30T06:32:41.000Z"
     },
     {
       "runId": "52695574133",
