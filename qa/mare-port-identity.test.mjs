@@ -777,6 +777,23 @@ test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기�
   assert.ok(scene.includes('math.ceil(n / 2) * stallPitch'));
   assert.ok(scene.includes('local farmAsset, cropSize = PortBuildings.ruralCropAsset(ruralProduct, lvl)'));
   assert.ok(scene.includes('if farmAsset and not AssetIds["Terrain/" .. farmAsset] then farmAsset = nil end'));
+  // 실제 생산품이 목장 수보다 많아도 기존 농지 경계/식재 예산 안에 전부 배치한다.
+  assert.ok(scene.includes('local fieldCount = math.max(lay.pens, #lay.crops)'));
+  assert.ok(scene.includes('local fieldWidth = slotWidth - (if subCount > 1 then 8 else 0)'));
+  for(let pens=1;pens<=4;pens++) for(let products=1;products<=5;products++) for(const columns of [7,10]){
+    const count=Math.max(pens,products), coverage=new Set(), groups=Array.from({length:pens},()=>[]);
+    for(let i=0;i<count;i++){
+      const p=i%pens,sub=Math.floor(i/pens),n=Math.floor((count-1-p)/pens)+1,slot=320/n,width=slot-(n>1?8:0);
+      const x=(sub-(n-1)/2)*slot,cols=Math.floor(columns/n)+(sub<columns%n?1:0);
+      coverage.add(i%products);
+      assert.ok(x-width/2>=-160-1e-9&&x+width/2<=160+1e-9);
+      assert.ok(cols>=1);
+      for(const old of groups[p]) assert.ok(Math.abs(x-old.x)>=(width+old.width)/2);
+      groups[p].push({x,width,cols});
+    }
+    assert.equal(coverage.size,products);
+    for(const g of groups) assert.equal(g.reduce((n,p)=>n+p.cols,0),columns);
+  }
   assert.ok(scene.includes('cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ'));
   const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
   assert.ok(assets.includes('["Terrain/veg_rice_mature"]'));
