@@ -21,6 +21,8 @@ def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png|jpg)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 CATEGORY_TERMINAL=re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
+ROLE_TEXTURE_TERMINAL=re.compile(r"^vibe-native-role-[0-9a-f]{64}\.json$")
+COMPACT_UV_TERMINAL=re.compile(r"^vibe-native-uv-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
 MOTION_TERMINAL=re.compile(r"^vibe-native-motion-[0-9a-f]{64}\.json$")
 EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-f]{64}\.json$")
@@ -304,7 +306,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or ROLE_TEXTURE_TERMINAL.fullmatch(item.get("name","")) or COMPACT_UV_TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets
