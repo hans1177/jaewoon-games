@@ -58,7 +58,7 @@ def identity(job,jobpath,source_commit):
 def native_check(exe,stage,model,lod,joints):
  if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE","native_render_verified":False}
  log=stage/("native_motion_"+lod+".log")
- try:r=subprocess.run([str(exe),"--headless","--path",str(stage),"--script",str(GAME/PROBE),"--",str(model)],capture_output=True,text=True,timeout=70)
+ try:r=subprocess.run([str(exe),"--headless","--audio-driver","Dummy","--path",str(stage),"--script",str(GAME/PROBE),"--",str(model)],capture_output=True,text=True,timeout=70)
  except subprocess.SubprocessError as e:return {"status":"HOLD_NATIVE_MOTION_ERROR","reason":str(e)[:200],"native_render_verified":False}
  log.write_text(r.stdout+"\n"+r.stderr)
  rows=[]

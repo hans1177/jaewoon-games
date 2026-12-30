@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage","tern_seabird_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -61,8 +61,11 @@ def bird_source_path(species):
 def bird_corrected_source(species):
     return (BIRD_SPECIALISTS.get(species)==("birds","crane_wading_stage")
         and bird_source_path(species)=="tools/birds/references/"+species+"_pose_corrected_reference.png")
+def bird_complete_source(species):
+    return (BIRD_SPECIALISTS.get(species)==("birds","tern_seabird_stage") and species=="tern"
+        and bird_source_path(species)=="tools/birds/references/tern_complete_views_reference.png")
 def bird_correction_identity(species,source,receipt,commit):
-    if not bird_corrected_source(species) or source.resolve()!=(GAME/bird_source_path(species)).resolve():
+    if not (bird_corrected_source(species) or bird_complete_source(species)) or source.resolve()!=(GAME/bird_source_path(species)).resolve():
         raise ValueError("exact trusted corrected bird source required")
     stage=family_stage(species)
     if receipt.resolve()!=(GAME/stage.receipt_path(species)).resolve():raise ValueError("exact corrected bird receipt path required")
@@ -417,9 +420,9 @@ def candidate_records(stage,receipt):
             if (m.get("schema")!="sea-ledger-"+profile+"-source-stage-v1" or proof.get("schema")!="sea-ledger-"+profile+"-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
                 or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact static goods stage proof mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source"):
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source","tern_seabird_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1","tern_seabird_source":"sea-ledger-tern-seabird-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
             if receipt["recipe_family"]=="waterfowl_source":
                 source=data["producer_input"]
@@ -872,6 +875,7 @@ def discover_reference_jobs(run,source_commit):
                 if family=="birds":
                     selected=[sp for sp in FAMILY_BIRDS if bird_corrected_source(sp) and source.name==Path(bird_source_path(sp)).name]
                     if len(selected)==1:match=re.fullmatch(r"("+re.escape(selected[0])+r")_pose_corrected_reference\.png",source.name)
+                    if bird_complete_source("tern") and source.name==Path(bird_source_path("tern")).name:match=re.fullmatch(r"(tern)_complete_views_reference\.png",source.name)
                 if not match and family=="fish":
                     corrected=re.fullmatch(r"([a-z][a-z0-9_]{0,79})_dorsal_front_corrected_v1\.png",source.name)
                     if corrected and corrected.group(1) in FUSIFORM_SUPPORTED:match=corrected
@@ -881,7 +885,7 @@ def discover_reference_jobs(run,source_commit):
                 if not match:raise ValueError("UNSUPPORTED_CANONICAL_FILENAME")
                 species=match.group(1);row["species"]=species
                 if family=="birds" and species in FAMILY_BIRDS and source.name!=Path(bird_source_path(species)).name:
-                    if bird_corrected_source(species) and source.name==species+"_reference.png":
+                    if (bird_corrected_source(species) or bird_complete_source(species)) and source.name==species+"_reference.png":
                         row.update(status="SKIP_SUPERSEDED_SOURCE",reason="PRESERVED_ORIGINAL_PARENT_OF_TRUSTED_CORRECTED_SOURCE");results.append(row);continue
                     raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
                 if family=="fish" and species in FUSIFORM_SUPPORTED|set(MARINE_SPECIALISTS) and source.name!=Path(marine_source_path(species)).name:
@@ -935,7 +939,7 @@ def discover_reference_jobs(run,source_commit):
                     corrected_layout=corrected and isinstance(layout.get("panels"),list) and [x[0] if isinstance(x,list) and len(x)==6 else None for x in layout["panels"]]==["side","front","dorsal"]
                     if (layout.get("kind")!="avian_side_front_dorsal" and not rear_profile and not corrected_layout) or len(layout.get("panels",[]))!=3:
                         raise ValueError("SPECIALIZED_BIRD_LAYOUT_REQUIRED")
-                    if corrected:bird_correction_identity(species,source,receipt,source_commit)
+                    if corrected or bird_complete_source(species):bird_correction_identity(species,source,receipt,source_commit)
                     origin=d.get("reference_origin")
                     canonical_bird_slot(species,life,knowledge,d)
                     composite=origin=="generated_original_composite"

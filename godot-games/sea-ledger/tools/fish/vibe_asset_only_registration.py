@@ -6,6 +6,7 @@ import re
 import json
 import hashlib
 import struct
+import math
 from pathlib import Path
 import shutil
 import vibe_native_batch as batch_catalog
@@ -435,7 +436,7 @@ def source(reg,species,commit):
             or d.get("reference")!=p.name or d.get("reference_sha256")!=sha or d.get("reference_git_blob")!=blob
             or d.get("bytes")!=p.stat().st_size or d.get("status")!="SOURCE_ONLY_HOLD"):
             raise ValueError("original bird receipt identity mismatch")
-        if corrected:
+        if corrected or batch_catalog.bird_complete_source(species):
             batch_catalog.bird_correction_identity(species,p,reg.committed(receipt,commit),commit)
         if d.get("reference_origin")=="generated_original_composite":
             if species not in batch_catalog.FAMILY_BIRDS:raise ValueError("composite requires exact trusted bird profile")
@@ -479,6 +480,7 @@ def scope(reg,species,commit):
         "tools/vibe_native_source_lane.py","scripts/model_view.gd","scripts/fishing_view.gd",
         "data/knowledge.json","data/life.json","assets/animals/zoo_herring_original.glb",raw,receipt]
     if species in FUSIFORM:paths.append("tools/fish/ref/"+species+".png")
+    if batch_catalog.bird_complete_source(species):paths.extend(["tools/birds/references/tern_reference.png","data/explore.json","data/animal_ready.json","tools/fish/flat_ray_stage.py","tools/fish/fish_gltf.py"])
     if species in LAND_ROUTES:paths.extend(["scripts/beast.gd","shaders/beast_fur.gdshader"])
     if species in LAND_ROUTES and batch_catalog.land_custom_receipt(species):
         paths.extend(["scripts/port_country.gd","scripts/port_traffic.gd"])
@@ -1025,6 +1027,97 @@ def quadruped_proof_ok(reg,species,commit,candidate,decision):
             and all(decision.get(k) is False for k in ("visual_approval","production_activation")))
     except (ValueError,OSError,TypeError,KeyError,IndexError,struct.error,subprocess.SubprocessError):return False
 
+
+TERN_CLIPS={"Idle":1,"Walk":2,"Run":2,"Peck":1,"Alert":1,"Fly_Takeoff":2,"Fly_Flap":2,"Fly_Glide":2,"Fly_Land":2,"Flee_Start":2}
+TERN_LOOPS={"Idle","Walk","Run","Fly_Flap","Fly_Glide"}
+
+def tern_route(species):
+    return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","tern_seabird_stage") and species=="tern"
+
+def tern_motion_classification(motion,log):
+    """Exact wing/foot motion measurements, not rendered or flight realism approval."""
+    try:
+        lines=log.splitlines();reports=[(i,json.loads(x)) for i,x in enumerate(lines) if x.startswith("{")]
+        if len(reports)!=1 or reports[0][1]!=motion.get("metrics"):return None
+        at,m=reports[0];rows=m.get("rows",[])
+        finite=lambda x:type(x) in (int,float) and math.isfinite(x)
+        if (not lines or not lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8") or not str(m.get("engine","")).startswith("4.3")
+            or motion.get("native_render_verified") is not False or m.get("bones")!=39 or m.get("failures")!=0
+            or len(rows)!=10 or {x.get("clip") for x in rows}!=set(TERN_CLIPS)
+            or not finite(m.get("deployed_wing_span_m")) or m["deployed_wing_span_m"]<.20):return None
+        for x in rows:
+            clip=x["clip"];a=x["minimum_motion"];b=x["max_step_m"];c=x["seam_m"]
+            if (x.get("pass") is not True or x.get("driven_bones")!=TERN_CLIPS[clip] or not all(finite(q) for q in (a,b,c))
+                or min(a,b,c)<0 or (a<=.00005 and clip!="Fly_Glide") or b>=.035 or (clip in TERN_LOOPS and c>=.001)):return None
+        errors=[i for i,x in enumerate(lines) if "ERROR:" in x or "WARNING:" in x]
+        if not errors and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":return "NATIVE43_TECHNICAL_MOTION_PASS"
+        if (motion.get("status")=="HOLD_NATIVE_MOTION" and errors
+            and all(i>at and lines[i].strip()=='ERROR: Parameter "m" is null.' and i+1<len(lines)
+                and lines[i+1].strip()=="at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)" for i in errors)):
+            return "NATIVE43_MEASURED_MOTION_PASS_DUMMY_RENDER_HOLD"
+        return None
+    except (ValueError,TypeError,KeyError):return None
+
+def tern_receipts(reg,repo,inventory,folder,job,t,candidate):
+    if job.get("recipe_family")!="tern_seabird_source":raise ValueError("exact tern producer required")
+    def fetch(rel,digest,name):
+        matches=[x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==digest]
+        if len(matches)!=1 or not 0<matches[0]["bytes"]<=65536:raise ValueError("exact tern retained proof absent")
+        reg.visual.download(repo,matches[0],inventory[matches[0]["name"]],folder/name)
+    manifest=job["stage_manifest"];fetch(manifest,job["stage_manifest_sha256"],"tern_manifest.json")
+    m=reg.native.read_json(folder/"tern_manifest.json");rows=[x for x in m["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(rows)!=1:raise ValueError("exact tern candidate row absent")
+    row=rows[0];parent=Path(manifest).parent
+    if candidate.get("source_artifact")!=str(parent/row["candidate"]):raise ValueError("exact tern candidate path changed")
+    fetch(str(parent/row["receipt"]),row["receipt_sha256"],"tern_producer.json")
+    motion=row["native"]
+    if not motion.get("artifact") or not motion.get("sha256"):raise ValueError("tern target4.3 motion proof absent")
+    fetch(str(parent/motion["artifact"]),motion["sha256"],"tern_native.log")
+    if tern_motion_classification(motion,(folder/"tern_native.log").read_text()) is None:raise ValueError("tern exact target4.3 motion HOLD")
+
+def tern_proof(reg,folder,job,t,candidate):
+    paths={"manifest":folder/"tern_manifest.json","producer":folder/"tern_producer.json","native_log":folder/"tern_native.log"};values={"native_motion_approval":False}
+    for name,path in paths.items():
+        raw=path.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+        if not 0<len(raw)<=65536 or not any(x["sha256"]==digest and x["source_artifact"].startswith(str(Path(job["stage_manifest"]).parent)+"/") for x in t["artifacts"]):raise ValueError("tern exact proof identity")
+        values[name+"_text"]=raw.decode("utf-8");values[name+"_sha256"]=digest
+    if values["manifest_sha256"]!=job["stage_manifest_sha256"]:raise ValueError("tern manifest digest changed")
+    m=json.loads(values["manifest_text"]);rows=[x for x in m["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(rows)!=1:raise ValueError("tern exact selected proof absent")
+    values["motion_classification"]=tern_motion_classification(rows[0]["native"],values["native_log_text"])
+    if values["motion_classification"] is None:raise ValueError("tern measured motion HOLD")
+    return values
+
+def tern_proof_ok(reg,species,commit,candidate,decision):
+    try:
+        if not tern_route(species):return False
+        stage=batch_catalog.family_stage(species);proof=decision["tern_stage_proof"]
+        for name in ("manifest","producer","native_log"):
+            raw=proof[name+"_text"].encode("utf-8")
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=proof[name+"_sha256"]:return False
+        m=json.loads(proof["manifest_text"]);p=json.loads(proof["producer_text"])
+        selected=[x for x in m["rows"] if x.get("sha256")==decision["candidate_sha256"]]
+        if len(selected)!=1:return False
+        row=selected[0];motion=row["native"];profile=reg.committed(stage.PROFILE_PATH,commit);profile_sha=reg.sha(profile)
+        src=reg.committed(batch_catalog.bird_source_path(species),commit);sha=source(reg,species,commit)
+        a=reg.native.check_bird_file(candidate,decision["candidate_sha256"],row["lod"])
+        quality=stage.source_fit(candidate,src,row["lod"])
+        return (decision.get("id")==batch_catalog.bird_asset_key(species) and decision.get("route")==ROUTE
+            and m.get("schema")=="sea-ledger-tern-seabird-stage-v1" and m.get("species")==species and m.get("status")=="REVIEW_HOLD"
+            and m.get("source_sha256")==decision.get("source_sha256")==sha and m.get("profile_sha256")==profile_sha
+            and m.get("native_runner_sha256")==reg.lane.TARGET43 and sorted(x.get("lod") for x in m["rows"])==["mobile","pc"]
+            and p.get("schema")=="sea-ledger-tern-seabird-candidate-v1" and p.get("species")==species and p.get("lod")==row["lod"] and p.get("status")=="REVIEW_HOLD"
+            and p.get("source_sha256")==sha and p.get("profile_sha256")==profile_sha
+            and p.get("sha256")==a["sha256"]==decision["candidate_sha256"] and p.get("joints")==a["joints"]==39
+            and p.get("triangles")==a["triangles"]==quality["triangles"] and p.get("bytes")==a["bytes"]
+            and set(p.get("clips",[]))==set(a["clips"])==set(quality["clips"])==set(TERN_CLIPS)
+            and p.get("webbed_digits")==3 and p.get("forked_tail_branches")==2 and p.get("source_panels")==stage.PROFILES[species]["component_bounds"]
+            and row["receipt_sha256"]==proof["producer_sha256"] and motion["sha256"]==proof["native_log_sha256"]
+            and quality==row["quality"] and not a["measured_issues"] and proof.get("native_motion_approval") is False
+            and proof["motion_classification"]==tern_motion_classification(motion,proof["native_log_text"]) and proof["motion_classification"] is not None
+            and all(m.get(k) is False and p.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+    except (ImportError,ValueError,OSError,KeyError,TypeError,IndexError,subprocess.SubprocessError):return False
+
 def prepare(reg,d,out,repo,inventory,registry):
     jobs=[];seen=set();reserved=0
     for row in d["rows"]:
@@ -1047,7 +1140,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             a=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
             reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
             j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
-            if ratite_route(sp) or penguin_route(sp) or peafowl_route(sp):
+            if ratite_route(sp) or penguin_route(sp) or peafowl_route(sp) or tern_route(sp):
                 selected=[x.get("lod") for x in j.get("outputs",[]) if x.get("sha256")==candidate.get("sha256")]
                 if len(selected)==1 and selected[0] in ("pc","mobile"):selected_lod=selected[0]
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
@@ -1057,14 +1150,15 @@ def prepare(reg,d,out,repo,inventory,registry):
             if ratite_route(sp):ratite_receipts(reg,repo,inventory,folder,j,t,candidate)
             if penguin_route(sp):penguin_receipts(reg,repo,inventory,folder,j,t,candidate)
             if peafowl_route(sp):peafowl_receipts(reg,repo,inventory,folder,j,t,candidate)
+            if tern_route(sp):tern_receipts(reg,repo,inventory,folder,j,t,candidate)
             if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source","llama_camelid_source"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            if ratite_route(sp) or penguin_route(sp):
+            if ratite_route(sp) or penguin_route(sp) or tern_route(sp):
                 # Controlled receipt/proof error text; never dump raw HTTP or environment.
                 reason=str(e)[:650] if isinstance(e,(ValueError,KeyError,TypeError)) else type(e).__name__
-                print("Flightless bird registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
+                print("Source bird registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
             continue
     if len(jobs)<MAX_ASSET_BATCH:
         good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
@@ -1131,6 +1225,9 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    if tern_route(sp):
+        decision["tern_stage_proof"]=tern_proof(reg,folder,job,t,choose(reg,job,t))
+        if not tern_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact tern native source/fit/attachment proof HOLD")
     if peafowl_route(sp):
         decision["peafowl_stage_proof"]=peafowl_proof(reg,folder,job,t,choose(reg,job,t))
         if not peafowl_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact peafowl native source/fit/train proof HOLD")
@@ -1203,6 +1300,7 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    if tern_route(sp) and not tern_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged tern source/fit/attachment proof changed")
     if peafowl_route(sp) and not peafowl_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged peafowl source/fit/train proof changed")
     if penguin_route(sp) and not penguin_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged penguin source/fit/swim proof changed")
     if ratite_route(sp) and not ratite_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged ratite ground-only proof changed")
