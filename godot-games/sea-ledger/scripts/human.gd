@@ -151,7 +151,7 @@ static func tex(n: String) -> Texture2D:
 	return _res[n]
 
 
-func build(l: Dictionary) -> Node3D:
+func build(l: Dictionary, isolate_animation_resources := false) -> Node3D:
 	look = DEFAULT.duplicate(true)
 	look.merge(l, true)
 	for c in get_children():
@@ -165,6 +165,23 @@ func build(l: Dictionary) -> Node3D:
 		(m as MeshInstance3D).extra_cull_margin = 1.0
 	skel = s.find_children("*", "Skeleton3D", true, false)[0]
 	anim = s.find_children("*", "AnimationPlayer", true, false)[0]
+	# Preview-only: imported PackedScenes share Animation resources. Copy
+	# each library and animation BEFORE changing loop_mode; ordinary live
+	# Human.build callers retain the existing behavior and resource path.
+	if isolate_animation_resources:
+		var owned_libraries := {}
+		for library_name in anim.get_animation_library_list():
+			var source_library := anim.get_animation_library(library_name)
+			var owned_library := AnimationLibrary.new()
+			for clip in source_library.get_animation_list():
+				var owned_animation := source_library.get_animation(clip).duplicate(true) as Animation
+				if owned_animation == null or owned_library.add_animation(clip, owned_animation) != OK:
+					return null
+			owned_libraries[library_name] = owned_library
+		for library_name in owned_libraries:
+			anim.remove_animation_library(library_name)
+			if anim.add_animation_library(library_name, owned_libraries[library_name]) != OK:
+				return null
 	for a in anim.get_animation_list():
 		anim.get_animation(a).loop_mode = Animation.LOOP_NONE if is_act(a) else Animation.LOOP_LINEAR
 	anim.animation_finished.connect(func(_n):
