@@ -96,6 +96,7 @@ def bird_review_key(root, species):
                 if d.get('schema')==schema and row.get('runtime_species')==species and isinstance(k,str) and re.fullmatch(r'[a-z][a-z0-9_]{1,100}',k):found.append(k)
             except (ValueError,OSError,TypeError,AttributeError):pass
     if len(found)==1:return found[0]
+    if species=='peafowl' and (Path(root)/'tools/birds/peafowl_family_stage.py').is_file():return 'zoo_peacock'
     return 'zoo_'+species
 
 def summarize(root, inventory, *, listed_paths=None):

@@ -511,6 +511,92 @@ def penguin_proof_ok(reg,species,commit,candidate,decision):
             and all(m.get(k) is False and producer.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
     except (ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
 
+def peafowl_route(species):
+    return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","peafowl_family_stage")
+
+def peafowl_motion_classification(motion,log):
+    try:
+        lines=log.splitlines();reports=[(i,json.loads(x)) for i,x in enumerate(lines) if x.startswith("{")]
+        if len(reports)!=1 or reports[0][1]!=motion.get("metrics"):return None
+        at,m=reports[0];train=m.get("train_tip_sample_min_y",-1)
+        expected={"Idle","Walk","Peck","Alert","Preen","Train_Sway","Train_Raise"}
+        if (not lines or not lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8")
+            or not str(m.get("engine","")).startswith("4.3") or m.get("bones")!=37 or m.get("failures")!=0
+            or len(m.get("rows",[]))!=7 or {x.get("clip") for x in m["rows"]}!=expected or not all(x.get("pass") is True for x in m["rows"])
+            or type(train) not in (int,float) or not 0<=train<float("inf")):return None
+        errors=[i for i,x in enumerate(lines) if "ERROR:" in x or "WARNING:" in x]
+        if not errors and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":return "NATIVE43_TECHNICAL_MOTION_PASS"
+        if (motion.get("status")=="HOLD_NATIVE_MOTION" and errors
+            and all(i>at and lines[i]=='ERROR: Parameter "m" is null.' and i+1<len(lines)
+                and lines[i+1].strip()=="at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)" for i in errors)):
+            return "NATIVE43_PEAFOWL_METRICS_PASS_DUMMY_RENDER_HOLD"
+        return None
+    except (ValueError,TypeError,KeyError):return None
+
+def peafowl_receipts(reg,repo,inventory,folder,job,t,candidate):
+    if job.get("recipe_family")!="peafowl_closed_train":raise ValueError("exact peafowl producer required")
+    def fetch(rel,digest,name):
+        rows=[x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==digest]
+        if len(rows)!=1 or not 0<rows[0]["bytes"]<=65536:raise ValueError("exact peafowl proof artifact absent")
+        reg.visual.download(repo,rows[0],inventory[rows[0]["name"]],folder/name)
+    manifest=job["stage_manifest"];fetch(manifest,job["stage_manifest_sha256"],"peafowl_manifest.json")
+    m=reg.native.read_json(folder/"peafowl_manifest.json");rows=[x for x in m["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(rows)!=1:raise ValueError("exact peafowl candidate manifest row absent")
+    row=rows[0];parent=Path(manifest).parent
+    if candidate.get("source_artifact")!=str(parent/row["candidate"]):raise ValueError("exact peafowl candidate path changed")
+    fetch(str(parent/row["receipt"]),row["receipt_sha256"],"peafowl_producer.json")
+    fetch(str(parent/row["fit_proof"]),row["fit_proof_sha256"],"peafowl_fit.json")
+    motion=row.get("native",{})
+    if not motion.get("artifact") or not motion.get("sha256"):raise ValueError("peafowl target4.3 motion proof absent")
+    fetch(str(parent/motion["artifact"]),motion["sha256"],"peafowl_native.log")
+    if peafowl_motion_classification(motion,(folder/"peafowl_native.log").read_text()) is None:
+        raise ValueError("peafowl exact target4.3 motion HOLD: "+str(motion.get("status"))+" failures="+str((motion.get("metrics") or {}).get("failures")))
+
+def peafowl_proof(reg,folder,job,t,candidate):
+    paths={"manifest":folder/"peafowl_manifest.json","producer":folder/"peafowl_producer.json","fit":folder/"peafowl_fit.json","native_log":folder/"peafowl_native.log"}
+    values={}
+    for name,path in paths.items():
+        raw=path.read_bytes();digest=reg.sha(path)
+        if not 0<len(raw)<=65536 or not any(x["sha256"]==digest and x["source_artifact"].startswith(str(Path(job["stage_manifest"]).parent)+"/") for x in t["artifacts"]):raise ValueError("exact peafowl proof identity")
+        values[name+"_sha256"]=digest;values[name+"_text"]=raw.decode("utf-8")
+    if values["manifest_sha256"]!=job["stage_manifest_sha256"]:raise ValueError("peafowl manifest digest changed")
+    selected=[x for x in json.loads(values["manifest_text"])["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(selected)!=1:raise ValueError("exact selected peafowl row missing")
+    values["motion_classification"]=peafowl_motion_classification(selected[0]["native"],values["native_log_text"])
+    if values["motion_classification"] is None:raise ValueError("peafowl measured motion not qualified")
+    values["native_motion_approval"]=False
+    return values
+
+def peafowl_proof_ok(reg,species,commit,candidate,decision):
+    try:
+        if not peafowl_route(species):return False
+        stage=batch_catalog.family_stage(species);proof=decision["peafowl_stage_proof"]
+        for name in ("manifest","producer","fit","native_log"):
+            raw=proof[name+"_text"].encode("utf-8")
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=proof[name+"_sha256"]:return False
+        m=json.loads(proof["manifest_text"]);producer=json.loads(proof["producer_text"]);fit=json.loads(proof["fit_text"])
+        selected=[x for x in m["rows"] if x.get("sha256")==decision["candidate_sha256"]]
+        if len(selected)!=1:return False
+        row=selected[0];motion=row["native"];a=stage.check_file(candidate,decision["candidate_sha256"],row["lod"])
+        profile_sha=reg.sha(reg.committed(stage.PROFILE_PATH,commit))
+        return (decision.get("id")==batch_catalog.bird_asset_key(species) and decision.get("route")==ROUTE
+            and m.get("schema")=="sea-ledger-peafowl-stage-v1" and m.get("species")==species and m.get("status")=="REVIEW_HOLD"
+            and m.get("source_sha256")==decision.get("source_sha256")==source(reg,species,commit)
+            and m.get("profile_sha256")==profile_sha and m.get("native_runner_sha256")==reg.lane.TARGET43
+            and sorted(x.get("lod") for x in m["rows"])==["mobile","pc"]
+            and producer.get("schema")=="sea-ledger-peafowl-closed-train-candidate-v1" and producer.get("species")==species
+            and producer.get("source_sha256")==m["source_sha256"] and producer.get("profile_sha256")==profile_sha
+            and producer.get("sha256")==a["sha256"]==decision["candidate_sha256"] and producer.get("lod")==row["lod"]
+            and row["receipt_sha256"]==proof["producer_sha256"] and motion["sha256"]==proof["native_log_sha256"] and row["fit_proof_sha256"]==proof["fit_sha256"]
+            and producer.get("joints")==a["joints"]==37 and producer.get("triangles")==a["triangles"] and set(producer.get("clips",[]))==stage.EXPECTED
+            and not a["measured_issues"] and proof.get("native_motion_approval") is False
+            and min(fit["body_source_IoU_side_front"])>=.93 and fit["full_source_IoU_side_front"][0]>=.88 and fit["dorsal_train_IoU"]>=.95 and bool(fit["rest_attachment"])
+            and all(v["vertices_inside_body"]>=3 for v in fit["rest_attachment"].values())
+            and proof.get("motion_classification") in ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_PEAFOWL_METRICS_PASS_DUMMY_RENDER_HOLD")
+            and proof["motion_classification"]==peafowl_motion_classification(motion,proof["native_log_text"])
+            and all(m.get(k) is False and producer.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+    except (ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
+
 def ratite_motion_classification(motion,log):
     """Retain the actual motion measurements, never grant renderer/visual approval.
     Known target4.3 dummy-storage teardown AFTER the complete measured report
@@ -780,7 +866,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             a=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
             reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
             j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
-            if ratite_route(sp) or penguin_route(sp):
+            if ratite_route(sp) or penguin_route(sp) or peafowl_route(sp):
                 selected=[x.get("lod") for x in j.get("outputs",[]) if x.get("sha256")==candidate.get("sha256")]
                 if len(selected)==1 and selected[0] in ("pc","mobile"):selected_lod=selected[0]
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
@@ -789,6 +875,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
             if ratite_route(sp):ratite_receipts(reg,repo,inventory,folder,j,t,candidate)
             if penguin_route(sp):penguin_receipts(reg,repo,inventory,folder,j,t,candidate)
+            if peafowl_route(sp):peafowl_receipts(reg,repo,inventory,folder,j,t,candidate)
             if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source","llama_camelid_source"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
@@ -858,6 +945,9 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    if peafowl_route(sp):
+        decision["peafowl_stage_proof"]=peafowl_proof(reg,folder,job,t,choose(reg,job,t))
+        if not peafowl_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact peafowl native source/fit/train proof HOLD")
     if penguin_route(sp):
         decision["penguin_stage_proof"]=penguin_proof(reg,folder,job,t,choose(reg,job,t))
         if not penguin_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact penguin native source/fit/swim proof HOLD")
@@ -927,6 +1017,7 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    if peafowl_route(sp) and not peafowl_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged peafowl source/fit/train proof changed")
     if penguin_route(sp) and not penguin_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged penguin source/fit/swim proof changed")
     if ratite_route(sp) and not ratite_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged ratite ground-only proof changed")
     binding=marine_card_binding(sp)

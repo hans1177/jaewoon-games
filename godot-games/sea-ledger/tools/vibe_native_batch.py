@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -425,9 +425,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("eider_source","penguin_source"):
+        if receipt.get("recipe_family") in ("eider_source","penguin_source","peafowl_closed_train"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"eider_source":"sea-ledger-eider-stage-v1","penguin_source":"sea-ledger-penguin-stage-v1"}[receipt["recipe_family"]] or data.get("species")!={"eider_source":"eider","penguin_source":"penguin"}[receipt["recipe_family"]]
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"eider_source":"sea-ledger-eider-stage-v1","penguin_source":"sea-ledger-penguin-stage-v1","peafowl_closed_train":"sea-ledger-peafowl-stage-v1"}[receipt["recipe_family"]] or data.get("species")!={"eider_source":"eider","penguin_source":"penguin","peafowl_closed_train":"peafowl"}[receipt["recipe_family"]]
                 or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(r["lod"] for r in data["rows"])!=["mobile","pc"]
                 or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"] if r.get("lod") in ("mobile","pc") and not r.get("artifact_kind"))):
