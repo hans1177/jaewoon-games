@@ -101,7 +101,7 @@ def installed_marine_profiles():
 MARINE_SPECIALISTS=installed_marine_profiles()
 FAMILY_SPECIALISTS.update(MARINE_SPECIALISTS)
 FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
-TRUSTED_LAND_MAKERS=("quadruped_family_stage","equid_family_stage")
+TRUSTED_LAND_MAKERS=("quadruped_family_stage","equid_family_stage","camelid_family_stage")
 def installed_land_profiles():
     routes={}
     for module in TRUSTED_LAND_MAKERS:
@@ -426,9 +426,9 @@ def candidate_records(stage,receipt):
             expected={"flat_ray_family_observed_ventral":"sea-ledger-flat-ray-stage-v1","fusiform":"sea-ledger-fusiform-stage-v1","baleen_family":"sea-ledger-baleen-stage-v1"}[receipt["recipe_family"]]
             if receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or any(data.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("family stage receipt mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):
+        if receipt.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):
             data=native.read_json(p)
-            expected={"quadruped_existing_beast":"sea-ledger-quadruped-family-producer-v1","equid_existing_beast":"sea-ledger-equid-family-producer-v1"}[receipt["recipe_family"]]
+            expected={"quadruped_existing_beast":"sea-ledger-quadruped-family-producer-v1","equid_existing_beast":"sea-ledger-equid-family-producer-v1","camelid_padded_source":"sea-ledger-camelid-source-producer-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or data.get("single_all_device_lod") is not True or data.get("source_texture_embedded") is not True
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))

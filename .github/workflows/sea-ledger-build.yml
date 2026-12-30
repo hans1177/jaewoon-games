@@ -153,6 +153,13 @@ jobs:
             godot-games/sea-ledger/tools/beasts/evidence/equid_mule_fixture_receipt.json
             godot-games/sea-ledger/tools/beasts/equid_family_stage.py
             godot-games/sea-ledger/tools/beasts/equid_family_profiles.json
+            godot-games/sea-ledger/tools/beasts/camelid_family_stage.py
+            godot-games/sea-ledger/tools/beasts/camelid_family_profiles.json
+            godot-games/sea-ledger/tools/beasts/source_surface_sliver_repair.py
+            godot-games/sea-ledger/tools/beasts/camelid_source_probe.py
+            godot-games/sea-ledger/tools/beasts/camelid_source_hold_profiles.json
+            godot-games/sea-ledger/tools/beasts/evidence/camel_padded_source_observation.json
+            godot-games/sea-ledger/tools/beasts/evidence/camel_source_surface_sliver_observation.json
             godot-games/sea-ledger/scripts/port_country.gd
             godot-games/sea-ledger/scripts/port_traffic.gd
             godot-games/sea-ledger/tools/beasts/quadruped_family_stage.py
@@ -286,7 +293,7 @@ jobs:
             # Existing waterfowl maker requirements, preserving the common
             # native-source numpy/scipy/Pillow identity for all other jobs.
             extra=(xatlas==0.0.11 fast-simplification==0.2.0 scikit-image==0.26.0)
-          elif jq -e 'any(.decisions[]?; .status == "PENDING" and (.recipe_family == "quadruped_existing_beast" or .recipe_family == "equid_existing_beast"))' "$RUNNER_TEMP/vibe-source-pending-summary.json" >/dev/null; then
+          elif jq -e 'any(.decisions[]?; .status == "PENDING" and (.recipe_family == "quadruped_existing_beast" or .recipe_family == "equid_existing_beast" or .recipe_family == "camelid_padded_source"))' "$RUNNER_TEMP/vibe-source-pending-summary.json" >/dev/null; then
             extra=(fast-simplification==0.2.0 scikit-image==0.26.0)
           fi
           python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0 "${extra[@]}"
