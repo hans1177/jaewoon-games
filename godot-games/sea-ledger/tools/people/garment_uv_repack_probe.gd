@@ -13,9 +13,9 @@ func actor(path:String)->Node:
 func first(node:Node,type:String)->Node:
  var a=node.find_children("*",type,true,false)
  return a[0] if not a.is_empty() else null
-func apron(node:Node)->MeshInstance3D:
+func apron(node:Node,piece:String)->MeshInstance3D:
  for x in node.find_children("*","MeshInstance3D",true,false):
-  if x.name=="apron_long":return x
+  if x.name==piece:return x
  return null
 func binds(mi:MeshInstance3D)->String:
  var data=[]
@@ -31,6 +31,10 @@ func poses(sk:Skeleton3D,ap:AnimationPlayer,clip:String,phase:float)->String:
  return digest(data)
 func run():
  var args=OS.get_cmdline_user_args()
+ var role:String=args[4] if args.size()>4 else "m_cooper"
+ if role not in ["m_cooper","f_fishwife"]:quit(2);return
+ var piece:String="apron" if role=="f_fishwife" else "apron_long"
+ var sex:String="f" if role=="f_fishwife" else "m"
  var left=actor(args[0])
  var right=actor(args[1])
  if left==null or right==null:quit(2);return
@@ -41,8 +45,8 @@ func run():
  var rs:Skeleton3D=first(right,"Skeleton3D")
  var la:AnimationPlayer=first(left,"AnimationPlayer")
  var ra:AnimationPlayer=first(right,"AnimationPlayer")
- var lm=apron(left)
- var rm=apron(right)
+ var lm=apron(left,piece)
+ var rm=apron(right,piece)
  if ls==null or rs==null or la==null or ra==null or lm==null or rm==null:quit(3);return
  if ls.get_bone_count()!=69 or rs.get_bone_count()!=69 or binds(lm)!=binds(rm):quit(4);return
  var a=lm.mesh.surface_get_arrays(0)
@@ -55,12 +59,12 @@ func run():
  if digest(a[Mesh.ARRAY_TEX_UV])==digest(b[Mesh.ARRAY_TEX_UV]):quit(6);return
  var mat=ShaderMaterial.new()
  mat.shader=load("res://shaders/cloth.gdshader")
- mat.set_shader_parameter("tint",Color(.20,.11,.055))
- mat.set_shader_parameter("uvs",.8)
+ mat.set_shader_parameter("tint",Color(.34,.32,.27) if role=="f_fishwife" else Color(.20,.11,.055))
+ mat.set_shader_parameter("uvs",2.0 if role=="f_fishwife" else .8)
  mat.set_shader_parameter("wear",1.0)
  mat.set_shader_parameter("bake_uv",Vector4(0,0,1,1))
  for pair in [["dif","tex"],["nor","nor"],["rou","rou"]]:
-  var im=Image.load_from_file(args[2]+"/bake_apron_long_m_"+pair[0]+".jpg")
+  var im=Image.load_from_file(args[2]+"/bake_"+piece+"_"+sex+"_"+pair[0]+".jpg")
   if im==null or im.get_width()!=512 or im.get_height()!=512:quit(7);return
   mat.set_shader_parameter(pair[1],ImageTexture.create_from_image(im))
  rm.material_override=mat
