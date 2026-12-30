@@ -21,6 +21,8 @@ def durable_cap(species):return CAP_MIB.get(species,16)*1024*1024
 BLOB=re.compile(r"^vibe-native-blob-([0-9a-f]{64})\.(glb|json|log|png|jpg)$")
 TERMINAL=re.compile(r"^vibe-native-v2-[0-9a-f]{64}\.json$")
 CATEGORY_TERMINAL=re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
+ROLE_TEXTURE_TERMINAL=re.compile(r"^vibe-native-role-[0-9a-f]{64}\.json$")
+COMPACT_UV_TERMINAL=re.compile(r"^vibe-native-uv-[0-9a-f]{64}\.json$")
 VISUAL_TERMINAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
 MOTION_TERMINAL=re.compile(r"^vibe-native-motion-[0-9a-f]{64}\.json$")
 EXPERIENCE_BACKFILL=re.compile(r"^vibe-correction-experience-[0-9a-f]{64}-[0-9a-f]{64}\.json$")
@@ -30,7 +32,7 @@ SHA=re.compile(r"^[0-9a-f]{40}$")
 SOURCE_CHANGE=re.compile(r"^godot-games/sea-ledger/tools/(birds|fish|beasts)/references/[a-z][a-z0-9_]{0,79}_(?:reference|dorsal_corrected_v2|dorsal_front_corrected_v1|ventral_reference)(?:\.png|\.png\.receipt\.json|\.receipt\.json|_receipt\.json)$")
 RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py",
- "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_goods_container_adapter.py","tools/vibe_role_outfit_stage.py","tools/vibe_outfit_stage.py","tools/people/role_fabric_profile.py","tools/people/active_garment_female_sailor.py","scripts/human.gd","assets/people/human_m.glb","assets/people/human_f.glb","assets/people/tex/fab_wool_dif.jpg","assets/people/tex/fab_wool_nor.jpg","assets/people/tex/fab_wool_rou.jpg","tools/people/ref/active_garment_bake/roles/m_farmer_reference.png","tools/people/ref/active_garment_bake/roles/m_farmer_reference.png.receipt.json","tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png","tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png.receipt.json","tools/goods3d/container_profile.py","tools/goods3d/whale_oil_closed_container_proof.json","tools/goods3d/references/whale_oil_side_rear_top_reference.png","tools/goods3d/references/whale_oil_side_rear_top_reference.png.receipt.json","assets/goods3d_glb/whale_oil.glb","assets/goods3d_glb/whale_oil.json","tools/vibe_active_stage.py",
+ "tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","tools/vibe_goods_adapter.py","tools/vibe_goods_container_adapter.py","tools/vibe_role_outfit_stage.py","tools/vibe_uv_repack_stage.py","tools/people/garment_uv_repack.py","tools/people/garment_uv_repack_probe.gd","tools/people/fishwife_apron_compact_uv_proof.json","assets/people/tex/fab_linen_dif.jpg","assets/people/tex/fab_linen_nor.jpg","assets/people/tex/fab_linen_rou.jpg","tools/vibe_outfit_stage.py","tools/people/role_fabric_profile.py","tools/people/active_garment_female_sailor.py","scripts/human.gd","assets/people/human_m.glb","assets/people/human_f.glb","assets/people/tex/fab_wool_dif.jpg","assets/people/tex/fab_wool_nor.jpg","assets/people/tex/fab_wool_rou.jpg","tools/people/ref/active_garment_bake/roles/m_farmer_reference.png","tools/people/ref/active_garment_bake/roles/m_farmer_reference.png.receipt.json","tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png","tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png.receipt.json","tools/goods3d/container_profile.py","tools/goods3d/whale_oil_closed_container_proof.json","tools/goods3d/references/whale_oil_side_rear_top_reference.png","tools/goods3d/references/whale_oil_side_rear_top_reference.png.receipt.json","assets/goods3d_glb/whale_oil.glb","assets/goods3d_glb/whale_oil.json","tools/vibe_active_stage.py",
  "tools/goods3d/cargo_material_profile.py","ASSET_SOURCES.md","data/ports.json","data/goods3d.json","scripts/good_icon.gd",
  "assets/goods3d_glb/apple.glb","assets/goods3d_glb/apple.json","assets/goods3d_glb/potato.glb","assets/goods3d_glb/potato.json",
  "assets/goods3d_glb/milk.glb","assets/goods3d_glb/milk.json","assets/goods3d_glb/gum_arabic.glb","assets/goods3d_glb/gum_arabic.json",
@@ -304,7 +306,7 @@ def release_inventory(repo):
     assets={}
     for line in raw.splitlines():
         item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
+        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or ROLE_TEXTURE_TERMINAL.fullmatch(item.get("name","")) or COMPACT_UV_TERMINAL.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
             if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
             assets[item["name"]]=item
     return assets

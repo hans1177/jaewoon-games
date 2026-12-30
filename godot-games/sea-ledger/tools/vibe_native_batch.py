@@ -309,6 +309,9 @@ def job_key(job,jobpath,source_commit):
             key.update(active_receipt_sha256=actual,source_commit=source_commit)
     elif kind=="active_fish":
         key.update(active_fish_identity(job,jobpath,source_commit))
+    elif kind=="compact_role_uv":
+        import vibe_uv_repack_stage as uv
+        key.update(uv.identity(job,source_commit))
     elif kind=="role_outfit_profile":
         import vibe_role_outfit_stage as role
         key.update(role.identity(job,source_commit))
@@ -389,6 +392,9 @@ def event_receipt(base,event):
     return p.parent,r
 
 def candidate_records(stage,receipt):
+    if receipt.get("recipe_family")=="compact_role_uv":
+        import vibe_uv_repack_stage as uv
+        return uv.manifest_records(stage,receipt)
     if receipt.get("recipe_family")=="role_outfit_profile":
         import vibe_role_outfit_stage as role
         return role.manifest_records(stage,receipt)
@@ -695,6 +701,9 @@ def worker(item,source_commit,timeout):
         elif key["kind"]=="goods_container_profile":
             import vibe_goods_container_adapter as container
             container.run(job,jobpath,out,report,key,timeout)
+        elif key["kind"]=="compact_role_uv":
+            import vibe_uv_repack_stage as uv
+            uv.run(job,out,report,key,timeout)
         elif key["kind"]=="role_outfit_profile":
             import vibe_role_outfit_stage as role
             role.run(job,out,report,key,timeout)
