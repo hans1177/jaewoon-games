@@ -1,0 +1,87 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "tern",
+  "reference": "tern_complete_views_reference.png",
+  "reference_sha256": "11044bbd8e850536d67e7c8f33868d7d100e6f0d3c96cb986e40a89da07619ba",
+  "reference_git_blob": "e2c5c4bb9850d03567e683f617596b2025f1d3eb",
+  "bytes": 1068288,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen original supplemental render conditioned on exact previous Godot original; not a resized/cropped original; no external or Roblox source; model/version/seed not asserted.",
+    "taxon": "Sterna hirundo adult representative, broad game tern key",
+    "existing_game_species": "zoo_tern",
+    "parent_reference": "godot-games/sea-ledger/tools/birds/references/tern_reference.png",
+    "parent_source_sha256": "d87beb3cb7a884143ad3d2a256b2c2c536da1064844777012e1dfecfe9bb6158",
+    "parent_git_blob": "ac8c0b705939d9db539049f80411e5cfe75c2ca9",
+    "parent_commit": "65d36b0a2667fd46d581aa29eec2d7adee7816b1"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "COMPLETE_VIEW_SUPPLEMENT_SOURCE_HOLD",
+    "coordinates": "Measured conservative xyxy half-open at max channel difference >8 from median peripheral RGB [99,98,98]; regional crop side x0–1000 y0–450, front x1000–1536 y0–450, dorsal y450–1024. No source pixel changes.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          157,
+          64,
+          919,
+          432
+        ]
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1075,
+          65,
+          1289,
+          436
+        ]
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          283,
+          459,
+          1250,
+          951
+        ]
+      }
+    ],
+    "dorsal_frame_margin_px": {
+      "left": 283,
+      "right": 286,
+      "bottom": 73
+    },
+    "dorsal_bbox_threshold12": [
+      283,
+      460,
+      1250,
+      950
+    ],
+    "dorsal_bbox_threshold25": [
+      284,
+      460,
+      1250,
+      950
+    ],
+    "limit": "All dorsal wingtips and tail visually complete. Standing side/front and flight dorsal are different articulated poses; source proportions and registration still require existing family maker compatibility, not proven by frame margin."
+  },
+  "visual_observation": "Same adult black cap/red black-tipped bill/gray pointed wings/deep white fork tail. Thumbnails not used as source. Original reference and original receipt unchanged; supplemental identity persisted separately.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
