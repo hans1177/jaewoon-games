@@ -20,38 +20,39 @@ import vibe_native_source_lane as lane
 SCHEMA = "sea-ledger-vibe-category-terminal-v1"
 NAME = re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
 CAP = 8 * 1024 * 1024
+STATIC_GOODS={"goods_feather_profile":("feathers","feather","source_feather_depth_proof"),"goods_vanilla_bundle_profile":("vanilla","vanilla-bundle","source_vanilla_bundle_contact_proof"),"goods_clove_cluster_profile":("cloves","clove","source_clove_cluster_depth_proof")}
 
 
 def terminal_name(row):
-    return "vibe-native-category-" + (row["slot_scope_sha256"] if row.get("kind")=="goods_feather_profile" else row["key"]) + ".json"
+    return "vibe-native-category-" + (row["slot_scope_sha256"] if row.get("kind") in STATIC_GOODS else row["key"]) + ".json"
 
 
 def valid(row, record):
     kind=row.get("kind","goods_profile")
     good=row.get("good",row.get("species","gum_arabic"))
-    allowed=(kind=="goods_profile" and good=="gum_arabic") or (kind=="goods_container_profile" and good=="whale_oil") or (kind=="goods_feather_profile" and good=="feathers")
+    allowed=(kind=="goods_profile" and good=="gum_arabic") or (kind=="goods_container_profile" and good=="whale_oil") or (kind in STATIC_GOODS and good==STATIC_GOODS[kind][0])
     if (not allowed or record.get("schema")!=SCHEMA or record.get("kind")!=kind
         or record.get("good")!=good or record.get("status")!="REVIEW_HOLD"
         or any(record.get(k)!=row.get(k) for k in ("runtime_sha256","runtime_path","slot_scope_sha256"))
-        or (kind!="goods_feather_profile" and record.get("key")!=row.get("key")) or not re.fullmatch(r"[0-9a-f]{64}",record.get("key",""))
+        or (kind not in STATIC_GOODS and record.get("key")!=row.get("key")) or not re.fullmatch(r"[0-9a-f]{64}",record.get("key",""))
         or any(record.get(k) is not False for k in ("visual_approval","production_activation","native_render_verified"))):
         return False
     files=record.get("artifacts",[])
     required=["candidate","job_receipt","profile_receipt"]
     hashes=[record.get("candidate_sha256")]
-    if kind in ("goods_container_profile","goods_feather_profile"):
+    if kind in ("goods_container_profile",*STATIC_GOODS):
         if (record.get("geometry_unchanged") is not False or any(record.get(k)!=row.get(k) for k in ("source_reference_sha256","source_receipt_sha256"))
             or not all(re.fullmatch(r"[0-9a-f]{64}",record.get(k,"")) for k in ("candidate_sha256","mobile_candidate_sha256","source_reference_sha256","source_receipt_sha256"))):
             return False
         required=["candidate","candidate_mobile","job_receipt","profile_receipt"]
         hashes.append(record["mobile_candidate_sha256"])
         if hashes[0]==hashes[1]:return False
-        if kind=="goods_feather_profile":
+        if kind in STATIC_GOODS:
             if record.get("target_43_sha256")!=row.get("target_43_sha256") or record.get("target_43_sha256")!=lane.TARGET43 or not re.fullmatch(r"[0-9a-f]{64}",record.get("static_import_proof_sha256","")):return False
             required=sorted(required+["static_import_receipt","native_import_pc","native_import_mobile"])
             if not any(f.get("kind")=="static_import_receipt" and f.get("sha256")==record["static_import_proof_sha256"] for f in files):return False
     return (len(files)==len(required) and sorted(f.get("kind","") for f in files)==required
-        and (kind not in ("goods_container_profile","goods_feather_profile") or all(any(f["kind"]==k and f["sha256"]==h for f in files) for k,h in zip(("candidate","candidate_mobile"),hashes)))
+        and (kind not in ("goods_container_profile",*STATIC_GOODS) or all(any(f["kind"]==k and f["sha256"]==h for f in files) for k,h in zip(("candidate","candidate_mobile"),hashes)))
         and lane.manifest_valid({**record,"candidate_sha256s":hashes}) and sum(f["bytes"] for f in files)<=CAP)
 
 
@@ -222,42 +223,61 @@ def run(out, repo):
         os.environ.update(secrets)
     queued = [r for r in plan["rows"] if r["status"] == "QUEUED_ATTEMPT_ONLY"]
     result = {"discovery": plan["rows"], "production_activation": False}
-    if len(queued)!=1 or (queued[0]["kind"],queued[0]["good"]) not in (("goods_profile","gum_arabic"),("goods_container_profile","whale_oil"),("goods_feather_profile","feathers")):
+    if len(queued)!=1 or (queued[0]["kind"],queued[0]["good"]) not in (("goods_profile","gum_arabic"),("goods_container_profile","whale_oil"),*((k,v[0]) for k,v in STATIC_GOODS.items())):
         return retain_roles(out,repo,commit,result)
     row = queued[0]
     assets = lane.release_inventory(repo)
     prior = check_prior(row, assets, repo)
+    discovery_dir=out/"discovery"
+    # One genuinely new static attempt at most. A verified immutable persisted
+    # predecessor must not block a different independent goods source.
+    retained_scopes=set()
+    last_prior=None
+    while prior and prior["status"]=="SKIP_PERSISTED_EXACT_CATEGORY" and row["kind"] in STATIC_GOODS:
+        if row["slot_scope_sha256"] in retained_scopes or len(retained_scopes)>=len(STATIC_GOODS):
+            return {**result,**prior}
+        retained_scopes.add(row["slot_scope_sha256"]);last_prior=prior
+        discovery_dir=out/("discovery-after-"+str(len(retained_scopes)))
+        secrets = {k: os.environ.pop(k) for k in ("GH_TOKEN", "GITHUB_TOKEN") if k in os.environ}
+        try:plan=goods_queue.discover(discovery_dir,commit,frozenset(retained_scopes))
+        finally:os.environ.update(secrets)
+        result={"discovery":plan["rows"],"production_activation":False}
+        queued=[r for r in plan["rows"] if r["status"]=="QUEUED_ATTEMPT_ONLY"]
+        if not queued:return {**result,**last_prior}
+        if len(queued)!=1 or queued[0]["kind"] not in STATIC_GOODS or queued[0]["good"]!=STATIC_GOODS[queued[0]["kind"]][0]:
+            return {**result,**last_prior}
+        row=queued[0];prior=check_prior(row,assets,repo)
     if prior:
-        return {**result, **prior}
+        return {**result,**last_prior,"next_category_status":prior["status"]} if last_prior else {**result, **prior}
     # Never disclose the workflow token to local producer or its subprocesses.
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
     raw = subprocess.check_output([sys.executable, str(native.GAME / "tools/vibe_native_batch.py"),
-        "--queue", str(out / "discovery/queue.json"), "--history-dir", str(out / "history"),
+        "--queue", str(discovery_dir/"queue.json"), "--history-dir", str(out / "history"),
         "--workers", "1", "--timeout", "150"], env=env, timeout=180)
     summary = json.loads(raw)
     completed = [e for e in summary.get("results", []) if e.get("event") == "completed" and e.get("key") == row["key"]]
     if len(completed) != 1:
-        return {**result, "status": "HOLD_NO_EXACT_CATEGORY_COMPLETION"}
+        return {**result,**last_prior,"next_category_status":"HOLD_NO_EXACT_CATEGORY_COMPLETION"} if last_prior else {**result, "status": "HOLD_NO_EXACT_CATEGORY_COMPLETION"}
     event = completed[0]
     stage, report = batch.event_receipt(out / "history", event)
     if (report.get("source_commit") != commit or report.get("recipe_family") != row["kind"]
         or report.get("canonical_good") != row["good"] or report.get("status") != "REVIEW_HOLD"
         or any(report.get(k) != row.get(k) for k in ("runtime_path", "runtime_sha256", "slot_scope_sha256"))
         or not batch.reusable_artifacts(stage, report)):
-        return {**result, "status": "HOLD_CATEGORY_OUTPUT_NOT_VERIFIED", "reason": str(report.get("reason", ""))[:260]}
+        return {**result,**last_prior,"next_category_status":"HOLD_CATEGORY_OUTPUT_NOT_VERIFIED"} if last_prior else {**result, "status": "HOLD_CATEGORY_OUTPUT_NOT_VERIFIED", "reason": str(report.get("reason", ""))[:260]}
     outputs=report.get("outputs",[])
     kind=row["kind"];extra={}
     if kind=="goods_profile":
         if len(outputs)!=1 or outputs[0].get("geometry_unchanged") is not True:raise ValueError("exact material-only category output required")
         candidate=outputs[0];selected=[(candidate,"candidate")]
-    elif kind=="goods_feather_profile":
+    elif kind in STATIC_GOODS:
         models=[x for x in outputs if x.get("lod") in ("pc","mobile") and not x.get("artifact_kind")]
-        if (len(models)!=2 or sorted(x["lod"] for x in models)!=["mobile","pc"] or any(x.get("geometry_unchanged") is not False or x.get("source_feather_depth_proof") is not True for x in models)
-            or any(report.get(k)!=row.get(k) for k in ("source_reference_sha256","source_receipt_sha256"))):raise ValueError("exact geometry-changing feather output required")
+        if (len(models)!=2 or sorted(x["lod"] for x in models)!=["mobile","pc"] or any(x.get("geometry_unchanged") is not False or x.get(STATIC_GOODS[kind][2]) is not True for x in models)
+            or any(report.get(k)!=row.get(k) for k in ("source_reference_sha256","source_receipt_sha256"))):raise ValueError("exact geometry-changing static goods output required")
         candidate=next(x for x in models if x["lod"]=="pc");mobile=next(x for x in models if x["lod"]=="mobile")
         selected=[(candidate,"candidate"),(mobile,"candidate_mobile")]
         sp=batch.resolved_file(stage,report["static_import_proof"]);static=native.read_json(sp)
-        if native.digest(sp)!=report["static_import_proof_sha256"] or static.get("schema")!="sea-ledger-feather-static-import-proof-v1" or static.get("target_43_sha256")!=lane.TARGET43:raise ValueError("exact feather 4.3 static proof changed")
+        if native.digest(sp)!=report["static_import_proof_sha256"] or static.get("schema")!="sea-ledger-"+STATIC_GOODS[kind][1]+"-static-import-proof-v1" or static.get("target_43_sha256")!=lane.TARGET43:raise ValueError("exact static goods 4.3 proof changed")
         extra={"geometry_unchanged":False,"mobile_candidate_sha256":mobile["sha256"],"source_reference_sha256":row["source_reference_sha256"],"source_receipt_sha256":row["source_receipt_sha256"],"target_43_sha256":row["target_43_sha256"],"static_import_proof_sha256":report["static_import_proof_sha256"]}
     else:
         if (len(outputs)!=2 or sorted(x.get("lod") for x in outputs)!=["mobile","pc"] or any(x.get("geometry_unchanged") is not False or x.get("source_closed_container_proof") is not True for x in outputs)
@@ -272,11 +292,11 @@ def run(out, repo):
     fields=[(Path(event["job_receipt"]).name,event["job_receipt_sha256"],"job_receipt"),
             (report["stage_manifest"],report["stage_manifest_sha256"],"profile_receipt")]
     fields.extend((x["candidate"],x["sha256"],role) for x,role in selected)
-    if kind=="goods_feather_profile":
+    if kind in STATIC_GOODS:
         fields.append((report["static_import_proof"],report["static_import_proof_sha256"],"static_import_receipt"))
         for v in static["rows"]:
             model=next(x for x in models if x["lod"]==v["lod"]);probe=v["native"]
-            if v["candidate_sha256"]!=model["sha256"] or probe.get("status")!=model["native_import_status"] or not probe.get("artifact") or not probe.get("sha256"):raise ValueError("exact feather native import proof absent")
+            if v["candidate_sha256"]!=model["sha256"] or probe.get("status")!=model["native_import_status"] or not probe.get("artifact") or not probe.get("sha256"):raise ValueError("exact static goods native import proof absent")
             fields.append((str(Path(report["static_import_proof"]).parent/probe["artifact"]),probe["sha256"],"native_import_"+v["lod"]))
     artifacts=[lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,role,rel)
                for rel,sha,role in fields]

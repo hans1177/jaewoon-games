@@ -59,7 +59,7 @@ def validate(stage,row,obs):
 def native_import(exe,stage,path,actual,lod):
  if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE","native_render_verified":False}
  log=stage/("native_import_"+lod+".log")
- try:r=subprocess.run([str(exe),"--headless","--path",str(stage),"--script",str(native.GAME/PROBE),"--",str(path)],capture_output=True,text=True,timeout=70)
+ try:r=subprocess.run([str(exe),"--headless","--audio-driver","Dummy","--path",str(stage),"--script",str(native.GAME/PROBE),"--",str(path)],capture_output=True,text=True,timeout=70)
  except subprocess.SubprocessError as e:return {"status":"HOLD_NATIVE_IMPORT_ERROR","reason":str(e)[:160],"native_render_verified":False}
  log.write_text(r.stdout+"\n"+r.stderr);rows=[json.loads(x) for x in r.stdout.splitlines() if x.startswith("{")];m=rows[0] if len(rows)==1 else {}
  good=(r.returncode==0 and m.get("pass") is True and m.get("triangles")==actual["triangles"] and m.get("mesh_instances")==5 and m.get("normal_surfaces")==5 and m.get("uv_surfaces")==5 and m.get("materials")==5 and m.get("albedo_surfaces")==5 and not any("ERROR:" in x or "WARNING:" in x for x in r.stderr.splitlines()))
