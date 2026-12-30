@@ -186,32 +186,58 @@ def feather_static_log_ok(row,log,expected):
     except (ValueError,TypeError,KeyError):return False
 
 def feather_proof_ok(reg,commit,candidate,decision):
+    def refused(code,**fields):
+        print("Feather retained proof HOLD: "+json.dumps({"reason":code,**fields},sort_keys=True),file=sys.stderr)
+        return False
     try:
         adapter,identity=feather_identity(reg,commit)
         if (decision.get("recipe_family")!=adapter.KIND or decision.get("geometry_unchanged") is not False
             or decision.get("source_sha256")!=identity["runtime_sha256"]
-            or any(decision.get(k)!=identity[k] for k in ("slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256"))):return False
+            or any(decision.get(k)!=identity[k] for k in ("slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256"))):return refused("EXACT_IDENTITY")
         obs=reg.native.read_json(reg.committed(adapter.OBSERVATION,commit))
         texts={}
         for key in ("profile_receipt","static_import_proof","native_import_pc","native_import_mobile"):
             s=decision[key+"_text"];raw=s.encode()
-            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=decision[key+"_sha256"]:return False
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=decision[key+"_sha256"]:return refused("RETAINED_DIGEST",artifact=key)
             texts[key]=s
         m=json.loads(texts["profile_receipt"]);proof=json.loads(texts["static_import_proof"])
         if (decision["profile_receipt_sha256"]!=obs["manifest_sha256"] or m.get("schema")!="sea-ledger-feather-source-stage-v1" or m.get("profile")!=adapter.PROFILE
             or (m["runtime_sha256"],m["source_sha256"],m["source_receipt_sha256"])!=(identity["runtime_sha256"],identity["source_reference_sha256"],identity["source_receipt_sha256"])
             or proof.get("schema")!="sea-ledger-feather-static-import-proof-v1" or proof.get("target_43_sha256")!=reg.lane.TARGET43
-            or any(m.get(k) is not False or proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):return False
+            or any(m.get(k) is not False or proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):return refused("MANIFEST_OR_PROOF_IDENTITY")
         variants={x["lod"]:x for x in m["rows"]};observed={x["lod"]:x for x in obs["rows"]};probes={x["lod"]:x for x in proof["rows"]}
-        if set(variants)!=set(observed) or set(variants)!=set(probes) or set(variants)!={"pc","mobile"} or any(len(rows)!=2 for rows in (m["rows"],obs["rows"],proof["rows"])):return False
+        if set(variants)!=set(observed) or set(variants)!=set(probes) or set(variants)!={"pc","mobile"} or any(len(rows)!=2 for rows in (m["rows"],obs["rows"],proof["rows"])):return refused("LOD_SCHEMA")
+        native_ok=True
         for lod in ("pc","mobile"):
             x=variants[lod];o=observed[lod];v=probes[lod];log=texts["native_import_"+lod]
             if (x["sha256"]!=o["sha256"] or x["triangles"]!=o["triangles"] or v["candidate_sha256"]!=x["sha256"] or v["depth"]!=o["sampled_depth_proof"]
-                or v["native"]["sha256"]!=decision["native_import_"+lod+"_sha256"] or not feather_static_log_ok(v,log,x)):return False
-        if variants["pc"]["sha256"]!=decision["candidate_sha256"] or variants["mobile"]["sha256"]!=decision["retained_mobile_candidate_sha256"]:return False
+                or v["native"]["sha256"]!=decision["native_import_"+lod+"_sha256"]):return refused("EXACT_LOD_DEPTH_OR_HASH",lod=lod)
+            if not feather_static_log_ok(v,log,x):
+                p=v["native"];metrics=p.get("metrics") or {};lines=log.splitlines()
+                expected={"triangles":x["triangles"],"mesh_instances":4,"normal_surfaces":4,"uv_surfaces":2,"materials":4,"albedo_surfaces":2}
+                errors=[line.strip() for line in lines if "ERROR:" in line or "WARNING:" in line]
+                known_dummy='ERROR: Parameter "m" is null.'
+                known_site="mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)"
+                status=p.get("status")
+                parsed_metrics=[json.loads(line) for line in lines if line.startswith("{")]
+                native_ok=False
+                refused("NATIVE_STATIC_IMPORT",lod=lod,
+                    status=status if status in ("NATIVE43_STATIC_IMPORT_PASS","HOLD_NATIVE_IMPORT","HOLD_NATIVE_IMPORT_ERROR","HOLD_TARGET43_UNAVAILABLE") else "UNRECOGNIZED",
+                    official_header=bool(lines and lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8")),
+                    metric_engine43=str(metrics.get("engine","")).startswith("4.3"),
+                    metric_pass=metrics.get("pass") is True,
+                    exact_log_metrics=parsed_metrics==[metrics],
+                    metric_match={k:metrics.get(k)==value for k,value in expected.items()},
+                    native_render_false=p.get("native_render_verified") is False,
+                    error_warning_count=len(errors),
+                    exact_known_dummy_count=errors.count(known_dummy),
+                    exact_known_dummy_site_count=sum(known_site in line for line in lines),
+                    report_precedes_known_dummy=any(line.startswith("{") and known_dummy in later for i,line in enumerate(lines) for later in lines[i+1:]))
+        if not native_ok:return False
+        if variants["pc"]["sha256"]!=decision["candidate_sha256"] or variants["mobile"]["sha256"]!=decision["retained_mobile_candidate_sha256"]:return refused("CANDIDATE_LOD_HASH")
         _,actual,_=adapter.validate(candidate.parent,{**variants["pc"],"candidate":candidate.name},obs)
-        return actual["sha256"]==decision["candidate_sha256"] and actual["sha256"]==reg.sha(candidate)
-    except (ImportError,ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
+        return (actual["sha256"]==decision["candidate_sha256"] and actual["sha256"]==reg.sha(candidate)) or refused("ACTUAL_STATIC_CANDIDATE_HASH")
+    except (ImportError,ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError) as exc:return refused("CHECK_EXCEPTION",exception=type(exc).__name__)
 
 def feather_decision(reg,j,folder,commit):
     import vibe_category_source_lane as category
