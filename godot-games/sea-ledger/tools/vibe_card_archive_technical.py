@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One exact archived card-art batch: technical conversion only.
+"""New exact archived card-art intake: bounded technical conversion only.
 
 Run only in the existing native_source main push job. The exact source archive
 is already retained in this repository. No provider, image generation, source
@@ -25,18 +25,26 @@ REPO="hans1177/jaewoon-games"
 REPO_ID="1354643037"
 OWNER_ID="229349415"
 WORKFLOW=".github/workflows/sea-ledger-build.yml"
-ARCHIVE="a7350980146586c8c33b8fb06e9eae289b8df66a"
-ARCHIVE_BRANCH="dot/archive-americas-relic-five-20261230"
 PENDING_SCHEMA="sea-ledger-card-archive-pending-v1"
 PROOF_SCHEMA="sea-ledger-card-archive-technical-v1"
-ORIGIN_REPORT="ImageGen original reported by the delegated creation task; exact Git bytes archived; no authenticated provider receipt or signed original-rights claim"
 SHA=re.compile(r"[a-f0-9]{40}\Z")
-IDS={
-    "am_emerald_colombia":("385400638cc62545f50206b9c442763451902201",3153896),
-    "am_gold_nugget_am":("a739be32f405dcf43026c273552a610012fc7c92",3131859),
-    "am_jade_maya":("9af43a60a6b609ab4d2c0b43de38714dfd3405dd",2919680),
-    "am_pearl_carib":("7b42db0e92e15d0ee3c16047b7311be80a444a01",3295257),
-    "am_pottery_native":("6abd4f87c714ee30e3b8dba43e1298002dc1c532",3313906),
+CARD_ID=re.compile(r"[a-z][a-z0-9_]{0,100}\Z")
+ARCHIVE_BRANCH=re.compile(r"dot/archive-[a-z0-9-]{1,110}\Z")
+ORIGIN_REPORTS={
+    "ImageGen original reported by the delegated creation task; exact Git bytes archived; no authenticated provider receipt or signed original-rights claim",
+    "Original ImageGen output generated directly in this task; exact Git bytes archived; no authenticated provider receipt or signed original-rights claim",
+}
+ADAPTER=PFX+"tools/vibe_card_archive_technical.py"
+SIDE_PREFIX=PFX+"tools/cardart/references/"
+SIDE_SUFFIX="_reference.receipt.json"
+MAX_BATCH=5
+# One migration of the three already-added pending rows, not the previously
+# converted five. A future adapter edit cannot trigger this migration again.
+LEGACY_ADAPTER="095234e2c217ff6dd81e6703ecb6947a509b804b"
+BOOTSTRAP={
+    "am_feather_cloak":"2580cfc3b2591c55eb3c570b2e11fce44b46d97d",
+    "am_ship_bell":"57ddae45fec42a015880bc92a016c0e1e129239b",
+    "am_wampum":"fc2aaa7aca9c9ba191dd58319587634444029002",
 }
 MAX_TOTAL_RAW=20*1024*1024
 MAX_IMAGE_PIXELS=4*1024*1024
@@ -51,14 +59,56 @@ def git_blob(data):return hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+da
 def source_path(card):return PFX+"tools/cardart/references/"+card+"_reference.png"
 def sidecar_path(card):return PFX+"tools/cardart/references/"+card+"_reference.receipt.json"
 def live_path(card):return PFX+"assets/cards/"+card+".webp"
-def declared_pending(card,blob,size):
-    return {"schema":PENDING_SCHEMA,"card_id":card,"archive_commit":ARCHIVE,
-            "archive_branch":ARCHIVE_BRANCH,"archive_repo":REPO,"source_path":source_path(card),
-            "source_git_blob":blob,"source_bytes":size,"origin_report":ORIGIN_REPORT,
-            "provider_receipt_authenticated":False,"owner_signed_original_claim":False,
-            "rights_independently_verified":False,"source_sha256":None,
-            "status":"ARCHIVE_PENDING_TECHNICAL_AND_ORIGIN_REVIEW",
-            "visual_approval":False,"production_activation":False}
+def validated_pending(card,reported):
+    if not isinstance(reported,dict):raise ValueError("EXACT_PENDING_ARCHIVE_RECEIPT_HOLD")
+    fields={"schema","card_id","archive_commit","archive_branch","archive_repo","source_path",
+            "source_git_blob","source_bytes","origin_report","provider_receipt_authenticated",
+            "owner_signed_original_claim","rights_independently_verified","source_sha256",
+            "status","visual_approval","production_activation"}
+    if set(reported)!=fields or not CARD_ID.fullmatch(card):
+        raise ValueError("EXACT_PENDING_ARCHIVE_RECEIPT_HOLD")
+    if (reported["schema"]!=PENDING_SCHEMA or reported["card_id"]!=card
+        or reported["archive_repo"]!=REPO or reported["source_path"]!=source_path(card)
+        or not isinstance(reported["archive_commit"],str) or not SHA.fullmatch(reported["archive_commit"])
+        or not isinstance(reported["archive_branch"],str) or not ARCHIVE_BRANCH.fullmatch(reported["archive_branch"])
+        or not isinstance(reported["source_git_blob"],str) or not SHA.fullmatch(reported["source_git_blob"])
+        or type(reported["source_bytes"]) is not int or not 0<reported["source_bytes"]<=MAX_TOTAL_RAW
+        or not isinstance(reported["origin_report"],str) or reported["origin_report"] not in ORIGIN_REPORTS
+        or reported["source_sha256"] is not None
+        or reported["status"]!="ARCHIVE_PENDING_TECHNICAL_AND_ORIGIN_REVIEW"
+        or any(reported[k] is not False for k in ("provider_receipt_authenticated","owner_signed_original_claim",
+                                                  "rights_independently_verified","visual_approval","production_activation"))):
+        raise ValueError("EXACT_PENDING_ARCHIVE_RECEIPT_HOLD")
+    return reported
+
+def newly_added_cards(deadline,before,workflow_head):
+    if not isinstance(before,str) or not SHA.fullmatch(before) or before=="0"*40:
+        raise ValueError("EXACT_PUSH_DIFF_HOLD")
+    if git(deadline,"cat-file","-t",before,allow_missing=True)!=b"commit\n":
+        git(deadline,"fetch","--no-tags","--depth=1","--no-recurse-submodules","origin",before)
+        if git(deadline,"rev-parse","FETCH_HEAD").decode().strip()!=before:
+            raise ValueError("EXACT_PUSH_DIFF_HOLD")
+    # Git pathspec is fixed; no caller-selected URL, path or executable content.
+    raw=git(deadline,"diff","--name-only","-z","--diff-filter=A",before,workflow_head,
+            "--",":(glob)"+SIDE_PREFIX+"*"+SIDE_SUFFIX)
+    if raw and not raw.endswith(b"\0"):raise ValueError("EXACT_PUSH_DIFF_HOLD")
+    ids={}
+    for row in raw.split(b"\0")[:-1]:
+        path=row.decode("utf-8")
+        if not path.startswith(SIDE_PREFIX) or not path.endswith(SIDE_SUFFIX):
+            raise ValueError("EXACT_PUSH_DIFF_HOLD")
+        card=path[len(SIDE_PREFIX):-len(SIDE_SUFFIX)]
+        if not CARD_ID.fullmatch(card) or card in ids or tree_blob(deadline,before,path):
+            raise ValueError("EXACT_PUSH_DIFF_HOLD")
+        ids[card]=tree_blob(deadline,workflow_head,path)
+    if tree_blob(deadline,before,ADAPTER)==LEGACY_ADAPTER and tree_blob(deadline,workflow_head,ADAPTER)!=LEGACY_ADAPTER:
+        for card,blob in BOOTSTRAP.items():
+            if tree_blob(deadline,workflow_head,sidecar_path(card))!=blob:
+                raise ValueError("EXACT_PENDING_ARCHIVE_RECEIPT_HOLD")
+            ids[card]=blob
+    if len(ids)>MAX_BATCH or any(not blob for blob in ids.values()):
+        raise ValueError("EXACT_ARCHIVE_BATCH_SIZE_HOLD")
+    return ids
 
 def exact_json(data):
     def pairs(items):
@@ -177,48 +227,48 @@ def actual_context(deadline,out):
         raise ValueError("CURRENT_ADAPTER_IDENTITY_HOLD")
     return head,latest
 
-def exact_plan(deadline,head):
+def exact_plan(deadline,head,workflow_head,before):
     cards=exact_json(git(deadline,"show",head+":"+PFX+"data/explore.json"))["cards"]
     if not isinstance(cards,dict):raise ValueError("CANONICAL_EXPLORE_CARDS_HOLD")
     rows=[];pending=[]
-    for card,(blob,size) in sorted(IDS.items()):
+    for card,pending_blob in sorted(newly_added_cards(deadline,before,workflow_head).items()):
         canonical=cards.get(card)
         if not isinstance(canonical,dict) or not all(isinstance(canonical.get(k),str) and canonical[k] for k in ("name","description","field")):
             raise ValueError("CANONICAL_CARD_ID_HOLD")
-        # Exact full tree check, never infer absence from sparse checkout.
         if tree_blob(deadline,head,live_path(card)) or tree_blob(deadline,head,source_path(card)):
             rows.append({"card_id":card,"status":"SKIP_CURRENT_CARD_OR_SOURCE_PRESENT"})
             continue
-        pending_blob=tree_blob(deadline,head,sidecar_path(card))
-        reported=exact_json(read_blob(deadline,pending_blob,8192)) if pending_blob else None
-        if reported!=declared_pending(card,blob,size):
+        if tree_blob(deadline,head,sidecar_path(card))!=pending_blob:
             raise ValueError("EXACT_PENDING_ARCHIVE_RECEIPT_HOLD")
-        pending.append((card,blob,size,pending_blob,canonical))
-    if sum(r[2] for r in pending)>MAX_TOTAL_RAW:raise ValueError("EXACT_ARCHIVE_BATCH_SIZE_HOLD")
+        reported=validated_pending(card,exact_json(read_blob(deadline,pending_blob,8192)))
+        pending.append((card,reported,pending_blob,canonical))
+    if sum(r[1]["source_bytes"] for r in pending)>MAX_TOTAL_RAW:
+        raise ValueError("EXACT_ARCHIVE_BATCH_SIZE_HOLD")
     return rows,pending
 
-def fetch_exact_archive(deadline):
-    # Only this existing same-repository immutable commit; never checkout or
-    # execute code from the archive. No token is passed to subprocesses.
-    kind=git(deadline,"cat-file","-t",ARCHIVE,allow_missing=True)
+def fetch_exact_archive(deadline,archive):
+    # Same repository immutable commit only; never checkout or execute its code.
+    if not SHA.fullmatch(archive):raise ValueError("EXACT_ARCHIVE_COMMIT_HOLD")
+    kind=git(deadline,"cat-file","-t",archive,allow_missing=True)
     if kind!=b"commit\n":
-        git(deadline,"fetch","--no-tags","--depth=1","--no-recurse-submodules","origin",ARCHIVE)
-        if git(deadline,"rev-parse","FETCH_HEAD").decode().strip()!=ARCHIVE:raise ValueError("EXACT_ARCHIVE_FETCH_HEAD_HOLD")
-    if git(deadline,"cat-file","-t",ARCHIVE)!=b"commit\n":raise ValueError("EXACT_ARCHIVE_COMMIT_HOLD")
+        git(deadline,"fetch","--no-tags","--depth=1","--no-recurse-submodules","origin",archive)
+        if git(deadline,"rev-parse","FETCH_HEAD").decode().strip()!=archive:raise ValueError("EXACT_ARCHIVE_FETCH_HEAD_HOLD")
+    if git(deadline,"cat-file","-t",archive)!=b"commit\n":raise ValueError("EXACT_ARCHIVE_COMMIT_HOLD")
 
-def run(out):
+def run(out,before):
     deadline=time.monotonic()+DEADLINE_SECONDS
     workflow_head,head=actual_context(deadline,out)
-    rows,pending=exact_plan(deadline,head)
-    if pending:
-        fetch_exact_archive(deadline)
-        # Verify immutable exact source membership/bytes before any technical output.
-        for card,blob,size,_,_ in pending:
-            if tree_blob(deadline,ARCHIVE,source_path(card))!=blob:
-                raise ValueError("EXACT_ARCHIVE_PATH_BLOB_HOLD")
+    rows,pending=exact_plan(deadline,head,workflow_head,before)
+    archives=sorted({r[1]["archive_commit"] for r in pending})
+    for archive in archives:fetch_exact_archive(deadline,archive)
+    # Validate exact immutable membership before any technical output.
+    for card,reported,_,_ in pending:
+        if tree_blob(deadline,reported["archive_commit"],source_path(card))!=reported["source_git_blob"]:
+            raise ValueError("EXACT_ARCHIVE_PATH_BLOB_HOLD")
     out.mkdir(mode=0o700)
     ready=0
-    for card,blob,size,pending_blob,canonical in pending:
+    for card,reported,pending_blob,canonical in pending:
+        blob,size=reported["source_git_blob"],reported["source_bytes"]
         try:
             raw=read_blob(deadline,blob,size,size)
             from PIL import Image
@@ -233,8 +283,8 @@ def run(out):
             rows.append({"card_id":card,"status":"TECHNICAL_ARCHIVE_HOLD","reason":code if code in safe_codes else "SOURCE_DECODE_OR_READ_HOLD"})
             continue
         name=card+"__technical_review.webp"
-        receipt={**declared_pending(card,blob,size),"schema":PROOF_SCHEMA,"status":"TECHNICAL_FORMAT_PASSED_VISUAL_AND_ORIGIN_HOLD",
-                 "raw_archive_commit_verified":ARCHIVE,"pending_receipt_git_blob":pending_blob,"checked_main":head,"workflow_head":workflow_head,
+        receipt={**reported,"schema":PROOF_SCHEMA,"status":"TECHNICAL_FORMAT_PASSED_VISUAL_AND_ORIGIN_HOLD",
+                 "raw_archive_commit_verified":reported["archive_commit"],"pending_receipt_git_blob":pending_blob,"checked_main":head,"workflow_head":workflow_head,
                  "canonical_card_record_sha256":sha256(encoded(canonical)),"candidate_name":name,"source_sha256":proof["raw_sha256"],
                  "format_proof":proof,"exposure_verified":False,"semantic_verified":False,
                  "visual_approval":False,"production_activation":False}
@@ -244,18 +294,18 @@ def run(out):
         rows.append({"card_id":card,"status":receipt["status"],"source_sha256":proof["raw_sha256"],
                      "candidate_sha256":proof["card_sha256"],"raw_wh":proof["raw_wh"],"card_wh":proof["card_wh"]})
         ready+=1
-    summary={"schema":PROOF_SCHEMA,"archive_commit":ARCHIVE,"checked_main":head,"workflow_head":workflow_head,"ready":ready,"rows":rows,
+    summary={"schema":PROOF_SCHEMA,"archive_commit":archives[0] if len(archives)==1 else None,"archive_commits":archives,"checked_main":head,"workflow_head":workflow_head,"ready":ready,"rows":rows,
              "visual_approval":False,"production_activation":False}
     with (out/"summary.json").open("xb") as f:f.write(encoded(summary))
     return summary
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
-    try:result=run(a.out)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--out",type=Path,required=True);p.add_argument("--before",required=True);a=p.parse_args()
+    try:result=run(a.out,a.before)
     except (ValueError,KeyError,TypeError,OSError,ImportError,subprocess.SubprocessError) as e:
         known={"EXISTING_NATIVE_MAIN_PUSH_ONLY","EXACT_REPO_HEAD_MISMATCH","LOCAL_REVIEW_SCOPE_REFUSED",
                "EXECUTING_ADAPTER_BYTES_HOLD","CURRENT_ADAPTER_IDENTITY_HOLD","EXACT_PENDING_ARCHIVE_RECEIPT_HOLD",
-               "CANONICAL_EXPLORE_CARDS_HOLD","CANONICAL_CARD_ID_HOLD","EXACT_ARCHIVE_BATCH_SIZE_HOLD",
+               "CANONICAL_EXPLORE_CARDS_HOLD","CANONICAL_CARD_ID_HOLD","EXACT_ARCHIVE_BATCH_SIZE_HOLD","EXACT_PUSH_DIFF_HOLD",
                "EXACT_ARCHIVE_FETCH_HEAD_HOLD","EXACT_ARCHIVE_COMMIT_HOLD","EXACT_ARCHIVE_PATH_BLOB_HOLD",
                "EXACT_GIT_COMMAND_HOLD","EXACT_GIT_BLOB_SIZE_MISMATCH","EXACT_GIT_BYTES_MISMATCH","TECHNICAL_JOB_BUDGET_EXHAUSTED"}
         code=str(e) if isinstance(e,ValueError) else ""
