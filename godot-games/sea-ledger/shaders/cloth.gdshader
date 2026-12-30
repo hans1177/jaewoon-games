@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // 몸에 붙는 옷감(윗옷·바지·띠·모자·장화). 자락은 cloth_sway
 #include "res://shaders/cloth_wear.gdshaderinc"
+#include "res://shaders/mare_character_style.gdshaderinc"
 uniform sampler2D tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D own : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -24,13 +25,13 @@ void fragment() {
 	vec3 ground_tint = mix(tint, thread_tint, brocade_k * rmap.g * 0.72);
 	vec4 w = worn(texture(tex, u).rgb * ground_tint * gain, rmap.r * rough, UV);
 	float compression = fold_k * max(rmap.g * fold_tension.x, rmap.b * fold_tension.y);
-	ALBEDO = w.rgb * (1.0 - 0.035 * compression);
-	ROUGHNESS = clamp(w.a + 0.035 * compression, 0.0, 1.0);
+	ALBEDO = mare_toon_color(w.rgb * (1.0 - 0.035 * compression), 1.22, abs(dot(NORMAL, VIEW)));
+	ROUGHNESS = clamp(w.a + 0.035 * compression + mare_visual_toon * 0.04, 0.0, 1.0);
 	vec3 n = texture(nor, u).rgb;
 	if (own_k > 0.5) { vec3 o = texture(own, UV).rgb; n = vec3(o.xy + (n.xy - 0.5) * 0.45, o.z); }
 	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = 1.1 * (1.0 + 0.30 * compression);
-	SPECULAR = 0.3;
+	NORMAL_MAP_DEPTH = mix(1.1, 0.88, mare_visual_toon) * (1.0 + 0.30 * compression);
+	SPECULAR = mix(0.3, 0.24, mare_visual_toon);
 	RIM = rim;
 	RIM_TINT = 0.8;
 }

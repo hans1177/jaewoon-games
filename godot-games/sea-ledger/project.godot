@@ -43,6 +43,12 @@ textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=2
 environment/defaults/default_clear_color=Color(0.55, 0.68, 0.8, 1)
 
+[shader_globals]
+mare_visual_toon={
+"type": "float",
+"value": 1.0
+}
+
 [internationalization]
 
 locale/include_text_server_data=true

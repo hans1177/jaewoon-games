@@ -2,6 +2,7 @@ extends Control
 ## 그림 설정 창: 네 가지 가운데 고르면 바로 바뀐다. 시작 화면·항구 메뉴에서 연다
 const Q = preload("res://scripts/quiet.gd")
 var row: HBoxContainer
+var style_row: HBoxContainer
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -31,6 +32,10 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 8 if nar else 14)
 	v.add_child(row)
 	_fill()
+	style_row = HBoxContainer.new()
+	style_row.add_theme_constant_override("separation", 8 if nar else 14)
+	v.add_child(style_row)
+	_fill_style()
 	v.add_child(_lab(L.t("GF_AUTO"), 12 if nar else 16))
 	await get_tree().process_frame
 	p.reset_size()
@@ -78,3 +83,21 @@ func _fill() -> void:
 			Sfx.play("confirm", -2.0)
 			_fill())
 		row.add_child(b)
+
+# Reuse the existing graphics panel; keep choice independent of quality.
+func _fill_style() -> void:
+	for c in style_row.get_children():
+		style_row.remove_child(c)
+		c.queue_free()
+	var nar := UISkin.small()
+	var label := _lab(L.t("GF_ART_STYLE"), 15 if nar else 20)
+	style_row.add_child(label)
+	for k in ["cartoon", "realistic"]:
+		var active: bool = Q.art_style() == k
+		var b := UISkin.button(L.t("GF_ART_" + k.to_upper()), "gold" if active else "paper", Vector2(128, 38) if nar else Vector2(160, 44))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func():
+			Q.set_art_style(k)
+			Sfx.play("confirm", -2.0)
+			_fill_style())
+		style_row.add_child(b)

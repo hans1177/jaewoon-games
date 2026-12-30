@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://shaders/cloth_wear.gdshaderinc"
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 옷자락: 허리에서 멀수록 몸의 움직임을 늦게 따라오고, 옷감이 가벼울수록 물결친다(뼈 없이 폰에서도 가볍게)
 uniform sampler2D tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
@@ -38,11 +39,11 @@ void fragment() {
 	vec3 rmap = texture(rou, u).rgb;
 	vec3 ground_tint = mix(tint, thread_tint, brocade_k * rmap.g * 0.72);
 	vec4 w = worn(texture(tex, u).rgb * ground_tint * mix(1.25, 1.0, art), mix(rmap.r, 0.86, art), UV);
-	ALBEDO = w.rgb;
+	ALBEDO = mare_toon_color(w.rgb, 1.22, abs(dot(NORMAL, VIEW)));
 	NORMAL_MAP = texture(nor, u).rgb;
-	NORMAL_MAP_DEPTH = 1.1;
-	ROUGHNESS = w.a;
-	SPECULAR = 0.3;
+	NORMAL_MAP_DEPTH = mix(1.1, 0.88, mare_visual_toon);
+	ROUGHNESS = mix(w.a, min(w.a + 0.04, 1.0), mare_visual_toon);
+	SPECULAR = mix(0.3, 0.24, mare_visual_toon);
 	RIM = rim;
 	RIM_TINT = 0.8;
 }
