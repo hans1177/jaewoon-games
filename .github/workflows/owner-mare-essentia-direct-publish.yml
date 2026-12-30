@@ -60,6 +60,8 @@ jobs:
   # [배포 간격] 자동 게시(push·등록기 호출·정시)는 마지막 성공 게시 후 60분이 지나야 하고, 정시 실행은 main 이 바뀐 경우만.
   # 롤백이나 대상 지정 수동 게시는 기다리지 않는다. 밀린 변경은 다음 정시(매시 41분)에 한 번에 게시된다.
   gate:
+    # Owner 2026-12-28: no Mare Roblox publish while Godot is active; preserve old deployments.
+    if: ${{ vars.MARE_ROBLOX_RESUME_AFTER_20261228 == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
