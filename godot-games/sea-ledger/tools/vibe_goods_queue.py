@@ -14,6 +14,8 @@ import vibe_goods_container_adapter as container
 import vibe_goods_feather_adapter as feather
 import vibe_goods_vanilla_bundle_adapter as vanilla
 import vibe_goods_clove_cluster_adapter as cloves
+import vibe_goods_specimen_tray_adapter as tray
+import vibe_goods_jewelry_relief_adapter as jewelry
 import hashlib,re
 import vibe_native_batch as batch
 import vibe_native_job as native
@@ -63,7 +65,7 @@ def discover(out: Path, source_commit: str, retained_scopes=frozenset()):
         raise ValueError("source commit is not exact checkout HEAD")
     out.mkdir(parents=True, exist_ok=False)
     rows, jobs = [], []
-    for adapter,good in [(goods,g) for g in sorted(goods.GOODS)]+[(container,g) for g in sorted(container.GOODS)]+[(feather,g) for g in sorted(feather.GOODS)]+[(vanilla,g) for g in sorted(vanilla.GOODS)]+[(cloves,g) for g in sorted(cloves.GOODS)]:
+    for adapter,good in [(goods,g) for g in sorted(goods.GOODS)]+[(container,g) for g in sorted(container.GOODS)]+[(feather,g) for g in sorted(feather.GOODS)]+[(vanilla,g) for g in sorted(vanilla.GOODS)]+[(cloves,g) for g in sorted(cloves.GOODS)]+[(tray,g) for g in sorted(tray.GOODS)]+[(jewelry,g) for g in sorted(jewelry.GOODS)]:
         row = {"good": good, "kind": adapter.KIND, "production_activation": False,
                "visual_approval": False}
         job = {"schema": native.SCHEMA, "platform": "godot",
@@ -82,20 +84,20 @@ def discover(out: Path, source_commit: str, retained_scopes=frozenset()):
                        slot_scope_sha256=scope["slot_scope_sha256"])
             if scope.get("profile") is None:
                 row.update(status="NO_CHANGE", reason="NO_EXACT_INSTALLED_REPAIR_PROFILE")
-            elif (adapter is goods and good=="gum_arabic" and scope["profile"]==goods.PROFILE) or (adapter is container and good in container.GOODS and scope["profile"]==container.PROFILE) or (adapter in (feather,vanilla,cloves) and good in adapter.GOODS and scope["profile"]==adapter.PROFILE):
-                if adapter in (container,feather,vanilla,cloves):
+            elif (adapter is goods and good=="gum_arabic" and scope["profile"]==goods.PROFILE) or (adapter is container and good in container.GOODS and scope["profile"]==container.PROFILE) or (adapter in (feather,vanilla,cloves,tray,jewelry) and good in adapter.GOODS and scope["profile"]==adapter.PROFILE):
+                if adapter in (container,feather,vanilla,cloves,tray,jewelry):
                     row.update(source_reference_sha256=scope["source_reference_sha256"],source_receipt_sha256=scope["source_receipt_sha256"])
-                if adapter in (feather,vanilla,cloves):row["target_43_sha256"]=scope.get("target_43_sha256")
+                if adapter in (feather,vanilla,cloves,tray,jewelry):row["target_43_sha256"]=scope.get("target_43_sha256")
                 prior=registered_state(good,scope,source_commit)
                 if prior:row.update(prior)
-                elif adapter in (feather,vanilla,cloves) and scope.get("target_43_sha256")!=native.TURKEY_TARGET43_SHA:row.update(status="HOLD",reason="EXACT_TARGET43_UNAVAILABLE_NO_ATTEMPT")
-                elif adapter in (feather,vanilla,cloves) and scope["slot_scope_sha256"] in retained_scopes:row.update(status="SKIP_PERSISTED_EXACT_CATEGORY",reason="verified prior static category marker retained")
+                elif adapter in (feather,vanilla,cloves,tray,jewelry) and scope.get("target_43_sha256")!=native.TURKEY_TARGET43_SHA:row.update(status="HOLD",reason="EXACT_TARGET43_UNAVAILABLE_NO_ATTEMPT")
+                elif adapter in (feather,vanilla,cloves,tray,jewelry) and scope["slot_scope_sha256"] in retained_scopes:row.update(status="SKIP_PERSISTED_EXACT_CATEGORY",reason="verified prior static category marker retained")
                 elif jobs:row.update(status="DEFERRED",reason="ONE_EXISTING_CATEGORY_ATTEMPT_PER_RUN")
                 else:
                     with path.open("x", encoding="utf-8") as f:
                         json.dump(job, f, sort_keys=True, separators=(",", ":"))
                     jobs.append({"job": name})
-                    row.update(status="QUEUED_ATTEMPT_ONLY", reason="EXACT_EXISTING_CARGO_PROFILE" if adapter is goods else ("EXACT_SOURCE_FEATHER_PROFILE" if adapter is feather else "EXACT_SOURCE_VANILLA_BUNDLE_PROFILE" if adapter is vanilla else "EXACT_SOURCE_CLOVE_CLUSTER_PROFILE" if adapter is cloves else "EXACT_SOURCE_CLOSED_CONTAINER_PROFILE"))
+                    row.update(status="QUEUED_ATTEMPT_ONLY", reason="EXACT_EXISTING_CARGO_PROFILE" if adapter is goods else ("EXACT_SOURCE_FEATHER_PROFILE" if adapter is feather else "EXACT_SOURCE_VANILLA_BUNDLE_PROFILE" if adapter is vanilla else "EXACT_SOURCE_CLOVE_CLUSTER_PROFILE" if adapter is cloves else "EXACT_SOURCE_VISUAL_SPECIMEN_TRAY_PROFILE" if adapter is tray else "EXACT_SOURCE_DECORATIVE_JEWELRY_RELIEF_PROFILE" if adapter is jewelry else "EXACT_SOURCE_CLOSED_CONTAINER_PROFILE"))
             else:
                 raise ValueError("unreviewed trade-good recipe; no automatic routing")
         except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as e:

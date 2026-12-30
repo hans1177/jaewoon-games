@@ -20,11 +20,18 @@ import vibe_native_source_lane as lane
 SCHEMA = "sea-ledger-vibe-category-terminal-v1"
 NAME = re.compile(r"^vibe-native-category-[0-9a-f]{64}\.json$")
 CAP = 8 * 1024 * 1024
-STATIC_GOODS={"goods_feather_profile":("feathers","feather","source_feather_depth_proof"),"goods_vanilla_bundle_profile":("vanilla","vanilla-bundle","source_vanilla_bundle_contact_proof"),"goods_clove_cluster_profile":("cloves","clove","source_clove_cluster_depth_proof")}
+STATIC_GOODS={"goods_feather_profile":("feathers","feather","source_feather_depth_proof"),"goods_vanilla_bundle_profile":("vanilla","vanilla-bundle","source_vanilla_bundle_contact_proof"),"goods_clove_cluster_profile":("cloves","clove","source_clove_cluster_depth_proof"),"goods_specimen_tray_profile":("nitrate","specimen-tray","source_specimen_tray_open_support_proof"),"goods_jewelry_relief_profile":("p_jewelry","jewelry-relief","source_jewelry_aperture_proof")}
+JEWELRY_KIND="goods_jewelry_relief_profile"
 
 
 STATIC_HOLD_REASONS={
     "exact observed repeat manifest mismatch":"STATIC_EXACT_MANIFEST_MISMATCH",
+    "actual source stage manifest identity mismatch":"STATIC_EXACT_MANIFEST_MISMATCH",
+    "exact jewelry maker refused input":"STATIC_PRODUCER_REFUSED",
+    "exact specimen_tray maker refused input":"STATIC_PRODUCER_REFUSED",
+    "actual host jewelry topology/budget proof refused":"STATIC_EXACT_CANDIDATE_REFUSED",
+    "actual source fit below proven source quality":"STATIC_SOURCE_CONTACT_PROOF_MISMATCH",
+    "actual source apertures or connection proximity below proven quality":"STATIC_SOURCE_CONTACT_PROOF_MISMATCH",
     "exact static vanilla_bundle candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
     "exact static feather candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
     "exact static clove_cluster candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
@@ -36,7 +43,7 @@ STATIC_HOLD_REASONS={
     "exact existing native dependencies":"STATIC_DEPENDENCIES_CHANGED",
     "source changed during stage":"STATIC_SOURCE_CHANGED",
 }
-STATIC_HOLD_CODES=frozenset(STATIC_HOLD_REASONS.values())|{"STATIC_OTHER_PRODUCER_HOLD","STATIC_UNVERIFIED_REPORT","STATIC_ARTIFACT_HASH_REFUSED","STATIC_STAGE_PROOF_SCHEMA_REFUSED","STATIC_ARTIFACT_CHECK_EXCEPTION"}
+STATIC_HOLD_CODES=frozenset(STATIC_HOLD_REASONS.values())|{"STATIC_OTHER_PRODUCER_HOLD","STATIC_UNVERIFIED_REPORT","STATIC_ARTIFACT_HASH_REFUSED","STATIC_STAGE_PROOF_SCHEMA_REFUSED","STATIC_ARTIFACT_CHECK_EXCEPTION","STATIC_DIRECT_ROUTE_PROOF_MISSING"}
 
 def terminal_name(row):
     return "vibe-native-category-" + (row["slot_scope_sha256"] if row.get("kind") in STATIC_GOODS else row["key"]) + ".json"
@@ -75,6 +82,9 @@ def valid(row, record):
         if kind in STATIC_GOODS:
             if record.get("target_43_sha256")!=row.get("target_43_sha256") or record.get("target_43_sha256")!=lane.TARGET43 or not re.fullmatch(r"[0-9a-f]{64}",record.get("static_import_proof_sha256","")):return False
             required=sorted(required+["static_import_receipt","native_import_pc","native_import_mobile"])
+            if kind==JEWELRY_KIND:
+                required=sorted(required+["native_direct_route"])
+                if record.get("legacy_fallback_alias")!="gem-medium" or not re.fullmatch(r"[0-9a-f]{64}",record.get("native_direct_route_sha256","")) or not any(f.get("kind")=="native_direct_route" and f.get("sha256")==record["native_direct_route_sha256"] for f in files):return False
             if not any(f.get("kind")=="static_import_receipt" and f.get("sha256")==record["static_import_proof_sha256"] for f in files):return False
     return (len(files)==len(required) and sorted(f.get("kind","") for f in files)==required
         and (kind not in ("goods_container_profile",*STATIC_GOODS) or all(any(f["kind"]==k and f["sha256"]==h for f in files) for k,h in zip(("candidate","candidate_mobile"),hashes)))
@@ -352,6 +362,13 @@ def run(out, repo):
         sp=batch.resolved_file(stage,report["static_import_proof"]);static=native.read_json(sp)
         if native.digest(sp)!=report["static_import_proof_sha256"] or static.get("schema")!="sea-ledger-"+STATIC_GOODS[kind][1]+"-static-import-proof-v1" or static.get("target_43_sha256")!=lane.TARGET43:raise ValueError("exact static goods 4.3 proof changed")
         extra={"geometry_unchanged":False,"mobile_candidate_sha256":mobile["sha256"],"source_reference_sha256":row["source_reference_sha256"],"source_receipt_sha256":row["source_receipt_sha256"],"target_43_sha256":row["target_43_sha256"],"static_import_proof_sha256":report["static_import_proof_sha256"]}
+        if kind==JEWELRY_KIND:
+            direct=static.get("direct_route") or {}
+            if (report.get("legacy_fallback_alias")!="gem-medium" or static.get("host_manifest_sha256")!=report["stage_manifest_sha256"]
+                or not direct.get("artifact") or not direct.get("sha256")):
+                hold=retain_static_hold(row,event,stage,report,discovery_dir,out,repo,assets,commit,"STATIC_DIRECT_ROUTE_PROOF_MISSING")
+                return {**result,**last_prior,"next_category_status":hold["status"],"reason_code":hold.get("reason_code")} if last_prior else {**result,**hold}
+            extra.update(legacy_fallback_alias="gem-medium",native_direct_route_sha256=direct["sha256"])
     else:
         if (len(outputs)!=2 or sorted(x.get("lod") for x in outputs)!=["mobile","pc"] or any(x.get("geometry_unchanged") is not False or x.get("source_closed_container_proof") is not True for x in outputs)
             or any(report.get(k)!=row.get(k) for k in ("source_reference_sha256","source_receipt_sha256"))):
@@ -371,6 +388,7 @@ def run(out, repo):
             model=next(x for x in models if x["lod"]==v["lod"]);probe=v["native"]
             if v["candidate_sha256"]!=model["sha256"] or probe.get("status")!=model["native_import_status"] or not probe.get("artifact") or not probe.get("sha256"):raise ValueError("exact static goods native import proof absent")
             fields.append((str(Path(report["static_import_proof"]).parent/probe["artifact"]),probe["sha256"],"native_import_"+v["lod"]))
+        if kind==JEWELRY_KIND:fields.append((str(Path(report["static_import_proof"]).parent/direct["artifact"]),direct["sha256"],"native_direct_route"))
     artifacts=[lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,role,rel)
                for rel,sha,role in fields]
     record={"schema":SCHEMA,"kind":kind,"good":row["good"],"key":row["key"],"runtime_sha256":row["runtime_sha256"],
