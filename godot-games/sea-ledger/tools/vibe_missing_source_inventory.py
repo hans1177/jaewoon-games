@@ -70,7 +70,7 @@ def land_review_key(root, species):
     # canonical review resource (e.g. traffic mule and independent tiger).
     # Never infer a registry key from an unverified raw image filename.
     found=[]
-    for rel in ('tools/beasts/quadruped_family_profiles.json','tools/beasts/equid_family_profiles.json'):
+    for rel in ('tools/beasts/quadruped_family_profiles.json','tools/beasts/equid_family_profiles.json','tools/beasts/camelid_family_profiles.json'):
         p=Path(root)/rel
         if not p.is_file() or p.is_symlink():continue
         try:

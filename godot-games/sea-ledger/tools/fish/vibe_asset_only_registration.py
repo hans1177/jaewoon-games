@@ -299,7 +299,9 @@ def scope(reg,species,commit):
         "data/knowledge.json","data/life.json","assets/animals/zoo_herring_original.glb",raw,receipt]
     if species in FUSIFORM:paths.append("tools/fish/ref/"+species+".png")
     if species in LAND_ROUTES:paths.extend(["scripts/beast.gd","shaders/beast_fur.gdshader"])
-    if species in LAND_ROUTES and batch_catalog.land_custom_receipt(species):paths.extend(["scripts/port_country.gd","scripts/port_traffic.gd","tools/beasts/evidence/equid_mule_fixture_receipt.json"])
+    if species in LAND_ROUTES and batch_catalog.land_custom_receipt(species):
+        paths.extend(["scripts/port_country.gd","scripts/port_traffic.gd"])
+        paths.append("tools/beasts/evidence/camel_source_surface_sliver_observation.json" if species=="camel" else "tools/beasts/evidence/equid_mule_fixture_receipt.json")
     values={r:reg.lane.git("hash-object","--no-filters",str(reg.committed(r,commit))) for r in paths}
     # The exact producer family tree is bound without copying additional files
     # during publishing. An intervening recipe/source change fails closed.
@@ -318,7 +320,7 @@ def choose(reg,job,terminal):
         if len(matches)!=1:raise ValueError("candidate artifact not unique")
         return matches[0]
     ordinary=job.get("outputs",[])
-    if job.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):
+    if job.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):
         variants=[r for r in ordinary if r.get("lod")=="mobile" and str(r.get("candidate","")).endswith(".glb") and not r.get("artifact_kind")]
         if job.get("single_all_device_lod") is not True or job.get("source_texture_embedded") is not True or len(variants)!=1:raise ValueError("exact single legacy quadruped variant required")
         return artifact(variants[0])
@@ -597,6 +599,30 @@ def equid_expected_open(reg,species,commit,m,actual):
         and actual["joints"]==row["joints"] and actual["clips"]==row["clips"]
         and actual["topology"]["welded_boundary_edges"]==112
         and all(obs.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+def camelid_expected_open(reg,species,commit,m,actual):
+    if species!="camel" or batch_catalog.LAND_SPECIALISTS.get(species)!=("beasts","camelid_family_stage"):return False
+    stage=batch_catalog.family_stage(species);p=stage.PROFILES[species]
+    d=reg.native.read_json(reg.committed(p["repair_observation"],commit));repair=m.get("source_sliver_repair",{})
+    obs=d.get("actual_repaired",{});top=actual["topology"]
+    keys=("schema","species","baseline_sha256","candidate_sha256","normalized_source_sha256","source_metadata_sha256","faces_added","body_boundary_before","body_boundary_after","body_nonmanifold_before","body_nonmanifold_after","old_buffer_prefix_byte_identical","all_original_vertex_attributes_preserved","source_side_pixels_changed","orthogonal_projection_pixels_changed_2048")
+    return (d.get("schema")=="sea-ledger-source-surface-sliver-repair-v1" and d.get("species")==species
+        and d.get("source_original_sha256")==m.get("source_sha256")==p["source_sha256"]
+        and m.get("baseline_sha256")==d.get("baseline_sha256")==p["baseline_sha256"]
+        and actual["sha256"]==d.get("candidate_sha256")==p["candidate_sha256"]
+        and m.get("source_skin_sha256")==p["source_skin_sha256"] and m.get("source_metadata_sha256")==p["source_metadata_sha256"]
+        and hashlib.sha256((json.dumps(repair,indent=2)+"\n").encode()).hexdigest()==m.get("source_sliver_repair_sha256")
+        and all(repair.get(k)==d.get(k) for k in keys)
+        and repair.get("body_boundary_before")==6 and repair.get("body_boundary_after")==0
+        and repair.get("old_buffer_prefix_byte_identical") is True and repair.get("all_original_vertex_attributes_preserved") is True
+        and repair.get("source_side_pixels_changed")==0 and repair.get("orthogonal_projection_pixels_changed_2048")==[0,0,0]
+        and obs.get("parts")==p["known_parts"] and obs.get("actual_final_paired_pad_sections")==obs.get("actual_final_paired_pad_total")==36
+        and actual["triangles"]==p["triangles"]==11696 and actual["joints"]==p["joints"]==39
+        and actual["clips"]==p["required_clips"] and top["welded_boundary_edges"]==112
+        and not any(top[k] for k in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals"))
+        and len(top["primitives"])==len(p["known_parts"])
+        and all(q["mesh"]==k["mesh"] and q["triangles"]==k["triangles"] and q["welded_boundary_edges"]==k["boundary"] and not any(q[z] for z in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals")) for q,k in zip(top["primitives"],p["known_parts"]))
+        and all(d.get(k) is False and repair.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+
 def quadruped_alias_required(m):
     rows=m.get("rows",[])
     return len(rows)==1 and {"sit","sit_loop"}.issubset(rows[0].get("clips",[]))
@@ -613,18 +639,19 @@ def quadruped_proof_ok(reg,species,commit,candidate,decision):
             original_sha=alias["before_sha256"];expected_clips=["sit_rest_loop" if x=="sit_loop" else x for x in expected_clips]
         stage=batch_catalog.family_stage(species);motion=m.get("native_motion_proof") or {};metric=motion.get("metrics") or {}
         equid=m.get("schema")=="sea-ledger-equid-family-producer-v1"
+        camelid=m.get("schema")=="sea-ledger-camelid-source-producer-v1"
         repair=m.get("body_index_repair",{})
         if repair.get("status")=="NO_BODY_REPAIR_NEEDED" and (repair.get("removed_opposite_duplicate_pairs")!=[] or repair.get("filled_micro_triangle_loops")!=[]):return False
-        open_proof=(equid_expected_open(reg,species,commit,m,actual) if equid else (m.get("intended_open_nonbody_proof") is True and stage.intended_open_layout(species,m["source_sha256"],actual,repair,m["source_skin_sha256"])))
+        open_proof=(camelid_expected_open(reg,species,commit,m,actual) if camelid else equid_expected_open(reg,species,commit,m,actual) if equid else (m.get("intended_open_nonbody_proof") is True and stage.intended_open_layout(species,m["source_sha256"],actual,repair,m["source_skin_sha256"])))
         return (species in LAND_ROUTES and m["species"]==species and decision["id"]==batch_catalog.land_asset_key(species)
-            and decision["route"]==ROUTE and m["schema"] in ("sea-ledger-quadruped-family-producer-v1","sea-ledger-equid-family-producer-v1") and m["status"]=="REVIEW_HOLD"
+            and decision["route"]==ROUTE and m["schema"] in ("sea-ledger-quadruped-family-producer-v1","sea-ledger-equid-family-producer-v1","sea-ledger-camelid-source-producer-v1") and m["status"]=="REVIEW_HOLD"
             and len(m["rows"])==1 and r["lod"]=="mobile" and m["single_all_device_lod"] is True and m["source_texture_embedded"] is True
             and m["source_sha256"]==decision["source_sha256"]==source(reg,species,commit)
             and r["candidate_sha256"]==original_sha and actual["sha256"]==decision["candidate_sha256"] and r["topology"]==actual["topology"]
             and expected_clips==actual["clips"]
             and m["source_skin_sha256"]==embedded_skin_sha(candidate)
             and open_proof
-            and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in (("NATIVE43_MOTION_METRICS_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD") if equid else ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD"))
+            and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in (("NATIVE43_MOTION_METRICS_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD") if equid or camelid else ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD"))
             and motion.get("exit_code")==0 and metric.get("bones")==actual["joints"] and metric.get("failures")==0
             and len(metric.get("rows",[]))==4 and all(x.get("pass") is True for x in metric["rows"])
             and re.fullmatch(r"[0-9a-f]{64}",motion.get("sha256","")) is not None
@@ -662,7 +689,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
             if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
             if ratite_route(sp):ratite_receipts(reg,repo,inventory,folder,j,t,candidate)
-            if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast"):quadruped_receipt(reg,repo,inventory,folder,j,t)
+            if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
@@ -743,6 +770,9 @@ def stage(reg,j,plan_path,out,commit,registry):
         if reg.sha(mp)!=job["stage_manifest_sha256"] or not any(x["source_artifact"]==job["stage_manifest"] and x["sha256"]==reg.sha(mp) for x in t["artifacts"]):raise ValueError("exact quadruped manifest changed")
         if not any(x["sha256"]==m["source_skin_sha256"] and x["source_artifact"].endswith("/legacy/"+sp+"_skin.jpg") for x in t["artifacts"]):raise ValueError("exact legacy side texture proof absent")
         if not any(x["sha256"]==m["native_motion_proof"]["sha256"] and x["source_artifact"]==str(Path(job["stage_manifest"]).parent/m["native_motion_proof"]["artifact"]) for x in t["artifacts"]):raise ValueError("exact 4.3 quadruped motion proof absent")
+        if sp=="camel" and job.get("recipe_family")=="camelid_padded_source":
+            required=[(str(Path(job["stage_manifest"]).parent/"source_sliver_repair.json"),m["source_sliver_repair_sha256"]),(str(Path(job["stage_manifest"]).parent/"baseline/camel_original.glb"),m["baseline_sha256"])]
+            if any(not any(x["source_artifact"]==rel and x["sha256"]==sha for x in t["artifacts"]) for rel,sha in required):raise ValueError("exact camel baseline/repair proof absent")
         decision["quadruped_stage_proof"]={"manifest_sha256":reg.sha(mp),"manifest_json":mp.read_text(),"single_all_device_lod":True,"visual_approval":False,"motion_approval":False}
         if not quadruped_proof_ok(reg,sp,commit,p,decision):raise ValueError("quadruped exact source/body/expected open parts or target4.3 metrics HOLD")
         if quadruped_alias_required(m):
