@@ -1,0 +1,187 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('QAAutoIntro', true) return 'QAAutoIntro on'",
+  "label": "originFixtureAutoIntro"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "savedVoyageNewVoyage",
+  "optional": true,
+  "timeoutMs": 85000,
+  "code": "-- On a saved expedition, open the native \"새 항해\" setup. Fresh sessions already have a country grid.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal deadline=os.clock()+55\nrepeat\n local title=pg:FindFirstChild(\"TitleBackdrop\")\n local panel=title and title:FindFirstChild(\"TitlePanel\")\n if panel and shown(panel) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n  if grid and grid:IsA(\"GuiObject\") and shown(grid) and grid.AbsoluteSize.X>8\n    and step and step.Text==\"① 국가 선택\" and shown(step) then\n   return \"NONE\"\n  end\n  local quick=panel:FindFirstChild(\"TitleQuickActions\",true)\n  if quick then\n   for _,button in quick:GetChildren() do\n    if button:IsA(\"TextButton\") and button.Text==\"새 항해\" and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n     local sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\n     if sf then\n      local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n      sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\n     end\n     local run=game:GetService(\"RunService\")\n     run.RenderStepped:Wait()\n     run.RenderStepped:Wait()\n     assert(button.Parent and shown(button) and button.Text==\"새 항해\",\"QA_SAVED_VOYAGE_TARGET_CHANGED\")\n     local center=button.AbsolutePosition+button.AbsoluteSize/2\n     local vp=workspace.CurrentCamera.ViewportSize\n     assert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_SAVED_VOYAGE_OFFSCREEN\")\n     if sf then\n      local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n      assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_SAVED_VOYAGE_CLIPPED\")\n     end\n     return string.format(\"%d,%d CLICK=새 항해\",math.floor(center.X),math.floor(center.Y))\n    end\n   end\n  end\n end\n task.wait(.5)\nuntil os.clock()>deadline\nerror(\"QA_TITLE_NEITHER_NEW_VOYAGE_NOR_COUNTRY_GRID\")"
+ },
+ {
+  "type": "wait",
+  "ms": 600
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "-- [시작 화면 실제 경로] 통합된 표지의 국가 선택 버튼을 확인한다.\nlocal PG=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nlocal ready=false\nlocal loading=false\nfor _=1,100 do\n  local title=PG:FindFirstChild('TitleBackdrop')\n  local panel=title and title:FindFirstChild('TitlePanel')\n  local root=PG:FindFirstChild('MareEssentiaGui')\n  loading=root and root:FindFirstChild('StartLoading')~=nil\n  if title and title.Enabled and panel and panel.Visible and not loading then\n    for _,button in ipairs(panel:GetDescendants()) do\n      if button:IsA('TextButton') and button.Visible and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then\n        for _,caption in ipairs(button:GetDescendants()) do\n          if caption:IsA('TextLabel') and caption.Text=='영국' then ready=true break end\n        end\n      end\n      if ready then break end\n    end\n  end\n  if ready then break end\n  task.wait(0.5)\nend\nif ready then return 'MARE_TITLE_READY:TitleBackdrop:영국' end\nlocal ui=PG:FindFirstChild('MareEssentiaGui')\nreturn 'MARE_TITLE_NOT_READY_AFTER_50S;LOADING='..tostring(loading)..';CORE='..tostring(RS:GetAttribute('MareCoreStartStage'))..';REMOTE='..tostring(RS:FindFirstChild('GameAction')~=nil)..';CLIENT='..tostring(ui and ui:GetAttribute('StartupStage'))..';ASSETS='..tostring(RS:GetAttribute('MareAssetsReady'))..';PORT='..tostring(RS:GetAttribute('MarePortSceneStage'))..';SCENE='..tostring(ui and ui:GetAttribute('PortSceneLoadState'))",
+  "timeoutMs": 85000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixture_title01",
+  "code": "-- The current native title enters country selection directly.\nlocal pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal grid=assert(panel:FindFirstChild(\"TitleNationGrid\",true),\"QA_TITLE_NATION_GRID_NOT_READY\")\nassert(grid:IsA(\"GuiObject\") and grid.Visible and grid.AbsoluteSize.X>8,\"QA_TITLE_NATION_GRID_NOT_READY\")\nreturn \"QA_TITLE_NATION_GRID_READY\""
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"① 국가 선택\"\nlocal caption=\"영국\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local grid=panel:FindFirstChild(\"TitleNationGrid\",true)\n  if grid then\n   for _,candidate in grid:GetChildren() do\n    if candidate:IsA(\"TextButton\") then\n     for _,label in candidate:GetDescendants() do\n      if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n     end\n    end\n    if button then break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+  "label": "originFixture_titleNationNext"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "originFixture_title02",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"상인 집안\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local candidate=panel:FindFirstChild(\"OriginChoice_merchant\",true)\n  if candidate and candidate:IsA(\"TextButton\") then\n   for _,label in candidate:GetDescendants() do\n    if label:IsA(\"TextLabel\") and label.Text==caption then button=candidate break end\n   end\n  end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\n\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"집안 선택\"\nlocal caption=\"다음 · 출항 확인\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and candidate.Text==caption then button=candidate end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)",
+  "label": "originFixture_titleOriginNext"
+ },
+ {
+  "type": "wait",
+  "ms": 400
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "originFixture_title03",
+  "code": "-- [실제 표지 클릭] 지정 단계와 버튼만 선택한다. 임의 대체 버튼 금지.\nlocal pg=game:GetService(\"Players\").LocalPlayer.PlayerGui\nlocal title=assert(pg:FindFirstChild(\"TitleBackdrop\"),\"QA_TITLE_MISSING\")\nlocal panel=assert(title:FindFirstChild(\"TitlePanel\"),\"QA_TITLE_PANEL_MISSING\")\nlocal function shown(d)\n local node=d\n while node and node~=pg do\n  if node:IsA(\"GuiObject\") and not node.Visible then return false end\n  if node:IsA(\"LayerCollector\") and not node.Enabled then return false end\n  node=node.Parent\n end\n return node==pg\nend\nlocal expected=\"출항 확인\"\nlocal caption=\"출항하기\"\nlocal button\nfor i=1,20 do\n local step=panel:FindFirstChild(\"TitleFirstVoyageStep\",true)\n if step and step.Text==expected and shown(step) then\n  local footer=panel:FindFirstChild(\"TitleActionFooter\")\n  local candidate=footer and footer:FindFirstChild(\"TitlePrimaryAction\")\n  if candidate and candidate:IsA(\"TextButton\") and (candidate.Text==caption or candidate.Text==\"기존 기록 교체 · 출항 확인\") then button=candidate; caption=candidate.Text end\n  if button and shown(button) and button.AbsoluteSize.X>8 and button.AbsoluteSize.Y>8 then break end\n end\n button=nil\n task.wait(0.25)\nend\nassert(button,\"QA_TITLE_TARGET_MISSING:\"..expected..\":\"..caption)\nlocal summary=panel:FindFirstChild(\"TitleSelectedNation\",true)\nassert(summary and string.find(summary.Text,\"영국\",1,true),\"QA_TITLE_NATION_NOT_SELECTED\")\nlocal sf=button:FindFirstAncestorWhichIsA(\"ScrollingFrame\")\nif sf then\n local offset=button.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-(sf.AbsoluteSize.Y-button.AbsoluteSize.Y)/2\n sf.CanvasPosition=Vector2.new(sf.CanvasPosition.X,math.max(0,offset))\nend\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nassert(button.Parent and shown(button),\"QA_TITLE_TARGET_CHANGED:\"..caption)\nlocal center=button.AbsolutePosition+button.AbsoluteSize/2\nlocal vp=workspace.CurrentCamera.ViewportSize\nassert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"QA_TITLE_TARGET_OFFSCREEN:\"..caption)\nif sf then\n local p,s=sf.AbsolutePosition,sf.AbsoluteSize\n assert(center.X>=p.X and center.X<p.X+s.X and center.Y>=p.Y and center.Y<p.Y+s.Y,\"QA_TITLE_TARGET_CLIPPED:\"..caption)\nend\nreturn string.format(\"%d,%d CLICK=%s\",math.floor(center.X),math.floor(center.Y),caption)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureAwaitTitleDeparture",
+  "timeoutMs": 85000,
+  "code": "-- Native departure can be refused and return the saved expedition. Record that separately from a real departure.\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal RS=game:GetService('ReplicatedStorage')\nworkspace:SetAttribute('QAOriginFixtureNativeFailure',nil)\nworkspace:SetAttribute('QAOriginFixtureRecovery',false)\nworkspace:SetAttribute('QAOriginFixtureNativeStatus',nil)\nlocal deadline=os.clock()+55\nrepeat\n local title=pg:FindFirstChild('TitleBackdrop')\n local main=pg:FindFirstChild('MareEssentiaGui')\n if not (title and title.Enabled) and main and main.Enabled then\n  workspace:SetAttribute('QAOriginFixtureNativeStatus','TITLE_HIDDEN')\n  return 'ORIGIN_FIXTURE_NATIVE_DEPARTURE_READY'\n end\n local panel=title and title:FindFirstChild('TitlePanel')\n local quick=panel and panel:FindFirstChild('TitleQuickActions',true)\n if title and title.Enabled and panel and panel.Visible and quick and quick.Visible then\n  for _,button in quick:GetChildren() do\n   if button:IsA('TextButton') and button.Visible and button.Text=='새 항해' then\n    workspace:SetAttribute('QAOriginFixtureNativeStatus','REJECTED_SAVED_TITLE')\n    return 'ORIGIN_FIXTURE_NATIVE_REJECTED_SAVED_TITLE'\n   end\n  end\n end\n task.wait(.5)\nuntil os.clock()>deadline\nerror('ORIGIN_FIXTURE_NATIVE_DEPARTURE_TIMEOUT:'..tostring(RS:GetAttribute('MareCoreStartStage'))..':'..tostring(RS:GetAttribute('MareAssetsReady')))"
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureAutoIntroStop",
+  "timeoutMs": 10000,
+  "code": "workspace:SetAttribute('QAAutoIntro', false) return 'QA_AUTO_INTRO_OFF'"
+ },
+ {
+  "type": "wait",
+  "ms": 5500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureFirstTitleState",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal title=pg:FindFirstChild('TitleBackdrop')\nlocal nativeStatus=workspace:GetAttribute('QAOriginFixtureNativeStatus')\nlocal a=r:InvokeServer('State',{})\nassert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_FIRST_STATE_UNAVAILABLE:'..tostring(a and a.message))\nlocal player=a.view.player\nlocal matched=player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation)\nif not matched or nativeStatus=='REJECTED_SAVED_TITLE' then\n local failure='ORIGIN_FIXTURE_NATIVE_FAILURE expected='..expectedPort..' actual='..tostring(player.portId)..' nation='..tostring(player.nation)..' ui='..tostring(nativeStatus)\n workspace:SetAttribute('QAOriginFixtureNativeFailure',failure)\n workspace:SetAttribute('QAOriginFixtureStage','nativeWrongPort')\n print(failure)\n return failure\nend\nassert(not (title and title.Enabled),'ORIGIN_FIXTURE_TITLE_STILL_VISIBLE')\nlocal c=remember(a)\nreturn 'TITLE_VOYAGE england step='..tostring(c.step)..' portrait='..tostring(c.portrait)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureFirstRecovery",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nif workspace:GetAttribute('QAOriginFixtureStage')~='nativeWrongPort' then return 'ORIGIN_FIXTURE_NATIVE_RECOVERY_NOT_NEEDED' end\nassert(game:GetService('RunService'):IsStudio(),'ORIGIN_FIXTURE_RECOVERY_STUDIO_ONLY')\nassert(type(workspace:GetAttribute('QAOriginFixtureNativeFailure'))=='string','ORIGIN_FIXTURE_NO_VERIFIED_NATIVE_FAILURE')\n-- Native route was attempted but did not reach its promised country; the existing lab restart\n-- is explicitly a recovery to finish visual QA, never a successful native title result.\nlocal c=remember(r:InvokeServer('NewGame',{nationId=nation,restart=true,origin='merchant'}))\nassert(c.step=='name','ORIGIN_FIXTURE_RECOVERY_WRONG_STAGE:'..tostring(c.step))\nworkspace:SetAttribute('QAOriginFixtureRecovery',true)\nreturn 'ORIGIN_FIXTURE_STUDIO_RECOVERY_ONLY '..expectedPort..' nativeFailure='..tostring(workspace:GetAttribute('QAOriginFixtureNativeFailure'))"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureName_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAOriginFixtureStage')\nif prior~='name' then assert(prior=='companion' or prior=='portrait' or prior=='done','ORIGIN_FIXTURE_STAGE_NAME:'..tostring(prior)); return 'INTRO_NAME_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroName',{name='QA선장'}))\nassert(c.step~='name','ORIGIN_FIXTURE_NAME_NOT_ADVANCED')\nreturn 'INTRO_NAME '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureCompanion_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal prior=workspace:GetAttribute('QAOriginFixtureStage')\nif prior~='companion' then assert(prior=='portrait' or prior=='done','ORIGIN_FIXTURE_STAGE_COMPANION:'..tostring(prior)); return 'INTRO_COMPANION_SKIP '..tostring(prior) end\nlocal c=remember(r:InvokeServer('IntroCompanion',{deferCompanion=workspace:GetAttribute('QAOriginFixtureCompanionFull')==true}))\nassert(c.step~='companion','ORIGIN_FIXTURE_COMPANION_NOT_ADVANCED')\nreturn 'INTRO_COMPANION '..tostring(c.step)"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixturePortrait_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:01\"\nlocal prior=workspace:GetAttribute('QAOriginFixtureStage')\nlocal saved=workspace:GetAttribute('QAOriginFixturePortrait')\nlocal c\nif prior=='portrait' then\n c=remember(r:InvokeServer('IntroPortrait',{portrait=target}))\nelseif prior=='done' then\n if saved==target then return 'INTRO_PORTRAIT_ALREADY '..target end\n assert(type(saved)=='string','ORIGIN_FIXTURE_NO_AUTO_PORTRAIT')\n c=remember(r:InvokeServer('CaptainPortraitChange',{previous=saved,portrait=target}))\nelse error('ORIGIN_FIXTURE_STAGE_PORTRAIT:'..tostring(prior)) end\nassert(c.step=='done' and c.portrait==target,'ORIGIN_FIXTURE_PORTRAIT_MISMATCH:'..tostring(c.portrait))\nreturn 'INTRO_PORTRAIT '..target"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureState_england",
+  "timeoutMs": 85000,
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction')\nlocal nation=\"england\"\nlocal P=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('Ports'))\nlocal expected=assert(P.Nations[nation],'ORIGIN_FIXTURE_BAD_NATION')\nlocal E=require(game:GetService('ReplicatedStorage'):WaitForChild('Shared'):WaitForChild('PortEras'))\nlocal expectedPort=E.startPortFor(expected,1517)\nlocal function remember(a)\n assert(a and a.ok and a.view and a.view.player and a.view.captain,'ORIGIN_FIXTURE_REPLY:'..tostring(a and a.message))\n local player,c=a.view.player,a.view.captain\n assert(player.portId==expectedPort and (player.nation==expected.name or player.nationId==nation),'ORIGIN_FIXTURE_WRONG_PORT:'..tostring(player.portId)..':'..tostring(player.nation))\n workspace:SetAttribute('QAOriginFixtureStage',c.step)\n workspace:SetAttribute('QAOriginFixturePortrait',c.portrait)\n workspace:SetAttribute('QAOriginFixtureCompanionFull',c.companion and c.companion.full==true or false)\n return c\nend\nlocal target=\"hv2:england:01\"\nlocal c=remember(r:InvokeServer('State',{}))\nassert(c.step=='done' and c.portrait==target,'ORIGIN_FIXTURE_STATE_NOT_READY:'..tostring(c.step)..':'..tostring(c.portrait))\nlocal pg=game:GetService('Players').LocalPlayer:WaitForChild('PlayerGui')\nlocal gui=assert(pg:FindFirstChild('MareEssentiaGui'),'ORIGIN_FIXTURE_MAIN_UI_MISSING')\nif workspace:GetAttribute(\"QAOriginFixtureRecovery\")~=true then assert(gui.Enabled,\"ORIGIN_FIXTURE_MAIN_UI_DISABLED\") else gui.Enabled=true end\nlocal title=pg:FindFirstChild('TitleBackdrop')\nif workspace:GetAttribute('QAOriginFixtureRecovery')~=true then assert(not (title and title.Enabled),'ORIGIN_FIXTURE_TITLE_REOPENED') end\nworkspace:SetAttribute('DevCall','State')\nreturn 'ORIGIN_FIXTURE_READY '..nation..' '..target..' port='..expectedPort..' recovered='..tostring(workspace:GetAttribute('QAOriginFixtureRecovery'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "originFixtureClearRejectedTitle",
+  "timeoutMs": 85000,
+  "code": "if workspace:GetAttribute('QAOriginFixtureRecovery')~=true then return 'ORIGIN_FIXTURE_NATIVE_TITLE_ALREADY_CLOSED' end\n-- The exact authoritative English state has already been verified; the old saved title is now stale.\n-- Wait for the existing State UI handoff to be consumed before the existing capture-only HudOnly handler.\nlocal deadline=os.clock()+30\nrepeat task.wait(.2) until workspace:GetAttribute('DevCall')~='State' or os.clock()>deadline\nassert(workspace:GetAttribute('DevCall')~='State','ORIGIN_FIXTURE_STATE_UI_HANDOFF_TIMEOUT')\nworkspace:SetAttribute('DevCall','HudOnly')\ndeadline=os.clock()+40\nrepeat task.wait(.2) until workspace:GetAttribute('DevCall')~='HudOnly' or os.clock()>deadline\nassert(workspace:GetAttribute('DevCall')~='HudOnly','ORIGIN_FIXTURE_STALE_TITLE_CLOSE_TIMEOUT')\nreturn 'ORIGIN_FIXTURE_RECOVERY_UI_CLOSED'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "label": "storyLayoutActualVisible",
+  "code": "local pg=game:GetService(\"Players\").LocalPlayer:WaitForChild(\"PlayerGui\")\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA(\"GuiObject\") and not n.Visible then return false end if n:IsA(\"LayerCollector\") and not n.Enabled then return false end n=n.Parent end return n==pg end\nlocal deadline=os.clock()+60\nrepeat\n for _,d in pg:GetDescendants() do\n  if d.Name==\"StoryDialoguePanel\" and shown(d) then\n   local body=d:FindFirstChild(\"StoryDialogueScroll\")\n   local action=d:FindFirstChild(\"StoryNext\")\n   local rule=d:FindFirstChild(\"StoryActionFooterRule\")\n   if body and action and rule and shown(body) and shown(action) then\n    local bp,bs=body.AbsolutePosition,body.AbsoluteSize\n    local ap,as=action.AbsolutePosition,action.AbsoluteSize\n    local pp,ps=d.AbsolutePosition,d.AbsoluteSize\n    assert(as.Y>=44 and ap.Y>=bp.Y+bs.Y-1 and ap.Y+as.Y<=pp.Y+ps.Y+1,\"STORY_ACTION_OVERLAP\")\n    assert(action.Text==\"다음 ▶\" and action.TextTransparency<.1 and action.Interactable,\"STORY_ACTION_CAPTION\")\n    local vp=workspace.CurrentCamera.ViewportSize\n    return string.format(\"STORY_LAYOUT_ACTUAL %dx%d dialogue=%dx%d action=%dx%d\",vp.X,vp.Y,bs.X,bs.Y,as.X,as.Y)\n   end\n  end\n end\n task.wait(.5)\nuntil os.clock()>deadline\nerror(\"STORY_SCENE_NOT_OBSERVED_NO_LAYOUT_PROOF\")"
+ },
+ {
+  "type": "capture",
+  "name": "story_layout_actual_first"
+ },
+ {
+  "type": "click_from_luau",
+  "ctx": "Client",
+  "label": "storyLayoutActualNext",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui\nlocal function shown(d) local n=d while n and n~=pg do if n:IsA(\"GuiObject\") and not n.Visible then return false end if n:IsA(\"LayerCollector\") and not n.Enabled then return false end n=n.Parent end return n==pg end\nfor _,d in pg:GetDescendants() do\n if d.Name==\"StoryNext\" and d:IsA(\"TextButton\") and shown(d) and d.Interactable and d.Text==\"다음 ▶\" then\n  local center=d.AbsolutePosition+d.AbsoluteSize/2 local vp=workspace.CurrentCamera.ViewportSize\n  assert(center.X>=0 and center.X<vp.X and center.Y>=0 and center.Y<vp.Y,\"STORY_ACTION_OFFSCREEN\")\n  return string.format(\"%d,%d CLICK=다음\",math.floor(center.X),math.floor(center.Y))\n end\nend\nerror(\"STORY_NEXT_NOT_VISIBLE\")"
+ },
+ {
+  "type": "wait",
+  "ms": 1600
+ },
+ {
+  "type": "capture",
+  "name": "story_layout_actual_after_native_next"
+ }
+]

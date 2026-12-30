@@ -1,0 +1,120 @@
+{
+  "schema": "sea-ledger-native-asset-review-proof-v1",
+  "purpose": "Shared read-only Vibe review proof; not deployment/approval or deletion authority",
+  "verified_at_commit": "c2e38079135e1a0ea49ecc1b66a257029e506fc5",
+  "reviewed_recipe_commit": "6d15c2a943a3174834da063bf4ebc5357c9a40f5",
+  "reviewed_recipe_path": "tools/fish/batch_original_fish.py",
+  "reviewed_recipe_git_blob": "ca2418dd189a4ce6a1155bf737a0c7ef24794e52",
+  "runtime_route_path": "scripts/fishing_view.gd",
+  "runtime_route_git_blob": "30a0348b1c12a92b63745116319ee1ff684052d1",
+  "identity_method": "Exact same source/model Git blobs as approved recipe commit and actual current fishing MODEL route; recipe-provided reviewed SHA256 pairs; no new production/rebake",
+  "classes": {
+    "proven_baked": "Exact current registry or adopted producer evidence",
+    "replacement_target": "Existing model without exact bake proof; not an assertion of truly nonbaked; retain until validated successor",
+    "unregistered": "No exact model in canonical route",
+    "excluded_procedural_background": "Generated terrain, ocean, sky, lighting are separate and not blanket removal targets; independently registered 3D background objects may be classified",
+    "unlinked": "No exact catalog mapping yet; no inferred counts"
+  },
+  "maintenance": "If any model/source bytes or active route change, remove or update their proof row after exact identity comparison; never trust filename. In an exported game raw GLB may be stripped; current committed proof and actual imported resource are used for catalog only. When raw GLB exists its SHA256 must match.",
+  "reviewed_active_fish": {
+    "zoo_croaker": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_croaker_original.glb",
+      "source_path": "tools/fish/references/croaker_reference.png",
+      "source_sha256": "b430e8e7a59e88749114bcef1300ecbbf74c6323402e3a8735810aa20f5ebe17",
+      "candidate_sha256": "6cf2f1917ab6bf9cc9ac8aa62705c5277d7950ad7d434cb24933532ef321c59b",
+      "model_git_blob": "822bbb1956c4e5d061b256a26ab2308defa90c65",
+      "source_git_blob": "02bda6da502023c0c5b720e00226faa5fd8cccb0"
+    },
+    "zoo_seabass": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_seabass_original.glb",
+      "source_path": "tools/fish/references/seabass_reference.png",
+      "source_sha256": "e828775b50b96a9c2638437a679860ab6af726045e73eec2886275e210fec374",
+      "candidate_sha256": "af46dbc6c6414763578304c5ceb8e34da39453edc6881957614d13501f296b12",
+      "model_git_blob": "4d8c446bd6bae2a431b069249dcd1608b5c4e0ec",
+      "source_git_blob": "b11ac29042bdf1ffa2f89ce5353fc1caf36394e9"
+    },
+    "zoo_skipjack": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_skipjack_original.glb",
+      "source_path": "tools/fish/references/skipjack_reference.png",
+      "source_sha256": "0d2f1400a7eca8b40789a2a52ace60a8a46d896822bd8d5e6b0f9b8000dba17d",
+      "candidate_sha256": "e6d7fb1969e9245b91f1769219126c28edd2e739f02f0dff1823bf43a1d66f69",
+      "model_git_blob": "ab7daf23adef56384f55b7cd52741bbf5101c65d",
+      "source_git_blob": "9c6ec913d50be4060c3f3c53049c66ca73a127f9"
+    },
+    "zoo_seabream": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_seabream_original.glb",
+      "source_path": "tools/fish/references/seabream_reference.png",
+      "source_sha256": "d3d0f6041ededcaffe4948c7123a3b58971932f2375a8e68996c6be1efdb02b5",
+      "candidate_sha256": "a6a4c99f165795e7aa6b6831e23fedee53f8298801b316b8c25f1618527e1b5f",
+      "model_git_blob": "fa1d50a3c2242838e795a42ddb4e8910ed1e6f5a",
+      "source_git_blob": "bce347e4e4d18edec20d82a93a16edae8082b1af"
+    },
+    "zoo_sardine": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_sardine_original.glb",
+      "source_path": "tools/fish/references/sardine_reference.png",
+      "source_sha256": "627ddb43732a9a5dce1b4efa3a5c1cd5d303376f038d43b83ffbdae2b9626190",
+      "candidate_sha256": "266a17f20f7c870ea03476371dc33a4a6c06e6b72da19fc1a446ddd49e161e3e",
+      "model_git_blob": "efbd36c173c62142a100ff76c332501e297722f5",
+      "source_git_blob": "2e840d110a80c847b87e1963967b87634bc13907"
+    },
+    "zoo_mahi": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_mahi_original.glb",
+      "source_path": "tools/fish/references/mahi_reference.png",
+      "source_sha256": "a05516a05eb584e96f3269f6f175b9d63800b0d9bcbb25f328aa514b3508aeb3",
+      "candidate_sha256": "ec53b52323c2e60419de5b1937f9d34a464f7c715a379d827a2a5022c23f5dcd",
+      "model_git_blob": "1924f2dc3a87901c5729c39f3c2eb3f1920b92cf",
+      "source_git_blob": "515306030000d55c5fe6064b72de11d83b9ecda3"
+    },
+    "zoo_tuna": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_tuna_original.glb",
+      "source_path": "tools/fish/references/tuna_reference.png",
+      "source_sha256": "2c9043444eaeb1ef76c569760d5cdcf7bd9d14955d93b13b3ef20253bbf2290b",
+      "candidate_sha256": "4f50e8d6e5240b69e891ce312e5b7ff4f02b674a433b3f9467d44c37e59c7c9b",
+      "model_git_blob": "5132f35693c5f1e5c8b4058208decb0b33a5cad4",
+      "source_git_blob": "06d0a6bfdec5f47b91184a4f53679fe8661fc2e4"
+    },
+    "zoo_salmon": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_salmon_original.glb",
+      "source_path": "tools/fish/references/salmon_reference.png",
+      "source_sha256": "594b54daf22f3395279f10a1cc8917c5b45b26a616353ea628bf3b0d5bdd19e6",
+      "candidate_sha256": "db640b9121bc54eb430d429d18da595334171768e2696d483cb1e93f7e34b8d8",
+      "model_git_blob": "76cd501b630174f877edf7007b5b9859bba20601",
+      "source_git_blob": "8165ed595253bdaa6f2fa5b2ef948c3435dd144f"
+    },
+    "zoo_mackerel": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_mackerel_original.glb",
+      "source_path": "tools/fish/references/mackerel_reference.png",
+      "source_sha256": "4d941f1c3c5a2077cf2c9f08c5329ff30e30e277739dc586e243546718c4c88c",
+      "candidate_sha256": "77d3a9d8f5f05a539a00b6904be157f87c73e99e430d8c64a8748f0abc92d350",
+      "model_git_blob": "629a4060af9fa5b82de5e6d4ec3f2a91f19bb343",
+      "source_git_blob": "d4543a014127a294e465c1128367b18f0d66fd0b"
+    },
+    "zoo_herring": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_herring_original.glb",
+      "source_path": "tools/fish/references/herring_reference.png",
+      "source_sha256": "45d45805e353bd40bd7ee924379520970f52aa80e4f95361b3bf9f4957ec8d2c",
+      "candidate_sha256": "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250",
+      "model_git_blob": "9d107134638f83981f5eea240c5439faf6cfa9b3",
+      "source_git_blob": "1a6b766f6811e643d13e2f8b31d6e31b4c367326"
+    },
+    "zoo_cod": {
+      "proof": "EXACT_REVIEWED_RECIPE_COMMITTED_IDENTITY",
+      "runtime_path": "assets/animals/zoo_cod_original.glb",
+      "source_path": "tools/fish/references/cod_reference.png",
+      "source_sha256": "1ab1b571d003d7a92dbf0122bf273a3e21c9c6f5be2715d6016b0bacfb4d7f28",
+      "candidate_sha256": "c17a2b100de20b50e421abe7305566a1968d344a120b778b9af13bdeb6b7145d",
+      "model_git_blob": "1d25a47ceaf16a59ba932de09c550055897ff9d8",
+      "source_git_blob": "c18a1bd234e151863009bb965371f55a5643ace3"
+    }
+  }
+}

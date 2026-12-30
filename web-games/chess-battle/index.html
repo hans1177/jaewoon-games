@@ -7,12 +7,16 @@
 <title>체스 전투</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:#0d1118;color:#eef2f7;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}body{display:flex;justify-content:center}button,input{font:inherit}.app{width:min(100%,760px);min-height:100vh;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(180deg,#151c29,#0d1118 60%)}.top{display:flex;gap:8px;align-items:center;margin-bottom:8px}.title{font-size:19px;font-weight:1000;white-space:nowrap}.status{min-width:0;flex:1;font-size:11px;color:#b8c5d8;text-align:right;line-height:1.35}.home{height:36px;padding:0 11px;border-radius:10px;background:#263247;color:#fff;text-decoration:none;display:flex;align-items:center;font-size:11px;font-weight:900}.panel{background:#121a27;border:1px solid #2a3850;border-radius:15px;padding:10px;margin-bottom:9px;box-shadow:0 10px 28px #0005}.multi{display:grid;grid-template-columns:1fr auto auto;gap:7px}.multi input{min-width:0;height:40px;border:1px solid #33445f;border-radius:10px;background:#0d1420;color:#fff;padding:0 10px;font-weight:1000}.multi button,.actions button{height:40px;border:0;border-radius:10px;padding:0 12px;background:#324d78;color:#fff;font-weight:1000}.multi button.alt,.actions button.alt{background:#39404d}.roomInfo{margin-top:7px;display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:10px;color:#b9c7d9}.roomInfo b{color:#fff}.battleInfo{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:9px}.side{padding:8px 10px;border-radius:12px;background:#121a27;border:1px solid #27364e;font-size:11px;font-weight:900}.side.black{text-align:right}.side.on{outline:2px solid #76a8ff}.versus{text-align:center;font-size:10px;color:#9fb0c7}.boardWrap{width:100%;display:flex;justify-content:center}.board{width:min(94vw,620px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:4px solid #29384f;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px #0008;touch-action:manipulation}.sq{position:relative;border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:clamp(27px,8.3vw,57px);line-height:1;user-select:none}.sq.light{background:#d6d9d2}.sq.dark{background:#637386}.sq.selected{box-shadow:inset 0 0 0 5px #ffd86b}.sq.last{box-shadow:inset 0 0 0 4px #7fb6ff9c}.sq.check{box-shadow:inset 0 0 0 5px #ff5568}.sq.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#244d6dbd}.sq.capture:after{content:"";position:absolute;inset:7%;border:5px solid #b83c4fbf;border-radius:50%}.piece.white{color:#fff;text-shadow:0 2px 2px #000,0 0 3px #000}.piece.black{color:#111820;text-shadow:0 1px 1px #fff8}.coord{position:absolute;font-size:8px;font-weight:1000;opacity:.55;color:#111}.coord.file{right:3px;bottom:2px}.coord.rank{left:3px;top:2px}.message{min-height:43px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:900;color:#dfe7f2}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.note{margin-top:7px;font-size:9px;color:#8fa1b9;text-align:center;line-height:1.4}@media(max-width:520px){.app{padding-left:7px;padding-right:7px}.top{align-items:flex-start}.title{font-size:16px}.status{font-size:9px}.home{height:32px;padding:0 8px}.panel{padding:8px}.multi{grid-template-columns:1fr 1fr}.multi input{grid-column:1/-1}.multi button{width:100%}.battleInfo{gap:5px}.side{padding:7px 6px;font-size:10px}.board{width:calc(100vw - 14px);border-width:3px;border-radius:8px}.sq{font-size:clamp(27px,10.5vw,46px)}.roomInfo{align-items:flex-start;flex-direction:column;gap:3px}}
+.modes{display:flex;gap:6px;margin-bottom:8px}.modes button,.extra button,.promote button{flex:1;border:1px solid #455a75;border-radius:9px;background:#26374e;color:#fff;padding:10px 5px;font-weight:800;font-size:12px}.modes button.active{background:#5074a4;border-color:#9fc5ff}.extra{display:flex;gap:6px;margin-top:7px}.extra select{background:#233148;color:#fff;border:1px solid #455a75;border-radius:8px;padding:6px}.moves{max-height:72px;overflow:auto;font-size:11px;color:#b8c5d8;margin-top:8px;line-height:1.6}.promote{display:flex;gap:5px;margin-top:8px}.promote[hidden],#onlinePanel[hidden],.extra[hidden]{display:none}.sq{font-family:"DejaVu Sans","Segoe UI Symbol",serif}.sq.light{background:#e9d9bb}.sq.dark{background:#886b52}.board{width:min(94vw,620px,calc(100vh - 195px))}@media(max-width:520px){.board{width:calc(100vw - 14px)}}@media(orientation:landscape) and (max-height:600px){.app{max-width:900px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.top,.modes,#onlinePanel{grid-column:1/-1}.boardWrap{grid-column:1;grid-row:4/7}.board{width:min(46vw,calc(100dvh - 92px));align-self:start}.battleInfo{grid-column:2;grid-row:4}.app>section.panel:last-child{grid-column:2;grid-row:5;margin-top:0!important}.sq{font-size:clamp(15px,6vh,36px)}}
+.ruleModes{display:flex;gap:6px;margin:0 0 8px}.ruleModes[hidden]{display:none}.ruleModes button{flex:1;padding:8px;border:1px solid #455a75;border-radius:9px;background:#26374e;color:#fff;font-weight:800}.ruleModes button.active{background:#5074a4}.board.extended{grid-template-columns:repeat(10,1fr);aspect-ratio:10/8}.board.extended .sq{font-size:clamp(18px,7vw,48px)}.fairy{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.74em;line-height:1}.fairy small{font-family:system-ui;font-size:.28em;font-weight:900}.ruleGuide{font-size:11px;color:#b8c5d8;line-height:1.6;margin-top:8px}.ruleGuide[hidden]{display:none}@media(orientation:landscape) and (max-height:600px){.ruleModes{grid-column:1/-1}.boardWrap{grid-row:auto / span 3}.battleInfo,.app>section.panel:last-child{grid-row:auto}.board.extended .sq{font-size:clamp(12px,5vh,30px)}}
 </style>
 </head>
 <body>
 <main class="app">
  <div class="top"><div class="title">체스 전투</div><div id="status" class="status">멀티 방에 참가해</div><a class="home" href="/">홈</a></div>
- <section class="panel">
+ <div class="modes" aria-label="대전 방식"><button id="solo" class="active">인공지능 대전</button><button id="duo">2인 대전</button><button id="online">온라인 대전</button></div>
+ <div id="ruleModes" class="ruleModes"><button id="classicRule">일반 체스</button><button id="extendedRule" class="active">확장 체스 · 신규 기물</button></div>
+ <section id="onlinePanel" class="panel" hidden>
   <div class="multi"><input id="room" type="number" min="1" max="10" inputmode="numeric" placeholder="방 번호 1~10"><button id="create">방 만들기</button><button id="join" class="alt">방 참가</button></div>
   <div class="roomInfo"><span id="connection">오프라인</span><span><b id="role">관전</b> · 접속 <b id="count">0</b>명</span></div>
  </section>
@@ -21,59 +25,63 @@
  <section class="panel" style="margin-top:9px">
   <div id="message" class="message">두 명이 접속하면 시작돼</div>
   <div class="actions"><button id="reset">새 판</button><button id="resign" class="alt">기권</button></div>
-  <div class="note">말을 누른 뒤 이동할 칸을 눌러. 체크 상태에서는 반드시 왕을 지켜야 해.</div>
+  <div id="localActions" class="extra"><button id="undo">무르기</button><select id="difficulty" aria-label="난이도"><option value="1">초급</option><option value="2" selected>중급</option><option value="3">상급</option></select></div><div id="promote" class="promote" hidden></div><div id="ruleGuide" class="ruleGuide">레이븐 4점: 같은 ㄱ자 방향으로 연속 점프, 착지 칸의 기물에서 멈춤.<br>그리핀 6점: 대각선 1칸 후 바깥쪽 직선으로 1칸 이상, 경로가 막히면 이동 불가.<br>폰 1 · 나이트 3 · 비숍 3 · 룩 5 · 퀸 9</div><div id="moves" class="moves" aria-live="polite"></div><div class="note">말을 누른 뒤 이동할 칸을 눌러. 체크 상태에서는 반드시 왕을 지켜야 해.</div>
  </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.1"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const PIECE={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const PIECE={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟\uFE0E',wv:'♜',bv:'♜',wg:'♞',bg:'♞'};
 const MULTI_SUPABASE_URL='https://njpexgqvituaxrjpnqsi.supabase.co';
 const MULTI_SUPABASE_KEY='sb_publishable_ybAF71npJQz6PJVpnwsQ4g_rsyzlkFQ';
 const multiplayer={client:null,channel:null,room:'',connected:false,playerId:sessionStorage.getItem('chess-battle-id')||('p'+Math.random().toString(36).slice(2,10)),joinedAt:Date.now(),hostId:null,presenceIds:new Set()};
 sessionStorage.setItem('chess-battle-id',multiplayer.playerId);
 const ui={board:$('board'),room:$('room'),status:$('status'),connection:$('connection'),role:$('role'),count:$('count'),white:$('whiteSide'),black:$('blackSide'),message:$('message')};
-let selected=null,legalTargets=[];
+let selected=null,legalTargets=[],mode='solo',localVariant='extended',past=[],pendingPromotion=null,aiTimer=null;
 function piece(type,color){return{type,color,moved:false}}
-function initialBoard(){
- const b=Array.from({length:8},()=>Array(8).fill(null)),order=['r','n','b','q','k','b','n','r'];
- for(let c=0;c<8;c++){b[0][c]=piece(order[c],'b');b[1][c]=piece('p','b');b[6][c]=piece('p','w');b[7][c]=piece(order[c],'w')}
+function initialBoard(variant){
+ const order=variant==='extended'?['r','n','b','v','q','k','g','b','n','r']:['r','n','b','q','k','b','n','r'],width=order.length,b=Array.from({length:8},()=>Array(width).fill(null));
+ for(let c=0;c<width;c++){b[0][c]=piece(order[c],'b');b[1][c]=piece('p','b');b[6][c]=piece('p','w');b[7][c]=piece(order[c],'w')}
  return b
 }
-function freshState(seats={w:null,b:null}){return{board:initialBoard(),turn:'w',enPassant:null,lastMove:null,gameOver:false,winner:null,draw:false,reason:'',revision:0,seats:{w:seats.w||null,b:seats.b||null},moveNo:1}}
+function freshState(seats={w:null,b:null},variant=mode==='online'?'classic':localVariant){return{variant,board:initialBoard(variant),turn:'w',enPassant:null,lastMove:null,gameOver:false,winner:null,draw:false,reason:'',revision:0,seats:{w:seats.w||null,b:seats.b||null},moveNo:1,half:0,positions:[],moves:[]}}
 let game=freshState();
-const clone=o=>JSON.parse(JSON.stringify(o)),inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8,other=c=>c==='w'?'b':'w';
-function role(){return game.seats.w===multiplayer.playerId?'w':game.seats.b===multiplayer.playerId?'b':'spectator'}
-function findKing(board,color){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p&&p.color===color&&p.type==='k')return{r,c}}return null}
+const clone=o=>JSON.parse(JSON.stringify(o)),inside=(r,c,b)=>r>=0&&r<8&&c>=0&&c<b[0].length,other=c=>c==='w'?'b':'w',files='abcdefghij';
+const knightDirs=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],diagonal=[[-1,-1],[-1,1],[1,-1],[1,1]],straight=[[-1,0],[1,0],[0,-1],[0,1]];
+// Non-pawn movement geometry shared by capture, check detection and AI.
+function pieceTargets(b,r,c){
+ const p=b[r][c],out=[],seen=new Set();
+ const add=(rr,cc)=>{if(!inside(rr,cc,b))return false;const t=b[rr][cc],key=rr*16+cc;if(t?.color!==p.color&&!seen.has(key)){seen.add(key);out.push([rr,cc])}return !t};
+ const ray=(rr,cc,dr,dc)=>{while(inside(rr,cc,b)){if(!add(rr,cc))break;rr+=dr;cc+=dc}};
+ if(p.type==='n')for(const [dr,dc] of knightDirs)add(r+dr,c+dc);
+ else if(p.type==='v')for(const [dr,dc] of knightDirs)ray(r+dr,c+dc,dr,dc);
+ else if(p.type==='g'){for(const [dr,dc] of diagonal){const rr=r+dr,cc=c+dc;if(!inside(rr,cc,b)||b[rr][cc])continue;ray(rr+dr,cc,dr,0);ray(rr,cc+dc,0,dc)}}
+ else if(p.type==='k')for(const [dr,dc] of [...diagonal,...straight])add(r+dr,c+dc);
+ else {const dirs=p.type==='q'?[...diagonal,...straight]:p.type==='b'?diagonal:p.type==='r'?straight:[];for(const [dr,dc] of dirs)ray(r+dr,c+dc,dr,dc)}
+ return out
+}
+function role(){if(mode==='solo')return 'w';if(mode==='duo')return game.turn;return game.seats.w===multiplayer.playerId?'w':game.seats.b===multiplayer.playerId?'b':'spectator'}
+function findKing(board,color){for(let r=0;r<8;r++)for(let c=0;c<board[0].length;c++){const p=board[r][c];if(p&&p.color===color&&p.type==='k')return{r,c}}return null}
 function attacked(board,r,c,by){
  const pd=by==='w'?-1:1,pr=r-pd;
- for(const dc of [-1,1]){const pc=c-dc;if(inside(pr,pc)){const p=board[pr][pc];if(p&&p.color===by&&p.type==='p')return true}}
- for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){const rr=r+dr,cc=c+dc;if(inside(rr,cc)){const p=board[rr][cc];if(p&&p.color===by&&p.type==='n')return true}}
- for(const [dr,dc,types] of [[-1,0,'rq'],[1,0,'rq'],[0,-1,'rq'],[0,1,'rq'],[-1,-1,'bq'],[-1,1,'bq'],[1,-1,'bq'],[1,1,'bq']]){
-  let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const p=board[rr][cc];if(p){if(p.color===by&&types.includes(p.type))return true;break}rr+=dr;cc+=dc}
- }
- for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(inside(rr,cc)){const p=board[rr][cc];if(p&&p.color===by&&p.type==='k')return true}}
+ for(const dc of [-1,1]){const pc=c-dc;if(inside(pr,pc,board)){const p=board[pr][pc];if(p&&p.color===by&&p.type==='p')return true}}
+ for(let rr=0;rr<8;rr++)for(let cc=0;cc<board[0].length;cc++){const p=board[rr][cc];if(p?.color===by&&p.type!=='p'&&pieceTargets(board,rr,cc).some(t=>t[0]===r&&t[1]===c))return true}
  return false
 }
 function inCheck(board,color){const k=findKing(board,color);return !!k&&attacked(board,k.r,k.c,other(color))}
 function pseudoMoves(g,r,c){
- const b=g.board,p=b[r][c];if(!p)return[];const out=[],push=(rr,cc,special='')=>{if(!inside(rr,cc))return;const t=b[rr][cc];if(!t||t.color!==p.color){if(!t||t.type!=='k')out.push({from:{r,c},to:{r:rr,c:cc},special})}};
+ const b=g.board,p=b[r][c];if(!p)return[];const out=[],width=b[0].length,extended=width===10,promotions=extended?['q','r','b','n','v','g']:['q','r','b','n'];
+ const push=(rr,cc,special='')=>{if(!inside(rr,cc,b))return;const t=b[rr][cc];if(t?.color===p.color||t?.type==='k')return;const m={from:{r,c},to:{r:rr,c:cc},special};if(p.type==='p'&&(rr===0||rr===7))for(const promotion of promotions)out.push({...m,promotion});else out.push(m)};
  if(p.type==='p'){
   const d=p.color==='w'?-1:1,start=p.color==='w'?6:1,one=r+d;
-  if(inside(one,c)&&!b[one][c]){push(one,c);if(r===start&&!b[r+2*d][c])push(r+2*d,c,'double')}
-  for(const dc of [-1,1]){const rr=r+d,cc=c+dc;if(!inside(rr,cc))continue;const t=b[rr][cc];if(t&&t.color!==p.color&&t.type!=='k')push(rr,cc);else if(g.enPassant&&g.enPassant.r===rr&&g.enPassant.c===cc&&g.enPassant.color!==p.color)push(rr,cc,'enpassant')}
- }else if(p.type==='n')for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])push(r+dr,c+dc);
- else if(['b','r','q'].includes(p.type)){
-  const dirs=[];if(['b','q'].includes(p.type))dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);if(['r','q'].includes(p.type))dirs.push([-1,0],[1,0],[0,-1],[0,1]);
-  for(const [dr,dc] of dirs){let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const t=b[rr][cc];if(!t)out.push({from:{r,c},to:{r:rr,c:cc},special:''});else{if(t.color!==p.color&&t.type!=='k')out.push({from:{r,c},to:{r:rr,c:cc},special:''});break}rr+=dr;cc+=dc}}
- }else if(p.type==='k'){
-  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)push(r+dr,c+dc);
-  if(!p.moved&&!inCheck(b,p.color)){
-   const row=p.color==='w'?7:0;
-   if(r===row&&c===4){
-    const rk=b[row][7];if(rk&&rk.type==='r'&&rk.color===p.color&&!rk.moved&&!b[row][5]&&!b[row][6]&&!attacked(b,row,5,other(p.color))&&!attacked(b,row,6,other(p.color)))out.push({from:{r,c},to:{r:row,c:6},special:'castle-k'});
-    const rq=b[row][0];if(rq&&rq.type==='r'&&rq.color===p.color&&!rq.moved&&!b[row][1]&&!b[row][2]&&!b[row][3]&&!attacked(b,row,3,other(p.color))&&!attacked(b,row,2,other(p.color)))out.push({from:{r,c},to:{r:row,c:2},special:'castle-q'});
+  if(inside(one,c,b)&&!b[one][c]){push(one,c);if(r===start&&!b[r+2*d][c])push(r+2*d,c,'double')}
+  for(const dc of [-1,1]){const rr=r+d,cc=c+dc;if(!inside(rr,cc,b))continue;const t=b[rr][cc];if(t&&t.color!==p.color)push(rr,cc);else if(!t&&g.enPassant?.r===rr&&g.enPassant.c===cc&&g.enPassant.color!==p.color&&b[r][cc]?.type==='p'&&b[r][cc].color!==p.color)push(rr,cc,'enpassant')}
+ }else{
+  for(const [rr,cc] of pieceTargets(b,r,c))push(rr,cc);
+  if(p.type==='k'&&!p.moved&&!inCheck(b,p.color)&&r===(p.color==='w'?7:0)&&c===Math.floor(width/2)){
+   for(const dir of [-1,1]){const edge=dir===1?width-1:0,rook=b[r][edge];if(rook?.type!=='r'||rook.color!==p.color||rook.moved)continue;let clear=true;for(let cc=c+dir;cc!==edge;cc+=dir)if(b[r][cc])clear=false;
+    if(clear&&!attacked(b,r,c+dir,other(p.color))&&!attacked(b,r,c+2*dir,other(p.color)))push(r,c+2*dir,dir===1?'castle-k':'castle-q')
    }
   }
  }
@@ -83,22 +91,24 @@ function transitionBoard(g,move){
  const b=clone(g.board),p=b[move.from.r][move.from.c];b[move.from.r][move.from.c]=null;
  if(move.special==='enpassant'&&g.enPassant)b[g.enPassant.pawnR][g.enPassant.pawnC]=null;
  b[move.to.r][move.to.c]=p;p.moved=true;
- if(move.special==='castle-k'){const rook=b[move.to.r][7];b[move.to.r][7]=null;b[move.to.r][5]=rook;if(rook)rook.moved=true}
- if(move.special==='castle-q'){const rook=b[move.to.r][0];b[move.to.r][0]=null;b[move.to.r][3]=rook;if(rook)rook.moved=true}
- if(p.type==='p'&&(move.to.r===0||move.to.r===7))p.type='q';
+ if(move.special==='castle-k'){const edge=b[0].length-1,rook=b[move.to.r][edge];b[move.to.r][edge]=null;b[move.to.r][move.to.c-1]=rook;if(rook)rook.moved=true}
+ if(move.special==='castle-q'){const rook=b[move.to.r][0];b[move.to.r][0]=null;b[move.to.r][move.to.c+1]=rook;if(rook)rook.moved=true}
+ if(p.type==='p'&&(move.to.r===0||move.to.r===7))p.type=(b[0].length===10?['q','r','b','n','v','g']:['q','r','b','n']).includes(move.promotion)?move.promotion:'q';
  return b
 }
 function legalMovesFor(g,r,c){const p=g.board[r][c];if(!p)return[];return pseudoMoves(g,r,c).filter(m=>!inCheck(transitionBoard(g,m),p.color))}
-function allLegal(g,color){const out=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=g.board[r][c];if(p&&p.color===color)out.push(...legalMovesFor(g,r,c))}return out}
-function sameMove(a,b){return a&&b&&a.from.r===b.from.r&&a.from.c===b.from.c&&a.to.r===b.to.r&&a.to.c===b.to.c&&String(a.special||'')===String(b.special||'')}
+function allLegal(g,color){const out=[];for(let r=0;r<8;r++)for(let c=0;c<g.board[0].length;c++){const p=g.board[r][c];if(p&&p.color===color)out.push(...legalMovesFor(g,r,c))}return out}
+function sameMove(a,b){return a&&b&&a.from.r===b.from.r&&a.from.c===b.from.c&&a.to.r===b.to.r&&a.to.c===b.to.c&&String(a.special||'')===String(b.special||'')&&String(a.promotion||'')===String(b.promotion||'')}
+function positionKey(g){const board=g.board.map(row=>row.map(p=>p?p.color+p.type:'--').join('')).join('');let castle='';for(const [r,color] of [[7,'w'],[0,'b']]){const k=g.board[r][Math.floor(g.board[0].length/2)];if(k?.type==='k'&&k.color===color&&!k.moved)for(const c of [0,g.board[0].length-1]){const p=g.board[r][c];if(p?.type==='r'&&p.color===color&&!p.moved)castle+=color+c}}const ep=g.enPassant&&allLegal(g,g.turn).some(m=>m.special==='enpassant')?g.enPassant.r+','+g.enPassant.c:'-';return board+':'+g.turn+':'+castle+':'+ep}
+function insufficient(g){const p=[];g.board.forEach((row,r)=>row.forEach((x,c)=>{if(x&&x.type!=='k')p.push([x.type,(r+c)%2])}));return !p.length||(p.length===1&&['n','b'].includes(p[0][0]))||(p.every(x=>x[0]==='b')&&new Set(p.map(x=>x[1])).size===1)}
 function applyMove(move){
  if(game.gameOver)return false;const p=game.board[move.from.r]?.[move.from.c];if(!p||p.color!==game.turn)return false;
  const allowed=legalMovesFor(game,move.from.r,move.from.c),chosen=allowed.find(m=>sameMove(m,move));if(!chosen)return false;
- const oldTurn=game.turn;game.board=transitionBoard(game,chosen);game.enPassant=null;
+ const oldTurn=game.turn,capture=!!game.board[chosen.to.r][chosen.to.c]||chosen.special==='enpassant';if(mode!=='online')past.push(clone(game));game.positions=Array.isArray(game.positions)&&game.positions.length?game.positions:[positionKey(game)];game.moves=Array.isArray(game.moves)?game.moves:[];game.half=p.type==='p'||capture?0:(game.half||0)+1;game.moves.push((oldTurn==='w'?game.moveNo+'. ':'')+files[chosen.from.c]+(8-chosen.from.r)+(capture?'×':'–')+files[chosen.to.c]+(8-chosen.to.r)+(chosen.promotion?'='+chosen.promotion.toUpperCase():''));game.board=transitionBoard(game,chosen);game.enPassant=null;
  if(p.type==='p'&&Math.abs(chosen.to.r-chosen.from.r)===2)game.enPassant={r:(chosen.from.r+chosen.to.r)/2,c:chosen.from.c,pawnR:chosen.to.r,pawnC:chosen.to.c,color:p.color};
  game.lastMove={from:chosen.from,to:chosen.to};game.turn=other(oldTurn);if(oldTurn==='b')game.moveNo++;game.revision++;
  const moves=allLegal(game,game.turn);if(moves.length===0){game.gameOver=true;if(inCheck(game.board,game.turn)){game.winner=oldTurn;game.reason='체크메이트'}else{game.draw=true;game.reason='스테일메이트'}}
- return true
+ if(!game.gameOver){const k=positionKey(game);game.positions.push(k);if(insufficient(game)||game.half>=150||game.positions.filter(x=>x===k).length>=5){game.gameOver=true;game.draw=true;game.reason=insufficient(game)?'기물 부족':game.half>=150?'75수 규칙':'5회 반복'}}return true
 }
 function presencePlayers(){
  if(!multiplayer.channel)return[];const raw=multiplayer.channel.presenceState(),players=[];
@@ -118,11 +128,11 @@ function syncPresence(){
 }
 function send(event,payload){if(multiplayer.channel&&multiplayer.connected)multiplayer.channel.send({type:'broadcast',event,payload})}
 function sendState(){if(isHost())send('state',{...clone(game),hostId:multiplayer.hostId})}
-function applyRemoteState(s){if(!s||!Array.isArray(s.board)||!s.seats)return;if(Number(s.revision)<Number(game.revision)&&s.hostId===multiplayer.hostId)return;game={...s,seats:{w:s.seats.w||null,b:s.seats.b||null}};selected=null;legalTargets=[];render()}
+function applyRemoteState(s){if(!s||!Array.isArray(s.board)||s.board.length!==8||!s.board.every(row=>Array.isArray(row)&&row.length===8)||!s.seats)return;if(Number(s.revision)<Number(game.revision)&&s.hostId===multiplayer.hostId)return;game={...s,seats:{w:s.seats.w||null,b:s.seats.b||null}};selected=null;legalTargets=[];render()}
 async function connectRoom(raw){
  const room=String(raw||'').trim(),n=Number(room);if(!/^([1-9]|10)$/.test(room)||!Number.isInteger(n)||n<1||n>10){setMessage('방 번호는 1~10만 가능해');return}
  if(!window.supabase?.createClient){setMessage('멀티 서버를 불러오지 못했어');return}
- await leaveRoom(false);multiplayer.room=room;multiplayer.joinedAt=Date.now();multiplayer.client=window.supabase.createClient(MULTI_SUPABASE_URL,MULTI_SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ await leaveRoom(false);mode='online';game=freshState();updateModes();multiplayer.room=room;multiplayer.joinedAt=Date.now();multiplayer.client=window.supabase.createClient(MULTI_SUPABASE_URL,MULTI_SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  multiplayer.channel=multiplayer.client.channel('chess-battle:'+room,{config:{broadcast:{self:false,ack:false},presence:{key:multiplayer.playerId}}});
  multiplayer.channel
   .on('presence',{event:'sync'},syncPresence)
@@ -141,29 +151,43 @@ function setMessage(t){ui.message.textContent=t}
 function colorName(c){return c==='w'?'흰색':c==='b'?'검은색':'관전'}
 function seatText(color){const id=game.seats[color];if(!id)return '빈 자리';return id===multiplayer.playerId?'나':'상대'}
 function render(){
+ if(mode!=='online'){ui.status.textContent=game.gameOver?(game.draw?'무승부':colorName(game.winner)+' 승리'):colorName(game.turn)+' 차례';ui.white.textContent='♔ 흰색 · '+(mode==='solo'?'나':'1번');ui.black.textContent=(mode==='solo'?'인공지능':'2번')+' · 검은색 ♚';ui.white.classList.toggle('on',game.turn==='w'&&!game.gameOver);ui.black.classList.toggle('on',game.turn==='b'&&!game.gameOver);setMessage(game.gameOver?(game.draw?'무승부 · ':colorName(game.winner)+' 승리 · ')+game.reason:inCheck(game.board,game.turn)?colorName(game.turn)+' 왕이 체크 상태야':mode==='solo'&&game.turn==='b'?'인공지능 생각 중':colorName(game.turn)+' 차례');renderBoard();renderExtras();scheduleAI();return}
  const me=role(),count=multiplayer.presenceIds.size;ui.connection.textContent=multiplayer.connected?'방 '+multiplayer.room+' 연결됨':'오프라인';ui.role.textContent=colorName(me);ui.count.textContent=String(count);ui.white.textContent='♔ 흰색 · '+seatText('w');ui.black.textContent=seatText('b')+' · 검은색 ♚';ui.white.classList.toggle('on',game.turn==='w'&&!game.gameOver);ui.black.classList.toggle('on',game.turn==='b'&&!game.gameOver);
  if(!multiplayer.connected)ui.status.textContent='멀티 방에 참가해';else if(!game.seats.w||!game.seats.b)ui.status.textContent='상대 접속 대기 중';else if(game.gameOver)ui.status.textContent=game.draw?'무승부':colorName(game.winner)+' 승리';else ui.status.textContent=colorName(game.turn)+' 차례';
  if(!multiplayer.connected)setMessage('방을 만들거나 참가해');else if(!game.seats.w||!game.seats.b)setMessage('두 명이 접속하면 시작돼');else if(game.gameOver)setMessage(game.draw?'무승부 · '+game.reason:colorName(game.winner)+' 승리 · '+game.reason);else if(inCheck(game.board,game.turn))setMessage(colorName(game.turn)+' 왕이 체크 상태야');else if(me==='spectator')setMessage('관전 중 · '+colorName(game.turn)+' 차례');else if(me===game.turn)setMessage('내 차례 · 움직일 말을 선택해');else setMessage('상대 차례');
- renderBoard()
+ renderBoard();renderExtras()
 }
 function renderBoard(){
- const me=role(),flip=me==='b',rows=flip?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=flip?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],checkKing=!game.gameOver&&inCheck(game.board,game.turn)?findKing(game.board,game.turn):null;
- ui.board.innerHTML='';for(const r of rows)for(const c of cols){const cell=document.createElement('button'),p=game.board[r][c];cell.className='sq '+((r+c)%2?'dark':'light');cell.dataset.r=r;cell.dataset.c=c;
+ const me=role(),flip=mode==='online'&&me==='b',rows=flip?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],cols=Array.from({length:game.board[0].length},(_,c)=>flip?game.board[0].length-1-c:c),checkKing=!game.gameOver&&inCheck(game.board,game.turn)?findKing(game.board,game.turn):null;
+ ui.board.classList.toggle('extended',game.board[0].length===10);ui.board.innerHTML='';for(const r of rows)for(const c of cols){const cell=document.createElement('button'),p=game.board[r][c];cell.className='sq '+((r+c)%2?'dark':'light');cell.dataset.r=r;cell.dataset.c=c;
   if(selected&&selected.r===r&&selected.c===c)cell.classList.add('selected');if(game.lastMove&&((game.lastMove.from.r===r&&game.lastMove.from.c===c)||(game.lastMove.to.r===r&&game.lastMove.to.c===c)))cell.classList.add('last');if(checkKing&&checkKing.r===r&&checkKing.c===c)cell.classList.add('check');
   const target=legalTargets.find(m=>m.to.r===r&&m.to.c===c);if(target)cell.classList.add(game.board[r][c]||target.special==='enpassant'?'capture':'target');
-  if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.textContent=PIECE[p.color+p.type];cell.appendChild(span)}
-  const rank=document.createElement('small');rank.className='coord rank';rank.textContent=String(8-r);cell.appendChild(rank);const file=document.createElement('small');file.className='coord file';file.textContent='abcdefgh'[c];cell.appendChild(file);cell.addEventListener('click',squareClick);ui.board.appendChild(cell)
+  if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');if(p.type==='v'||p.type==='g'){span.classList.add('fairy');span.textContent=p.type==='v'?'♜':'♞';const label=document.createElement('small');label.textContent=p.type==='v'?'레이븐':'그리핀';span.appendChild(label);cell.setAttribute('aria-label',colorName(p.color)+' '+label.textContent+' '+files[c]+(8-r))}else span.textContent=PIECE[p.color+p.type];cell.appendChild(span)}
+  const rank=document.createElement('small');rank.className='coord rank';rank.textContent=String(8-r);cell.appendChild(rank);const file=document.createElement('small');file.className='coord file';file.textContent=files[c];cell.appendChild(file);cell.addEventListener('click',squareClick);ui.board.appendChild(cell)
  }
 }
 function squareClick(e){
- if(!multiplayer.connected||!game.seats.w||!game.seats.b||game.gameOver)return;const me=role();if(me!==game.turn)return;const r=Number(e.currentTarget.dataset.r),c=Number(e.currentTarget.dataset.c),p=game.board[r][c];
- if(selected){const move=legalTargets.find(m=>m.to.r===r&&m.to.c===c);if(move){selected=null;legalTargets=[];if(isHost()){if(applyMove(move))sendState();render()}else send('move-request',{id:multiplayer.playerId,revision:game.revision,move});return}}
+ if(game.gameOver||pendingPromotion||(mode==='online'&&(!multiplayer.connected||!game.seats.w||!game.seats.b)))return;const me=role();if(me!==game.turn)return;const r=Number(e.currentTarget.dataset.r),c=Number(e.currentTarget.dataset.c),p=game.board[r][c];
+ if(selected){const options=legalTargets.filter(m=>m.to.r===r&&m.to.c===c);if(options.length>1){pendingPromotion=options;renderExtras();return}if(options.length===1){submitMove(options[0]);return}}
  if(p&&p.color===me){selected={r,c};legalTargets=legalMovesFor(game,r,c)}else{selected=null;legalTargets=[]}renderBoard()
 }
-function requestReset(){if(!multiplayer.connected||role()==='spectator')return;if(isHost()){const seats=clone(game.seats),base=game.revision;game=freshState(seats);game.revision=base+1;sendState();render()}else send('reset-request',{id:multiplayer.playerId,baseRevision:game.revision})}
-function requestResign(){if(!multiplayer.connected||role()==='spectator'||game.gameOver)return;if(isHost()){const color=role();game.gameOver=true;game.winner=other(color);game.reason='기권';game.revision++;sendState();render()}else send('resign-request',{id:multiplayer.playerId})}
+function requestReset(){if(mode!=='online'){clearTimeout(aiTimer);aiTimer=null;game=freshState();past=[];selected=null;legalTargets=[];pendingPromotion=null;render();return}if(!multiplayer.connected||role()==='spectator')return;if(isHost()){const seats=clone(game.seats),base=game.revision;game=freshState(seats);game.revision=base+1;sendState();render()}else send('reset-request',{id:multiplayer.playerId,baseRevision:game.revision})}
+function requestResign(){if(mode!=='online'){if(game.gameOver)return;clearTimeout(aiTimer);aiTimer=null;game.gameOver=true;game.winner=other(mode==='solo'?'w':game.turn);game.reason='기권';pendingPromotion=null;render();return}if(!multiplayer.connected||role()==='spectator'||game.gameOver)return;if(isHost()){const color=role();game.gameOver=true;game.winner=other(color);game.reason='기권';game.revision++;sendState();render()}else send('resign-request',{id:multiplayer.playerId})}
+function submitMove(move){selected=null;legalTargets=[];pendingPromotion=null;if(mode!=='online'){applyMove(move);render()}else if(isHost()){if(applyMove(move))sendState();render()}else{send('move-request',{id:multiplayer.playerId,revision:game.revision,move});render()}}
+function renderExtras(){const p=$('promote');p.hidden=!pendingPromotion;p.replaceChildren();if(pendingPromotion)for(const m of pendingPromotion){const b=document.createElement('button');b.textContent=({q:'퀸',r:'룩',b:'비숍',n:'나이트',v:'레이븐',g:'그리핀'})[m.promotion];b.onclick=()=>submitMove(m);p.appendChild(b)}$('moves').textContent=(game.moves||[]).join('  ');$('moves').scrollTop=$('moves').scrollHeight;$('undo').disabled=!past.length;$('difficulty').hidden=mode!=='solo';$('localActions').hidden=mode==='online'}
+function updateModes(){$('ruleModes').hidden=mode==='online';$('classicRule').classList.toggle('active',localVariant==='classic');$('extendedRule').classList.toggle('active',localVariant==='extended');$('ruleGuide').hidden=mode==='online'||localVariant==='classic';for(const id of ['solo','duo','online'])$(id).classList.toggle('active',id===mode);$('onlinePanel').hidden=mode!=='online';$('localActions').hidden=mode==='online'}
+async function switchMode(next){if(mode===next)return;clearTimeout(aiTimer);aiTimer=null;await leaveRoom();mode=next;game=freshState();past=[];pendingPromotion=null;updateModes();render()}
+const value={p:100,n:300,b:300,r:500,v:400,g:600,q:900,k:0};
+function evaluate(g){let score=0;g.board.forEach((row,r)=>row.forEach((p,c)=>{if(!p)return;const mid=(g.board[0].length-1)/2,center=3.5+mid-Math.abs(3.5-r)-Math.abs(mid-c),advance=p.type==='p'?(p.color==='b'?r:7-r)*6:0;score+=(p.color==='b'?1:-1)*(value[p.type]+(p.type==='k'?0:center*5)+advance)}));return score}
+function simulate(g,m){const p=g.board[m.from.r][m.from.c];return{board:transitionBoard(g,m),turn:other(g.turn),enPassant:p.type==='p'&&Math.abs(m.to.r-m.from.r)===2?{r:(m.from.r+m.to.r)/2,c:m.from.c,pawnR:m.to.r,pawnC:m.to.c,color:p.color}:null}}
+function orderMoves(g,moves){return moves.sort((a,b)=>priority(b)-priority(a));function priority(m){return (value[g.board[m.to.r][m.to.c]?.type]||0)*10-(value[g.board[m.from.r][m.from.c]?.type]||0)+(m.promotion?8000:0)+(m.special==='enpassant'?1000:0)}}
+function search(g,depth,alpha,beta){const moves=allLegal(g,g.turn);if(!moves.length)return inCheck(g.board,g.turn)?(g.turn==='b'?-100000-depth:100000+depth):0;if(insufficient(g))return 0;if(depth===0)return evaluate(g);let best=g.turn==='b'?-Infinity:Infinity;for(const m of orderMoves(g,moves)){const v=search(simulate(g,m),depth-1,alpha,beta);if(g.turn==='b'){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
+function scheduleAI(){if(mode!=='solo'||game.turn!=='b'||game.gameOver||aiTimer!==null)return;aiTimer=setTimeout(()=>{aiTimer=null;if(mode!=='solo'||game.turn!=='b'||game.gameOver)return;const moves=allLegal(game,'b');if(!moves.length)return;const depth=Math.min(Number($('difficulty').value),game.board[0].length===10?2:3),ordered=orderMoves(game,moves);let best=ordered[0],score=-Infinity;for(const m of ordered){const v=search(simulate(game,m),depth-1,score,Infinity)+(depth===1?Math.random()*35:0);if(v>score){score=v;best=m}}submitMove(best)},180)}
+function switchRules(variant){if(mode==='online'||variant===localVariant)return;localVariant=variant;requestReset();updateModes()}
+$('classicRule').onclick=()=>switchRules('classic');$('extendedRule').onclick=()=>switchRules('extended');
+$('solo').onclick=()=>switchMode('solo');$('duo').onclick=()=>switchMode('duo');$('online').onclick=()=>switchMode('online');$('undo').onclick=()=>{if(mode==='online'||!past.length)return;clearTimeout(aiTimer);aiTimer=null;game=past.pop();if(mode==='solo'&&game.turn==='b'&&past.length)game=past.pop();selected=null;legalTargets=[];pendingPromotion=null;render()};$('difficulty').onchange=()=>{if(aiTimer!==null){clearTimeout(aiTimer);aiTimer=null;scheduleAI()}};
 $('create').addEventListener('click',()=>{const room=String(1+Math.floor(Math.random()*10));ui.room.value=room;connectRoom(room)});$('join').addEventListener('click',()=>connectRoom(ui.room.value));$('reset').addEventListener('click',requestReset);$('resign').addEventListener('click',requestResign);window.addEventListener('beforeunload',()=>{if(multiplayer.channel)multiplayer.channel.untrack().catch(()=>{})});
-const queryRoom=new URL(location.href).searchParams.get('room');render();if(queryRoom)connectRoom(queryRoom);
+const queryRoom=new URL(location.href).searchParams.get('room');updateModes();render();if(queryRoom){mode='online';updateModes();connectRoom(queryRoom)}
 })();
 </script>
 

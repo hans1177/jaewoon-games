@@ -1,0 +1,181 @@
+{
+  "schema": "sea-ledger-llama-independent-camelid-observation-v1",
+  "platform": "godot",
+  "species": "llama",
+  "canonical_knowledge_card": "am_llama",
+  "source_commit": "e40e98382523af4740ae3eaec29ef493941dfd2b",
+  "source": "tools/beasts/references/llama_reference.png",
+  "source_sha256": "60a9f151148d2dc8786c1861ca683740b0346087203f3e988b947f1f9805a5ab",
+  "source_git_blob": "4a947636cdcd5c279ac49f81ff7dfbd9338d383c",
+  "source_receipt_git_blob": "8c5237f21bf84a926f9083640994998d18179396",
+  "source_dimensions": [
+    1536,
+    1024
+  ],
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "Pillow": "13.0.0",
+    "fast-simplification": "0.2.0",
+    "scikit-image": "0.26.0"
+  },
+  "measurement": {
+    "bounds": {
+      "side": [
+        139,
+        12,
+        1016,
+        984
+      ],
+      "front": [
+        93,
+        11,
+        230,
+        445
+      ],
+      "rear": [
+        88,
+        10,
+        237,
+        527
+      ]
+    },
+    "tracks": 2,
+    "front_foot_rows": [
+      [
+        [
+          127,
+          145
+        ],
+        [
+          183,
+          201
+        ]
+      ],
+      [
+        [
+          125,
+          147
+        ],
+        [
+          182,
+          204
+        ]
+      ],
+      [
+        [
+          124,
+          147
+        ],
+        [
+          181,
+          205
+        ]
+      ]
+    ],
+    "rear_foot_rows": [
+      [
+        [
+          116,
+          140
+        ],
+        [
+          187,
+          210
+        ]
+      ],
+      [
+        [
+          115,
+          142
+        ],
+        [
+          186,
+          212
+        ]
+      ],
+      [
+        [
+          115,
+          142
+        ],
+        [
+          186,
+          213
+        ]
+      ]
+    ],
+    "source_leg_radius_m": 0.033813750683171453,
+    "pad_widths_m": [
+      0.08937330096381689,
+      0.08970400698033426
+    ],
+    "foot_sep_m": [
+      0.22149035456250274,
+      0.2299684542586751
+    ],
+    "pad_length_m": 0.09455835962145111,
+    "pad_height_m": 0.045110410094637225,
+    "body_width_ratios": [
+      1,
+      0.9013150500168595,
+      0.8813824538806929
+    ],
+    "source_body_head_iou": [
+      0.9746491423479617,
+      0.9313934232316063
+    ],
+    "hump": 0,
+    "paired_sections": {
+      "fpaw_l": 9,
+      "fpaw_r": 9,
+      "hpaw_l": 9,
+      "hpaw_r": 9
+    }
+  },
+  "actual": {
+    "candidate_sha256": "ad93bb279efabb421a259961ca6b337cd59e6821bbb5bee0ee01ebc6934fa9f9",
+    "bytes": 1223816,
+    "triangles": 11616,
+    "joints": 39,
+    "clips": [
+      "idle",
+      "walk",
+      "trot",
+      "run",
+      "graze",
+      "die"
+    ],
+    "body_index_repair_status": "NO_BODY_REPAIR_NEEDED",
+    "welded_boundary_edges": 0,
+    "welded_nonmanifold_edges": 0,
+    "degenerate_faces": 0,
+    "invalid_or_missing_normals": 0,
+    "parts": [
+      {
+        "mesh": "body",
+        "triangles": 10000
+      },
+      {
+        "mesh": "eyes",
+        "triangles": 960
+      },
+      {
+        "mesh": "ears",
+        "triangles": 432
+      },
+      {
+        "mesh": "mouth",
+        "triangles": 224
+      }
+    ]
+  },
+  "observation_limit": "Side/front/rear are generated original creative references, not scanned. Actual separate sagittal tracks are two; fore/rear symmetric near/far depth inferred from independent front/rear widths; closed curved ears use observed front and near-side silhouette; hidden ear depth inferred. Ear seating and actual rendered visual quality not validated. No physical printability claim. Existing raw GLB persisted and was embedded once, not re-baked after missing disposable profile import.",
+  "local_native_motion": "HOLD_EXECUTOR_TRANSPORT_DISCONNECTED_BEFORE_COMMAND_START",
+  "target43_verified": false,
+  "automatic_dispatch": false,
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "status": "SOURCE_CANDIDATE_TECHNICAL_HOLD"
+}

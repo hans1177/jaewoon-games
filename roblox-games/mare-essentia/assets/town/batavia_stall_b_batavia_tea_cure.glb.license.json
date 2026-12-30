@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/batavia_stall_b_batavia_tea_cure",
+  "bytes": 150172,
+  "triangles": 871,
+  "sourceSha256": "3495c48f3a7d876ca1bef0d8483faf789ee315ec1e752c2efd204253cb75ff7a",
+  "sha256": "3495c48f3a7d876ca1bef0d8483faf789ee315ec1e752c2efd204253cb75ff7a",
+  "sourceGitBlobSha1": "8841a6b9977bc81623d8d23df07453005845779d",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "batavia",
+    "style": "thatch",
+    "good": "b_batavia_tea_cure"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 871,
+    "bytes": 150172
+  }
+}

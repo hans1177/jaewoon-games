@@ -1,0 +1,76 @@
+{
+ "note": "바다 전설 괴수 겉무늬 시트. 3D 제작기(뱀 몸 S·촉수 T·사람형 HB)의 무늬와 비율 참고용. 지식카드 그림 아님. 피·상처·노출 없음.",
+ "kind": "item",
+ "model": {
+  "diffusion": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q3_K.gguf",
+  "llm": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "vae": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/resolve/main/vae/diffusion_pytorch_model.safetensors",
+  "license": "Apache-2.0 (Z-Image-Turbo, Qwen3-4B)",
+  "paid": false
+ },
+ "always": "one single creature only, whole subject inside the frame with empty margin, orthographic flat view without perspective, sharp detailed surface texture, natural muted colours, physically plausible wet skin or scales, plain light grey background, soft even studio light without shadows, realistic film creature design, no text, no water, no blood, no wounds",
+ "negative": "text, letters, watermark, blood, gore, wounds, nude, bare breasts, cute, chibi, cartoon, toy, plastic, back view, two creatures, multiple views, weapon, holding object, cropped, cut off feet, busy background, lowres, blurry",
+ "per_run": 2,
+ "subjects": [
+  {
+   "id": "sb_sea_serpent",
+   "nation": "creature",
+   "text": "strict side profile view facing left, neck stretched straight horizontally to the right edge, mouth closed, head and long neck of a giant Atlantic sea serpent, dark olive green overlapping scales, pale yellow belly plates, low spiny dorsal fin along the back, amber eye"
+  },
+  {
+   "id": "sb_imugi",
+   "nation": "creature",
+   "text": "strict side profile view facing left, neck stretched straight horizontally to the right edge, mouth closed, head and long neck of a Korean imugi, giant python-like serpent without horns or legs, dark bronze and black scales, cream belly plates, small whiskers, wise yellow eye"
+  },
+  {
+   "id": "sb_dragon_king",
+   "nation": "creature",
+   "text": "strict side profile view facing left, neck stretched straight horizontally to the right edge, mouth closed, head and long neck of an East Asian sea dragon, deer-like antlers, flowing mane and whiskers, blue-green scales with gold edges, pale gold belly plates"
+  },
+  {
+   "id": "sb_leviathan",
+   "nation": "creature",
+   "text": "strict side profile view facing left, neck stretched straight horizontally to the right edge, mouth closed, head and thick neck of a leviathan, colossal armoured sea beast, black iron-like scale plates, heavy crocodile jaw with teeth, rows of blunt dorsal spikes, dull red eye"
+  },
+  {
+   "id": "sb_makara",
+   "nation": "creature",
+   "text": "strict side profile view facing left, neck stretched straight horizontally to the right edge, mouth closed, head and neck of a makara from Hindu temple sculpture brought to life, crocodile jaws with a short curled elephant-like trunk, turquoise fish scales, ornate fin crest"
+  },
+  {
+   "id": "sb_kraken",
+   "nation": "creature",
+   "text": "front view of a giant kraken octopus head, bulbous mantle on top, two large golden eyes with horizontal pupils, base of eight thick arms spreading below, dark red-brown bumpy skin with pale mottling"
+  },
+  {
+   "id": "sb_tentacle",
+   "nation": "creature",
+   "text": "a single long octopus arm lying perfectly straight horizontally from thick left end to thin right tip, side view, upper half dark red-brown bumpy skin, lower edge two rows of round pale suckers"
+  },
+  {
+   "id": "sb_aspidochelone",
+   "nation": "creature",
+   "text": "strict side profile view facing left, whole body, an ancient island whale, enormous sperm-whale-like body, grey barnacled skin, back covered with moss, grass, rocks and tiny crooked trees"
+  },
+  {
+   "id": "sb_umibozu",
+   "nation": "creature",
+   "text": "front view of an umibozu sea spirit rising, huge smooth round black head and shoulders like wet ink, two glowing white round eyes, no mouth, seaweed hanging from the shoulders"
+  },
+  {
+   "id": "hb_sea_monk",
+   "nation": "creature",
+   "text": "strict front view, standing upright in a relaxed A-pose, arms lowered away from the body with empty hands, a sea monk of Renaissance bestiaries, fish-skinned man with a shaved scaly head, wide mouth, long robe of overlapping wet scales and kelp reaching the shins, webbed hands and feet"
+  },
+  {
+   "id": "hb_siren",
+   "nation": "creature",
+   "text": "strict front view, standing upright in a relaxed A-pose, arms lowered away from the body with empty hands, a siren of Greek myth, tall solemn woman in a long high-necked sleeved sea-green wool gown reaching the ankles, dark wet braided hair, feathered shoulders, scaled bird feet, fully clothed"
+  },
+  {
+   "id": "hb_skeleton_sailor",
+   "nation": "creature",
+   "text": "strict front view, standing upright in a relaxed A-pose, arms lowered away from the body with empty hands, an undead skeleton sailor of the year 1517, bare skull with a plain rusty round iron kettle helmet, torn grey linen shirt, short brown leather jerkin, wide patched knee breeches, bare bone hands and feet"
+  }
+ ]
+}

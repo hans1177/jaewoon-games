@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_stall_metal",
+  "bytes": 145552,
+  "triangles": 579,
+  "sourceSha256": "906cd7e674ff7b6e3975f40931c99aaf5d567782190d7e1319312e1d908fe610",
+  "sha256": "906cd7e674ff7b6e3975f40931c99aaf5d567782190d7e1319312e1d908fe610",
+  "sourceGitBlobSha1": "fb9d81c51ceb9742618d89cce63207bcbf4af821",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "south",
+    "style": "iberia",
+    "good": "metal"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 579,
+    "bytes": 145552
+  }
+}

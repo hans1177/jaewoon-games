@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "pac_tasmanian_devil",
+  "target_asset_key": "pac_tasmanian_devil",
+  "reference": "pac_tasmanian_devil_reference.png",
+  "reference_sha256": "956c3db35510f3dc01ca061739044e753b0ac33ac781eb78e2dfd3290d9a563f",
+  "reference_git_blob": "4902486db25faf57ee14c54b30d032bcbaa219ff",
+  "bytes": 2038217,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Sarcophilus harrisii adult",
+    "existing_game_species": "Existing Zoology card pac_tasmanian_devil (태즈메이니아데블); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://australian.museum/learn/animals/mammals/tasmanian-devil/"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction, specialized limbs and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Black fur and white chest stripe, robust neck, reddish rounded ears, short paws and dark tapering tail, neutral closed mouth. Distinct marsupial body.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

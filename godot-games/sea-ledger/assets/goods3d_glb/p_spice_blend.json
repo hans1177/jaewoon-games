@@ -1,0 +1,34 @@
+{
+ "good": "p_spice_blend",
+ "art": "p_spice_blend.png",
+ "art_sha256": "d16de6568668a457959e97ac712b00835f6dbd876df30fef7943f089fe7f7610",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9025,
+   "iou": 0.9157
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 100152,
+ "backdrop_faces_removed": 34,
+ "art_projected_vertices": 19702,
+ "score": 0.9025,
+ "iou": 0.9157,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 22.8,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

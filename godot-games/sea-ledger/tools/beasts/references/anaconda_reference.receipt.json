@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "anaconda",
+  "canonical_knowledge_card": "am_anaconda",
+  "animal_family": "reptile",
+  "reference": "anaconda_reference.png",
+  "reference_sha256": "8b45437885c056898645c98a9b39b0a3b49aa1756b472fbb2613dd99cc47822a",
+  "reference_git_blob": "39f5fae722e3453394d487b01d0539f65ffc7a8d",
+  "bytes": 1352768,
+  "image": {
+    "format": "PNG",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Green-anaconda-type adult representative",
+    "existing_game_species": "canonical Zoology card am_anaconda; no hunting placement asserted",
+    "canonical_knowledge_card": "am_anaconda",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "elongated_side_dorsal_head_detail",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; reusable terrestrial maker parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "top"
+      },
+      {
+        "view": "dorsal",
+        "region": "middle"
+      },
+      {
+        "view": "front_head_detail",
+        "region": "bottom center"
+      }
+    ],
+    "limit": "Frontal detail at different scale; same longitudinal axis in full views appears approximate, not measured. Ventral unobserved."
+  },
+  "visual_observation": "Full straight lateral and dorsal dark blotched trunk, no limbs, tapered tail, separate frontal head detail.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

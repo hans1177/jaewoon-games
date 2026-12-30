@@ -1,0 +1,202 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) and _picture",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original creative historical-inspired artwork, not a reproduction or attribution to historical real artist.",
+  "source_archive_commit": "25301d2ad9ba6c6c5106c9de225c6973a45c8cf8",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "mp_shakespeare",
+      "catalog_need": {
+        "quest": "pt_shakespeare_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_shakespeare_reference.png",
+      "source_sha256": "4140d1c5b98a57d29a1d7c0ecbf5a65cfef26a7f2e90204d8cd4d56e1bdb2893",
+      "source_git_blob": "f69ef0f1633c8b7c7e5312b77039eb8031b39bf3",
+      "source_bytes": 3484573,
+      "output_path": "assets/ui/decor/mp_shakespeare.webp",
+      "output_sha256": "6cc435ea551eb2376296598525087cf4a10882cfaba47e58c1d39fcd8e3f6519",
+      "output_git_blob": "afabf7922b170c914578e65754f17d45457ce3cc",
+      "output_bytes": 242716,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "output_alpha_bbox": [
+        46,
+        44,
+        456,
+        462
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_cervantes",
+      "catalog_need": {
+        "quest": "pt_cervantes_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_cervantes_reference.png",
+      "source_sha256": "35c982d84b7f9674e1f5f92c7d61e2c2ba06f9bff6b0826b1af97a66f510292c",
+      "source_git_blob": "c9cd918a8186961c37cd932ec61b30e439925962",
+      "source_bytes": 3349945,
+      "output_path": "assets/ui/decor/mp_cervantes.webp",
+      "output_sha256": "7bfdc45bfa6d60ce8c88c9afeeeeeb170f0c8a344aae49cbb4f5882c950a1be8",
+      "output_git_blob": "39292cf883ffa59b06c30353db9d04c0454af11a",
+      "output_bytes": 279900,
+      "source_alpha_bbox": [
+        49,
+        55,
+        1206,
+        1232
+      ],
+      "output_alpha_bbox": [
+        48,
+        44,
+        464,
+        461
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_camoes",
+      "catalog_need": {
+        "quest": "pt_camoes_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_camoes_reference.png",
+      "source_sha256": "7b0b824eb499493b8648359d7ae4e76eca6f923e1b5286bc099aeccf80d77093",
+      "source_git_blob": "9d4fbf951b844d4cdeb6456e1f088b1ebbfad087",
+      "source_bytes": 3463844,
+      "output_path": "assets/ui/decor/mp_camoes.webp",
+      "output_sha256": "ac365b284ae5c38cbfea5efbe9a4d8c1b42d95c544773f66945accf441033b8e",
+      "output_git_blob": "c0077e38d1a59e57d9202b421a02f20bd4b70c77",
+      "output_bytes": 268372,
+      "source_alpha_bbox": [
+        0,
+        4,
+        1224,
+        1238
+      ],
+      "output_alpha_bbox": [
+        45,
+        64,
+        461,
+        467
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_montaigne",
+      "catalog_need": {
+        "quest": "pt_montaigne_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_montaigne_reference.png",
+      "source_sha256": "cda0a758ef4a52691a6c2fc9ae52747c71f296757f67bbff1c012db7931387d1",
+      "source_git_blob": "bf8d0aa68cc18928b85264e7145b03ac986b8cd6",
+      "source_bytes": 2994768,
+      "output_path": "assets/ui/decor/mp_montaigne.webp",
+      "output_sha256": "3ccfc4cb71177b8ccc8c54ac137eb47639a7eab964ecda125e68260004867d1b",
+      "output_git_blob": "66c5daec593cb45fcf932f4868e3145770ee5f14",
+      "output_bytes": 218844,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1226,
+        1254
+      ],
+      "output_alpha_bbox": [
+        57,
+        47,
+        463,
+        462
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_basho",
+      "catalog_need": {
+        "quest": "pt_basho_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_basho_reference.png",
+      "source_sha256": "33aee937d622342014ebbc04feb6a9aef805e551380cb3db181f70e0bbdd03e6",
+      "source_git_blob": "7ce31ab33e34ce090475d76de683dbd3c7cbca5a",
+      "source_bytes": 3117865,
+      "output_path": "assets/ui/decor/mp_basho.webp",
+      "output_sha256": "48e9c6a0f71313b4e0882b19f6f44acb820866422a52255d0874eb1073a702fc",
+      "output_git_blob": "6a4470fee2aa63c42180826ff4b2752a6df5b7a8",
+      "output_bytes": 228724,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1236,
+        1254
+      ],
+      "output_alpha_bbox": [
+        47,
+        44,
+        454,
+        462
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_galileo",
+      "catalog_need": {
+        "quest": "pt_galileo_3"
+      },
+      "spot": "wall",
+      "subject": "Creative Jupiter and four Galilean moon sketch; first generic Earth-globe candidate rejected; corrected source shows Jupiter with four dots in each row; not historical observation data.",
+      "source_path": "tools/decor/references/mp_galileo_reference.png",
+      "source_sha256": "2d315df6ed775f88662899b70274105da5da539ee04b1072a5f691049777ed2a",
+      "source_git_blob": "46e22b1ccf13a0778992e061a14203e46efea4b8",
+      "source_bytes": 3192911,
+      "output_path": "assets/ui/decor/mp_galileo.webp",
+      "output_sha256": "fa009f843cf081c77d6bb66f3efc5d908e304309147fb8b25cbaf5a63ccd9ef5",
+      "output_git_blob": "ea5641a49835dd708588e3358cbc15a0685b456e",
+      "output_bytes": 218458,
+      "source_alpha_bbox": [
+        11,
+        0,
+        1242,
+        1254
+      ],
+      "output_alpha_bbox": [
+        48,
+        56,
+        464,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

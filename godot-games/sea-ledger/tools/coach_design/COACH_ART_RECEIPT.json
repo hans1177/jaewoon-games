@@ -1,0 +1,107 @@
+{
+  "source": "Built-in OpenAI ImageGen transparent adult fully clothed fictional Iberian 1517 coach busts; period art direction, not historical named persons",
+  "export": "Original PNGs cropped only to non-negligible alpha bounds, alpha <=8 zeroed, uniform aspect-preserving Lanczos to 480px max, centered 512; lossless WebP exact decoded RGBA",
+  "entries": [
+    {
+      "name": "hunter",
+      "raw": "cdac586fc6e57d46b066f63e87e77baf1ad7a163",
+      "raw_bounds": [
+        8,
+        2,
+        1247,
+        1253
+      ],
+      "mode": "RGBA",
+      "size": [
+        512,
+        512
+      ],
+      "bounds": [
+        18,
+        17,
+        493,
+        496
+      ],
+      "bytes": 202412,
+      "sha256": "034d182158fa5ee99090148c4b74cce3fb7b679bc92a7380b3917b03c31041fc",
+      "git_blob": "3f850143ac7c385032d6f3be3924b555434e43b2"
+    },
+    {
+      "name": "fisher",
+      "raw": "3f96ebd77fd90c223cb99a12c4af70a3f861c4e7",
+      "raw_bounds": [
+        20,
+        8,
+        1235,
+        1254
+      ],
+      "mode": "RGBA",
+      "size": [
+        512,
+        512
+      ],
+      "bounds": [
+        22,
+        16,
+        490,
+        496
+      ],
+      "bytes": 226644,
+      "sha256": "9ef8f26ffb57af846cc5d425fd764c6a237cd161b05e8aa1d12b7504bf86a4ea",
+      "git_blob": "ee9a7ce04d86f7bda6d60d9ca3684b9bd44308ba"
+    }
+  ],
+  "design": {
+    "canvas": [
+      800,
+      360
+    ],
+    "panel": [
+      176,
+      6,
+      654,
+      64
+    ],
+    "face": [
+      182,
+      8,
+      54,
+      54
+    ],
+    "line": [
+      248,
+      30,
+      18
+    ],
+    "status": [
+      550,
+      18,
+      643,
+      53
+    ],
+    "status_interactive": false,
+    "center_zone": [
+      210,
+      90,
+      590,
+      272
+    ],
+    "thumb_zones": [
+      [
+        14,
+        236,
+        172,
+        346
+      ],
+      [
+        628,
+        236,
+        786,
+        346
+      ]
+    ],
+    "source_hud": "hunt/fish source c09ac4c3 timer at16,34; fishing count below; exit right anchor offsets -126..-14, y12. Existing transient top-center message at y72–79 may overlap coach; director should replace/suppress duplicate message during coach, never remove actual control. Proposed design only not actual game or physical phone.",
+    "font_git_blob": "32bc017e3097c9a01b74c6740f892fba2b5f2a31",
+    "line_pixels": 229.46875
+  }
+}

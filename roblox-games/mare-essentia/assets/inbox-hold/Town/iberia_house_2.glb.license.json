@@ -38,11 +38,11 @@
       "author": "Kenney; Jaewoon Games"
     }
   ],
-  "modification": "Shared Iberian two-storey artisan/merchant house candidate. Preserve original upper shutters, iron balcony, merchant canopy, display counter, yard and source texture atlas. Replace four parapets with approved red hip roof, retain ceiling slab, extend existing chimney, adjust cream and ochre wall tones, resize and ground-center to common slot. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry. Subsequent path paving refinement: registered CC0 color and roughness on five existing path stones only; dedicated size-proportional UVs; original meshes, normals, palette, binary and transforms preserved. Normal map still pending.",
-  "sha256": "b91d42096d71bfdacc3695a3181c516551afbb7141ca358b8ba7d368c4b02d41",
-  "sourceSha256": "b91d42096d71bfdacc3695a3181c516551afbb7141ca358b8ba7d368c4b02d41",
-  "bytes": 2580504,
-  "sourceSizeBytes": 2580504,
+  "modification": "Shared Iberian two-storey artisan/merchant house candidate. Preserve original upper shutters, iron balcony, merchant canopy, display counter, yard and source texture atlas. Replace four parapets with approved red hip roof, retain ceiling slab, extend existing chimney, adjust cream and ochre wall tones, resize and ground-center to common slot. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry. Subsequent path paving refinement: registered CC0 color and roughness on five existing path stones only; dedicated size-proportional UVs; original meshes, normals, palette, binary and transforms preserved. Normal map still pending. Paving normal pass: same approved registered PavingStones150 normal for the existing path material only, 512px mobile downsample and glTF strength 0.6. All earlier GLB binary bytes, scene nodes, geometries and earlier UVs are unchanged.",
+  "sha256": "8b2fd5a29b148e3dd636808ba1f87ae9b64c10b43736dbfb0646b83989724f40",
+  "sourceSha256": "8b2fd5a29b148e3dd636808ba1f87ae9b64c10b43736dbfb0646b83989724f40",
+  "bytes": 2750848,
+  "sourceSizeBytes": 2750848,
   "triangles": 3736,
   "sceneTriangles": 3736,
   "staticBounds": {
@@ -108,9 +108,9 @@
   "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_SHOP_RETENTION_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED; REGISTERED_PAVING_COLOR_ROUGHNESS_SOURCE_SHA256_NONDEGENERATE_PATH_UV_ORIGINAL_BINARY_CHECKED",
   "missingRequiredDetails": [
     "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified.",
-    "Path paving color and roughness embedded; normal map and visual suitability unverified. New roof/stone/iron sources remain pending approval."
+    "Path paving color, roughness and normal embedded; visual suitability unverified. New roof/stone/iron sources remain pending approval."
   ],
-  "sourceGitBlobSha1": "542bd6104b72da13e39daad9f35a417c58a91d26",
+  "sourceGitBlobSha1": "d34924d7cbf952de3011395e708a70e5ad00a6d3",
   "parentCandidate": {
     "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
     "revision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
@@ -225,6 +225,18 @@
       "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
       "textureMap": "Roughness",
       "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_n",
+      "assetId": "138783316843682",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_n.jpg",
+      "sha256": "eaf2784c0cfe4c548fdd58bcf75b79d2e5ad9a8529a9b26cdcde121b89e1e106",
+      "gitBlobSha1": "c856c190b6443060f61f3972f3d9c19ed30b8f0c",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
     }
   ],
   "materialRefinement": {
@@ -322,8 +334,14 @@
       "minimumUvDoubleArea": 0.04375384591153031,
       "collapsedUvTrianglesAfter": 0,
       "originalGeometryShared": true,
-      "normalMap": "MISSING",
-      "review": "UNVERIFIED"
+      "normalMap": "Materials/mat_stone_paving_historic_n",
+      "review": "UNVERIFIED",
+      "normalStrength": 0.6,
+      "embeddedResolution": "512x512",
+      "embeddedNormalSha256": "5f33d3c28fbe1fcfaf9042e2ffc39f95256495af944b7c426f99fefb56408bc7",
+      "embeddedNormalBytes": 170137,
+      "sourceGlbBinaryPreserved": true,
+      "blenderReimport": "PASS"
     }
   },
   "previousMaterialCandidate": {
@@ -338,6 +356,12 @@
       "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
       "sha256": "28404ef2306444414c9ac85cfa4567c8f407a5852594ca181cd48446b0ccc3e2",
       "gitBlobSha1": "be751b0a3a0220dd1c5704262ce3cb1b3881a64d"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
+      "revision": "318fe1a21dbdc8009d137e77aee78c49f5f6f1ec",
+      "sha256": "b91d42096d71bfdacc3695a3181c516551afbb7141ca358b8ba7d368c4b02d41",
+      "gitBlobSha1": "542bd6104b72da13e39daad9f35a417c58a91d26"
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/copenhagen_street_lamp",
+  "bytes": 141312,
+  "triangles": 448,
+  "sourceSha256": "4040de6b79c899327e9efcc8becb6bae75b9a76110ba0892b37a98e94fb3d892",
+  "sha256": "4040de6b79c899327e9efcc8becb6bae75b9a76110ba0892b37a98e94fb3d892",
+  "sourceGitBlobSha1": "7229e1b0d635025f3cb548f4444d21c0a207d827",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "copenhagen",
+    "style": "iron_north",
+    "height": 12
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 448,
+    "bytes": 141312,
+    "glassNode": "LampGlass"
+  }
+}

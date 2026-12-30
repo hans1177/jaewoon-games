@@ -1,0 +1,34 @@
+{
+ "good": "linen",
+ "art": "linen.png",
+ "art_sha256": "e06c40c0961e8d286612c6d45e24b30107565543e0ed432f744fa39cbf6ef4bf",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.853,
+   "iou": 0.9106
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 66892,
+ "backdrop_faces_removed": 585,
+ "art_projected_vertices": 13148,
+ "score": 0.853,
+ "iou": 0.9106,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 37.9,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

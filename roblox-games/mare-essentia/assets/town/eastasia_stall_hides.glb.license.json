@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_stall_hides",
+  "bytes": 135988,
+  "triangles": 450,
+  "sourceSha256": "ae12a23bc2b06d16013d589f16084bdddbf2cae891c2e88bdc26a115d74e418b",
+  "sha256": "ae12a23bc2b06d16013d589f16084bdddbf2cae891c2e88bdc26a115d74e418b",
+  "sourceGitBlobSha1": "e00f583813409fd1774d9b0988141b31081c5325",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "eastasia",
+    "style": "china",
+    "good": "hides"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 450,
+    "bytes": 135988
+  }
+}

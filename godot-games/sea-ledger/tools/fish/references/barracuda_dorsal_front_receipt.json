@@ -1,0 +1,37 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_barracuda",
+  "species_label": "꼬치고기",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "source_kind": "supplemental_dorsal_front_only",
+  "authoring": "Built-in OpenAI ImageGen (ChatGPT), owner-directed missing-view supplement conditioned on exact existing side profile; exact tool/provider observed, model/version/seed unavailable and not asserted.",
+  "source_sha256": "8099ff199de8339a60c9bcdba7a3ecccf044a4d173d5b2921cf4f0811a889547",
+  "source_git_blob": "3e4352718c1a5620ac56cbcba05a06b847641312",
+  "source_bytes": 1037772,
+  "width": 1254,
+  "height": 1254,
+  "mode": "RGB",
+  "layout": {
+    "dorsal": "supplemental dorsal/top",
+    "front": "supplemental front",
+    "side": "not in this PNG; exact existing side reference linked below"
+  },
+  "conditioned_on": {
+    "source_pr": 22354,
+    "source_commit": "26ea91cdc26f76e186949462ebced0c545090675",
+    "source_path": "godot-games/sea-ledger/tools/fish/ref/barracuda.png",
+    "source_git_blob": "8c2c7acf08ed35f43c1fa0ccbc43666cce6991a8",
+    "source_sha256": "86c9d572912158e9ef6f5068446521c9bf2d64de9f491b42f8d97159c90f69e2",
+    "source_bytes": 734000,
+    "width": 2000,
+    "height": 1000,
+    "mode": "RGB",
+    "status": "existing source-only draft, not copied or replaced"
+  },
+  "notes": "Dorsal is narrow and frontal head looks stylized; cross-view registration against the exact side parent is unverified. Creative reference anatomy for canonical Korean common name; neither scientific exact species nor orthographic/hidden-surface evidence asserted. Raw PNG unchanged. Supplemental reference only, not complete canonical reference, not knowledge-card art, not standalone model or live approval.",
+  "project_original": true,
+  "visual_approval": false,
+  "production_activation": false,
+  "source_review": "HOLD_POSE_REGISTRATION; no visual approval"
+}

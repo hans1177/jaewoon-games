@@ -1,0 +1,996 @@
+{
+  "schema": "sea-ledger-ratite-fixture-observation-v1",
+  "source_commit": "74cb0b80bcb6fd1e25c7aa75b4aedbeaea9f9c81",
+  "existing_source_helper": {
+    "path": "tools/birds/raptor_family_source.py",
+    "blob": "05572ae945b66171f48c2660e2cae7fae56b8a9c",
+    "sha256": "eaff6c8caf1e4c617a98a6e6b0db9fe361ff9bbba15a547a6c1ae6b06b92bbda"
+  },
+  "existing_core_blobs": {
+    "compact_galliform_source.py": "e835a84f34b4ee43154f4fa7529b8c15e5e29fcc",
+    "galliform_turkey.py": "a14644a3a503358718b5537e14daa03a59991f52",
+    "turkey_native_mesh.py": "08d1bf52c8468934a14b653b0e4b1a1f6f07bfbb",
+    "fish_gltf.py": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3"
+  },
+  "source_receipt_blobs": {
+    "ostrich": "46b0af54b64c5a89bbf95cc7dcf0ca90400956d9",
+    "emu": "31a6094319514349caedbd3d0a72178b99c96544",
+    "kiwi": "d81a56b18bf0bfe4242f2c36ca051c92faf3df8c"
+  },
+  "source_code_sha256": {
+    "source": "7a74eb444d541a87710793579bdd340f97a3ecd730c4475867e6aebb99288104",
+    "profiles": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+    "stage": "32c8abf310e0a10a61634c793b377a7e712de5062816696effa5ae76aadc42cd",
+    "probe": "37fadbb2edf281b48f98d50c936088a3275794b511d94a97466c588e06e025d6"
+  },
+  "actual_rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "emu",
+        "source_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            131,
+            40,
+            967,
+            967
+          ],
+          [
+            1140,
+            8,
+            1317,
+            449
+          ],
+          [
+            1118,
+            493,
+            1340,
+            1014
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "mobile",
+        "file": "emu_mobile.glb",
+        "sha256": "e61921c24092b661f2a8725d3bce897c644a629e6c6869927e5c82fc0ecbcd49",
+        "bytes": 612224,
+        "triangles": 2696,
+        "joints": 28,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 20,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": false
+            },
+            {
+              "factor": 0.44,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 3,
+        "forward_toe_count": 3,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 2696,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 28,
+        "triangles": 2696,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "e61921c24092b661f2a8725d3bce897c644a629e6c6869927e5c82fc0ecbcd49",
+      "actual_native48": {
+        "bones": 28,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00607274286448956,
+            "minimum_motion": 0.189986154437065,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00854663643985987,
+            "minimum_motion": 0.237584948539734,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00364455115050077,
+            "minimum_motion": 0.191866502165794,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.00166311184875667,
+            "minimum_motion": 0.126365050673485,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00857720989733934,
+            "minimum_motion": 0.240086182951927,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "8cd0fa7248b071ee08d8d6377b27a0614312ddcb4b18056c53782b8b669b853f"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "emu",
+        "source_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            131,
+            40,
+            967,
+            967
+          ],
+          [
+            1140,
+            8,
+            1317,
+            449
+          ],
+          [
+            1118,
+            493,
+            1340,
+            1014
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "pc",
+        "file": "emu.glb",
+        "sha256": "b5d98dce835f85dc5ee88dd3422b84afe0256d4d0d61b6346f2ba8267d04b282",
+        "bytes": 1409468,
+        "triangles": 7512,
+        "joints": 28,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 20,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": false
+            },
+            {
+              "factor": 0.44,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 3,
+        "forward_toe_count": 3,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 7512,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 28,
+        "triangles": 7512,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "b5d98dce835f85dc5ee88dd3422b84afe0256d4d0d61b6346f2ba8267d04b282",
+      "actual_native48": {
+        "bones": 28,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00607274286448956,
+            "minimum_motion": 0.189986154437065,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00854663643985987,
+            "minimum_motion": 0.237584948539734,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00364455115050077,
+            "minimum_motion": 0.191866502165794,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.00166311184875667,
+            "minimum_motion": 0.126365050673485,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00857720989733934,
+            "minimum_motion": 0.240086182951927,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "8cd0fa7248b071ee08d8d6377b27a0614312ddcb4b18056c53782b8b669b853f"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "kiwi",
+        "source_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            38,
+            169,
+            1027,
+            824
+          ],
+          [
+            1111,
+            17,
+            1424,
+            447
+          ],
+          [
+            1134,
+            475,
+            1406,
+            1012
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "mobile",
+        "file": "kiwi_mobile.glb",
+        "sha256": "56b4865a34c69e0101d8ab96b34f511156ecd636c19e8fd190747992a61aecb3",
+        "bytes": 709764,
+        "triangles": 2968,
+        "joints": 30,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 24,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 4,
+        "forward_toe_count": 3,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 2968,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 30,
+        "triangles": 2968,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "56b4865a34c69e0101d8ab96b34f511156ecd636c19e8fd190747992a61aecb3",
+      "actual_native48": {
+        "bones": 30,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.000826488190796226,
+            "minimum_motion": 0.0263226013630629,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0014309243997559,
+            "minimum_motion": 0.0411444082856178,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000203426840016618,
+            "minimum_motion": 0.0108484942466021,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.0000924913983908482,
+            "minimum_motion": 0.00706648919731379,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00142402516212314,
+            "minimum_motion": 0.0415818132460117,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "94e7b173708bac43962ace7bd50db2090945b7bd09af7f3c2c839fda1e2449cd"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "kiwi",
+        "source_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            38,
+            169,
+            1027,
+            824
+          ],
+          [
+            1111,
+            17,
+            1424,
+            447
+          ],
+          [
+            1134,
+            475,
+            1406,
+            1012
+          ]
+        ],
+        "foreground_threshold": 15,
+        "lod": "pc",
+        "file": "kiwi.glb",
+        "sha256": "22a952b7256397d210126765ae278cf075970b3a669910bab98e040ef1964618",
+        "bytes": 1629160,
+        "triangles": 7920,
+        "joints": 30,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 24,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 4,
+        "forward_toe_count": 3,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 7920,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 30,
+        "triangles": 7920,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "22a952b7256397d210126765ae278cf075970b3a669910bab98e040ef1964618",
+      "actual_native48": {
+        "bones": 30,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.000826488190796226,
+            "minimum_motion": 0.0263226013630629,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0014309243997559,
+            "minimum_motion": 0.0411444082856178,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.000203426840016618,
+            "minimum_motion": 0.0108484942466021,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.0000924913983908482,
+            "minimum_motion": 0.00706648919731379,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.00142402516212314,
+            "minimum_motion": 0.0415818132460117,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "94e7b173708bac43962ace7bd50db2090945b7bd09af7f3c2c839fda1e2449cd"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "ostrich",
+        "source_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            51,
+            25,
+            594,
+            986
+          ],
+          [
+            664,
+            24,
+            1019,
+            993
+          ],
+          [
+            1143,
+            25,
+            1491,
+            976
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "mobile",
+        "file": "ostrich_mobile.glb",
+        "sha256": "62b96773b1463385593fa0c763ada42fcf00d995ddc2b0ec06b61e7a3bee8c78",
+        "bytes": 706028,
+        "triangles": 2440,
+        "joints": 24,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 16,
+        "loft_sections": 34,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": false
+            },
+            {
+              "factor": 0.44,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 2,
+        "forward_toe_count": 2,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 2440,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 24,
+        "triangles": 2440,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "62b96773b1463385593fa0c763ada42fcf00d995ddc2b0ec06b61e7a3bee8c78",
+      "actual_native48": {
+        "bones": 24,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00794947892427444,
+            "minimum_motion": 0.249586328864098,
+            "pass": true,
+            "seam_m": 6.36577865975596e-8
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0111627168953419,
+            "minimum_motion": 0.312117755413055,
+            "pass": true,
+            "seam_m": 2.98023223876953e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00630418211221695,
+            "minimum_motion": 0.330258071422577,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.00289817387238145,
+            "minimum_motion": 0.219591081142426,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0112650077790022,
+            "minimum_motion": 0.315403580665588,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "5950a50cb3208e5242057fa82b2418e52f3595032999fe963b29677d181b24de"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-ratite-family-candidate-v1",
+        "species": "ostrich",
+        "source_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
+        "profile_sha256": "494ac672954e27143f8927ff5000b4ebfaeeea863a486fcf2f96b877dfcaf9ef",
+        "source_panels": [
+          [
+            51,
+            25,
+            594,
+            986
+          ],
+          [
+            664,
+            24,
+            1019,
+            993
+          ],
+          [
+            1143,
+            25,
+            1491,
+            976
+          ]
+        ],
+        "foreground_threshold": 12,
+        "lod": "pc",
+        "file": "ostrich.glb",
+        "sha256": "d4ecb32cc12e6ab65b7e78cf45e4bffbaea6e914b46c22063d44bc2c094236ca",
+        "bytes": 1403304,
+        "triangles": 7128,
+        "joints": 24,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ],
+        "parts": 16,
+        "loft_sections": 68,
+        "gait_attempts": {
+          "Walk": [
+            {
+              "factor": 0.4,
+              "reachable": true
+            }
+          ],
+          "Run": [
+            {
+              "factor": 0.55,
+              "reachable": false
+            },
+            {
+              "factor": 0.44,
+              "reachable": true
+            }
+          ]
+        },
+        "wing_root_fold_measurements": [],
+        "toe_count_per_foot": 2,
+        "forward_toe_count": 2,
+        "flightless": true,
+        "source_anatomy": "source-specific standing silhouette/neck, bill and actual visible digit count; depth, concealed limbs and feather overhang inferred. No fake flight or wing skin. Rear/dorsal atlas retained but not substituted for observed side/front body.",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false,
+        "status": "REVIEW_HOLD"
+      },
+      "actual_static": {
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 7128,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false
+        },
+        "joints": 24,
+        "triangles": 7128,
+        "clips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Peck",
+          "Alert",
+          "Graze",
+          "Flee_Run"
+        ]
+      },
+      "exact_replay_candidate_sha256": "d4ecb32cc12e6ab65b7e78cf45e4bffbaea6e914b46c22063d44bc2c094236ca",
+      "actual_native48": {
+        "bones": 24,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "grounded_only_exact": true,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00794947892427444,
+            "minimum_motion": 0.249586328864098,
+            "pass": true,
+            "seam_m": 6.36577865975596e-8
+          },
+          {
+            "clip": "Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0111627168953419,
+            "minimum_motion": 0.312117755413055,
+            "pass": true,
+            "seam_m": 2.98023223876953e-8
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00630418211221695,
+            "minimum_motion": 0.330258071422577,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0,
+            "minimum_motion": 0.00204051971435547,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Graze",
+            "driven_bones": 1,
+            "max_step_m": 0.00289817387238145,
+            "minimum_motion": 0.219591081142426,
+            "pass": true,
+            "seam_m": 0
+          },
+          {
+            "clip": "Flee_Run",
+            "driven_bones": 2,
+            "max_step_m": 0.0112650077790022,
+            "minimum_motion": 0.315403580665588,
+            "pass": true,
+            "seam_m": 0
+          }
+        ]
+      },
+      "native48_log_sha256": "5950a50cb3208e5242057fa82b2418e52f3595032999fe963b29677d181b24de"
+    }
+  ],
+  "grounded_stage_static_probe": "Exact source stage check_file function executed on six actual GLBs, all zero measured_issues; changed SHA refused. No full dispatcher or target4.3 in this environment.",
+  "observation": "All six actual PC/mobile review GLBs deterministic byte-identical repeats. Official Godot4.8 headless 42/42 motion groups, actual grounded-only exact animation list and no wing bones. Ostrich 2 main toes, emu 3, kiwi source-visible three forward plus reduced rear digit. Ostrich and emu articulated multi-station neck; kiwi short neck and individual long bill. No source biological anatomy certification, live gameplay, visual approval or physical printability. Existing source side/front torso loft, rear/dorsal atlas retained; hidden depth and feather overhang remain review.",
+  "visual_approval": false,
+  "production_activation": false
+}

@@ -1,0 +1,164 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "08dd5d019c93255a0b021a3bb2361abc2c85a162",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "relic_prayer_beads",
+      "source_git_blob": "425c691c82f5344f93b645c3c3e8fa03a6923118",
+      "source_path": "tools/cardart/references/relic_prayer_beads_reference.png",
+      "source_sha256": "e29778f15379e7fd79ae285cb0f2f951473310aa29b1861b2e81da8b0629e6f7",
+      "source_bytes": 3251178,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a5142c46cd686275f88550b06283afba67ed69ca50bf02cd33fc38faa1e0f9d3",
+      "output_bytes": 46404,
+      "output_path": "assets/cards/relic_prayer_beads.webp",
+      "output_git_blob": "b0467aa4919904993235906ec8bf547800b55352",
+      "field": "Relic",
+      "canonical_sites": [
+        "mocha_coffee",
+        "jeddah_pilgrim",
+        "madras_temple",
+        "rangoon_shwedagon"
+      ],
+      "subject": "Representative historical or natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_gdansk_crane",
+      "source_git_blob": "4c9222057c70c3025877edde27b2f3716a96c87a",
+      "source_path": "tools/cardart/references/site_gdansk_crane_reference.png",
+      "source_sha256": "2d1882fead35e45ee456c855190aed03ca7ea8566e69603b3011636c59c9780b",
+      "source_bytes": 3170145,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ad2f10f74360cfa346004352792eb899d48ac4fd82e756f7f2fcab2fa5039af3",
+      "output_bytes": 51354,
+      "output_path": "assets/cards/site_gdansk_crane.webp",
+      "output_git_blob": "6c94babcb3637a04079fa8b41148952b549478f8",
+      "field": "Site",
+      "canonical_sites": [
+        "gdansk_harbor",
+        "alexandria_pharos",
+        "visby_ruins"
+      ],
+      "subject": "Creative period-inspired medieval Gdansk harbor crane exterior, not measured historical reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_cranberry",
+      "source_git_blob": "90933818fa24d9f6348e4f4f701aff9735165956",
+      "source_path": "tools/cardart/references/bot_cranberry_reference.png",
+      "source_sha256": "882df6558a942c32029f21962536bfa0ac4f2f807944f1c7c399a00bdca47611",
+      "source_bytes": 3143215,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "066a1c7f72bae027e875e9358650740519a948d51e4892bfe934fb092f86eea1",
+      "output_bytes": 63840,
+      "output_path": "assets/cards/bot_cranberry.webp",
+      "output_git_blob": "a28a6ad17830a17e37154923b6ff4904c2348a08",
+      "field": "Botany",
+      "canonical_sites": [
+        "dublin_cranberry",
+        "valencia_albufera",
+        "petersburg_forest"
+      ],
+      "subject": "Representative historical or natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "med_herb_garden",
+      "source_git_blob": "06ece74df4e806fc2c2d57d8045e00db90aff30e",
+      "source_path": "tools/cardart/references/med_herb_garden_reference.png",
+      "source_sha256": "c5967143e8116dc4776848c4565d7867ff321e368d1806e3ec115e2fe93ebe25",
+      "source_bytes": 3501975,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "92eab49d7468bf3a6bd05b4ae323828821f45517ba111f5e90b277571612fcd2",
+      "output_bytes": 69996,
+      "output_path": "assets/cards/med_herb_garden.webp",
+      "output_git_blob": "9d37c791d4c60090d91afe4078b875ae591c447d",
+      "field": "Medicine",
+      "canonical_sites": [
+        "antwerp_monastery_herbs",
+        "auto_medicine_marseille_low"
+      ],
+      "subject": "Representative historical herb garden, no medical treatment instructions.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_roman_coin",
+      "source_git_blob": "f10c2e6ad35b106ed9dfba4d0ce24c308f422f2d",
+      "source_path": "tools/cardart/references/relic_roman_coin_reference.png",
+      "source_sha256": "dfc2db1fa1691dc168232f29d0e11737036f3c97ae20ec20cbd4af8cc0b73206",
+      "source_bytes": 3295628,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "ad6e9e8907b4a1d892544fec0da49bb3a7c5222fb9f8ef77abdcfaf35736e696",
+      "output_bytes": 55604,
+      "output_path": "assets/cards/relic_roman_coin.webp",
+      "output_git_blob": "2995c7ceb3298a576c5695e55bcd5090d634928b",
+      "field": "Relic",
+      "canonical_sites": [
+        "naples_coins",
+        "survey_09"
+      ],
+      "subject": "Original representative Roman coin with worn generic profile, not exact archaeological artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_baobab",
+      "source_git_blob": "3632b29765951aa3014054530736fa4f58311acb",
+      "source_path": "tools/cardart/references/bot_baobab_reference.png",
+      "source_sha256": "942ba87a6a43eefa8e1c950ebdf5a4803cc51ef520da8606a51e65b947e57606",
+      "source_bytes": 3066093,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "50685d87f4d0ada632be7e0952ba09b785f9244c9606373cb01a89b2297e9471",
+      "output_bytes": 56946,
+      "output_path": "assets/cards/bot_baobab.webp",
+      "output_git_blob": "61ed08ee61779d7bca14bdb4d01056a46ece16da",
+      "field": "Botany",
+      "canonical_sites": [
+        "goree_island",
+        "dakar_cape"
+      ],
+      "subject": "Representative historical or natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

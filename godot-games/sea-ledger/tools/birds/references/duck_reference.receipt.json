@@ -1,0 +1,127 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "duck",
+  "reference": "duck_reference.png",
+  "reference_sha256": "511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc",
+  "reference_git_blob": "fd769544cc336fac43527d90616a0993a44cbcfd",
+  "bytes": 2281264,
+  "image": {
+    "format": "PNG",
+    "width": 2440,
+    "height": 2150,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in ImageGen missing front/dorsal conditioned on exact prior side, deterministic lossless assembly",
+    "taxon": "Cairina moschata adult",
+    "side_source": {
+      "path": "tools/beasts/ref/duck_side.png",
+      "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+      "source_pr": 22260,
+      "sha256": "9c514df5dd4bc574f4de4dba5eb220730c5ddb58b095cc4e7e346db18423459c",
+      "git_blob": "a50f6b83567c0f25a92032965ed617fe605f7f4e",
+      "bytes": 578451,
+      "orientation": "right-facing exact raw retained"
+    },
+    "supplement_source": {
+      "path": "tools/birds/references/duck_front_dorsal_reference.png",
+      "sha256": "b87b13f1b9bcb62de64fc0abab639c168edad518dbfd22acc68d0fcdc4d383ab",
+      "git_blob": "f07b52dc590ff9bf534194aa6e51407637b129b7",
+      "bytes": 1805497,
+      "orientation": "front and top-down wings spread"
+    },
+    "assembly": {
+      "canvas": [
+        2440,
+        2150
+      ],
+      "background_rgb": [
+        200,
+        200,
+        200
+      ],
+      "side_mirror": "horizontal flip, paste full 1024×1024 raw at [0,500]",
+      "front_crop": [
+        0,
+        0,
+        405,
+        1024
+      ],
+      "front_paste": [
+        1240,
+        0
+      ],
+      "dorsal_crop": [
+        405,
+        0,
+        1536,
+        1024
+      ],
+      "dorsal_paste": [
+        1200,
+        1100
+      ],
+      "interpolation": "none; no scaling or recoloring",
+      "generator": "Pillow lossless RGB PNG assembly; exact raw retained"
+    },
+    "previous_source_recovery": {
+      "prior_reference_sha256": "0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d",
+      "status": "PRIOR_ORIGINAL_UNRECOVERED",
+      "evidence": "Current committed waterfowl README/evidence, no exact prior raw in accessible Library title search or local PNG hash scan; prior model provenance remains unchanged. This is a distinct source, not the old model reference."
+    }
+  },
+  "canonical_mapping": {
+    "runtime_key": "duck",
+    "runtime_label_ko": "머스코비오리",
+    "source_subject": "Cairina moschata adult"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "native pixels, bbox xyxy, right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          56,
+          633,
+          968,
+          1389
+        ],
+        "pixels": 247971
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1298,
+          185,
+          1640,
+          887
+        ],
+        "pixels": 112752
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1212,
+          1211,
+          2297,
+          2036
+        ],
+        "pixels": 290667
+      }
+    ],
+    "limit": "Creative inferred views; exact relative biological scale, anatomy and visual approval unverified."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

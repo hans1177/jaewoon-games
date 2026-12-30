@@ -1,0 +1,34 @@
+{
+ "good": "cocoa",
+ "art": "cocoa.png",
+ "art_sha256": "fca84bd21a350c435d231117ecdce860a18a934dced9df241bc9cd83772ce539",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9024,
+   "iou": 0.9394
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 110176,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 19404,
+ "score": 0.9024,
+ "iou": 0.9394,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 42.0,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/west_stall_sack",
+  "bytes": 148648,
+  "triangles": 868,
+  "sourceSha256": "3e6cd82a0bd79ba04d267d6982dceeb7bb65e9c747fe661db161a16a30b6d9f6",
+  "sha256": "3e6cd82a0bd79ba04d267d6982dceeb7bb65e9c747fe661db161a16a30b6d9f6",
+  "sourceGitBlobSha1": "b63118e0686a101f5754f2a80b15ea621dad598b",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "west",
+    "style": "north",
+    "good": "sack"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 868,
+    "bytes": 148648
+  }
+}

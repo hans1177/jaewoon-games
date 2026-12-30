@@ -6,10 +6,7 @@
 > 어떤 파일이든 **raw 주소로 읽으면 크기와 상관없이 다 보인다**:
 > `https://raw.githubusercontent.com/hans1177/jaewoon-games/main/<경로>`
 
-> ## ⛔ 중앙 검증기는 네가 직접 실행하지 않는다 (2026-11-29 오너)
-> - 중앙 검증기(`tools/company-shared-context.mjs`, `company-system-ai-worker.mjs --preflight`, 중앙 JSON 안의 `validator`·`preflight` 경로 전부)는 **GitHub Actions 가 PR 에서 실행한다.** 채팅 AI 가 직접 실행하는 단계는 **없다.**
-> - 그래서 "직접 실행 못 함 / 실행 여부가 문제 / 실행 환경이 없음"은 **정상 상태**다. 보류 사유가 아니다. 재연결도 필요 없다.
-> - 네가 할 일: ① 4종 읽기 ② 읽은 main SHA 기록 ③ 코드 수정 ④ 브랜치·PR ⑤ PR 검사 결과(통과/실패)를 보고. 검사가 실패하면 그 로그를 보고 고친다.
+> **개발 정책 정본: [루트 AGENTS.md → 현재 개발 정책](AGENTS.md#development-policy).** 검증기 직접 실행 대신 해당 PR의 기존 GitHub 자동 실행 결과를 본다.
 
 ## 1. 정책(중앙문서) 4종은 **있다**. 여기서 읽는다
 
@@ -35,8 +32,8 @@
 | "어느 지시서를 봐야 할지 모르겠다" | 표가 있다 | `READ_FIRST.md` 2절 표에서 작업 종류로 찾는다 |
 | "Studio 로 확인 못 해서 완료 못 함" | 확인 못 한 것은 미검증으로 적으면 된다 | 수정·PR 은 하고, "미검증"으로 보고 |
 
-사전점검(preflight)의 뜻: **최신 main 에서 4종을 읽고 읽은 커밋 SHA 를 PR 본문에 적는 것.** 자세히는 `AGENTS.md` "중앙 사전점검이 뜻하는 것".
-**오류 종류는 상관없다.** 주소 해석·DNS·네트워크·타임아웃·권한·"환경 연결 실패" 등 실행 환경 문제는 전부 같은 답: 실행창 대신 커넥터로 읽고 PR 을 낸다. 못 돌린 검사는 PR 본문 "미검증 항목"에 적는다.
+사전점검(preflight)의 뜻: **최신 main 에서 4종을 읽고 읽은 커밋 SHA 를 PR 본문에 적는 것.** 자세히는 위 정책 정본.
+로컬 실행 제한과 GitHub의 실제 읽기·쓰기·Actions 조회 실패를 구분한다. 실제 실패가 확인되면 실패한 단계와 오류를 적는다.
 중앙 사전점검을 막는 실제 원인: ① 중앙문서 4종을 확보하지 못함 ② 오너 요청이 중앙정책과 충돌함. 별도의 실제 권한·보안·자산·배포 제한은 그대로 지킨다. **로컬 실행·DNS 제한만으로는 중단하지 않는다.**
 
 ## 3. 오너가 "진행·적용·넣어·수정·구현·게속"이라고 하면
@@ -45,9 +42,10 @@
 2. 기존 책임 소스를 직접 고치기 (새 파이프라인·래퍼 금지)
 3. 새 브랜치 → PR (`.github/pull_request_template.md` 칸 채우기: 읽은 main SHA, 검증 증거, 미검증 항목)
 4. 기존 검사 통과 → 병합 → 배포·화면 확인은 따로 보고
-5. 푸시 전 `python3 tools/devloop/lint_luau.py <게임폴더> --diff origin/main` — 바뀐 Luau 파일 컴파일(R5)까지 잡는다
 
 ## 4. 지시서 찾기 (mare-essentia)
+
+> **스팀판 '바다의 장부'(Godot 4, `godot-games/sea-ledger/`)**: 2026-12-25 오너 결정. 작업 전 `roblox-games/mare-essentia/docs/STEAM_GODOT_EDITION.md`부터 읽는다(GPT 담당: 그림체·복장 고증·주인공 콘셉트·상점 문구·번역 검수).
 
 **`roblox-games/mare-essentia/docs/BRIEF_MAP.md` = 지시서 지도**(만드는 것별 정본 1개·드롭박스·파일 이름). 규칙·금지는 `READ_FIRST.md`.
 자주 찾는 것: 항구·주민 `docs/PORT_VILLAGE_PROMPTS.md` · 원화·자산 `docs/ASSET_MANAGEMENT.md` · 메뉴 UI `docs/MENU_UI_BRIEF.md` · 백과 `docs/ENCYCLOPEDIA_BRIEF.md` · 초상·비주얼 `docs/VISUAL_REMAKE_BRIEF.md` · 해전 `docs/NAVAL_QUEST_EXPANSION_BRIEF.md` · 퀘스트 `docs/STORY_CAUSALITY.md` · 드롭박스 올리는 곳 `READ_FIRST.md` 3-2절.

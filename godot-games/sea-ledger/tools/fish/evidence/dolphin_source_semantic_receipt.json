@@ -1,0 +1,387 @@
+{
+  "schema": "sea-ledger-dolphin-four-view-creative-semantic-v1",
+  "scope": "zoo_dolphin optional knowledge viewer only",
+  "source_semantics_verified": true,
+  "source_semantics_scope": "independent visual inspection of this exact creative correspondence + exact reproducible source masks and color cues; not specimen scan or exact species anatomy",
+  "status": "CREATIVE_SOURCE_SEMANTICS_PASS_MODEL_REVIEW_HOLD",
+  "parent_source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+  "parent_source_git_blob": "20d0ea67ae09d95af2f068456e69b783ea042a49",
+  "parent_receipt_sha256": "db912dd058f6cfde694830c8c69e8e47e6618918e1c3d46bdc66c38f810b0bf6",
+  "parent_receipt_git_blob": "5e3178cc421e25a6360f370f46a685be42102a97",
+  "ventral_source_sha256": "85cfce8225a5dba080968a866544264431b3f929bcfd9954b2bb1e8d4d347d5e",
+  "ventral_source_git_blob": "e3b797aaa9ef808b5d82d353bc1065de71f46aa5",
+  "ventral_receipt_sha256": "3c85259e4ede7055cc1d28ad8e6f5f5729a39560dcad5c0063c4e31661954948",
+  "ventral_receipt_git_blob": "319266d6f456061296009ca04dc6fcc418658ae5",
+  "source_measurement_method": "largest connected foreground, close and fill, 18/24/30 RGB difference from median border; dorsal y430:836; align length and median centerline only without rotation/flip/anisotropic scaling; 512 raster; body widths away from pectoral view occlusion",
+  "source_reports": [
+    {
+      "threshold_rgb_difference": 18,
+      "dorsal": {
+        "bbox_in_panel_xyxy_inclusive": [
+          34,
+          11,
+          1233,
+          391
+        ],
+        "length_pixels": 1199,
+        "centerline_y_in_panel": 199.0,
+        "body_width_over_length": {
+          "0.12": 0.10341951626355296,
+          "0.16": 0.12510425354462051,
+          "0.42": 0.176814011676397,
+          "0.45": 0.17180984153461218,
+          "0.5": 0.15763135946622187,
+          "0.55": 0.13761467889908258,
+          "0.6": 0.11676396997497915,
+          "0.65": 0.09841534612176814,
+          "0.7": 0.07756463719766472,
+          "0.75": 0.057547956630525435,
+          "0.8": 0.0408673894912427,
+          "0.84": 0.030025020850708923
+        },
+        "pectoral": {
+          "u_tip": 0.35446205170975814,
+          "half_span": 0.16013344453711426,
+          "full_span": 0.31693077564637195
+        },
+        "flukes": {
+          "u_tip": 0.9808173477898249,
+          "half_span": 0.13344453711426188,
+          "full_span": 0.2627189324437031
+        }
+      },
+      "ventral": {
+        "bbox_in_panel_xyxy_inclusive": [
+          43,
+          135,
+          1740,
+          721
+        ],
+        "length_pixels": 1697,
+        "centerline_y_in_panel": 427.0,
+        "body_width_over_length": {
+          "0.12": 0.1107837360047142,
+          "0.16": 0.13435474366529168,
+          "0.42": 0.17619328226281675,
+          "0.45": 0.16794342958161462,
+          "0.5": 0.1502651738361815,
+          "0.55": 0.12905126694166175,
+          "0.6": 0.10665880966411315,
+          "0.65": 0.08721272834413671,
+          "0.7": 0.06835592221567471,
+          "0.75": 0.05126694166175604,
+          "0.8": 0.03830288744843842,
+          "0.84": 0.03182086034177961
+        },
+        "pectoral": {
+          "u_tip": 0.357100766057749,
+          "half_span": 0.17324690630524456,
+          "full_span": 0.34531526222746023
+        },
+        "flukes": {
+          "u_tip": 0.9840895698291102,
+          "half_span": 0.13494401885680612,
+          "full_span": 0.26929876252209783
+        }
+      },
+      "uniform_length_centerline_iou": 0.9057459116698187,
+      "body_width_max_absolute_delta_over_length": 0.01120261777763143,
+      "body_width_mean_absolute_delta_over_length": 0.006515774865750269,
+      "pectoral_tip_u_delta": 0.002638714347990845,
+      "pectoral_full_span_delta": 0.028384486581088275,
+      "fluke_full_span_delta": 0.006579830078394744
+    },
+    {
+      "threshold_rgb_difference": 24,
+      "dorsal": {
+        "bbox_in_panel_xyxy_inclusive": [
+          34,
+          11,
+          1233,
+          391
+        ],
+        "length_pixels": 1199,
+        "centerline_y_in_panel": 199.0,
+        "body_width_over_length": {
+          "0.12": 0.10341951626355296,
+          "0.16": 0.12510425354462051,
+          "0.42": 0.176814011676397,
+          "0.45": 0.17180984153461218,
+          "0.5": 0.15763135946622187,
+          "0.55": 0.13761467889908258,
+          "0.6": 0.11676396997497915,
+          "0.65": 0.097581317764804,
+          "0.7": 0.07756463719766472,
+          "0.75": 0.057547956630525435,
+          "0.8": 0.0408673894912427,
+          "0.84": 0.030025020850708923
+        },
+        "pectoral": {
+          "u_tip": 0.35446205170975814,
+          "half_span": 0.16013344453711426,
+          "full_span": 0.31693077564637195
+        },
+        "flukes": {
+          "u_tip": 0.9808173477898249,
+          "half_span": 0.13344453711426188,
+          "full_span": 0.2627189324437031
+        }
+      },
+      "ventral": {
+        "bbox_in_panel_xyxy_inclusive": [
+          43,
+          135,
+          1740,
+          721
+        ],
+        "length_pixels": 1697,
+        "centerline_y_in_panel": 427.0,
+        "body_width_over_length": {
+          "0.12": 0.1107837360047142,
+          "0.16": 0.13435474366529168,
+          "0.42": 0.17619328226281675,
+          "0.45": 0.16794342958161462,
+          "0.5": 0.1502651738361815,
+          "0.55": 0.12905126694166175,
+          "0.6": 0.10665880966411315,
+          "0.65": 0.08721272834413671,
+          "0.7": 0.06776664702416028,
+          "0.75": 0.05126694166175604,
+          "0.8": 0.03830288744843842,
+          "0.84": 0.03182086034177961
+        },
+        "pectoral": {
+          "u_tip": 0.3576900412492634,
+          "half_span": 0.17324690630524456,
+          "full_span": 0.34531526222746023
+        },
+        "flukes": {
+          "u_tip": 0.9846788450206246,
+          "half_span": 0.13494401885680612,
+          "full_span": 0.26929876252209783
+        }
+      },
+      "uniform_length_centerline_iou": 0.9057244682035861,
+      "body_width_max_absolute_delta_over_length": 0.01036858942066729,
+      "body_width_mean_absolute_delta_over_length": 0.006495378768629458,
+      "pectoral_tip_u_delta": 0.0032279895395052605,
+      "pectoral_full_span_delta": 0.028384486581088275,
+      "fluke_full_span_delta": 0.006579830078394744
+    },
+    {
+      "threshold_rgb_difference": 30,
+      "dorsal": {
+        "bbox_in_panel_xyxy_inclusive": [
+          34,
+          11,
+          1233,
+          391
+        ],
+        "length_pixels": 1199,
+        "centerline_y_in_panel": 199.0,
+        "body_width_over_length": {
+          "0.12": 0.10341951626355296,
+          "0.16": 0.12427022518765637,
+          "0.42": 0.176814011676397,
+          "0.45": 0.17180984153461218,
+          "0.5": 0.15763135946622187,
+          "0.55": 0.13678065054211844,
+          "0.6": 0.11676396997497915,
+          "0.65": 0.097581317764804,
+          "0.7": 0.07756463719766472,
+          "0.75": 0.0567139282735613,
+          "0.8": 0.0408673894912427,
+          "0.84": 0.030025020850708923
+        },
+        "pectoral": {
+          "u_tip": 0.35529608006672225,
+          "half_span": 0.16013344453711426,
+          "full_span": 0.31693077564637195
+        },
+        "flukes": {
+          "u_tip": 0.981651376146789,
+          "half_span": 0.13344453711426188,
+          "full_span": 0.2627189324437031
+        }
+      },
+      "ventral": {
+        "bbox_in_panel_xyxy_inclusive": [
+          43,
+          135,
+          1740,
+          721
+        ],
+        "length_pixels": 1697,
+        "centerline_y_in_panel": 427.0,
+        "body_width_over_length": {
+          "0.12": 0.1107837360047142,
+          "0.16": 0.13435474366529168,
+          "0.42": 0.17619328226281675,
+          "0.45": 0.16794342958161462,
+          "0.5": 0.1502651738361815,
+          "0.55": 0.12846199175014733,
+          "0.6": 0.10665880966411315,
+          "0.65": 0.08721272834413671,
+          "0.7": 0.06776664702416028,
+          "0.75": 0.05126694166175604,
+          "0.8": 0.03830288744843842,
+          "0.84": 0.03182086034177961
+        },
+        "pectoral": {
+          "u_tip": 0.3582793164407778,
+          "half_span": 0.17324690630524456,
+          "full_span": 0.34531526222746023
+        },
+        "flukes": {
+          "u_tip": 0.9846788450206246,
+          "half_span": 0.13494401885680612,
+          "full_span": 0.26929876252209783
+        }
+      },
+      "uniform_length_centerline_iou": 0.905806595489644,
+      "body_width_max_absolute_delta_over_length": 0.01036858942066729,
+      "body_width_mean_absolute_delta_over_length": 0.006474982671508649,
+      "pectoral_tip_u_delta": 0.0029832363740555645,
+      "pectoral_full_span_delta": 0.028384486581088275,
+      "fluke_full_span_delta": 0.006579830078394744
+    }
+  ],
+  "color_strips": {
+    "dorsal_midbody": {
+      "box_xyxy_halfopen": [
+        561,
+        179,
+        753,
+        220
+      ],
+      "median_rgb": [
+        59.0,
+        58.0,
+        57.0
+      ],
+      "median_luminance": 58.357
+    },
+    "ventral_midbody": {
+      "box_xyxy_halfopen": [
+        789,
+        398,
+        1061,
+        455
+      ],
+      "median_rgb": [
+        204.0,
+        200.0,
+        198.0
+      ],
+      "median_luminance": 200.706
+    },
+    "side_back": {
+      "box_xyxy_halfopen": [
+        450,
+        115,
+        625,
+        145
+      ],
+      "median_rgb": [
+        93.0,
+        92.0,
+        96.5
+      ],
+      "median_luminance": 92.28880000000001
+    },
+    "side_belly": {
+      "box_xyxy_halfopen": [
+        450,
+        278,
+        625,
+        303
+      ],
+      "median_rgb": [
+        149.0,
+        145.0,
+        140.0
+      ],
+      "median_luminance": 145.2046
+    },
+    "front_back": {
+      "box_xyxy_halfopen": [
+        575,
+        938,
+        680,
+        974
+      ],
+      "median_rgb": [
+        116.0,
+        116.0,
+        121.0
+      ],
+      "median_luminance": 116.42920000000001
+    },
+    "front_belly": {
+      "box_xyxy_halfopen": [
+        575,
+        1145,
+        680,
+        1170
+      ],
+      "median_rgb": [
+        140.0,
+        135.0,
+        128.0
+      ],
+      "median_luminance": 135.55759999999998
+    }
+  },
+  "source_review_observations": [
+    "Original side and dorsal, supplement ventral all head-left, taper from long beak/melon through rounded trunk to narrow peduncle, paired tail flukes. Original front is head-on with one beak, paired eyes, paired lowered pectoral fins.",
+    "Supplement is an underside-oriented creative counterpart: pale belly, paired broad gray pectoral fins and horizontal flukes; no dorsal crest/eyes visible from directly below as expected.",
+    "Ventral pectoral plan is slightly wider than dorsal, within observed creative correspondence; side flukes are angled, not a strict true lateral scan. Unseen internal anatomy, exact sex, individual-specific marks and taxon not established."
+  ],
+  "native_baseline_sha256": "44beb71e9523d8ed32ba549d74de57dff27f21d01f3956e6e20639c8aededff4",
+  "baseline_pc_glb_sha256": "7bcd3117f6a10fb2e4157c7b483ec2b82885625284228b0f01cf5557767f28fb",
+  "baseline_mobile_glb_sha256": "aab4b1233ee51c7d086fe415e55643b879594daec5469725f8933e8cab716ef0",
+  "native_baseline_status": "RENDER_DIAGNOSTICS_HOLD",
+  "proposed_dolphin_only_model_nonregression": {
+    "views": {
+      "side": {
+        "actual_old_iou": 0.8819309520251084,
+        "actual_old_aspect_difference": 0.009637544521265085,
+        "proposed_min_iou_nonregression": 0.861931,
+        "proposed_max_aspect_difference_nonregression": 0.039638
+      },
+      "front": {
+        "actual_old_iou": 0.8050524588242189,
+        "actual_old_aspect_difference": 0.0687132439426017,
+        "proposed_min_iou_nonregression": 0.785052,
+        "proposed_max_aspect_difference_nonregression": 0.098713
+      },
+      "dorsal": {
+        "actual_old_iou": 0.9368990384615384,
+        "actual_old_aspect_difference": 0.17503002802615786,
+        "proposed_min_iou_nonregression": 0.916899,
+        "proposed_max_aspect_difference_nonregression": 0.20503
+      },
+      "ventral": {
+        "actual_old_iou": null,
+        "proposed_min_iou_diagnostic": 0.85,
+        "proposed_max_aspect_difference_diagnostic": 0.2,
+        "basis": "source-source dorsal/ventral overlap ~.906 plus prior actual dorsal .937; Jaccard lower relation ~.843 if identical normalized alignment, not a proof across rendered frames"
+      }
+    },
+    "same_renderer": "Godot 4.3 actual same documented orthographic camera, rest pose, mask algorithm; no mirrored/anisotropic score manipulation",
+    "other_required_evidence": [
+      "Actual ventral native color frame + mask plus side/front/dorsal/iso and moving sample, one major component per view, no clipping or visible detached fin.",
+      "Direct visible four-view review: pale belly consistent with supplement, intact beak/eyes/paddles/flukes, no obvious UV seams, source-background spill, abrupt material or visible body/fin gaps; numeric diagnostic alone cannot pass.",
+      "For texture-only revision preserve exact POSITION/NORMAL/INDICES/SKIN/WEIGHTS/ANIMATION accessor bytes, rig structure and bounds; new output identity linked to both sources.",
+      "Actual native4.3 motion 13 clips +2 start/stop joins both PC/mobile, no new zero-weight or welded topology fault and no visible seam separation while moving; vertical dominant tail movement, physical-device FPS remains unverified.",
+      "Exact optional zoo_dolphin knowledge-viewer runtime path only; no spawns, economic/game balance, user-save or model replacement changes. Independent positive reviewer and candidate hash required before registry activation."
+    ],
+    "threshold_limit": "Dolphin-specific guardrails and actual diagnostics; old model not visually approved, so nonregression cannot imply positive visual approval. No global IoU threshold or automated inference from two unrelated active fish."
+  },
+  "physical_scan_verified": false,
+  "scientific_taxon_verified": false,
+  "hidden_internal_anatomy_verified": false,
+  "model_native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

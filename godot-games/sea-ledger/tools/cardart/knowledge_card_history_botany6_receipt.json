@@ -1,0 +1,180 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "b914a31e448071a00c32605a42006bc59c22849d",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "bot_olive",
+      "source_git_blob": "f51a1a550bec3855ca375924d45a4d87e547e162",
+      "source_path": "tools/cardart/references/bot_olive_reference.png",
+      "source_sha256": "7e4f6b7ea6408136ee4630461f9377f39c836586ca6aeb1f4c17da0764f7eb65",
+      "source_bytes": 3617391,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "79c11e0236c38ca0db27c1b3eac7b2a7b08b1ca58e731bf3a6e6c4441fff84a4",
+      "output_bytes": 72704,
+      "output_path": "assets/cards/bot_olive.webp",
+      "output_git_blob": "9021a1a73dedaa074a5c4afbcaeb76833ab08e5d",
+      "field": "Botany",
+      "canonical_sites": [
+        "genoa_olive",
+        "valencia_orchard",
+        "funchal_grapes",
+        "palma_cathedral",
+        "smyrna_bazaar",
+        "corfu_fortress",
+        "saffron_fields"
+      ],
+      "subject": "Representative plant in characteristic habitat; no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_pewter_plate",
+      "source_git_blob": "3f1fa0df2db1e7e179ffc93b4689833780d6ce15",
+      "source_path": "tools/cardart/references/relic_pewter_plate_reference.png",
+      "source_sha256": "7ab319615e0fe6f7bbfbbe7d5b4d7e39cd14271863d58202ec4ce7d73fce8663",
+      "source_bytes": 3020073,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "dc8151e6fc265df2ffb0c7b7bb39503749b6e5f601f01f5496404cef8da07e78",
+      "output_bytes": 42966,
+      "output_path": "assets/cards/relic_pewter_plate.webp",
+      "output_git_blob": "2cefd32d3aa3ec669c4d9bd606bf498ee8315386",
+      "field": "Relic",
+      "canonical_sites": [
+        "london_pewter_shop",
+        "plymouth_tin",
+        "porto_ribeira",
+        "tunis_carthage",
+        "istanbul_bazaar"
+      ],
+      "subject": "Original representative historical artifact illustration; no exact excavated artifact or site asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_hops",
+      "source_git_blob": "3a64aad57f331c38a5377ca1e0b9441f91e65629",
+      "source_path": "tools/cardart/references/bot_hops_reference.png",
+      "source_sha256": "c6043525a7ea213b44b4e3c1d3ec954f591899899ae1d2f60cbf703b99f21232",
+      "source_bytes": 3063655,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8d242e0203fd5e1342b55a97fd3b6800d8006f2301afbaaca96a048aeda0ba09",
+      "output_bytes": 56072,
+      "output_path": "assets/cards/bot_hops.webp",
+      "output_git_blob": "2250b753c0a91ac06e1b525c4472a4cbd21df715",
+      "field": "Botany",
+      "canonical_sites": [
+        "hamburg_hops_farm",
+        "copenhagen_birch",
+        "antwerp_flax",
+        "funchal_vineyards"
+      ],
+      "subject": "Representative plant in characteristic habitat; no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_mosaic",
+      "source_git_blob": "d8b72ce55e1c8ca8f1772c9bc74626a09c53b734",
+      "source_path": "tools/cardart/references/relic_mosaic_reference.png",
+      "source_sha256": "d9af951c3510c4f459d3bd2e3fa2cbd1915eedc1843299c067224be9866b7943",
+      "source_bytes": 3591114,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b16de26a016ea351676c6a63cf0ec19e026b4e3b7c998bf4d9f1928553b96b21",
+      "output_bytes": 68430,
+      "output_path": "assets/cards/relic_mosaic.webp",
+      "output_git_blob": "cee785d424a699c54986d477a34c5052bc891976",
+      "field": "Relic",
+      "canonical_sites": [
+        "athens_parthenon",
+        "alex_pharos2",
+        "syracuse_theatre",
+        "split_palace",
+        "crete_knossos",
+        "benghazi_ruins",
+        "bone_ruins"
+      ],
+      "subject": "Original representative historical artifact illustration; no exact excavated artifact or site asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_amphora",
+      "source_git_blob": "bb3ab4f2aa4c37241e48833394150db77e8ce7a1",
+      "source_path": "tools/cardart/references/relic_amphora_reference.png",
+      "source_sha256": "364814cc219c209c9c15d9e7d2d75079984eb05625fe920909d47849c1bd4995",
+      "source_bytes": 3336226,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "bb36adad5307b2e6ab8ff87efce568486d684d0bb86c6a4d52225eaa545b0238",
+      "output_bytes": 55628,
+      "output_path": "assets/cards/relic_amphora.webp",
+      "output_git_blob": "2209af6fbdf9ed4a2a7933f01e6a3e8146fd9120",
+      "field": "Relic",
+      "canonical_sites": [
+        "tunis_ruins2",
+        "tripoli_dig",
+        "ancona_arch",
+        "crete_knossos",
+        "benghazi_ruins"
+      ],
+      "subject": "Original representative historical artifact illustration; no exact excavated artifact or site asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_heather",
+      "source_git_blob": "820bb2b134b9238c9d99036568aba56ab1eeb0d4",
+      "source_path": "tools/cardart/references/bot_heather_reference.png",
+      "source_sha256": "e87f362185c6ce6d2db760716511c1753441565c769e1bb5bf0adae7c60d2d3e",
+      "source_bytes": 3243639,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7e57d021ff7d30520c25367a3c96bee98437008ee237e557e6c15f0d488900ae",
+      "output_bytes": 63796,
+      "output_path": "assets/cards/bot_heather.webp",
+      "output_git_blob": "00ed172d98a31213f24fe0120a6fb1a89586e615",
+      "field": "Botany",
+      "canonical_sites": [
+        "edinburgh_highlands",
+        "edinburgh_heather",
+        "glasgow_highlands",
+        "barcelona_montjuic"
+      ],
+      "subject": "Representative plant in characteristic habitat; no exact taxon or site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

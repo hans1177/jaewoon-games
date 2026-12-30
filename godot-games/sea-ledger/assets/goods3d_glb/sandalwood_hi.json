@@ -1,0 +1,61 @@
+{
+ "good": "sandalwood_hi",
+ "art": "sandalwood_hi.png",
+ "art_sha256": "58a2748494bbaae85673481eabe7e79bce65f7fbd07555063c34ffd16c4cb6ba",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.791,
+   "iou": 0.7257
+  },
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.7576,
+   "iou": 0.6664
+  },
+  {
+   "id": "fg0.75-strip1",
+   "params": {
+    "fg": 0.75,
+    "strip": true
+   },
+   "score": 0.66,
+   "iou": 0.5065
+  },
+  {
+   "id": "fg0.85-strip0",
+   "params": {
+    "fg": 0.85,
+    "strip": false
+   },
+   "score": 0.7576,
+   "iou": 0.6664
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 140632,
+ "backdrop_faces_removed": 3,
+ "art_projected_vertices": 16632,
+ "score": 0.791,
+ "iou": 0.7257,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 77.4,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

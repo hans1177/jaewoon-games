@@ -1,0 +1,88 @@
+{
+  "schema": "sea-ledger-flat-ray-family-profile-v1",
+  "profiles": {
+    "skate": {
+      "asset_key": "zoo_skate",
+      "source_sha256": "2da0a23c3abb69db5d48a571c8a15e88c1daea07e284e00104ad9ae2cc5776a1",
+      "source_git_blob": "c2a78b8a63a9722a223c6590b61348beb31ec5e0",
+      "source_size_bytes": 1818550,
+      "source_pixels": [
+        1254,
+        1254
+      ],
+      "panels": {
+        "dorsal": {
+          "crop": [
+            0,
+            0,
+            1254,
+            825
+          ],
+          "expected_bbox": [
+            23,
+            9,
+            1241,
+            811
+          ]
+        },
+        "side": {
+          "crop": [
+            0,
+            850,
+            745,
+            1130
+          ],
+          "expected_bbox": [
+            23,
+            963,
+            737,
+            1075
+          ]
+        },
+        "ventral": {
+          "crop": [
+            740,
+            730,
+            1254,
+            1254
+          ],
+          "expected_bbox": [
+            751,
+            749,
+            1233,
+            1244
+          ],
+          "rotation": "ccw90"
+        }
+      },
+      "mask_threshold": 22,
+      "disk_end_x": 760,
+      "tail_fin_ranges": [
+        {
+          "x": [
+            596,
+            645
+          ],
+          "baseline_y": [
+            1000,
+            1001
+          ]
+        },
+        {
+          "x": [
+            673,
+            710
+          ],
+          "baseline_y": [
+            1002,
+            1006
+          ]
+        }
+      ],
+      "required_front": "MISSING_HOLD",
+      "notes": "Creative existing skate source with rhomboid disk, robust tail and two observed dorsal tail fins. Lower-right panel is ventral, not front; no front geometry claim.",
+      "source_receipt_blob": "cd8bd0bbdcb7eb01034453df93c27ba732a8bba7",
+      "source_review": "HOLD_MISSING_TRUE_FRONT; preserve ventral as observed source"
+    }
+  }
+}

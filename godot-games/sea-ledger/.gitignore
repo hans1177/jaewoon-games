@@ -1,0 +1,8 @@
+.godot/
+build/
+# 공용 원본 자산은 빌드 때 로블록스판에서 복사(tools/sync_shared_assets.py) — 저장소에 사본을 두지 않는다
+assets/shared/
+
+# 고도가 GLB 를 가져올 때 꺼내 놓는 텍스처(빌드마다 다시 생김)
+assets/goods3d_glb/*.jpg
+assets/goods3d_glb/*.jpg.import

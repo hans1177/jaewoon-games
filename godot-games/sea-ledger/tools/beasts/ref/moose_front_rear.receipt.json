@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "moose",
+  "reference": "moose_front_rear.png",
+  "reference_sha256": "ae5b17f91ccf1d77c03cf1c30f44c9e7999ef8f740467fbd9aea7037bb1987ab",
+  "reference_git_blob": "beaf24042e78c5a7e64824216964dd4e99607898",
+  "bytes": 1772094,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen",
+    "conditioned_on": {
+      "path": "ref/moose_side.png",
+      "git_blob": "11edf68b59a5fed323f01f6929ab474c2fdb33d9",
+      "sha256": "a2e2ef54c71efc4bf13cbea1a8fbe74655a2372cdc2fa626987d28d14696eab8",
+      "bytes": 641070,
+      "image": {
+        "format": "PNG",
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false
+      }
+    },
+    "only_missing_views": true,
+    "taxon": "Alces alces"
+  },
+  "layout": {
+    "kind": "quadruped_front_rear",
+    "status": "VISUAL_SOURCE_ONLY_HOLD"
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

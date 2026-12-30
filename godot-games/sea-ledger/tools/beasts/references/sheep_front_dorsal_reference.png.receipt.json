@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "sheep",
+  "species": "sheep",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_front_dorsal_reference",
+  "source_path": "tools/beasts/references/sheep_front_dorsal_reference.png",
+  "source_sha256": "1b069bcfa0076e412cc33fcf06aa12c548fa9a5978f341e1af741d2cd25508f0",
+  "source_git_blob": "5253d7a0754744c511fb17a7a033ab250e9e8c03",
+  "source_bytes": 1883542,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_runtime_slot": "assets/beasts/sheep.glb",
+  "runtime_glb_present": true,
+  "existing_raw_preserved": true,
+  "notes": "Exact prior cream hornless woolly side reference retained. New front and dorsal show cloven hooves, wool texture and short tail; individual wool silhouette is inferred.",
+  "measured_foreground": {
+    "method": "median RGB 4px border; max channel delta >35; binary close 3; connected components >1% canvas; x1,y1,x2,y2,px; approximate color silhouette not geometry proof",
+    "boxes": [
+      [
+        209,
+        80,
+        633,
+        942,
+        199548
+      ],
+      [
+        944,
+        26,
+        1297,
+        967,
+        159717
+      ]
+    ]
+  },
+  "conditioned_on": {
+    "path": "tools/beasts/ref/sheep.png",
+    "git_blob": "dcb12cc415720f95f9e9571f9447d63c79d68fe0",
+    "sha256": "2b448d6fe6d4cc74f53d7ba4612b4cc6c6ec0c73eedbcef2e7f47a015825de5a",
+    "bytes": 1295521,
+    "dimensions": [
+      2000,
+      2000
+    ]
+  }
+}

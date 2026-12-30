@@ -1,0 +1,119 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "bald_eagle",
+  "reference": "bald_eagle_reference.png",
+  "reference_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+  "reference_git_blob": "354e357166b588fa13a3ae703ad1edd9bb465186",
+  "bytes": 1673156,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; actual distinct original",
+    "project_original": true,
+    "taxon": "Haliaeetus leucocephalus adult",
+    "scope": "defined taxon; creative representative",
+    "raw_original_untouched": true
+  },
+  "canonical_mapping": {
+    "card_id": "am_bald_eagle",
+    "runtime_key": "bald_eagle",
+    "runtime_label_ko": "흰머리수리",
+    "source_subject": "Haliaeetus leucocephalus adult",
+    "routing": "knowledge_source_only; not existing hunting slot"
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "original native pixels; xyxy right/bottom exclusive",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          32,
+          160,
+          683,
+          822
+        ],
+        "pixels": 185202
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1027,
+          23,
+          1254,
+          505
+        ],
+        "pixels": 72267
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          714,
+          553,
+          1528,
+          939
+        ],
+        "pixels": 123967
+      }
+    ],
+    "unassigned_major_components": [],
+    "parser_reason": "Existing three-component result omits pale head/ruff or tail; lower threshold diagnostic recovers visible components, adapter must calibrate before geometry.",
+    "flightless": false,
+    "dorsal_pose": "extended wings, source artistic impression",
+    "limit": "Source-native component measurements only; not biological, anatomical or 3D approval. Relative scales inferred.",
+    "existing_parser_diagnostic": {
+      "status": "THREE_COMPONENTS_RETURNED_BUT_VISUALLY_INCOMPLETE",
+      "threshold": 35,
+      "panels": [
+        {
+          "view": "side",
+          "bbox": [
+            94,
+            289,
+            653,
+            822
+          ],
+          "pixels": 155321
+        },
+        {
+          "view": "front",
+          "bbox": [
+            1027,
+            128,
+            1254,
+            505
+          ],
+          "pixels": 63138
+        },
+        {
+          "view": "dorsal",
+          "bbox": [
+            714,
+            617,
+            1528,
+            850
+          ],
+          "pixels": 110074
+        }
+      ],
+      "reason": "Pale head/ruff/tail fragments excluded by current mask threshold despite complete visible art."
+    },
+    "diagnostic_foreground_threshold": 20
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

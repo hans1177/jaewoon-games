@@ -1,0 +1,314 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "149f692b5c32df88ff9368791042411cad3a4f82",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "card_id": "min_meteorite",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_meteorite_reference.png",
+      "source_sha256": "2069ab5037d946cd13894721048016f7f47453516766021a480703e2a2105652",
+      "source_git_blob": "332b095f6a70db0e05ae4da2924eb3bec34eb4eb",
+      "source_bytes": 3361772,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_meteorite.webp",
+      "runtime_sha256": "14ed14aa777495b4c756608e44f8858f041aba6a9810eccde70f648cbe9bda8c",
+      "runtime_git_blob": "433e1982caf1c72517e6d5d633ce6f0be803efec",
+      "runtime_bytes": 54852,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_20"
+      ],
+      "subject": "A natural small iron-rich meteorite with dark fusion crust and rounded regmaglypt surface depressions, resting on exposed grassy rocky ground, realistic weathered texture, no impact spectacle.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_pearl_raw",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_pearl_raw_reference.png",
+      "source_sha256": "ebe04b8f9d44f3fbf153d489cecd3afb870d8ebd9d1112b897b736cc51f1f09c",
+      "source_git_blob": "f0ee88f44f2ed6cb1d5c99dcfb4a4a30f13967dc",
+      "source_bytes": 2891691,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_pearl_raw.webp",
+      "runtime_sha256": "0f749b4d546b5dfa8ce96822bbc2de42e989ce05c3d43d0a230a46c3c5248d57",
+      "runtime_git_blob": "f44345a0ff18da853400b34bb566595c9db9ee7b",
+      "runtime_bytes": 42712,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "muscat_pearl"
+      ],
+      "subject": "A naturally formed luminous creamy pearl within a partly opened pearly mollusk shell beside a quiet rocky shore, delicate nacre and subtle natural shape not perfect artificial sphere or jewelry.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_ruby",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_ruby_reference.png",
+      "source_sha256": "e2b19a778f9273e119d88caaca6bc0671588eaf47649efc96d72d38207502c70",
+      "source_git_blob": "81757486c97c04dbd438a5fe6296baeea43f4130",
+      "source_bytes": 3280839,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_ruby.webp",
+      "runtime_sha256": "0ce6f8be4dae141755b6cd558052b67c0bf3de0e3b8bc472761fa07e6bd75c47",
+      "runtime_git_blob": "1979241c14b1aa62ba4c24a71d8fa6b9d3d7dde1",
+      "runtime_bytes": 53872,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "goa_ghats",
+        "colombo_gems",
+        "rangoon_shwedagon"
+      ],
+      "subject": "Natural deep ruby-red rough corundum crystal embedded in pale rocky matrix, partly translucent red faces, realistic untreated specimen and quiet rugged rocky background.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_salt_crystal",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_salt_crystal_reference.png",
+      "source_sha256": "04a9415b73d8d20f45a2474315216fd02bdc98735309a26901571f0011f2e45c",
+      "source_git_blob": "03d9650bc79ea03db2436ed11478946b1dda3de0",
+      "source_bytes": 3030976,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_salt_crystal.webp",
+      "runtime_sha256": "76591b37c0ffa17a45da9d074f3b77807c0e13610a5e0a64767545dc241e3bbb",
+      "runtime_git_blob": "4f2c5cedf0f5b8c9977e1820814b280c4b564226",
+      "runtime_bytes": 46968,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_08"
+      ],
+      "subject": "Translucent cubical natural halite rock salt crystals clustered in weathered salt rock, pale pink and white crystals with square faces, dry natural mine geology and soft warm light.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_turquoise",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_turquoise_reference.png",
+      "source_sha256": "cd4115350fe3054b495463fe16b8f9c207d8128687f28cfac3d66eaca5da62fe",
+      "source_git_blob": "bc371788ea12df2377e529c465bf4db46f05f345",
+      "source_bytes": 3142549,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_turquoise.webp",
+      "runtime_sha256": "2f428e4c3bece85fe5d27efde2e46fe4c981974bd3e2a79aad3d3ce723f5431b",
+      "runtime_git_blob": "297d90bd070881881fc4e2c8e7fa93830b47a94b",
+      "runtime_bytes": 49426,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_24"
+      ],
+      "subject": "Natural sky-blue turquoise mineral with brown matrix veins and rough unpolished surface, resting on arid rocky ground with subdued warm ochre stone, no jewelry.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_alum",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_alum_reference.png",
+      "source_sha256": "2ac281fc8bd84f26f5ba2c079eda1da290e5f46bf870cabbd696ac5d9b63f58f",
+      "source_git_blob": "6a4d8e240193259656f7c58ced93e1321ac3bd33",
+      "source_bytes": 3054721,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_alum.webp",
+      "runtime_sha256": "c1c121b751bf9f323c16f0a040af17e3d1f4876226fe3149ccae6e6c1b8661b1",
+      "runtime_git_blob": "141225282b1b77941a8aa34f49e59790a526984c",
+      "runtime_bytes": 47390,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "auto_mineral_livorno_mid"
+      ],
+      "subject": "Natural clear to off-white alum-like hydrated mineral crystals in a rocky mineral specimen on rough stone, translucent angular surfaces, non-laboratory, no chemical process or instructions.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "bot_apple",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/bot_apple_reference.png",
+      "source_sha256": "cefb31bddf1ba3fb2c927d62625096210ac76618b2c4735f929449687e195e80",
+      "source_git_blob": "c9d6815c2366cdcabf748e702da0013077c45c1a",
+      "source_bytes": 2949249,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/bot_apple.webp",
+      "runtime_sha256": "e1fded2b6ce47760e1c3d6167523d2a4e1e418f29f0e242294ac234997c54dbf",
+      "runtime_git_blob": "6b15968a9812998626add5747f2507848deabf77",
+      "runtime_bytes": 49526,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Botany",
+      "canonical_sites": [
+        "norman_orchards"
+      ],
+      "subject": "Ripe red-and-gold Normandy apples hanging on a historic orchard apple tree branch, leaves and distant orchard landscape, soft autumn natural daylight.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "bot_barley",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/bot_barley_reference.png",
+      "source_sha256": "7fa08b165713dd5d187c3b34e201f8c7c9b915ff6840c5991bf523ce79b497c7",
+      "source_git_blob": "fd65b0bc0f1d8a0148315d91a144e795d857d2ba",
+      "source_bytes": 3478989,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/bot_barley.webp",
+      "runtime_sha256": "74c56f711ea62ca7019df1930ffbb18fa01440f636b18d512c520660df86f670",
+      "runtime_git_blob": "9de84e0acaefe716225c0c955c05c5bcdcedc517",
+      "runtime_bytes": 61008,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Botany",
+      "canonical_sites": [
+        "hamburg_estuary"
+      ],
+      "subject": "Golden barley ears with long fine awns, ripe barley field in a temperate rural landscape, close-up distinct botanical stalks, no modern agricultural equipment.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "bot_giant_kelp",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/bot_giant_kelp_reference.png",
+      "source_sha256": "5c4148e42d198be926d508695318d80e695b8b3a4de2a4e325acd940f4a02182",
+      "source_git_blob": "2fd168552da4af71c59efd04a250897190eff14a",
+      "source_bytes": 2801882,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/bot_giant_kelp.webp",
+      "runtime_sha256": "35b5bec7e8d6b254e2bf1ae36e20105ac4ecaae0f6bffc48090d6197612b123a",
+      "runtime_git_blob": "ff42c4e56b900b32d5df7aa1ff56a0a126a6af82",
+      "runtime_bytes": 51398,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_31"
+      ],
+      "subject": "Towering giant kelp forest underwater with tall golden-brown stipes, leaflike blades and small buoyant floats, ocean light shafts from above and natural rocky seabed, distinct from small kelp specimen.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "bot_lemon",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/bot_lemon_reference.png",
+      "source_sha256": "4e5cdf333065dad7fb4c4023fc608b418889c6db498cdfe6d53e6abf4ecf7d1f",
+      "source_git_blob": "881336d6186d5f057e25a551cd8e29f80ac65540",
+      "source_bytes": 2947892,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/bot_lemon.webp",
+      "runtime_sha256": "1c11e8ad8d2ce1cac19ba3abe7c6e85a759c35a6690c04c10752ea343cb7ecd8",
+      "runtime_git_blob": "64136bc3a4f34a1ac65358401a4b124e6292d2b8",
+      "runtime_bytes": 50536,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Botany",
+      "canonical_sites": [
+        "survey_07"
+      ],
+      "subject": "A fruiting lemon tree branch with ripe bright yellow lemons and waxy green leaves, a sunlit Mediterranean courtyard orchard with soft natural background, no modern objects.",
+      "subject_scope": "Creative representative illustration; not identified exact specimen, measured scale, chemical assay, verified species or dated historical artifact.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

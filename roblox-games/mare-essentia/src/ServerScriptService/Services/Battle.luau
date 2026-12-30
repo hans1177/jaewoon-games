@@ -168,9 +168,6 @@ return function(D, S)
 			state.fame += reward.fame
 			state.stats.battlesWon += 1
 			table.insert(msgs, string.format("승리! 전리품 %d코인, 명성 +%d", coins, reward.fame))
-			if math.random() < (if pb.reason == "boarded" or pb.reason == "surrender" then 0.5 else 0.3) then
-				S.Cardbook.offerRegional(state, "naval", msgs) -- 해전 승리: 싸운 바다의 지역 카드가 후보에 든다
-			end
 			for _, line in S.Perk.companionLines(state, "win") do
 				table.insert(msgs, line)
 			end
@@ -259,6 +256,7 @@ return function(D, S)
 			fort = kind == "fort",
 			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
 			huntKind = kind,
+			cardAcquisitionId = wave and wave.cardAcquisitionId or nil,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
 		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, capture = if kind == "smuggler" then "pending" else nil, canFlee = deferred == true, pending = deferred == true }
@@ -333,6 +331,10 @@ return function(D, S)
 			S.Boss.settlePending(state, pb, msgs)
 		else
 			settle(state, msgs, pb)
+			if pb.localBountyId then S.Harbor.recordBountyHunt(state,pb) end
+			if pb.cardAcquisitionId and S.Quest.recordCardNaval(state,pb) then
+				table.insert(msgs, "카드 획득 항로 · 해전 완료")
+			end
 			if pb.job and pb.winner == "a" then
 				S.Tavern.settleHunt(state, pb.job, msgs)
 			elseif pb.job then
@@ -377,9 +379,22 @@ return function(D, S)
 
 	function handlers.Hunt(state, p, ctx)
 		local kind = if type(p) == "table" then p.kind else nil
+		local acquisition = if type(p) == "table" then p.cardAcquisitionId else nil
+		local bountyId=type(p)=="table" and p.bountyId
+		if bountyId and (acquisition~=nil or state.pendingBattle or state.war or not S.Harbor.bountyHuntReady(state,bountyId)) then
+			return false,"이 항구 게시판의 출격 대상이 아니에요"
+		end
+		local huntQuestId=type(p)=="table" and p.questId
+		local huntQuest=type(huntQuestId)=="string" and D.Quests.ById[huntQuestId]
+		if huntQuestId~=nil and huntQuestId~=false and (bountyId or acquisition~=nil or state.pendingBattle or state.war or not S.Quest.readyForAction(state,huntQuest,"hunt")) then
+			return false,"이야기의 출격 장소와 앞 단계부터 확인해 주세요"
+		end
+		if acquisition ~= nil and (state.pendingBattle or state.war or not S.Quest.cardNavalRoute(state, acquisition, kind)) then
+			return false, "지정 해전이 아니거나 다른 해전이 진행 중이에요"
+		end
 		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
-			resolve(state, ctx, false)
+			return false, "진행 중인 해전을 먼저 마치세요"
 		end
 		state.war = nil -- 따로 출격하면 대규모 해전 작전은 접는다
 		local def = S.State.shipDef(state)
@@ -387,8 +402,10 @@ return function(D, S)
 			return false, "선체가 너무 손상됐어요. 수리가 필요해요"
 		end
 		local msgs = {}
-		S.State.advanceDays(state, 1)
-		encounter(state, ctx, msgs, true, if kind then { huntKind = kind } else nil)
+		if huntQuest then S.Quest.beginAction(state,huntQuest,"hunt") end
+		S.State.advanceDays(state,1)
+		encounter(state,ctx,msgs,true,if kind then {huntKind=kind,cardAcquisitionId=acquisition} else nil)
+		if bountyId then S.Harbor.beginBountyHunt(state,bountyId,state.pendingBattle) end
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -460,8 +477,8 @@ return function(D, S)
 		if state.ship.hull < S.State.shipDef(state).hull * 0.6 then
 			return "선체를 수리한 뒤 나서세요 (60% 이상 필요)"
 		end
-		if def.questOnly and not state.quests.active[def.questOnly] then
-			return "이야기를 진행해야 열리는 작전이에요"
+		if def.questOnly and not S.Quest.readyForAction(state,D.Quests.ById[def.questOnly],"war") then
+			return "이야기의 앞 단계와 출전 장소 조건을 확인해 주세요"
 		end
 		if def.portId and state.portId ~= def.portId then
 			return (if def.questOnly then "이야기 작전 출전 장소: " else "작전 출전 장소: ") .. D.Ports.Ports[def.portId].name
@@ -488,7 +505,7 @@ return function(D, S)
 			return false, "알 수 없는 의뢰예요"
 		end
 		if state.pendingBattle then
-			resolve(state, ctx, false)
+			return false, "진행 중인 해전을 먼저 마치세요"
 		end
 		if state.war then
 			return false, "이미 작전 중이에요"
@@ -497,7 +514,15 @@ return function(D, S)
 		if block then
 			return false, block
 		end
-		state.war = { id = def.id, wave = 1 }
+		local questId=type(p.questId)=="string" and p.questId or def.questOnly
+		if questId then
+			local q=D.Quests.ById[questId]
+			if not q or (q.warId~=def.id and not (q.regionId and q.regionId==def.region))
+				or (def.questOnly and questId~=def.questOnly) or not S.Quest.beginAction(state,q,"war") then
+				return false,"지금 이어갈 이야기의 정확한 해상 작전이 아니에요"
+			end
+		end
+		state.war={id=def.id,wave=1}
 		local msgs = { string.format("대규모 해전 의뢰 '%s' 출전! (1/%d파도)", def.name, #def.waves) }
 		S.State.advanceDays(state, 1)
 		encounter(state, ctx, msgs, true, def.waves[1])
@@ -523,9 +548,13 @@ return function(D, S)
 	-- 화면에 보여 줄 의뢰 목록과 진행 상황
 	local function warView(state)
 		local list = {}
+		local port=D.Ports.Ports[state.portId]
+		local here=port and D.Regions.of(port)
+		local names={}
+		for _, region in D.Regions.List do names[region.id]=region.name end
 		for _, w in WARS do
-			if w.questOnly and not state.quests.active[w.questOnly] then
-				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
+			if w.questOnly and not S.Quest.readyForAction(state,D.Quests.ById[w.questOnly],"war") then
+				continue -- 시작 가능한 현지 이야기만 표시한다(명시 수락 없음).
 			end
 			-- [작전 시각화] 목표와 보상은 실제 전투 정본에서만 읽는다.
 			local stages = {}
@@ -534,7 +563,10 @@ return function(D, S)
 			end
 			local last = warCooldown[state] and warCooldown[state][w.id]
 			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
-			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
+			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, portId = w.portId, regionName = names[w.region],
+				atPort = (not w.portId or w.portId==state.portId) and (not w.region or (here and here.id==w.region))==true,
+				questOnly = w.questOnly,
+				blocked = warBlock(state, w) })
 		end
 		local war = state.war
 		local def = war and WAR_BY_ID[war.id]

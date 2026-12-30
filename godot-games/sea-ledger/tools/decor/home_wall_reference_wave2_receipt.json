@@ -1,0 +1,202 @@
+{
+  "schema": "sea-ledger-home-decor-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/room_view.gd::art (assets/ui/decor/<id>.webp) and _picture",
+  "catalog": "data/homes.json::decor",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original creative historical-inspired artwork, not a reproduction or attribution to historical real artist.",
+  "source_archive_commit": "5d0d1b89f283c40f2d09151397ab92340fa6240b",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGBA 1254x1254 exact original",
+  "runtime_format": "512x512 RGBA lossless WebP, centered fit without aspect distortion",
+  "runtime_placements_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "fallback_unchanged": true,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "mp_durer",
+      "catalog_need": {
+        "quest": "pt_durer_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_durer_reference.png",
+      "source_sha256": "f7a312cb5129944779e78cd242195d160a27afa7656947d9898800584ce831db",
+      "source_git_blob": "3bb15736430022689097c59b7d93ea095d8a6137",
+      "source_bytes": 3852096,
+      "output_path": "assets/ui/decor/mp_durer.webp",
+      "output_sha256": "826adfe5f189735cdd25e627c379828aaff8ac3bcf76460d7ca01e056c6a5a31",
+      "output_git_blob": "f8af5ce4aa259bf2d3873caa95c823e6ed51e058",
+      "output_bytes": 269158,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1246,
+        1241
+      ],
+      "output_alpha_bbox": [
+        44,
+        45,
+        464,
+        467
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_el_greco",
+      "catalog_need": {
+        "quest": "pt_el_greco_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_el_greco_reference.png",
+      "source_sha256": "fbff81c7f795051585bdfc985fbc6df5cc03221f0d015e4972248d0b3fefd568",
+      "source_git_blob": "0212eb066c4d0929f4deee81f886c812c6a5315d",
+      "source_bytes": 3227180,
+      "output_path": "assets/ui/decor/mp_el_greco.webp",
+      "output_sha256": "979e99da03e82bd2648cfa01f62c1b04d298013ec6a39c55c1add8fd077519f6",
+      "output_git_blob": "a6288b5359d7e91f66e0b880a1acfff0a74a41ba",
+      "output_bytes": 262436,
+      "source_alpha_bbox": [
+        14,
+        23,
+        1241,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        44,
+        467,
+        460
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_sinan",
+      "catalog_need": {
+        "quest": "pt_sinan_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_sinan_reference.png",
+      "source_sha256": "4eef99de6866af6cdebf690bb94bef75a24d339c6106e865ae037ae76b64eb84",
+      "source_git_blob": "bceb4e2842545a0c02e2d8aaca88e6a48db8f21a",
+      "source_bytes": 3370769,
+      "output_path": "assets/ui/decor/mp_sinan.webp",
+      "output_sha256": "93a724a8c3a7499ed6162e1ff880910f489148c572708ff3f6db85f1a11d0e13",
+      "output_git_blob": "880c9ecccb160a519cd405d6a82bcd7018e9a054",
+      "output_bytes": 257066,
+      "source_alpha_bbox": [
+        29,
+        3,
+        1226,
+        1238
+      ],
+      "output_alpha_bbox": [
+        50,
+        59,
+        461,
+        465
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_eitoku",
+      "catalog_need": {
+        "quest": "pt_eitoku_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_eitoku_reference.png",
+      "source_sha256": "a542417968d5364ce068119ad60ae718f0590dd3bf341a97e3e2497e0f1260bb",
+      "source_git_blob": "456e394b9aa00b1517b9c0e9c349908b49fbf811",
+      "source_bytes": 2512563,
+      "output_path": "assets/ui/decor/mp_eitoku.webp",
+      "output_sha256": "9a372d41cc8370c761300e1fc17dc727f721fbd6e7240e2d62f1c02781769c70",
+      "output_git_blob": "5467f077fb1bc9dcb4f21a55c6a4aa197f945e54",
+      "output_bytes": 208586,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1239,
+        1239
+      ],
+      "output_alpha_bbox": [
+        50,
+        49,
+        468,
+        462
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_machiavelli",
+      "catalog_need": {
+        "quest": "pt_machiavelli_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_machiavelli_reference.png",
+      "source_sha256": "f2b6112e686fa49e4bf35bbe8ffaee30345b90d6716ec96708d6f96dba593517",
+      "source_git_blob": "3bfae307ec15c84a1f9065f989636a913ffb4214",
+      "source_bytes": 2981027,
+      "output_path": "assets/ui/decor/mp_machiavelli.webp",
+      "output_sha256": "6b4b079e04ab5219a6214bcd2b5d39f410a0653e86504775bca4a73c791bb562",
+      "output_git_blob": "f84e55e48bd7da18e7ce496b1d7a8b4641109653",
+      "output_bytes": 225842,
+      "source_alpha_bbox": [
+        0,
+        0,
+        1246,
+        1254
+      ],
+      "output_alpha_bbox": [
+        45,
+        60,
+        466,
+        464
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "mp_erasmus",
+      "catalog_need": {
+        "quest": "pt_erasmus_3"
+      },
+      "spot": "wall",
+      "subject": "Creative representative art for existing quest reward; no exact archival artwork or named historical identity asserted.",
+      "source_path": "tools/decor/references/mp_erasmus_reference.png",
+      "source_sha256": "d74590635fc07bfe349b9eb33b880902b6a7ee297bbea4486938d7fd89a3f0a5",
+      "source_git_blob": "59f8982a8d4838c1957306a4cea318edd525fc34",
+      "source_bytes": 3573531,
+      "output_path": "assets/ui/decor/mp_erasmus.webp",
+      "output_sha256": "a6d2ca29d46ecf3c97affc4551a3486f211ca2147b7ca6b6d5a46c5250ddc071",
+      "output_git_blob": "92fd06510d911eb366e0b78befca69c290e9cd45",
+      "output_bytes": 257986,
+      "source_alpha_bbox": [
+        0,
+        3,
+        1254,
+        1254
+      ],
+      "output_alpha_bbox": [
+        44,
+        79,
+        468,
+        463
+      ],
+      "art_review": "VISUALLY_INSPECTED_SOURCE_ONLY",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

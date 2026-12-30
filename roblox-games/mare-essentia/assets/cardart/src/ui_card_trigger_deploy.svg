@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f4d69f"/><stop offset=".23" stop-color="#b58a56"/><stop offset=".51" stop-color="#785033"/><stop offset=".72" stop-color="#d4a872"/><stop offset="1" stop-color="#805034"/></linearGradient>
+ <linearGradient id="card" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#704537"/><stop offset=".47" stop-color="#422a24"/><stop offset="1" stop-color="#261b1a"/></linearGradient>
+ <linearGradient id="deck" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#946842"/><stop offset=".53" stop-color="#4e3328"/><stop offset="1" stop-color="#301e1a"/></linearGradient>
+</defs>
+<path d="M17 92l20-17h68l13 20-4 9H17l-6-6z" fill="#241815" stroke="#241712" stroke-width="4" stroke-linejoin="round"/>
+<path d="M15 93l20-15h68l12 15-6 6H19z" fill="url(#deck)" stroke="url(#metal)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M22 94h84M31 87h65" fill="none" stroke="#d9a473" stroke-opacity=".65" stroke-width="2" stroke-linecap="round"/>
+<g transform="rotate(-15 48 44)">
+ <rect x="24" y="13" width="49" height="63" rx="5.2" fill="#241915" stroke="#271a15" stroke-width="4"/>
+ <rect x="24" y="11" width="49" height="63" rx="5.2" fill="url(#card)" stroke="url(#metal)" stroke-width="4.7"/>
+ <rect x="31" y="18" width="35" height="49" rx="2.5" fill="none" stroke="#a87d54" stroke-opacity=".76" stroke-width="1.7"/>
+ <path d="M48.5 31l10 11-10 13-10-13z" fill="url(#metal)" stroke="#39251d" stroke-width="1.7"/>
+ <path d="M48.5 34v17" stroke="#f4d69f" stroke-opacity=".62" stroke-width="1.2"/>
+</g>
+<path d="M86 34v23h-9l13 16 14-16h-9V34z" fill="url(#metal)" stroke="#352219" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M89 36v22m-7 2l8 10" stroke="#f4cca0" stroke-opacity=".65" stroke-width="1.9" stroke-linecap="round"/>
+</svg>

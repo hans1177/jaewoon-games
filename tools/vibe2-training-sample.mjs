@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 
 const TRAINING_SAMPLE_VERSION = 3;
 const MAX_PATCH_BYTES = 120_000;
-const PLATFORM_TASK_TYPES = new Set(['unity', 'roblox', 'fortnite_uefn']);
+// [모든 플랫폼] 오너 2026-12-26 "공용에 고도나 어떤 플랫폼이나 모두 적용". 브라우저가 없는 플랫폼은 브라우저 QA 대신
+// 그 플랫폼의 실제 실행(runtime PASS)과 독립 QA PASS 를 요구한다(증거 요구를 줄이지 않고 종류만 넓힘).
+const NATIVE_PLATFORM_TASK_TYPES = new Set(['godot', 'steam', 'android', 'ios', 'desktop']);
+const PLATFORM_TASK_TYPES = new Set(['unity', 'roblox', 'fortnite_uefn', ...NATIVE_PLATFORM_TASK_TYPES]);
 const ALLOWED_TASK_TYPES = new Set(['coding', 'bugfix', ...PLATFORM_TASK_TYPES, 'qa', 'planning', 'general']);
 const INVALID_TRACE_STATES = new Set(['FAIL', 'STALLED', 'NO_ACTIONABLE_WORK', 'INCOMPLETE_PROGRESS', 'FLAKY', 'STALE', 'SHA_MISMATCH']);
 const EXTERNAL_BLACK_BOX_QA_MARKER = 'BLACK_BOX_EVIDENCE_PASS';
@@ -27,6 +30,7 @@ function inferTaskType(evidence) {
   const changedFiles = Array.isArray(evidence?.changedFiles) ? evidence.changedFiles.map((file) => clean(file).toLowerCase()).filter(Boolean) : [];
   const allQaFiles = changedFiles.length > 0 && changedFiles.every((file) => /(^|\/)(qa|tests?|test)(\/|$)|\.(test|spec)\./.test(file));
   if (sourcePath.startsWith('unity-games/')) return 'unity';
+  if (sourcePath.startsWith('godot-games/')) return 'godot';
   if (sourcePath.startsWith('roblox-games/')) return 'roblox';
   if (sourcePath.startsWith('fortnite-uefn-games/') || sourcePath.startsWith('uefn-games/')) return 'fortnite_uefn';
   if (/\b(uefn|fortnite|verse)\b/.test(`${goal} ${summary}`)) return 'fortnite_uefn';
@@ -73,6 +77,7 @@ export function qaRequirementsForTask(taskType, sourceKind = '') {
   if (type === 'unity') return { independentQa: 'PASS', browserQa: 'NOT_APPLICABLE', runtime: 'PASS', androidRuntimeRequired: true, robloxRuntimeRequired: false, uefnRuntimeRequired: false };
   if (type === 'roblox') return { independentQa: 'PASS', browserQa: 'NOT_APPLICABLE', runtime: 'PASS', androidRuntimeRequired: false, robloxRuntimeRequired: true, uefnRuntimeRequired: false };
   if (type === 'fortnite_uefn') return { independentQa: 'PASS', browserQa: 'NOT_APPLICABLE', runtime: 'PASS', androidRuntimeRequired: false, robloxRuntimeRequired: false, uefnRuntimeRequired: true };
+  if (NATIVE_PLATFORM_TASK_TYPES.has(type)) return { independentQa: 'PASS', browserQa: 'NOT_APPLICABLE', runtime: 'PASS', androidRuntimeRequired: type === 'android', robloxRuntimeRequired: false, uefnRuntimeRequired: false, platformRuntimeRequired: type };
   if (type === 'qa') return {
     independentQa: `PASS_OR_${EXTERNAL_BLACK_BOX_QA_MARKER}`,
     browserQa: 'PASS_OR_NOT_APPLICABLE_FOR_EXTERNAL_BLACK_BOX',
@@ -223,4 +228,4 @@ function main() {
 }
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) { try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; } }
-export { TRAINING_SAMPLE_VERSION, MAX_PATCH_BYTES, EXTERNAL_BLACK_BOX_QA_MARKER, AUTHORIZED_SOURCE_QA_MARKER, PLATFORM_TASK_TYPES };
+export { TRAINING_SAMPLE_VERSION, MAX_PATCH_BYTES, EXTERNAL_BLACK_BOX_QA_MARKER, AUTHORIZED_SOURCE_QA_MARKER, PLATFORM_TASK_TYPES, NATIVE_PLATFORM_TASK_TYPES };

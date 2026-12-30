@@ -3,7 +3,20 @@
 > 2026-11-28 오너: "지시서(주민·몬스터·퀘스트·헤어·악세·복장·마을 구획·건축…) 너무 많다. 디테일하게 정리·분류해서 읽을 수밖에 없게."
 > **읽는 법은 딱 3단계.**
 > ① 공통 3개(아래 0절)는 무조건 → ② 만드는 것의 **정본 1개**(굵은 글씨) → ③ 필요할 때만 "더 볼 것".
-> 정본과 "더 볼 것"이 다르면 **정본이 이긴다.** 파일은 전부 `roblox-games/mare-essentia/docs/` 아래(raw 주소로도 읽힘).
+> 정본과 "더 볼 것"이 다르면 제작 규격은 해당 유형의 정본을 따른다. 개발 검사·자동 검증기·Studio 점검은 [루트 AGENTS.md의 현재 개발 정책](../../../AGENTS.md#development-policy) 한 곳만 따른다.
+
+> **3D 자산을 블렌더 바이브 제작기로 직접 만들 때(원화 제외: 원경·동물·가로등·가판대·광장)**: 정본 **`VIBE_GENERATORS.md`** — 실행법·자동 등록 흐름·금지 사항·고도화 계획.
+
+> **스팀·고도(Godot) 완제품 '바다의 장부'(2026-12-25 오너 결정)**: 정본 **`STEAM_GODOT_EDITION.md`** — 엔진·출시·주인공(R15 금지)·역할(GPT/Claude/오너)·단계별 완성 기준.
+
+> **2026-12 생활·이야기 확장 실제 제작 현황**: `PRODUCTION_CHECKLIST_2026_12.md` (주문→생성→사람 확인→등록→연결→Studio 확인 단계별 체크).
+
+## 제작 순서
+
+1. 실제 쓰이는 화면·퀘스트·지역과 슬롯/자산 ID부터 찾는다. 등록본이 있으면 재사용·수정 우선, 같은 슬롯의 원본을 중복 제작하지 않는다.
+2. 요청한 작업 안에서 초반 진행을 막는 부족분 → 이미 연결된 콘텐츠의 누락·오류 → 후순위 보강 순으로 배치한다. 기존 목록의 날짜별 순서는 해당 작업의 참고이며 새 필수 작업이 아니다.
+3. 제작 항목에는 **우선순위 / 용도·연결 위치 / 기존 자산 또는 부족분 / 정본 규격 / 납품 위치**를 적는다. 품질·해상도·구도는 승인된 기존 규격을 임의로 바꾸지 않는다.
+4. 제작 완료·입고·등록·게임 연결·Studio 점검은 각각 기록한다. 제작 문서에 새 검사·승인 관문을 만들거나 기존 촬영을 반복시키지 않는다.
 
 ## 0. 무조건 (모든 작업 공통 · 3개)
 
@@ -17,7 +30,7 @@
 
 ## 1. 그림 (2D 원화·UI)
 
-2026-12-04 메뉴 부족분 우선순위: 선장실·동료 64장(VISUAL_REMAKE_BRIEF.md 0~3절) → 백과 문양 16종 및 게임용 3개(ENCYCLOPEDIA_BRIEF.md 11~12절) → 카드배틀 미등록 43개(MOBILE_GRADE_BRIEF.md 5-1절) → 시설 담당자 8장(VISUAL_REMAKE_BRIEF.md 4절). 기존 공통 배너 추가 제작 금지. 신규 키 실제 연결·촬영까지 별도 검증.
+2026-12-04 메뉴 부족분 우선순위: 선장실·동료 64장(VISUAL_REMAKE_BRIEF.md 0~3절) → 백과 문양 16종 및 게임용 3개(ENCYCLOPEDIA_BRIEF.md 11~12절) → 카드배틀 미등록 43개(MOBILE_GRADE_BRIEF.md 5-1절) → 시설 담당자 8장(VISUAL_REMAKE_BRIEF.md 4절). 기존 공통 배너 추가 제작 금지. 신규 키 실제 연결 여부를 기록하고 Studio 화면 점검은 공통 정책을 따른다.
 
 | 만드는 것 | 정본(먼저) | 더 볼 것 | 드롭박스 | 파일 이름 예 |
 |---|---|---|---|---|
@@ -57,6 +70,7 @@
 | **보스(단계·스킬·모션·체력)** | **`BOSS_BRIEF.md`** | `FIELD_COMBAT_BRIEF.md` | `Monsters`·`Naval` | `kraken.glb` |
 | 동물 뼈대·움직임·몬스터 변형 | **`discoveries/ANIMAL_RIG_MOTION.md`** | `discoveries/README.md` | `Animals`·`Monsters` | `<카드id>.glb` |
 | **마을 가축 실사풍 재제작(고양이·개·소·말…)** | **`discoveries/ANIMAL_RIG_MOTION.md` 7절** (`<종>_v2` 이름이면 자동 교체) | — | `Animals` | `cow_v2.glb` |
+| **동물 동료 품종·믹스(개·맹금류·맹수)·사육장 소품** | **`ANIMAL_COMPANION_BREEDS_BRIEF.md`** | `DOMESTIC_ANIMAL_PRODUCTION_BRIEF.md`, `PRODUCTION_CHECKLIST_2026_12.md` | `Animals`·`Portraits` | `companion_saluki.glb` |
 | 탐험 발견물(식물·광물·유물·유적) | **`discoveries/README.md`** | `discoveries/MISSING.md` | `Animals`·`Terrain`·`Relics`·`Town` | `<카드id>.glb` |
 
 ## 5. 바다

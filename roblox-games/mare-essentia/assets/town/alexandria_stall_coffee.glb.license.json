@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/alexandria_stall_coffee",
+  "bytes": 147872,
+  "triangles": 938,
+  "sourceSha256": "7640e6fdc534f06419bbfe0c7e8b62be900d164c832431d65fc2f83ad93a193b",
+  "sha256": "7640e6fdc534f06419bbfe0c7e8b62be900d164c832431d65fc2f83ad93a193b",
+  "sourceGitBlobSha1": "afd96b0bdeb4cabefe9bd485048061cda506aed5",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "b696ef60822172e77f46220b76a093e2e7a42d18",
+  "workflowRun": "50931867179",
+  "params": {
+    "port": "alexandria",
+    "style": "ottoman",
+    "good": "coffee"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 938,
+    "bytes": 147872
+  }
+}

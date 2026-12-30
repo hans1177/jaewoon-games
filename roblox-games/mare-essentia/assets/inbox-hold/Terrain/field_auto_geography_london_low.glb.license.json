@@ -1,0 +1,135 @@
+{
+  "schema": "mare-field-backdrop-cc0-derivative-source-v1",
+  "author": "재운게임즈 / Mare Essentia environment adaptation; Kenney (registered CC0 component meshes)",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "date": "2026-12-14",
+  "sourceRevision": "6647db1a54b8c24fca9aef86f2822dbd0f2083c6",
+  "targetAssetKey": "Terrain/field_auto_geography_london_low",
+  "siteId": "auto_geography_london_low",
+  "knowledgeBinding": "geo_tides",
+  "sourceFormat": "glTF 2.0 binary (GLB)",
+  "derived": true,
+  "originalFiles": [
+    {
+      "key": "Terrain/veg_wetland_grass",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_wetland_grass.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "760aec72215fe076c0be29b7adce487ce46628b9ff02ebf5382dae7a91d9abd5",
+      "gitBlobSha1": "6d836147faa3efc5be10f50a05dbaab9491f2c7f",
+      "assetId": "76736299384469",
+      "sourceBytes": 14880,
+      "trianglesUsedPerInstance": 288
+    },
+    {
+      "key": "Naval/boat-row-small",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/boat-row-small.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c7f1521885d7a4a54092349de394770af77d1bfeba7456de23dcf4126091eafd",
+      "gitBlobSha1": "8164b08fda04179d638ebd1840daf33f4fb212f2",
+      "assetId": "108173721963591",
+      "sourceBytes": 27672,
+      "trianglesUsedPerInstance": 168
+    },
+    {
+      "key": "Terrain/log-large",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/log-large.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e7a92369062d491e5a31a163d390e07db04ee573605bbfa84c00660d18896b4c",
+      "gitBlobSha1": "52e362e62522cc0b14d7102b5bdd4216935f5d3b",
+      "assetId": "98813891477651",
+      "sourceBytes": 7924,
+      "trianglesUsedPerInstance": 96
+    }
+  ],
+  "modification": "Authored a continuous winding lower-Thames tidal reach with low exposed shingle and mud shelves, a subtly elevated earth bank modeled integrally into the grazed saltings, scattered shallow tide pools, and a modest timber landing without any architectural skyline. Selected and reshaped existing registered wetland-grass mesh primitives, used one weathered log from Kenney Nature Kit as driftwood, and rematerialized the exact Kenney Pirate Kit rowboat for a single beached unoccupied workboat. Albedo, normal and roughness maps are authored for this scene. Not a reproduction of a particular marsh site's boundaries, reserve, dock or year.",
+  "regionalReferences": [
+    {
+      "name": "Historic England: Greater Thames Estuary historic landscape and farmstead character",
+      "url": "https://historicengland.org.uk/research/results/reports/85-2020",
+      "role": "Regional shallow creeks, mudflats, saltmarsh and shingle ecology, with no historical photograph or map copied."
+    },
+    {
+      "name": "RSPB: Rainham Marshes Nature Reserve",
+      "url": "https://www.rspb.org.uk/days-out/reserves/rainham-marshes/",
+      "role": "Ecological reference for clumpy wet grasses, open marsh, and shallow pools. No present-day reserve structure replicated."
+    }
+  ],
+  "definitiveGameBrief": "https://github.com/hans1177/jaewoon-games/blob/6647db1a54b8c24fca9aef86f2822dbd0f2083c6/roblox-games/mare-essentia/docs/battle_backdrops/field/london.md",
+  "bytes": 511036,
+  "sourceSizeBytes": 511036,
+  "sha256": "3a87249c7b1ae7c12ea7273a4207fc40776d85637cfea4c5cda06763c751fbf6",
+  "sourceSha256": "3a87249c7b1ae7c12ea7273a4207fc40776d85637cfea4c5cda06763c751fbf6",
+  "sourceGitBlobSha1": "daaf47ae1861bd6bb7b0ac4dd8d02b3d8ccca4aa",
+  "sourceMetrics": {
+    "triangleCount": 2802,
+    "mobileTriangleBudget": 3000,
+    "meshObjects": 6,
+    "meshRoleTriangles": {
+      "Tidal water": 112,
+      "Silt banks": 438,
+      "Saltings": 616,
+      "Native reeds": 1164,
+      "Tidal landing timber": 280,
+      "Beached clinker rowboat": 192
+    },
+    "materials": 14,
+    "embeddedImageCount": 16,
+    "pbrMaterialsWithNormalMaps": 5,
+    "embeddedMapSize": "128x128; authored albedo, data roughness and normals",
+    "boundsBlenderUnits": [
+      [
+        -43.93136978149414,
+        -28,
+        0.03500000014901161
+      ],
+      [
+        45.42954635620117,
+        26,
+        3.5110983848571777
+      ]
+    ],
+    "dimensionsBlenderUnits": {
+      "width": 89.361,
+      "depth": 54,
+      "height": 3.476
+    }
+  },
+  "sourceReview": {
+    "tool": "Blender 4.3.2 / exact GLB reimport and Cycles CPU",
+    "sourceVisualObservation": "LOCAL_TWO_ANGLE_OBSERVED_ONLY",
+    "reimportMeshCount": 6,
+    "reimportTriangles": 2802,
+    "frames": [
+      {
+        "view": "elevated Thames estuary three-quarter",
+        "bytes": 30253,
+        "sha256": "7f4f134f20d7d4efa8732b85bec036fc7a17480fdf7d5d3308fee60074e30f64"
+      },
+      {
+        "view": "low Thames reedbank and old landing",
+        "bytes": 25155,
+        "sha256": "45f7920a1f2c25faa66c632e66f9f07ceb9233d1c0f133a503f349a659ed408b"
+      }
+    ],
+    "observed": [
+      "Open horizontal site silhouette with a winding deeply muted tide channel, dark wet silt and lighter high foreshore; no tower or rock-cliff substitute.",
+      "Two-angle reinspection confirmed the formerly lifted earthen crest is now integral to the bank; small boat and landing remain restrained points of scale.",
+      "No rig, animation, person, signs, collision mesh, cameras, lights or environment plane exported."
+    ]
+  },
+  "scope": "Only distant visual field backdrop. Y-up, river mouth toward -Z, low-ground origin. No scene resolver, real water, weather, collisions, award, player route or placement change.",
+  "registrationStatus": "SOURCE_ONLY_PENDING_VISUAL_REVIEW",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "usePermissionGranted": false,
+  "nativeRuntimeVerified": false
+}

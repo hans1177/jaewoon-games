@@ -1,0 +1,57 @@
+{
+  "targetAssetKey": "Animals/zoo_ostrich",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft modeling, original texture atlas, shared BIRD rig and retargeted project motion",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "path": "guinea_fowl.glb",
+      "sha256": "58d23d9a26932a5075990e41c49fc8a3b4ae7959ba5282670d2febe528e54348",
+      "license": "PROJECT_ORIGINAL_ART",
+      "use": "shared rig and animation only, no mesh or texture reuse"
+    }
+  ],
+  "sourceSha256": "9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7",
+  "sha256": "9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7",
+  "sourceGitBlobSha1": "a6cb3c5ec938420a44ee8ccc3740e548068a33f3",
+  "bytes": 873376,
+  "triangles": 2980,
+  "rigBones": 24,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Graze",
+    "Peck",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Groom",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "New ostrich anatomy, two toes per foot, black plumage, white wing and tail feathers, long bare neck and legs. Existing external candidate retained; project BIRD rig and motion reused, flight clip removed. Draft, species/stride/visual verification pending. Draft model; animation contact, species quality and native registration not verified.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

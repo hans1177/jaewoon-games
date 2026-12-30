@@ -1,0 +1,1 @@
+Original texture maps for six materials, demonstrated on Caravel, Pirogue and an ashlar house. Color, normal and packed roughness/metalness maps are stored here. Material export verified all 49 material entries have a base-color texture and normal map. This project source is not a Roblox asset ID or a live deployment.

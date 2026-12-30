@@ -1,0 +1,20 @@
+# Lisbon 1517 optional low ankle leather shoe + wool hose — V4 private HOLD
+
+A modest early Portuguese / Iberian clothing-inspired voluntary footwear choice, not nationality-locked, not a museum reproduction. No male fit claim; the current exact female modular rig is what was evaluated. Shoe geometry rebuilt from the measured envelope of the approved original foot module; original nearest barycentric source weights and the same exact calf/foot bones shared through the ankle join. Original torso, arms and trousers unchanged. The old complete boot module is not equipped when selecting this replacement pair; no source body/skin material is masked or hidden to conceal a defect. Dark outsole, soft leather upper with subtle welt/heel stitching texture and wool hose with full calf coverage; no modern stacked heel. The earlier V1–3 shape/collar defects were rejected. No production sign-off.
+
+Historical reference: Catarina Garcia et al., *From the Sea to the Land: An Archaeological Study of Iberian Footwear during the Early Modern Period*, Heritage 2023, https://www.mdpi.com/2571-9408/6/2/48, sections 3 and 5. The paper records Portuguese shoemaking regulation in 1489 and leather upper/sole/heel-counter/welt hand-sewing methods, and later archaeological examples from the Iberian region. That supports a plausible early-modern design family, NOT the exact form, material colour, or usage of this reconstructed 1517 worker shoe.
+
+## Source
+Only authorized existing CC0 source snapshots in owner's source ledger, originally Quaternius Modular Character Outfits Fantasy Standard CC0-1.0, source commit db3df04d1e4714298a09510b26fb6de6645138a2, exact SHA256 pinned within builder. Source original donor geometry is actually imported and used for measured fit/barycentric source weights; no source files included in recipe or duplicate upper garment created. The new shape does not purport to be an actual historical source mesh.
+
+## Build privately
+Requires exact approved source GLTF/BIN files and original three PBR maps; compatible Blender 4.3.2 Linux:
+```sh
+LISBON_SHOE_SOURCE=/private/authorized/sources \
+LISBON_SHOE_OUTPUT=/private/fresh_footwear_output \
+blender -b -t 2 --disable-autoexec --python-exit-code 1 --python build_private.py
+```
+Requires fresh absent output path with canonical existing parent, output separate from source; checks exact file SHA256 before output; no repo/game/PC write. Build produces private fit scene and candidate GLB. Independent fresh build reproduced exact GLB SHA256 ca1023ca98a52638478214dbb4b2af34edd032b1be7286f657001948050af1d1, 4,480 triangles, 2,370 source procedural vertices before UV splits, 3 materials, 65-joint exact armature. Never redistribute or publish the private fit scene containing the authorized source references. No production registration.
+
+## Actual QA, limitations
+Godot 4.3 exact imported source rest/65 joints, 73 true sampled narrow gait poses, original source skin bind matrix CPU evaluation, visual reconstruction from the actual evaluated vertices in Blender. Source external texture warnings in headless fixture; offline source PBR from verified exact files. Shoe upper and outsole vs torso/arms/trouser all 0 BVH contacts. Hose vs original torso/arms 0. Hose-to-trouser 51 triangle pairs in each pose, all confined to top three sock rows at intended under-trouser join; upper-to-hose 139–145 pairs in each sampled pose confined to lower ankle overlap, no outsole contact. These contacts are expected garment joins, NOT proof of zero cloth clipping in all poses. Three visual samples at frames 0/36/54 inspected; no heel extrusion or detached cuffs obvious. Separate exact skirt V2 in same Godot4.3 pose replay: 73 frames, zero BVH contacts between skirt and new shoes/hose. This confirms only the specific narrow procedural test, not native Roblox, continuous dynamics, running, jumping, gameplay, male source, mobile performance, or actual user-selected game implementation. Render is offline diagnosis, not a game screenshot. Candidate remains HOLD stylistic review.

@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "attribution": "Quaternius",
+  "original": {
+    "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+    "license": "CC0-1.0",
+    "author": "Quaternius"
+  },
+  "revisionOf": "Town/britain_plaza_center",
+  "refinedFrom": "britain_plaza_center.glb",
+  "originalSha256": "cb8fb8228afc3a1df366c9463337d15836cb3fb114c47511c1c33b8df0cd8196",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 503596,
+  "sourceSha256": "baa717a46bdaa896c2c22af28d0ef49a122ad1017c535649542ec993d71703ae",
+  "sha256": "baa717a46bdaa896c2c22af28d0ef49a122ad1017c535649542ec993d71703ae",
+  "sourceGitBlobSha1": "9cc4fc43af2ea42e44176a11d9c7cf53fb87b558",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 503596
+  }
+}

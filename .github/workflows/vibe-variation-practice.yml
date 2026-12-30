@@ -1,7 +1,7 @@
 name: Vibe Variation Practice
 # CC0 변형 연습장을 스스로 계속 돌린다(5분 간격 및 관련 코드 수정 직후). 겹치지 않게 한 번에 하나만 돈다. 학습 상태는 main이 아니라 전용 브랜치(vibe-gym-data)에만 쌓는다.
 # practice-cloud: GitHub 러너에서 레지스트리의 승인된 CC0만으로 연습.
-# practice-local: (저장소 변수 VIBE_GYM_LOCAL=true 일 때) 자체 러너의 E 드라이브 라이브러리를 정리·부족분 확보 계획까지 하고 연습.
+# practice-local: VIBE_GYM_LOCAL=true이며 local_source를 명시한 수동 요청에서만 Windows E: 라이브러리를 사용한다. 자동 연습은 Linux에서 계속한다.
 #   - 자동 다운로드는 오너 규칙대로 "부족한 분야가 선택됐을 때, 레지스트리에 CC0로 검증된 출처만" 받는다. 받은 팩은 후보이며 승인은 사람이 한다.
 on:
   push:
@@ -43,7 +43,7 @@ on:
     # 비용을 줄이려면 저장소 변수 VIBE_GYM_CLOUD=off 로 클라우드 연습만 끌 수 있다(로컬 루프는 영향 없음).
     # cron 은 GitHub 가 늦게 등록하거나 건너뛸 수 있어서, 매 회차가 끝날 때 스스로 다음 회차를 예약한다(체인). cron 은 체인이 끊겼을 때의 안전망이다.
     # 체인만 끄려면 VIBE_GYM_CHAIN=off. 겹치지 않는다: concurrency 그룹이 한 번에 하나만 돌리고 대기 하나만 남긴다.
-    - cron: '*/5 * * * *'
+    - cron: '17 * * * *'   # 검사 최소화: 5분 → 1시간
   workflow_dispatch:
     inputs:
       parents:
@@ -141,6 +141,7 @@ jobs:
         if: ${{ always() && vars.VIBE_GYM_CLOUD != 'off' && vars.VIBE_GYM_CHAIN != 'off' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          MARE_ROBLOX_RESUME_AFTER_20261228: ${{ vars.MARE_ROBLOX_RESUME_AFTER_20261228 }}
         run: |
           # 회차가 약 3분 걸리므로 2분 쉬고 다음을 예약하면 대략 5분 간격이 된다.
           sleep 120
@@ -154,7 +155,10 @@ jobs:
           fi
           # [마레 정기 누락 복구] 이미 실행 중인 무료 연습 체인에서 기존 자산 작업만 깨운다.
           # 5분 내 정기/복구 요청 또는 실행 중인 등록이 있으면 건너뛴다. 조회 실패는 실행하지 않는다.
-          if mare_runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-assets.yml/runs?branch=main&per_page=100"); then
+          # Owner pause applies only to the specific Mare Roblox recovery nudge.
+          if [ "${MARE_ROBLOX_RESUME_AFTER_20261228:-}" != true ]; then
+            echo "MARE_PERIODIC_RECOVERY_SKIP=OWNER_ROBLOX_PAUSED"
+          elif mare_runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-assets.yml/runs?branch=main&per_page=100"); then
             cutoff=$(date -u -d '5 minutes ago' +%s)
             # 동일 중복 방지 조건을 한 번만 계산하고 실제 차단 실행 번호를 남긴다.
             if blockers=$(jq -ce --argjson cutoff "$cutoff" '
@@ -205,7 +209,7 @@ jobs:
           if-no-files-found: warn
 
   practice-local:
-    if: ${{ github.event_name != 'pull_request' && vars.VIBE_GYM_LOCAL == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.local_source != '' && vars.VIBE_GYM_LOCAL == 'true' }}
     runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
     timeout-minutes: 40
     env:

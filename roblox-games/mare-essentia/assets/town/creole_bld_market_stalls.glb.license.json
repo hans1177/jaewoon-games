@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "assetType": "Model",
+  "author": "Quaternius; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "targetAssetKey": "Town/creole_bld_market_stalls",
+  "cultureId": "creole",
+  "modelRole": "bld_market_stalls",
+  "sourceRevision": "26caba137f8294ee88190dad6416a7459d375a60",
+  "sourceSha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281",
+  "sha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281",
+  "bytes": 436168,
+  "sourceSizeBytes": 436168,
+  "sourceGitBlobSha1": "d1add828402ded783e1cfa3c52a72fbc1017e996",
+  "triangles": 5656,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-market-stand-1.glb",
+      "sha256": "19b9b99c84d41c0b1124fe286ac3b99668d2f2d489d44affa559188881448d75",
+      "gitBlobSha1": "3894530a8476c5411cb685278eafcaedd90e1249",
+      "assetId": "135783101637913",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-market-stand-2.glb",
+      "sha256": "8f3aadd10a1392e5dcc9890d8c331b53cadbb9afc0ebab935256b2905a3e0487",
+      "gitBlobSha1": "049e04ad14ee535ce134a3e41bccf6e20da79cfa",
+      "assetId": "138884600021107",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Two shared Creole market bays adapted from registered market structures; indigo and coral coastal timber tones, striped woven canvas, shaded produce trays, raised supports and low limestone platforms. Unobstructed central route established within source model only.",
+  "localEvidence": {
+    "dimensionsGltfXYZ": [
+      12.97,
+      4.56,
+      5.191
+    ],
+    "blenderReimport": true,
+    "staticApproachRays": 21,
+    "blockedRays": 0,
+    "renderFront": "1919b3c3beb4066c8b8da430f682372c4d881d8df3b8d5280b419d0fe81e7711",
+    "renderRear": "845729aca53b945a8910510aa9b5c246419b3c4031c44c2ae1f77c6b76ef7352"
+  },
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": true,
+  "visualQualityApproved": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "reviewedSha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/creole_bld_market_stalls",
+    "sourceSha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281",
+    "sourceRevision": "1f35ffd94df899340311e300dd0d4ad6388c32be",
+    "sourceProofSha256": "f3cee4b941e87e035c59191ac99258229e5febcddf4e116f5ba9178476afdc8e",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "ef7ee4df38e1105ffddf79164d2206191a0d9a442128bc5bb36a95cfef56ae73",
+      "59f4fa65fb701141edfb3d8df359fb8f61a4d2c7a6986cdc8be7c49194f63add",
+      "1c00372b2797bfa78b027dd405762062f732c7097242e8947e0a0fdef6679117"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

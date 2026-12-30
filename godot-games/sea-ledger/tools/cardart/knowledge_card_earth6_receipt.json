@@ -1,0 +1,180 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "978efa2607d092f1195b580f117907e63066f335",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "geo_tidal_flat",
+      "source_git_blob": "a3f53af106c2f165ee92596cd82616c94dbbcf0a",
+      "source_path": "tools/cardart/references/geo_tidal_flat_reference.png",
+      "source_sha256": "18bbb019d28d260512fed5a652efe614ed5afb7f246d3f82f91058d74c0213db",
+      "source_bytes": 3142706,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "a36dfa3bb31e2344129576c43284a8a798fdc2fd76be792b7b23b79d6a4279a5",
+      "output_bytes": 52364,
+      "output_path": "assets/cards/geo_tidal_flat.webp",
+      "output_git_blob": "017e00a578ec5937f0c3b8d5506660fa1277371d",
+      "field": "Geography",
+      "canonical_sites": [
+        "dublin_cranberry",
+        "amsterdam_flats",
+        "rotterdam_dike",
+        "lubeck_baltic_coast",
+        "la_rochelle_salt",
+        "cadiz_bay",
+        "valencia_albufera",
+        "trieste_karst"
+      ],
+      "subject": "Representative exposed tidal channels and shorebird habitat, no exact site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_estuary",
+      "source_git_blob": "85c37dfda36a51ecef1d48cccb23a607ade5a5a9",
+      "source_path": "tools/cardart/references/geo_estuary_reference.png",
+      "source_sha256": "745444d2f4cd69193c98ba3c07c6d3ba708eb135ffbf0ce595c4763b2955ed51",
+      "source_bytes": 2914617,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e353720b2f2bc4a56f37280d357ff6e0a52fe441418cd66f5457c9ca0bfa38ae",
+      "output_bytes": 51142,
+      "output_path": "assets/cards/geo_estuary.webp",
+      "output_git_blob": "4fa2ea577dbf1708398eb390cc0eeb18f93e85c3",
+      "field": "Geography",
+      "canonical_sites": [
+        "amsterdam_canals",
+        "hamburg_estuary",
+        "glasgow_clyde",
+        "porto_douro",
+        "barcelona_gothic",
+        "istanbul_bosphorus",
+        "petersburg_neva",
+        "damietta_nile"
+      ],
+      "subject": "Representative river-mouth habitat, visible water channels and foreground heron; no exact site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_sandstone",
+      "source_git_blob": "e1f4c94fb15b8979935f0ceb7bcc12698bca1569",
+      "source_path": "tools/cardart/references/min_sandstone_reference.png",
+      "source_sha256": "7c40228bde9d779f03b8a94c05232f2ba767bc697a5ee1fee5bdaf338ae9bdd7",
+      "source_bytes": 3670101,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "aef9e6b72e0aabb2cb23245856c76d619cad1e0d21377a863e21a6d0c41ab977",
+      "output_bytes": 59488,
+      "output_path": "assets/cards/min_sandstone.webp",
+      "output_git_blob": "d63426064bbdc126409a73febb523c704dae1dcc",
+      "field": "Mineral",
+      "canonical_sites": [
+        "london_pewter_shop",
+        "barcelona_montjuic",
+        "algiers_kasbah",
+        "tripoli_oasis",
+        "oran_cliffs"
+      ],
+      "subject": "Representative geological occurrence; no exact specimen or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_alabaster",
+      "source_git_blob": "a172deb6820aaa7b966c50de1df6d3074ab09b4b",
+      "source_path": "tools/cardart/references/min_alabaster_reference.png",
+      "source_sha256": "b07193761f02c6e6c0197a306df4d075b5d494c785b6670fa4bb39736056a243",
+      "source_bytes": 2898660,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "88fb841409b81d8613ad5a2566b0195bba08ebbbaaa03035e03dc855569ad6aa",
+      "output_bytes": 45364,
+      "output_path": "assets/cards/min_alabaster.webp",
+      "output_git_blob": "145748313bbef6f126a7c9cf9106d8f487c3f49e",
+      "field": "Mineral",
+      "canonical_sites": [
+        "valletta_walls2",
+        "tripoli_dig",
+        "cagliari_salt",
+        "marble_quarry"
+      ],
+      "subject": "Representative geological occurrence; no exact specimen or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_granite",
+      "source_git_blob": "e80c066d95f99eb72ef0b4972dd1a066609a9b12",
+      "source_path": "tools/cardart/references/min_granite_reference.png",
+      "source_sha256": "3dd0eff32dce07bf456c36d838f608570ff4605eafd38d0545c7323039b8c110",
+      "source_bytes": 3441883,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "de50fddb00c914759f0389c9248ad0ff2c1396c14ca6d7596b98bb3ce3f3bab3",
+      "output_bytes": 66066,
+      "output_path": "assets/cards/min_granite.webp",
+      "output_git_blob": "cee44e08a16e103444176f6c9f4f50c567c56891",
+      "field": "Mineral",
+      "canonical_sites": [
+        "auto_mineral_edinburgh_low",
+        "edinburgh_heather",
+        "glasgow_clyde",
+        "alexandria_library"
+      ],
+      "subject": "Representative geological occurrence; no exact specimen or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_tin_ore",
+      "source_git_blob": "547182dea6398d963bec5af8c798502786dc925e",
+      "source_path": "tools/cardart/references/min_tin_ore_reference.png",
+      "source_sha256": "22acb55fe50873dc6fa83e7fb720e664780a824b4d47f5b46d03334bb0370127",
+      "source_bytes": 3295617,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "35eefade109db9dbc7a454ad966e6be2505de48d229c006e8ec4b341da9b6719",
+      "output_bytes": 58858,
+      "output_path": "assets/cards/min_tin_ore.webp",
+      "output_git_blob": "6310129e69945aac9b439c577ccabfc5e76fd0c2",
+      "field": "Mineral",
+      "canonical_sites": [
+        "london_tin",
+        "plymouth_tin",
+        "cyprus_copper"
+      ],
+      "subject": "Representative geological occurrence; no exact specimen or site reconstruction assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "ed3903d222df9a817fd8bd1487570f7624d79850",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "card_id": "geo_niagara",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_niagara_reference.png",
+      "source_sha256": "6a67495a3ddaee674a45f1a4a5660741343cbfe31e6319c58df9a8e9982f7c22",
+      "source_git_blob": "450fe10cbb1d82b862039e091a505e591c134afa",
+      "source_bytes": 2984456,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_niagara.webp",
+      "runtime_sha256": "06a5fcff28f865506dce02bd5f8907298a82ffc4d47a0c5eefd9bfc483edf36a",
+      "runtime_git_blob": "d28b8ac6f89539fc33416df2417f76e4739e57af",
+      "runtime_bytes": 53746,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "niagara_trip"
+      ],
+      "subject": "The mighty natural Niagara waterfall from below a verdant rocky bank, immense sweeping horseshoe of falling water, mist and bright white foam, no structures or development.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_orinoco_delta",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_orinoco_delta_reference.png",
+      "source_sha256": "924f709dce558054f9fdc5a4e8a452e32af98597cfc7f3ec04a687789fd07b34",
+      "source_git_blob": "b33cdfac1f864313c92dbd9dc39fc2389929eb3a",
+      "source_bytes": 3156364,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_orinoco_delta.webp",
+      "runtime_sha256": "84d9bc5fa5500da532a37f7c033104b4ed8f180d999d9e709cda377223837194",
+      "runtime_git_blob": "975e6b4c98a8057bfdef0dcf066c2f668d3f29d8",
+      "runtime_bytes": 59012,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "trinidad_pitch"
+      ],
+      "subject": "Orinoco delta from a natural elevated viewpoint, twisting muddy waterways woven among dense tropical rainforest and palms, distant hazy lowlands, no settlements.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_rio_plata",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_rio_plata_reference.png",
+      "source_sha256": "d48f9e8acd30dea7fd7ec73c19e403eb9e5ada7bb8752453657d7843092487c6",
+      "source_git_blob": "f71e260b9d4bd688af80ba85d359623ba667273c",
+      "source_bytes": 2876781,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_rio_plata.webp",
+      "runtime_sha256": "0db5bc7da6c71f2a8994689c8342ce30a3599b90f50893ac2d8e3b9769695212",
+      "runtime_git_blob": "0cdc89dd6b2c6c6411adfed42bd58538684e5b29",
+      "runtime_bytes": 39934,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "montevideo_plata"
+      ],
+      "subject": "The broad muddy brown Río de la Plata estuary seen from gently sloping grassy shore, huge wide sediment-rich water body stretching to hazy horizon, reeds and distant tree line, no modern objects.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_roaring_forties",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_roaring_forties_reference.png",
+      "source_sha256": "e467563bdaa5a7a3dcfde845ae19d630bfecf9ad9c2f79148df4fe230941ed4a",
+      "source_git_blob": "ba98eb9b5732ba7ad68caf20f7a22ff34dcd524f",
+      "source_bytes": 3041011,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_roaring_forties.webp",
+      "runtime_sha256": "2b028a03033efd415d040f943ed1f49c9aa3a797b55e4e73c2e8545a49df696e",
+      "runtime_git_blob": "d8b55fe387dd89a456b925883d913e7f40efa13c",
+      "runtime_bytes": 37812,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "pac_survey_17"
+      ],
+      "subject": "Southern latitude roaring forties open sea, long layered whitecaps and violent west-wind swells under turbulent rain clouds, a distant diminutive period sailing vessel; no maps or arrows.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_south_pacific_gyre",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_south_pacific_gyre_reference.png",
+      "source_sha256": "f31f2d13391b57f70aa6c45491d2f8ab90cef158e12efe9f79c640e5b840fda8",
+      "source_git_blob": "127b3220558efdddd333191201a7c2a322167e57",
+      "source_bytes": 2135703,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_south_pacific_gyre.webp",
+      "runtime_sha256": "7e9ef40bc7ab876b50067e774066906f9fbbd9fc78c8bb232c4c9e49c28292ab",
+      "runtime_git_blob": "f4e14b99214b525ebac90186b43bebc8be5840a8",
+      "runtime_bytes": 22384,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "pac_survey_20"
+      ],
+      "subject": "South Pacific subtropical gyre representative natural open-ocean scene, deep clear ultramarine waters with sunlight rays, small sea-life silhouette in immense clear water, no diagram or cartographic boundary.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_sugarloaf",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_sugarloaf_reference.png",
+      "source_sha256": "0ba689b3fc9192e49023fc14b06ec018cd81051ae87feac4c9a240471a396180",
+      "source_git_blob": "34ae57db9c4879196fc64cbcba5321cdaa815674",
+      "source_bytes": 3226321,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_sugarloaf.webp",
+      "runtime_sha256": "79f3c5b05bdb88885f63577dea26368c346ddaf685a047f3bf75a1c8de7a9167",
+      "runtime_git_blob": "652a0fbf265bb6aa5c3e8d80c96d6ba38171f553",
+      "runtime_bytes": 56612,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "rio_sugarloaf"
+      ],
+      "subject": "Natural Sugarloaf Mountain at the entrance to Guanabara Bay, recognizable rounded steep granite monolith and green forest, tropical coastline before development, no cable car or modern town.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_tasman_sea",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_tasman_sea_reference.png",
+      "source_sha256": "9ef2b39737bbc6f04b442805327f4b1f9ded1c37399bca0cef0615995f9953ab",
+      "source_git_blob": "bbbe6faa1429d6a8e4d4e8adbc5ba7bcc7b32582",
+      "source_bytes": 2807246,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_tasman_sea.webp",
+      "runtime_sha256": "c1d95c12061218774f6e6b404b717210e88189022febd095f3ba9769480814b9",
+      "runtime_git_blob": "0a41c2a31c986929e46988e52ff009f4dc8369cc",
+      "runtime_bytes": 38164,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "pac_survey_17"
+      ],
+      "subject": "The turbulent Tasman Sea, rugged deep blue swell with sea spray, broad gray sky and distant low rocky coast, natural undeveloped marine setting.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "geo_pacific_vast",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/geo_pacific_vast_reference.png",
+      "source_sha256": "1d508406579d6adcb68bea6428525c9db6217adc5a267fb4f944e29ff948b141",
+      "source_git_blob": "1dd3078a932629e0fd27a080d5e0c9ad6f97dc36",
+      "source_bytes": 2551759,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/geo_pacific_vast.webp",
+      "runtime_sha256": "3c4072a1f8eed6d66723a78f13f37b625265f3c04f8b29cbc1817c612d00910f",
+      "runtime_git_blob": "b8114f26e282dcd20a03c5603ae22a4d149e31ad",
+      "runtime_bytes": 31736,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Geography",
+      "canonical_sites": [
+        "pac_survey_18"
+      ],
+      "subject": "Immense open Pacific Ocean from the surface, endless deep blue ocean horizon, soft distant clouds and small period-inspired wooden sailing vessel far away, grandeur and remoteness, no text or labels.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_amber_insect",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_amber_insect_reference.png",
+      "source_sha256": "89519a028da3849d27eed00c79ad6bfbce462f7d2238fadc7d4cea46bc4f2e3f",
+      "source_git_blob": "274f009c4e5f0b4646523370d829c76d2d7cb6a7",
+      "source_bytes": 3043704,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_amber_insect.webp",
+      "runtime_sha256": "5812ab65854531e8864b3fd46e6adce38fa0e1921ab31f839fed85bde01b8c66",
+      "runtime_git_blob": "775e7e6941bc287832bf666b9e00f31a4923d5f5",
+      "runtime_bytes": 58274,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_21"
+      ],
+      "subject": "A natural translucent golden amber specimen with a tiny preserved insect inclusion clearly visible through the polished amber, resting on weathered natural rock among pine forest floor, warm natural light, not jewelry.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "card_id": "min_basalt_column",
+      "source_path": "godot-games/sea-ledger/tools/cardart/references/min_basalt_column_reference.png",
+      "source_sha256": "139b46ff4cc58c53aad672ece58644a320c8dad57ce78b078860bf327f8cdd3a",
+      "source_git_blob": "5db6403ad7f7d070022c20f33cbc1e59b3f23dd8",
+      "source_bytes": 3090056,
+      "source_dimensions": [
+        1049,
+        1499
+      ],
+      "source_mode": "RGB",
+      "runtime_path": "godot-games/sea-ledger/assets/cards/min_basalt_column.webp",
+      "runtime_sha256": "7d5950b0598b96104840c146f0b586ce0f6dec02a69ebcae612e4ea627048b0a",
+      "runtime_git_blob": "dbbaa8fb96aa91f569e2a61a7b71633da4107dcc",
+      "runtime_bytes": 46380,
+      "runtime_dimensions": [
+        358,
+        512
+      ],
+      "runtime_mode": "RGB",
+      "field": "Mineral",
+      "canonical_sites": [
+        "survey_30"
+      ],
+      "subject": "Natural tall polygonal black-gray columnar basalt formations, crisp tightly packed hexagonal columns eroded into staggered levels beside a wild rocky coast, cool ocean and mist behind.",
+      "subject_scope": "Creative representative illustration; not surveyed geography, historically documented observation, exact current boundary, exact specimen or verified species identification.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

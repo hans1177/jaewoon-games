@@ -1,0 +1,34 @@
+{
+ "good": "fur",
+ "art": "fur.png",
+ "art_sha256": "2772d6bf6493b2a669f980194e99de7825a53e51a313e58f24f8bf3a7a595d7c",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.95,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.95-strip1",
+   "params": {
+    "fg": 0.95,
+    "strip": true
+   },
+   "score": 0.9407,
+   "iou": 0.9647
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 101636,
+ "backdrop_faces_removed": 0,
+ "art_projected_vertices": 19540,
+ "score": 0.9407,
+ "iou": 0.9647,
+ "roughness": 0.97,
+ "texture": 768,
+ "seconds": 27.5,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

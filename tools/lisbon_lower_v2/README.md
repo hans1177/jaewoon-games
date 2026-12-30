@@ -1,0 +1,14 @@
+# Lisbon private lowerwear candidate — HOLD
+User request: preserve original upper, offer skirt or original trousers independently. No runtime changes, no registration, no commercial sign-off. The candidate was rebuilt after temporary files were unavailable; V1 retained privately as failed sample, V2 is the only candidate for further review.
+
+Source: owner repository assets/external/simple-rpg/priority-v1/modular-armor/manifest.json, Quaternius Modular Character Outfits Fantasy Standard CC0-1.0, original source commit db3df04d1e4714298a09510b26fb6de6645138a2. All eight raw Female_Peasant GLTF/BIN files and three PBR maps sha256 exact; see source_manifest.json. Original upper, arms, legs and feet remain unmodified and present. Original fantasy upper/boots/gloves are references, not historical approvals. Candidate procedural earth brown wool PBR skirt only, 65 original torso rig, physically fitted narrow waistband and roomy hips/hem. No body mask/hide.
+
+Run Blender 4.3.2 only with local authorized source files (never modifies them):
+`LISBON_RESUME=/absolute/this_directory LISBON_CANDIDATE_OUT=/absolute/new_directory blender -b -t 2 --python-exit-code 1 --python recipes/build_skirt.py`
+The builder requires an unused output directory, hashes pinned CC0 sources before output, and never distributes source bytes. The stored output GLB and fit scene are private HOLD. Do not treat this as a production recipe.
+
+Godot actual 4.3 runtime import: exact source skeletal rest 65 joints, existing validated modular pose sync four followers; independent narrow gait 0.60 m/s and wide arm clearance 0.39/0.32 (existing original gait untouched). Headless GLTFDocument import logs source external texture warnings because those PNGs are outside fixture project and dummy cleanup reports one mesh warning; actual mesh/skin geometry imports and pose samples succeed. Blender PBR render uses original source exact maps/UV and actual Godot CPU evaluated geometry, not game runtime visuals. No fake screenshots.
+The gait/measurement harness and raw sample geometry were run privately, separate from this source-only generator; the repository patch includes only the builder, source hash manifest, and documentation. No new mandatory CI or asset distribution.
+V2 actual 73 poses x four source modules =292 zero contacts; original source arms/body/legs/feet not hidden. Top two waistband rings 11,680 actual samples median8.49 mm, p95 9.33 mm, min4.91, max10.79, 100% 2–15 mm. Hip flare separately intentional; V1 had 2618 leg contacts and is not approved. All receipts are private and actual measurements for sampled narrow walking only, not continuous simulation, full gameplay, native wear, performance or historical quality.
+
+Fresh independent guarded rerun yielded exact V2 GLB SHA256 `e1ea3dacea42cde8fe7b0ea9a7bab050a2b9f521d45ff6273693a7f213ef8312`. Incorrect source and existing output directory rejected without changes. Final visual remains HOLD.
