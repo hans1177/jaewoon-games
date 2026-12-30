@@ -82,7 +82,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","upright_marine_family_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -320,6 +320,7 @@ def job_key(job,jobpath,source_commit):
         if species in FAMILY_SPECIALISTS:
             stage=family_stage(species)
             key.update(stage.identity(job,jobpath,source_commit),dependencies=dependency_identity())
+            if key.get("recipe_family")=="upright_marine_family":key["extra_dependencies"]={"fast-simplification":"0.2.0","scikit-image":"0.26.0"}
         elif species in CLOSED_LOOP_SUPPORTED:
             from fish import marine_closed_loop_stage as loop
             key.update(loop.identity(job,jobpath,source_commit),dependencies=dependency_identity())
@@ -412,9 +413,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","upright_marine_family"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1","upright_marine_family":"sea-ledger-upright-marine-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -679,6 +680,7 @@ def worker(item,source_commit,timeout):
             import vibe_outfit_stage as outfit
             outfit.run(job,out,report,key,timeout)
         elif key["species"] in FAMILY_SPECIALISTS and key["kind"]=="missing_knowledge":
+            if key.get("recipe_family")=="upright_marine_family" and any(version(k)!=v for k,v in key["extra_dependencies"].items()):raise ValueError("existing upright marine dependency identity changed")
             family_stage(key["species"]).run(job,jobpath,out,report,key,timeout)
         elif key["species"] in CLOSED_LOOP_SUPPORTED and key["kind"]=="missing_knowledge":
             from fish import marine_closed_loop_stage as loop
