@@ -1,0 +1,33 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "attribution": "Quaternius",
+  "original": {
+    "source": "https://quaternius.com/packs/medievalvillage.html",
+    "license": "CC0-1.0",
+    "author": "Quaternius"
+  },
+  "revisionOf": "Town/britain_bld_market_stalls",
+  "refinedFrom": "britain_bld_market_stalls.glb",
+  "originalSha256": "7a37e19f4170bf67bfc5e526622f78a7201f9e5d2733fba851fed4b36d7eeaa8",
+  "operations": [
+    "color"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 664188,
+  "sourceSha256": "77436f8e57d4b932a9d18e92d63e0098a21782b45b5caeb1254a455cfc9c1fc8",
+  "sha256": "77436f8e57d4b932a9d18e92d63e0098a21782b45b5caeb1254a455cfc9c1fc8",
+  "sourceGitBlobSha1": "1b8eff8479435810c95b138f987d48500848c23b",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 664188
+  }
+}

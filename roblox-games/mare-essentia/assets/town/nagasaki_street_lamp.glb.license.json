@@ -1,0 +1,32 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/nagasaki_street_lamp",
+  "bytes": 155872,
+  "triangles": 588,
+  "sourceSha256": "e6a0b018d9b3d0a281f3e7bc3ff046538edbd7b9bb159377a3d40aba31bd8166",
+  "sha256": "e6a0b018d9b3d0a281f3e7bc3ff046538edbd7b9bb159377a3d40aba31bd8166",
+  "sourceGitBlobSha1": "cf7478db46702c9caf77ce6dd20c66939ecb99bb",
+  "sourceScript": "tools/vibe_town_prop.py",
+  "generatorCommit": "c836bd36df6778490f7f5cee9b86cd8e9f708631",
+  "workflowRun": "local",
+  "params": {
+    "port": "nagasaki",
+    "style": "toro",
+    "height": 6
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=lamp)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 588,
+    "bytes": 155872,
+    "glassNode": "LampGlass"
+  }
+}

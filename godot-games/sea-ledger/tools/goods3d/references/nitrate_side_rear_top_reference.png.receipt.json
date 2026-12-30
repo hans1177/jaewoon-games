@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "target_asset_key": "nitrate",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "source_kind": "supplemental_side_rear_top_trade_good_reference",
+  "source_path": "tools/goods3d/references/nitrate_side_rear_top_reference.png",
+  "source_sha256": "452c0d1c22cc4752336e73dc3d68fee9cd6bdfbe5037e9c4ef0773f47d61e11e",
+  "source_git_blob": "1a567927ef894c062c9c2c17454dfd6a6812f42d",
+  "source_bytes": 991063,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 967340,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "pinned_source_commit": "1b03b7085eb26670806c08fa25ad618a8fcc57cd",
+  "existing_runtime": {
+    "model_path": "assets/goods3d_glb/nitrate.glb",
+    "model_git_blob": "ff54b9f10e4c2af2cebbf60846c6d61c6520214e",
+    "model_bytes": 201644,
+    "legacy_meta_path": "assets/goods3d_glb/nitrate.json",
+    "legacy_meta_git_blob": "b11253a2daec4bf4e304f9dd1c54fcb006c6f95c",
+    "legacy_recipe": "stabilityai/TripoSR (MIT)",
+    "legacy_front_iou": 0.5713,
+    "archived_input_art_name": "nitrate.png",
+    "archived_input_art_sha256": "86f01d8e1d931baab70eddc90d8999dd39e8d67e9e88afa103db58bfea198a66",
+    "archived_input_matches_conditioning_icon": false,
+    "archived_input_note": "Meta records different original input SHA; that exact high-resolution source not available at committed Godot goods_hd path. Not fetched from Roblox; current exact Godot display icon and adopted model thumbnail used as visual conditioning only."
+  },
+  "conditioned_on": [
+    {
+      "path": "assets/goods/nitrate.png",
+      "sha256": "8df21d9b78087a108e42c71b30132f07d9b3e7d5ae21a32c8141d69ffbad4b1f",
+      "git_blob": "7197e5cf6101b533d1e0fb8bc64cbf81e2aa97c2",
+      "dimensions": [
+        128,
+        128
+      ],
+      "role": "current Godot display icon"
+    },
+    {
+      "path": "assets/goods3d_ai/nitrate.png",
+      "sha256": "74426d57aa6bfa383875984121c62f883e68588c57c4319c61470e821915008f",
+      "git_blob": "7312257b09e70f55c303e70f55bb4607a6247643",
+      "dimensions": [
+        192,
+        192
+      ],
+      "role": "current adopted Godot native thumbnail"
+    }
+  ],
+  "view_layout": {
+    "left": "side_or_edge",
+    "center": "reverse_or_broad_opposite",
+    "right": "top_oblique"
+  },
+  "notes": "Generic pale angular trade specimen in simple tan box. Left edge, broad reverse, top oblique; stylized crystal count and position are source-inspired creative interpretation, no chemical process/material specification. Visual only.",
+  "source_integrity_boundary": "Actual generated output visually inspected; PNG byte hash, complete chunk CRCs and header validated. Hidden surfaces are creative inference, not measured native geometry. No asset, icon or live route change."
+}

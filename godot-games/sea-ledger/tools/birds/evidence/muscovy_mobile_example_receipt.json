@@ -1,0 +1,220 @@
+{
+  "reference_sha256": "0dbf151bfd6b31a31aaa902e52d7c04edf4a0575bc1515091be33a0adc690a9d",
+  "species": "duck",
+  "approved": false,
+  "status": "READY_FOR_NATIVE_VISUAL_REVIEW",
+  "outputs": [
+    {
+      "lod": "pc",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_pc_attempt0_HOLD.glb",
+          "sha256": "efd1c7ac5bdbebea6baafbc4b654afabae9ae386c170eb1a9570ef25b07a7de4",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "core_side_iou": 0.9858736942070275,
+            "head_retention_iou": 0.9464117574814754,
+            "bill_root_sdf_depth": 0.007734878091686307,
+            "bill_root_attachment_shift": 0.0,
+            "bill_side_iou_after_anatomical_correction": 0.6131843575418995,
+            "bill_profile_centerline_drop": 0.03700000000000003,
+            "bill_side_iou_measured_frame": 0.8099331423113658,
+            "bill_length_before_cap": 0.21387546239210853,
+            "bill_length_after_cap": 0.194,
+            "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.604278564453125,
+              "overlap_fraction_of_atlas": 0.0033388137817382812,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "uv_1": {
+              "coverage": 0.6397895812988281,
+              "overlap_fraction_of_atlas": 0.00368499755859375,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 2042,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.49828476864329757,
+            "spread_span_units": 2.240000009536743,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 10716
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_pc_attempt0_HOLD.glb",
+        "sha256": "efd1c7ac5bdbebea6baafbc4b654afabae9ae386c170eb1a9570ef25b07a7de4",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "core_side_iou": 0.9858736942070275,
+          "head_retention_iou": 0.9464117574814754,
+          "bill_root_sdf_depth": 0.007734878091686307,
+          "bill_root_attachment_shift": 0.0,
+          "bill_side_iou_after_anatomical_correction": 0.6131843575418995,
+          "bill_profile_centerline_drop": 0.03700000000000003,
+          "bill_side_iou_measured_frame": 0.8099331423113658,
+          "bill_length_before_cap": 0.21387546239210853,
+          "bill_length_after_cap": 0.194,
+          "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.604278564453125,
+            "overlap_fraction_of_atlas": 0.0033388137817382812,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "uv_1": {
+            "coverage": 0.6397895812988281,
+            "overlap_fraction_of_atlas": 0.00368499755859375,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 2042,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.49828476864329757,
+          "spread_span_units": 2.240000009536743,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 10716
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW"
+    },
+    {
+      "lod": "mobile",
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "MEASURED_PASS_VISUAL_HOLD",
+          "issues": [],
+          "file": "duck_mobile_attempt0_HOLD.glb",
+          "sha256": "50e8d51cbe8787efdb259ac8f73197c9e83cb8b2f8ab921373f6195a6fdfaa7a",
+          "metrics": {
+            "repair_pass": 0,
+            "repair_reason": "initial",
+            "core_side_iou": 0.9834608815014733,
+            "head_retention_iou": 0.93190493781554,
+            "bill_root_sdf_depth": 0.006444824673702626,
+            "bill_root_attachment_shift": 0.0,
+            "bill_side_iou_after_anatomical_correction": 0.6165278090520153,
+            "bill_profile_centerline_drop": 0.03700000000000003,
+            "bill_side_iou_measured_frame": 0.8074162679425837,
+            "bill_length_before_cap": 0.21387546239210853,
+            "bill_length_after_cap": 0.194,
+            "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+            "bill_width_half": 0.055,
+            "uv_0": {
+              "coverage": 0.6455259323120117,
+              "overlap_fraction_of_atlas": 0.0034389495849609375,
+              "texture_size": 1024,
+              "padding_filled": true
+            },
+            "uv_1": {
+              "coverage": 0.5833663940429688,
+              "overlap_fraction_of_atlas": 0.003173828125,
+              "texture_size": 512,
+              "padding_filled": true
+            },
+            "fold_nonroot_penetration_vertices": 0,
+            "fold_nonroot_vertex_count": 738,
+            "fold_max_penetration_units": 0.0,
+            "fold_span_units": 0.49786208751528027,
+            "spread_span_units": 2.240000009536743,
+            "max_adjacent_rotation_deg": 43.53910446166992,
+            "worst_motion": {
+              "clip": "Run",
+              "joint": "Knee_R",
+              "frame": 1,
+              "degrees": 43.53910446166992
+            },
+            "max_loop_rotation_delta_deg": 0.03956468030810356,
+            "analytic_stance_foot_span": 0.00023635687332271282,
+            "analytic_swing_lift": 0.04566515359565308,
+            "triangles": 4271
+          }
+        }
+      ],
+      "best_candidate": {
+        "attempt": 0,
+        "status": "MEASURED_PASS_VISUAL_HOLD",
+        "issues": [],
+        "file": "duck_mobile_attempt0_HOLD.glb",
+        "sha256": "50e8d51cbe8787efdb259ac8f73197c9e83cb8b2f8ab921373f6195a6fdfaa7a",
+        "metrics": {
+          "repair_pass": 0,
+          "repair_reason": "initial",
+          "core_side_iou": 0.9834608815014733,
+          "head_retention_iou": 0.93190493781554,
+          "bill_root_sdf_depth": 0.006444824673702626,
+          "bill_root_attachment_shift": 0.0,
+          "bill_side_iou_after_anatomical_correction": 0.6165278090520153,
+          "bill_profile_centerline_drop": 0.03700000000000003,
+          "bill_side_iou_measured_frame": 0.8074162679425837,
+          "bill_length_before_cap": 0.21387546239210853,
+          "bill_length_after_cap": 0.194,
+          "bill_total_length_with_hidden_attachment": 0.19400000000000006,
+          "bill_width_half": 0.055,
+          "uv_0": {
+            "coverage": 0.6455259323120117,
+            "overlap_fraction_of_atlas": 0.0034389495849609375,
+            "texture_size": 1024,
+            "padding_filled": true
+          },
+          "uv_1": {
+            "coverage": 0.5833663940429688,
+            "overlap_fraction_of_atlas": 0.003173828125,
+            "texture_size": 512,
+            "padding_filled": true
+          },
+          "fold_nonroot_penetration_vertices": 0,
+          "fold_nonroot_vertex_count": 738,
+          "fold_max_penetration_units": 0.0,
+          "fold_span_units": 0.49786208751528027,
+          "spread_span_units": 2.240000009536743,
+          "max_adjacent_rotation_deg": 43.53910446166992,
+          "worst_motion": {
+            "clip": "Run",
+            "joint": "Knee_R",
+            "frame": 1,
+            "degrees": 43.53910446166992
+          },
+          "max_loop_rotation_delta_deg": 0.03956468030810356,
+          "analytic_stance_foot_span": 0.00023635687332271282,
+          "analytic_swing_lift": 0.04566515359565308,
+          "triangles": 4271
+        }
+      },
+      "status": "READY_FOR_NATIVE_VISUAL_REVIEW"
+    }
+  ]
+}

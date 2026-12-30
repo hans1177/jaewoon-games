@@ -1179,6 +1179,59 @@
       ],
       "learningState": "TRACE_ONLY",
       "liveState": "DRAFT_PR_CANDIDATE_PARTIAL_3D_MOBILE_BROWSER_QA_VERIFIED;LOCAL_SYNC_UNTESTED_ON_OWNER_MACHINE;NO_MAIN_MERGE_OR_MODEL_PROMOTION"
+    },
+    {
+      "id": "assistant_mare_opening_life_wardrobe_supervision_20261223",
+      "date": "2026-12-23",
+      "gameId": "mare-essentia",
+      "engine": "ROBLOX",
+      "domains": [
+        "EARLY_GAME_TUTORIAL",
+        "NARRATIVE_DRAMA",
+        "LIFE_CONTENT_MINIGAME",
+        "WARDROBE_FIT",
+        "STUDIO_QA_HARNESS",
+        "ROBLOX_AI_ASSET_PIPELINE",
+        "FREE_AI_DELEGATION",
+        "CANONICAL_LEARNING"
+      ],
+      "actionType": "SUPERVISOR_PASS_REVISE_DROP",
+      "problem": "Early game lacked motivation and causality (tutorial-level quests, no nation-specific prologue causality), life content was button+text only, captain wore no hair by default, Studio diagnostics failed for harness reasons (stale main during capture, intro safe-area check, unadvanced story buttons), Roblox AI mesh generation failed on auto-segmentation and produced wardrobe shapes not matching originals.",
+      "decision": "Opening drama per nation (promise→loss→red anchor→debt) feeding a 30-day debt tutorial with staged small wins and dated genre events; nation prologues gated behind debt and rewritten with causality, then corrected by ChatGPT historical review. Life content as real minigames starting with musket hunting. Studio results judged on the pinned captured source. Roblox AI meshes use segmentation=none; People assets auto-approved only within per-axis 1.3x of originals; Life/* props auto-approved when textured. Bulk text delegated to verified free AI tiers; ChatGPT does fact review.",
+      "change": "PRs #20825 #20830 #20831 #20834 #20839 #20840 #20845 #20850 #20854 #20861 #20863 #20867 and #20874 (captain default hair, pending) — OpeningDrama, debt stages, home dishes, hunting minigame, Life asset orders/auto-connect, harvest chaining via workflow_run, studio pinned-result judgement, wiki frame+validator, historical corrections, journal 'current story' card.",
+      "evidence": [
+        "pull-request:20825",
+        "pull-request:20839",
+        "pull-request:20850",
+        "pull-request:20861",
+        "studio-run:51219620812:robloxai-wardrobe-01:6-models-after-quota-reset",
+        "studio-run:51232161211:STUDIO_RESULT_PINNED_TO_SOURCE",
+        "studio-run:51227425712:captain-look:no-default-hair",
+        "issue-comment:20742#7976563264:costume-review",
+        "issue-comment:20742#7976584118:life-review",
+        "issue-comment:20742#7976582165:prologue-review"
+      ],
+      "reusablePatterns": [
+        "JUDGE_STUDIO_CAPTURE_ON_PINNED_SOURCE_NOT_MOVING_MAIN",
+        "GENERATE_MESH_WITH_SEGMENTATION_NONE_FOR_SINGLE_PROPS",
+        "APPROVE_BODY_WORN_AI_MESH_ONLY_WITHIN_PER_AXIS_RATIO_OF_ORIGINAL",
+        "CHAIN_ASSET_BATCHES_BY_WORKFLOW_RUN_COMPLETION_NOT_UNRELIABLE_CRON",
+        "GATE_NATION_PROLOGUE_BEHIND_TUTORIAL_DEBT_FOR_CAUSAL_MOTIVATION",
+        "HISTORICAL_REVIEW_BY_SEPARATE_AI_BEFORE_SHIPPING_NARRATIVE",
+        "DELEGATE_BULK_TEXT_TO_VERIFIED_FREE_TIER_AI_WITH_FORMAT_VALIDATOR"
+      ],
+      "avoidPatterns": [
+        "AUTO_SWAP_WARDROBE_WITH_AI_MESH_OF_DIFFERENT_PROPORTIONS",
+        "FAIL_STUDIO_RESULT_ONLY_BECAUSE_MAIN_MOVED_DURING_CAPTURE",
+        "CAPTAIN_HAIR_ONLY_WHEN_PLAYER_PICKS_ROOM_HAIR",
+        "ANACHRONISTIC_INSTITUTIONS_IN_1517_PROLOGUE"
+      ],
+      "qa": [
+        "fast-local:tests/run.sh:PASS-each-PR",
+        "studio:portrait-diag-reached-hud-dump:51232161211",
+        "studio:captain-look-18/18:51227425712"
+      ],
+      "learningState": "TRACE_ONLY"
     }
   ]
 }

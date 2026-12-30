@@ -76,80 +76,7 @@ on:
       - 'qa/game-catalog-normalization.test.mjs'
       - 'qa/vibe2-google-play-catalog-coverage.test.mjs'
       - '.github/workflows/vibe-qa.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'assets/asset-manifest.json'
-      - 'assets/shared/**'
-      - 'assets/roblox/**'
-      - 'assets/external/**'
-      - 'assets/native-authoring/**'
-      - 'assets/*.js'
-      - 'assets/*.mjs'
-      - 'assets/*.css'
-      - 'tools/devloop/**'
-      - 'tools/mare-essentia-*'
-      - 'tools/vibe-*.mjs'
-      - 'tools/game-development-*.mjs'
-      - '.github/workflows/devloop-gates.yml'
-      - '.github/workflows/devloop-studio.yml'
-      - '.github/workflows/studio-autoqa.yml'
-      - '.github/workflows/owner-mare-essentia-assets.yml'
-      - 'assets/vibe-*.js'
-      - 'assets/game-content.js'
-      - 'assets/game-kit.js'
-      - 'assets/game-blueprint.js'
-      - 'assets/game-session.js'
-      - 'assets/d20-rules.js'
-      - 'assets/character-progression.js'
-      - 'assets/inventory-equipment.js'
-      - 'assets/crafting-recipes.js'
-      - 'assets/achievements-unlocks.js'
-      - 'assets/stat-modifiers.js'
-      - 'assets/wave-spawner.js'
-      - 'assets/day-night-cycle.js'
-      - 'assets/resource-gathering.js'
-      - 'assets/status-effects.js'
-      - 'assets/combat-vitals.js'
-      - 'assets/targeting-system.js'
-      - 'assets/combat-actions.js'
-      - 'assets/projectiles.js'
-      - 'game-catalog.json'
-      - 'roblox-games/**'
-      - 'tools/vibe2-artbook-story-*.mjs'
-      - 'tools/mare-essentia-upload-assets.mjs'
-      - 'tools/devloop/dropbox_inbox.py'
-      - 'tools/devloop/merge_train.py'
-      - '.github/workflows/vibe-brain.yml'
-      - 'qa/mare-dropbox-inbox.test.mjs'
-      - 'tools/game-catalog-normalization.mjs'
-      - 'tools/company-roblox-source-drift-sync.mjs'
-      - 'tools/company-development-roblox-source-reconcile.mjs'
-      - 'tools/company-development-roblox-bootstrap.mjs'
-      - 'tools/company-development-roblox-package.mjs'
-      - 'tools/company-development-roblox-gameplay-product-readiness.mjs'
-      - '.github/workflows/company-development-roblox-runtime.yml'
-      - 'qa/vibe-regression.mjs'
-      - 'qa/vibe-*.mjs'
-      - 'qa/vibe-*.test.mjs'
-      # [정식 5개 부서] 공용 배정·심사·경험치 변경 때 기존 QA를 재사용한다.
-      - 'assets/department-experience.js'
-      - 'assets/department-experience-state.js'
-      - 'assets/company-quality-bar.js'
-      - 'tools/award-department-experience.mjs'
-      - 'tools/award-postmortem-learning.mjs'
-      - 'qa/autonomous-department-integrator.test.mjs'
-      - 'qa/vibe2-artbook-story-core.test.mjs'
-      - 'qa/horror-escape-room-release.test.mjs'
-      - 'qa/company-roblox-source-drift-sync.test.mjs'
-      - 'qa/company-development-roblox-source-reconcile.test.mjs'
-      - 'qa/company-development-roblox-package.test.mjs'
-      - 'qa/company-development-roblox-gameplay-product-readiness.test.mjs'
-      - 'qa/external-mobile-free-game-playtest-workflow.test.mjs'
-      - 'qa/game-catalog-normalization.test.mjs'
-      - 'qa/vibe2-google-play-catalog-coverage.test.mjs'
-      - '.github/workflows/vibe-qa.yml'
-
+  # [검사 최소화 2026-12-22 오너 "필수만 남겨, 가볍고 빠르게"] PR에서는 안 돈다. main 병합 때 한 번만(부서 경험치도 그 결과로 쌓임).
 concurrency:
   group: vibe-qa-${{ github.ref }}
   cancel-in-progress: true
@@ -198,10 +125,91 @@ jobs:
               awk -F '\t' '$1 != "M" || NF != 2 { bad=1 } $2 == "tools/devloop/merge_train.py" || $2 == ".github/workflows/vibe-brain.yml" { changed=1; next } $2 != "qa/vibe-brain.test.mjs" { bad=1 } END { exit !(changed && !bad) }' "$RUNNER_TEMP/vibe-qa-status.txt"; then
             mode=maintenance
           fi
+          # [오너 원본 보관] 기존 범위 분류기에서 보관 전용 변경은 게임 품질 회귀 대상에서 제외한다.
+          # 보안·정책 워크플로와 실제 입고 해시·권한·용량 확인은 변경하지 않는다.
+          if [[ -n "$before" && -s "$RUNNER_TEMP/vibe-qa-status.txt" ]]; then
+            if python3 - "$before" "$RUNNER_TEMP/vibe-qa-status.txt" <<'PY'
+          import pathlib, subprocess, sys
+          before, status = sys.argv[1:]
+          changes = pathlib.Path(status).read_text(encoding='utf-8').splitlines()
+          paths = {'.github/workflows/devloop-studio.yml', '.github/workflows/studio-autoqa.yml'}
+          if len(changes) != 1 or not changes[0].startswith('M\t'):
+              sys.exit(1)
+          path = changes[0][2:]
+          if path not in paths:
+              sys.exit(1)
+          def split(ref):
+              data = subprocess.check_output(['git', 'show', ref + ':' + path]).decode('utf-8')
+              if path.endswith('/devloop-studio.yml'):
+                  marker = '      - name: Backup registered 3D assets to MYBOX\n'
+                  if data.count(marker) != 1:
+                      raise ValueError('ambiguous backup step')
+                  prefix, tail = data.split(marker)
+                  header, body = tail.split('        run: |\n', 1)
+                  if not body.strip() or any(line.strip() and not line.startswith('          ') for line in body.splitlines()):
+                      raise ValueError('outside backup script')
+                  return prefix + marker + header, '', body
+              marker = '          # [원본 입고 경로] 입고 실행기 본문 또는 이 요청기의 단독 변경은 게임 촬영을 시작하지 않는다.\n'
+              end = '          else\n          # 기존 마력숲 전용 검사 취소 정책 유지.'
+              if data.count(marker) != 1 or data.count(end) != 1:
+                  raise ValueError('ambiguous dispatch scope')
+              prefix, tail = data.split(marker)
+              body, suffix = tail.split(end)
+              return prefix + marker, end + suffix, body
+          try:
+              old_prefix, old_suffix, old_body = split(before)
+              new_prefix, new_suffix, new_body = split('HEAD')
+              if old_prefix != new_prefix or old_suffix != new_suffix or old_body == new_body:
+                  sys.exit(1)
+          except (OSError, ValueError, subprocess.CalledProcessError):
+              sys.exit(1)
+          PY
+            then
+              mode=mybox_backup
+            fi
+          fi
+          # 등록기 경량 범위는 정확한 수정 파일 목록에서만 허용한다. 삭제·추가·불명은 기존 전체 검사.
+          if [[ "$mode" == asset_registration ]]; then
+            if [[ -z "$before" || ! -s "$scope_file" ]] ||
+               ! git diff --no-renames --name-status "$before" HEAD -- > "$RUNNER_TEMP/vibe-qa-status.txt" ||
+               ! awk -F '\t' '$1 != "M" || NF != 2 { bad=1 } END { exit (bad || NR == 0) }' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+              mode=full
+            fi
+          fi
+          # 정확한 합성 병합 diff의 순수 제작 문서/수요 장부만 공용 실행기 회귀를 생략한다.
+          # 등록기, 검사기, 실행 코드, 삭제, 혼합 및 불명 변경은 기존 전체 검사를 유지한다.
+          content_only=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$before" && -s "$scope_file" && -s "$RUNNER_TEMP/vibe-qa-status.txt" ]] &&
+              awk -F '\t' '$1 != "M" || NF != 2 { bad=1 } END { exit bad }' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+            if [[ "$mode" == art_docs || "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
+              content_only=true
+            fi
+          fi
+          capture_only=false
+          # 이미 사용하는 촬영 스크립트의 수정만 별도 범위. 생성·삭제·혼합 및 런타임 코드는 제외하지 않는다.
+          if [[ -n "$before" && -s "$RUNNER_TEMP/vibe-qa-status.txt" ]] &&
+              awk -F '\t' '
+                $1 != "M" || NF != 2 { bad=1; next }
+                $2 !~ /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-(qa-click|holes|villagers|official-fit-review|europe-video-britain-first)\.json$/ { bad=1 }
+                END { exit (bad || NR == 0) }
+              ' "$RUNNER_TEMP/vibe-qa-status.txt"; then
+            capture_only=true
+            mode=scene
+          fi
+          # Only a verified, non-empty Mare-only PR can skip clearly unrelated platforms/titles.
+          mare_only=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$before" && -s "$scope_file" ]] &&
+             awk '$0 !~ /^roblox-games\/mare-essentia\// { off_scope=1 } END { exit (off_scope || NR == 0) }' "$scope_file"; then
+            mare_only=true
+          fi
+          echo "mare_only=$mare_only" >> "$GITHUB_OUTPUT"
+          echo "capture_only=$capture_only" >> "$GITHUB_OUTPUT"
+          echo "content_only=$content_only" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "MARE_QA_SCOPE=$mode"
+          echo "MARE_QA_SCOPE=$mode CONTENT_ONLY=$content_only"
 
       - name: Validate asset manifest
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           python - <<'PY'
           import json
@@ -215,7 +223,7 @@ jobs:
           PY
 
       - name: Check all JavaScript syntax
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           for file in assets/*.js; do
             node --input-type=module --check < "$file"
@@ -248,16 +256,16 @@ jobs:
 
       - name: Validate Vibe runtime visual quality contract
         # [Vibe 5.9] 기존 검사 단계에서 실제 리깅·관절·모션·렌더 회귀검사도 실행한다.
-        if: steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.capture_only != 'true'
         run: node --test qa/vibe-visual-runtime-quality.test.mjs qa/vibe-premium-character-pipeline.test.mjs qa/vibe-adaptive-climb-ik.test.mjs qa/vibe-motion-engine.test.mjs qa/vibe-cinematic-polish.test.mjs
 
       - name: Validate composable motion director
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/vibe-motion-director.test.mjs
 
       - name: Validate studio asset universe
-        if: steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           set -euo pipefail
           # [설계 원본] 실제 승인 아트북은 company-runtime에 보관한다.
@@ -271,13 +279,13 @@ jobs:
 
       - name: Validate narrative story quest persona and memory
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --test qa/vibe2-artbook-story-core.test.mjs
           node --test qa/vibe-runtime-actor-ai.test.mjs
 
       - name: Test gameplay quantitative analysis
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { analyzeGameplayCostPowerRisk, createGameplayStatBudget, createGameplayEncounterBudget, createGameplayEconomyGraph, createGameplayProgressionCurve } from './assets/game-content.js';
@@ -297,6 +305,7 @@ jobs:
           NODE
 
       - name: Test recursive development AI protection
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           node --input-type=module <<'NODE'
           import { validateVibeDevelopmentAICandidate } from './assets/vibe-development-ai.js';
@@ -312,7 +321,7 @@ jobs:
           NODE
 
       - name: Test core and common systems
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --input-type=module <<'NODE'
           import { JaewoonD20Rules } from './assets/d20-rules.js';
@@ -373,7 +382,7 @@ jobs:
           NODE
 
       - name: Test game kit and session restore
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           node --input-type=module <<'NODE'
           import { createGameKit } from './assets/game-kit.js';
@@ -404,21 +413,22 @@ jobs:
           NODE
 
       - name: Validate canonical game catalog and homepage normalization
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node --check tools/game-catalog-normalization.mjs
           node qa/game-catalog-normalization.test.mjs
 
       - name: Validate Google Play rotation workflow structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           node qa/external-mobile-free-game-playtest-workflow.test.mjs
           node qa/vibe2-google-play-catalog-coverage.test.mjs
       - name: Validate horror escape room release gates
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: node --test qa/horror-escape-room-release.test.mjs
 
       - name: Validate changed Roblox source synchronization and package binding
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           node --check tools/company-roblox-source-drift-sync.mjs
           node --check tools/company-development-roblox-source-reconcile.mjs
@@ -428,6 +438,7 @@ jobs:
           node --test qa/company-roblox-source-drift-sync.test.mjs qa/company-development-roblox-source-reconcile.test.mjs qa/company-development-roblox-package.test.mjs qa/company-development-roblox-gameplay-product-readiness.test.mjs
 
       - name: Verify CC0 GLB game binding and provenance
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           node --test qa/vibe-glb-game-integration.test.mjs
           # 등록기·드롭박스 검사 변경은 실제 원본 회귀검사를 반드시 실행한다.
@@ -438,21 +449,25 @@ jobs:
 
       - name: Verify CC0 source acquisition, native production and registry recovery
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           python -m py_compile assets/native-authoring/build-game-visual.py
           # 신규 오디오의 부모 해시뿐 아니라 실제 인코딩·디코딩도 검증한다.
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || ! command -v unzip >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg unzip
+          fi
           node --test qa/vibe-cc0-chain.test.mjs
 
       - name: Run integrated regression
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
-          node qa/vibe-regression.mjs
-          # [정식 5개 부서] 기존 통합회귀 단계에서 배정·심사·경험치·과거 후보 호환을 검증한다.
-          node --test qa/autonomous-department-integrator.test.mjs
+          # 병합기/두뇌 유지보수만 온 경우는 아래 기존 전용 회귀만 실행한다.
+          if [[ "${{ steps.qa_scope.outputs.mode }}" != maintenance ]]; then
+            node qa/vibe-regression.mjs
+            node --test qa/autonomous-department-integrator.test.mjs
+          fi
           # 두뇌/자체 측정 변경의 기존 전용 회귀를 PR에서도 실행한다. 메인 Core QA와 중복하지 않는다.
           if [[ "$GITHUB_EVENT_NAME" == pull_request || "${{ steps.qa_scope.outputs.mode }}" == maintenance ]]; then
             scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
@@ -463,7 +478,7 @@ jobs:
           fi
 
       - name: Check Godot common toolkit structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mare_only != 'true' && steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.content_only != 'true' && steps.qa_scope.outputs.mode != 'mybox_backup' && steps.qa_scope.outputs.mode != 'asset_registration'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -474,6 +489,7 @@ jobs:
           PY
 
       - name: Repository hygiene
+        if: steps.qa_scope.outputs.mode != 'mybox_backup'
         run: |
           python - <<'PY'
           from pathlib import Path

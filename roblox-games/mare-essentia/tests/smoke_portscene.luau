@@ -4,6 +4,66 @@
 local State = require("./mockstate")
 local PortScene = require("./PortScene")
 local Cultures = require("./PortCultures")
+local FacilityFacade = require("./PortFacilityFacade")
+-- Each registered Istanbul trade stage has its front portico at -Z in source.
+-- Its fixed -46 lot therefore faces the +Z prompt, including after a visual upgrade.
+for _, trade in { "istanbul_trade_1", "istanbul_trade_2", "istanbul_trade_3" } do
+	assert(FacilityFacade.originalNeedsHalfTurn("istanbul", trade, -46))
+	assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", trade, 46))
+end
+for _, unchanged in { "istanbul_harbor_2", "istanbul_tavern_2" } do
+	assert(not FacilityFacade.originalNeedsHalfTurn("istanbul", unchanged, -46))
+end
+assert(not FacilityFacade.originalNeedsHalfTurn("lisbon", "istanbul_trade_2", -46))
+assert(FacilityFacade.originalNeedsHalfTurn("london", "london_tavern_2", -46))
+assert(not FacilityFacade.originalNeedsHalfTurn("london", "london_harbor_2", 46))
+-- 등록 런던 왕궁 지붕의 수입 이름 번호·Node 접미사 순서가 달라도 실제 원본색을 복원한다.
+do
+	local BuildingFinish = require("./PortBuildingFinish")
+	local function color(r, g, b)
+		local c = { R = r / 255, G = g / 255, B = b / 255 }
+		function c:Lerp(other, a)
+			return color((self.R + (other.R-self.R)*a)*255,
+				(self.G + (other.G-self.G)*a)*255, (self.B + (other.B-self.B)*a)*255)
+		end
+		return c
+	end
+	local material = setmetatable({}, { __index = function(_, key) return key end })
+	local finish = BuildingFinish.create(color, material)
+	local model = {}
+	local function part(name, original, texture)
+		return {
+			Name = name, Parent = model, Transparency = 0, Material = material.Plastic,
+			MaterialVariant = "", TextureID = texture or "", Color = original,
+			IsA = function(_, class) return class == "MeshPart" end,
+			GetChildren = function() return {} end,
+			FindFirstChildOfClass = function() return nil end,
+		}
+	end
+	local function slate(p)
+		return math.abs(p.Color.R - 83/255) < 1e-7 and math.abs(p.Color.G - 98/255) < 1e-7
+			and math.abs(p.Color.B - 108/255) < 1e-7
+	end
+	local wall, roof = color(191, 181, 160), color(150, 83, 60)
+	for _, name in {
+		"SteepSlateGable", "SteepSlateGable_Node.001", "SteepSlateGable.001_Node",
+		"TudorTurretLeadOctagonalRoof_Node.004", "GatehouseBlackSlateRoof_Node.009",
+		"SlateTile_Node.001",
+	} do
+		local p = part(name, color(163,162,165))
+		assert(finish.apply(model, p, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
+		assert(slate(p) and p.Material == material.RoofShingles, "왕궁 지붕 원본색 누락: " .. name)
+	end
+	local wrong = part("SteepSlateGable_Node.001", color(163,162,165))
+	finish.apply(model, wrong, "Town", "london_palace", wall, roof, "north", nil, 1)
+	assert(not slate(wrong), "다른 등록 원본에 왕궁 원본색 적용 금지")
+	local mapped = part("SteepSlateGable_Node.001", color(163,162,165), "rbxassetid://1")
+	assert(not finish.apply(model, mapped, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
+	assert(mapped.TextureID == "rbxassetid://1" and not slate(mapped), "원본 텍스처 보호")
+	local painted = part("SteepSlateGable_Node.001", color(90,60,40))
+	assert(not finish.apply(model, painted, "Town", "london_palace", wall, roof, "north", nil, 135954128448514))
+	assert(not slate(painted), "기존 유색 지붕 보호")
+end
 -- 실제 Pose의 품질 단계와 렌더 표본을 검증한다. 기존 항구 전수 검사 전 기본 품질로 복귀한다.
 local Pose = require("./Pose")
 assert(Pose.visualTier() == 2 and Pose.visualScale() == 0.65, "항구 기본 터치 품질 연결 실패")
@@ -199,6 +259,14 @@ end
 if State.peopleChildAddedConnections == 0 then
 	fails += 1
 	print("회귀 실패: 항구 People.ChildAdded 에셋 갱신 이벤트 연결 없음")
+end
+if State.peopleDescendantAddedConnections == 0 then
+	fails += 1
+	print("회귀 실패: 항구 People.DescendantAdded 실제 복장 메시 갱신 이벤트 연결 없음")
+end
+if State.townDescendantAddedConnections == 0 then
+	fails += 1
+	print("회귀 실패: 항구 Town.DescendantAdded 에셋 갱신 이벤트 연결 없음")
 end
 local used = 0 for _ in State.used do used += 1 end
 print(("스모크 빌드: 항구 %d곳 × 5단계 중 %d건 성공, 시대 전환 %d/4건, 에셋 %d종 요청, 실패 %d"):format(#ports, built, eraBuilt, used, fails))

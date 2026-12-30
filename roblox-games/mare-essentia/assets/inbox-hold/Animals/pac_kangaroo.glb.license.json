@@ -1,0 +1,55 @@
+{
+  "targetAssetKey": "Animals/pac_kangaroo",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical surface lofts, original fur textures, joint rest pose and authored motion curves, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "am_sloth.glb",
+      "sha256": "80b2eff9f145f51ff2f8ce6825d487deb0781e38ea462d0b911d936a73ef7a3d"
+    }
+  ],
+  "modification": "Reused QUAD joint hierarchy only. Red kangaroo anatomical mesh, rest coordinates, fur texture and hopping curves authored separately.",
+  "sourceSha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+  "sha256": "abf83b09faac95e236d1cf8afec77d3a699cc98f64661e9c91c9044170112286",
+  "sourceGitBlobSha1": "4e336ad72ba7bd10de87e439084b58dd88e9a3ad",
+  "bytes": 3510404,
+  "triangles": 2748,
+  "rigBones": 31,
+  "animations": [
+    "Hop",
+    "Run",
+    "Walk",
+    "Flee_Start",
+    "Idle",
+    "Idle_Look",
+    "Graze",
+    "Drink",
+    "Alert",
+    "Threat",
+    "Hit",
+    "Attack",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Anatomical draft only: separate surface lofts, partly rigid weights, generic and hop curves, contact and body joins unverified. Markers, root motion, death ground contact, and Studio runtime unverified. No gameplay approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

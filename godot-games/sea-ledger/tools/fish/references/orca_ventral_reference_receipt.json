@@ -1,0 +1,52 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "target_asset_key": "zoo_orca",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "authoring": "Built-in OpenAI ImageGen using the exact existing source PNG as a visual conditioning reference; owner requested one missing underside supplement. Raw source unmodified; model/version/seed not asserted.",
+  "source_sha256": "bb4b645bbc5bd91c1503484f52c79e33351446eef2dedd8b91e73a77620f6385",
+  "source_git_blob": "4458ba38e726d862fcbdeec222257e99b67fb518",
+  "source_bytes": 985004,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "layout": "single ventral underside view, head left, tail right",
+  "view": "ventral",
+  "parent_source": "tools/fish/references/orca_reference.png",
+  "parent_source_sha256": "267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119",
+  "parent_source_git_blob": "5d97026a2a85d70e14bcfbd6c7e033b6f0fa6d3c",
+  "parent_source_bytes": 1132860,
+  "source_conditioning_sha256_verified": true,
+  "anatomy_text_references": [
+    "https://www.fisheries.noaa.gov/species/killer-whale"
+  ],
+  "visual_observation": "Single complete inferred underside, white lower jaw/center belly with dark lateral boundary, two broad dark pectoral flippers, paired horizontal flukes and dark tail stock. Not evidence of exact individual markings or measured anatomy.",
+  "diagnostic_foreground": {
+    "method": "Median border RGB max channel difference >30; binary closing 3x3; connected component >0.8% of pixels; diagnostic not calibrated crop",
+    "median_border_rgb": [
+      223,
+      223,
+      222
+    ],
+    "components": [
+      {
+        "bbox": [
+          59,
+          220,
+          1462,
+          804
+        ],
+        "foreground_pixels": 258873
+      }
+    ]
+  },
+  "notes": "Creative inferred view supplementary to exact existing triptych; not photograph, not independently observed source semantics, not orthographic measurement, not native geometry, not source/visual approval. Normalize scale to existing parent without claiming exact projected fit.",
+  "project_original": true,
+  "source_review": "HOLD source supplement supplied; independent family semantics/calibration and native render required",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

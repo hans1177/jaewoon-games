@@ -28,6 +28,29 @@ return function(D, S)
 		return H.level(invested(state, portId))
 	end
 
+	-- 현지에서 생선을 생산하는 항구만 수산업 경로가 열린다.
+	-- 일반 도시 성장/투자를 그대로 읽고 별도 소유권이나 출항 비용은 만들지 않는다.
+	local function fishery(state, portId)
+		portId = portId or state.portId
+		local port = D.Ports.Ports[portId]
+		if not port or port.coastal == false then return nil end
+		local year = S.State.year(state)
+		if not D.PortEras.isOpen(portId, year) then return nil end
+		local region = D.Regions.of(port).id
+		local position = table.find(H.producesOf(port.produces, region, year), "fish")
+		local level = levelAt(state, portId)
+		local effective = H.effLevel(level, S.Knowledge.techSum(state, portId))
+		local forced = S.Knowledge.disciplineOpens(state, portId, "fish")
+		local productionActive = position ~= nil and H.role(port, region, year, effective, "fish", forced) == "produce"
+		local minimum = 2 -- 기존 일반 항구 발전표의 첫 승급 단계
+		local required = if productionActive or not position then minimum else math.max(minimum, H.unlockLevel(position))
+		return {
+			portId = portId, basicOpen = true, advancedEligible = position ~= nil, open = level >= minimum and productionActive,
+			level = level, requiredLevel = required, invested = invested(state, portId),
+			nextAt = H.THRESHOLDS[required], productionActive = productionActive,
+		}
+	end
+
 	-- 현재 항구에서 적용되는 보너스
 	local function sellBonus(state)
 		return H.SELL_BONUS[levelAt(state)]
@@ -39,11 +62,19 @@ return function(D, S)
 
 	function handlers.Invest(state, p)
 		local amount = p.amount
+		local sectorPlan
 		if type(amount) ~= "number" or not table.find(H.OPTIONS, amount) then
 			return false, "잘못된 투자 금액이에요"
 		end
 		if amount > state.coins then
 			return false, "코인이 부족해요"
+		end
+		if p.sector ~= nil then
+			if not S.CityInvestment then return false, "이 분야 투자를 아직 할 수 없어요." end
+			local why
+			sectorPlan, why = S.CityInvestment.plan(state, p.sector, amount)
+			if not sectorPlan then return false, why end
+			if state.portId ~= sectorPlan.portId or state.coins < amount then return false, "항구와 투자 잔액을 다시 확인해 주세요." end
 		end
 		-- 지난 이자는 투자로 은행 단계가 바뀌기 전에 기존 금리로 정산한다.
 		S.Facility.accrue(state)
@@ -64,9 +95,14 @@ return function(D, S)
 			end
 		end
 		-- [건축·경제 연결] 투자금이 이 항구의 공사 기간을 줄인다
-		local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
-		if sped > 0 then
-			table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+		if sectorPlan then
+			local days = S.CityInvestment.start(state, sectorPlan)
+			table.insert(msgs, string.format("%s 공사 시작 · %d일 뒤 이 항구에서 완공 확인", sectorPlan.name, days))
+		else
+			local sped = D.PortBuildings.Projects.boost(state, state.portId, amount)
+			if sped > 0 then
+				table.insert(msgs, string.format("투자 덕분에 공사가 %d일 앞당겨졌다", sped))
+			end
 		end
 		S.Perk.gainSpec(state, "trade", math.floor(amount / 40), msgs)
 		return true, table.concat(msgs, "\n")
@@ -231,7 +267,8 @@ return function(D, S)
 		local techSum = S.Knowledge.techSum(state, portId)
 		-- 가격지수: 이 항구 품목들의 국면 물가 평균 (100 = 평시)
 		local sum, n = 0, 0
-		for id in D.Ports.Goods do
+		for id, good in D.Ports.Goods do
+			if good.captureOnly then continue end
 			sum += H.priceMult(regime, region, id)
 			n += 1
 		end
@@ -301,8 +338,8 @@ return function(D, S)
 	-- 길드 의뢰 보드
 	local function sortedGoods()
 		local ids = {}
-		for id in D.Ports.Goods do
-			table.insert(ids, id)
+		for id, good in D.Ports.Goods do
+			if not good.captureOnly then table.insert(ids, id) end
 		end
 		table.sort(ids)
 		return ids
@@ -324,44 +361,46 @@ return function(D, S)
 		return nil
 	end
 
-	function handlers.AcceptBounty(state, p)
-		local b = type(p.bountyId) == "string" and findBounty(state, p.bountyId)
-		if not b then
-			return false, "게시판에 없는 의뢰예요"
+	function handlers.AcceptBounty(_state,_p)
+		return false,"게시판 일감은 수락하지 않아도 실제 납품이나 해전으로 진행돼요"
+	end
+	local function bountyHuntReady(state,id)
+		local def=type(id)=="string" and findBounty(state,id)
+		return def and def.kind=="hunt" and not state.bounty.done[id]
+	end
+	local function beginBountyHunt(state,id,battle)
+		if not battle or not bountyHuntReady(state,id) then return end
+		battle.localBountyId=id
+		state.bounty.fieldWins=state.bounty.fieldWins or {}
+		-- Preserve a pre-existing legitimately started legacy record.
+		if state.bounty.taken[id]==nil then
+			state.bounty.taken[id]=state.stats.battlesWon
+			state.bounty.fieldWins[id]=0
 		end
-		if state.bounty.done[b.id] then
-			return false, "이미 끝낸 의뢰예요"
-		end
-		if state.bounty.taken[b.id] then
-			return false, "이미 맡은 의뢰예요"
-		end
-		local n = 0
-		for _ in state.bounty.taken do
-			n += 1
-		end
-		if n >= 5 then
-			return false, "의뢰는 5건까지 맡을 수 있어요"
-		end
-		state.bounty.taken[b.id] = state.stats.battlesWon
-		return true, "의뢰를 맡았다: " .. b.title
+	end
+	local function recordBountyHunt(state,battle)
+		local id=battle.localBountyId
+		local wins=state.bounty.fieldWins
+		if type(id)=="string" and battle.winner=="a" and bountyHuntReady(state,id)
+			and wins and wins[id]~=nil then wins[id]+=1 end
 	end
 
 	function handlers.TurnInBounty(state, p)
 		local b = type(p.bountyId) == "string" and findBounty(state, p.bountyId)
-		if not b or state.bounty.taken[b.id] == nil then
-			return false, "맡은 의뢰가 아니에요"
-		end
+		if not b or state.bounty.done[b.id] then return false,"이 항구 게시판에서 진행할 수 없는 일이에요" end
 		if b.kind == "deliver" then
 			if (state.cargo[b.goodId] or 0) < b.count then
 				return false, string.format("%s %d개가 필요해요", D.Ports.Goods[b.goodId].name, b.count)
 			end
 			S.State.removeCargo(state, b.goodId, b.count)
 		else
-			if state.stats.battlesWon - state.bounty.taken[b.id] < b.count then
-				return false, string.format("해전 승리 %d번이 더 필요해요", b.count - (state.stats.battlesWon - state.bounty.taken[b.id]))
-			end
+			local baseline=state.bounty.taken[b.id]
+			local tracked=state.bounty.fieldWins and state.bounty.fieldWins[b.id]
+			local won=if tracked~=nil then tracked elseif baseline~=nil then state.stats.battlesWon-baseline else 0
+			if won<b.count then return false,string.format("이 항구에서 지정한 해전 승리 %d번이 더 필요해요",b.count-won) end
 		end
-		state.bounty.taken[b.id] = nil
+		state.bounty.taken[b.id]=nil
+		if state.bounty.fieldWins then state.bounty.fieldWins[b.id]=nil end
 		state.bounty.done[b.id] = true
 		-- 오래된 완료 기록은 정리한다
 		local week = math.floor(state.day / 7)
@@ -423,6 +462,7 @@ return function(D, S)
 		local rate = S.Trade.sellRateFor(state)
 		local deals = {}
 		for goodId, good in D.Ports.Goods do
+			if good.captureOnly then continue end
 			local buy = T.getPrice(here, goodId, ctx.market:get(here, goodId), (ctx.market:eventMult(here, goodId) * S.History.mult(state, here, goodId)) * S.Knowledge.supplyMult(state, here, goodId))
 			for portId, port in D.Ports.Ports do
 				if portId ~= here then
@@ -459,8 +499,9 @@ return function(D, S)
 	end
 
 	return {
-		handlers = handlers,
+		handlers=handlers,bountyHuntReady=bountyHuntReady,beginBountyHunt=beginBountyHunt,recordBountyHunt=recordBountyHunt,
 		level = levelAt,
+		fishery = fishery,
 		sellBonus = sellBonus,
 		costMult = costMult,
 		invested = invested,

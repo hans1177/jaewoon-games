@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "am_sloth",
+  "target_asset_key": "am_sloth",
+  "reference": "am_sloth_reference.png",
+  "reference_sha256": "2353cc97a0afe4d7d2932628dc5d88867e7c36a054b244b2b687a9bcf1add4c2",
+  "reference_git_blob": "420947d8130799fab6e6a71b0e12d4c0ca4a0f5d",
+  "bytes": 2654474,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent new source; no reused card/Roblox model or asset",
+    "taxon": "Bradypus variegatus adult representative three-toed sloth",
+    "existing_game_species": "Existing Zoology card am_sloth (나무늘보); knowledge-only original, no hunting/encounter placement asserted",
+    "anatomy_text_references": [
+      "https://nationalzoo.si.edu/animals/news/why-are-sloths-so-slow-and-other-sloth-facts"
+    ]
+  },
+  "layout": {
+    "kind": "quadruped_side_front_dorsal",
+    "status": "VISUAL_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Visual source-level review only; coordinates/hidden geometry not measured. Separate species-family reconstruction, specialized limbs and segmentation proof required. Do not feed mismatched exact side-front-rear producer."
+  },
+  "visual_observation": "Shaggy gray-brown fur, dark eye markings, long forelimbs and three visible claws; low crawl pose. Grounded source not natural arboreal locomotion proof.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

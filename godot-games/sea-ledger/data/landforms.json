@@ -1,0 +1,916 @@
+{
+"acapulco": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "jungle"
+},
+"acre": {
+"form": "flat",
+"coast": "beach",
+"veg": "med"
+},
+"aden": {
+"form": "mesa",
+"coast": "cliff",
+"veg": "desert"
+},
+"agadir": {
+"form": "alps",
+"coast": "beach",
+"veg": "desert",
+"snow": true
+},
+"ajaccio": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"alexandria": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"algiers": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"ambon": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"amoy": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "bamboo"
+},
+"amsterdam": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"ancona": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"antwerp": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"athens": {
+"form": "hills",
+"coast": "rocky",
+"veg": "med"
+},
+"auckland": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "temperate"
+},
+"banda": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"bandar_abbas": {
+"form": "mesa",
+"coast": "cliff",
+"veg": "desert"
+},
+"bangkok": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"barcelona": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"basra": {
+"form": "flat",
+"coast": "marsh",
+"veg": "palm"
+},
+"batavia": {
+"form": "volcano",
+"coast": "beach",
+"veg": "jungle"
+},
+"beirut": {
+"form": "alps",
+"coast": "rocky",
+"veg": "med",
+"snow": true
+},
+"belem": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"benghazi": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"benguela": {
+"form": "mesa",
+"coast": "cliff",
+"veg": "savanna"
+},
+"bergen": {
+"form": "fjord",
+"coast": "cliff",
+"veg": "boreal",
+"snow": true
+},
+"bissau": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"bone": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"bordeaux": {
+"form": "flat",
+"coast": "beach",
+"veg": "temperate"
+},
+"boston": {
+"form": "hills",
+"coast": "rocky",
+"veg": "temperate"
+},
+"bridgetown": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"brunei": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"buenos_aires": {
+"form": "flat",
+"coast": "beach",
+"veg": "heath"
+},
+"busan": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "eastasia"
+},
+"cadiz": {
+"form": "flat",
+"coast": "beach",
+"veg": "med"
+},
+"cagliari": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"calabar": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"calcutta": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"calicut": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"callao": {
+"form": "alps",
+"coast": "beach",
+"veg": "desert",
+"snow": true
+},
+"campeche": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"candia": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"canton": {
+"form": "hills",
+"coast": "rocky",
+"veg": "bamboo"
+},
+"cape_town": {
+"form": "table",
+"coast": "rocky",
+"veg": "med"
+},
+"cartagena": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"cartagena_indias": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"casablanca": {
+"form": "hills",
+"coast": "cliff",
+"veg": "med"
+},
+"charleston": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"cochin": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"colombo": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"copenhagen": {
+"form": "flat",
+"coast": "chalk",
+"veg": "temperate"
+},
+"corfu": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"dakar": {
+"form": "flat",
+"coast": "cliff",
+"veg": "savanna"
+},
+"damietta": {
+"form": "flat",
+"coast": "marsh",
+"veg": "palm"
+},
+"darwin": {
+"form": "flat",
+"coast": "cliff",
+"veg": "eucalypt"
+},
+"diu": {
+"form": "flat",
+"coast": "beach",
+"veg": "savanna"
+},
+"dublin": {
+"form": "hills",
+"coast": "cliff",
+"veg": "temperate"
+},
+"edinburgh": {
+"form": "table",
+"coast": "cliff",
+"veg": "heath"
+},
+"edo": {
+"form": "volcano",
+"coast": "rocky",
+"veg": "eastasia",
+"snow": true
+},
+"elmina": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"famagusta": {
+"form": "hills",
+"coast": "chalk",
+"veg": "med"
+},
+"freetown": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"funchal": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"gdansk": {
+"form": "flat",
+"coast": "beach",
+"veg": "temperate"
+},
+"genoa": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"gibraltar": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"glasgow": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "heath"
+},
+"goa": {
+"form": "hills",
+"coast": "cliff",
+"veg": "jungle"
+},
+"gothenburg": {
+"form": "hills",
+"coast": "rocky",
+"veg": "boreal"
+},
+"guam": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"guayaquil": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"hakodate": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "boreal"
+},
+"halifax": {
+"form": "hills",
+"coast": "rocky",
+"veg": "temperate"
+},
+"hamburg": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"havana": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"helsinki": {
+"form": "hills",
+"coast": "rocky",
+"veg": "boreal"
+},
+"hobart": {
+"form": "table",
+"coast": "rocky",
+"veg": "eucalypt"
+},
+"hoi_an": {
+"form": "karst",
+"coast": "beach",
+"veg": "jungle"
+},
+"honolulu": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"hull": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"incheon": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "eastasia"
+},
+"istanbul": {
+"form": "hills",
+"coast": "rocky",
+"veg": "med"
+},
+"jeddah": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"kilwa": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"kingston": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"koenigsberg": {
+"form": "flat",
+"coast": "beach",
+"veg": "boreal"
+},
+"la_guaira": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"la_rochelle": {
+"form": "flat",
+"coast": "beach",
+"veg": "temperate"
+},
+"lagos": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"las_palmas": {
+"form": "volcano",
+"coast": "rocky",
+"veg": "desert"
+},
+"lisbon": {
+"form": "hills",
+"coast": "cliff",
+"veg": "med"
+},
+"livorno": {
+"form": "flat",
+"coast": "beach",
+"veg": "med"
+},
+"london": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"luanda": {
+"form": "mesa",
+"coast": "cliff",
+"veg": "savanna"
+},
+"lubeck": {
+"form": "flat",
+"coast": "beach",
+"veg": "temperate"
+},
+"macau": {
+"form": "hills",
+"coast": "rocky",
+"veg": "bamboo"
+},
+"madras": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"makassar": {
+"form": "volcano",
+"coast": "beach",
+"veg": "jungle"
+},
+"malacca": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"malaga": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"manila": {
+"form": "volcano",
+"coast": "beach",
+"veg": "jungle"
+},
+"marseille": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"messina": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "med",
+"snow": true
+},
+"mocha": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"mogadishu": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"mombasa": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"montevideo": {
+"form": "flat",
+"coast": "beach",
+"veg": "heath"
+},
+"mozambique": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"muscat": {
+"form": "mesa",
+"coast": "cliff",
+"veg": "desert"
+},
+"nagasaki": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "eastasia"
+},
+"naples": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "med"
+},
+"nassau": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"new_orleans": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"new_york": {
+"form": "hills",
+"coast": "rocky",
+"veg": "temperate"
+},
+"ningbo": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "bamboo"
+},
+"oran": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"osaka": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "eastasia"
+},
+"oslo": {
+"form": "hills",
+"coast": "rocky",
+"veg": "boreal"
+},
+"ouidah": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"palermo": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"palma": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"panama": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"paramaribo": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"perth": {
+"form": "flat",
+"coast": "beach",
+"veg": "eucalypt"
+},
+"philadelphia": {
+"form": "hills",
+"coast": "rocky",
+"veg": "temperate"
+},
+"plymouth": {
+"form": "hills",
+"coast": "cliff",
+"veg": "temperate"
+},
+"ponta_delgada": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "temperate"
+},
+"port_louis": {
+"form": "table",
+"coast": "rocky",
+"veg": "jungle"
+},
+"port_moresby": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"port_of_spain": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"porto": {
+"form": "hills",
+"coast": "cliff",
+"veg": "temperate"
+},
+"portobelo": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"praia": {
+"form": "volcano",
+"coast": "rocky",
+"veg": "desert"
+},
+"quebec": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "boreal"
+},
+"ragusa": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"rangoon": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"recife": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+},
+"rhodes": {
+"form": "hills",
+"coast": "chalk",
+"veg": "med"
+},
+"riga": {
+"form": "flat",
+"coast": "beach",
+"veg": "boreal"
+},
+"rio": {
+"form": "karst",
+"coast": "beach",
+"veg": "jungle"
+},
+"rotterdam": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"rouen": {
+"form": "flat",
+"coast": "beach",
+"veg": "temperate"
+},
+"safi": {
+"form": "hills",
+"coast": "cliff",
+"veg": "med"
+},
+"saint_louis": {
+"form": "dune",
+"coast": "beach",
+"veg": "savanna"
+},
+"salvador": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"san_francisco": {
+"form": "hills",
+"coast": "cliff",
+"veg": "med"
+},
+"san_juan": {
+"form": "hills",
+"coast": "beach",
+"veg": "jungle"
+},
+"santo_domingo": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"sao_tome": {
+"form": "volcano",
+"coast": "rocky",
+"veg": "jungle"
+},
+"seville": {
+"form": "flat",
+"coast": "beach",
+"veg": "med"
+},
+"shanghai": {
+"form": "flat",
+"coast": "marsh",
+"veg": "eastasia"
+},
+"singapore": {
+"form": "flat",
+"coast": "marsh",
+"veg": "jungle"
+},
+"sitka": {
+"form": "fjord",
+"coast": "rocky",
+"veg": "boreal",
+"snow": true
+},
+"smyrna": {
+"form": "hills",
+"coast": "rocky",
+"veg": "med"
+},
+"split": {
+"form": "ridge",
+"coast": "cliff",
+"veg": "med"
+},
+"st_helena": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "temperate"
+},
+"st_johns": {
+"form": "hills",
+"coast": "cliff",
+"veg": "boreal"
+},
+"st_petersburg": {
+"form": "flat",
+"coast": "beach",
+"veg": "boreal"
+},
+"stockholm": {
+"form": "hills",
+"coast": "rocky",
+"veg": "boreal"
+},
+"surat": {
+"form": "flat",
+"coast": "beach",
+"veg": "savanna"
+},
+"suva": {
+"form": "ridge",
+"coast": "beach",
+"veg": "jungle"
+},
+"sydney": {
+"form": "hills",
+"coast": "cliff",
+"veg": "eucalypt"
+},
+"syracuse": {
+"form": "hills",
+"coast": "chalk",
+"veg": "med"
+},
+"tahiti": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"tainan": {
+"form": "hills",
+"coast": "rocky",
+"veg": "bamboo"
+},
+"tallinn": {
+"form": "flat",
+"coast": "cliff",
+"veg": "boreal"
+},
+"tangier": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"ternate": {
+"form": "volcano",
+"coast": "cliff",
+"veg": "jungle"
+},
+"thessaloniki": {
+"form": "hills",
+"coast": "rocky",
+"veg": "med"
+},
+"tianjin": {
+"form": "flat",
+"coast": "marsh",
+"veg": "eastasia"
+},
+"toulon": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"trieste": {
+"form": "ridge",
+"coast": "rocky",
+"veg": "med"
+},
+"tripoli": {
+"form": "dune",
+"coast": "beach",
+"veg": "desert"
+},
+"tunis": {
+"form": "hills",
+"coast": "cliff",
+"veg": "med"
+},
+"valencia": {
+"form": "flat",
+"coast": "beach",
+"veg": "med"
+},
+"valletta": {
+"form": "hills",
+"coast": "chalk",
+"veg": "med"
+},
+"valparaiso": {
+"form": "alps",
+"coast": "cliff",
+"veg": "med",
+"snow": true
+},
+"vancouver": {
+"form": "fjord",
+"coast": "rocky",
+"veg": "boreal",
+"snow": true
+},
+"venice": {
+"form": "flat",
+"coast": "marsh",
+"veg": "temperate"
+},
+"veracruz": {
+"form": "volcano",
+"coast": "beach",
+"veg": "jungle"
+},
+"visby": {
+"form": "flat",
+"coast": "cliff",
+"veg": "boreal"
+},
+"zanzibar": {
+"form": "flat",
+"coast": "beach",
+"veg": "palm"
+}
+}

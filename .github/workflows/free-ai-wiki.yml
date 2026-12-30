@@ -1,0 +1,196 @@
+# [무료 AI 백과 초안 2026-12-23 오너 "무료 AI 적극 활용, Claude 는 감독자로 한도 아끼기"]
+# 2시간마다: 무료 등급이 확인된 외부 AI 로 백과 해설 초안 8개(wiki-todo 아래쪽부터) → 형식 사전검사 → PR.
+# PR 의 빠른 검사(tests/knowledge_wiki_gpt.test.luau)가 다시 형식을 막고, 사실 검수는 ChatGPT 가 #20742 에서 한다.
+name: Free AI Wiki Draft
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: '한 번에 만들 카드 수'
+        default: '24'
+permissions:
+  contents: read
+  pull-requests: read
+  actions: write
+concurrency:
+  group: free-ai-wiki
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    # 로컬 Ollama는 무료·무제한 → 러너 4대가 카드 목록을 나눠 동시에 쓴다(오너 "무료 한도 없는 모델 적극 활용").
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            .github/actions/prepare-ollama
+            roblox-games/mare-essentia/docs/knowledge
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            company-learning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare free local Ollama model (CPU, cached)
+        id: ollama
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3:4b'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+      - name: Collect card ids already in open wiki PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          : > "$RUNNER_TEMP/skip_ids.txt"
+          for ref in $(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=50" --jq '.[] | select(.head.ref | test("wiki")) | .head.ref' || true); do
+            gh api "repos/$GITHUB_REPOSITORY/contents/roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau?ref=$ref" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+              | grep -oE '^\s[a-z][a-z0-9_]* = \{' | grep -oE '[a-z][a-z0-9_]*' >> "$RUNNER_TEMP/skip_ids.txt" || true
+          done
+          echo "SKIP_IDS=$(sort -u "$RUNNER_TEMP/skip_ids.txt" | wc -l)"
+      - name: Draft with verified free AI providers
+        env:
+          LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
+          LOCAL_LLM_MODEL: 'qwen3:4b'
+          SKIP_IDS_FILE: ${{ runner.temp }}/skip_ids.txt
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_FREE_TIER_VERIFIED: ${{ vars.GROQ_FREE_TIER_VERIFIED || 'NO' }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_FREE_TIER_VERIFIED: ${{ vars.CEREBRAS_FREE_TIER_VERIFIED || 'NO' }}
+        run: set -o pipefail; node tools/free_ai_wiki_draft.mjs --count "${{ inputs.count || '8' }}" --budget-min 18 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/wiki-shard.lua" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Draft resident speech with free AI (1517 nation lines)
+        env:
+          LOCAL_LLM_URL: ${{ steps.ollama.outcome == 'success' && 'http://127.0.0.1:11434/v1/chat/completions' || '' }}
+          LOCAL_LLM_MODEL: 'qwen3:4b'
+          SKIP_IDS_FILE: ${{ runner.temp }}/skip_ids.txt
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_DESIGN_FREE_TIER_VERIFIED: ${{ vars.OPENROUTER_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_FREE_TIER_VERIFIED: ${{ vars.NVIDIA_FREE_TIER_VERIFIED || 'NO' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DESIGN_FREE_TIER_VERIFIED: ${{ vars.GEMINI_DESIGN_FREE_TIER_VERIFIED || 'NO' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_FREE_TIER_VERIFIED: ${{ vars.GROQ_FREE_TIER_VERIFIED || 'NO' }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_FREE_TIER_VERIFIED: ${{ vars.CEREBRAS_FREE_TIER_VERIFIED || 'NO' }}
+        run: set -o pipefail; node tools/free_ai_speech.mjs --count 34 --budget-min 12 --shard ${{ matrix.shard }} --shards 4 --emit "$RUNNER_TEMP/speech-shard.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wiki-shard-${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/wiki-shard.lua
+            ${{ runner.temp }}/speech-shard.json
+          if-no-files-found: ignore
+          retention-days: 3
+  propose:
+    needs: draft
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            roblox-games/mare-essentia/src/ReplicatedStorage/Shared
+            roblox-games/mare-essentia/docs/free-ai
+            company-learning
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wiki-shard-*
+          path: ${{ runner.temp }}/shards
+      - name: Merge shard drafts
+        run: |
+          f=roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau
+          python3 - "$f" "$RUNNER_TEMP/shards" <<'PY'
+          import sys, pathlib, re
+          f, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          chunks, seen = [], set()
+          for p in sorted(d.rglob("wiki-shard.lua")):
+              for block in re.split(r"(?=\t-- 초안: )", p.read_text(encoding="utf-8")):
+                  m = re.search(r"^\t([a-z][a-z0-9_]*) = \{", block, re.M)
+                  if m and m.group(1) not in seen:
+                      seen.add(m.group(1)); chunks.append(block)
+          src = f.read_text(encoding="utf-8")
+          at = src.rfind("\n}\n\nreturn Entries")
+          if chunks and at >= 0:
+              f.write_text(src[:at + 1] + "".join(chunks) + src[at + 1:], encoding="utf-8")
+          print("FREE_AI_WIKI_MERGED=%d" % len(chunks))
+          PY
+          node tools/free_ai_speech.mjs --merge "$RUNNER_TEMP/shards"
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Propose drafts
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          # 앱 토큰 직후 간헐 403(Resource not accessible by integration) 대비: 같은 호출을 3번까지 다시 시도한다.
+          gh(){ local i out; for i in 1 2 3; do if out=$(command gh "$@"); then printf '%s\n' "$out"; return 0; fi; echo "GH_RETRY $i $*" >&2; sleep 12; done; return 1; }
+          files=(roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau roblox-games/mare-essentia/docs/free-ai/resident-speech.json)
+          if [ -z "$(git status --porcelain -- "${files[@]}")" ]; then echo "FREE_AI_WIKI_NO_CHANGE"; touch "$RUNNER_TEMP/no_change"; exit 0; fi
+          head=$(git rev-parse HEAD)
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          python3 -c 'import json,sys; json.dump({"base_tree":sys.argv[1],"tree":[{"path":f,"mode":"100644","type":"blob","content":open(f,encoding="utf-8").read()} for f in sys.argv[3:]]},open(sys.argv[2],"w"))' "$tree" "$RUNNER_TEMP/tree.json" "${files[@]}"
+          newtree=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/trees" --input "$RUNNER_TEMP/tree.json" --jq .sha)
+          commit=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message="무료 AI 초안: 백과 해설 + 나라별 주민 대사 (run $GITHUB_RUN_ID)" -f tree="$newtree" -f "parents[]=$head" --jq .sha)
+          branch="claude/wiki-auto-$GITHUB_RUN_ID"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branch" -f sha="$commit" >/dev/null
+          h(){ sha256sum "company-learning/$1.json" | cut -c1-12; }
+          printf '## 요약\n무료 AI 초안: 백과 해설(wiki-todo 아래쪽부터) + 1517 나라별 주민 말풍선 대사. 사실·고증 검수는 ChatGPT(#20742).\n\n- main: %s\n- platform-release-roadmap: %s\n- company-log-map: %s\n- company-architecture-map: %s\n- security-immune-system: %s\n\nfinalDevelopmentLock: LOCKED(흐름 순서만)\n\n## 검증\n- 형식 사전검사(tools/free_ai_wiki_draft.mjs) + 빠른 검사 knowledge_wiki_gpt.test.luau\n\n## 미검증\n- 사실 정확성(ChatGPT 검수 대기)\n' "$head" "$(h platform-release-roadmap)" "$(h company-log-map)" "$(h company-architecture-map)" "$(h security-immune-system)" > "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="무료 AI 초안: 백과·주민 대사 (run ${GITHUB_RUN_ID})" -f head="$branch" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url
+      - name: Chain next run (schedule is not firing on this repo)
+        # 예약(cron)이 이 저장소에서 실제로 돌지 않아(04:34 이후 수동 실행만 확인) 끝나면 다음 회차를 바로 건다.
+        # 공개 저장소라 기본 실행기 사용료 없음. 무료 제공자만 사용. 새 초안이 하나도 없으면 연쇄를 멈춘다.
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/no_change" ]; then echo "FREE_AI_CHAIN=STOP_NO_CHANGE"; exit 0; fi
+          # Do not generate another batch before the already-created draft PR is resolved.
+          if ! open_branches=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].head.ref'); then
+            echo "FREE_AI_CHAIN=PAUSE_PR_LOOKUP_FAILED"; exit 0
+          fi
+          if grep -q '^claude/wiki-auto-' <<< "$open_branches"; then
+            echo "FREE_AI_CHAIN=PAUSE_OPEN_DRAFT"; exit 0
+          fi
+          # If the draft merged before this step, do not stack more unreviewed entries in main.
+          if ! gh api "repos/$GITHUB_REPOSITORY/contents/roblox-games/mare-essentia/src/ReplicatedStorage/Shared/KnowledgeWikiGpt.luau?ref=main" --jq .content > "$RUNNER_TEMP/chain-main.b64"; then
+            echo "FREE_AI_CHAIN=PAUSE_MAIN_LOOKUP_FAILED"; exit 0
+          fi
+          if ! base64 -d "$RUNNER_TEMP/chain-main.b64" > "$RUNNER_TEMP/chain-main.luau"; then
+            echo "FREE_AI_CHAIN=PAUSE_MAIN_DECODE_FAILED"; exit 0
+          fi
+          if grep -q '^[[:space:]]*-- 초안: .*사실 검수 대기' "$RUNNER_TEMP/chain-main.luau"; then
+            echo "FREE_AI_CHAIN=PAUSE_FACT_REVIEW"; exit 0
+          fi
+          gh workflow run free-ai-wiki.yml --repo "$GITHUB_REPOSITORY" --ref main && echo "FREE_AI_CHAIN=NEXT_REQUESTED"

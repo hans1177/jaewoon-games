@@ -1,0 +1,6322 @@
+{
+"note": "참고자료 받기: data/catalog 의 이름마다 짝지은 영어 위키백과 글 머리말을 받아 임시 폴더에 둔다. 저장소에는 제목·주소·판 번호·한국어 제목만 남긴다(data/catalog/refs.json).\n쓰는 법: python3 tools/refs_fetch.py 임시폴더. 글은 CC BY-SA 4.0 이라 문장을 옮기지 않고 사실만 확인해 새로 쓴다. 한 번에 스무 개씩 묻고, 쉬라는 시간(Retry-After)을 지킨다.",
+"license": "Wikipedia contributors, CC BY-SA 4.0",
+"자원": {
+"벼": {
+"title": "Rice",
+"url": "https://en.wikipedia.org/wiki/Rice",
+"rev": 1389563191,
+"ko": "쌀"
+},
+"밀": {
+"title": "Wheat",
+"url": "https://en.wikipedia.org/wiki/Wheat",
+"rev": 1393366134,
+"ko": "밀"
+},
+"보리": {
+"title": "Barley",
+"url": "https://en.wikipedia.org/wiki/Barley",
+"rev": 1386027526,
+"ko": "보리"
+},
+"옥수수": {
+"title": "Maize",
+"url": "https://en.wikipedia.org/wiki/Maize",
+"rev": 1393453270,
+"ko": "옥수수"
+},
+"붉은 쌀": {
+"title": "Red rice",
+"url": "https://en.wikipedia.org/wiki/Red_rice",
+"rev": 1383397492,
+"ko": "홍미"
+},
+"찹쌀": {
+"title": "Glutinous rice",
+"url": "https://en.wikipedia.org/wiki/Glutinous_rice",
+"rev": 1389521372,
+"ko": "찹쌀"
+},
+"향미": {
+"title": "Aromatic rice",
+"url": "https://en.wikipedia.org/wiki/Aromatic_rice",
+"rev": 1381949715,
+"ko": "향미 (쌀)"
+},
+"호밀": {
+"title": "Rye",
+"url": "https://en.wikipedia.org/wiki/Rye",
+"rev": 1393357742,
+"ko": "호밀"
+},
+"귀리": {
+"title": "Oat",
+"url": "https://en.wikipedia.org/wiki/Oat",
+"rev": 1387456394,
+"ko": "귀리"
+},
+"기장": {
+"title": "Proso millet",
+"url": "https://en.wikipedia.org/wiki/Proso_millet",
+"rev": 1392278376,
+"ko": "기장 (식물)"
+},
+"수수": {
+"title": "Sorghum",
+"url": "https://en.wikipedia.org/wiki/Sorghum",
+"rev": 1390072304,
+"ko": "수수"
+},
+"메밀": {
+"title": "Buckwheat",
+"url": "https://en.wikipedia.org/wiki/Buckwheat",
+"rev": 1384222416,
+"ko": "메밀"
+},
+"듀럼밀": {
+"title": "Durum wheat",
+"url": "https://en.wikipedia.org/wiki/Durum_wheat",
+"rev": 1391340240,
+"ko": "듀럼밀"
+},
+"감자": {
+"title": "Potato",
+"url": "https://en.wikipedia.org/wiki/Potato",
+"rev": 1392462280,
+"ko": "감자"
+},
+"고구마": {
+"title": "Sweet potato",
+"url": "https://en.wikipedia.org/wiki/Sweet_potato",
+"rev": 1391844469,
+"ko": "고구마"
+},
+"마": {
+"title": "Yam (vegetable)",
+"url": "https://en.wikipedia.org/wiki/Yam_(vegetable)",
+"rev": 1388544970,
+"ko": "마 (뿌리)"
+},
+"카사바": {
+"title": "Cassava",
+"url": "https://en.wikipedia.org/wiki/Cassava",
+"rev": 1390019198,
+"ko": "카사바"
+},
+"토란": {
+"title": "Taro",
+"url": "https://en.wikipedia.org/wiki/Taro",
+"rev": 1393271479,
+"ko": "토란"
+},
+"순무": {
+"title": "Turnip",
+"url": "https://en.wikipedia.org/wiki/Turnip",
+"rev": 1388772782,
+"ko": "순무 (뿌리)"
+},
+"자색 감자": {
+"title": "Vitelotte",
+"url": "https://en.wikipedia.org/wiki/Vitelotte",
+"rev": 1328535315,
+"ko": ""
+},
+"콩": {
+"title": "Soybean",
+"url": "https://en.wikipedia.org/wiki/Soybean",
+"rev": 1393123170,
+"ko": "콩"
+},
+"병아리콩": {
+"title": "Chickpea",
+"url": "https://en.wikipedia.org/wiki/Chickpea",
+"rev": 1390269612,
+"ko": "병아리콩"
+},
+"렌즈콩": {
+"title": "Lentil",
+"url": "https://en.wikipedia.org/wiki/Lentil",
+"rev": 1392625420,
+"ko": "렌즈콩"
+},
+"땅콩": {
+"title": "Peanut",
+"url": "https://en.wikipedia.org/wiki/Peanut",
+"rev": 1391524511,
+"ko": "땅콩"
+},
+"참깨": {
+"title": "Sesame",
+"url": "https://en.wikipedia.org/wiki/Sesame",
+"rev": 1390754516,
+"ko": "참깨"
+},
+"유채씨": {
+"title": "Rapeseed",
+"url": "https://en.wikipedia.org/wiki/Rapeseed",
+"rev": 1389537924,
+"ko": "유채"
+},
+"아마씨": {
+"title": "Linseed oil",
+"url": "https://en.wikipedia.org/wiki/Linseed_oil",
+"rev": 1383452585,
+"ko": "아마인유"
+},
+"목화": {
+"title": "Cotton",
+"url": "https://en.wikipedia.org/wiki/Cotton",
+"rev": 1393176493,
+"ko": "면섬유"
+},
+"아마": {
+"title": "Flax",
+"url": "https://en.wikipedia.org/wiki/Flax",
+"rev": 1393474286,
+"ko": "아마"
+},
+"삼": {
+"title": "Hemp",
+"url": "https://en.wikipedia.org/wiki/Hemp",
+"rev": 1393387724,
+"ko": "헴프"
+},
+"긴 섬유 목화": {
+"title": "Gossypium barbadense",
+"url": "https://en.wikipedia.org/wiki/Gossypium_barbadense",
+"rev": 1392456050,
+"ko": "해도면"
+},
+"황마": {
+"title": "Jute",
+"url": "https://en.wikipedia.org/wiki/Jute",
+"rev": 1384718116,
+"ko": "황마포"
+},
+"마닐라삼": {
+"title": "Abacá",
+"url": "https://en.wikipedia.org/wiki/Abac%C3%A1",
+"rev": 1393225183,
+"ko": "마닐라삼"
+},
+"모시": {
+"title": "Ramie",
+"url": "https://en.wikipedia.org/wiki/Ramie",
+"rev": 1391979682,
+"ko": "모시"
+},
+"용설란 실": {
+"title": "Sisal",
+"url": "https://en.wikipedia.org/wiki/Sisal",
+"rev": 1392351765,
+"ko": "사이잘"
+},
+"사탕수수": {
+"title": "Sugarcane",
+"url": "https://en.wikipedia.org/wiki/Sugarcane",
+"rev": 1387717619,
+"ko": "사탕수수"
+},
+"단풍 수액": {
+"title": "Maple syrup",
+"url": "https://en.wikipedia.org/wiki/Maple_syrup",
+"rev": 1392627377,
+"ko": "메이플 시럽"
+},
+"야자 꿀": {
+"title": "Palm sugar",
+"url": "https://en.wikipedia.org/wiki/Palm_sugar",
+"rev": 1393025381,
+"ko": "야자당"
+},
+"사탕무": {
+"title": "Sugar beet",
+"url": "https://en.wikipedia.org/wiki/Sugar_beet",
+"rev": 1388498550,
+"ko": "사탕무"
+},
+"양배추": {
+"title": "Cabbage",
+"url": "https://en.wikipedia.org/wiki/Cabbage",
+"rev": 1390034547,
+"ko": "양배추"
+},
+"양파": {
+"title": "Onion",
+"url": "https://en.wikipedia.org/wiki/Onion",
+"rev": 1393285458,
+"ko": "양파"
+},
+"마늘": {
+"title": "Garlic",
+"url": "https://en.wikipedia.org/wiki/Garlic",
+"rev": 1392883985,
+"ko": "마늘"
+},
+"고추": {
+"title": "Chili pepper",
+"url": "https://en.wikipedia.org/wiki/Chili_pepper",
+"rev": 1392327493,
+"ko": "고추"
+},
+"늙은 호박": {
+"title": "Pumpkin",
+"url": "https://en.wikipedia.org/wiki/Pumpkin",
+"rev": 1387969462,
+"ko": "호박"
+},
+"무": {
+"title": "Daikon",
+"url": "https://en.wikipedia.org/wiki/Daikon",
+"rev": 1387055640,
+"ko": "흰무"
+},
+"배추": {
+"title": "Napa cabbage",
+"url": "https://en.wikipedia.org/wiki/Napa_cabbage",
+"rev": 1391195896,
+"ko": "배추"
+},
+"토마토": {
+"title": "Tomato",
+"url": "https://en.wikipedia.org/wiki/Tomato",
+"rev": 1392641697,
+"ko": "토마토"
+},
+"가지": {
+"title": "Eggplant",
+"url": "https://en.wikipedia.org/wiki/Eggplant",
+"rev": 1384608579,
+"ko": "가지 (식물)"
+},
+"포도": {
+"title": "Grape",
+"url": "https://en.wikipedia.org/wiki/Grape",
+"rev": 1386792535,
+"ko": "포도"
+},
+"사과": {
+"title": "Apple",
+"url": "https://en.wikipedia.org/wiki/Apple",
+"rev": 1392937183,
+"ko": "사과"
+},
+"대추야자": {
+"title": "Date palm",
+"url": "https://en.wikipedia.org/wiki/Date_palm",
+"rev": 1392956346,
+"ko": "대추야자"
+},
+"무화과": {
+"title": "Fig",
+"url": "https://en.wikipedia.org/wiki/Fig",
+"rev": 1392386092,
+"ko": "무화과나무"
+},
+"석류": {
+"title": "Pomegranate",
+"url": "https://en.wikipedia.org/wiki/Pomegranate",
+"rev": 1393401477,
+"ko": "석류나무"
+},
+"오렌지": {
+"title": "Orange (fruit)",
+"url": "https://en.wikipedia.org/wiki/Orange_(fruit)",
+"rev": 1393321133,
+"ko": "오렌지"
+},
+"레몬": {
+"title": "Lemon",
+"url": "https://en.wikipedia.org/wiki/Lemon",
+"rev": 1390061754,
+"ko": "레몬"
+},
+"귤": {
+"title": "Mandarin orange",
+"url": "https://en.wikipedia.org/wiki/Mandarin_orange",
+"rev": 1393260148,
+"ko": "감귤나무"
+},
+"살구": {
+"title": "Apricot",
+"url": "https://en.wikipedia.org/wiki/Apricot",
+"rev": 1391111520,
+"ko": "살구나무절"
+},
+"복숭아": {
+"title": "Peach",
+"url": "https://en.wikipedia.org/wiki/Peach",
+"rev": 1385624404,
+"ko": "복숭아"
+},
+"감": {
+"title": "Persimmon",
+"url": "https://en.wikipedia.org/wiki/Persimmon",
+"rev": 1390319900,
+"ko": "감"
+},
+"망고": {
+"title": "Mango",
+"url": "https://en.wikipedia.org/wiki/Mango",
+"rev": 1393133465,
+"ko": "망고"
+},
+"파인애플": {
+"title": "Pineapple",
+"url": "https://en.wikipedia.org/wiki/Pineapple",
+"rev": 1387932324,
+"ko": "파인애플"
+},
+"바나나": {
+"title": "Banana",
+"url": "https://en.wikipedia.org/wiki/Banana",
+"rev": 1391390377,
+"ko": "바나나"
+},
+"빵나무 열매": {
+"title": "Breadfruit",
+"url": "https://en.wikipedia.org/wiki/Breadfruit",
+"rev": 1393339408,
+"ko": "빵나무"
+},
+"올리브": {
+"title": "Olive",
+"url": "https://en.wikipedia.org/wiki/Olive",
+"rev": 1389905112,
+"ko": ""
+},
+"기름야자": {
+"title": "Elaeis guineensis",
+"url": "https://en.wikipedia.org/wiki/Elaeis_guineensis",
+"rev": 1392582949,
+"ko": "기름야자"
+},
+"아몬드": {
+"title": "Almond",
+"url": "https://en.wikipedia.org/wiki/Almond",
+"rev": 1392853908,
+"ko": "아몬드"
+},
+"호두": {
+"title": "Walnut",
+"url": "https://en.wikipedia.org/wiki/Walnut",
+"rev": 1383754658,
+"ko": "호두"
+},
+"피스타치오": {
+"title": "Pistachio",
+"url": "https://en.wikipedia.org/wiki/Pistachio",
+"rev": 1393030462,
+"ko": "피스타치오"
+},
+"코코넛": {
+"title": "Coconut",
+"url": "https://en.wikipedia.org/wiki/Coconut",
+"rev": 1392240999,
+"ko": "코코넛"
+},
+"캐슈": {
+"title": "Cashew",
+"url": "https://en.wikipedia.org/wiki/Cashew",
+"rev": 1391142316,
+"ko": "캐슈나무"
+},
+"밤": {
+"title": "Chestnut",
+"url": "https://en.wikipedia.org/wiki/Chestnut",
+"rev": 1388870279,
+"ko": "밤나무속"
+},
+"마카다미아": {
+"title": "Macadamia",
+"url": "https://en.wikipedia.org/wiki/Macadamia",
+"rev": 1392722106,
+"ko": "마카다미아"
+},
+"찻잎": {
+"title": "Tea",
+"url": "https://en.wikipedia.org/wiki/Tea",
+"rev": 1391025960,
+"ko": "차 (음료)"
+},
+"커피 열매": {
+"title": "Coffee",
+"url": "https://en.wikipedia.org/wiki/Coffee",
+"rev": 1392147729,
+"ko": "커피"
+},
+"카카오": {
+"title": "Theobroma cacao",
+"url": "https://en.wikipedia.org/wiki/Theobroma_cacao",
+"rev": 1392671696,
+"ko": "카카오"
+},
+"우롱찻잎": {
+"title": "Oolong",
+"url": "https://en.wikipedia.org/wiki/Oolong",
+"rev": 1390121559,
+"ko": "우롱차"
+},
+"눌러 만든 차": {
+"title": "Compressed tea",
+"url": "https://en.wikipedia.org/wiki/Compressed_tea",
+"rev": 1383775211,
+"ko": "고형차"
+},
+"말차 잎": {
+"title": "Matcha",
+"url": "https://en.wikipedia.org/wiki/Matcha",
+"rev": 1393203078,
+"ko": "말차"
+},
+"마테 잎": {
+"title": "Mate (drink)",
+"url": "https://en.wikipedia.org/wiki/Mate_(drink)",
+"rev": 1391397428,
+"ko": "마테 (음료)"
+},
+"모카 커피": {
+"title": "Mocha coffee bean",
+"url": "https://en.wikipedia.org/wiki/Mocha_coffee_bean",
+"rev": 1381413325,
+"ko": ""
+},
+"자와 커피": {
+"title": "Coffee production in Indonesia",
+"url": "https://en.wikipedia.org/wiki/Coffee_production_in_Indonesia",
+"rev": 1393368482,
+"ko": "인도네시아의 커피 생산"
+},
+"크리오요 카카오": {
+"title": "Theobroma cacao",
+"url": "https://en.wikipedia.org/wiki/Theobroma_cacao",
+"rev": 1392671696,
+"ko": "카카오"
+},
+"후추": {
+"title": "Black pepper",
+"url": "https://en.wikipedia.org/wiki/Black_pepper",
+"rev": 1390083271,
+"ko": "후추"
+},
+"정향": {
+"title": "Clove",
+"url": "https://en.wikipedia.org/wiki/Clove",
+"rev": 1391374505,
+"ko": "정향나무"
+},
+"육두구": {
+"title": "Nutmeg",
+"url": "https://en.wikipedia.org/wiki/Nutmeg",
+"rev": 1392878942,
+"ko": "육두구"
+},
+"바닐라": {
+"title": "Vanilla",
+"url": "https://en.wikipedia.org/wiki/Vanilla",
+"rev": 1390659087,
+"ko": "바닐라"
+},
+"갖은 양념 씨앗": {
+"title": "Spice",
+"url": "https://en.wikipedia.org/wiki/Spice",
+"rev": 1385301324,
+"ko": "향신료"
+},
+"흰 후추": {
+"title": "Black pepper",
+"url": "https://en.wikipedia.org/wiki/Black_pepper",
+"rev": 1390083271,
+"ko": "후추"
+},
+"긴 후추": {
+"title": "Long pepper",
+"url": "https://en.wikipedia.org/wiki/Long_pepper",
+"rev": 1384733464,
+"ko": "필발"
+},
+"카르다몸": {
+"title": "Cardamom",
+"url": "https://en.wikipedia.org/wiki/Cardamom",
+"rev": 1389843323,
+"ko": "카다멈"
+},
+"강황": {
+"title": "Turmeric",
+"url": "https://en.wikipedia.org/wiki/Turmeric",
+"rev": 1392075453,
+"ko": "쿠르쿠마 롱가"
+},
+"생강": {
+"title": "Ginger",
+"url": "https://en.wikipedia.org/wiki/Ginger",
+"rev": 1392663794,
+"ko": "생강"
+},
+"팔각": {
+"title": "Illicium verum",
+"url": "https://en.wikipedia.org/wiki/Illicium_verum",
+"rev": 1393137694,
+"ko": "팔각"
+},
+"메이스": {
+"title": "Nutmeg",
+"url": "https://en.wikipedia.org/wiki/Nutmeg",
+"rev": 1392878942,
+"ko": "육두구"
+},
+"쿠민": {
+"title": "Cumin",
+"url": "https://en.wikipedia.org/wiki/Cumin",
+"rev": 1380358322,
+"ko": "쿠민"
+},
+"고수씨": {
+"title": "Coriander",
+"url": "https://en.wikipedia.org/wiki/Coriander",
+"rev": 1392650416,
+"ko": "고수 (식물)"
+},
+"겨자씨": {
+"title": "Mustard seed",
+"url": "https://en.wikipedia.org/wiki/Mustard_seed",
+"rev": 1385794084,
+"ko": "겨자씨"
+},
+"기니 후추": {
+"title": "Grains of paradise",
+"url": "https://en.wikipedia.org/wiki/Grains_of_paradise",
+"rev": 1387780689,
+"ko": ""
+},
+"올스파이스": {
+"title": "Allspice",
+"url": "https://en.wikipedia.org/wiki/Allspice",
+"rev": 1383349909,
+"ko": "올스파이스나무"
+},
+"참나무와 소나무": {
+"title": "Oak",
+"url": "https://en.wikipedia.org/wiki/Oak",
+"rev": 1392068274,
+"ko": "참나무속"
+},
+"카우리 나무": {
+"title": "Agathis australis",
+"url": "https://en.wikipedia.org/wiki/Agathis_australis",
+"rev": 1389859715,
+"ko": "카우리소나무"
+},
+"티크": {
+"title": "Teak",
+"url": "https://en.wikipedia.org/wiki/Teak",
+"rev": 1392743846,
+"ko": "티크나무"
+},
+"삼나무": {
+"title": "Cedrus libani",
+"url": "https://en.wikipedia.org/wiki/Cedrus_libani",
+"rev": 1388429364,
+"ko": "레바논시다"
+},
+"전나무": {
+"title": "Fir",
+"url": "https://en.wikipedia.org/wiki/Fir",
+"rev": 1382147721,
+"ko": "전나무속"
+},
+"느릅나무": {
+"title": "Elm",
+"url": "https://en.wikipedia.org/wiki/Elm",
+"rev": 1375632428,
+"ko": "느릅나무속"
+},
+"편백나무": {
+"title": "Chamaecyparis obtusa",
+"url": "https://en.wikipedia.org/wiki/Chamaecyparis_obtusa",
+"rev": 1389635343,
+"ko": "편백"
+},
+"자작나무": {
+"title": "Birch",
+"url": "https://en.wikipedia.org/wiki/Birch",
+"rev": 1375245290,
+"ko": "자작나무속"
+},
+"단풍나무": {
+"title": "Maple",
+"url": "https://en.wikipedia.org/wiki/Maple",
+"rev": 1389628869,
+"ko": "단풍나무속"
+},
+"숯": {
+"title": "Charcoal",
+"url": "https://en.wikipedia.org/wiki/Charcoal",
+"rev": 1391868202,
+"ko": "숯"
+},
+"흑단": {
+"title": "Ebony",
+"url": "https://en.wikipedia.org/wiki/Ebony",
+"rev": 1385822738,
+"ko": "흑단"
+},
+"마호가니": {
+"title": "Mahogany",
+"url": "https://en.wikipedia.org/wiki/Mahogany",
+"rev": 1371593217,
+"ko": "마호가니"
+},
+"백단나무": {
+"title": "Sandalwood",
+"url": "https://en.wikipedia.org/wiki/Sandalwood",
+"rev": 1382796429,
+"ko": "단향"
+},
+"자단": {
+"title": "Pterocarpus santalinus",
+"url": "https://en.wikipedia.org/wiki/Pterocarpus_santalinus",
+"rev": 1393281218,
+"ko": ""
+},
+"침향": {
+"title": "Agarwood",
+"url": "https://en.wikipedia.org/wiki/Agarwood",
+"rev": 1384510763,
+"ko": "침향나무"
+},
+"회양목": {
+"title": "Buxus",
+"url": "https://en.wikipedia.org/wiki/Buxus",
+"rev": 1387135750,
+"ko": "회양목속"
+},
+"장미목": {
+"title": "Rosewood",
+"url": "https://en.wikipedia.org/wiki/Rosewood",
+"rev": 1388788902,
+"ko": "자단 (목재)"
+},
+"오동나무": {
+"title": "Paulownia tomentosa",
+"url": "https://en.wikipedia.org/wiki/Paulownia_tomentosa",
+"rev": 1391892860,
+"ko": "참오동나무"
+},
+"유창목": {
+"title": "Lignum vitae",
+"url": "https://en.wikipedia.org/wiki/Lignum_vitae",
+"rev": 1382186503,
+"ko": ""
+},
+"옻나무": {
+"title": "Toxicodendron vernicifluum",
+"url": "https://en.wikipedia.org/wiki/Toxicodendron_vernicifluum",
+"rev": 1360134543,
+"ko": "옻나무"
+},
+"녹나무": {
+"title": "Camphora officinarum",
+"url": "https://en.wikipedia.org/wiki/Camphora_officinarum",
+"rev": 1393210939,
+"ko": "녹나무"
+},
+"유향나무": {
+"title": "Frankincense",
+"url": "https://en.wikipedia.org/wiki/Frankincense",
+"rev": 1384776663,
+"ko": "유향"
+},
+"아라비아 고무나무": {
+"title": "Gum arabic",
+"url": "https://en.wikipedia.org/wiki/Gum_arabic",
+"rev": 1390566835,
+"ko": "아라비아검"
+},
+"소나무 진": {
+"title": "Pine tar",
+"url": "https://en.wikipedia.org/wiki/Pine_tar",
+"rev": 1379998687,
+"ko": ""
+},
+"몰약": {
+"title": "Myrrh",
+"url": "https://en.wikipedia.org/wiki/Myrrh",
+"rev": 1393188312,
+"ko": "몰약"
+},
+"안식향": {
+"title": "Benzoin resin",
+"url": "https://en.wikipedia.org/wiki/Benzoin_resin",
+"rev": 1381925551,
+"ko": ""
+},
+"용뇌": {
+"title": "Borneol",
+"url": "https://en.wikipedia.org/wiki/Borneol",
+"rev": 1384723800,
+"ko": "보르네올"
+},
+"유럽 송진": {
+"title": "Rosin",
+"url": "https://en.wikipedia.org/wiki/Rosin",
+"rev": 1391542136,
+"ko": "송진"
+},
+"고무나무 진": {
+"title": "Natural rubber",
+"url": "https://en.wikipedia.org/wiki/Natural_rubber",
+"rev": 1391394890,
+"ko": ""
+},
+"마스틱": {
+"title": "Mastic (plant resin)",
+"url": "https://en.wikipedia.org/wiki/Mastic_(plant_resin)",
+"rev": 1384705843,
+"ko": "매스틱 (수지)"
+},
+"계피나무": {
+"title": "Cinnamon",
+"url": "https://en.wikipedia.org/wiki/Cinnamon",
+"rev": 1392508995,
+"ko": "계피"
+},
+"닥나무": {
+"title": "Paper mulberry",
+"url": "https://en.wikipedia.org/wiki/Paper_mulberry",
+"rev": 1383885406,
+"ko": "꾸지나무"
+},
+"대나무": {
+"title": "Bamboo",
+"url": "https://en.wikipedia.org/wiki/Bamboo",
+"rev": 1393312362,
+"ko": "대나무"
+},
+"코르크참나무": {
+"title": "Cork (material)",
+"url": "https://en.wikipedia.org/wiki/Cork_(material)",
+"rev": 1385509822,
+"ko": "코르크"
+},
+"등나무": {
+"title": "Rattan",
+"url": "https://en.wikipedia.org/wiki/Rattan",
+"rev": 1388806316,
+"ko": "라탄 (식물)"
+},
+"버들가지": {
+"title": "Willow",
+"url": "https://en.wikipedia.org/wiki/Willow",
+"rev": 1384121527,
+"ko": "버드나무속"
+},
+"기나나무 껍질": {
+"title": "Cinchona",
+"url": "https://en.wikipedia.org/wiki/Cinchona",
+"rev": 1392730534,
+"ko": "기나나무"
+},
+"참나무 껍질": {
+"title": "Tanbark",
+"url": "https://en.wikipedia.org/wiki/Tanbark",
+"rev": 1382711440,
+"ko": ""
+},
+"육계": {
+"title": "Cinnamomum cassia",
+"url": "https://en.wikipedia.org/wiki/Cinnamomum_cassia",
+"rev": 1391022082,
+"ko": "육계나무"
+},
+"양": {
+"title": "Sheep",
+"url": "https://en.wikipedia.org/wiki/Sheep",
+"rev": 1389294360,
+"ko": "양"
+},
+"누에": {
+"title": "Bombyx mori",
+"url": "https://en.wikipedia.org/wiki/Bombyx_mori",
+"rev": 1392327496,
+"ko": "누에나방"
+},
+"메리노 양털": {
+"title": "Merino",
+"url": "https://en.wikipedia.org/wiki/Merino",
+"rev": 1387074067,
+"ko": "메리노"
+},
+"캐시미어": {
+"title": "Cashmere wool",
+"url": "https://en.wikipedia.org/wiki/Cashmere_wool",
+"rev": 1393051145,
+"ko": "캐시미어"
+},
+"앙고라 염소털": {
+"title": "Mohair",
+"url": "https://en.wikipedia.org/wiki/Mohair",
+"rev": 1390649526,
+"ko": ""
+},
+"알파카 털": {
+"title": "Alpaca fiber",
+"url": "https://en.wikipedia.org/wiki/Alpaca_fiber",
+"rev": 1338974040,
+"ko": ""
+},
+"낙타털": {
+"title": "Camel hair",
+"url": "https://en.wikipedia.org/wiki/Camel_hair",
+"rev": 1299914558,
+"ko": ""
+},
+"멧누에 실": {
+"title": "Wild silk",
+"url": "https://en.wikipedia.org/wiki/Wild_silk",
+"rev": 1382139659,
+"ko": "야잠견"
+},
+"들짐승 털": {
+"title": "Fur trade",
+"url": "https://en.wikipedia.org/wiki/Fur_trade",
+"rev": 1383776794,
+"ko": "모피 무역"
+},
+"염소 가죽": {
+"title": "Goatskin (material)",
+"url": "https://en.wikipedia.org/wiki/Goatskin_(material)",
+"rev": 1314353576,
+"ko": ""
+},
+"사슴 가죽": {
+"title": "Buckskin (leather)",
+"url": "https://en.wikipedia.org/wiki/Buckskin_(leather)",
+"rev": 1390542319,
+"ko": ""
+},
+"비버 털": {
+"title": "Beaver hat",
+"url": "https://en.wikipedia.org/wiki/Beaver_hat",
+"rev": 1393373153,
+"ko": ""
+},
+"담비 털": {
+"title": "Sable",
+"url": "https://en.wikipedia.org/wiki/Sable",
+"rev": 1392386103,
+"ko": "검은담비"
+},
+"물소 가죽": {
+"title": "Water buffalo",
+"url": "https://en.wikipedia.org/wiki/Water_buffalo",
+"rev": 1392071678,
+"ko": "물소"
+},
+"양피지": {
+"title": "Parchment",
+"url": "https://en.wikipedia.org/wiki/Parchment",
+"rev": 1392661054,
+"ko": "양피지"
+},
+"소": {
+"title": "Cattle",
+"url": "https://en.wikipedia.org/wiki/Cattle",
+"rev": 1392768247,
+"ko": "소"
+},
+"염소젖": {
+"title": "Goat",
+"url": "https://en.wikipedia.org/wiki/Goat",
+"rev": 1387275493,
+"ko": "염소 (동물)"
+},
+"양젖": {
+"title": "Sheep milk",
+"url": "https://en.wikipedia.org/wiki/Sheep_milk",
+"rev": 1357084570,
+"ko": "양젖"
+},
+"말린 고기": {
+"title": "Jerky",
+"url": "https://en.wikipedia.org/wiki/Jerky",
+"rev": 1391908472,
+"ko": "저키"
+},
+"햄": {
+"title": "Ham",
+"url": "https://en.wikipedia.org/wiki/Ham",
+"rev": 1385589670,
+"ko": "햄"
+},
+"버터": {
+"title": "Butter",
+"url": "https://en.wikipedia.org/wiki/Butter",
+"rev": 1389083024,
+"ko": "버터"
+},
+"거위": {
+"title": "Domestic goose",
+"url": "https://en.wikipedia.org/wiki/Domestic_goose",
+"rev": 1392741227,
+"ko": "거위"
+},
+"벌": {
+"title": "Honey bee",
+"url": "https://en.wikipedia.org/wiki/Honey_bee",
+"rev": 1392722362,
+"ko": "꿀벌"
+},
+"연지벌레": {
+"title": "Cochineal",
+"url": "https://en.wikipedia.org/wiki/Cochineal",
+"rev": 1391681835,
+"ko": "연지벌레"
+},
+"케르메스": {
+"title": "Kermes (dye)",
+"url": "https://en.wikipedia.org/wiki/Kermes_(dye)",
+"rev": 1389078641,
+"ko": ""
+},
+"깍지벌레 진": {
+"title": "Lac",
+"url": "https://en.wikipedia.org/wiki/Lac",
+"rev": 1389952381,
+"ko": ""
+},
+"오배자": {
+"title": "Oak apple",
+"url": "https://en.wikipedia.org/wiki/Oak_apple",
+"rev": 1380748879,
+"ko": ""
+},
+"야생 꿀": {
+"title": "Honey",
+"url": "https://en.wikipedia.org/wiki/Honey",
+"rev": 1388886009,
+"ko": "벌꿀"
+},
+"타조": {
+"title": "Common ostrich",
+"url": "https://en.wikipedia.org/wiki/Common_ostrich",
+"rev": 1393190008,
+"ko": "타조"
+},
+"코끼리 엄니": {
+"title": "Ivory",
+"url": "https://en.wikipedia.org/wiki/Ivory",
+"rev": 1392518756,
+"ko": "상아"
+},
+"바다코끼리 엄니": {
+"title": "Walrus ivory",
+"url": "https://en.wikipedia.org/wiki/Walrus_ivory",
+"rev": 1392111607,
+"ko": ""
+},
+"거위 깃": {
+"title": "Quill",
+"url": "https://en.wikipedia.org/wiki/Quill",
+"rev": 1388789969,
+"ko": "깃펜"
+},
+"공작 깃": {
+"title": "Indian peafowl",
+"url": "https://en.wikipedia.org/wiki/Indian_peafowl",
+"rev": 1393412794,
+"ko": "인도공작"
+},
+"거북 등딱지": {
+"title": "Tortoiseshell",
+"url": "https://en.wikipedia.org/wiki/Tortoiseshell",
+"rev": 1390422971,
+"ko": "토르투아즈셸"
+},
+"사슴뿔": {
+"title": "Antler",
+"url": "https://en.wikipedia.org/wiki/Antler",
+"rev": 1392553135,
+"ko": "사슴뿔"
+},
+"케찰 깃": {
+"title": "Resplendent quetzal",
+"url": "https://en.wikipedia.org/wiki/Resplendent_quetzal",
+"rev": 1380702386,
+"ko": "케찰"
+},
+"생선 떼": {
+"title": "Fishing",
+"url": "https://en.wikipedia.org/wiki/Fishing",
+"rev": 1392122032,
+"ko": "어로"
+},
+"만새기": {
+"title": "Mahi-mahi",
+"url": "https://en.wikipedia.org/wiki/Mahi-mahi",
+"rev": 1392111054,
+"ko": "만새기"
+},
+"황새치": {
+"title": "Swordfish",
+"url": "https://en.wikipedia.org/wiki/Swordfish",
+"rev": 1391435463,
+"ko": "황새치"
+},
+"대구": {
+"title": "Atlantic cod",
+"url": "https://en.wikipedia.org/wiki/Atlantic_cod",
+"rev": 1392710025,
+"ko": "대서양대구"
+},
+"청어": {
+"title": "Atlantic herring",
+"url": "https://en.wikipedia.org/wiki/Atlantic_herring",
+"rev": 1390861313,
+"ko": "대서양청어"
+},
+"정어리": {
+"title": "Sardine",
+"url": "https://en.wikipedia.org/wiki/Sardine",
+"rev": 1391189799,
+"ko": ""
+},
+"참치": {
+"title": "Atlantic bluefin tuna",
+"url": "https://en.wikipedia.org/wiki/Atlantic_bluefin_tuna",
+"rev": 1393421256,
+"ko": "대서양참다랑어"
+},
+"멸치": {
+"title": "Japanese anchovy",
+"url": "https://en.wikipedia.org/wiki/Japanese_anchovy",
+"rev": 1354010515,
+"ko": "멸치 (종)"
+},
+"연어": {
+"title": "Atlantic salmon",
+"url": "https://en.wikipedia.org/wiki/Atlantic_salmon",
+"rev": 1392632834,
+"ko": "대서양연어"
+},
+"고등어": {
+"title": "Chub mackerel",
+"url": "https://en.wikipedia.org/wiki/Chub_mackerel",
+"rev": 1383885688,
+"ko": "참고등어"
+},
+"명태": {
+"title": "Alaska pollock",
+"url": "https://en.wikipedia.org/wiki/Alaska_pollock",
+"rev": 1390639432,
+"ko": "명태"
+},
+"도미": {
+"title": "Pagrus major",
+"url": "https://en.wikipedia.org/wiki/Pagrus_major",
+"rev": 1384703676,
+"ko": "참돔"
+},
+"철갑상어": {
+"title": "Sturgeon",
+"url": "https://en.wikipedia.org/wiki/Sturgeon",
+"rev": 1391191202,
+"ko": "철갑상어류"
+},
+"장어": {
+"title": "European eel",
+"url": "https://en.wikipedia.org/wiki/European_eel",
+"rev": 1392671638,
+"ko": "유럽뱀장어"
+},
+"날치": {
+"title": "Flying fish",
+"url": "https://en.wikipedia.org/wiki/Flying_fish",
+"rev": 1388021180,
+"ko": "날치과"
+},
+"굴": {
+"title": "Oyster",
+"url": "https://en.wikipedia.org/wiki/Oyster",
+"rev": 1393346166,
+"ko": "굴"
+},
+"홍합": {
+"title": "Mussel",
+"url": "https://en.wikipedia.org/wiki/Mussel",
+"rev": 1390423658,
+"ko": "담치류"
+},
+"전복": {
+"title": "Abalone",
+"url": "https://en.wikipedia.org/wiki/Abalone",
+"rev": 1392356006,
+"ko": ""
+},
+"가리비": {
+"title": "Scallop",
+"url": "https://en.wikipedia.org/wiki/Scallop",
+"rev": 1393273458,
+"ko": ""
+},
+"문어": {
+"title": "Octopus",
+"url": "https://en.wikipedia.org/wiki/Octopus",
+"rev": 1393326478,
+"ko": "문어목"
+},
+"오징어": {
+"title": "Squid",
+"url": "https://en.wikipedia.org/wiki/Squid",
+"rev": 1387468817,
+"ko": "살오징어목"
+},
+"새우": {
+"title": "Shrimp",
+"url": "https://en.wikipedia.org/wiki/Shrimp",
+"rev": 1393442655,
+"ko": "새우"
+},
+"바닷가재": {
+"title": "American lobster",
+"url": "https://en.wikipedia.org/wiki/American_lobster",
+"rev": 1392419414,
+"ko": "미국바닷가재"
+},
+"게": {
+"title": "Red king crab",
+"url": "https://en.wikipedia.org/wiki/Red_king_crab",
+"rev": 1374682832,
+"ko": "왕게"
+},
+"해삼": {
+"title": "Sea cucumbers as food",
+"url": "https://en.wikipedia.org/wiki/Sea_cucumbers_as_food",
+"rev": 1388845261,
+"ko": ""
+},
+"김": {
+"title": "Nori",
+"url": "https://en.wikipedia.org/wiki/Nori",
+"rev": 1392506492,
+"ko": "노리 (음식)"
+},
+"미역": {
+"title": "Wakame",
+"url": "https://en.wikipedia.org/wiki/Wakame",
+"rev": 1391383232,
+"ko": "미역"
+},
+"다시마": {
+"title": "Kombu",
+"url": "https://en.wikipedia.org/wiki/Kombu",
+"rev": 1390298004,
+"ko": "콤부"
+},
+"켈프 재": {
+"title": "Kelp",
+"url": "https://en.wikipedia.org/wiki/Kelp",
+"rev": 1385825545,
+"ko": "다시마목"
+},
+"우뭇가사리": {
+"title": "Agar",
+"url": "https://en.wikipedia.org/wiki/Agar",
+"rev": 1390669417,
+"ko": "우무"
+},
+"진주조개": {
+"title": "Pearl",
+"url": "https://en.wikipedia.org/wiki/Pearl",
+"rev": 1393270169,
+"ko": "진주"
+},
+"산호": {
+"title": "Precious coral",
+"url": "https://en.wikipedia.org/wiki/Precious_coral",
+"rev": 1370924955,
+"ko": ""
+},
+"용연향": {
+"title": "Ambergris",
+"url": "https://en.wikipedia.org/wiki/Ambergris",
+"rev": 1391727672,
+"ko": "용연향"
+},
+"검은 진주": {
+"title": "Pinctada margaritifera",
+"url": "https://en.wikipedia.org/wiki/Pinctada_margaritifera",
+"rev": 1388801188,
+"ko": ""
+},
+"별보배조개": {
+"title": "Shell money",
+"url": "https://en.wikipedia.org/wiki/Shell_money",
+"rev": 1383262644,
+"ko": "패화"
+},
+"해면": {
+"title": "Sponge (tool)",
+"url": "https://en.wikipedia.org/wiki/Sponge_(tool)",
+"rev": 1392743761,
+"ko": "스펀지"
+},
+"붉은 산호": {
+"title": "Precious coral",
+"url": "https://en.wikipedia.org/wiki/Precious_coral",
+"rev": 1370924955,
+"ko": ""
+},
+"물레고둥 자줏빛": {
+"title": "Tyrian purple",
+"url": "https://en.wikipedia.org/wiki/Tyrian_purple",
+"rev": 1378344162,
+"ko": "티리언 퍼플"
+},
+"고래": {
+"title": "Whaling",
+"url": "https://en.wikipedia.org/wiki/Whaling",
+"rev": 1393133519,
+"ko": "포경"
+},
+"물개": {
+"title": "Seal hunting",
+"url": "https://en.wikipedia.org/wiki/Seal_hunting",
+"rev": 1392214406,
+"ko": "물개잡이"
+},
+"향고래 기름": {
+"title": "Spermaceti",
+"url": "https://en.wikipedia.org/wiki/Spermaceti",
+"rev": 1387904190,
+"ko": "경랍"
+},
+"수염고래 수염": {
+"title": "Baleen",
+"url": "https://en.wikipedia.org/wiki/Baleen",
+"rev": 1381242169,
+"ko": "고래수염"
+},
+"바다수달 털": {
+"title": "Sea otter",
+"url": "https://en.wikipedia.org/wiki/Sea_otter",
+"rev": 1391187791,
+"ko": "해달"
+},
+"바닷물": {
+"title": "Sea salt",
+"url": "https://en.wikipedia.org/wiki/Sea_salt",
+"rev": 1389357621,
+"ko": "천일염"
+},
+"꽃소금": {
+"title": "Fleur de sel",
+"url": "https://en.wikipedia.org/wiki/Fleur_de_sel",
+"rev": 1391011590,
+"ko": ""
+},
+"암염": {
+"title": "Halite",
+"url": "https://en.wikipedia.org/wiki/Halite",
+"rev": 1386566980,
+"ko": "암염"
+},
+"사막 소금판": {
+"title": "Azalai",
+"url": "https://en.wikipedia.org/wiki/Azalai",
+"rev": 1363649089,
+"ko": ""
+},
+"구운 소금": {
+"title": "Bamboo salt",
+"url": "https://en.wikipedia.org/wiki/Bamboo_salt",
+"rev": 1336132772,
+"ko": "죽염"
+},
+"철광석": {
+"title": "Iron ore",
+"url": "https://en.wikipedia.org/wiki/Iron_ore",
+"rev": 1382191779,
+"ko": "철광석"
+},
+"구리 광석": {
+"title": "Copper",
+"url": "https://en.wikipedia.org/wiki/Copper",
+"rev": 1392030211,
+"ko": "구리"
+},
+"주석 광석": {
+"title": "Cassiterite",
+"url": "https://en.wikipedia.org/wiki/Cassiterite",
+"rev": 1388312761,
+"ko": "석석"
+},
+"납": {
+"title": "Lead",
+"url": "https://en.wikipedia.org/wiki/Lead",
+"rev": 1393082358,
+"ko": "납"
+},
+"아연": {
+"title": "Zinc",
+"url": "https://en.wikipedia.org/wiki/Zinc",
+"rev": 1393148026,
+"ko": "아연"
+},
+"강철": {
+"title": "Wootz steel",
+"url": "https://en.wikipedia.org/wiki/Wootz_steel",
+"rev": 1387769733,
+"ko": ""
+},
+"놋쇠": {
+"title": "Brass",
+"url": "https://en.wikipedia.org/wiki/Brass",
+"rev": 1387381814,
+"ko": "황동"
+},
+"수은": {
+"title": "Mercury (element)",
+"url": "https://en.wikipedia.org/wiki/Mercury_(element)",
+"rev": 1391402409,
+"ko": "수은"
+},
+"니켈 광석": {
+"title": "Nickel",
+"url": "https://en.wikipedia.org/wiki/Nickel",
+"rev": 1385550589,
+"ko": "니켈"
+},
+"사금": {
+"title": "Placer mining",
+"url": "https://en.wikipedia.org/wiki/Placer_mining",
+"rev": 1392204122,
+"ko": ""
+},
+"은 광석": {
+"title": "Silver mining",
+"url": "https://en.wikipedia.org/wiki/Silver_mining",
+"rev": 1392196264,
+"ko": "은광"
+},
+"백금 알갱이": {
+"title": "Platinum",
+"url": "https://en.wikipedia.org/wiki/Platinum",
+"rev": 1393024831,
+"ko": "백금"
+},
+"상감용 금실": {
+"title": "Damascening",
+"url": "https://en.wikipedia.org/wiki/Damascening",
+"rev": 1363845662,
+"ko": ""
+},
+"도금 은": {
+"title": "Silver-gilt",
+"url": "https://en.wikipedia.org/wiki/Silver-gilt",
+"rev": 1369646987,
+"ko": ""
+},
+"보석 자갈": {
+"title": "Gemstone",
+"url": "https://en.wikipedia.org/wiki/Gemstone",
+"rev": 1393499588,
+"ko": "보석"
+},
+"옥돌": {
+"title": "Nephrite",
+"url": "https://en.wikipedia.org/wiki/Nephrite",
+"rev": 1382193002,
+"ko": "연옥 (광물)"
+},
+"호박": {
+"title": "Amber",
+"url": "https://en.wikipedia.org/wiki/Amber",
+"rev": 1392153599,
+"ko": "호박 (화석)"
+},
+"금강석": {
+"title": "Diamond",
+"url": "https://en.wikipedia.org/wiki/Diamond",
+"rev": 1390279544,
+"ko": "다이아몬드"
+},
+"홍옥": {
+"title": "Ruby",
+"url": "https://en.wikipedia.org/wiki/Ruby",
+"rev": 1393096619,
+"ko": "루비"
+},
+"청옥": {
+"title": "Sapphire",
+"url": "https://en.wikipedia.org/wiki/Sapphire",
+"rev": 1393025238,
+"ko": "사파이어"
+},
+"취옥": {
+"title": "Emerald",
+"url": "https://en.wikipedia.org/wiki/Emerald",
+"rev": 1393026850,
+"ko": "에메랄드"
+},
+"터키석": {
+"title": "Turquoise",
+"url": "https://en.wikipedia.org/wiki/Turquoise",
+"rev": 1387534930,
+"ko": "터키석"
+},
+"청금석": {
+"title": "Lapis lazuli",
+"url": "https://en.wikipedia.org/wiki/Lapis_lazuli",
+"rev": 1389627187,
+"ko": "청금석"
+},
+"석류석": {
+"title": "Garnet",
+"url": "https://en.wikipedia.org/wiki/Garnet",
+"rev": 1392567491,
+"ko": "석류석"
+},
+"오팔": {
+"title": "Opal",
+"url": "https://en.wikipedia.org/wiki/Opal",
+"rev": 1385572474,
+"ko": "단백석"
+},
+"비취": {
+"title": "Jadeite",
+"url": "https://en.wikipedia.org/wiki/Jadeite",
+"rev": 1379279777,
+"ko": "경옥"
+},
+"마노": {
+"title": "Agate",
+"url": "https://en.wikipedia.org/wiki/Agate",
+"rev": 1393311457,
+"ko": "마노"
+},
+"자수정": {
+"title": "Amethyst",
+"url": "https://en.wikipedia.org/wiki/Amethyst",
+"rev": 1390454467,
+"ko": "자수정"
+},
+"석탄": {
+"title": "Coal",
+"url": "https://en.wikipedia.org/wiki/Coal",
+"rev": 1393259710,
+"ko": "석탄"
+},
+"초석": {
+"title": "Potassium nitrate",
+"url": "https://en.wikipedia.org/wiki/Potassium_nitrate",
+"rev": 1391060043,
+"ko": "질산 칼륨"
+},
+"유황": {
+"title": "Sulfur",
+"url": "https://en.wikipedia.org/wiki/Sulfur",
+"rev": 1392911387,
+"ko": "황"
+},
+"이탄": {
+"title": "Peat",
+"url": "https://en.wikipedia.org/wiki/Peat",
+"rev": 1390532089,
+"ko": "이탄"
+},
+"석유": {
+"title": "Petroleum",
+"url": "https://en.wikipedia.org/wiki/Petroleum",
+"rev": 1393449639,
+"ko": "석유"
+},
+"명반석": {
+"title": "Alum",
+"url": "https://en.wikipedia.org/wiki/Alum",
+"rev": 1391098192,
+"ko": "백반 (화학)"
+},
+"구아노": {
+"title": "Guano",
+"url": "https://en.wikipedia.org/wiki/Guano",
+"rev": 1390148662,
+"ko": "구아노"
+},
+"붕사": {
+"title": "Borax",
+"url": "https://en.wikipedia.org/wiki/Borax",
+"rev": 1393213017,
+"ko": "붕사"
+},
+"소다석": {
+"title": "Natron",
+"url": "https://en.wikipedia.org/wiki/Natron",
+"rev": 1375081479,
+"ko": "나트론"
+},
+"칼리 재": {
+"title": "Potash",
+"url": "https://en.wikipedia.org/wiki/Potash",
+"rev": 1392659238,
+"ko": "포타시"
+},
+"대리석": {
+"title": "Marble",
+"url": "https://en.wikipedia.org/wiki/Marble",
+"rev": 1391464065,
+"ko": "대리암"
+},
+"석회석": {
+"title": "Limestone",
+"url": "https://en.wikipedia.org/wiki/Limestone",
+"rev": 1393100435,
+"ko": "석회암"
+},
+"화강암": {
+"title": "Granite",
+"url": "https://en.wikipedia.org/wiki/Granite",
+"rev": 1392907602,
+"ko": "화강암"
+},
+"사암": {
+"title": "Sandstone",
+"url": "https://en.wikipedia.org/wiki/Sandstone",
+"rev": 1386272039,
+"ko": "사암"
+},
+"현무암": {
+"title": "Basalt",
+"url": "https://en.wikipedia.org/wiki/Basalt",
+"rev": 1391296081,
+"ko": "현무암"
+},
+"슬레이트": {
+"title": "Slate",
+"url": "https://en.wikipedia.org/wiki/Slate",
+"rev": 1386012228,
+"ko": "점판암"
+},
+"석고": {
+"title": "Gypsum",
+"url": "https://en.wikipedia.org/wiki/Gypsum",
+"rev": 1388565530,
+"ko": "석고"
+},
+"응회암": {
+"title": "Pozzolana",
+"url": "https://en.wikipedia.org/wiki/Pozzolana",
+"rev": 1342099030,
+"ko": ""
+},
+"산호돌": {
+"title": "Coral rag",
+"url": "https://en.wikipedia.org/wiki/Coral_rag",
+"rev": 1177092685,
+"ko": ""
+},
+"고령토": {
+"title": "Kaolinite",
+"url": "https://en.wikipedia.org/wiki/Kaolinite",
+"rev": 1393364280,
+"ko": "고령석"
+},
+"붉은 흙": {
+"title": "Terracotta",
+"url": "https://en.wikipedia.org/wiki/Terracotta",
+"rev": 1392759235,
+"ko": "테라코타"
+},
+"청자 흙": {
+"title": "Celadon",
+"url": "https://en.wikipedia.org/wiki/Celadon",
+"rev": 1393261351,
+"ko": "청자"
+},
+"석기 흙": {
+"title": "Salt glaze pottery",
+"url": "https://en.wikipedia.org/wiki/Salt_glaze_pottery",
+"rev": 1393390134,
+"ko": ""
+},
+"담배대 흙": {
+"title": "Pipeclay",
+"url": "https://en.wikipedia.org/wiki/Pipeclay",
+"rev": 1326490054,
+"ko": ""
+},
+"흰 모래": {
+"title": "Sand casting",
+"url": "https://en.wikipedia.org/wiki/Sand_casting",
+"rev": 1391108987,
+"ko": ""
+},
+"수정": {
+"title": "Quartz",
+"url": "https://en.wikipedia.org/wiki/Quartz",
+"rev": 1389174944,
+"ko": "석영"
+},
+"코발트 유약": {
+"title": "Cobalt blue",
+"url": "https://en.wikipedia.org/wiki/Cobalt_blue",
+"rev": 1378908414,
+"ko": "코발트블루"
+},
+"망간석": {
+"title": "Pyrolusite",
+"url": "https://en.wikipedia.org/wiki/Pyrolusite",
+"rev": 1375802078,
+"ko": "연망간광"
+},
+"인삼": {
+"title": "Ginseng",
+"url": "https://en.wikipedia.org/wiki/Ginseng",
+"rev": 1386600102,
+"ko": ""
+},
+"대황": {
+"title": "Rhubarb",
+"url": "https://en.wikipedia.org/wiki/Rhubarb",
+"rev": 1391092967,
+"ko": "루바브"
+},
+"감초": {
+"title": "Liquorice",
+"url": "https://en.wikipedia.org/wiki/Liquorice",
+"rev": 1390080784,
+"ko": "민감초"
+},
+"당귀": {
+"title": "Angelica gigas",
+"url": "https://en.wikipedia.org/wiki/Angelica_gigas",
+"rev": 1354397484,
+"ko": "참당귀"
+},
+"생지황": {
+"title": "Rehmannia glutinosa",
+"url": "https://en.wikipedia.org/wiki/Rehmannia_glutinosa",
+"rev": 1391229292,
+"ko": "지황"
+},
+"용담": {
+"title": "Gentiana lutea",
+"url": "https://en.wikipedia.org/wiki/Gentiana_lutea",
+"rev": 1373337032,
+"ko": ""
+},
+"토근": {
+"title": "Carapichea ipecacuanha",
+"url": "https://en.wikipedia.org/wiki/Carapichea_ipecacuanha",
+"rev": 1392578231,
+"ko": ""
+},
+"사르사 뿌리": {
+"title": "Sarsaparilla",
+"url": "https://en.wikipedia.org/wiki/Sarsaparilla",
+"rev": 1297321463,
+"ko": ""
+},
+"사프란": {
+"title": "Saffron",
+"url": "https://en.wikipedia.org/wiki/Saffron",
+"rev": 1393447140,
+"ko": "사프란"
+},
+"박하": {
+"title": "Mentha",
+"url": "https://en.wikipedia.org/wiki/Mentha",
+"rev": 1387596484,
+"ko": "박하속"
+},
+"라벤더": {
+"title": "Lavandula",
+"url": "https://en.wikipedia.org/wiki/Lavandula",
+"rev": 1392259638,
+"ko": "라벤더속"
+},
+"장미": {
+"title": "Rose oil",
+"url": "https://en.wikipedia.org/wiki/Rose_oil",
+"rev": 1358367883,
+"ko": "장미유"
+},
+"알로에": {
+"title": "Aloe vera",
+"url": "https://en.wikipedia.org/wiki/Aloe_vera",
+"rev": 1389447803,
+"ko": "알로에 베라"
+},
+"캐모마일": {
+"title": "Chamomile",
+"url": "https://en.wikipedia.org/wiki/Chamomile",
+"rev": 1393027834,
+"ko": "캐모마일"
+},
+"쑥": {
+"title": "Artemisia princeps",
+"url": "https://en.wikipedia.org/wiki/Artemisia_princeps",
+"rev": 1383797678,
+"ko": "쑥"
+},
+"센나 잎": {
+"title": "Senna glycoside",
+"url": "https://en.wikipedia.org/wiki/Senna_glycoside",
+"rev": 1383977319,
+"ko": "센나 글리코사이드"
+},
+"브라질나무": {
+"title": "Paubrasilia",
+"url": "https://en.wikipedia.org/wiki/Paubrasilia",
+"rev": 1392380242,
+"ko": "브라질나무"
+},
+"로그우드": {
+"title": "Haematoxylum campechianum",
+"url": "https://en.wikipedia.org/wiki/Haematoxylum_campechianum",
+"rev": 1340862868,
+"ko": "로그우드"
+},
+"쪽": {
+"title": "Indigo dye",
+"url": "https://en.wikipedia.org/wiki/Indigo_dye",
+"rev": 1392861437,
+"ko": "인디고 (염료)"
+},
+"꼭두서니": {
+"title": "Rubia tinctorum",
+"url": "https://en.wikipedia.org/wiki/Rubia_tinctorum",
+"rev": 1387943442,
+"ko": ""
+},
+"대청": {
+"title": "Isatis tinctoria",
+"url": "https://en.wikipedia.org/wiki/Isatis_tinctoria",
+"rev": 1392293437,
+"ko": "대청 (식물)"
+},
+"홍화": {
+"title": "Safflower",
+"url": "https://en.wikipedia.org/wiki/Safflower",
+"rev": 1390075399,
+"ko": "잇꽃"
+},
+"치자": {
+"title": "Gardenia jasminoides",
+"url": "https://en.wikipedia.org/wiki/Gardenia_jasminoides",
+"rev": 1370188686,
+"ko": "치자나무"
+},
+"헤나": {
+"title": "Henna",
+"url": "https://en.wikipedia.org/wiki/Henna",
+"rev": 1393418806,
+"ko": ""
+},
+"황목": {
+"title": "Maclura tinctoria",
+"url": "https://en.wikipedia.org/wiki/Maclura_tinctoria",
+"rev": 1382478662,
+"ko": ""
+}
+},
+"학문": {
+"철학": {
+"title": "Philosophy",
+"url": "https://en.wikipedia.org/wiki/Philosophy",
+"rev": 1388555949,
+"ko": "철학"
+},
+"물리학": {
+"title": "History of physics",
+"url": "https://en.wikipedia.org/wiki/History_of_physics",
+"rev": 1392436503,
+"ko": "물리학의 역사"
+},
+"천문학": {
+"title": "History of astronomy",
+"url": "https://en.wikipedia.org/wiki/History_of_astronomy",
+"rev": 1392800193,
+"ko": "천문학사"
+},
+"화학": {
+"title": "Alchemy",
+"url": "https://en.wikipedia.org/wiki/Alchemy",
+"rev": 1392990068,
+"ko": "연금술"
+},
+"지리·항해학": {
+"title": "History of geography",
+"url": "https://en.wikipedia.org/wiki/History_of_geography",
+"rev": 1392997610,
+"ko": "지리학의 역사"
+},
+"의학": {
+"title": "History of medicine",
+"url": "https://en.wikipedia.org/wiki/History_of_medicine",
+"rev": 1390736520,
+"ko": "의학사"
+},
+"식물학": {
+"title": "History of botany",
+"url": "https://en.wikipedia.org/wiki/History_of_botany",
+"rev": 1391085910,
+"ko": ""
+},
+"동물학": {
+"title": "History of zoology through 1859",
+"url": "https://en.wikipedia.org/wiki/History_of_zoology_through_1859",
+"rev": 1381542090,
+"ko": ""
+},
+"건축학": {
+"title": "History of architecture",
+"url": "https://en.wikipedia.org/wiki/History_of_architecture",
+"rev": 1393286987,
+"ko": "건축의 역사"
+},
+"조선학": {
+"title": "Shipbuilding",
+"url": "https://en.wikipedia.org/wiki/Shipbuilding",
+"rev": 1392730846,
+"ko": "조선 (산업)"
+},
+"광물학": {
+"title": "Mineralogy",
+"url": "https://en.wikipedia.org/wiki/Mineralogy",
+"rev": 1380434616,
+"ko": "광물학"
+},
+"기상학": {
+"title": "Meteorology",
+"url": "https://en.wikipedia.org/wiki/Meteorology",
+"rev": 1392833576,
+"ko": "기상학"
+},
+"언어학": {
+"title": "History of linguistics",
+"url": "https://en.wikipedia.org/wiki/History_of_linguistics",
+"rev": 1393305435,
+"ko": "언어학사"
+},
+"고고학": {
+"title": "History of archaeology",
+"url": "https://en.wikipedia.org/wiki/History_of_archaeology",
+"rev": 1378507551,
+"ko": ""
+},
+"신화·민속학": {
+"title": "Folklore",
+"url": "https://en.wikipedia.org/wiki/Folklore",
+"rev": 1391913766,
+"ko": "민속"
+},
+"미스터리학": {
+"title": "Ghost ship",
+"url": "https://en.wikipedia.org/wiki/Ghost_ship",
+"rev": 1393446602,
+"ko": "유령선"
+},
+"잃어버린 대륙학": {
+"title": "Lost lands",
+"url": "https://en.wikipedia.org/wiki/Lost_lands",
+"rev": 1390074188,
+"ko": "잃어버린 땅"
+},
+"항해술": {
+"title": "History of navigation",
+"url": "https://en.wikipedia.org/wiki/History_of_navigation",
+"rev": 1379537492,
+"ko": ""
+},
+"상업·경제학": {
+"title": "Trade",
+"url": "https://en.wikipedia.org/wiki/Trade",
+"rev": 1390613989,
+"ko": "무역"
+},
+"역사·유적학": {
+"title": "History",
+"url": "https://en.wikipedia.org/wiki/History",
+"rev": 1393298680,
+"ko": "역사"
+},
+"예술": {
+"title": "History of art",
+"url": "https://en.wikipedia.org/wiki/History_of_art",
+"rev": 1392839460,
+"ko": "미술의 역사"
+},
+"수학": {
+"title": "History of mathematics",
+"url": "https://en.wikipedia.org/wiki/History_of_mathematics",
+"rev": 1393465631,
+"ko": "수학사"
+},
+"기하학": {
+"title": "History of geometry",
+"url": "https://en.wikipedia.org/wiki/History_of_geometry",
+"rev": 1388868219,
+"ko": "기하학사"
+},
+"삼각법": {
+"title": "History of trigonometry",
+"url": "https://en.wikipedia.org/wiki/History_of_trigonometry",
+"rev": 1392756602,
+"ko": ""
+},
+"생물학": {
+"title": "History of biology",
+"url": "https://en.wikipedia.org/wiki/History_of_biology",
+"rev": 1392766505,
+"ko": "생물학의 역사"
+},
+"생태학": {
+"title": "History of ecology",
+"url": "https://en.wikipedia.org/wiki/History_of_ecology",
+"rev": 1391149994,
+"ko": ""
+},
+"지질학": {
+"title": "History of geology",
+"url": "https://en.wikipedia.org/wiki/History_of_geology",
+"rev": 1370849908,
+"ko": "지질학의 역사"
+},
+"해양학": {
+"title": "Oceanography",
+"url": "https://en.wikipedia.org/wiki/Oceanography",
+"rev": 1390424757,
+"ko": "해양학"
+},
+"광학": {
+"title": "History of optics",
+"url": "https://en.wikipedia.org/wiki/History_of_optics",
+"rev": 1389464899,
+"ko": ""
+},
+"역학": {
+"title": "History of classical mechanics",
+"url": "https://en.wikipedia.org/wiki/History_of_classical_mechanics",
+"rev": 1384980085,
+"ko": "고전역학의 역사"
+},
+"토목공학": {
+"title": "Civil engineering",
+"url": "https://en.wikipedia.org/wiki/Civil_engineering",
+"rev": 1367060758,
+"ko": "토목공학"
+},
+"야금학": {
+"title": "De re metallica",
+"url": "https://en.wikipedia.org/wiki/De_re_metallica",
+"rev": 1389621233,
+"ko": ""
+},
+"약학": {
+"title": "History of pharmacy",
+"url": "https://en.wikipedia.org/wiki/History_of_pharmacy",
+"rev": 1373813118,
+"ko": ""
+},
+"약용식물학": {
+"title": "Herbal",
+"url": "https://en.wikipedia.org/wiki/Herbal",
+"rev": 1388303606,
+"ko": ""
+},
+"보건학": {
+"title": "Public health",
+"url": "https://en.wikipedia.org/wiki/Public_health",
+"rev": 1392838952,
+"ko": "공중보건"
+},
+"농학": {
+"title": "History of agriculture",
+"url": "https://en.wikipedia.org/wiki/History_of_agriculture",
+"rev": 1393107219,
+"ko": "농업의 역사"
+},
+"지도학": {
+"title": "History of cartography",
+"url": "https://en.wikipedia.org/wiki/History_of_cartography",
+"rev": 1392343402,
+"ko": "지도 제작의 역사"
+},
+"군사학": {
+"title": "Military science",
+"url": "https://en.wikipedia.org/wiki/Military_science",
+"rev": 1388025229,
+"ko": "군사학"
+},
+"포술": {
+"title": "Artillery",
+"url": "https://en.wikipedia.org/wiki/Artillery",
+"rev": 1392163261,
+"ko": "대포"
+},
+"해전술": {
+"title": "Naval tactics",
+"url": "https://en.wikipedia.org/wiki/Naval_tactics",
+"rev": 1367924440,
+"ko": ""
+},
+"역사학": {
+"title": "Historiography",
+"url": "https://en.wikipedia.org/wiki/Historiography",
+"rev": 1391442025,
+"ko": "사학사"
+},
+"윤리학": {
+"title": "Ethics",
+"url": "https://en.wikipedia.org/wiki/Ethics",
+"rev": 1393368264,
+"ko": "윤리학"
+},
+"종교학": {
+"title": "Religious studies",
+"url": "https://en.wikipedia.org/wiki/Religious_studies",
+"rev": 1390736463,
+"ko": "종교학"
+},
+"문헌학": {
+"title": "Philology",
+"url": "https://en.wikipedia.org/wiki/Philology",
+"rev": 1392972611,
+"ko": "문헌학"
+},
+"경제학": {
+"title": "History of economic thought",
+"url": "https://en.wikipedia.org/wiki/History_of_economic_thought",
+"rev": 1388450568,
+"ko": "경제사상사"
+},
+"법학": {
+"title": "Law of the sea",
+"url": "https://en.wikipedia.org/wiki/Law_of_the_sea",
+"rev": 1392279601,
+"ko": "해양법"
+},
+"정치학": {
+"title": "Political science",
+"url": "https://en.wikipedia.org/wiki/Political_science",
+"rev": 1392828979,
+"ko": "정치학"
+},
+"인류학": {
+"title": "History of anthropology",
+"url": "https://en.wikipedia.org/wiki/History_of_anthropology",
+"rev": 1390798204,
+"ko": ""
+},
+"회화": {
+"title": "History of painting",
+"url": "https://en.wikipedia.org/wiki/History_of_painting",
+"rev": 1388734866,
+"ko": "회화의 역사"
+},
+"조각": {
+"title": "Sculpture",
+"url": "https://en.wikipedia.org/wiki/Sculpture",
+"rev": 1391893412,
+"ko": "조각"
+},
+"요리": {
+"title": "Cooking",
+"url": "https://en.wikipedia.org/wiki/Cooking",
+"rev": 1392526218,
+"ko": "조리 (음식)"
+},
+"양조": {
+"title": "Brewing",
+"url": "https://en.wikipedia.org/wiki/Brewing",
+"rev": 1392298804,
+"ko": "양조"
+},
+"직물·복식": {
+"title": "History of clothing and textiles",
+"url": "https://en.wikipedia.org/wiki/History_of_clothing_and_textiles",
+"rev": 1392069436,
+"ko": "의류사"
+},
+"공예": {
+"title": "Guild",
+"url": "https://en.wikipedia.org/wiki/Guild",
+"rev": 1388546565,
+"ko": "길드"
+},
+"선원 기술": {
+"title": "Seamanship",
+"url": "https://en.wikipedia.org/wiki/Seamanship",
+"rev": 1389755427,
+"ko": ""
+},
+"장사 기술": {
+"title": "Merchant",
+"url": "https://en.wikipedia.org/wiki/Merchant",
+"rev": 1390485824,
+"ko": "상인"
+},
+"임학": {
+"title": "Hans Carl von Carlowitz",
+"url": "https://en.wikipedia.org/wiki/Hans_Carl_von_Carlowitz",
+"rev": 1380620007,
+"ko": ""
+},
+"광업학": {
+"title": "Mining engineering",
+"url": "https://en.wikipedia.org/wiki/Mining_engineering",
+"rev": 1391615119,
+"ko": "광산공학"
+},
+"고생물학": {
+"title": "History of paleontology",
+"url": "https://en.wikipedia.org/wiki/History_of_paleontology",
+"rev": 1390304727,
+"ko": "고생물학사"
+}
+},
+"기술": {
+"물레방아 제분": {
+"title": "Watermill",
+"url": "https://en.wikipedia.org/wiki/Watermill",
+"rev": 1376990395,
+"ko": "물레방아"
+},
+"곡물 저장법": {
+"title": "Granary",
+"url": "https://en.wikipedia.org/wiki/Granary",
+"rev": 1377508764,
+"ko": "미곡창"
+},
+"거름 배합": {
+"title": "Manure",
+"url": "https://en.wikipedia.org/wiki/Manure",
+"rev": 1385518302,
+"ko": "두엄"
+},
+"나사 압착기": {
+"title": "Screw press",
+"url": "https://en.wikipedia.org/wiki/Screw_press",
+"rev": 1183221351,
+"ko": ""
+},
+"염장과 건조": {
+"title": "Curing (food preservation)",
+"url": "https://en.wikipedia.org/wiki/Curing_(food_preservation)",
+"rev": 1390377541,
+"ko": "염지"
+},
+"발효와 숙성": {
+"title": "Fermentation in food processing",
+"url": "https://en.wikipedia.org/wiki/Fermentation_in_food_processing",
+"rev": 1392938631,
+"ko": "발효 식품"
+},
+"양조": {
+"title": "History of beer",
+"url": "https://en.wikipedia.org/wiki/History_of_beer",
+"rev": 1390250301,
+"ko": "맥주의 역사"
+},
+"증류와 통 숙성": {
+"title": "Liquor",
+"url": "https://en.wikipedia.org/wiki/Liquor",
+"rev": 1387896000,
+"ko": "증류주"
+},
+"소금 증발지": {
+"title": "Salt evaporation pond",
+"url": "https://en.wikipedia.org/wiki/Salt_evaporation_pond",
+"rev": 1388881218,
+"ko": "염전"
+},
+"설탕 정제": {
+"title": "History of sugar",
+"url": "https://en.wikipedia.org/wiki/History_of_sugar",
+"rev": 1390659939,
+"ko": "설탕의 역사"
+},
+"풍차 간척": {
+"title": "Windpump",
+"url": "https://en.wikipedia.org/wiki/Windpump",
+"rev": 1391036105,
+"ko": ""
+},
+"목축과 품종": {
+"title": "Selective breeding",
+"url": "https://en.wikipedia.org/wiki/Selective_breeding",
+"rev": 1388063483,
+"ko": "품종개량"
+},
+"접붙이기와 온실": {
+"title": "Grafting",
+"url": "https://en.wikipedia.org/wiki/Grafting",
+"rev": 1393233371,
+"ko": "접붙이기"
+},
+"사냥과 덫": {
+"title": "Trapping",
+"url": "https://en.wikipedia.org/wiki/Trapping",
+"rev": 1383685200,
+"ko": "덫치기"
+},
+"물레와 베틀": {
+"title": "Spinning wheel",
+"url": "https://en.wikipedia.org/wiki/Spinning_wheel",
+"rev": 1392744126,
+"ko": "물레"
+},
+"양잠": {
+"title": "Sericulture",
+"url": "https://en.wikipedia.org/wiki/Sericulture",
+"rev": 1390074655,
+"ko": "양잠업"
+},
+"매염 염색": {
+"title": "Mordant",
+"url": "https://en.wikipedia.org/wiki/Mordant",
+"rev": 1381179514,
+"ko": "매염제"
+},
+"무두질": {
+"title": "Tanning (leather)",
+"url": "https://en.wikipedia.org/wiki/Tanning_(leather)",
+"rev": 1388481829,
+"ko": "무두질"
+},
+"목골과 기와": {
+"title": "Timber framing",
+"url": "https://en.wikipedia.org/wiki/Timber_framing",
+"rev": 1391990869,
+"ko": "목골조"
+},
+"벽돌과 석회": {
+"title": "Lime mortar",
+"url": "https://en.wikipedia.org/wiki/Lime_mortar",
+"rev": 1372129994,
+"ko": ""
+},
+"가구 세공": {
+"title": "Cabinetry",
+"url": "https://en.wikipedia.org/wiki/Cabinetry",
+"rev": 1393435796,
+"ko": "장 (가구)"
+},
+"단조": {
+"title": "Forging",
+"url": "https://en.wikipedia.org/wiki/Forging",
+"rev": 1388333015,
+"ko": "단금"
+},
+"용광로": {
+"title": "Blast furnace",
+"url": "https://en.wikipedia.org/wiki/Blast_furnace",
+"rev": 1391462281,
+"ko": "용광로"
+},
+"금은 정련": {
+"title": "Cupellation",
+"url": "https://en.wikipedia.org/wiki/Cupellation",
+"rev": 1388764296,
+"ko": "회취법"
+},
+"유리 불기": {
+"title": "Glassblowing",
+"url": "https://en.wikipedia.org/wiki/Glassblowing",
+"rev": 1392935628,
+"ko": "유리 세공"
+},
+"렌즈 연마": {
+"title": "Lens",
+"url": "https://en.wikipedia.org/wiki/Lens",
+"rev": 1389513730,
+"ko": "렌즈"
+},
+"고온 가마": {
+"title": "Kiln",
+"url": "https://en.wikipedia.org/wiki/Kiln",
+"rev": 1390594090,
+"ko": "가마 (열)"
+},
+"갱도 채굴": {
+"title": "Mining",
+"url": "https://en.wikipedia.org/wiki/Mining",
+"rev": 1391031694,
+"ko": "광업"
+},
+"종이 뜨기": {
+"title": "History of paper",
+"url": "https://en.wikipedia.org/wiki/History_of_paper",
+"rev": 1390724536,
+"ko": "종이의 역사"
+},
+"시계와 태엽": {
+"title": "History of timekeeping devices",
+"url": "https://en.wikipedia.org/wiki/History_of_timekeeping_devices",
+"rev": 1390962939,
+"ko": "시계의 역사"
+},
+"벌목과 숲 가꾸기": {
+"title": "Coppicing",
+"url": "https://en.wikipedia.org/wiki/Coppicing",
+"rev": 1392626869,
+"ko": "코피싱"
+},
+"향신료 감별과 배합": {
+"title": "Spice trade",
+"url": "https://en.wikipedia.org/wiki/Spice_trade",
+"rev": 1391106491,
+"ko": "향신료 무역"
+},
+"찻잎·콩 덖기": {
+"title": "Tea processing",
+"url": "https://en.wikipedia.org/wiki/Tea_processing",
+"rev": 1393264827,
+"ko": ""
+},
+"발바퀴 기중기": {
+"title": "Treadwheel crane",
+"url": "https://en.wikipedia.org/wiki/Treadwheel_crane",
+"rev": 1390248378,
+"ko": ""
+},
+"향료 증류": {
+"title": "Perfume",
+"url": "https://en.wikipedia.org/wiki/Perfume",
+"rev": 1392556072,
+"ko": "향수"
+},
+"복식 부기": {
+"title": "Double-entry bookkeeping",
+"url": "https://en.wikipedia.org/wiki/Double-entry_bookkeeping",
+"rev": 1393175860,
+"ko": "복식부기"
+},
+"항구법과 계량": {
+"title": "Consulate of the Sea",
+"url": "https://en.wikipedia.org/wiki/Consulate_of_the_Sea",
+"rev": 1367960530,
+"ko": ""
+},
+"길과 역참": {
+"title": "Caravanserai",
+"url": "https://en.wikipedia.org/wiki/Caravanserai",
+"rev": 1379148291,
+"ko": "캐러밴서라이"
+},
+"해상 보험과 은행": {
+"title": "Marine insurance",
+"url": "https://en.wikipedia.org/wiki/Marine_insurance",
+"rev": 1372230990,
+"ko": "해상보험"
+},
+"풍차 제재": {
+"title": "Sawmill",
+"url": "https://en.wikipedia.org/wiki/Sawmill",
+"rev": 1375780090,
+"ko": "제재소"
+},
+"맞댄이음 선체": {
+"title": "Carvel (boat building)",
+"url": "https://en.wikipedia.org/wiki/Carvel_(boat_building)",
+"rev": 1378478705,
+"ko": ""
+},
+"등대와 부표": {
+"title": "Lighthouse",
+"url": "https://en.wikipedia.org/wiki/Lighthouse",
+"rev": 1393447962,
+"ko": "등대"
+},
+"화약 알갱이 만들기": {
+"title": "Gunpowder",
+"url": "https://en.wikipedia.org/wiki/Gunpowder",
+"rev": 1393049364,
+"ko": "흑색화약"
+},
+"기름 정제": {
+"title": "Whale oil",
+"url": "https://en.wikipedia.org/wiki/Whale_oil",
+"rev": 1389397665,
+"ko": "고래기름"
+},
+"천문 항법": {
+"title": "Celestial navigation",
+"url": "https://en.wikipedia.org/wiki/Celestial_navigation",
+"rev": 1391264593,
+"ko": "천문항법"
+},
+"해도 도법": {
+"title": "Mercator projection",
+"url": "https://en.wikipedia.org/wiki/Mercator_projection",
+"rev": 1392321251,
+"ko": "메르카토르 도법"
+},
+"함대 진형": {
+"title": "Line of battle",
+"url": "https://en.wikipedia.org/wiki/Line_of_battle",
+"rev": 1382240440,
+"ko": "단종진"
+},
+"그물과 주낙": {
+"title": "Fishing net",
+"url": "https://en.wikipedia.org/wiki/Fishing_net",
+"rev": 1392089015,
+"ko": "어망"
+},
+"밧줄과 돛": {
+"title": "Ropewalk",
+"url": "https://en.wikipedia.org/wiki/Ropewalk",
+"rev": 1369483770,
+"ko": ""
+},
+"대포 주조": {
+"title": "Cannon",
+"url": "https://en.wikipedia.org/wiki/Cannon",
+"rev": 1391808911,
+"ko": "캐넌"
+},
+"잠수와 인양": {
+"title": "Diving bell",
+"url": "https://en.wikipedia.org/wiki/Diving_bell",
+"rev": 1378214695,
+"ko": "잠수종"
+},
+"수로와 펌프": {
+"title": "Aqueduct (water supply)",
+"url": "https://en.wikipedia.org/wiki/Aqueduct_(water_supply)",
+"rev": 1390493450,
+"ko": "용수로"
+},
+"약재 조제": {
+"title": "Apothecary",
+"url": "https://en.wikipedia.org/wiki/Apothecary",
+"rev": 1388479436,
+"ko": "약제사"
+},
+"해부와 외과": {
+"title": "History of anatomy",
+"url": "https://en.wikipedia.org/wiki/History_of_anatomy",
+"rev": 1382269142,
+"ko": ""
+},
+"검역과 목욕": {
+"title": "Quarantine",
+"url": "https://en.wikipedia.org/wiki/Quarantine",
+"rev": 1388567815,
+"ko": "검역"
+},
+"산파와 아기 돌보기": {
+"title": "Midwifery",
+"url": "https://en.wikipedia.org/wiki/Midwifery",
+"rev": 1389300938,
+"ko": ""
+},
+"뱃사람 건강": {
+"title": "Scurvy",
+"url": "https://en.wikipedia.org/wiki/Scurvy",
+"rev": 1391882264,
+"ko": "괴혈병"
+},
+"약초밭 가꾸기": {
+"title": "Physic garden",
+"url": "https://en.wikipedia.org/wiki/Physic_garden",
+"rev": 1354189092,
+"ko": "약초 재배원"
+},
+"창과 총 진형": {
+"title": "Pike and shot",
+"url": "https://en.wikipedia.org/wiki/Pike_and_shot",
+"rev": 1393120676,
+"ko": ""
+},
+"기병 조련": {
+"title": "Cavalry",
+"url": "https://en.wikipedia.org/wiki/Cavalry",
+"rev": 1391907349,
+"ko": "기병"
+},
+"병참 수레": {
+"title": "Military logistics",
+"url": "https://en.wikipedia.org/wiki/Military_logistics",
+"rev": 1391718790,
+"ko": "군수 (군사)"
+},
+"배 위 싸움 훈련": {
+"title": "Naval boarding",
+"url": "https://en.wikipedia.org/wiki/Naval_boarding",
+"rev": 1376017122,
+"ko": ""
+},
+"함대 신호기": {
+"title": "International maritime signal flags",
+"url": "https://en.wikipedia.org/wiki/International_maritime_signal_flags",
+"rev": 1392419063,
+"ko": "국제 신호기"
+},
+"벼슬아치 뽑기": {
+"title": "Imperial examination",
+"url": "https://en.wikipedia.org/wiki/Imperial_examination",
+"rev": 1393011427,
+"ko": "중국의 과거제"
+},
+"시정 제도": {
+"title": "Local government",
+"url": "https://en.wikipedia.org/wiki/Local_government",
+"rev": 1393481995,
+"ko": "지방정부"
+},
+"마을 약속": {
+"title": "Hyangyak",
+"url": "https://en.wikipedia.org/wiki/Hyangyak",
+"rev": 1327152269,
+"ko": "향약"
+},
+"도시 살림 장부": {
+"title": "Census",
+"url": "https://en.wikipedia.org/wiki/Census",
+"rev": 1393179480,
+"ko": "인구 조사"
+},
+"외교 문서": {
+"title": "Diplomacy",
+"url": "https://en.wikipedia.org/wiki/Diplomacy",
+"rev": 1392855144,
+"ko": "외교"
+},
+"의회와 헌장": {
+"title": "Municipal charter",
+"url": "https://en.wikipedia.org/wiki/Municipal_charter",
+"rev": 1369612332,
+"ko": ""
+},
+"야경과 소방": {
+"title": "History of firefighting",
+"url": "https://en.wikipedia.org/wiki/History_of_firefighting",
+"rev": 1373905123,
+"ko": ""
+},
+"성곽 축성": {
+"title": "Bastion fort",
+"url": "https://en.wikipedia.org/wiki/Bastion_fort",
+"rev": 1390225975,
+"ko": "성형요새"
+},
+"석조 조각": {
+"title": "Stone carving",
+"url": "https://en.wikipedia.org/wiki/Stone_carving",
+"rev": 1389257875,
+"ko": "석각"
+},
+"보석과 뼈 세공": {
+"title": "Lapidary",
+"url": "https://en.wikipedia.org/wiki/Lapidary",
+"rev": 1392682522,
+"ko": ""
+},
+"노래와 춤": {
+"title": "Folk dance",
+"url": "https://en.wikipedia.org/wiki/Folk_dance",
+"rev": 1390044942,
+"ko": "민속무용"
+},
+"물감 만들기": {
+"title": "Pigment",
+"url": "https://en.wikipedia.org/wiki/Pigment",
+"rev": 1389963127,
+"ko": "안료"
+},
+"원근법": {
+"title": "Perspective (graphical)",
+"url": "https://en.wikipedia.org/wiki/Perspective_(graphical)",
+"rev": 1393183343,
+"ko": "원근법"
+},
+"판화": {
+"title": "Printmaking",
+"url": "https://en.wikipedia.org/wiki/Printmaking",
+"rev": 1382902319,
+"ko": "판화제작"
+},
+"무대와 극장": {
+"title": "History of theatre",
+"url": "https://en.wikipedia.org/wiki/History_of_theatre",
+"rev": 1390492046,
+"ko": "연극의 역사"
+},
+"악기 제작": {
+"title": "Luthier",
+"url": "https://en.wikipedia.org/wiki/Luthier",
+"rev": 1379781362,
+"ko": "루시어"
+},
+"아치와 돔": {
+"title": "Dome",
+"url": "https://en.wikipedia.org/wiki/Dome",
+"rev": 1391126514,
+"ko": "돔 (건축)"
+},
+"명절과 의례": {
+"title": "Festival",
+"url": "https://en.wikipedia.org/wiki/Festival",
+"rev": 1393082655,
+"ko": "축제"
+},
+"잔치 상차림": {
+"title": "Banquet",
+"url": "https://en.wikipedia.org/wiki/Banquet",
+"rev": 1381244127,
+"ko": "연회"
+},
+"박물 수집": {
+"title": "Cabinet of curiosities",
+"url": "https://en.wikipedia.org/wiki/Cabinet_of_curiosities",
+"rev": 1391465287,
+"ko": "경이의 방"
+},
+"박람회": {
+"title": "Fair",
+"url": "https://en.wikipedia.org/wiki/Fair",
+"rev": 1393425829,
+"ko": "정기시"
+},
+"고장 옷차림": {
+"title": "Folk costume",
+"url": "https://en.wikipedia.org/wiki/Folk_costume",
+"rev": 1393142395,
+"ko": "민속 의상"
+},
+"활판 인쇄": {
+"title": "Movable type",
+"url": "https://en.wikipedia.org/wiki/Movable_type",
+"rev": 1392661553,
+"ko": "활자"
+},
+"학교와 서원": {
+"title": "Seowon",
+"url": "https://en.wikipedia.org/wiki/Seowon",
+"rev": 1388288243,
+"ko": "서원 (한국)"
+},
+"글자와 셈": {
+"title": "Literacy",
+"url": "https://en.wikipedia.org/wiki/Literacy",
+"rev": 1392739819,
+"ko": "문해"
+},
+"번역과 필사": {
+"title": "Scriptorium",
+"url": "https://en.wikipedia.org/wiki/Scriptorium",
+"rev": 1391208589,
+"ko": ""
+},
+"실험과 관찰": {
+"title": "Scientific method",
+"url": "https://en.wikipedia.org/wiki/Scientific_method",
+"rev": 1393313703,
+"ko": "과학적 방법"
+},
+"학술원": {
+"title": "Learned society",
+"url": "https://en.wikipedia.org/wiki/Learned_society",
+"rev": 1389872196,
+"ko": "학회"
+},
+"달력과 천문대": {
+"title": "Observatory",
+"url": "https://en.wikipedia.org/wiki/Observatory",
+"rev": 1388611114,
+"ko": "관측소"
+}
+},
+"건축": {
+"목골 집": {
+"title": "Timber framing",
+"url": "https://en.wikipedia.org/wiki/Timber_framing",
+"rev": 1391990869,
+"ko": "목골조"
+},
+"박공 집": {
+"title": "Stepped gable",
+"url": "https://en.wikipedia.org/wiki/Stepped_gable",
+"rev": 1393388974,
+"ko": ""
+},
+"운하 집": {
+"title": "Canal house",
+"url": "https://en.wikipedia.org/wiki/Canal_house",
+"rev": 1362674563,
+"ko": ""
+},
+"돌 오두막": {
+"title": "Longhouse",
+"url": "https://en.wikipedia.org/wiki/Longhouse",
+"rev": 1393019902,
+"ko": "롱하우스"
+},
+"성벽 탑집": {
+"title": "Tower house",
+"url": "https://en.wikipedia.org/wiki/Tower_house",
+"rev": 1378469601,
+"ko": "타워 하우스"
+},
+"농장 집": {
+"title": "Low German house",
+"url": "https://en.wikipedia.org/wiki/Low_German_house",
+"rev": 1364294372,
+"ko": ""
+},
+"안뜰 집": {
+"title": "Courtyard house",
+"url": "https://en.wikipedia.org/wiki/Courtyard_house",
+"rev": 1392515308,
+"ko": ""
+},
+"트룰로 집": {
+"title": "Trullo",
+"url": "https://en.wikipedia.org/wiki/Trullo",
+"rev": 1383221537,
+"ko": ""
+},
+"아줄레주 벽 집": {
+"title": "Azulejo",
+"url": "https://en.wikipedia.org/wiki/Azulejo",
+"rev": 1389090008,
+"ko": "아줄레주"
+},
+"무어 안뜰 집": {
+"title": "Riad (architecture)",
+"url": "https://en.wikipedia.org/wiki/Riad_(architecture)",
+"rev": 1375993083,
+"ko": ""
+},
+"베네치아 궁": {
+"title": "Venetian Gothic architecture",
+"url": "https://en.wikipedia.org/wiki/Venetian_Gothic_architecture",
+"rev": 1390762935,
+"ko": ""
+},
+"튀어나온 나무 창 집": {
+"title": "Mashrabiya",
+"url": "https://en.wikipedia.org/wiki/Mashrabiya",
+"rev": 1389819296,
+"ko": ""
+},
+"흙벽돌 집": {
+"title": "Mudbrick",
+"url": "https://en.wikipedia.org/wiki/Mudbrick",
+"rev": 1391187168,
+"ko": "흙벽돌"
+},
+"산호돌 집": {
+"title": "Swahili architecture",
+"url": "https://en.wikipedia.org/wiki/Swahili_architecture",
+"rev": 1376491763,
+"ko": ""
+},
+"오스만 집": {
+"title": "Ottoman architecture",
+"url": "https://en.wikipedia.org/wiki/Ottoman_architecture",
+"rev": 1390146998,
+"ko": "오스만 건축"
+},
+"둥근 초가": {
+"title": "Rondavel",
+"url": "https://en.wikipedia.org/wiki/Rondavel",
+"rev": 1378993608,
+"ko": ""
+},
+"바람탑 집": {
+"title": "Windcatcher",
+"url": "https://en.wikipedia.org/wiki/Windcatcher",
+"rev": 1359825960,
+"ko": "윈드캐처"
+},
+"기와집": {
+"title": "Hanok",
+"url": "https://en.wikipedia.org/wiki/Hanok",
+"rev": 1390253839,
+"ko": "한옥"
+},
+"초가집": {
+"title": "Choga",
+"url": "https://en.wikipedia.org/wiki/Choga",
+"rev": 1245552582,
+"ko": ""
+},
+"사합원": {
+"title": "Siheyuan",
+"url": "https://en.wikipedia.org/wiki/Siheyuan",
+"rev": 1366302626,
+"ko": "사합원"
+},
+"토루": {
+"title": "Fujian tulou",
+"url": "https://en.wikipedia.org/wiki/Fujian_tulou",
+"rev": 1385643994,
+"ko": "푸젠 토루"
+},
+"마치야": {
+"title": "Machiya",
+"url": "https://en.wikipedia.org/wiki/Machiya",
+"rev": 1380935447,
+"ko": ""
+},
+"성 아래 마을": {
+"title": "Castle town",
+"url": "https://en.wikipedia.org/wiki/Castle_town",
+"rev": 1392783197,
+"ko": ""
+},
+"온돌방": {
+"title": "Ondol",
+"url": "https://en.wikipedia.org/wiki/Ondol",
+"rev": 1393180721,
+"ko": "온돌"
+},
+"다다미방": {
+"title": "Tatami",
+"url": "https://en.wikipedia.org/wiki/Tatami",
+"rev": 1381364271,
+"ko": "다다미"
+},
+"나무 다락집": {
+"title": "Stilt house",
+"url": "https://en.wikipedia.org/wiki/Stilt_house",
+"rev": 1391108639,
+"ko": "호상 가옥"
+},
+"케랄라 나무집": {
+"title": "Nālukettu",
+"url": "https://en.wikipedia.org/wiki/N%C4%81lukettu",
+"rev": 1372659466,
+"ko": ""
+},
+"하벨리": {
+"title": "Haveli",
+"url": "https://en.wikipedia.org/wiki/Haveli",
+"rev": 1384698590,
+"ko": ""
+},
+"뿔 지붕 집": {
+"title": "Rumah Gadang",
+"url": "https://en.wikipedia.org/wiki/Rumah_Gadang",
+"rev": 1352495553,
+"ko": "루마 가당"
+},
+"긴 공동집": {
+"title": "Longhouse",
+"url": "https://en.wikipedia.org/wiki/Longhouse",
+"rev": 1393019902,
+"ko": "롱하우스"
+},
+"대나무 집": {
+"title": "Bahay kubo",
+"url": "https://en.wikipedia.org/wiki/Bahay_kubo",
+"rev": 1392037533,
+"ko": ""
+},
+"어도비 집": {
+"title": "Adobe",
+"url": "https://en.wikipedia.org/wiki/Adobe",
+"rev": 1392643078,
+"ko": "어도비"
+},
+"파티오 집": {
+"title": "Patio",
+"url": "https://en.wikipedia.org/wiki/Patio",
+"rev": 1342432670,
+"ko": "파티오"
+},
+"긴 집": {
+"title": "Longhouses of the Indigenous peoples of North America",
+"url": "https://en.wikipedia.org/wiki/Longhouses_of_the_Indigenous_peoples_of_North_America",
+"rev": 1381470295,
+"ko": ""
+},
+"아시엔다": {
+"title": "Hacienda",
+"url": "https://en.wikipedia.org/wiki/Hacienda",
+"rev": 1382127826,
+"ko": "아시엔다"
+},
+"티피": {
+"title": "Tipi",
+"url": "https://en.wikipedia.org/wiki/Tipi",
+"rev": 1381676978,
+"ko": "티피"
+},
+"이글루": {
+"title": "Igloo",
+"url": "https://en.wikipedia.org/wiki/Igloo",
+"rev": 1388866278,
+"ko": "이글루"
+},
+"대성당": {
+"title": "Cathedral",
+"url": "https://en.wikipedia.org/wiki/Cathedral",
+"rev": 1390514666,
+"ko": "대성당"
+},
+"수도원": {
+"title": "Monastery",
+"url": "https://en.wikipedia.org/wiki/Monastery",
+"rev": 1392085376,
+"ko": "수도원"
+},
+"순례 성당": {
+"title": "Pilgrimage church",
+"url": "https://en.wikipedia.org/wiki/Pilgrimage_church",
+"rev": 1387628228,
+"ko": ""
+},
+"나무 널 교회": {
+"title": "Stave church",
+"url": "https://en.wikipedia.org/wiki/Stave_church",
+"rev": 1393106589,
+"ko": "통널 교회"
+},
+"종탑": {
+"title": "Bell tower",
+"url": "https://en.wikipedia.org/wiki/Bell_tower",
+"rev": 1379194428,
+"ko": "종탑"
+},
+"세례당": {
+"title": "Baptistery",
+"url": "https://en.wikipedia.org/wiki/Baptistery",
+"rev": 1366092045,
+"ko": "세례당"
+},
+"길가 십자가": {
+"title": "Calvary (monument)",
+"url": "https://en.wikipedia.org/wiki/Calvary_(monument)",
+"rev": 1325525965,
+"ko": ""
+},
+"모스크": {
+"title": "Mosque",
+"url": "https://en.wikipedia.org/wiki/Mosque",
+"rev": 1392265328,
+"ko": "모스크"
+},
+"미나레트": {
+"title": "Minaret",
+"url": "https://en.wikipedia.org/wiki/Minaret",
+"rev": 1389493084,
+"ko": "미나레트"
+},
+"마드라사": {
+"title": "Madrasa",
+"url": "https://en.wikipedia.org/wiki/Madrasa",
+"rev": 1393221386,
+"ko": "마드라사"
+},
+"성자 무덤집": {
+"title": "Mausoleum",
+"url": "https://en.wikipedia.org/wiki/Mausoleum",
+"rev": 1393128824,
+"ko": "마우솔레움"
+},
+"샘가": {
+"title": "Sabil (fountain)",
+"url": "https://en.wikipedia.org/wiki/Sabil_(fountain)",
+"rev": 1391110869,
+"ko": ""
+},
+"기도 벽감": {
+"title": "Mihrab",
+"url": "https://en.wikipedia.org/wiki/Mihrab",
+"rev": 1385091116,
+"ko": "미흐라브"
+},
+"절": {
+"title": "Buddhist temple",
+"url": "https://en.wikipedia.org/wiki/Buddhist_temple",
+"rev": 1391740490,
+"ko": "사찰"
+},
+"탑": {
+"title": "Pagoda",
+"url": "https://en.wikipedia.org/wiki/Pagoda",
+"rev": 1380010342,
+"ko": "불탑"
+},
+"석굴": {
+"title": "Grotto",
+"url": "https://en.wikipedia.org/wiki/Grotto",
+"rev": 1384527217,
+"ko": "그로토"
+},
+"신사": {
+"title": "Shinto shrine",
+"url": "https://en.wikipedia.org/wiki/Shinto_shrine",
+"rev": 1388258884,
+"ko": "신사 (신토)"
+},
+"토리이": {
+"title": "Torii",
+"url": "https://en.wikipedia.org/wiki/Torii",
+"rev": 1386372491,
+"ko": "도리이"
+},
+"불탑": {
+"title": "Stupa",
+"url": "https://en.wikipedia.org/wiki/Stupa",
+"rev": 1391527031,
+"ko": "스투파"
+},
+"종각": {
+"title": "Bonshō",
+"url": "https://en.wikipedia.org/wiki/Bonsh%C5%8D",
+"rev": 1389527637,
+"ko": "범종"
+},
+"고푸람 사원": {
+"title": "Gopuram",
+"url": "https://en.wikipedia.org/wiki/Gopuram",
+"rev": 1379206946,
+"ko": "고푸람"
+},
+"계단 못": {
+"title": "Temple tank",
+"url": "https://en.wikipedia.org/wiki/Temple_tank",
+"rev": 1362966826,
+"ko": "사원 연못"
+},
+"자이나 사원": {
+"title": "Jain temple",
+"url": "https://en.wikipedia.org/wiki/Jain_temple",
+"rev": 1382151656,
+"ko": "자이나교 사원"
+},
+"유대 회당": {
+"title": "Synagogue",
+"url": "https://en.wikipedia.org/wiki/Synagogue",
+"rev": 1393118909,
+"ko": "시나고그"
+},
+"배화 사원": {
+"title": "Fire temple",
+"url": "https://en.wikipedia.org/wiki/Fire_temple",
+"rev": 1378186414,
+"ko": "배화신전"
+},
+"종묘": {
+"title": "Jongmyo",
+"url": "https://en.wikipedia.org/wiki/Jongmyo",
+"rev": 1391558477,
+"ko": "종묘"
+},
+"사당": {
+"title": "Ancestral shrine",
+"url": "https://en.wikipedia.org/wiki/Ancestral_shrine",
+"rev": 1351831805,
+"ko": "사당"
+},
+"피라미드 신전": {
+"title": "Mesoamerican pyramids",
+"url": "https://en.wikipedia.org/wiki/Mesoamerican_pyramids",
+"rev": 1384790928,
+"ko": ""
+},
+"궁궐": {
+"title": "Palace",
+"url": "https://en.wikipedia.org/wiki/Palace",
+"rev": 1391843549,
+"ko": "궁전"
+},
+"정궁": {
+"title": "Gyeongbokgung",
+"url": "https://en.wikipedia.org/wiki/Gyeongbokgung",
+"rev": 1356452765,
+"ko": "경복궁"
+},
+"톱카프 궁": {
+"title": "Topkapı Palace",
+"url": "https://en.wikipedia.org/wiki/Topkap%C4%B1_Palace",
+"rev": 1390399764,
+"ko": "톱카프 궁전"
+},
+"천수각": {
+"title": "Tenshu",
+"url": "https://en.wikipedia.org/wiki/Tenshu",
+"rev": 1380958136,
+"ko": "덴슈"
+},
+"총독 관저": {
+"title": "Governor's Palace",
+"url": "https://en.wikipedia.org/wiki/Governor%27s_Palace",
+"rev": 1354899244,
+"ko": ""
+},
+"별궁 뜰": {
+"title": "Folly",
+"url": "https://en.wikipedia.org/wiki/Folly",
+"rev": 1388375533,
+"ko": "폴리 (건축)"
+},
+"시청": {
+"title": "Town hall",
+"url": "https://en.wikipedia.org/wiki/Town_hall",
+"rev": 1373155069,
+"ko": "청사 (건축물)"
+},
+"길드 회관": {
+"title": "Guildhall",
+"url": "https://en.wikipedia.org/wiki/Guildhall",
+"rev": 1393408163,
+"ko": "길드홀"
+},
+"관아": {
+"title": "Yamen",
+"url": "https://en.wikipedia.org/wiki/Yamen",
+"rev": 1367832806,
+"ko": "관아"
+},
+"디완": {
+"title": "Divan",
+"url": "https://en.wikipedia.org/wiki/Divan",
+"rev": 1378235371,
+"ko": ""
+},
+"재판소": {
+"title": "Courthouse",
+"url": "https://en.wikipedia.org/wiki/Courthouse",
+"rev": 1376995835,
+"ko": "법원 청사"
+},
+"세관": {
+"title": "Custom house",
+"url": "https://en.wikipedia.org/wiki/Custom_house",
+"rev": 1324435038,
+"ko": ""
+},
+"화폐 주조소": {
+"title": "Mint (facility)",
+"url": "https://en.wikipedia.org/wiki/Mint_(facility)",
+"rev": 1388400734,
+"ko": "조폐국"
+},
+"감옥": {
+"title": "Prison",
+"url": "https://en.wikipedia.org/wiki/Prison",
+"rev": 1390277044,
+"ko": "교도소"
+},
+"별 모양 요새": {
+"title": "Bastion fort",
+"url": "https://en.wikipedia.org/wiki/Bastion_fort",
+"rev": 1390225975,
+"ko": "성형요새"
+},
+"해안 포대": {
+"title": "Coastal artillery",
+"url": "https://en.wikipedia.org/wiki/Coastal_artillery",
+"rev": 1391950192,
+"ko": "해안포"
+},
+"성문": {
+"title": "City gate",
+"url": "https://en.wikipedia.org/wiki/City_gate",
+"rev": 1384878654,
+"ko": "성문 (건축)"
+},
+"해자": {
+"title": "Moat",
+"url": "https://en.wikipedia.org/wiki/Moat",
+"rev": 1375081703,
+"ko": "해자"
+},
+"봉수대": {
+"title": "Beacon",
+"url": "https://en.wikipedia.org/wiki/Beacon",
+"rev": 1358604083,
+"ko": "비콘"
+},
+"망루": {
+"title": "Watchtower",
+"url": "https://en.wikipedia.org/wiki/Watchtower",
+"rev": 1373443340,
+"ko": "망루"
+},
+"항구 쇠사슬": {
+"title": "Boom (navigational barrier)",
+"url": "https://en.wikipedia.org/wiki/Boom_(navigational_barrier)",
+"rev": 1276112167,
+"ko": ""
+},
+"산성": {
+"title": "Korean fortress",
+"url": "https://en.wikipedia.org/wiki/Korean_fortress",
+"rev": 1357005444,
+"ko": ""
+},
+"지붕 시장": {
+"title": "Bazaar",
+"url": "https://en.wikipedia.org/wiki/Bazaar",
+"rev": 1381917564,
+"ko": "바자르"
+},
+"어시장": {
+"title": "Fish market",
+"url": "https://en.wikipedia.org/wiki/Fish_market",
+"rev": 1388826127,
+"ko": "어시장"
+},
+"물 위 시장": {
+"title": "Floating market",
+"url": "https://en.wikipedia.org/wiki/Floating_market",
+"rev": 1389035491,
+"ko": "수상시장"
+},
+"아케이드 시장": {
+"title": "Market hall",
+"url": "https://en.wikipedia.org/wiki/Market_hall",
+"rev": 1380984318,
+"ko": ""
+},
+"장날 장터": {
+"title": "Market town",
+"url": "https://en.wikipedia.org/wiki/Market_town",
+"rev": 1387906390,
+"ko": "시장도시"
+},
+"후추 창고 거리": {
+"title": "Warehouse",
+"url": "https://en.wikipedia.org/wiki/Warehouse",
+"rev": 1392523840,
+"ko": "창고"
+},
+"상관": {
+"title": "Trading post",
+"url": "https://en.wikipedia.org/wiki/Trading_post",
+"rev": 1391949147,
+"ko": ""
+},
+"한자 상관": {
+"title": "Kontor",
+"url": "https://en.wikipedia.org/wiki/Kontor",
+"rev": 1379083033,
+"ko": ""
+},
+"카라반사라이": {
+"title": "Caravanserai",
+"url": "https://en.wikipedia.org/wiki/Caravanserai",
+"rev": 1379148291,
+"ko": "캐러밴서라이"
+},
+"거래소": {
+"title": "Exchange (organized market)",
+"url": "https://en.wikipedia.org/wiki/Exchange_(organized_market)",
+"rev": 1392943721,
+"ko": "거래소"
+},
+"은행": {
+"title": "Bank",
+"url": "https://en.wikipedia.org/wiki/Bank",
+"rev": 1393259318,
+"ko": "은행"
+},
+"객주 집": {
+"title": "Inn",
+"url": "https://en.wikipedia.org/wiki/Inn",
+"rev": 1383672721,
+"ko": "여관"
+},
+"전당포": {
+"title": "Pawnbroker",
+"url": "https://en.wikipedia.org/wiki/Pawnbroker",
+"rev": 1384166875,
+"ko": "전당포"
+},
+"선술집": {
+"title": "Tavern",
+"url": "https://en.wikipedia.org/wiki/Tavern",
+"rev": 1392406792,
+"ko": "태번"
+},
+"찻집": {
+"title": "Teahouse",
+"url": "https://en.wikipedia.org/wiki/Teahouse",
+"rev": 1381389645,
+"ko": "찻집"
+},
+"커피집": {
+"title": "Coffeehouse",
+"url": "https://en.wikipedia.org/wiki/Coffeehouse",
+"rev": 1393311110,
+"ko": "카페"
+},
+"여관": {
+"title": "Ryokan",
+"url": "https://en.wikipedia.org/wiki/Ryokan",
+"rev": 1387465759,
+"ko": "료칸"
+},
+"빵집": {
+"title": "Bakery",
+"url": "https://en.wikipedia.org/wiki/Bakery",
+"rev": 1381546032,
+"ko": "베이커리"
+},
+"국밥집": {
+"title": "Jumak",
+"url": "https://en.wikipedia.org/wiki/Jumak",
+"rev": 1388678843,
+"ko": "주막"
+},
+"물레방아": {
+"title": "Watermill",
+"url": "https://en.wikipedia.org/wiki/Watermill",
+"rev": 1376990395,
+"ko": "물레방아"
+},
+"풍차": {
+"title": "Windmill",
+"url": "https://en.wikipedia.org/wiki/Windmill",
+"rev": 1393289089,
+"ko": "풍차"
+},
+"양조장": {
+"title": "Brewery",
+"url": "https://en.wikipedia.org/wiki/Brewery",
+"rev": 1391511353,
+"ko": "브루어리"
+},
+"포도주 저장고": {
+"title": "Wine cellar",
+"url": "https://en.wikipedia.org/wiki/Wine_cellar",
+"rev": 1374108044,
+"ko": "와인셀러"
+},
+"기름 짜는 집": {
+"title": "Olive oil extraction",
+"url": "https://en.wikipedia.org/wiki/Olive_oil_extraction",
+"rev": 1377871232,
+"ko": ""
+},
+"염전": {
+"title": "Salt evaporation pond",
+"url": "https://en.wikipedia.org/wiki/Salt_evaporation_pond",
+"rev": 1388881218,
+"ko": "염전"
+},
+"설탕 공장": {
+"title": "Sugar plantations in the Caribbean",
+"url": "https://en.wikipedia.org/wiki/Sugar_plantations_in_the_Caribbean",
+"rev": 1388497825,
+"ko": ""
+},
+"훈제장": {
+"title": "Smokehouse",
+"url": "https://en.wikipedia.org/wiki/Smokehouse",
+"rev": 1381483144,
+"ko": ""
+},
+"대장간": {
+"title": "Forge",
+"url": "https://en.wikipedia.org/wiki/Forge",
+"rev": 1378496581,
+"ko": "대장간"
+},
+"제철로": {
+"title": "Bloomery",
+"url": "https://en.wikipedia.org/wiki/Bloomery",
+"rev": 1388116590,
+"ko": ""
+},
+"종 주조소": {
+"title": "Bellfounding",
+"url": "https://en.wikipedia.org/wiki/Bellfounding",
+"rev": 1367981565,
+"ko": ""
+},
+"오름 가마": {
+"title": "Dragon kiln",
+"url": "https://en.wikipedia.org/wiki/Dragon_kiln",
+"rev": 1359959898,
+"ko": ""
+},
+"유리 공방": {
+"title": "Glassblowing",
+"url": "https://en.wikipedia.org/wiki/Glassblowing",
+"rev": 1392935628,
+"ko": "유리 세공"
+},
+"숯가마": {
+"title": "Charcoal pile",
+"url": "https://en.wikipedia.org/wiki/Charcoal_pile",
+"rev": 1367421750,
+"ko": ""
+},
+"석회 가마": {
+"title": "Lime kiln",
+"url": "https://en.wikipedia.org/wiki/Lime_kiln",
+"rev": 1376287785,
+"ko": ""
+},
+"직조 공방": {
+"title": "Weaving",
+"url": "https://en.wikipedia.org/wiki/Weaving",
+"rev": 1388331773,
+"ko": "직조"
+},
+"염색소": {
+"title": "Dyeing",
+"url": "https://en.wikipedia.org/wiki/Dyeing",
+"rev": 1386051038,
+"ko": "염색"
+},
+"무두질터": {
+"title": "Tanning (leather)",
+"url": "https://en.wikipedia.org/wiki/Tanning_(leather)",
+"rev": 1388481829,
+"ko": "무두질"
+},
+"인쇄소": {
+"title": "Printing press",
+"url": "https://en.wikipedia.org/wiki/Printing_press",
+"rev": 1389929880,
+"ko": "인쇄기"
+},
+"종이 공방": {
+"title": "Paper mill",
+"url": "https://en.wikipedia.org/wiki/Paper_mill",
+"rev": 1383969814,
+"ko": "제지소"
+},
+"시계방": {
+"title": "Clockmaker",
+"url": "https://en.wikipedia.org/wiki/Clockmaker",
+"rev": 1355621427,
+"ko": "시계사"
+},
+"악기 공방": {
+"title": "Luthier",
+"url": "https://en.wikipedia.org/wiki/Luthier",
+"rev": 1379781362,
+"ko": "루시어"
+},
+"가구 공방": {
+"title": "Cabinetry",
+"url": "https://en.wikipedia.org/wiki/Cabinetry",
+"rev": 1393435796,
+"ko": "장 (가구)"
+},
+"건선거": {
+"title": "Dry dock",
+"url": "https://en.wikipedia.org/wiki/Dry_dock",
+"rev": 1386104127,
+"ko": "건선거"
+},
+"선대": {
+"title": "Slipway",
+"url": "https://en.wikipedia.org/wiki/Slipway",
+"rev": 1373598868,
+"ko": "슬립웨이"
+},
+"아르세날레": {
+"title": "Venetian Arsenal",
+"url": "https://en.wikipedia.org/wiki/Venetian_Arsenal",
+"rev": 1378181946,
+"ko": "아르세날레 디 베네치아"
+},
+"밧줄 공장": {
+"title": "Ropewalk",
+"url": "https://en.wikipedia.org/wiki/Ropewalk",
+"rev": 1369483770,
+"ko": ""
+},
+"돛 다락": {
+"title": "Loft",
+"url": "https://en.wikipedia.org/wiki/Loft",
+"rev": 1391621199,
+"ko": "로프트 (건축)"
+},
+"목재 연못": {
+"title": "Log pond",
+"url": "https://en.wikipedia.org/wiki/Log_pond",
+"rev": 1308720858,
+"ko": ""
+},
+"돌부두": {
+"title": "Wharf",
+"url": "https://en.wikipedia.org/wiki/Wharf",
+"rev": 1386329175,
+"ko": "부두"
+},
+"잔교": {
+"title": "Pier",
+"url": "https://en.wikipedia.org/wiki/Pier",
+"rev": 1377030444,
+"ko": "돌제부두"
+},
+"방파제": {
+"title": "Breakwater (structure)",
+"url": "https://en.wikipedia.org/wiki/Breakwater_(structure)",
+"rev": 1368833238,
+"ko": "방파제"
+},
+"발바퀴 기중기": {
+"title": "Treadwheel crane",
+"url": "https://en.wikipedia.org/wiki/Treadwheel_crane",
+"rev": 1390248378,
+"ko": ""
+},
+"등대": {
+"title": "Lighthouse",
+"url": "https://en.wikipedia.org/wiki/Lighthouse",
+"rev": 1393447962,
+"ko": "등대"
+},
+"부표": {
+"title": "Buoy",
+"url": "https://en.wikipedia.org/wiki/Buoy",
+"rev": 1391085402,
+"ko": "부표"
+},
+"검역소": {
+"title": "Lazaretto",
+"url": "https://en.wikipedia.org/wiki/Lazaretto",
+"rev": 1341180442,
+"ko": ""
+},
+"물때 기둥": {
+"title": "Tide gauge",
+"url": "https://en.wikipedia.org/wiki/Tide_gauge",
+"rev": 1390661878,
+"ko": "검조기"
+},
+"대학": {
+"title": "University",
+"url": "https://en.wikipedia.org/wiki/University",
+"rev": 1393219856,
+"ko": "대학"
+},
+"서원": {
+"title": "Seowon",
+"url": "https://en.wikipedia.org/wiki/Seowon",
+"rev": 1388288243,
+"ko": "서원 (한국)"
+},
+"향교": {
+"title": "Hyanggyo",
+"url": "https://en.wikipedia.org/wiki/Hyanggyo",
+"rev": 1368024821,
+"ko": "향교"
+},
+"서당": {
+"title": "Seodang",
+"url": "https://en.wikipedia.org/wiki/Seodang",
+"rev": 1390251686,
+"ko": "서당"
+},
+"데라코야": {
+"title": "Terakoya",
+"url": "https://en.wikipedia.org/wiki/Terakoya",
+"rev": 1363574656,
+"ko": "데라코야"
+},
+"도서관": {
+"title": "Library",
+"url": "https://en.wikipedia.org/wiki/Library",
+"rev": 1392423702,
+"ko": "도서관"
+},
+"천문대": {
+"title": "Observatory",
+"url": "https://en.wikipedia.org/wiki/Observatory",
+"rev": 1388611114,
+"ko": "관측소"
+},
+"해부 극장": {
+"title": "Anatomical theatre",
+"url": "https://en.wikipedia.org/wiki/Anatomical_theatre",
+"rev": 1391219040,
+"ko": ""
+},
+"진기한 방": {
+"title": "Cabinet of curiosities",
+"url": "https://en.wikipedia.org/wiki/Cabinet_of_curiosities",
+"rev": 1391465287,
+"ko": "경이의 방"
+},
+"식물원": {
+"title": "Botanical garden",
+"url": "https://en.wikipedia.org/wiki/Botanical_garden",
+"rev": 1393266575,
+"ko": "식물원"
+},
+"극장": {
+"title": "Theater (structure)",
+"url": "https://en.wikipedia.org/wiki/Theater_(structure)",
+"rev": 1385705104,
+"ko": "극장"
+},
+"노 무대": {
+"title": "Noh",
+"url": "https://en.wikipedia.org/wiki/Noh",
+"rev": 1388922183,
+"ko": "노 (연극)"
+},
+"인형 극장": {
+"title": "Bunraku",
+"url": "https://en.wikipedia.org/wiki/Bunraku",
+"rev": 1391514261,
+"ko": "분라쿠"
+},
+"투우장": {
+"title": "Bullring",
+"url": "https://en.wikipedia.org/wiki/Bullring",
+"rev": 1393432344,
+"ko": "투우장"
+},
+"마상 시합장": {
+"title": "Jousting",
+"url": "https://en.wikipedia.org/wiki/Jousting",
+"rev": 1385096945,
+"ko": "마상창시합"
+},
+"우물": {
+"title": "Well",
+"url": "https://en.wikipedia.org/wiki/Well",
+"rev": 1389769455,
+"ko": "우물"
+},
+"분수": {
+"title": "Fountain",
+"url": "https://en.wikipedia.org/wiki/Fountain",
+"rev": 1393154600,
+"ko": "분수 (설비)"
+},
+"계단 우물": {
+"title": "Stepwell",
+"url": "https://en.wikipedia.org/wiki/Stepwell",
+"rev": 1389894227,
+"ko": "계단식 우물"
+},
+"수도교": {
+"title": "Aqueduct (bridge)",
+"url": "https://en.wikipedia.org/wiki/Aqueduct_(bridge)",
+"rev": 1379183137,
+"ko": "수도교"
+},
+"함맘": {
+"title": "Hammam",
+"url": "https://en.wikipedia.org/wiki/Hammam",
+"rev": 1393313794,
+"ko": "하맘"
+},
+"센토": {
+"title": "Sentō",
+"url": "https://en.wikipedia.org/wiki/Sent%C5%8D",
+"rev": 1393275170,
+"ko": "센토 (목욕탕)"
+},
+"빨래터": {
+"title": "Lavoir",
+"url": "https://en.wikipedia.org/wiki/Lavoir",
+"rev": 1304347516,
+"ko": ""
+},
+"하수로": {
+"title": "Sewerage",
+"url": "https://en.wikipedia.org/wiki/Sewerage",
+"rev": 1381849098,
+"ko": "하수도"
+},
+"병원": {
+"title": "Hospital",
+"url": "https://en.wikipedia.org/wiki/Hospital",
+"rev": 1388080319,
+"ko": "병원"
+},
+"비마리스탄": {
+"title": "Bimaristan",
+"url": "https://en.wikipedia.org/wiki/Bimaristan",
+"rev": 1391272780,
+"ko": ""
+},
+"나환자 집": {
+"title": "Leper colony",
+"url": "https://en.wikipedia.org/wiki/Leper_colony",
+"rev": 1389084780,
+"ko": "나환자촌"
+},
+"고아원": {
+"title": "Orphanage",
+"url": "https://en.wikipedia.org/wiki/Orphanage",
+"rev": 1392915307,
+"ko": "보육원"
+},
+"구빈원": {
+"title": "Almshouse",
+"url": "https://en.wikipedia.org/wiki/Almshouse",
+"rev": 1392734606,
+"ko": ""
+},
+"약방": {
+"title": "Apothecary",
+"url": "https://en.wikipedia.org/wiki/Apothecary",
+"rev": 1388479436,
+"ko": "약제사"
+},
+"공동 곳간": {
+"title": "Granary",
+"url": "https://en.wikipedia.org/wiki/Granary",
+"rev": 1377508764,
+"ko": "미곡창"
+},
+"묘지": {
+"title": "Cemetery",
+"url": "https://en.wikipedia.org/wiki/Cemetery",
+"rev": 1388840321,
+"ko": "묘지"
+},
+"돌다리": {
+"title": "Arch bridge",
+"url": "https://en.wikipedia.org/wiki/Arch_bridge",
+"rev": 1390088332,
+"ko": "홍예교"
+},
+"지붕 다리": {
+"title": "Covered bridge",
+"url": "https://en.wikipedia.org/wiki/Covered_bridge",
+"rev": 1381274761,
+"ko": ""
+},
+"구름다리": {
+"title": "Suspension bridge",
+"url": "https://en.wikipedia.org/wiki/Suspension_bridge",
+"rev": 1387969331,
+"ko": "현수교"
+},
+"돌 포장길": {
+"title": "Cobblestone",
+"url": "https://en.wikipedia.org/wiki/Cobblestone",
+"rev": 1373662624,
+"ko": "코블스톤"
+},
+"역참": {
+"title": "Yam (route)",
+"url": "https://en.wikipedia.org/wiki/Yam_(route)",
+"rev": 1350437755,
+"ko": "참치 (제도)"
+},
+"이정표": {
+"title": "Milestone",
+"url": "https://en.wikipedia.org/wiki/Milestone",
+"rev": 1392321394,
+"ko": "이정표"
+},
+"나루터": {
+"title": "Ferry",
+"url": "https://en.wikipedia.org/wiki/Ferry",
+"rev": 1393494889,
+"ko": "연락선"
+},
+"운하 갑문": {
+"title": "Lock (water navigation)",
+"url": "https://en.wikipedia.org/wiki/Lock_(water_navigation)",
+"rev": 1388512097,
+"ko": "갑문"
+},
+"이슬람 정원": {
+"title": "Islamic garden",
+"url": "https://en.wikipedia.org/wiki/Islamic_garden",
+"rev": 1390055895,
+"ko": "이슬람 정원"
+},
+"소쇄원 같은 별서": {
+"title": "Korean garden",
+"url": "https://en.wikipedia.org/wiki/Korean_garden",
+"rev": 1364967710,
+"ko": "한국의 정원"
+},
+"마른 산수 뜰": {
+"title": "Japanese dry garden",
+"url": "https://en.wikipedia.org/wiki/Japanese_dry_garden",
+"rev": 1388413171,
+"ko": "가레산스이"
+},
+"문인 정원": {
+"title": "Chinese garden",
+"url": "https://en.wikipedia.org/wiki/Chinese_garden",
+"rev": 1384114633,
+"ko": "중국 정원"
+},
+"이탈리아 정원": {
+"title": "Italian Renaissance garden",
+"url": "https://en.wikipedia.org/wiki/Italian_Renaissance_garden",
+"rev": 1378998060,
+"ko": "이탈리아식 르네상스 정원"
+},
+"약초원": {
+"title": "Physic garden",
+"url": "https://en.wikipedia.org/wiki/Physic_garden",
+"rev": 1354189092,
+"ko": "약초 재배원"
+},
+"오렌지 온실": {
+"title": "Orangery",
+"url": "https://en.wikipedia.org/wiki/Orangery",
+"rev": 1381023544,
+"ko": "오랑주리"
+},
+"정자": {
+"title": "Pavilion",
+"url": "https://en.wikipedia.org/wiki/Pavilion",
+"rev": 1348975308,
+"ko": "파빌리온"
+},
+"기둥과 보": {
+"title": "Post and lintel",
+"url": "https://en.wikipedia.org/wiki/Post_and_lintel",
+"rev": 1315965502,
+"ko": ""
+},
+"공포": {
+"title": "Dougong",
+"url": "https://en.wikipedia.org/wiki/Dougong",
+"rev": 1360228690,
+"ko": "두공"
+},
+"아치": {
+"title": "Arch",
+"url": "https://en.wikipedia.org/wiki/Arch",
+"rev": 1391194741,
+"ko": "아치"
+},
+"뾰족 아치": {
+"title": "Pointed arch",
+"url": "https://en.wikipedia.org/wiki/Pointed_arch",
+"rev": 1388261134,
+"ko": ""
+},
+"갈비 궁륭": {
+"title": "Rib vault",
+"url": "https://en.wikipedia.org/wiki/Rib_vault",
+"rev": 1382929688,
+"ko": "늑재 궁륭"
+},
+"돔": {
+"title": "Dome",
+"url": "https://en.wikipedia.org/wiki/Dome",
+"rev": 1391126514,
+"ko": "돔 (건축)"
+},
+"버팀 아치": {
+"title": "Flying buttress",
+"url": "https://en.wikipedia.org/wiki/Flying_buttress",
+"rev": 1390239179,
+"ko": "버팀도리"
+},
+"쪽매 이음": {
+"title": "Joinery",
+"url": "https://en.wikipedia.org/wiki/Joinery",
+"rev": 1391887146,
+"ko": ""
+},
+"기와지붕": {
+"title": "Imbrex and tegula",
+"url": "https://en.wikipedia.org/wiki/Imbrex_and_tegula",
+"rev": 1318438193,
+"ko": ""
+},
+"초가지붕": {
+"title": "Thatching",
+"url": "https://en.wikipedia.org/wiki/Thatching",
+"rev": 1381090106,
+"ko": "이엉"
+},
+"너와지붕": {
+"title": "Roof shingle",
+"url": "https://en.wikipedia.org/wiki/Roof_shingle",
+"rev": 1393207244,
+"ko": ""
+},
+"맞배지붕": {
+"title": "Gable roof",
+"url": "https://en.wikipedia.org/wiki/Gable_roof",
+"rev": 1325395602,
+"ko": "맞배지붕"
+},
+"팔작지붕": {
+"title": "East Asian hip-and-gable roof",
+"url": "https://en.wikipedia.org/wiki/East_Asian_hip-and-gable_roof",
+"rev": 1384385233,
+"ko": "팔작지붕"
+},
+"양파 돔": {
+"title": "Onion dome",
+"url": "https://en.wikipedia.org/wiki/Onion_dome",
+"rev": 1391411036,
+"ko": ""
+},
+"납 지붕": {
+"title": "Domestic roof construction",
+"url": "https://en.wikipedia.org/wiki/Domestic_roof_construction",
+"rev": 1392675569,
+"ko": ""
+},
+"옥상 마당": {
+"title": "Roof garden",
+"url": "https://en.wikipedia.org/wiki/Roof_garden",
+"rev": 1388374374,
+"ko": "옥상정원"
+},
+"단청": {
+"title": "Dancheong",
+"url": "https://en.wikipedia.org/wiki/Dancheong",
+"rev": 1372565979,
+"ko": "단청"
+},
+"스투코": {
+"title": "Stucco",
+"url": "https://en.wikipedia.org/wiki/Stucco",
+"rev": 1389993325,
+"ko": "스투코"
+},
+"모자이크": {
+"title": "Mosaic",
+"url": "https://en.wikipedia.org/wiki/Mosaic",
+"rev": 1392329848,
+"ko": "모자이크"
+},
+"벽화": {
+"title": "Fresco",
+"url": "https://en.wikipedia.org/wiki/Fresco",
+"rev": 1389963571,
+"ko": "프레스코"
+},
+"색유리 창": {
+"title": "Stained glass",
+"url": "https://en.wikipedia.org/wiki/Stained_glass",
+"rev": 1392812523,
+"ko": "스테인드글라스"
+},
+"벌집 천장": {
+"title": "Muqarnas",
+"url": "https://en.wikipedia.org/wiki/Muqarnas",
+"rev": 1384665126,
+"ko": "무카르나스"
+},
+"이즈니크 타일": {
+"title": "Iznik pottery",
+"url": "https://en.wikipedia.org/wiki/Iznik_pottery",
+"rev": 1392376738,
+"ko": ""
+},
+"가고일": {
+"title": "Gargoyle",
+"url": "https://en.wikipedia.org/wiki/Gargoyle",
+"rev": 1388863787,
+"ko": "이무깃돌"
+},
+"치미": {
+"title": "Chiwen",
+"url": "https://en.wikipedia.org/wiki/Chiwen",
+"rev": 1379560174,
+"ko": ""
+},
+"문장 새김": {
+"title": "Heraldry",
+"url": "https://en.wikipedia.org/wiki/Heraldry",
+"rev": 1392544458,
+"ko": "문장학"
+}
+},
+"정치": {
+"세습 왕국": {
+"title": "Hereditary monarchy",
+"url": "https://en.wikipedia.org/wiki/Hereditary_monarchy",
+"rev": 1386284104,
+"ko": "세습군주제"
+},
+"왕위 계승 다툼": {
+"title": "War of succession",
+"url": "https://en.wikipedia.org/wiki/War_of_succession",
+"rev": 1384558594,
+"ko": "왕위 계승 전쟁"
+},
+"섭정": {
+"title": "Regent",
+"url": "https://en.wikipedia.org/wiki/Regent",
+"rev": 1389251716,
+"ko": "섭정"
+},
+"대관식": {
+"title": "Coronation",
+"url": "https://en.wikipedia.org/wiki/Coronation",
+"rev": 1392145000,
+"ko": "대관식"
+},
+"천명": {
+"title": "Mandate of Heaven",
+"url": "https://en.wikipedia.org/wiki/Mandate_of_Heaven",
+"rev": 1385486522,
+"ko": "천명"
+},
+"왕권신수": {
+"title": "Divine right of kings",
+"url": "https://en.wikipedia.org/wiki/Divine_right_of_kings",
+"rev": 1392958506,
+"ko": "왕권신수설"
+},
+"선거로 뽑는 임금": {
+"title": "Elective monarchy",
+"url": "https://en.wikipedia.org/wiki/Elective_monarchy",
+"rev": 1393462216,
+"ko": "선거군주제"
+},
+"상인 공화국": {
+"title": "Maritime republics",
+"url": "https://en.wikipedia.org/wiki/Maritime_republics",
+"rev": 1388830455,
+"ko": "해양공화국"
+},
+"도제": {
+"title": "Doge of Venice",
+"url": "https://en.wikipedia.org/wiki/Doge_of_Venice",
+"rev": 1392690129,
+"ko": "베네치아 도제"
+},
+"자유 도시": {
+"title": "Free imperial city",
+"url": "https://en.wikipedia.org/wiki/Free_imperial_city",
+"rev": 1360718861,
+"ko": "자유제국도시"
+},
+"한자 동맹": {
+"title": "Hanseatic League",
+"url": "https://en.wikipedia.org/wiki/Hanseatic_League",
+"rev": 1393478694,
+"ko": "한자동맹"
+},
+"네덜란드 공화국": {
+"title": "Dutch Republic",
+"url": "https://en.wikipedia.org/wiki/Dutch_Republic",
+"rev": 1392040161,
+"ko": "네덜란드 공화국"
+},
+"도시 국가 킬와": {
+"title": "Kilwa Sultanate",
+"url": "https://en.wikipedia.org/wiki/Kilwa_Sultanate",
+"rev": 1376448338,
+"ko": "킬와 술탄국"
+},
+"자모린 나라": {
+"title": "Zamorin",
+"url": "https://en.wikipedia.org/wiki/Zamorin",
+"rev": 1391134129,
+"ko": ""
+},
+"오스만 제국": {
+"title": "Ottoman Empire",
+"url": "https://en.wikipedia.org/wiki/Ottoman_Empire",
+"rev": 1392794486,
+"ko": "오스만 제국"
+},
+"명나라": {
+"title": "Ming dynasty",
+"url": "https://en.wikipedia.org/wiki/Ming_dynasty",
+"rev": 1393182466,
+"ko": "명나라"
+},
+"무굴 제국": {
+"title": "Mughal Empire",
+"url": "https://en.wikipedia.org/wiki/Mughal_Empire",
+"rev": 1393050697,
+"ko": "무굴 제국"
+},
+"사파비 왕조": {
+"title": "Safavid Iran",
+"url": "https://en.wikipedia.org/wiki/Safavid_Iran",
+"rev": 1389303230,
+"ko": "사파비 제국"
+},
+"신성 로마 제국": {
+"title": "Holy Roman Empire",
+"url": "https://en.wikipedia.org/wiki/Holy_Roman_Empire",
+"rev": 1391256503,
+"ko": "신성 로마 제국"
+},
+"부왕령": {
+"title": "Viceroyalty",
+"url": "https://en.wikipedia.org/wiki/Viceroyalty",
+"rev": 1392488386,
+"ko": "부왕령"
+},
+"조공 질서": {
+"title": "Tributary system of China",
+"url": "https://en.wikipedia.org/wiki/Tributary_system_of_China",
+"rev": 1391085727,
+"ko": "책봉체제"
+},
+"봉토": {
+"title": "Fief",
+"url": "https://en.wikipedia.org/wiki/Fief",
+"rev": 1392833156,
+"ko": "봉읍"
+},
+"막부": {
+"title": "Shogun",
+"url": "https://en.wikipedia.org/wiki/Shogun",
+"rev": 1389315491,
+"ko": "쇼군"
+},
+"다이묘": {
+"title": "Daimyo",
+"url": "https://en.wikipedia.org/wiki/Daimyo",
+"rev": 1386750112,
+"ko": "다이묘"
+},
+"티마르": {
+"title": "Timar",
+"url": "https://en.wikipedia.org/wiki/Timar",
+"rev": 1391059462,
+"ko": ""
+},
+"기사단 나라": {
+"title": "State of the Teutonic Order",
+"url": "https://en.wikipedia.org/wiki/State_of_the_Teutonic_Order",
+"rev": 1392673961,
+"ko": "튜턴 기사단국"
+},
+"장원": {
+"title": "Manorialism",
+"url": "https://en.wikipedia.org/wiki/Manorialism",
+"rev": 1377096824,
+"ko": "장원 (봉건제)"
+},
+"대재상": {
+"title": "Grand vizier",
+"url": "https://en.wikipedia.org/wiki/Grand_vizier",
+"rev": 1393497082,
+"ko": "대와지르"
+},
+"시종장": {
+"title": "Chamberlain (office)",
+"url": "https://en.wikipedia.org/wiki/Chamberlain_(office)",
+"rev": 1389410086,
+"ko": "시종관"
+},
+"내관": {
+"title": "Eunuch",
+"url": "https://en.wikipedia.org/wiki/Eunuch",
+"rev": 1386452998,
+"ko": "환자 (역사)"
+},
+"궁정 화가": {
+"title": "Court painter",
+"url": "https://en.wikipedia.org/wiki/Court_painter",
+"rev": 1389717520,
+"ko": "궁정 화가"
+},
+"궁정 광대": {
+"title": "Jester",
+"url": "https://en.wikipedia.org/wiki/Jester",
+"rev": 1390191906,
+"ko": "궁정 광대"
+},
+"사관": {
+"title": "Official history",
+"url": "https://en.wikipedia.org/wiki/Official_history",
+"rev": 1388103587,
+"ko": "정사 (역사학)"
+},
+"왕실 천문관": {
+"title": "Astronomer Royal",
+"url": "https://en.wikipedia.org/wiki/Astronomer_Royal",
+"rev": 1383631518,
+"ko": "왕실천문관"
+},
+"과거 시험": {
+"title": "Imperial examination",
+"url": "https://en.wikipedia.org/wiki/Imperial_examination",
+"rev": 1393011427,
+"ko": "중국의 과거제"
+},
+"의정부": {
+"title": "Uijeongbu",
+"url": "https://en.wikipedia.org/wiki/Uijeongbu",
+"rev": 1390239941,
+"ko": "의정부시"
+},
+"육조": {
+"title": "Six Ministries of Joseon",
+"url": "https://en.wikipedia.org/wiki/Six_Ministries_of_Joseon",
+"rev": 1370099994,
+"ko": "육조"
+},
+"추밀원": {
+"title": "Privy council",
+"url": "https://en.wikipedia.org/wiki/Privy_council",
+"rev": 1339799470,
+"ko": "추밀원"
+},
+"재무관": {
+"title": "Exchequer",
+"url": "https://en.wikipedia.org/wiki/Exchequer",
+"rev": 1386586952,
+"ko": ""
+},
+"암행어사": {
+"title": "Secret royal inspector",
+"url": "https://en.wikipedia.org/wiki/Secret_royal_inspector",
+"rev": 1327153509,
+"ko": "암행어사"
+},
+"카디": {
+"title": "Qadi",
+"url": "https://en.wikipedia.org/wiki/Qadi",
+"rev": 1383193835,
+"ko": "카디"
+},
+"시장": {
+"title": "Mayor",
+"url": "https://en.wikipedia.org/wiki/Mayor",
+"rev": 1391774325,
+"ko": "시장 (행정가)"
+},
+"항만장": {
+"title": "Harbourmaster",
+"url": "https://en.wikipedia.org/wiki/Harbourmaster",
+"rev": 1392737793,
+"ko": ""
+},
+"세리": {
+"title": "Tax collector",
+"url": "https://en.wikipedia.org/wiki/Tax_collector",
+"rev": 1374176266,
+"ko": "세리 (직업)"
+},
+"성주": {
+"title": "Castellan",
+"url": "https://en.wikipedia.org/wiki/Castellan",
+"rev": 1372195290,
+"ko": "성주"
+},
+"이장": {
+"title": "Village head",
+"url": "https://en.wikipedia.org/wiki/Village_head",
+"rev": 1335243941,
+"ko": ""
+},
+"야경꾼": {
+"title": "Watchman (law enforcement)",
+"url": "https://en.wikipedia.org/wiki/Watchman_(law_enforcement)",
+"rev": 1378824648,
+"ko": ""
+},
+"공증인": {
+"title": "Notary public",
+"url": "https://en.wikipedia.org/wiki/Notary_public",
+"rev": 1389133549,
+"ko": "공증인"
+},
+"포고꾼": {
+"title": "Town crier",
+"url": "https://en.wikipedia.org/wiki/Town_crier",
+"rev": 1387938225,
+"ko": ""
+},
+"의회": {
+"title": "Parliament",
+"url": "https://en.wikipedia.org/wiki/Parliament",
+"rev": 1393189446,
+"ko": "의회"
+},
+"삼부회": {
+"title": "States-General",
+"url": "https://en.wikipedia.org/wiki/States-General",
+"rev": 1325499442,
+"ko": ""
+},
+"코르테스": {
+"title": "Cortes Generales",
+"url": "https://en.wikipedia.org/wiki/Cortes_Generales",
+"rev": 1393022318,
+"ko": "스페인 의회"
+},
+"리크스다그": {
+"title": "Riksdag of the Estates",
+"url": "https://en.wikipedia.org/wiki/Riksdag_of_the_Estates",
+"rev": 1375694263,
+"ko": "신분제 의회 (스웨덴)"
+},
+"대평의회": {
+"title": "Great Council of Venice",
+"url": "https://en.wikipedia.org/wiki/Great_Council_of_Venice",
+"rev": 1377622978,
+"ko": ""
+},
+"마을 모임": {
+"title": "Town meeting",
+"url": "https://en.wikipedia.org/wiki/Town_meeting",
+"rev": 1386769685,
+"ko": "타운 미팅"
+},
+"향약": {
+"title": "Hyangyak",
+"url": "https://en.wikipedia.org/wiki/Hyangyak",
+"rev": 1327152269,
+"ko": "향약"
+},
+"슈라": {
+"title": "Shura",
+"url": "https://en.wikipedia.org/wiki/Shura",
+"rev": 1391887217,
+"ko": "슈라"
+},
+"청원": {
+"title": "Petition",
+"url": "https://en.wikipedia.org/wiki/Petition",
+"rev": 1392848799,
+"ko": "청원"
+},
+"투표": {
+"title": "Voting",
+"url": "https://en.wikipedia.org/wiki/Voting",
+"rev": 1391618946,
+"ko": "투표"
+},
+"제비뽑기": {
+"title": "Sortition",
+"url": "https://en.wikipedia.org/wiki/Sortition",
+"rev": 1393009749,
+"ko": "추첨"
+},
+"벽보": {
+"title": "Big-character poster",
+"url": "https://en.wikipedia.org/wiki/Big-character_poster",
+"rev": 1392238412,
+"ko": "대자보"
+},
+"소책자": {
+"title": "Pamphlet",
+"url": "https://en.wikipedia.org/wiki/Pamphlet",
+"rev": 1391417726,
+"ko": "팸플릿"
+},
+"민란": {
+"title": "List of peasant revolts",
+"url": "https://en.wikipedia.org/wiki/List_of_peasant_revolts",
+"rev": 1392913048,
+"ko": ""
+},
+"파업": {
+"title": "Strike action",
+"url": "https://en.wikipedia.org/wiki/Strike_action",
+"rev": 1392832131,
+"ko": "파업"
+},
+"법전": {
+"title": "Code of law",
+"url": "https://en.wikipedia.org/wiki/Code_of_law",
+"rev": 1380659314,
+"ko": "법전"
+},
+"경국대전": {
+"title": "Kyŏngguk taejŏn",
+"url": "https://en.wikipedia.org/wiki/Ky%C5%8Fngguk_taej%C5%8Fn",
+"rev": 1343037325,
+"ko": "경국대전"
+},
+"카눈": {
+"title": "Qanun (law)",
+"url": "https://en.wikipedia.org/wiki/Qanun_(law)",
+"rev": 1386091837,
+"ko": ""
+},
+"관습법": {
+"title": "Customary law",
+"url": "https://en.wikipedia.org/wiki/Customary_law",
+"rev": 1384709473,
+"ko": "관습법"
+},
+"바다의 법": {
+"title": "Maritime law",
+"url": "https://en.wikipedia.org/wiki/Maritime_law",
+"rev": 1389459629,
+"ko": "해사법"
+},
+"헌장": {
+"title": "Charter",
+"url": "https://en.wikipedia.org/wiki/Charter",
+"rev": 1370349879,
+"ko": "헌장"
+},
+"특허장": {
+"title": "Letters patent",
+"url": "https://en.wikipedia.org/wiki/Letters_patent",
+"rev": 1389055415,
+"ko": "특허증"
+},
+"해적 규약": {
+"title": "Pirate code",
+"url": "https://en.wikipedia.org/wiki/Pirate_code",
+"rev": 1388163405,
+"ko": ""
+},
+"배심": {
+"title": "Jury",
+"url": "https://en.wikipedia.org/wiki/Jury",
+"rev": 1393305764,
+"ko": ""
+},
+"결투 재판": {
+"title": "Trial by combat",
+"url": "https://en.wikipedia.org/wiki/Trial_by_combat",
+"rev": 1377679523,
+"ko": "결투 재판"
+},
+"벌금": {
+"title": "Fine (penalty)",
+"url": "https://en.wikipedia.org/wiki/Fine_(penalty)",
+"rev": 1340386553,
+"ko": "벌금"
+},
+"형틀": {
+"title": "Pillory",
+"url": "https://en.wikipedia.org/wiki/Pillory",
+"rev": 1371984510,
+"ko": "필러리"
+},
+"추방": {
+"title": "Exile",
+"url": "https://en.wikipedia.org/wiki/Exile",
+"rev": 1392811893,
+"ko": "망명"
+},
+"사면": {
+"title": "Pardon",
+"url": "https://en.wikipedia.org/wiki/Pardon",
+"rev": 1391377360,
+"ko": "사면"
+},
+"갤리 노역": {
+"title": "Galley slave",
+"url": "https://en.wikipedia.org/wiki/Galley_slave",
+"rev": 1387055006,
+"ko": ""
+},
+"증인 서약": {
+"title": "Oath",
+"url": "https://en.wikipedia.org/wiki/Oath",
+"rev": 1386468740,
+"ko": "선서"
+},
+"관세": {
+"title": "Tariff",
+"url": "https://en.wikipedia.org/wiki/Tariff",
+"rev": 1393074542,
+"ko": "관세"
+},
+"통행세": {
+"title": "Toll road",
+"url": "https://en.wikipedia.org/wiki/Toll_road",
+"rev": 1391505817,
+"ko": "유료도로"
+},
+"십일조": {
+"title": "Tithe",
+"url": "https://en.wikipedia.org/wiki/Tithe",
+"rev": 1392505301,
+"ko": "십일조"
+},
+"토지세": {
+"title": "Land value tax",
+"url": "https://en.wikipedia.org/wiki/Land_value_tax",
+"rev": 1391015199,
+"ko": "토지가치세"
+},
+"소금세": {
+"title": "Gabelle",
+"url": "https://en.wikipedia.org/wiki/Gabelle",
+"rev": 1391687693,
+"ko": ""
+},
+"창문세": {
+"title": "Window tax",
+"url": "https://en.wikipedia.org/wiki/Window_tax",
+"rev": 1383256370,
+"ko": "창문세"
+},
+"공물": {
+"title": "Tribute",
+"url": "https://en.wikipedia.org/wiki/Tribute",
+"rev": 1365805894,
+"ko": "조공"
+},
+"금화 두카트": {
+"title": "Ducat",
+"url": "https://en.wikipedia.org/wiki/Ducat",
+"rev": 1365835461,
+"ko": "두카트"
+},
+"은화 여덟 조각": {
+"title": "Spanish dollar",
+"url": "https://en.wikipedia.org/wiki/Spanish_dollar",
+"rev": 1393005635,
+"ko": "스페인 달러"
+},
+"나라 채권": {
+"title": "Government bond",
+"url": "https://en.wikipedia.org/wiki/Government_bond",
+"rev": 1392829610,
+"ko": "국채"
+},
+"어음": {
+"title": "Negotiable instrument",
+"url": "https://en.wikipedia.org/wiki/Negotiable_instrument",
+"rev": 1383133683,
+"ko": "유통증권"
+},
+"물가 혁명": {
+"title": "Price revolution",
+"url": "https://en.wikipedia.org/wiki/Price_revolution",
+"rev": 1385491130,
+"ko": "가격 혁명"
+},
+"독점권": {
+"title": "Monopoly",
+"url": "https://en.wikipedia.org/wiki/Monopoly",
+"rev": 1384603956,
+"ko": "독점"
+},
+"환전상": {
+"title": "Money changer",
+"url": "https://en.wikipedia.org/wiki/Money_changer",
+"rev": 1332126104,
+"ko": ""
+},
+"인구 조사": {
+"title": "Census",
+"url": "https://en.wikipedia.org/wiki/Census",
+"rev": 1393179480,
+"ko": "인구 조사"
+},
+"호적": {
+"title": "Hukou",
+"url": "https://en.wikipedia.org/wiki/Hukou",
+"rev": 1390462682,
+"ko": "후커우 제도"
+},
+"부역": {
+"title": "Corvée",
+"url": "https://en.wikipedia.org/wiki/Corv%C3%A9e",
+"rev": 1378686316,
+"ko": "부역 (노동)"
+},
+"빈민 구제": {
+"title": "Poor relief in England",
+"url": "https://en.wikipedia.org/wiki/Poor_relief_in_England",
+"rev": 1393459235,
+"ko": ""
+},
+"나눔 곳간": {
+"title": "Buffer stock scheme",
+"url": "https://en.wikipedia.org/wiki/Buffer_stock_scheme",
+"rev": 1386034382,
+"ko": ""
+},
+"도량형 통일": {
+"title": "Unit of measurement",
+"url": "https://en.wikipedia.org/wiki/Unit_of_measurement",
+"rev": 1393009873,
+"ko": "측정 단위"
+},
+"우편": {
+"title": "Mail",
+"url": "https://en.wikipedia.org/wiki/Mail",
+"rev": 1391924030,
+"ko": "우편"
+},
+"신분 제도": {
+"title": "Social class",
+"url": "https://en.wikipedia.org/wiki/Social_class",
+"rev": 1392721380,
+"ko": "사회 계급"
+},
+"대사": {
+"title": "Ambassador",
+"url": "https://en.wikipedia.org/wiki/Ambassador",
+"rev": 1390063609,
+"ko": "대사 (외교관)"
+},
+"통신사": {
+"title": "Joseon missions to Japan",
+"url": "https://en.wikipedia.org/wiki/Joseon_missions_to_Japan",
+"rev": 1373710933,
+"ko": "조선 통신사"
+},
+"연행사": {
+"title": "Joseon missions to China",
+"url": "https://en.wikipedia.org/wiki/Joseon_missions_to_China",
+"rev": 1390384956,
+"ko": "연행사"
+},
+"신임장": {
+"title": "Letter of credence",
+"url": "https://en.wikipedia.org/wiki/Letter_of_credence",
+"rev": 1382039086,
+"ko": "신임장"
+},
+"통역": {
+"title": "Dragoman",
+"url": "https://en.wikipedia.org/wiki/Dragoman",
+"rev": 1378542830,
+"ko": ""
+},
+"선물 외교": {
+"title": "Diplomatic gift",
+"url": "https://en.wikipedia.org/wiki/Diplomatic_gift",
+"rev": 1383671126,
+"ko": ""
+},
+"왕실 혼인": {
+"title": "Royal intermarriage",
+"url": "https://en.wikipedia.org/wiki/Royal_intermarriage",
+"rev": 1384413260,
+"ko": ""
+},
+"인질": {
+"title": "Hostage",
+"url": "https://en.wikipedia.org/wiki/Hostage",
+"rev": 1392568667,
+"ko": "볼모"
+},
+"조약": {
+"title": "Treaty",
+"url": "https://en.wikipedia.org/wiki/Treaty",
+"rev": 1391506565,
+"ko": "조약"
+},
+"휴전": {
+"title": "Ceasefire",
+"url": "https://en.wikipedia.org/wiki/Ceasefire",
+"rev": 1393075629,
+"ko": "정전 (군사)"
+},
+"토르데시야스 조약": {
+"title": "Treaty of Tordesillas",
+"url": "https://en.wikipedia.org/wiki/Treaty_of_Tordesillas",
+"rev": 1385163437,
+"ko": "토르데시야스 조약"
+},
+"통상 특권": {
+"title": "Capitulations of the Ottoman Empire",
+"url": "https://en.wikipedia.org/wiki/Capitulations_of_the_Ottoman_Empire",
+"rev": 1383909104,
+"ko": ""
+},
+"동맹": {
+"title": "Alliance",
+"url": "https://en.wikipedia.org/wiki/Alliance",
+"rev": 1380857806,
+"ko": "동맹"
+},
+"중립": {
+"title": "Neutral country",
+"url": "https://en.wikipedia.org/wiki/Neutral_country",
+"rev": 1392750657,
+"ko": "중립국"
+},
+"바다 허가 도장": {
+"title": "Red Seal ships",
+"url": "https://en.wikipedia.org/wiki/Red_Seal_ships",
+"rev": 1373670982,
+"ko": "슈인센"
+},
+"감합 무역": {
+"title": "Wokou",
+"url": "https://en.wikipedia.org/wiki/Wokou",
+"rev": 1389137436,
+"ko": "왜구"
+},
+"사략선": {
+"title": "Privateer",
+"url": "https://en.wikipedia.org/wiki/Privateer",
+"rev": 1391822109,
+"ko": "사략"
+},
+"봉쇄": {
+"title": "Blockade",
+"url": "https://en.wikipedia.org/wiki/Blockade",
+"rev": 1386316129,
+"ko": "봉쇄"
+},
+"해금령": {
+"title": "Haijin",
+"url": "https://en.wikipedia.org/wiki/Haijin",
+"rev": 1383338910,
+"ko": "해금정책"
+},
+"왜관": {
+"title": "Waegwan",
+"url": "https://en.wikipedia.org/wiki/Waegwan",
+"rev": 1377160517,
+"ko": "왜관읍"
+},
+"상관 섬 데지마": {
+"title": "Dejima",
+"url": "https://en.wikipedia.org/wiki/Dejima",
+"rev": 1392356628,
+"ko": "데지마"
+},
+"난파 구조 약속": {
+"title": "Marine salvage",
+"url": "https://en.wikipedia.org/wiki/Marine_salvage",
+"rev": 1384409424,
+"ko": ""
+},
+"어업권 다툼": {
+"title": "Cod Wars",
+"url": "https://en.wikipedia.org/wiki/Cod_Wars",
+"rev": 1391319792,
+"ko": "대구 전쟁"
+},
+"상비군": {
+"title": "Standing army",
+"url": "https://en.wikipedia.org/wiki/Standing_army",
+"rev": 1387916332,
+"ko": "상비군"
+},
+"예니체리": {
+"title": "Janissary",
+"url": "https://en.wikipedia.org/wiki/Janissary",
+"rev": 1392065054,
+"ko": "예니체리"
+},
+"테르시오": {
+"title": "Tercio",
+"url": "https://en.wikipedia.org/wiki/Tercio",
+"rev": 1392807566,
+"ko": "테르시오"
+},
+"용병": {
+"title": "Mercenary",
+"url": "https://en.wikipedia.org/wiki/Mercenary",
+"rev": 1386952127,
+"ko": "용병"
+},
+"민병": {
+"title": "Militia",
+"url": "https://en.wikipedia.org/wiki/Militia",
+"rev": 1392497975,
+"ko": "민병"
+},
+"수군": {
+"title": "Joseon Navy",
+"url": "https://en.wikipedia.org/wiki/Joseon_Navy",
+"rev": 1378418473,
+"ko": "조선 수군"
+},
+"무적함대": {
+"title": "Spanish Armada",
+"url": "https://en.wikipedia.org/wiki/Spanish_Armada",
+"rev": 1393427633,
+"ko": "무적함대"
+},
+"기병": {
+"title": "Cavalry",
+"url": "https://en.wikipedia.org/wiki/Cavalry",
+"rev": 1391907349,
+"ko": "기병"
+},
+"보급": {
+"title": "Military logistics",
+"url": "https://en.wikipedia.org/wiki/Military_logistics",
+"rev": 1391718790,
+"ko": "군수 (군사)"
+},
+"군율": {
+"title": "Military discipline",
+"url": "https://en.wikipedia.org/wiki/Military_discipline",
+"rev": 1304516559,
+"ko": "군율"
+},
+"포로 교환": {
+"title": "Prisoner exchange",
+"url": "https://en.wikipedia.org/wiki/Prisoner_exchange",
+"rev": 1386863160,
+"ko": "포로 교환"
+},
+"정찰": {
+"title": "Reconnaissance",
+"url": "https://en.wikipedia.org/wiki/Reconnaissance",
+"rev": 1387100805,
+"ko": "수색정찰"
+},
+"암호": {
+"title": "History of cryptography",
+"url": "https://en.wikipedia.org/wiki/History_of_cryptography",
+"rev": 1392644312,
+"ko": "암호학사"
+},
+"군기": {
+"title": "War flag",
+"url": "https://en.wikipedia.org/wiki/War_flag",
+"rev": 1393371047,
+"ko": "전쟁기"
+},
+"봉화": {
+"title": "Beacon",
+"url": "https://en.wikipedia.org/wiki/Beacon",
+"rev": 1358604083,
+"ko": "비콘"
+},
+"군의관": {
+"title": "Military medicine",
+"url": "https://en.wikipedia.org/wiki/Military_medicine",
+"rev": 1375978683,
+"ko": "군진의학"
+},
+"국기": {
+"title": "Flag",
+"url": "https://en.wikipedia.org/wiki/Flag",
+"rev": 1386238867,
+"ko": "기 (상징)"
+},
+"문장": {
+"title": "Coat of arms",
+"url": "https://en.wikipedia.org/wiki/Coat_of_arms",
+"rev": 1390132629,
+"ko": "문장 (상징)"
+},
+"옥새": {
+"title": "Seal (emblem)",
+"url": "https://en.wikipedia.org/wiki/Seal_(emblem)",
+"rev": 1389756733,
+"ko": "도장"
+},
+"왕관": {
+"title": "Crown",
+"url": "https://en.wikipedia.org/wiki/Crown",
+"rev": 1392869160,
+"ko": "관 (쓰개)"
+},
+"의장 행렬": {
+"title": "Royal entry",
+"url": "https://en.wikipedia.org/wiki/Royal_entry",
+"rev": 1383995063,
+"ko": ""
+},
+"기념 주화": {
+"title": "Commemorative coin",
+"url": "https://en.wikipedia.org/wiki/Commemorative_coin",
+"rev": 1387260738,
+"ko": "기념주화"
+},
+"연호": {
+"title": "Regnal year",
+"url": "https://en.wikipedia.org/wiki/Regnal_year",
+"rev": 1391021481,
+"ko": "재위 연호"
+},
+"국가 노래": {
+"title": "Anthem",
+"url": "https://en.wikipedia.org/wiki/Anthem",
+"rev": 1390396562,
+"ko": "앤섬"
+}
+},
+"문화": {
+"사육제": {
+"title": "Carnival",
+"url": "https://en.wikipedia.org/wiki/Carnival",
+"rev": 1393225423,
+"ko": "사육제"
+},
+"베네치아 가면": {
+"title": "Carnival of Venice",
+"url": "https://en.wikipedia.org/wiki/Carnival_of_Venice",
+"rev": 1383679555,
+"ko": "베네치아 사육제"
+},
+"한여름 밤 불": {
+"title": "Midsummer",
+"url": "https://en.wikipedia.org/wiki/Midsummer",
+"rev": 1390649571,
+"ko": "하지제"
+},
+"성 요한의 밤": {
+"title": "Saint John's Eve",
+"url": "https://en.wikipedia.org/wiki/Saint_John%27s_Eve",
+"rev": 1391204523,
+"ko": ""
+},
+"추수 잔치": {
+"title": "Harvest festival",
+"url": "https://en.wikipedia.org/wiki/Harvest_festival",
+"rev": 1391644026,
+"ko": "수확제"
+},
+"오월 기둥": {
+"title": "Maypole",
+"url": "https://en.wikipedia.org/wiki/Maypole",
+"rev": 1392835924,
+"ko": ""
+},
+"바다와의 혼례": {
+"title": "Marriage of the Sea ceremony",
+"url": "https://en.wikipedia.org/wiki/Marriage_of_the_Sea_ceremony",
+"rev": 1354836520,
+"ko": "바다와의 결혼식"
+},
+"성탄 장터": {
+"title": "Christmas market",
+"url": "https://en.wikipedia.org/wiki/Christmas_market",
+"rev": 1391840595,
+"ko": "크리스마스 마켓"
+},
+"단오": {
+"title": "Dano (festival)",
+"url": "https://en.wikipedia.org/wiki/Dano_(festival)",
+"rev": 1390874659,
+"ko": "단오 (한국)"
+},
+"추석": {
+"title": "Chuseok",
+"url": "https://en.wikipedia.org/wiki/Chuseok",
+"rev": 1392395625,
+"ko": "추석"
+},
+"설": {
+"title": "Korean New Year",
+"url": "https://en.wikipedia.org/wiki/Korean_New_Year",
+"rev": 1391532750,
+"ko": "설날 (한국)"
+},
+"용선 겨루기": {
+"title": "Dragon Boat Festival",
+"url": "https://en.wikipedia.org/wiki/Dragon_Boat_Festival",
+"rev": 1390004581,
+"ko": "단오"
+},
+"등불 잔치": {
+"title": "Lantern Festival",
+"url": "https://en.wikipedia.org/wiki/Lantern_Festival",
+"rev": 1389146900,
+"ko": "원소절"
+},
+"중추절": {
+"title": "Mid-Autumn Festival",
+"url": "https://en.wikipedia.org/wiki/Mid-Autumn_Festival",
+"rev": 1389094156,
+"ko": "중추절"
+},
+"오봉": {
+"title": "Obon",
+"url": "https://en.wikipedia.org/wiki/Obon",
+"rev": 1389265666,
+"ko": "오본"
+},
+"마쓰리": {
+"title": "Japanese festivals",
+"url": "https://en.wikipedia.org/wiki/Japanese_festivals",
+"rev": 1381234589,
+"ko": ""
+},
+"연등회": {
+"title": "Yeondeunghoe",
+"url": "https://en.wikipedia.org/wiki/Yeondeunghoe",
+"rev": 1389784626,
+"ko": "연등회"
+},
+"이드": {
+"title": "Eid al-Fitr",
+"url": "https://en.wikipedia.org/wiki/Eid_al-Fitr",
+"rev": 1393276674,
+"ko": "이드 알피트르"
+},
+"노루즈": {
+"title": "Nowruz",
+"url": "https://en.wikipedia.org/wiki/Nowruz",
+"rev": 1391418093,
+"ko": "노루즈"
+},
+"오남": {
+"title": "Onam",
+"url": "https://en.wikipedia.org/wiki/Onam",
+"rev": 1393347221,
+"ko": ""
+},
+"디왈리": {
+"title": "Diwali",
+"url": "https://en.wikipedia.org/wiki/Diwali",
+"rev": 1392942187,
+"ko": "디왈리"
+},
+"홀리": {
+"title": "Holi",
+"url": "https://en.wikipedia.org/wiki/Holi",
+"rev": 1391711943,
+"ko": "홀리"
+},
+"뱀배 겨루기": {
+"title": "Vallam kali",
+"url": "https://en.wikipedia.org/wiki/Vallam_kali",
+"rev": 1390932476,
+"ko": ""
+},
+"예언자 탄신": {
+"title": "Mawlid",
+"url": "https://en.wikipedia.org/wiki/Mawlid",
+"rev": 1393341375,
+"ko": "마울리드"
+},
+"튤립 시대 잔치": {
+"title": "Tulip Period",
+"url": "https://en.wikipedia.org/wiki/Tulip_Period",
+"rev": 1389591745,
+"ko": "튤립 시대"
+},
+"망자의 날": {
+"title": "Day of the Dead",
+"url": "https://en.wikipedia.org/wiki/Day_of_the_Dead",
+"rev": 1385214009,
+"ko": "망자의 날"
+},
+"새 불 의식": {
+"title": "New Fire ceremony",
+"url": "https://en.wikipedia.org/wiki/New_Fire_ceremony",
+"rev": 1367508736,
+"ko": ""
+},
+"인티 라이미": {
+"title": "Inti Raymi",
+"url": "https://en.wikipedia.org/wiki/Inti_Raymi",
+"rev": 1391422955,
+"ko": "인티 라이미"
+},
+"마울리디 라무": {
+"title": "Lamu",
+"url": "https://en.wikipedia.org/wiki/Lamu",
+"rev": 1387590369,
+"ko": "라무"
+},
+"가면 잔치": {
+"title": "Traditional African masks",
+"url": "https://en.wikipedia.org/wiki/Traditional_African_masks",
+"rev": 1390375038,
+"ko": "아프리카의 전통 가면"
+},
+"감자 심는 날": {
+"title": "Pachamama",
+"url": "https://en.wikipedia.org/wiki/Pachamama",
+"rev": 1391808321,
+"ko": "파차마마"
+},
+"사육제 북": {
+"title": "Samba",
+"url": "https://en.wikipedia.org/wiki/Samba",
+"rev": 1392872506,
+"ko": "삼바"
+},
+"뱃노래": {
+"title": "Sea shanty",
+"url": "https://en.wikipedia.org/wiki/Sea_shanty",
+"rev": 1391930761,
+"ko": "뱃노래"
+},
+"판소리": {
+"title": "Pansori",
+"url": "https://en.wikipedia.org/wiki/Pansori",
+"rev": 1390266569,
+"ko": "판소리"
+},
+"농요": {
+"title": "Work song",
+"url": "https://en.wikipedia.org/wiki/Work_song",
+"rev": 1390850815,
+"ko": "노동요"
+},
+"서사시 노래": {
+"title": "Epic poetry",
+"url": "https://en.wikipedia.org/wiki/Epic_poetry",
+"rev": 1392746439,
+"ko": "서사시"
+},
+"마드리갈": {
+"title": "Madrigal",
+"url": "https://en.wikipedia.org/wiki/Madrigal",
+"rev": 1379334704,
+"ko": "마드리갈"
+},
+"자장가": {
+"title": "Lullaby",
+"url": "https://en.wikipedia.org/wiki/Lullaby",
+"rev": 1391095561,
+"ko": "자장가"
+},
+"부르는 기도": {
+"title": "Adhan",
+"url": "https://en.wikipedia.org/wiki/Adhan",
+"rev": 1391545419,
+"ko": "아잔"
+},
+"아리랑": {
+"title": "Arirang",
+"url": "https://en.wikipedia.org/wiki/Arirang",
+"rev": 1390386783,
+"ko": "아리랑"
+},
+"류트": {
+"title": "Lute",
+"url": "https://en.wikipedia.org/wiki/Lute",
+"rev": 1389415966,
+"ko": "류트"
+},
+"거문고": {
+"title": "Geomungo",
+"url": "https://en.wikipedia.org/wiki/Geomungo",
+"rev": 1373794387,
+"ko": "거문고"
+},
+"가야금": {
+"title": "Gayageum",
+"url": "https://en.wikipedia.org/wiki/Gayageum",
+"rev": 1389048247,
+"ko": "가야금"
+},
+"우드": {
+"title": "Oud",
+"url": "https://en.wikipedia.org/wiki/Oud",
+"rev": 1392943756,
+"ko": "우드 (악기)"
+},
+"비파": {
+"title": "Pipa",
+"url": "https://en.wikipedia.org/wiki/Pipa",
+"rev": 1374678219,
+"ko": "비파 (악기)"
+},
+"샤미센": {
+"title": "Shamisen",
+"url": "https://en.wikipedia.org/wiki/Shamisen",
+"rev": 1387509868,
+"ko": "샤미센"
+},
+"비올": {
+"title": "Viol",
+"url": "https://en.wikipedia.org/wiki/Viol",
+"rev": 1393004993,
+"ko": "비올족"
+},
+"고쟁": {
+"title": "Guzheng",
+"url": "https://en.wikipedia.org/wiki/Guzheng",
+"rev": 1386013113,
+"ko": "쟁"
+},
+"시타르": {
+"title": "Sitar",
+"url": "https://en.wikipedia.org/wiki/Sitar",
+"rev": 1393342504,
+"ko": "시타르"
+},
+"하프": {
+"title": "Harp",
+"url": "https://en.wikipedia.org/wiki/Harp",
+"rev": 1389252227,
+"ko": "하프"
+},
+"백파이프": {
+"title": "Bagpipes",
+"url": "https://en.wikipedia.org/wiki/Bagpipes",
+"rev": 1393240178,
+"ko": "백파이프"
+},
+"대금": {
+"title": "Daegeum",
+"url": "https://en.wikipedia.org/wiki/Daegeum",
+"rev": 1389568008,
+"ko": "대금"
+},
+"샤쿠하치": {
+"title": "Shakuhachi",
+"url": "https://en.wikipedia.org/wiki/Shakuhachi",
+"rev": 1390948298,
+"ko": "샤쿠하치"
+},
+"네이": {
+"title": "Ney",
+"url": "https://en.wikipedia.org/wiki/Ney",
+"rev": 1392517662,
+"ko": "나이 (악기)"
+},
+"장구": {
+"title": "Janggu",
+"url": "https://en.wikipedia.org/wiki/Janggu",
+"rev": 1369980433,
+"ko": "장구"
+},
+"음비라": {
+"title": "Mbira",
+"url": "https://en.wikipedia.org/wiki/Mbira",
+"rev": 1388408256,
+"ko": "음비라"
+},
+"가믈란": {
+"title": "Gamelan",
+"url": "https://en.wikipedia.org/wiki/Gamelan",
+"rev": 1391480568,
+"ko": "가믈란"
+},
+"다프": {
+"title": "Daf",
+"url": "https://en.wikipedia.org/wiki/Daf",
+"rev": 1393124793,
+"ko": "다프 (악기)"
+},
+"나팔 조개": {
+"title": "Conch (instrument)",
+"url": "https://en.wikipedia.org/wiki/Conch_(instrument)",
+"rev": 1379514740,
+"ko": ""
+},
+"종 연주": {
+"title": "Carillon",
+"url": "https://en.wikipedia.org/wiki/Carillon",
+"rev": 1390471039,
+"ko": "카리용"
+},
+"강강술래": {
+"title": "Ganggangsullae",
+"url": "https://en.wikipedia.org/wiki/Ganggangsullae",
+"rev": 1393479093,
+"ko": "강강술래"
+},
+"오월 춤": {
+"title": "Morris dance",
+"url": "https://en.wikipedia.org/wiki/Morris_dance",
+"rev": 1392027926,
+"ko": ""
+},
+"둥근 사슬 춤": {
+"title": "Circle dance",
+"url": "https://en.wikipedia.org/wiki/Circle_dance",
+"rev": 1390714610,
+"ko": ""
+},
+"본오도리": {
+"title": "Obon",
+"url": "https://en.wikipedia.org/wiki/Obon",
+"rev": 1389265666,
+"ko": "오본"
+},
+"사자춤": {
+"title": "Lion dance",
+"url": "https://en.wikipedia.org/wiki/Lion_dance",
+"rev": 1390914792,
+"ko": "사자춤"
+},
+"할라이": {
+"title": "Halay",
+"url": "https://en.wikipedia.org/wiki/Halay",
+"rev": 1380906107,
+"ko": ""
+},
+"응고마": {
+"title": "Ngoma drums",
+"url": "https://en.wikipedia.org/wiki/Ngoma_drums",
+"rev": 1359007265,
+"ko": ""
+},
+"포크댄스": {
+"title": "Folk dance",
+"url": "https://en.wikipedia.org/wiki/Folk_dance",
+"rev": 1390044942,
+"ko": "민속무용"
+},
+"탈춤": {
+"title": "Talchum",
+"url": "https://en.wikipedia.org/wiki/Talchum",
+"rev": 1389784916,
+"ko": "탈춤"
+},
+"플라멩코의 뿌리": {
+"title": "Flamenco",
+"url": "https://en.wikipedia.org/wiki/Flamenco",
+"rev": 1390644121,
+"ko": "플라멩코"
+},
+"파반": {
+"title": "Pavane",
+"url": "https://en.wikipedia.org/wiki/Pavane",
+"rev": 1357416292,
+"ko": "파바느"
+},
+"카타칼리": {
+"title": "Kathakali",
+"url": "https://en.wikipedia.org/wiki/Kathakali",
+"rev": 1393118415,
+"ko": ""
+},
+"검무": {
+"title": "Sword dance",
+"url": "https://en.wikipedia.org/wiki/Sword_dance",
+"rev": 1388076407,
+"ko": "칼춤"
+},
+"회전 춤": {
+"title": "Sufi whirling",
+"url": "https://en.wikipedia.org/wiki/Sufi_whirling",
+"rev": 1391022325,
+"ko": ""
+},
+"승무": {
+"title": "Seungmu",
+"url": "https://en.wikipedia.org/wiki/Seungmu",
+"rev": 1389815119,
+"ko": "승무"
+},
+"하늘 나는 춤": {
+"title": "Danza de los Voladores",
+"url": "https://en.wikipedia.org/wiki/Danza_de_los_Voladores",
+"rev": 1369193875,
+"ko": ""
+},
+"체스": {
+"title": "Chess",
+"url": "https://en.wikipedia.org/wiki/Chess",
+"rev": 1391507586,
+"ko": "체스"
+},
+"장기": {
+"title": "Janggi",
+"url": "https://en.wikipedia.org/wiki/Janggi",
+"rev": 1389794727,
+"ko": "장기"
+},
+"바둑": {
+"title": "Go (game)",
+"url": "https://en.wikipedia.org/wiki/Go_(game)",
+"rev": 1391980824,
+"ko": "바둑"
+},
+"윷놀이": {
+"title": "Yunnori",
+"url": "https://en.wikipedia.org/wiki/Yunnori",
+"rev": 1371176359,
+"ko": "윷놀이"
+},
+"만칼라": {
+"title": "Mancala",
+"url": "https://en.wikipedia.org/wiki/Mancala",
+"rev": 1393430091,
+"ko": "만칼라"
+},
+"백개먼": {
+"title": "Backgammon",
+"url": "https://en.wikipedia.org/wiki/Backgammon",
+"rev": 1393274400,
+"ko": "백개먼"
+},
+"파치시": {
+"title": "Pachisi",
+"url": "https://en.wikipedia.org/wiki/Pachisi",
+"rev": 1391441368,
+"ko": "파치시"
+},
+"쌍륙": {
+"title": "Tables game",
+"url": "https://en.wikipedia.org/wiki/Tables_game",
+"rev": 1383846830,
+"ko": "테이블 게임 (종류)"
+},
+"카드놀이": {
+"title": "Playing card",
+"url": "https://en.wikipedia.org/wiki/Playing_card",
+"rev": 1391056833,
+"ko": "플레잉 카드"
+},
+"화투의 뿌리": {
+"title": "Hanafuda",
+"url": "https://en.wikipedia.org/wiki/Hanafuda",
+"rev": 1391554881,
+"ko": "화투"
+},
+"씨름": {
+"title": "Ssireum",
+"url": "https://en.wikipedia.org/wiki/Ssireum",
+"rev": 1390874282,
+"ko": "씨름"
+},
+"스모": {
+"title": "Sumo",
+"url": "https://en.wikipedia.org/wiki/Sumo",
+"rev": 1392937473,
+"ko": "스모"
+},
+"기름 씨름": {
+"title": "Oil wrestling",
+"url": "https://en.wikipedia.org/wiki/Oil_wrestling",
+"rev": 1392799131,
+"ko": "얄르 귀레슈"
+},
+"줄다리기": {
+"title": "Tug of war",
+"url": "https://en.wikipedia.org/wiki/Tug_of_war",
+"rev": 1391742396,
+"ko": "줄다리기"
+},
+"널뛰기": {
+"title": "Neolttwigi",
+"url": "https://en.wikipedia.org/wiki/Neolttwigi",
+"rev": 1298837959,
+"ko": "널뛰기"
+},
+"그네": {
+"title": "Swing (seat)",
+"url": "https://en.wikipedia.org/wiki/Swing_(seat)",
+"rev": 1381695201,
+"ko": "그네"
+},
+"공차기": {
+"title": "Cuju",
+"url": "https://en.wikipedia.org/wiki/Cuju",
+"rev": 1389446245,
+"ko": "축국"
+},
+"제기차기": {
+"title": "Jegichagi",
+"url": "https://en.wikipedia.org/wiki/Jegichagi",
+"rev": 1366294309,
+"ko": "제기차기"
+},
+"연날리기": {
+"title": "Kite",
+"url": "https://en.wikipedia.org/wiki/Kite",
+"rev": 1391500004,
+"ko": "연"
+},
+"활쏘기": {
+"title": "Archery",
+"url": "https://en.wikipedia.org/wiki/Archery",
+"rev": 1392670589,
+"ko": "궁술"
+},
+"마상 시합": {
+"title": "Tournament (medieval)",
+"url": "https://en.wikipedia.org/wiki/Tournament_(medieval)",
+"rev": 1387955009,
+"ko": "중세 토너먼트"
+},
+"빵": {
+"title": "Bread",
+"url": "https://en.wikipedia.org/wiki/Bread",
+"rev": 1393386735,
+"ko": "빵"
+},
+"밥": {
+"title": "Cooked rice",
+"url": "https://en.wikipedia.org/wiki/Cooked_rice",
+"rev": 1385667870,
+"ko": "쌀밥"
+},
+"죽": {
+"title": "Congee",
+"url": "https://en.wikipedia.org/wiki/Congee",
+"rev": 1385667412,
+"ko": "죽"
+},
+"토르티야": {
+"title": "Tortilla",
+"url": "https://en.wikipedia.org/wiki/Tortilla",
+"rev": 1387094252,
+"ko": "토르티야"
+},
+"국수": {
+"title": "Noodles",
+"url": "https://en.wikipedia.org/wiki/Noodles",
+"rev": 1381390731,
+"ko": "국수"
+},
+"쿠스쿠스": {
+"title": "Couscous",
+"url": "https://en.wikipedia.org/wiki/Couscous",
+"rev": 1381586698,
+"ko": "쿠스쿠스"
+},
+"우갈리": {
+"title": "Ugali",
+"url": "https://en.wikipedia.org/wiki/Ugali",
+"rev": 1392956452,
+"ko": "우갈리"
+},
+"도사": {
+"title": "Dosa (food)",
+"url": "https://en.wikipedia.org/wiki/Dosa_(food)",
+"rev": 1393430562,
+"ko": "도사 (음식)"
+},
+"폴렌타": {
+"title": "Polenta",
+"url": "https://en.wikipedia.org/wiki/Polenta",
+"rev": 1393402455,
+"ko": "폴렌타"
+},
+"통돼지구이": {
+"title": "Pig roast",
+"url": "https://en.wikipedia.org/wiki/Pig_roast",
+"rev": 1386103172,
+"ko": ""
+},
+"송편": {
+"title": "Songpyeon",
+"url": "https://en.wikipedia.org/wiki/Songpyeon",
+"rev": 1389915914,
+"ko": "송편"
+},
+"월병": {
+"title": "Mooncake",
+"url": "https://en.wikipedia.org/wiki/Mooncake",
+"rev": 1393183475,
+"ko": "월병"
+},
+"바클라바": {
+"title": "Baklava",
+"url": "https://en.wikipedia.org/wiki/Baklava",
+"rev": 1393330849,
+"ko": "바클라바"
+},
+"마지팬": {
+"title": "Marzipan",
+"url": "https://en.wikipedia.org/wiki/Marzipan",
+"rev": 1389678714,
+"ko": "마지팬"
+},
+"떡국": {
+"title": "Tteokguk",
+"url": "https://en.wikipedia.org/wiki/Tteokguk",
+"rev": 1382551802,
+"ko": "떡국"
+},
+"비리야니": {
+"title": "Biryani",
+"url": "https://en.wikipedia.org/wiki/Biryani",
+"rev": 1393370796,
+"ko": "비리야니"
+},
+"타말레": {
+"title": "Tamale",
+"url": "https://en.wikipedia.org/wiki/Tamale",
+"rev": 1393501806,
+"ko": "타말"
+},
+"떡메 치기": {
+"title": "Mochi",
+"url": "https://en.wikipedia.org/wiki/Mochi",
+"rev": 1385943105,
+"ko": "모찌"
+},
+"김치": {
+"title": "Kimchi",
+"url": "https://en.wikipedia.org/wiki/Kimchi",
+"rev": 1391413110,
+"ko": "김치"
+},
+"간장": {
+"title": "Soy sauce",
+"url": "https://en.wikipedia.org/wiki/Soy_sauce",
+"rev": 1388619669,
+"ko": "간장"
+},
+"젓갈": {
+"title": "Jeotgal",
+"url": "https://en.wikipedia.org/wiki/Jeotgal",
+"rev": 1381601767,
+"ko": "젓갈"
+},
+"가룸의 후예": {
+"title": "Garum",
+"url": "https://en.wikipedia.org/wiki/Garum",
+"rev": 1385278525,
+"ko": "가룸"
+},
+"피클": {
+"title": "Pickling",
+"url": "https://en.wikipedia.org/wiki/Pickling",
+"rev": 1392674566,
+"ko": "초절이"
+},
+"치즈": {
+"title": "Cheese",
+"url": "https://en.wikipedia.org/wiki/Cheese",
+"rev": 1390750228,
+"ko": "치즈"
+},
+"배 건빵": {
+"title": "Hardtack",
+"url": "https://en.wikipedia.org/wiki/Hardtack",
+"rev": 1389453375,
+"ko": "하드택"
+},
+"말린 대구": {
+"title": "Bacalhau",
+"url": "https://en.wikipedia.org/wiki/Bacalhau",
+"rev": 1355857286,
+"ko": "바칼랴우"
+},
+"소시지": {
+"title": "Sausage",
+"url": "https://en.wikipedia.org/wiki/Sausage",
+"rev": 1390195247,
+"ko": "소시지"
+},
+"포도주": {
+"title": "Wine",
+"url": "https://en.wikipedia.org/wiki/Wine",
+"rev": 1393227733,
+"ko": "포도주"
+},
+"맥주": {
+"title": "Beer",
+"url": "https://en.wikipedia.org/wiki/Beer",
+"rev": 1392649795,
+"ko": "맥주"
+},
+"막걸리": {
+"title": "Makgeolli",
+"url": "https://en.wikipedia.org/wiki/Makgeolli",
+"rev": 1392565959,
+"ko": "막걸리"
+},
+"사케": {
+"title": "Sake",
+"url": "https://en.wikipedia.org/wiki/Sake",
+"rev": 1393092925,
+"ko": "사케"
+},
+"커피": {
+"title": "Coffee culture",
+"url": "https://en.wikipedia.org/wiki/Coffee_culture",
+"rev": 1392687843,
+"ko": "커피 문화"
+},
+"다도": {
+"title": "Japanese tea ceremony",
+"url": "https://en.wikipedia.org/wiki/Japanese_tea_ceremony",
+"rev": 1384042598,
+"ko": "다도 (일본)"
+},
+"초콜릿": {
+"title": "History of chocolate",
+"url": "https://en.wikipedia.org/wiki/History_of_chocolate",
+"rev": 1390116885,
+"ko": "초콜릿의 역사"
+},
+"마테": {
+"title": "Mate (drink)",
+"url": "https://en.wikipedia.org/wiki/Mate_(drink)",
+"rev": 1391397428,
+"ko": "마테 (음료)"
+},
+"아라크": {
+"title": "Arrack",
+"url": "https://en.wikipedia.org/wiki/Arrack",
+"rev": 1387614887,
+"ko": "아락"
+},
+"셔벗": {
+"title": "Sharbat (drink)",
+"url": "https://en.wikipedia.org/wiki/Sharbat_(drink)",
+"rev": 1389041010,
+"ko": "샤르바트"
+},
+"더블릿": {
+"title": "Doublet (clothing)",
+"url": "https://en.wikipedia.org/wiki/Doublet_(clothing)",
+"rev": 1380893067,
+"ko": "더블릿"
+},
+"주름 깃": {
+"title": "Ruff (clothing)",
+"url": "https://en.wikipedia.org/wiki/Ruff_(clothing)",
+"rev": 1390670536,
+"ko": "러프 (옷)"
+},
+"망토": {
+"title": "Cloak",
+"url": "https://en.wikipedia.org/wiki/Cloak",
+"rev": 1377822568,
+"ko": "클로크"
+},
+"코르셋 몸판": {
+"title": "Bodice",
+"url": "https://en.wikipedia.org/wiki/Bodice",
+"rev": 1391525572,
+"ko": "보디스"
+},
+"나막신": {
+"title": "Clog",
+"url": "https://en.wikipedia.org/wiki/Clog",
+"rev": 1377678952,
+"ko": "나막신"
+},
+"보닛": {
+"title": "Bonnet (headgear)",
+"url": "https://en.wikipedia.org/wiki/Bonnet_(headgear)",
+"rev": 1382223958,
+"ko": "보닛 (쓰개)"
+},
+"뱃사람 스웨터": {
+"title": "Aran jumper",
+"url": "https://en.wikipedia.org/wiki/Aran_jumper",
+"rev": 1379709031,
+"ko": ""
+},
+"레이스": {
+"title": "Lace",
+"url": "https://en.wikipedia.org/wiki/Lace",
+"rev": 1392465801,
+"ko": "레이스 (수예)"
+},
+"한복": {
+"title": "Hanbok",
+"url": "https://en.wikipedia.org/wiki/Hanbok",
+"rev": 1391605099,
+"ko": "한복"
+},
+"갓": {
+"title": "Gat (hat)",
+"url": "https://en.wikipedia.org/wiki/Gat_(hat)",
+"rev": 1391244541,
+"ko": "갓"
+},
+"한푸": {
+"title": "Hanfu",
+"url": "https://en.wikipedia.org/wiki/Hanfu",
+"rev": 1392580537,
+"ko": "한푸"
+},
+"기모노": {
+"title": "Kimono",
+"url": "https://en.wikipedia.org/wiki/Kimono",
+"rev": 1392375179,
+"ko": "기모노"
+},
+"사리": {
+"title": "Sari",
+"url": "https://en.wikipedia.org/wiki/Sari",
+"rev": 1392447314,
+"ko": "사리 (옷)"
+},
+"카프탄": {
+"title": "Kaftan",
+"url": "https://en.wikipedia.org/wiki/Kaftan",
+"rev": 1393425507,
+"ko": ""
+},
+"터번": {
+"title": "Turban",
+"url": "https://en.wikipedia.org/wiki/Turban",
+"rev": 1393421664,
+"ko": "터번"
+},
+"바틱": {
+"title": "Batik",
+"url": "https://en.wikipedia.org/wiki/Batik",
+"rev": 1390080060,
+"ko": "바틱"
+},
+"룽기": {
+"title": "Lungi",
+"url": "https://en.wikipedia.org/wiki/Lungi",
+"rev": 1384881971,
+"ko": ""
+},
+"짚신": {
+"title": "Chipsin",
+"url": "https://en.wikipedia.org/wiki/Chipsin",
+"rev": 1367330537,
+"ko": "짚신"
+},
+"캉가": {
+"title": "Kanga (garment)",
+"url": "https://en.wikipedia.org/wiki/Kanga_(garment)",
+"rev": 1388847310,
+"ko": ""
+},
+"켄테": {
+"title": "Kente cloth",
+"url": "https://en.wikipedia.org/wiki/Kente_cloth",
+"rev": 1390275693,
+"ko": ""
+},
+"판초": {
+"title": "Poncho",
+"url": "https://en.wikipedia.org/wiki/Poncho",
+"rev": 1374509024,
+"ko": "폰초"
+},
+"우이필": {
+"title": "Huipil",
+"url": "https://en.wikipedia.org/wiki/Huipil",
+"rev": 1389858836,
+"ko": ""
+},
+"레보소": {
+"title": "Rebozo",
+"url": "https://en.wikipedia.org/wiki/Rebozo",
+"rev": 1391022846,
+"ko": ""
+},
+"구슬 목걸이": {
+"title": "Beadwork",
+"url": "https://en.wikipedia.org/wiki/Beadwork",
+"rev": 1380986993,
+"ko": "구슬 장식"
+},
+"젤라바": {
+"title": "Djellaba",
+"url": "https://en.wikipedia.org/wiki/Djellaba",
+"rev": 1377839899,
+"ko": "젤라바"
+},
+"깃털 장식": {
+"title": "Headgear",
+"url": "https://en.wikipedia.org/wiki/Headgear",
+"rev": 1390149905,
+"ko": "쓰개"
+},
+"크라켄": {
+"title": "Kraken",
+"url": "https://en.wikipedia.org/wiki/Kraken",
+"rev": 1393269550,
+"ko": "크라켄"
+},
+"인어": {
+"title": "Mermaid",
+"url": "https://en.wikipedia.org/wiki/Mermaid",
+"rev": 1391362059,
+"ko": "인어"
+},
+"용왕": {
+"title": "Dragon King",
+"url": "https://en.wikipedia.org/wiki/Dragon_King",
+"rev": 1391815821,
+"ko": "용왕"
+},
+"마조": {
+"title": "Mazu",
+"url": "https://en.wikipedia.org/wiki/Mazu",
+"rev": 1391803293,
+"ko": "마조"
+},
+"세이렌": {
+"title": "Siren (mythology)",
+"url": "https://en.wikipedia.org/wiki/Siren_(mythology)",
+"rev": 1392776860,
+"ko": "세이렌"
+},
+"떠도는 네덜란드인": {
+"title": "Flying Dutchman",
+"url": "https://en.wikipedia.org/wiki/Flying_Dutchman",
+"rev": 1392004773,
+"ko": "방황하는 네덜란드인"
+},
+"우미보즈": {
+"title": "Umibōzu",
+"url": "https://en.wikipedia.org/wiki/Umib%C5%8Dzu",
+"rev": 1389491803,
+"ko": "우미보즈"
+},
+"야만자": {
+"title": "Yemọja",
+"url": "https://en.wikipedia.org/wiki/Yem%E1%BB%8Dja",
+"rev": 1391809936,
+"ko": ""
+},
+"레비아탄": {
+"title": "Leviathan",
+"url": "https://en.wikipedia.org/wiki/Leviathan",
+"rev": 1392549993,
+"ko": "레비아탄"
+},
+"도깨비": {
+"title": "Dokkaebi",
+"url": "https://en.wikipedia.org/wiki/Dokkaebi",
+"rev": 1391608282,
+"ko": "도깨비"
+},
+"구미호": {
+"title": "Gumiho",
+"url": "https://en.wikipedia.org/wiki/Gumiho",
+"rev": 1393276172,
+"ko": "한국의 구미호"
+},
+"진": {
+"title": "Jinn",
+"url": "https://en.wikipedia.org/wiki/Jinn",
+"rev": 1391361936,
+"ko": "진 (신화)"
+},
+"요정": {
+"title": "Fairy",
+"url": "https://en.wikipedia.org/wiki/Fairy",
+"rev": 1392652612,
+"ko": "페어리"
+},
+"트롤": {
+"title": "Troll",
+"url": "https://en.wikipedia.org/wiki/Troll",
+"rev": 1380111183,
+"ko": "트롤"
+},
+"아난시": {
+"title": "Anansi",
+"url": "https://en.wikipedia.org/wiki/Anansi",
+"rev": 1391802623,
+"ko": ""
+},
+"날개 달린 뱀": {
+"title": "Quetzalcōātl",
+"url": "https://en.wikipedia.org/wiki/Quetzalc%C5%8D%C4%81tl",
+"rev": 1391807657,
+"ko": "케찰코아틀"
+},
+"텐구": {
+"title": "Tengu",
+"url": "https://en.wikipedia.org/wiki/Tengu",
+"rev": 1378602518,
+"ko": "텐구"
+},
+"늑대인간": {
+"title": "Werewolf",
+"url": "https://en.wikipedia.org/wiki/Werewolf",
+"rev": 1391361992,
+"ko": "늑대인간"
+},
+"나자르": {
+"title": "Nazar (amulet)",
+"url": "https://en.wikipedia.org/wiki/Nazar_(amulet)",
+"rev": 1392967595,
+"ko": "나자르 본주우"
+},
+"장승": {
+"title": "Jangseung",
+"url": "https://en.wikipedia.org/wiki/Jangseung",
+"rev": 1372165271,
+"ko": "장승"
+},
+"솟대": {
+"title": "Sotdae",
+"url": "https://en.wikipedia.org/wiki/Sotdae",
+"rev": 1366344974,
+"ko": "솟대"
+},
+"말굽 쇠": {
+"title": "Horseshoe",
+"url": "https://en.wikipedia.org/wiki/Horseshoe",
+"rev": 1387483657,
+"ko": "편자"
+},
+"배 위 금기": {
+"title": "Sailors' superstitions",
+"url": "https://en.wikipedia.org/wiki/Sailors%27_superstitions",
+"rev": 1390067240,
+"ko": ""
+},
+"점성술": {
+"title": "Astrology",
+"url": "https://en.wikipedia.org/wiki/Astrology",
+"rev": 1391319845,
+"ko": "점성술"
+},
+"관상": {
+"title": "Physiognomy",
+"url": "https://en.wikipedia.org/wiki/Physiognomy",
+"rev": 1389729775,
+"ko": "관상학"
+},
+"풍수": {
+"title": "Feng shui",
+"url": "https://en.wikipedia.org/wiki/Feng_shui",
+"rev": 1392969865,
+"ko": "풍수"
+},
+"돌잔치": {
+"title": "Doljanchi",
+"url": "https://en.wikipedia.org/wiki/Doljanchi",
+"rev": 1392819637,
+"ko": "돌잔치"
+},
+"세례": {
+"title": "Baptism",
+"url": "https://en.wikipedia.org/wiki/Baptism",
+"rev": 1386398238,
+"ko": "세례"
+},
+"관례": {
+"title": "Guan Li",
+"url": "https://en.wikipedia.org/wiki/Guan_Li",
+"rev": 1360228960,
+"ko": "관례"
+},
+"성년식": {
+"title": "Coming of age",
+"url": "https://en.wikipedia.org/wiki/Coming_of_age",
+"rev": 1392202117,
+"ko": "성인식"
+},
+"이름 짓기": {
+"title": "Naming ceremony",
+"url": "https://en.wikipedia.org/wiki/Naming_ceremony",
+"rev": 1390076849,
+"ko": ""
+},
+"도제살이": {
+"title": "Apprenticeship",
+"url": "https://en.wikipedia.org/wiki/Apprenticeship",
+"rev": 1386079461,
+"ko": "수습제도"
+},
+"글방": {
+"title": "Seodang",
+"url": "https://en.wikipedia.org/wiki/Seodang",
+"rev": 1390251686,
+"ko": "서당"
+},
+"전통 혼례": {
+"title": "Marriage in Korea",
+"url": "https://en.wikipedia.org/wiki/Marriage_in_Korea",
+"rev": 1384203597,
+"ko": "한국의 결혼"
+},
+"지참금": {
+"title": "Dowry",
+"url": "https://en.wikipedia.org/wiki/Dowry",
+"rev": 1389600872,
+"ko": "지참금"
+},
+"헤나의 밤": {
+"title": "Mehndi",
+"url": "https://en.wikipedia.org/wiki/Mehndi",
+"rev": 1393304171,
+"ko": "멘디 (문신)"
+},
+"장례 행렬": {
+"title": "Funeral",
+"url": "https://en.wikipedia.org/wiki/Funeral",
+"rev": 1393349301,
+"ko": "장례"
+},
+"제사": {
+"title": "Jesa",
+"url": "https://en.wikipedia.org/wiki/Jesa",
+"rev": 1387565355,
+"ko": "한국의 제사"
+},
+"바다 장례": {
+"title": "Burial at sea",
+"url": "https://en.wikipedia.org/wiki/Burial_at_sea",
+"rev": 1388526306,
+"ko": "수장"
+},
+"기념 초상": {
+"title": "Portrait miniature",
+"url": "https://en.wikipedia.org/wiki/Portrait_miniature",
+"rev": 1391935211,
+"ko": "미니어처 초상화"
+},
+"절": {
+"title": "Kowtow",
+"url": "https://en.wikipedia.org/wiki/Kowtow",
+"rev": 1389841937,
+"ko": "고두"
+},
+"악수": {
+"title": "Handshake",
+"url": "https://en.wikipedia.org/wiki/Handshake",
+"rev": 1387401943,
+"ko": "악수"
+},
+"손님 대접": {
+"title": "Hospitality",
+"url": "https://en.wikipedia.org/wiki/Hospitality",
+"rev": 1392087603,
+"ko": "환대"
+},
+"빵과 소금": {
+"title": "Bread and salt",
+"url": "https://en.wikipedia.org/wiki/Bread_and_salt",
+"rev": 1393091397,
+"ko": "빵과 소금"
+},
+"선물 포장": {
+"title": "Bojagi",
+"url": "https://en.wikipedia.org/wiki/Bojagi",
+"rev": 1374684926,
+"ko": "보자기"
+},
+"식사 예절": {
+"title": "Table manners",
+"url": "https://en.wikipedia.org/wiki/Table_manners",
+"rev": 1387998636,
+"ko": "식사 예절"
+},
+"부채 말": {
+"title": "Hand fan",
+"url": "https://en.wikipedia.org/wiki/Hand_fan",
+"rev": 1390344385,
+"ko": "부채"
+},
+"교역말": {
+"title": "Lingua franca",
+"url": "https://en.wikipedia.org/wiki/Lingua_franca",
+"rev": 1393326666,
+"ko": "링구아 프랑카"
+},
+"피진": {
+"title": "Pidgin",
+"url": "https://en.wikipedia.org/wiki/Pidgin",
+"rev": 1391161230,
+"ko": "피진"
+},
+"한글": {
+"title": "Hangul",
+"url": "https://en.wikipedia.org/wiki/Hangul",
+"rev": 1386945327,
+"ko": "한글"
+},
+"서예": {
+"title": "Calligraphy",
+"url": "https://en.wikipedia.org/wiki/Calligraphy",
+"rev": 1392028401,
+"ko": "서도 (예술)"
+},
+"속담": {
+"title": "Proverb",
+"url": "https://en.wikipedia.org/wiki/Proverb",
+"rev": 1390281789,
+"ko": "속담"
+},
+"수수께끼": {
+"title": "Riddle",
+"url": "https://en.wikipedia.org/wiki/Riddle",
+"rev": 1389886287,
+"ko": "수수께끼"
+},
+"매듭 글": {
+"title": "Quipu",
+"url": "https://en.wikipedia.org/wiki/Quipu",
+"rev": 1390523096,
+"ko": "키푸"
+},
+"바다 신호기": {
+"title": "International maritime signal flags",
+"url": "https://en.wikipedia.org/wiki/International_maritime_signal_flags",
+"rev": 1392419063,
+"ko": "국제 신호기"
+},
+"풍속화": {
+"title": "Genre art",
+"url": "https://en.wikipedia.org/wiki/Genre_art",
+"rev": 1333350867,
+"ko": ""
+},
+"산수화": {
+"title": "Shan shui",
+"url": "https://en.wikipedia.org/wiki/Shan_shui",
+"rev": 1382653900,
+"ko": "산수화"
+},
+"세밀화": {
+"title": "Ottoman miniature",
+"url": "https://en.wikipedia.org/wiki/Ottoman_miniature",
+"rev": 1381699000,
+"ko": "오스만 세밀화"
+},
+"우키요에": {
+"title": "Ukiyo-e",
+"url": "https://en.wikipedia.org/wiki/Ukiyo-e",
+"rev": 1384674669,
+"ko": "우키요에"
+},
+"성화": {
+"title": "Icon",
+"url": "https://en.wikipedia.org/wiki/Icon",
+"rev": 1393153206,
+"ko": "이콘"
+},
+"정물화": {
+"title": "Still life",
+"url": "https://en.wikipedia.org/wiki/Still_life",
+"rev": 1390588074,
+"ko": "정물화"
+},
+"민화": {
+"title": "Minhwa",
+"url": "https://en.wikipedia.org/wiki/Minhwa",
+"rev": 1391589678,
+"ko": "민화"
+},
+"해도 장식": {
+"title": "Compass rose",
+"url": "https://en.wikipedia.org/wiki/Compass_rose",
+"rev": 1391677457,
+"ko": "나침도"
+},
+"초상화": {
+"title": "Portrait painting",
+"url": "https://en.wikipedia.org/wiki/Portrait_painting",
+"rev": 1390812581,
+"ko": "초상화"
+},
+"기사 이야기": {
+"title": "Chivalric romance",
+"url": "https://en.wikipedia.org/wiki/Chivalric_romance",
+"rev": 1389096880,
+"ko": "기사 문학"
+},
+"시조": {
+"title": "Sijo",
+"url": "https://en.wikipedia.org/wiki/Sijo",
+"rev": 1376071756,
+"ko": "시조"
+},
+"하이쿠": {
+"title": "Haiku",
+"url": "https://en.wikipedia.org/wiki/Haiku",
+"rev": 1388924467,
+"ko": "하이쿠"
+},
+"여행기": {
+"title": "Travel literature",
+"url": "https://en.wikipedia.org/wiki/Travel_literature",
+"rev": 1391253998,
+"ko": "여행 문학"
+},
+"필사본 꾸밈": {
+"title": "Illuminated manuscript",
+"url": "https://en.wikipedia.org/wiki/Illuminated_manuscript",
+"rev": 1392147578,
+"ko": "채식필사본"
+},
+"천일 밤 이야기": {
+"title": "One Thousand and One Nights",
+"url": "https://en.wikipedia.org/wiki/One_Thousand_and_One_Nights",
+"rev": 1393065658,
+"ko": "천일야화"
+},
+"역사 연대기": {
+"title": "Chronicle",
+"url": "https://en.wikipedia.org/wiki/Chronicle",
+"rev": 1382038388,
+"ko": "연대기"
+},
+"광고 전단": {
+"title": "Broadside (printing)",
+"url": "https://en.wikipedia.org/wiki/Broadside_(printing)",
+"rev": 1379522487,
+"ko": "브로드사이드"
+}
+}
+}

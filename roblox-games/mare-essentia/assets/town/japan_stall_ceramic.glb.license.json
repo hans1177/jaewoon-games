@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/japan_stall_ceramic",
+  "bytes": 150640,
+  "triangles": 974,
+  "sourceSha256": "97af2872e1e668cd27767cdc0131c6af2d151614c44906a5fbd23aa8e0905ffa",
+  "sha256": "97af2872e1e668cd27767cdc0131c6af2d151614c44906a5fbd23aa8e0905ffa",
+  "sourceGitBlobSha1": "6fa66678755f208f63da126288a6d9b2ad56dcf5",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "japan",
+    "style": "japan",
+    "good": "ceramic"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 974,
+    "bytes": 150640
+  }
+}

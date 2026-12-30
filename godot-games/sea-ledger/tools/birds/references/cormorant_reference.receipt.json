@@ -1,0 +1,54 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "cormorant",
+  "reference": "cormorant_reference.png",
+  "reference_sha256": "1140416be42a9ae7566e943ae7df1f753bb3eb6df7199d2065c9c50987d72d25",
+  "reference_git_blob": "fefbe8dfaf13041b338e3fa4aa90326afa2dc3e6",
+  "bytes": 1801377,
+  "image": {
+    "format": "PNG",
+    "width": 1774,
+    "height": 887,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen; independently generated original, no legacy Roblox/knowledge-card source",
+    "taxon": "Great-cormorant-type adult, representative",
+    "existing_game_species": "canonical knowledge card zoo_cormorant; no hunting placement asserted",
+    "canonical_knowledge_card": "zoo_cormorant",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive; not measured",
+    "foreground_method": "not executed; independent production source parser required",
+    "panels": [
+      {
+        "view": "side",
+        "region": "upper left"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "dorsal",
+        "region": "bottom"
+      }
+    ],
+    "limit": "Upper left and lower views oblique; dorsal neck rotated; wingtip near frame edge; independent toe/scale/pose registration required."
+  },
+  "visual_observation": "Dark brown-black feathering, hooked narrow bill and yellow face markings, long neck, flat webbed feet, stiff fan tail. Top lower head bent left.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

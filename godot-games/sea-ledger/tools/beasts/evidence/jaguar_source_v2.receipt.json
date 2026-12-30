@@ -1,0 +1,64 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "jaguar",
+  "reference": "jaguar_source_v2.png",
+  "reference_sha256": "1234925336c0afd59ccfa8906a2263430334016e3bf3a469991f6850baba9164",
+  "reference_git_blob": "a626bdb0ae9b6ce91907bc02b38eb93fd70b81a0",
+  "bytes": 1884176,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen + deterministic source layout",
+    "taxon": "Panthera onca",
+    "independent_of_legacy_roblox": true,
+    "source_review": "Unchanged auto.legs still three tracks; evidence only, previous canonical source retained"
+  },
+  "layout": {
+    "kind": "quadruped_side_front_rear",
+    "status": "VISUAL_SOURCE_ONLY_HOLD"
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "parents": [
+    {
+      "path": "tools/beasts/references/jaguar_reference.png",
+      "git_blob": "9f9cbeb6e91745fe6ebe0ca8de051d125291e1c2",
+      "sha256": "ba2e138d035bf4da11e28223edfbb5de4911dd9024c10ad93994bd549e8b4eb4",
+      "receipt_path": "tools/beasts/references/jaguar_reference.receipt.json",
+      "receipt_git_blob": "624f7bf1dc4afd87b8eceb87bf7d5b261886ad6c",
+      "transformation": "Original lower 627 rows retained exactly byte-for-pixel."
+    },
+    {
+      "path": "tools/beasts/evidence/jaguar_side_v2.png",
+      "git_blob": "f6d3fc92a0681e8556f824aabb6758737c44ea04",
+      "sha256": "b0d8c3734531639a0a985bff87c5c623b30a7bce3ea253be6f3f5fe761d4fdcd",
+      "receipt_path": "tools/beasts/evidence/jaguar_side_v2.receipt.json",
+      "receipt_git_blob": "be1c612383cc534ce96ed8dcb17fd2bc2244dc15",
+      "transformation": "Full 1774x887 side resized uniformly Lanczos to 1254x627 and pasted over upper half. No segmentation/body manipulation."
+    }
+  ],
+  "source_revision": {
+    "previous_sha256": "ba2e138d035bf4da11e28223edfbb5de4911dd9024c10ad93994bd549e8b4eb4",
+    "existing_parser_tracks": 3,
+    "existing_parser_track_lengths": [
+      225,
+      197,
+      195
+    ],
+    "status": "HOLD_THREE_TRACKS_NO_RETRY",
+    "lower_half_pixel_identical": true
+  }
+}

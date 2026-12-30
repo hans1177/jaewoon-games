@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/lisbon_stall_salt",
+  "bytes": 154564,
+  "triangles": 964,
+  "sourceSha256": "4c9d8b5477cbcfd7940ee40db7ea2b77aadbbae68d88cc2bb06a2c382872d646",
+  "sha256": "4c9d8b5477cbcfd7940ee40db7ea2b77aadbbae68d88cc2bb06a2c382872d646",
+  "sourceGitBlobSha1": "d8eb275506b44974df631d0eb3b375877e1218f1",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "lisbon",
+    "style": "iberia",
+    "good": "salt"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 964,
+    "bytes": 154564
+  }
+}

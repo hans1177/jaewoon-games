@@ -1,0 +1,75 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "ostrich",
+  "reference": "ostrich_reference.png",
+  "reference_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
+  "reference_git_blob": "5bdb7ae911821dc1fed0765aa241431abb15438e",
+  "bytes": 1749549,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing bird reference. Source image bytes unmodified; no claimed model version, remote seed or generation ID.",
+    "anatomy_text_references": [
+      "https://nationalzoo.si.edu/animals/ostrich",
+      "https://nationalzoo.si.edu/animals/news/how-fast-ostrich-and-more-fun-facts"
+    ],
+    "taxon": "Struthio camelus, adult male",
+    "existing_game_species": "ostrich, Animals/zoo_ostrich conceptual identity; rare in 17 configured ports. African taxon, no assertion of native distribution in St Helena or other island slots. Existing separate knowledge card not reused."
+  },
+  "layout": {
+    "kind": "avian_side_front_rear",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "source-native pixels; bbox xyxy right/bottom exclusive, diagnostic foreground components, not approved crop windows",
+    "foreground_method": "Median opaque border RGB [254,254,254]; max channel difference >35; binary closing 3×3; connected components >1.5% of image pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          52,
+          27,
+          590,
+          986
+        ],
+        "foreground_pixels": 159474
+      },
+      {
+        "view": "front",
+        "bbox": [
+          665,
+          27,
+          1019,
+          993
+        ],
+        "foreground_pixels": 124227
+      },
+      {
+        "view": "rear",
+        "bbox": [
+          1143,
+          27,
+          1490,
+          976
+        ],
+        "foreground_pixels": 120355
+      }
+    ],
+    "limit": "Three isolated complete standing silhouettes, comparable height; toe tips and silhouette visible. Side/rear toe count not perfectly independently verifiable. Rear panel replaces dorsal; flightless long-legged anatomy requires separate native adapter, never duck or flying rig. Source-only HOLD."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Black male body, cream white folded wing feathers and tail, long lightly feathered neck and scaled long legs; both feet in front. Adult reference only; no semantic/native approval inferred.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

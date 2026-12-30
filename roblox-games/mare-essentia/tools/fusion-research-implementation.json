@@ -1,0 +1,796 @@
+{
+  "schemaVersion": 1,
+  "scope": "internal_development_fixture_no_player_global_tree",
+  "activation": "design_only_none_enabled",
+  "pathRule": {
+    "logic": "all",
+    "serverAuthority": "reported card ids plus exact port, optional review-year and native context",
+    "snapshotScope": "captain+path only; actual city adoption remains world state",
+    "effectsDuringDesign": "none",
+    "neverCounts": [
+      "discovered_only",
+      "unowned",
+      "related_tag_not_report",
+      "duplicate_report",
+      "client_claimed",
+      "forced_outside_native_availability"
+    ],
+    "cityCalendar": "Historical reference only after #19038; prior snapshots must declare actual reported calendar policy. Existing personal card and event dates are not removed."
+  },
+  "paths": [
+    {
+      "id": "herbal_provenance",
+      "title": "약재 감별과 산지 장부",
+      "portId": "busan",
+      "entry": "약재 조사",
+      "minReviewYear": null,
+      "proofs": [
+        {
+          "card": "bot_ginseng_root",
+          "discipline": "botany",
+          "requires": "reported",
+          "why": "재료 표본과 뿌리 식별의 근거"
+        },
+        {
+          "card": "chem_distillation",
+          "discipline": "chemistry",
+          "requires": "reported",
+          "why": "가공 기록과 생원료의 구분"
+        },
+        {
+          "card": "med_herb_garden",
+          "discipline": "medicine",
+          "requires": "reported",
+          "why": "약초 기록의 실제 쓰임과 위험 구분"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "med_pharmacy",
+        "note": "기존 약방 카드의 두 선행 보고는 그대로; 인삼은 새 산지 장부의 추가 증거만 됨."
+      },
+      "cityTech": [],
+      "localFacilities": [
+        "pharmacology"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "ginseng",
+          "role": "reported_sale",
+          "via": "bot_ginseng_root"
+        },
+        {
+          "id": "ginseng",
+          "role": "reported_sale",
+          "via": "med_pharmacy"
+        },
+        {
+          "id": "p_ginseng_medicine",
+          "role": "processed_output",
+          "via": "r_ginseng_medicine"
+        },
+        {
+          "id": "b_busan_ginseng_medicine",
+          "role": "regional_brand",
+          "via": "busan"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Village.discFacilities",
+        "Economy.industryStage",
+        "Economy.stepIndustries",
+        "View.codex",
+        "Trade.Buy"
+      ],
+      "current": "인삼과 약방 보고는 인삼 매도에 각각 +5%, +4% 가산. 부산 정제 인삼과 브랜드는 실제 원료·공예·산업 단계로 별도 생산.",
+      "proposed": "완성 시 부산 약재 상세에서 표본·가공·원산지 칸을 한 번에 연결한다. 약 제조법, 능력치, 가공 수율·시장 할인은 추가하지 않는다.",
+      "test": "세 분야 보고가 모두 있어도 부산 밖에서는 산지 장부를 완결하지 못한다. 부산에서도 공방 재고가 0이면 구매 불가. 기존 인삼 카드 보고와 상자 보상 유지.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "water_field_records",
+      "title": "물길과 작물력",
+      "portId": "osaka",
+      "entry": "논·수차 관찰 장부",
+      "minReviewYear": 1517,
+      "proofs": [
+        {
+          "card": "bot_rice_paddy",
+          "discipline": "botany",
+          "requires": "reported",
+          "why": "벼와 물 관리의 관계"
+        },
+        {
+          "card": "geo_monsoon",
+          "discipline": "geography",
+          "requires": "reported",
+          "why": "계절바람에 따른 수량 변동을 비교"
+        },
+        {
+          "card": "industry_watermill",
+          "discipline": "mechanics",
+          "requires": "reported",
+          "why": "회전 동력과 작업량을 따로 설명"
+        }
+      ],
+      "next": {
+        "status": "proposed_new_knowledge",
+        "id": "fusion_water_field_calendar",
+        "note": "논의 계절 관찰과 수차 관찰은 비교 사례이며 안트베르펜 수차를 오사카 유물이라고 하지 않음."
+      },
+      "cityTech": [
+        "crop_rotation",
+        "scientific_farming"
+      ],
+      "localFacilities": [
+        "agronomy",
+        "mechanics"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "rice",
+          "role": "registered_context",
+          "via": "농산물의 기존 시장 목록"
+        },
+        {
+          "id": "p_sake",
+          "role": "processed_output",
+          "via": "r_sake"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Econ.teach",
+        "Economy.technologyStatus",
+        "Economy.adoptTechnologies",
+        "Economy.stepIndustries",
+        "Village.discFacilities"
+      ],
+      "current": "기존 세계 개량 농업은 윤작과 도시 문턱이 필요하며 식량계열 +4.5% 효과. 쌀 가공품은 기존 공예 및 원재료 재고에 따른다.",
+      "proposed": "오사카 농사 기록 화면에 계절 바람과 수차 관찰을 비교하는 장면, 현재 농업 발전의 막힌 조건을 표시. 쌀/청주 생산량 증가는 별도 밸런스 검증 후 후보로만 검토.",
+      "test": "모두 보고해도 세계 농업 연구치나 시뮬 국고가 부족하면 기술이 열리지 않아야 한다. 쌀 잉여가 없으면 가공품을 늘리지 않는다. 역사 참고 연도는 도시 문턱이 아니다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "navigation_weather_log",
+      "title": "별·바람·측정줄의 항로 장부",
+      "portId": "lisbon",
+      "entry": "항해 기록 대조",
+      "minReviewYear": null,
+      "proofs": [
+        {
+          "card": "ast_polaris",
+          "discipline": "astronomy",
+          "requires": "reported",
+          "why": "하늘의 기준점"
+        },
+        {
+          "card": "geo_trade_winds",
+          "discipline": "geography",
+          "requires": "reported",
+          "why": "대양의 방향별 항해 조건"
+        },
+        {
+          "card": "nav_log_line",
+          "discipline": "navigation",
+          "requires": "reported",
+          "why": "선속을 따로 재어 추정 항로의 오차를 보정"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "geo_spice_islands",
+        "note": "향신료 제도 카드의 실제 선행인 계절풍 보고를 그대로 유지."
+      },
+      "cityTech": [
+        "navigation_charts"
+      ],
+      "localFacilities": [
+        "navigation",
+        "cartography"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "cloves",
+          "role": "reported_sale",
+          "via": "geo_spice_islands"
+        },
+        {
+          "id": "nutmeg",
+          "role": "reported_sale",
+          "via": "geo_spice_islands"
+        },
+        {
+          "id": "pepper",
+          "role": "reported_sale",
+          "via": "geo_spice_islands"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Sailing.Sail",
+        "KnowledgeTree.RegionGates",
+        "Economy.technologyStatus",
+        "View.codex"
+      ],
+      "current": "향신료 제도 보고는 정향·육두구·후추 매도 +3%. 해역 진입은 모험 레벨과 해당 해역의 보고 목록을 별도로 적용.",
+      "proposed": "출항 미리보기에서 검증한 자료 3개와 보고 못한 항해 지식의 힌트를 현재 항로에만 붙인다. 속도·연료·해역 조건을 추가 가산하거나 무시하지 않는다.",
+      "test": "향신료 연구가 완료돼도 극동 기존 보고나 모험 레벨이 부족하면 출항 차단. 미리보기를 열기만 해서는 출항·보고·보상을 처리하지 않는다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "drydock_materials",
+      "title": "크레인·건선거·구리의 수리 기록",
+      "portId": "london",
+      "entry": "조선소 보수 조사",
+      "minReviewYear": null,
+      "proofs": [
+        {
+          "card": "arch_harbor_crane",
+          "discipline": "architecture",
+          "requires": "reported",
+          "why": "하역과 작업장의 동선"
+        },
+        {
+          "card": "ship_dry_dock",
+          "discipline": "shipbuilding",
+          "requires": "reported",
+          "why": "선체가 물 밖에 있어야 하는 검사"
+        },
+        {
+          "card": "min_copper_ingot",
+          "discipline": "mineralogy",
+          "requires": "reported",
+          "why": "구리 소재와 선체용 부품의 구분"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "ship_copper_sheathing",
+        "note": "기존 구리 피복 보고의 선행과 가격 효과를 보존."
+      },
+      "cityTech": [
+        "dry_dock"
+      ],
+      "localFacilities": [
+        "shipbuilding",
+        "architecture"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "timber",
+          "role": "technology_resource",
+          "via": "dry_dock"
+        },
+        {
+          "id": "copper",
+          "role": "reported_sale",
+          "via": "ship_copper_sheathing"
+        },
+        {
+          "id": "p_timber_plank",
+          "role": "processed_output",
+          "via": "r_timber_plank"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Economy.technologyStatus",
+        "Economy.adoptTechnologies",
+        "Economy.buildingTargets",
+        "Village.discFacilities",
+        "Shipyard.BuyShip"
+      ],
+      "current": "구리 피복 보고는 `copper` 매도 +4%, 항해 +2%. 도시 건선거는 해도·목재·연구·국고 조건과 부두 시설 대상 확장을 별도 적용.",
+      "proposed": "보고 완결 뒤 조선소에 선체 보수 도면 설명과 기존 건선거 채택 상태만 표시. 조선비·수리비·선체 내구 변경은 별도 후보.",
+      "test": "자료 3개 보유/보고가 끝나도 목재가 생산되지 않고 재고 0이면 도시 건선거 채택 불가. 조선소 없는 항구에 구매가 생기면 실패.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "lens_proof",
+      "title": "유리·굴절·달 관측의 렌즈 비교",
+      "portId": "venice",
+      "entry": "렌즈 공방과 관측대",
+      "minReviewYear": null,
+      "proofs": [
+        {
+          "card": "phy_refraction",
+          "discipline": "physics",
+          "requires": "reported",
+          "why": "렌즈가 상을 바꾸는 이유"
+        },
+        {
+          "card": "chem_glass",
+          "discipline": "chemistry",
+          "requires": "reported",
+          "why": "공방 재료의 기록과 시험 가능한 차이"
+        },
+        {
+          "card": "ast_moon_phases",
+          "discipline": "astronomy",
+          "requires": "reported",
+          "why": "관측 대상에서 실제 비교를 수행"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "phy_lens_grinding",
+        "note": "현행 렌즈 연마법은 굴절 선행을 쓰며, 추가 증거는 렌즈 비교 기록에만 요구."
+      },
+      "cityTech": [
+        "glassmaking"
+      ],
+      "localFacilities": [
+        "optics",
+        "astronomy"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "glass",
+          "role": "reported_sale",
+          "via": "chem_glass"
+        },
+        {
+          "id": "glass",
+          "role": "reported_sale",
+          "via": "phy_lens_grinding"
+        },
+        {
+          "id": "p_fine_glass",
+          "role": "processed_output",
+          "via": "r_fine_glass"
+        },
+        {
+          "id": "b_venice_fine_glass",
+          "role": "regional_brand",
+          "via": "venice"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Economy.technologyStatus",
+        "Economy.industryStage",
+        "Economy.stepIndustries",
+        "Village.discFacilities",
+        "Trade.Sell"
+      ],
+      "current": "유리 제조·렌즈 연마법 이해는 유리 매도 +10%·+6%를 기존 합산 한도 안에서 적용. 베네치아 브랜드 생산/판매는 실물 산업이다.",
+      "proposed": "서로 다른 두 관측 설명으로 학자 비교를 완결하고 실제 공방 정체·가공품을 표기한다. 새 망원경 가격·시야 능력치나 자동 상품 생성 없음.",
+      "test": "발견만 하고 굴절을 보고하지 않았으면 기록 불가. 유리 화물·시장·산업 재고를 새 연구가 늘리지 않으며 기존 가산율은 그대로.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "risk_and_ledger",
+      "title": "숫자·환어음·법전으로 정리하는 위험 장부",
+      "portId": "venice",
+      "entry": "상인 장부와 항만청",
+      "minReviewYear": 1517,
+      "proofs": [
+        {
+          "card": "math_place_value",
+          "discipline": "mathematics",
+          "requires": "reported",
+          "why": "수량·화폐 단위를 혼동하지 않게 기록"
+        },
+        {
+          "card": "finance_bill_exchange",
+          "discipline": "economics",
+          "requires": "reported",
+          "why": "후일 결제 약속과 즉시 현금의 구별"
+        },
+        {
+          "card": "law_code_interpretation",
+          "discipline": "law",
+          "requires": "reported",
+          "why": "계약 문언과 적용 지역의 분리"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "finance_marine_insurance",
+        "note": "보험 카드와 실제 항만청 유료 가입은 기존 별도 엔드포인트."
+      },
+      "cityTech": [
+        "guild_accounting",
+        "merchant_banking",
+        "international_banking"
+      ],
+      "localFacilities": [
+        "economics"
+      ],
+      "personalTech": [],
+      "goods": [],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Economy.technologyStatus",
+        "Facility.BuyInsurance",
+        "View.codex",
+        "Trade.Buy"
+      ],
+      "current": "실제 보험 가입은 항만청·가입 여부·코인 검사 후 한 번 보호. 세계 상업 금융은 항구의 시뮬에 적용되고 개인 보험 가입과 자동 연결하지 않는다.",
+      "proposed": "사용자가 직접 숫자와 서류를 맞춰 본 뒤 보험의 실제 조건을 읽을 수 있게 한다. 코인·보험 자동 가입, 할인·손실 보정은 없음.",
+      "test": "보고와 연습을 다 끝내도 보험 가입을 누르지 않으면 코인과 insured 상태가 그대로. 기존 항만청·중복·부족 자금 차단 유지.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "oral_to_stage",
+      "title": "지역 구술 기록에서 공연 해설로",
+      "portId": "seville",
+      "entry": "축제의 증언과 대본 대조",
+      "minReviewYear": 1570,
+      "proofs": [
+        {
+          "card": "culture_oral_history",
+          "discipline": "anthropology",
+          "requires": "reported",
+          "why": "해당 지역의 증언과 전승"
+        },
+        {
+          "card": "lang_manuscript_reading",
+          "discipline": "philology",
+          "requires": "reported",
+          "why": "증언을 기록한 문헌과 표현 차이"
+        },
+        {
+          "card": "performance_commedia",
+          "discipline": "art",
+          "requires": "reported",
+          "why": "다른 지역의 공연이 기록되는 방식 비교"
+        }
+      ],
+      "next": {
+        "status": "existing_reference",
+        "id": "culture_comparative_customs",
+        "note": "세비야 구술 기록 뒤의 기존 문화 비교를 사례로 제시. 이탈리아 공연을 세비야 전통이라 부르지 않음."
+      },
+      "cityTech": [],
+      "localFacilities": [
+        "art",
+        "anthropology"
+      ],
+      "personalTech": [],
+      "goods": [],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Village.discFacilities",
+        "View.codex"
+      ],
+      "current": "예술 극장과 인류학 민속 시설은 각각 기존 이해 수와 방문 발전도 조건으로 표시된다. 발표를 완료해도 축제가 새로 생기지 않는다.",
+      "proposed": "세비야의 기존 연구 상세에서 증언/문헌/공연을 비교하는 장면 하나를 열고, 공연보다 주민 이야기가 먼저 나오게 한다. 문화 우호, 시장값, 자동 시설 증설은 없음.",
+      "test": "1570 이전 또는 장소 불일치면 교차 기록 표시/완결 불가. 현행 세비야 문화 연구는 별도 유지. 재진입해도 장면 보상·도감 추가 없음.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "textile_origin",
+      "title": "켄테·직조·염료의 산지 감정",
+      "portId": "elmina",
+      "entry": "직물 감정과 교역 기록",
+      "minReviewYear": 1517,
+      "proofs": [
+        {
+          "card": "relic_kente",
+          "discipline": "archaeology",
+          "requires": "reported",
+          "why": "해당 유물의 직조와 지역적 맥락을 읽음"
+        },
+        {
+          "card": "clothing_wool_cloak",
+          "discipline": "textiles",
+          "requires": "reported",
+          "why": "다른 지역 직조·원료와 비교"
+        },
+        {
+          "card": "chem_dye",
+          "discipline": "chemistry",
+          "requires": "reported",
+          "why": "색과 염료 재료를 별도로 확인"
+        }
+      ],
+      "next": {
+        "status": "proposed_new_knowledge",
+        "id": "fusion_textile_origin_certificate",
+        "note": "직물 실물과 지역 유래를 비교하는 기록. 켄테를 유럽 모직이나 현행 범용 가공품으로 이름을 바꾸지 않음."
+      },
+      "cityTech": [],
+      "localFacilities": [
+        "textiles",
+        "anthropology"
+      ],
+      "personalTech": [],
+      "goods": [
+        {
+          "id": "indigo",
+          "role": "reported_sale",
+          "via": "chem_dye"
+        },
+        {
+          "id": "p_dye",
+          "role": "processed_output",
+          "via": "r_dye"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Village.discFacilities",
+        "Economy.stepIndustries",
+        "Trade.Sell",
+        "View.codex"
+      ],
+      "current": "켄테는 카드다. 기존 염료 보고/염색 직물 생산 롤은 존재하지만 별도 켄테 교역 ID나 고정 가격 효과가 없다.",
+      "proposed": "지역 기록·직조 재료·염료를 따로 읽는 도감 외형/대화 한 건. 새 문화 상품과 판매 가산은 역사 근거, 기존 ID 중복 여부, 경제 검증 후에만 다음 작업.",
+      "test": "완결 후 `relic_kente`를 `Ports.Goods` 상품 ID로 주문 또는 인벤토리 지급할 수 없어야 한다. 기존 `p_dye`는 원재료가 없으면 생산되지 않는다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "port_accord_dossier",
+      "title": "해상법·의회·상단의 항구 협정 기록",
+      "portId": "lisbon",
+      "entry": "리스본 외교 문서함",
+      "minReviewYear": 1517,
+      "proofs": [
+        {
+          "card": "law_comparative_jurisprudence",
+          "discipline": "law",
+          "requires": "reported",
+          "why": "관할권과 기존 해상법 선행을 실제 문서로 확인"
+        },
+        {
+          "card": "institution_venetian_senate",
+          "discipline": "political_science",
+          "requires": "reported",
+          "why": "위원회와 행정권을 비교해 협상 권한을 구별"
+        },
+        {
+          "card": "org_hanseatic_league",
+          "discipline": "commerce",
+          "requires": "reported",
+          "why": "상단과 국가 법권을 구별"
+        },
+        {
+          "card": "geo_sound_survey",
+          "discipline": "geography",
+          "requires": "reported",
+          "why": "수로 경계의 실제 지리 기록"
+        }
+      ],
+      "next": {
+        "status": "proposed_new_knowledge",
+        "id": "fusion_port_policy_brief",
+        "note": "협정 판단 자료를 정리하는 서류. 외교권·새 조약이나 국가 관계를 자동 생성하지 않음."
+      },
+      "cityTech": [
+        "public_schools",
+        "merchant_banking"
+      ],
+      "localFacilities": [
+        "law",
+        "political_science"
+      ],
+      "personalTech": [],
+      "goods": [],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "ScholarResearch.settle",
+        "Knowledge.ReportKnowledge",
+        "Diplomacy.DiploPass",
+        "Diplomacy.DiploGift",
+        "Diplomacy.DiploAid",
+        "Economy.technologyStatus",
+        "View.codex"
+      ],
+      "current": "현행 리스본 연구 이야기 `lisbon-sea-law` 원본 증명 완료 시 리스본/포르투 개인 항구 법학 점수 +6/+2와 포르투갈 교역 우호 +5(한 번, 각 상한 적용). 국가 외교 호감·통행증·정세는 별 서버 액션.",
+      "proposed": "보고·현장 확인 뒤 나라마다 허용된 통행·지원의 기존 조건을 설명한다. 관계·관세·전쟁·동맹·영토를 자동 변경하지 않으며 수치 변경은 별 승인 사항.",
+      "test": "이미 끝난 법학 이야기 이후에 새 기록을 읽거나 재접속해도 교역 우호·연구점이 다시 움직이지 않아야 한다. 외교 통행증과 선물은 기존 명시 행동을 하지 않으면 발생하지 않는다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "quarantine_register",
+      "title": "검역소의 안내와 시정 기록",
+      "portId": "venice",
+      "entry": "입항 검역 기록 비교",
+      "minReviewYear": null,
+      "proofs": [
+        {
+          "card": "med_plague_quarantine",
+          "discipline": "medicine",
+          "requires": "reported",
+          "why": "당대 검역 문서상의 판단"
+        },
+        {
+          "card": "arch_town_hall",
+          "discipline": "architecture",
+          "requires": "reported",
+          "why": "기록·대기가 이뤄지는 시설 구분"
+        },
+        {
+          "card": "pol_assembly_observation",
+          "discipline": "political_science",
+          "requires": "reported",
+          "why": "의사결정 권한과 공지 절차"
+        }
+      ],
+      "next": {
+        "status": "proposed_new_knowledge",
+        "id": "fusion_harbor_quarantine_register",
+        "note": "당대 행정·의학의 한계를 보여 주는 기록. 현대 의학 조언이나 자동 통행 제재 아님."
+      },
+      "cityTech": [
+        "quarantine",
+        "civic_hospitals"
+      ],
+      "localFacilities": [
+        "medicine",
+        "public_health"
+      ],
+      "personalTech": [],
+      "goods": [],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Economy.technologyStatus",
+        "Economy.adoptTechnologies",
+        "Economy.buildingTargets",
+        "Village.discFacilities",
+        "View.codex"
+      ],
+      "current": "세계 검역·병원 채택은 도시 규모·의료 연구·국고와 선행을 검사하고 보건 +4%/+5%를 각각 적용. 날짜는 경쟁 모델에서 역사 참고이며, 특정 교역품 가격이나 새 벌금은 건드리지 않음.",
+      "proposed": "실제 검역 시설에 주민 공지/업무 장면을 조건부 표시하고 알려진 기존 위생 상태를 설명. 병·입항세·상품 훼손·검역 대기일의 신규 수치 변경 금지.",
+      "test": "자료만 완결해도 의료 연구치/시뮬 국고가 부족하면 검역은 그대로 잠긴다. 기반 경제 요건이 충족되면 역사 참고 연도 전이라도 채택한다. 장터 접근을 강제로 열지 않는다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    },
+    {
+      "id": "mine_water_coal",
+      "title": "광산 배수와 연료 장부",
+      "portId": "stockholm",
+      "entry": "광산 기록과 동력 공방",
+      "minReviewYear": 1712,
+      "proofs": [
+        {
+          "card": "phy_newcomen_engine",
+          "discipline": "physics",
+          "requires": "reported",
+          "why": "당대 증기기관 기록을 확인"
+        },
+        {
+          "card": "min_coal_seam",
+          "discipline": "mineralogy",
+          "requires": "reported",
+          "why": "석탄 공급 기록과 생산 구분"
+        },
+        {
+          "card": "arch_harbor_crane",
+          "discipline": "architecture",
+          "requires": "reported",
+          "why": "승강·작업 동선의 별도 사례 비교"
+        }
+      ],
+      "next": {
+        "status": "proposed_new_knowledge",
+        "id": "fusion_mine_water_ledger",
+        "note": "장치 제작법 없이 역사 기록과 실제 도시 공업 조건만 비교하는 문서."
+      },
+      "cityTech": [
+        "steam_pumping",
+        "industrial_metallurgy"
+      ],
+      "localFacilities": [
+        "mining",
+        "mechanics"
+      ],
+      "personalTech": [
+        "steam_pump",
+        "steam_boiler"
+      ],
+      "goods": [
+        {
+          "id": "coal",
+          "role": "technology_resource",
+          "via": "steam_pumping"
+        },
+        {
+          "id": "iron",
+          "role": "technology_resource",
+          "via": "industrial_metallurgy"
+        },
+        {
+          "id": "coal",
+          "role": "reported_sale",
+          "via": "phy_newcomen_engine"
+        }
+      ],
+      "integrations": [
+        "Discovery.StudyKnowledgeCard",
+        "Knowledge.ReportKnowledge",
+        "Research.Research",
+        "Economy.technologyStatus",
+        "Economy.adoptTechnologies",
+        "Village.discFacilities",
+        "View.codex"
+      ],
+      "current": "세계 광산배수·야금은 별도 단계/재료/선행/국고로 공예 가산, 선장의 증기 펌프·보일러는 선박 기술이며 광산 시설이나 가격을 열지 않는다.",
+      "proposed": "광산 공급과 도시의 배수·공예 상태를 기록한다. 석탄 생산 가속·도시 연료 소비량·선박 피해율 조정은 별도 실험 후 제안.",
+      "test": "1712 전에는 이 개인 기록의 실제 뉴커먼 카드 증거가 안 열린다. 별개 세계 기술은 해당 지역의 역사 참고 연도를 기다리지 않지만 자원·국고·선행이 없으면 채택 불가다. 두 층의 상태를 서로 강제로 켜지 않는다.",
+      "policy": {
+        "active": false,
+        "grant": "none_until_independent_implementation",
+        "legacyUnlock": "unchanged",
+        "statOrMarketDelta": null,
+        "relationshipDelta": null
+      }
+    }
+  ]
+}

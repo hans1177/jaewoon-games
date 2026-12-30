@@ -1,0 +1,537 @@
+{
+  "models": {
+    "am_bald_eagle": {
+      "asset": "am_bald_eagle_review",
+      "candidate_sha256": "b51028607c43c4eee92f7b06f730c4d210704c7ba52838b6febfbaab044f7f15",
+      "canonical_bird_slot": {
+        "card_id": "am_bald_eagle",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "df346608465792063c5e0e3da19d0aa50b19db262a4ae23411eea8f61d18fade",
+      "route": "asset_only",
+      "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "am_condor": {
+      "asset": "am_condor_review",
+      "candidate_sha256": "a0183ab64d2f5e55f68cba96e1b80459ca869c1206a01675fbf46efe1b3cc3bd",
+      "canonical_bird_slot": {
+        "card_id": "am_condor",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "0270968de0b12ef384f1d53f239e075b74ec0eb39ce8c7f48ca2f4763f71fb05",
+      "route": "asset_only",
+      "source_sha256": "f1f0d26cc42699fb7f8f480adcf41bba0cc2c62d20d4d5245580d5f4df731864",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "am_moose": {
+      "asset": "am_moose_review",
+      "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
+      "production_activation": false,
+      "registration_proof_sha256": "de1fac32e75ec04701eb3a56bbbea099cb69bf43f4dd5bd9dd84590d8304ceaa",
+      "route": "asset_only",
+      "source_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "good_gum_arabic": {
+      "asset": "good_gum_arabic_review",
+      "candidate_sha256": "77b4bc341fa4ab0eff15fb64cfa1fd136f4e1ea57cb8f9586ce10ca89983f064",
+      "production_activation": false,
+      "registration_proof_sha256": "cd36a4cbaad8004ed2877e6dc44fd9e89c968e670513a2b1c11048078513a5ec",
+      "route": "asset_only",
+      "source_sha256": "fe3fad97557ed2948b232cc8b85454ffa2d265487f9b19a9edf9e6e6eb715d0b",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "mule": {
+      "asset": "mule_review",
+      "candidate_sha256": "051ca2b5c6dd06e0b0d7efbd1d2e24de891cec4550bff858cefb5381c084f208",
+      "production_activation": false,
+      "registration_proof_sha256": "d00e996f141b278338ca6b21be7173b34f8f39a5b048eb401bd0a5825a87e6a4",
+      "route": "asset_only",
+      "source_sha256": "f5cd2c169fa6bdd03c5a68676c78e04b9c68917e7eb9e4c115f69296c5dd3281",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "pac_emu": {
+      "asset": "pac_emu_review",
+      "candidate_sha256": "c354f5ec95a96c886b5a884aba356f05b446ab7fe208c1c29cbbcefcd8547aeb",
+      "canonical_bird_slot": {
+        "card_id": "pac_emu",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2425a7ca964d51a7cffe18bb2747007098c18abd5e21cb546ea975baa19eaee9",
+      "route": "asset_only",
+      "source_sha256": "4aef061be704f99372da45236552bf979e7ebd18719a1d521d69e4953c8f356f",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "pac_kiwi": {
+      "asset": "pac_kiwi_review",
+      "candidate_sha256": "cff906eb6a6fde7c0e5d48d5a95fa7c3f14bd490624e88d0b5b60821d477ba84",
+      "canonical_bird_slot": {
+        "card_id": "pac_kiwi",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2a27957a2b27ed2bd5be74b3ba7beb8b7316a0cd88f5843db185d5e9d28524bf",
+      "route": "asset_only",
+      "source_sha256": "2a787af999bfaef0e6ba63fe6c9714366fa7876ffe862397c0364bcc2837ffa4",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_arctic_fox": {
+      "asset": "zoo_arctic_fox_review",
+      "candidate_sha256": "66d4cde5d6dc5b405e41ceeb92f529194addd9e01d4a3d3cb06dcb90b9b2b0bb",
+      "production_activation": false,
+      "registration_proof_sha256": "c8fc0bdec0f758ffba5339ef1850debca002cb525eadfda233612c763daf94b8",
+      "route": "asset_only",
+      "source_sha256": "518ca04b989c3dcd4fc6cae3bf821b57e800ead0416b088db6982535e129b63f",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_barracuda": {
+      "asset": "zoo_barracuda_review",
+      "candidate_sha256": "3af7cf5ffe6f61944e518f2ac5a7bfb3322814592bf1e8b3edf324aae86b8ff0",
+      "production_activation": false,
+      "registration_proof_sha256": "af0a55a379e6f5be9b193b65b1c8c040f99bd11a9915ffdf0c306b98bd54687c",
+      "route": "asset_only",
+      "source_sha256": "58bdfe1d28708728108f42f1fc1b082edde37b62c4ef5467e69f18c2e7158c41",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_bengal_tiger": {
+      "asset": "zoo_bengal_tiger_review",
+      "candidate_sha256": "0f216cd00fac6f22896a2531edf3312463bda447aa48415e7a3cfb94beed096e",
+      "production_activation": false,
+      "registration_proof_sha256": "a7f11b62ef2c0d890ec6104412cb0539c4095684e67506e874bb00d1d93c3ba7",
+      "route": "asset_only",
+      "source_sha256": "30b14c089ba6ad16be4bdd270f562446d4a1ebf03d9b00528124150a99388a59",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_blue_whale": {
+      "asset": "zoo_blue_whale_review",
+      "candidate_sha256": "772376e4d4e9372ed0d32aafc7cff434db58200992ea9728119ea672efce05e5",
+      "production_activation": false,
+      "registration_proof_sha256": "4bace858b68f4e7fe19d2621c1336489a36301e9203f2a44ec4fb6637c2d1900",
+      "route": "asset_only",
+      "source_sha256": "031374c6f738f579f64eca743f7537acb9b19710a06558e95e410fc721e9e486",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_cflamingo": {
+      "asset": "zoo_cflamingo_review",
+      "candidate_sha256": "d76a38b8a482c2dd6cb0d802c85d731f7034f942c42f74ebe466cbaf4603a8bb",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "cflamingo"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "8a6fe871d57217cf09db19315fd046e52f94739d43fd3edda95286fcb9311d6b",
+      "route": "asset_only",
+      "source_sha256": "4ab0a2a3c74ce704090c1197195c216db2f556d9b1829c3aa4f93f568aa2ebfb",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_crane": {
+      "asset": "zoo_crane_review",
+      "candidate_sha256": "baaeb0d5400d5c85388ca630bfd7c9d42fef89ca280a3a4c35a5b976762d5ad6",
+      "canonical_bird_slot": {
+        "card_id": "zoo_crane",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "4407c7bbca53b5f834b5c145eb91612427ff976ceafc10af3b95b054828542dd",
+      "route": "asset_only",
+      "source_sha256": "8b744706ba44d37572cfa2e730706ef362b6cc2e05b1f7123a13b9816dc23a4a",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_dolphin": {
+      "asset": "zoo_dolphin_original",
+      "candidate_sha256": "90b7a72b262ef00883747b241b89b9bb8859fdb5bdaeb57dfd06793e6b1b38b9",
+      "registration_proof_sha256": "83f1b040521460bbebdc9ddf754aaa519dd37c0949200dffd184c4ee23e7420f",
+      "route": "knowledge_only",
+      "source_sha256": "2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6",
+      "status": "REGISTERED_EXACT"
+    },
+    "zoo_duck": {
+      "asset": "zoo_duck_review",
+      "candidate_sha256": "e4e2b3dd8151e54c6d84b6769712961ec871731bda91d418e8b88d0f90bcc927",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "duck"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "760f75b68798013d3b6376040c9f96e8eaf753e6da2c1d9ad895b941ad548c31",
+      "route": "asset_only",
+      "source_sha256": "511b24d2bec935bdc99bc3039ee911ad637c3d0eab08b8b0f440b6f6ce1989bc",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_dugong": {
+      "asset": "zoo_dugong_review",
+      "candidate_sha256": "74303fe4b124b64bb6ad0456a4f64f14d8586d291e0809c99dc241b1169095d0",
+      "production_activation": false,
+      "registration_proof_sha256": "d1726fe9b0666bc73d6ff56e55e3678166415071f555fc2a10e75e34b831c18d",
+      "route": "asset_only",
+      "source_sha256": "19cc8a819e8fff5542f0a66e8ecd91c95df6ba33ad5fc7f0a1897a5374283079",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_flamingo": {
+      "asset": "zoo_flamingo_review",
+      "candidate_sha256": "895392f875cc1dd45456fca3adb81ded6114c2a8ca679503674dc9aade0e934f",
+      "canonical_bird_slot": {
+        "card_id": "zoo_flamingo",
+        "life_species": "flamingo"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2c5a4ffd924dfdb21f5f5245c7b9230ad1b389a153be343bc65f6271c005190b",
+      "route": "asset_only",
+      "source_sha256": "a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_flying_fish": {
+      "asset": "zoo_flying_fish_review",
+      "candidate_sha256": "e56838fcd534d70b2f2e0e40275bddee176036fdcdfc9104f69fa8692144c402",
+      "production_activation": false,
+      "registration_proof_sha256": "bc37971f1e5e0c6a0dd5187c53f30ca0c581a0fec651a2e251ff70512c836c47",
+      "route": "asset_only",
+      "source_sha256": "993471317fe4a3d0af40fa61df779a330ec5f05913416c858a9110052ea4e35e",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_frigatebird": {
+      "asset": "zoo_frigatebird_review",
+      "candidate_sha256": "2860bfac558364053a14cba03c28b78f5236eb649f64ab57a297e93a874c0dcc",
+      "canonical_bird_slot": {
+        "card_id": "zoo_frigatebird",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "d7d042aa3563c22357a76c183bd9c36bebaba82813e0b4a87934d7da90246bd8",
+      "route": "asset_only",
+      "source_sha256": "08192fe0e3fbdc586d87e1ccc3be41b581c57aa97a5d6e5b96256f70e7a0a974",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_gannet": {
+      "asset": "zoo_gannet_review",
+      "candidate_sha256": "56d438bd8c4979fbb399504d570a9aa519ae72d6139e3f358dab9ba6c9398c2b",
+      "canonical_bird_slot": {
+        "card_id": "zoo_gannet",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "2fb073045d02438c0851624c60c909e771f9d1f801b457c8809ac6d9e54bebc9",
+      "route": "asset_only",
+      "source_sha256": "eadce6f8e3e0bfca1b9f074e389828f5dff7a87caf30d1132218a6d4b54f56ff",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_goose": {
+      "asset": "zoo_goose_review",
+      "candidate_sha256": "8a718dbc2cd701437d0092ac46887dc8ebb25e412c02f85e57001a46f2a02723",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "goose"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "298f949bc3ccdf756141d28ab192474dd3b055ded3cf5b138bc70f9b04b94569",
+      "route": "asset_only",
+      "source_sha256": "928ecc95bbbdb3584c108782184233934394e235479388a155bd277bbe5ac1e8",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_guineafowl": {
+      "asset": "zoo_guineafowl_review",
+      "candidate_sha256": "0520cbb7fcf943513dab144c84d140388bf81b9564e83a1a105b6ba64cdf8fec",
+      "production_activation": false,
+      "registration_proof_sha256": "4972b759678083522f1293059a7bf465085f97eb3c418cbf26e3cba8fb5407ea",
+      "route": "asset_only",
+      "source_sha256": "18688921c76ea987479399a68daa964ac7960b49c759a7cf8429a125326d310a",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_gull": {
+      "asset": "zoo_gull_review",
+      "candidate_sha256": "cbfa284a9f47e1d9fffb684e37b8bd09113070fbf0ce09409980e1beeb9ebd59",
+      "canonical_bird_slot": {
+        "card_id": "zoo_gull",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "7a67056fc6413c2dc568806d0795029f307ccc057c0b0fe5ad536de62d208a1a",
+      "route": "asset_only",
+      "source_sha256": "e3f3645e840da14ed61976ee841c0add996e38e19ee512b14275779021bbc5aa",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_humpback": {
+      "asset": "zoo_humpback_review",
+      "candidate_sha256": "93beeb1da2c440b6863e92945657d482b1ea6d5f0b5176afe957ab7b85561201",
+      "production_activation": false,
+      "registration_proof_sha256": "fe5d29b2e4ef57b34c13677b96594c9d1e698e07346dec3bb21acd0de779cf39",
+      "route": "asset_only",
+      "source_sha256": "740040f13cb81dff4a4c6ceec37eed0afe56bade1b1c5fc7e6bf9976325e36e4",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_koi": {
+      "asset": "zoo_koi_review",
+      "candidate_sha256": "01e0d0acef6564f86a5882d9821b4778968b1b07a9e414eee2d64e8fdc7ec5e7",
+      "production_activation": false,
+      "registration_proof_sha256": "970bb5f989842a674d18c8b2652229547a2e880df4c80168402954c4b0824513",
+      "route": "asset_only",
+      "source_sha256": "8932ca2bb3d77b60bad8b5d34797e4ffb6a3da16c740dbeffc7226a124cabfad",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_leopard": {
+      "asset": "zoo_leopard_review",
+      "candidate_sha256": "10bd8a5d8e9432840004218f510548a864893f50543ae3b142c7839a802e3245",
+      "production_activation": false,
+      "registration_proof_sha256": "92b226538a616862650c07a0c37467c04b97d213941db6246a3ae0ada424346d",
+      "route": "asset_only",
+      "source_sha256": "7a2baa73f9a885820288c07440cfdbbaca18d1dfe34fe587d7f503b5b32ab819",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_lobster": {
+      "asset": "zoo_lobster_review",
+      "candidate_sha256": "e69c5fa2c0bd25374664362874f263e0becba399b883b3dcf3ee8666efd3d3e8",
+      "production_activation": false,
+      "registration_proof_sha256": "30ab0be55066491d15dd405615356ef28b37f455d94367c5ac50b8042d03dcfa",
+      "route": "asset_only",
+      "source_sha256": "6e3a05052fe263636c23973c651d6eee9ee55aef5ee378c185f8ebefb46e247a",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_lobster_spiny": {
+      "asset": "zoo_lobster_spiny_review",
+      "candidate_sha256": "6b583528af6d61f90caeda20f5f90f9d6cbafeecb4bcfbd849d45914440e8bd7",
+      "production_activation": false,
+      "registration_proof_sha256": "3f7ee2e9d18daf7d564a9499fedb6193bf9aae463c98844951d1c24ab6ad3fb0",
+      "route": "asset_only",
+      "source_sha256": "a61c2ed948f6881fd407e4d6c4963ac262130ec91112705f79850fa04bb5b8e3",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_manatee": {
+      "asset": "zoo_manatee_review",
+      "candidate_sha256": "0422997a290aa11e670fa0cc51426df7c3e15561a759074a20d81a2bd63e1f42",
+      "production_activation": false,
+      "registration_proof_sha256": "a71bf0f0e9a6f1b286b382022636f4936f493650b665f6116ec90cfdfe9303f0",
+      "route": "asset_only",
+      "source_sha256": "e97df541f4098c302ab83d7a20882b446c10cb80414beb14d9cc30cdac04d835",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_manta": {
+      "asset": "zoo_manta_review",
+      "candidate_sha256": "7f69bac4dfdb8662323710796b8fe83f53074d4f63d3c07cd65719510e9d97e2",
+      "production_activation": false,
+      "registration_proof_sha256": "cfdb5adb3092e8089e486a91f26fdc910bd46504261e9f3def1fcf598a2228aa",
+      "route": "asset_only",
+      "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_narwhal": {
+      "asset": "zoo_narwhal_review",
+      "candidate_sha256": "ae31c17668d4e6b7b1f5c0975d034967c82cdec210f5822c162b9a51c9333a8c",
+      "production_activation": false,
+      "registration_proof_sha256": "8a25ba55f769c3580f4211425d653555ddd6db87cfa08c7c8a0e17dc156f3b0c",
+      "route": "asset_only",
+      "source_sha256": "f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_octopus": {
+      "asset": "zoo_octopus_review",
+      "candidate_sha256": "ca6973c5e830f6586df9bc358b4d12a691ac09a195c1f222ad25a22a0b683fc1",
+      "production_activation": false,
+      "registration_proof_sha256": "eaccd8b880a46dd7304dad27a089f3064d54cf541282b40625dbb1fa057614db",
+      "route": "asset_only",
+      "source_sha256": "c50664ad4cfcfc7f1d0e5cc78a451cc976caa2d5aa35877923455a6a81d387a7",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_orca": {
+      "asset": "zoo_orca_review",
+      "candidate_sha256": "cdd1c649fb3f881872d6672a1099c91c8516381ed0e3e14a02396a414b6bf5aa",
+      "production_activation": false,
+      "registration_proof_sha256": "d69c1de12520bb926f31e144766312439cce5c97b28abce667ae6ed73360c9d0",
+      "route": "asset_only",
+      "source_sha256": "267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_ostrich": {
+      "asset": "zoo_ostrich_review",
+      "candidate_sha256": "d4ecb32cc12e6ab65b7e78cf45e4bffbaea6e914b46c22063d44bc2c094236ca",
+      "canonical_bird_slot": {
+        "card_id": "zoo_ostrich",
+        "life_species": "ostrich"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "5c5d4c92b42289338b90b9b828506f4b32eab4536e0099c0bc6c0be8ca79506a",
+      "route": "asset_only",
+      "source_sha256": "d30d0a2c31a24319982c8b31b8553dee423575d1c30af11aed5f0e86a4800072",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_oyster": {
+      "asset": "zoo_oyster_review",
+      "candidate_sha256": "4625c9b5423015ef25310db137747ef29cb8907cb9d5bee7c3785729b3f0d2ec",
+      "production_activation": false,
+      "registration_proof_sha256": "ead6227f7cae1dd7a0624c43e77dd8c5d3183e4397b787da44d32675617f9d58",
+      "route": "asset_only",
+      "source_sha256": "f608c4bbde43f38e0dcf1c05620c9c6775a19d64f2567b039f092b15ba3cb691",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_pearl_oyster": {
+      "asset": "zoo_pearl_oyster_review",
+      "candidate_sha256": "1fca893f10cc7e1099ae9600f9ce16261e1f8ab2da90d080e91729dc42bfe5e2",
+      "production_activation": false,
+      "registration_proof_sha256": "41a84478cf014801fa439023424ec8877918c9832d5580d0caa7370b8e5a9497",
+      "route": "asset_only",
+      "source_sha256": "a191b7c99df2da7ae86ebdac8d7f2abbca43c1f021b8ffbe5fded85127d47798",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_pheasant": {
+      "asset": "zoo_pheasant_review",
+      "candidate_sha256": "0fead55bc83e6fdd6ed996139e00ce789f9e64641c7b0a29774e9ebdc02fffc4",
+      "production_activation": false,
+      "registration_proof_sha256": "d57e1807659ac7136ded4f3ff08f0c5876dc97bdec6e9e164f5338bb8d8dd078",
+      "route": "asset_only",
+      "source_sha256": "0b2e5f49ac270882f7fef7cd0e0f8299226b74b81fea223dcc40e5c257b42210",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_piranha": {
+      "asset": "zoo_piranha_review",
+      "candidate_sha256": "060a8ecc5985160235bc30efb315bb7c1296c761799878a94eafe0d257e943fd",
+      "production_activation": false,
+      "registration_proof_sha256": "ce2728976caa19022d01f6bbc5954833a0cd7a2ef03d10957101fa28d68e2120",
+      "route": "asset_only",
+      "source_sha256": "5ac050953755ce893ede6df60e34b195917c0a60714ccff7baad732d010d26e8",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_quail": {
+      "asset": "zoo_quail_review",
+      "candidate_sha256": "b094fb9e26d81aec9f950451a66f1bda157fe629076aaea848c84f8b5c5b4913",
+      "production_activation": false,
+      "registration_proof_sha256": "4ce533ddef81e481352c3bf61f03091262f5456b9f91c9f572fb6c9515590c53",
+      "route": "asset_only",
+      "source_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_sea_eagle": {
+      "asset": "zoo_sea_eagle_review",
+      "candidate_sha256": "916a421525375309d4a9211f2bdc39f97eb42b92d3c188499343f834a261f5e3",
+      "canonical_bird_slot": {
+        "card_id": "zoo_sea_eagle",
+        "life_species": "seaeagle"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "1d5428ce62a3c2cfa573b4684c611239d0c43abf1644f521ab7d9fec74a8102f",
+      "route": "asset_only",
+      "source_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_skate": {
+      "asset": "zoo_skate_review",
+      "candidate_sha256": "18083d441d331884e8c01fd1956d6479a1fff3f0c4b59d7116308874d74e9e2a",
+      "production_activation": false,
+      "registration_proof_sha256": "5500e8b34125d282a36da2df62897244321c671b0a6d01fb859b7b7a3035ff23",
+      "route": "asset_only",
+      "source_sha256": "2da0a23c3abb69db5d48a571c8a15e88c1daea07e284e00104ad9ae2cc5776a1",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_stingray": {
+      "asset": "zoo_stingray_review",
+      "candidate_sha256": "ac1c31be7467b16e275ecc688ae124453a42f3fbd3539c1aa0ff4c00f311b37d",
+      "production_activation": false,
+      "registration_proof_sha256": "539900c7114e8973d03f0c470107fcbcfa06c0be9f9a809c573c2e8e6fbef871",
+      "route": "asset_only",
+      "source_sha256": "d3e389dde132f67ffd857ec570b400fc6fc015c4e526e2495398d3f90b2b3fae",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_stork": {
+      "asset": "zoo_stork_review",
+      "candidate_sha256": "8f0c644b6c7e5aaa551cd8230788f8853283237f519df7696d676f15dc2784bb",
+      "canonical_bird_slot": {
+        "card_id": "zoo_stork",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "3ac524dba83df9f27885068c385ff1a25046a3ee09801f94e7851538a4afb6ba",
+      "route": "asset_only",
+      "source_sha256": "fff7c7bbe7ec68d9eba7d3401bb7dcc50c46c2168236cb31dcf4f6f0f8ea3704",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_swordfish": {
+      "asset": "zoo_swordfish_review",
+      "candidate_sha256": "a9b0619dbad536621511ce4d13bd7aaa77fd9db44613424a3627cd93047f55df",
+      "production_activation": false,
+      "registration_proof_sha256": "fa90a9a689aa739b24d4011ae892b47af6281dfa161c9f9e47e5b0d06d0889dd",
+      "route": "asset_only",
+      "source_sha256": "6a718a88f719b1c3e05da3df9ca51d42744a941a998989af82bf3cacd0305665",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_turkey": {
+      "asset": "zoo_turkey_review",
+      "candidate_sha256": "aacba6fa90112ec9ad0d6f0516be3a64ab8d24c2660658763c4020274b6d4723",
+      "production_activation": false,
+      "registration_proof_sha256": "905e2ae3345bb0ff48daebd697c6580c5239992d0e0da8803345b625f598ab25",
+      "route": "asset_only",
+      "source_sha256": "1ba8495d0e1ce8c1c9b597989842a73d582f5bef65c1ebf0151c628100fcca24",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_whale_shark": {
+      "asset": "zoo_whale_shark_review",
+      "candidate_sha256": "5cdcbcc68b9ed0587a87248e3a37f5df6552e014643808d1e0573188e261ee99",
+      "production_activation": false,
+      "registration_proof_sha256": "46c95d4b3386da8c99a26d8733e2949a1ea2af514d482752cb9509d33e33822a",
+      "route": "asset_only",
+      "source_sha256": "744f63d0eea322e9eff5ce7fdc21e03f007f470ca5896667c4564f03643e89f0",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_wildduck": {
+      "asset": "zoo_wildduck_review",
+      "candidate_sha256": "a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc",
+      "canonical_bird_slot": {
+        "card_id": null,
+        "life_species": "wildduck"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf",
+      "route": "asset_only",
+      "source_sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    }
+  },
+  "schema": "sea-ledger-native-knowledge-model-registry-v1"
+}

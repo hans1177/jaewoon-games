@@ -1,0 +1,744 @@
+{
+  "schema": "mare-europe-studio-gallery-v1",
+  "sourceRevision": "85ee64d19a0de9d1c57a25097412bacf6f01c087",
+  "sourceScope": "Runtime Regions.of(port).id == europe (Europe/Mediterranean, including non-European coasts; not geographic Europe alone)",
+  "sourceCount": 74,
+  "levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "fixtureYear": 1700,
+  "fixtureDay": 0,
+  "ports": [
+    {
+      "id": "london",
+      "name": "런던",
+      "country": "england",
+      "lat": 51.51,
+      "lon": -0.13
+    },
+    {
+      "id": "amsterdam",
+      "name": "암스테르담",
+      "country": "netherlands",
+      "lat": 52.37,
+      "lon": 4.9
+    },
+    {
+      "id": "rouen",
+      "name": "루앙",
+      "country": "france",
+      "lat": 49.44,
+      "lon": 1.1
+    },
+    {
+      "id": "copenhagen",
+      "name": "코펜하겐",
+      "country": "denmark",
+      "lat": 55.68,
+      "lon": 12.57
+    },
+    {
+      "id": "gothenburg",
+      "name": "예테보리",
+      "country": "sweden",
+      "lat": 57.71,
+      "lon": 11.97
+    },
+    {
+      "id": "antwerp",
+      "name": "안트베르펀",
+      "country": "netherlands",
+      "lat": 51.22,
+      "lon": 4.4
+    },
+    {
+      "id": "hamburg",
+      "name": "함부르크",
+      "country": "germany",
+      "lat": 53.55,
+      "lon": 9.99
+    },
+    {
+      "id": "bergen",
+      "name": "베르겐",
+      "country": "norway",
+      "lat": 60.39,
+      "lon": 5.32
+    },
+    {
+      "id": "edinburgh",
+      "name": "에든버러",
+      "country": "scotland",
+      "lat": 55.95,
+      "lon": -3.19
+    },
+    {
+      "id": "dublin",
+      "name": "더블린",
+      "country": "ireland",
+      "lat": 53.35,
+      "lon": -6.26
+    },
+    {
+      "id": "bordeaux",
+      "name": "보르도",
+      "country": "france",
+      "lat": 44.84,
+      "lon": -0.58
+    },
+    {
+      "id": "stockholm",
+      "name": "스톡홀름",
+      "country": "sweden",
+      "lat": 59.33,
+      "lon": 18.07
+    },
+    {
+      "id": "gdansk",
+      "name": "그단스크",
+      "country": "poland",
+      "lat": 54.35,
+      "lon": 18.65
+    },
+    {
+      "id": "seville",
+      "name": "세비야",
+      "country": "spain",
+      "lat": 37.39,
+      "lon": -5.98
+    },
+    {
+      "id": "marseille",
+      "name": "마르세유",
+      "country": "france",
+      "lat": 43.3,
+      "lon": 5.37
+    },
+    {
+      "id": "genoa",
+      "name": "제노바",
+      "country": "italy",
+      "lat": 44.41,
+      "lon": 8.93
+    },
+    {
+      "id": "venice",
+      "name": "베네치아",
+      "country": "venice",
+      "lat": 45.44,
+      "lon": 12.32
+    },
+    {
+      "id": "livorno",
+      "name": "리보르노",
+      "country": "tuscany",
+      "lat": 43.55,
+      "lon": 10.31
+    },
+    {
+      "id": "naples",
+      "name": "나폴리",
+      "country": "naples",
+      "lat": 40.85,
+      "lon": 14.27
+    },
+    {
+      "id": "lisbon",
+      "name": "리스본",
+      "country": "portugal",
+      "lat": 38.72,
+      "lon": -9.14
+    },
+    {
+      "id": "rotterdam",
+      "name": "로테르담",
+      "country": "netherlands",
+      "lat": 51.92,
+      "lon": 4.48
+    },
+    {
+      "id": "plymouth",
+      "name": "플리머스",
+      "country": "england",
+      "lat": 50.37,
+      "lon": -4.14
+    },
+    {
+      "id": "hull",
+      "name": "헐",
+      "country": "england",
+      "lat": 53.74,
+      "lon": -0.33
+    },
+    {
+      "id": "glasgow",
+      "name": "글래스고",
+      "country": "scotland",
+      "lat": 55.86,
+      "lon": -4.25
+    },
+    {
+      "id": "lubeck",
+      "name": "뤼베크",
+      "country": "germany",
+      "lat": 53.87,
+      "lon": 10.69
+    },
+    {
+      "id": "oslo",
+      "name": "오슬로",
+      "country": "norway",
+      "lat": 59.91,
+      "lon": 10.75
+    },
+    {
+      "id": "la_rochelle",
+      "name": "라로셸",
+      "country": "france",
+      "lat": 46.16,
+      "lon": -1.15
+    },
+    {
+      "id": "porto",
+      "name": "포르투",
+      "country": "portugal",
+      "lat": 41.15,
+      "lon": -8.61
+    },
+    {
+      "id": "cadiz",
+      "name": "카디스",
+      "country": "spain",
+      "lat": 36.53,
+      "lon": -6.29
+    },
+    {
+      "id": "barcelona",
+      "name": "바르셀로나",
+      "country": "spain",
+      "lat": 41.38,
+      "lon": 2.17
+    },
+    {
+      "id": "valencia",
+      "name": "발렌시아",
+      "country": "spain",
+      "lat": 39.47,
+      "lon": -0.38
+    },
+    {
+      "id": "algiers",
+      "name": "알제",
+      "country": "algeria",
+      "lat": 36.75,
+      "lon": 3.06
+    },
+    {
+      "id": "tunis",
+      "name": "튀니스",
+      "country": "tunisia",
+      "lat": 36.8,
+      "lon": 10.18
+    },
+    {
+      "id": "tripoli",
+      "name": "트리폴리",
+      "country": "tripoli",
+      "lat": 32.9,
+      "lon": 13.18
+    },
+    {
+      "id": "palermo",
+      "name": "팔레르모",
+      "country": "sicily",
+      "lat": 38.12,
+      "lon": 13.36
+    },
+    {
+      "id": "valletta",
+      "name": "발레타",
+      "country": "malta",
+      "lat": 35.9,
+      "lon": 14.51
+    },
+    {
+      "id": "ragusa",
+      "name": "라구사",
+      "country": "ragusa",
+      "lat": 42.65,
+      "lon": 18.09
+    },
+    {
+      "id": "athens",
+      "name": "아테네",
+      "country": "greece",
+      "lat": 37.94,
+      "lon": 23.65
+    },
+    {
+      "id": "istanbul",
+      "name": "이스탄불",
+      "country": "ottoman",
+      "lat": 41.01,
+      "lon": 28.98
+    },
+    {
+      "id": "alexandria",
+      "name": "알렉산드리아",
+      "country": "egypt",
+      "lat": 31.2,
+      "lon": 29.92
+    },
+    {
+      "id": "tangier",
+      "name": "탕헤르",
+      "country": "morocco",
+      "lat": 35.78,
+      "lon": -5.8
+    },
+    {
+      "id": "riga",
+      "name": "리가",
+      "country": "livonia",
+      "lat": 56.95,
+      "lon": 24.1
+    },
+    {
+      "id": "tallinn",
+      "name": "탈린",
+      "country": "estonia",
+      "lat": 59.44,
+      "lon": 24.75
+    },
+    {
+      "id": "helsinki",
+      "name": "헬싱키",
+      "country": "finland",
+      "lat": 60.17,
+      "lon": 24.94
+    },
+    {
+      "id": "st_petersburg",
+      "name": "상트페테르부르크",
+      "country": "russia",
+      "lat": 59.93,
+      "lon": 30.3
+    },
+    {
+      "id": "koenigsberg",
+      "name": "쾨니히스베르크",
+      "country": "prussia",
+      "lat": 54.71,
+      "lon": 20.51
+    },
+    {
+      "id": "visby",
+      "name": "비스뷔",
+      "country": "gotland",
+      "lat": 57.64,
+      "lon": 18.3
+    },
+    {
+      "id": "palma",
+      "name": "팔마",
+      "country": "mallorca",
+      "lat": 39.57,
+      "lon": 2.65
+    },
+    {
+      "id": "cagliari",
+      "name": "카글리아리",
+      "country": "sardinia",
+      "lat": 39.22,
+      "lon": 9.12
+    },
+    {
+      "id": "ajaccio",
+      "name": "아자치오",
+      "country": "corsica",
+      "lat": 41.92,
+      "lon": 8.74
+    },
+    {
+      "id": "toulon",
+      "name": "툴롱",
+      "country": "france",
+      "lat": 43.12,
+      "lon": 5.93
+    },
+    {
+      "id": "syracuse",
+      "name": "시라쿠사",
+      "country": "sicily",
+      "lat": 37.07,
+      "lon": 15.29
+    },
+    {
+      "id": "ancona",
+      "name": "안코나",
+      "country": "papal",
+      "lat": 43.62,
+      "lon": 13.52
+    },
+    {
+      "id": "split",
+      "name": "스플리트",
+      "country": "dalmatia",
+      "lat": 43.51,
+      "lon": 16.44
+    },
+    {
+      "id": "thessaloniki",
+      "name": "테살로니키",
+      "country": "ottoman",
+      "lat": 40.64,
+      "lon": 22.94
+    },
+    {
+      "id": "candia",
+      "name": "칸디아",
+      "country": "crete",
+      "lat": 35.34,
+      "lon": 25.14
+    },
+    {
+      "id": "rhodes",
+      "name": "로도스",
+      "country": "rhodes",
+      "lat": 36.43,
+      "lon": 28.22
+    },
+    {
+      "id": "famagusta",
+      "name": "파마구스타",
+      "country": "cyprus",
+      "lat": 35.13,
+      "lon": 33.94
+    },
+    {
+      "id": "smyrna",
+      "name": "이즈미르",
+      "country": "ottoman",
+      "lat": 38.42,
+      "lon": 27.14
+    },
+    {
+      "id": "acre",
+      "name": "아크레",
+      "country": "levant",
+      "lat": 32.92,
+      "lon": 35.07
+    },
+    {
+      "id": "oran",
+      "name": "오랑",
+      "country": "algeria",
+      "lat": 35.7,
+      "lon": -0.63
+    },
+    {
+      "id": "benghazi",
+      "name": "벵가지",
+      "country": "tripoli",
+      "lat": 32.12,
+      "lon": 20.07
+    },
+    {
+      "id": "malaga",
+      "name": "말라가",
+      "country": "spain",
+      "lat": 36.72,
+      "lon": -4.42
+    },
+    {
+      "id": "gibraltar",
+      "name": "지브롤터",
+      "country": "gibraltar",
+      "lat": 36.14,
+      "lon": -5.35
+    },
+    {
+      "id": "cartagena",
+      "name": "카르타헤나",
+      "country": "spain",
+      "lat": 37.6,
+      "lon": -0.98
+    },
+    {
+      "id": "trieste",
+      "name": "트리에스테",
+      "country": "austria",
+      "lat": 45.65,
+      "lon": 13.77
+    },
+    {
+      "id": "messina",
+      "name": "메시나",
+      "country": "sicily",
+      "lat": 38.19,
+      "lon": 15.55
+    },
+    {
+      "id": "corfu",
+      "name": "코르푸",
+      "country": "venice",
+      "lat": 39.62,
+      "lon": 19.92
+    },
+    {
+      "id": "beirut",
+      "name": "베이루트",
+      "country": "levant",
+      "lat": 33.89,
+      "lon": 35.5
+    },
+    {
+      "id": "damietta",
+      "name": "다미에타",
+      "country": "egypt",
+      "lat": 31.42,
+      "lon": 31.81
+    },
+    {
+      "id": "bone",
+      "name": "본",
+      "country": "algeria",
+      "lat": 36.9,
+      "lon": 7.77
+    },
+    {
+      "id": "casablanca",
+      "name": "카사블랑카",
+      "country": "morocco",
+      "lat": 33.59,
+      "lon": -7.6
+    },
+    {
+      "id": "safi",
+      "name": "사피",
+      "country": "morocco",
+      "lat": 32.3,
+      "lon": -9.24
+    },
+    {
+      "id": "agadir",
+      "name": "아가디르",
+      "country": "morocco",
+      "lat": 30.42,
+      "lon": -9.6
+    }
+  ],
+  "waves": [
+    {
+      "id": "britain_first",
+      "label": "브리튼 1차",
+      "ports": [
+        "london",
+        "plymouth"
+      ]
+    },
+    {
+      "id": "britain_north",
+      "label": "브리튼 북부·아일랜드",
+      "ports": [
+        "hull",
+        "edinburgh",
+        "glasgow",
+        "dublin"
+      ]
+    },
+    {
+      "id": "france_atlantic",
+      "label": "프랑스 대서양",
+      "ports": [
+        "rouen",
+        "la_rochelle",
+        "bordeaux"
+      ]
+    },
+    {
+      "id": "france_mediterranean",
+      "label": "프랑스 지중해",
+      "ports": [
+        "marseille",
+        "toulon",
+        "ajaccio"
+      ]
+    },
+    {
+      "id": "low_countries",
+      "label": "저지대",
+      "ports": [
+        "amsterdam",
+        "rotterdam",
+        "antwerp"
+      ]
+    },
+    {
+      "id": "hanse_west",
+      "label": "한자 서부",
+      "ports": [
+        "hamburg",
+        "lubeck",
+        "gdansk",
+        "koenigsberg"
+      ]
+    },
+    {
+      "id": "hanse_east",
+      "label": "한자 동부·핀란드만",
+      "ports": [
+        "riga",
+        "tallinn",
+        "helsinki",
+        "st_petersburg",
+        "visby"
+      ]
+    },
+    {
+      "id": "scandinavia",
+      "label": "스칸디나비아",
+      "ports": [
+        "copenhagen",
+        "gothenburg",
+        "stockholm",
+        "oslo",
+        "bergen"
+      ]
+    },
+    {
+      "id": "portugal",
+      "label": "포르투갈",
+      "ports": [
+        "lisbon",
+        "porto"
+      ]
+    },
+    {
+      "id": "iberia_south",
+      "label": "이베리아 남부",
+      "ports": [
+        "seville",
+        "cadiz",
+        "gibraltar",
+        "malaga",
+        "cartagena"
+      ]
+    },
+    {
+      "id": "iberia_east",
+      "label": "이베리아 동부·발레아레스",
+      "ports": [
+        "valencia",
+        "barcelona",
+        "palma"
+      ]
+    },
+    {
+      "id": "italy_west",
+      "label": "이탈리아 서부",
+      "ports": [
+        "genoa",
+        "livorno",
+        "naples",
+        "cagliari"
+      ]
+    },
+    {
+      "id": "italy_adriatic",
+      "label": "아드리아 서부",
+      "ports": [
+        "venice",
+        "trieste",
+        "ancona"
+      ]
+    },
+    {
+      "id": "sicily_malta",
+      "label": "시칠리아·몰타",
+      "ports": [
+        "palermo",
+        "messina",
+        "syracuse",
+        "valletta"
+      ]
+    },
+    {
+      "id": "adriatic_east",
+      "label": "아드리아 동부·이오니아",
+      "ports": [
+        "split",
+        "ragusa",
+        "corfu"
+      ]
+    },
+    {
+      "id": "greece",
+      "label": "그리스·에게해",
+      "ports": [
+        "athens",
+        "thessaloniki",
+        "candia",
+        "rhodes"
+      ]
+    },
+    {
+      "id": "bosphorus",
+      "label": "보스포루스·동지중해",
+      "ports": [
+        "istanbul",
+        "smyrna",
+        "famagusta"
+      ]
+    },
+    {
+      "id": "levant",
+      "label": "레반트",
+      "ports": [
+        "beirut",
+        "acre"
+      ]
+    },
+    {
+      "id": "egypt",
+      "label": "이집트",
+      "ports": [
+        "alexandria",
+        "damietta"
+      ]
+    },
+    {
+      "id": "central_north_africa",
+      "label": "중부 북아프리카",
+      "ports": [
+        "benghazi",
+        "tripoli",
+        "tunis",
+        "bone"
+      ]
+    },
+    {
+      "id": "maghreb_east",
+      "label": "마그레브 동부",
+      "ports": [
+        "algiers",
+        "oran",
+        "tangier"
+      ]
+    },
+    {
+      "id": "maghreb_west",
+      "label": "마그레브 서부",
+      "ports": [
+        "casablanca",
+        "safi",
+        "agadir"
+      ]
+    }
+  ]
+}

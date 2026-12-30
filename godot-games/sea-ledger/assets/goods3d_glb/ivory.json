@@ -1,0 +1,34 @@
+{
+ "good": "ivory",
+ "art": "ivory.png",
+ "art_sha256": "a183f17fdd6db6ebeab23daae24ea869978272537a71f891cbc558d334351fc3",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 9999,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.8889,
+   "iou": 0.9124
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 76732,
+ "backdrop_faces_removed": 124,
+ "art_projected_vertices": 12128,
+ "score": 0.8889,
+ "iou": 0.9124,
+ "roughness": 0.28,
+ "texture": 768,
+ "seconds": 22.3,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

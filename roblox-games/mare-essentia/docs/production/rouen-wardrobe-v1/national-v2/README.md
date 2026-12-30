@@ -1,0 +1,3 @@
+# Country-specific garments and separate equipment
+
+12 revised garment source models; the remaining three countries have six men's/women's candidates under east-six. These are original game interpretations. extras.py generates 60 standalone source meshes (15 countries × hat, left shoe, right shoe and an accessory). The script is deterministic. Garments do not bake these extras into the mesh. The existing server appearance entry point loads only registered, compatible accessory wrappers keyed by `People/captain_<nation>_<slot>`. Unregistered extras are not attached; fallback outfits no longer bake in a placeholder hat. These files do not create Roblox AssetIds or native wrapping, and no deployment is claimed.

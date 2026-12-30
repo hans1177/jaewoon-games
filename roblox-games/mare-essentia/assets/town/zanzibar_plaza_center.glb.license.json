@@ -1,0 +1,30 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/zanzibar_plaza_center",
+  "bytes": 178764,
+  "triangles": 878,
+  "sourceSha256": "7ce3a63e4e0f185acdc0dc8400a8d52e72629a1f1aaca149cc38793c92bb338c",
+  "sha256": "7ce3a63e4e0f185acdc0dc8400a8d52e72629a1f1aaca149cc38793c92bb338c",
+  "sourceGitBlobSha1": "7d17f98800d38313d49a43a3b5787ce0694afbe9",
+  "sourceScript": "tools/vibe_town_plaza.py",
+  "generatorCommit": "c9040ac9ed2a72c0d26ea492ab719845725f06c3",
+  "workflowRun": "local",
+  "params": {
+    "port": "zanzibar",
+    "style": "plaza"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=plaza)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 878,
+    "bytes": 178764
+  }
+}

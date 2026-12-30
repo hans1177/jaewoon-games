@@ -1,0 +1,34 @@
+{
+  "source": "vibe-refine",
+  "ownerDirective": "2026-12-22-vibe-refine-all",
+  "refineVersion": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius; Kenney (원본); 재운게임즈 (가공)",
+  "attribution": "Quaternius; Kenney (원본); 재운게임즈 (가공)",
+  "original": {
+    "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+    "license": "CC0-1.0",
+    "author": "Quaternius; Kenney (원본); 재운게임즈 (가공)"
+  },
+  "revisionOf": "Town/amsterdam_yard_3",
+  "refinedFrom": "amsterdam_yard_3.glb",
+  "originalSha256": "de48dce9a9beaa209460431b9fcd33a6f7a69c94d4dde3981fe195a4feb221ea",
+  "operations": [
+    "color",
+    "normal:7"
+  ],
+  "projectOriginal": false,
+  "derived": true,
+  "commercialUseAllowed": true,
+  "bytes": 250092,
+  "sourceSha256": "6104695c600ea278d31a911bb975df9522a923b1ae976561cc072d9d6224ad80",
+  "sha256": "6104695c600ea278d31a911bb975df9522a923b1ae976561cc072d9d6224ad80",
+  "sourceGitBlobSha1": "7fd623c65716eb2693f05a91ded4481a69a6fe45",
+  "sourceScript": "tools/vibe_refine.py",
+  "workflowRun": "52236951372",
+  "automatedQa": {
+    "result": "PASS",
+    "rigAndMeshUnchanged": true,
+    "bytes": 250092
+  }
+}

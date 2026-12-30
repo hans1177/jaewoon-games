@@ -1,0 +1,641 @@
+{
+  "schema": "sea-ledger-narwhal-fixture-observation-v1",
+  "source_commit": "923b28899d1354478ba19f08eb9c7060650658f5",
+  "source": {
+    "path": "tools/fish/references/narwhal_reference.png",
+    "sha256": "f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8",
+    "blob": "b290c6641c9a67dbf8a5ec89a1adcfeb3066fc91",
+    "receipt_blob": "bb0e6d9aa72cfee2c6c3b88fdf4d2e02f5385868"
+  },
+  "existing_core_blobs": {
+    "cetacean_generator.py": "c5ab534dcc120c5f4302297848482cdadb0c8671",
+    "baleen_family.py": "cbca713f25186f611dde79891dd9da7631b5a68e",
+    "cetacean_motion_probe.gd": "740d6de93a542b6cb7aa1f912820ecfceff52fd0",
+    "fish_gltf.py": "5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3",
+    "swim_motion.py": "f15406672ec298d1e9eb8aaffc802c578cc4a4fd",
+    "body_master_check.py": "7f433395d2c946cbc7b64f2a98bf48ce547a833f"
+  },
+  "source_code_sha256": {
+    "source": "f7545a657298f4ae62fc9351924e1d97c0fded1b0e47583adb5e8a8cd9265e67",
+    "profile": "0d624902e10912ae488af871dac64b75fb80988d6d36e91a8ef345e8e0a213b8",
+    "stage": "52bd24c0bca03c2b33dade351c2a11f0bf742d18c145dd2780e28e476836121b"
+  },
+  "actual_native_engine": "Godot 4.8.stable.official.6b1d9928d from actual godot --version; existing probe contains historical hardcoded 4.3 label, do not treat as target4.3 proof",
+  "actual_rows": [
+    {
+      "candidate": {
+        "schema": "sea-ledger-narwhal-source-producer-v1",
+        "species": "narwhal",
+        "asset_key": "zoo_narwhal",
+        "lod": "pc",
+        "source_sha256": "f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8",
+        "source_git_blob": "b290c6641c9a67dbf8a5ec89a1adcfeb3066fc91",
+        "profile_sha256": "0d624902e10912ae488af871dac64b75fb80988d6d36e91a8ef345e8e0a213b8",
+        "panel_bounds": [
+          [
+            12,
+            119,
+            1242,
+            340
+          ],
+          [
+            12,
+            432,
+            1211,
+            786
+          ],
+          [
+            365,
+            853,
+            880,
+            1181
+          ]
+        ],
+        "visible_edge_samples": [
+          770,
+          663,
+          624,
+          624
+        ],
+        "geometry": {
+          "body": {
+            "triangles": 7056,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.019367624074220657,
+            "uv_seam_skin_mismatch": 0
+          },
+          "pectoral_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00005732320641982369,
+            "root_intersection_vertices": 7
+          },
+          "pectoral_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00005732320641982369,
+            "root_intersection_vertices": 7
+          },
+          "fluke_l": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00007110652950359508,
+            "root_intersection_vertices": 7
+          },
+          "fluke_r": {
+            "triangles": 672,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006753287016181275,
+            "root_intersection_vertices": 7
+          },
+          "single_tusk": {
+            "triangles": 2560,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00004218674075673334,
+            "root_intersection_vertices": 41,
+            "source_tusk_length_normalized": 0.39869673055242394,
+            "single_tusk": true
+          }
+        },
+        "triangles": 12304,
+        "bone_count": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "glb": "zoo_narwhal_original.glb",
+        "glb_sha256": "ae31c17668d4e6b7b1f5c0975d034967c82cdec210f5822c162b9a51c9333a8c",
+        "glb_bytes": 2392688,
+        "texture_sha256": {
+          "body": "2dba26d069f3263882e28ff6222e17e9724f2fefcfc84a95acf4dccd4bc2cdd8",
+          "fins": "83553cfb476ca34112ff6706fe9c1ca8a85ef8369837f058bdd83c415cf5bb60"
+        },
+        "external_dorsal_fin": false,
+        "source_limitations": "Distinct narwhal exact side/top/front source, single visible tapered helical tusk, no external dorsal fin. Normalized scale; hidden tooth core and fine groove depths inferred, source visual not certified. Existing neutral dorsal control retained only for rig compatibility; no external dorsal geometry. Source underside and exact tusk core/helix depths inferred.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "body_master_report": {
+        "file": "toothed-whale-family/narwhal_pc/zoo_narwhal_original.glb",
+        "bodyWeldedVertices": 3530,
+        "bodyTriangles": 7056,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.019367624074220657,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "exact_replay_candidate_sha256": "ae31c17668d4e6b7b1f5c0975d034967c82cdec210f5822c162b9a51c9333a8c",
+      "actual_native_probe_metrics": {
+        "bone_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000163105854880996,
+            "max_rotation_step_rad": 0.00169145606923848,
+            "minimum_fin_rotation": 0.0639104619622231,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0209644045680761
+          },
+          {
+            "clip": "Idle_Look",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000254950136877596,
+            "max_rotation_step_rad": 0.00248975632712245,
+            "minimum_fin_rotation": 0.0668570697307587,
+            "pass": true,
+            "tail_horizontal_span": 0.00000256230123341084,
+            "tail_vertical_span": 0.0305759999901056
+          },
+          {
+            "clip": "Swim_Slow",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00177501980215311,
+            "max_rotation_step_rad": 0.0168441329151392,
+            "minimum_fin_rotation": 0.0947128683328629,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.120943784713745
+          },
+          {
+            "clip": "Swim_Fast",
+            "loop_endpoint": 3.72529029846191e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0100163239985704,
+            "max_rotation_step_rad": 0.094987265765667,
+            "minimum_fin_rotation": 0.113281816244125,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.178121916949749
+          },
+          {
+            "clip": "Swim_Start",
+            "loop_endpoint": 0.0447926335036755,
+            "loop_rotation": 0.552345752716064,
+            "max_position_step_120hz": 0.00161227909848094,
+            "max_rotation_step_rad": 0.0165586117655039,
+            "minimum_fin_rotation": 0.0424892753362656,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0821114778518677
+          },
+          {
+            "clip": "Swim_Stop",
+            "loop_endpoint": 0.0447926335036755,
+            "loop_rotation": 0.552345752716064,
+            "max_position_step_120hz": 0.00184288260061294,
+            "max_rotation_step_rad": 0.0168016143143177,
+            "minimum_fin_rotation": 0.0579780265688896,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0876590758562088
+          },
+          {
+            "clip": "Turn_L",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00138907413929701,
+            "max_rotation_step_rad": 0.0125822108238935,
+            "minimum_fin_rotation": 0.0481963157653809,
+            "pass": true,
+            "tail_horizontal_span": 0.0207615587860346,
+            "tail_vertical_span": 0.0651427172124386
+          },
+          {
+            "clip": "Turn_R",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00138907413929701,
+            "max_rotation_step_rad": 0.0125822108238935,
+            "minimum_fin_rotation": 0.0481963157653809,
+            "pass": true,
+            "tail_horizontal_span": 0.0207615587860346,
+            "tail_vertical_span": 0.0651427172124386
+          },
+          {
+            "clip": "Feed",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.0009765625,
+            "max_position_step_120hz": 0.000924309191759676,
+            "max_rotation_step_rad": 0.00617633340880275,
+            "minimum_fin_rotation": 0.0813604816794395,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0789838545024395
+          },
+          {
+            "clip": "Alert",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00339900422841311,
+            "max_rotation_step_rad": 0.021115381270647,
+            "minimum_fin_rotation": 0.0579409822821617,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0760385952889919
+          },
+          {
+            "clip": "Flee_Start",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00647657597437501,
+            "max_rotation_step_rad": 0.0588641129434109,
+            "minimum_fin_rotation": 0.0638656467199326,
+            "pass": true,
+            "tail_horizontal_span": 0.00722338072955608,
+            "tail_vertical_span": 0.125815890729427
+          },
+          {
+            "clip": "Surface",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00115568621549755,
+            "max_rotation_step_rad": 0.0121973371133208,
+            "minimum_fin_rotation": 0.0988602265715599,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0575001621618867
+          },
+          {
+            "clip": "Dive",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00279842084273696,
+            "max_rotation_step_rad": 0.0151289850473404,
+            "minimum_fin_rotation": 0.106392405927181,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.139496602118015
+          }
+        ],
+        "engine": "Godot4.3 native isolated playback",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 0,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 0,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 12304
+      },
+      "native48_log_sha256": "bd16cb8188f3332376d045c6a4594b5ea7bd818e0734b539be10c57cf8946849"
+    },
+    {
+      "candidate": {
+        "schema": "sea-ledger-narwhal-source-producer-v1",
+        "species": "narwhal",
+        "asset_key": "zoo_narwhal",
+        "lod": "mobile",
+        "source_sha256": "f7e15fc647f4d59f1d6f72a34319dfbb4cb4011cf859d1e3b8b1994f393816d8",
+        "source_git_blob": "b290c6641c9a67dbf8a5ec89a1adcfeb3066fc91",
+        "profile_sha256": "0d624902e10912ae488af871dac64b75fb80988d6d36e91a8ef345e8e0a213b8",
+        "panel_bounds": [
+          [
+            12,
+            119,
+            1242,
+            340
+          ],
+          [
+            12,
+            432,
+            1211,
+            786
+          ],
+          [
+            365,
+            853,
+            880,
+            1181
+          ]
+        ],
+        "visible_edge_samples": [
+          770,
+          663,
+          624,
+          624
+        ],
+        "geometry": {
+          "body": {
+            "triangles": 2736,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.01912706345319748,
+            "uv_seam_skin_mismatch": 0
+          },
+          "pectoral_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.000054225569328991696,
+            "root_intersection_vertices": 4
+          },
+          "pectoral_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.000054225569328991696,
+            "root_intersection_vertices": 4
+          },
+          "fluke_l": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006729401502525434,
+            "root_intersection_vertices": 3
+          },
+          "fluke_r": {
+            "triangles": 280,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.00006394166848622262,
+            "root_intersection_vertices": 3
+          },
+          "single_tusk": {
+            "triangles": 864,
+            "boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "degenerate_faces": 0,
+            "signed_volume": 0.000040925468056229874,
+            "root_intersection_vertices": 18,
+            "source_tusk_length_normalized": 0.39869673055242394,
+            "single_tusk": true
+          }
+        },
+        "triangles": 4720,
+        "bone_count": 13,
+        "clips": [
+          "Idle",
+          "Idle_Look",
+          "Swim_Slow",
+          "Swim_Fast",
+          "Swim_Start",
+          "Swim_Stop",
+          "Turn_L",
+          "Turn_R",
+          "Feed",
+          "Alert",
+          "Flee_Start",
+          "Surface",
+          "Dive"
+        ],
+        "glb": "zoo_narwhal_original.glb",
+        "glb_sha256": "e70bfb4cf6ece9c0c5fcba9007913b0d3316831fcad9c4cf198deb07fc868377",
+        "glb_bytes": 2147396,
+        "texture_sha256": {
+          "body": "2dba26d069f3263882e28ff6222e17e9724f2fefcfc84a95acf4dccd4bc2cdd8",
+          "fins": "83553cfb476ca34112ff6706fe9c1ca8a85ef8369837f058bdd83c415cf5bb60"
+        },
+        "external_dorsal_fin": false,
+        "source_limitations": "Distinct narwhal exact side/top/front source, single visible tapered helical tusk, no external dorsal fin. Normalized scale; hidden tooth core and fine groove depths inferred, source visual not certified. Existing neutral dorsal control retained only for rig compatibility; no external dorsal geometry. Source underside and exact tusk core/helix depths inferred.",
+        "status": "REVIEW_HOLD",
+        "visual_approval": false,
+        "native_render_verified": false,
+        "production_activation": false
+      },
+      "body_master_report": {
+        "file": "toothed-whale-family/narwhal_mobile/zoo_narwhal_original.glb",
+        "bodyWeldedVertices": 1370,
+        "bodyTriangles": 2736,
+        "bodyEdgeIncidenceFaults": 0,
+        "bodyWindingFaults": 0,
+        "bodyWeldedDegenerateFaces": 0,
+        "bodyConnectedComponents": 1,
+        "bodySignedVolume": 0.01912706345319748,
+        "closedOrientedBody": true,
+        "fullModelPrintability": "NOT_CHECKED_SEPARATE_THIN_SKINNED_FINS"
+      },
+      "exact_replay_candidate_sha256": "e70bfb4cf6ece9c0c5fcba9007913b0d3316831fcad9c4cf198deb07fc868377",
+      "actual_native_probe_metrics": {
+        "bone_count": 13,
+        "clips": [
+          {
+            "clip": "Idle",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000163105854880996,
+            "max_rotation_step_rad": 0.00169145606923848,
+            "minimum_fin_rotation": 0.0639104619622231,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0209644045680761
+          },
+          {
+            "clip": "Idle_Look",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.000254950136877596,
+            "max_rotation_step_rad": 0.00248975632712245,
+            "minimum_fin_rotation": 0.0668570697307587,
+            "pass": true,
+            "tail_horizontal_span": 0.00000256230123341084,
+            "tail_vertical_span": 0.0305759999901056
+          },
+          {
+            "clip": "Swim_Slow",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.00177501980215311,
+            "max_rotation_step_rad": 0.0168441329151392,
+            "minimum_fin_rotation": 0.0947128683328629,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.120943784713745
+          },
+          {
+            "clip": "Swim_Fast",
+            "loop_endpoint": 3.72529029846191e-9,
+            "loop_rotation": 0.000690533954184502,
+            "max_position_step_120hz": 0.0100163239985704,
+            "max_rotation_step_rad": 0.094987265765667,
+            "minimum_fin_rotation": 0.113281816244125,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.178121916949749
+          },
+          {
+            "clip": "Swim_Start",
+            "loop_endpoint": 0.0447926335036755,
+            "loop_rotation": 0.552345752716064,
+            "max_position_step_120hz": 0.00161227909848094,
+            "max_rotation_step_rad": 0.0165586117655039,
+            "minimum_fin_rotation": 0.0424892753362656,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0821114778518677
+          },
+          {
+            "clip": "Swim_Stop",
+            "loop_endpoint": 0.0447926335036755,
+            "loop_rotation": 0.552345752716064,
+            "max_position_step_120hz": 0.00184288260061294,
+            "max_rotation_step_rad": 0.0168016143143177,
+            "minimum_fin_rotation": 0.0579780265688896,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0876590758562088
+          },
+          {
+            "clip": "Turn_L",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00138907413929701,
+            "max_rotation_step_rad": 0.0125822108238935,
+            "minimum_fin_rotation": 0.0481963157653809,
+            "pass": true,
+            "tail_horizontal_span": 0.0207615587860346,
+            "tail_vertical_span": 0.0651427172124386
+          },
+          {
+            "clip": "Turn_R",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00138907413929701,
+            "max_rotation_step_rad": 0.0125822108238935,
+            "minimum_fin_rotation": 0.0481963157653809,
+            "pass": true,
+            "tail_horizontal_span": 0.0207615587860346,
+            "tail_vertical_span": 0.0651427172124386
+          },
+          {
+            "clip": "Feed",
+            "loop_endpoint": 0,
+            "loop_rotation": 0.0009765625,
+            "max_position_step_120hz": 0.000924309191759676,
+            "max_rotation_step_rad": 0.00617633340880275,
+            "minimum_fin_rotation": 0.0813604816794395,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0789838545024395
+          },
+          {
+            "clip": "Alert",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00339900422841311,
+            "max_rotation_step_rad": 0.021115381270647,
+            "minimum_fin_rotation": 0.0579409822821617,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0760385952889919
+          },
+          {
+            "clip": "Flee_Start",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00647657597437501,
+            "max_rotation_step_rad": 0.0588641129434109,
+            "minimum_fin_rotation": 0.0638656467199326,
+            "pass": true,
+            "tail_horizontal_span": 0.00722338072955608,
+            "tail_vertical_span": 0.125815890729427
+          },
+          {
+            "clip": "Surface",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00115568621549755,
+            "max_rotation_step_rad": 0.0121973371133208,
+            "minimum_fin_rotation": 0.0988602265715599,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.0575001621618867
+          },
+          {
+            "clip": "Dive",
+            "loop_endpoint": 0,
+            "loop_rotation": 0,
+            "max_position_step_120hz": 0.00279842084273696,
+            "max_rotation_step_rad": 0.0151289850473404,
+            "minimum_fin_rotation": 0.106392405927181,
+            "pass": true,
+            "tail_horizontal_span": 0,
+            "tail_vertical_span": 0.139496602118015
+          }
+        ],
+        "engine": "Godot4.3 native isolated playback",
+        "failures": 0,
+        "native_render_verified": false,
+        "production_activation": false,
+        "transitions": [
+          {
+            "pass": true,
+            "position_delta": 0,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Start",
+              "Swim_Slow"
+            ]
+          },
+          {
+            "pass": true,
+            "position_delta": 0,
+            "rotation_delta": 0.000690533954184502,
+            "transition": [
+              "Swim_Slow",
+              "Swim_Stop"
+            ]
+          }
+        ],
+        "triangles": 4720
+      },
+      "native48_log_sha256": "cea599948c9809d3784199d87a013f5fc2fbf603419098e8b4eda580f8207563"
+    }
+  ],
+  "observation": "Two actual PC/mobile exact source-derived GLBs with deterministic repeats, 13 joints/13 clips, single attached source-shaped helical tusk, no dorsal mesh (neutral legacy control exists only for compatibility). Each closed component and body-master zero incidence/winding/degenerate issues, native actual 26 clips +4 locomotion transitions passed. Physical printability, true anatomical hidden tusk core and texture/depth, render/gameplay, target4.3 and dispatcher integration unverified. No activation.",
+  "visual_approval": false,
+  "production_activation": false
+}

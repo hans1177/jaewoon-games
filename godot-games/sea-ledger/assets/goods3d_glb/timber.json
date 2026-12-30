@@ -1,0 +1,34 @@
+{
+ "good": "timber",
+ "art": "timber.png",
+ "art_sha256": "0765c93f26388e40421a8158fd1c84e59bebd224b78e5ceb6df22d311fca49b7",
+ "model": "stabilityai/TripoSR (MIT)",
+ "mc_resolution": 224,
+ "smooth": 6,
+ "tris": 10000,
+ "chosen": {
+  "fg": 0.85,
+  "strip": true
+ },
+ "candidates": [
+  {
+   "id": "fg0.85-strip1",
+   "params": {
+    "fg": 0.85,
+    "strip": true
+   },
+   "score": 0.8983,
+   "iou": 0.9184
+  }
+ ],
+ "used_prior": true,
+ "tris_raw": 72100,
+ "backdrop_faces_removed": 7,
+ "art_projected_vertices": 14951,
+ "score": 0.8983,
+ "iou": 0.9184,
+ "roughness": 0.8,
+ "texture": 768,
+ "seconds": 33.9,
+ "license_note": "AI 생성 3D(원판 PROJECT_ORIGINAL_ART 원화 기반) — ASSET_SOURCES·Steam AI 공개 대상"
+}

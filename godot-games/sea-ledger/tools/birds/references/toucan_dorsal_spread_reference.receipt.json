@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-bird-reference-correction-v1",
+  "platform": "godot",
+  "species": "toucan",
+  "canonical_card_key": "am_toucan",
+  "canonical_label_ko": "큰부리새",
+  "reference": "toucan_dorsal_spread_reference.png",
+  "reference_sha256": "ae0332acf679f52d3750919613f0346b3fd62a7ef72850bd2c62c1c607ca0f37",
+  "reference_git_blob": "bb5516376e5c7d3cacf3e7062472ee1586d19ff6",
+  "bytes": 1617641,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "original_parent": {
+    "path": "tools/birds/references/toucan_reference.png",
+    "sha256": "ada5dc52e93414d6cb2d768517afcdcceb3a540275f01889e82f91e2db254fb",
+    "git_blob": "a6e7ab0ee51999a9a2bd373cd42d27f73027f145",
+    "receipt_path": "tools/birds/references/toucan_reference.receipt.json",
+    "receipt_git_blob": "5f4fcc6b6a1e0039c6fb63c1ca7a87fd5ba13e12",
+    "preserved": true
+  },
+  "correction_kind": "missing_dorsal_spread_only",
+  "source_generator": "Built-in OpenAI ImageGen, actual distinct exact raw source",
+  "layout": {
+    "background_rgb": [
+      208,
+      207,
+      207
+    ],
+    "threshold": 15,
+    "minimum_component_fraction": 0.015,
+    "panels": [
+      [
+        "dorsal",
+        70,
+        12,
+        1467,
+        1003,
+        454047
+      ]
+    ]
+  },
+  "observation": "Exact missing wing-spread overhead view only. No original side/front replaced. Complete bill, tail and wings; 12 px top margin, 21 bottom. Red rump interpreted differently from parent folded dorsal (red belongs under tail), pale band separates under threshold35; visual color HOLD and no accepted perching producer.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "correction_status": "SOURCE_DORSAL_CONTOUR_AVAILABLE_COLOR_MISMATCH_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

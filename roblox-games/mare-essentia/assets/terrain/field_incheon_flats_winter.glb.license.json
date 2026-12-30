@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 124816,
+  "triangles": 2399,
+  "sourceSha256": "5c32392b562677eaf021dbf7ad59e78c5bfd63b1ef5228a3aa7ee48f0ba7bf7b",
+  "sha256": "5c32392b562677eaf021dbf7ad59e78c5bfd63b1ef5228a3aa7ee48f0ba7bf7b",
+  "sourceGitBlobSha1": "29e2866c1f72c7f585b3ee1b41741ca7fc0aae5e",
+  "targetAssetKey": "Terrain/field_incheon_flats_winter",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "e81789421efcd868fa3e3d7d64eb7ca7eee015a7",
+  "workflowRun": "50898875752",
+  "params": {
+    "archetype": "wetland",
+    "palette": "winter",
+    "crop": null,
+    "coast": null,
+    "seed": 2697
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 124816,
+    "autofix": ""
+  },
+  "externalSources": []
+}

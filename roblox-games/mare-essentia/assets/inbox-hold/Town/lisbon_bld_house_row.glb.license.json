@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "name": "wall-door.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "name": "wall-window-shutters.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "name": "balcony-wall-fence.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/balcony-wall-fence.glb",
+      "sha256": "0e0a25632937e21c5dbc22db967e824ecb38925d176e495cf25f2ae436c26089",
+      "gitBlobSha1": "e64b88eee8eb69023b77b7f2b7eca3083e84431b",
+      "assetId": "83230748928214",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Two connected two-storey townhouses with a single shared party wall, differing storey heights and stucco tint, two hipped terracotta roofs, original doors and shutter windows, and two source-mesh balconies. Original geometry, UVs and embedded textures retained; no new primitive mesh. Applied registered CC0 lime plaster color, OpenGL normal and roughness maps to dedicated plain vertical wall instances only, preserving existing color factors and exact triangle positions/normals. Doors, shutters, roofs, floors, balconies and original buffer remain unchanged. Separate face UV projection for shared wall geometry.",
+  "sha256": "3d62c073c555cd233ee7869cd6510fe90d54488903a87912ef07c1ccf4be3d3b",
+  "sourceSha256": "3d62c073c555cd233ee7869cd6510fe90d54488903a87912ef07c1ccf4be3d3b",
+  "sourceGitBlobSha1": "78690d47f331e3955498443a2e8851e9153ac155",
+  "bytes": 471392,
+  "sourceSizeBytes": 471392,
+  "triangles": 6040,
+  "sceneTriangles": 6040,
+  "staticBounds": {
+    "min": [
+      -2.4000000007227187,
+      -9.536743172944284e-9,
+      -2.04
+    ],
+    "max": [
+      2.4,
+      4.214206332952033,
+      1.5200000398827591
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "house_row",
+  "stage": 2,
+  "sourceRevision": "38d52fd0a4c698977a5a783478d43f7b2439bf88",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_SOURCE_HASH_LAYOUT_COUNTS_CHECKED; REGISTERED_CC0_PLASTER_SHA256_AND_WALL_UV_TRIANGLE_AREA_CHECKED",
+  "missingRequiredDetails": [
+    "Azulejo tile accents, authentic iron grille material and interior patios, exact roof tile finish, full PBR, interior collision and visual/mobile runtime review"
+  ],
+  "previousCandidateSha256": "c71b19f584a877ebd849495d07f433054172c7de5b40a06d9b275010187d773f",
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_bc",
+      "assetId": "94571177676406",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "gitBlobSha1": "aab23688585ebf8afa7755741c3b13aabeadcbdf",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_n",
+      "assetId": "85947366554414",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_n.jpg",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "gitBlobSha1": "d73fc61302f85bbe5198b280239e19a0e583a95e",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_r",
+      "assetId": "114572812282210",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_r.jpg",
+      "sha256": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60",
+      "gitBlobSha1": "aec0cf52bfb8f538fcf332930b8299e00321bfd4",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "materialSlots": [
+      13,
+      14
+    ],
+    "wallInstances": [
+      "rear_0_0_0",
+      "rear_0_0_1",
+      "outer_side_0_0_0",
+      "outer_side_0_0_1",
+      "rear_1_0_0",
+      "rear_1_0_1",
+      "outer_side_1_0_0",
+      "outer_side_1_0_1"
+    ],
+    "uvRepair": [
+      {
+        "mesh": "plain_wall",
+        "triangles": 32,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "sceneTrianglesPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED"
+  }
+}

@@ -1,0 +1,215 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+1,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end return 'ASSET_POLL amsterdam ready='..tostring(T and T:FindFirstChild('amsterdam_plaza_center')~=nil and T:FindFirstChild('amsterdam_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('amsterdam_plaza_center') and T:FindFirstChild('amsterdam_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='amsterdam',portName='amsterdam',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT amsterdam assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+ },
+ {
+  "type": "wait",
+  "ms": 9000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'TOWN_PROPS_SCENE_MISSING') local t0=os.clock() while os.clock()-t0<40 and (f:GetAttribute('CityRegionalStreetLanternCount')==nil or f:GetAttribute('CitySpecialtyPlaced')==nil) do task.wait(0.5) end local waited=math.floor(os.clock()-t0) local out={} local function box(m) local cf,s=m:GetBoundingBox() return string.format('%.1fx%.1fx%.1f',s.X,s.Y,s.Z),cf,s end local lamps,glass,lights,tall=0,0,0,0 local firstLamp for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d.Name=='CityRegionalStreetLantern' then lamps+=1 local b,cf,s=box(d) tall=math.max(tall,s.Y) firstLamp=firstLamp or d if d:FindFirstChild('LampGlass',true) then glass+=1 end for _,x in ipairs(d:GetDescendants()) do if x:IsA('PointLight') then lights+=1 end end out[#out+1]='lamp '..tostring(d:GetAttribute('PortOriginalLamp') or d:GetAttribute('ImportedAsset'))..' '..b end end local stalls=0 local firstStall for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and string.sub(d.Name,1,22)=='CityPortOriginalStall_' then stalls+=1 firstStall=firstStall or d out[#out+1]='stall '..tostring(d:GetAttribute('PortOriginalStall'))..' '..(box(d)) end end local plaza=f:FindFirstChild('CityPortPlazaCenter',true) if plaza then out[#out+1]='plaza '..tostring(plaza:GetAttribute('PortOriginalPlaza'))..' '..(box(plaza)) end workspace:SetAttribute('TPLamp',firstLamp and firstLamp:GetBoundingBox().Position or nil) workspace:SetAttribute('TPStall',firstStall and firstStall:GetBoundingBox().Position or nil) workspace:SetAttribute('TPPlaza',plaza and plaza:GetBoundingBox().Position or nil) assert(lamps==0 or tall<30,'TOWN_PROPS_LAMP_TOO_TALL:'..tall) return 'TOWN_PROPS amsterdam lamps='..lamps..' glass='..glass..' lights='..lights..' maxLampH='..string.format('%.1f',tall)..' stalls='..stalls..' plazaAsset='..tostring(f:GetAttribute('CityPortPlazaAsset'))..' waited='..waited..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPLamp') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP amsterdam-lamp' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,-12),p)) return 'SHOT amsterdam-lamp'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "amsterdam-lamp"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPStall') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP amsterdam-stall' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(10,7,-14),p)) return 'SHOT amsterdam-stall'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "amsterdam-stall"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPPlaza') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP amsterdam-plaza' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(22,18,-26),p)) return 'SHOT amsterdam-plaza'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "amsterdam-plaza"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end return 'ASSET_POLL nagasaki ready='..tostring(T and T:FindFirstChild('nagasaki_plaza_center')~=nil and T:FindFirstChild('nagasaki_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('nagasaki_plaza_center') and T:FindFirstChild('nagasaki_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='nagasaki',portName='nagasaki',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT nagasaki assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+ },
+ {
+  "type": "wait",
+  "ms": 9000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'TOWN_PROPS_SCENE_MISSING') local t0=os.clock() while os.clock()-t0<40 and (f:GetAttribute('CityRegionalStreetLanternCount')==nil or f:GetAttribute('CitySpecialtyPlaced')==nil) do task.wait(0.5) end local waited=math.floor(os.clock()-t0) local out={} local function box(m) local cf,s=m:GetBoundingBox() return string.format('%.1fx%.1fx%.1f',s.X,s.Y,s.Z),cf,s end local lamps,glass,lights,tall=0,0,0,0 local firstLamp for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d.Name=='CityRegionalStreetLantern' then lamps+=1 local b,cf,s=box(d) tall=math.max(tall,s.Y) firstLamp=firstLamp or d if d:FindFirstChild('LampGlass',true) then glass+=1 end for _,x in ipairs(d:GetDescendants()) do if x:IsA('PointLight') then lights+=1 end end out[#out+1]='lamp '..tostring(d:GetAttribute('PortOriginalLamp') or d:GetAttribute('ImportedAsset'))..' '..b end end local stalls=0 local firstStall for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and string.sub(d.Name,1,22)=='CityPortOriginalStall_' then stalls+=1 firstStall=firstStall or d out[#out+1]='stall '..tostring(d:GetAttribute('PortOriginalStall'))..' '..(box(d)) end end local plaza=f:FindFirstChild('CityPortPlazaCenter',true) if plaza then out[#out+1]='plaza '..tostring(plaza:GetAttribute('PortOriginalPlaza'))..' '..(box(plaza)) end workspace:SetAttribute('TPLamp',firstLamp and firstLamp:GetBoundingBox().Position or nil) workspace:SetAttribute('TPStall',firstStall and firstStall:GetBoundingBox().Position or nil) workspace:SetAttribute('TPPlaza',plaza and plaza:GetBoundingBox().Position or nil) assert(lamps==0 or tall<30,'TOWN_PROPS_LAMP_TOO_TALL:'..tall) return 'TOWN_PROPS nagasaki lamps='..lamps..' glass='..glass..' lights='..lights..' maxLampH='..string.format('%.1f',tall)..' stalls='..stalls..' plazaAsset='..tostring(f:GetAttribute('CityPortPlazaAsset'))..' waited='..waited..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPLamp') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP nagasaki-lamp' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,-12),p)) return 'SHOT nagasaki-lamp'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "nagasaki-lamp"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPStall') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP nagasaki-stall' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(10,7,-14),p)) return 'SHOT nagasaki-stall'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "nagasaki-stall"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPPlaza') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP nagasaki-plaza' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(22,18,-26),p)) return 'SHOT nagasaki-plaza'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "nagasaki-plaza"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<35 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end return 'ASSET_POLL istanbul ready='..tostring(T and T:FindFirstChild('istanbul_plaza_center')~=nil and T:FindFirstChild('istanbul_street_lamp')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local T=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('Town',30) local t0=os.clock() while os.clock()-t0<20 and not (T and T:FindFirstChild('istanbul_plaza_center') and T:FindFirstChild('istanbul_street_lamp')) do task.wait(1) end workspace:SetAttribute('TPAssetWait',math.floor(os.clock()-t0)) local RS=game:GetService('ReplicatedStorage') local old=workspace:FindFirstChild('PortScene') if old then old:Destroy() end local ok,built=pcall(function() local PS=require(RS.Shared.PortScene) return PS.build({portId='istanbul',portName='istanbul',level=4,shipId='galleon',hasShipyard=true,facilities={'bank','guild','harbormaster','market'},storyCount=0,companions={}},function() end) end) assert(ok and type(built)=='table' and built.folder,'TOWN_PROPS_BUILD_FAILED:'..tostring(built)) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(-6,6,10)) end return 'BUILT istanbul assetWait='..tostring(workspace:GetAttribute('TPAssetWait'))"
+ },
+ {
+  "type": "wait",
+  "ms": 9000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('PortScene') assert(f,'TOWN_PROPS_SCENE_MISSING') local t0=os.clock() while os.clock()-t0<40 and (f:GetAttribute('CityRegionalStreetLanternCount')==nil or f:GetAttribute('CitySpecialtyPlaced')==nil) do task.wait(0.5) end local waited=math.floor(os.clock()-t0) local out={} local function box(m) local cf,s=m:GetBoundingBox() return string.format('%.1fx%.1fx%.1f',s.X,s.Y,s.Z),cf,s end local lamps,glass,lights,tall=0,0,0,0 local firstLamp for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and d.Name=='CityRegionalStreetLantern' then lamps+=1 local b,cf,s=box(d) tall=math.max(tall,s.Y) firstLamp=firstLamp or d if d:FindFirstChild('LampGlass',true) then glass+=1 end for _,x in ipairs(d:GetDescendants()) do if x:IsA('PointLight') then lights+=1 end end out[#out+1]='lamp '..tostring(d:GetAttribute('PortOriginalLamp') or d:GetAttribute('ImportedAsset'))..' '..b end end local stalls=0 local firstStall for _,d in ipairs(f:GetDescendants()) do if d:IsA('Model') and string.sub(d.Name,1,22)=='CityPortOriginalStall_' then stalls+=1 firstStall=firstStall or d out[#out+1]='stall '..tostring(d:GetAttribute('PortOriginalStall'))..' '..(box(d)) end end local plaza=f:FindFirstChild('CityPortPlazaCenter',true) if plaza then out[#out+1]='plaza '..tostring(plaza:GetAttribute('PortOriginalPlaza'))..' '..(box(plaza)) end workspace:SetAttribute('TPLamp',firstLamp and firstLamp:GetBoundingBox().Position or nil) workspace:SetAttribute('TPStall',firstStall and firstStall:GetBoundingBox().Position or nil) workspace:SetAttribute('TPPlaza',plaza and plaza:GetBoundingBox().Position or nil) assert(lamps==0 or tall<30,'TOWN_PROPS_LAMP_TOO_TALL:'..tall) return 'TOWN_PROPS istanbul lamps='..lamps..' glass='..glass..' lights='..lights..' maxLampH='..string.format('%.1f',tall)..' stalls='..stalls..' plazaAsset='..tostring(f:GetAttribute('CityPortPlazaAsset'))..' waited='..waited..' | '..table.concat(out,' ; ')"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPLamp') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP istanbul-lamp' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(9,5,-12),p)) return 'SHOT istanbul-lamp'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "istanbul-lamp"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPStall') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP istanbul-stall' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(10,7,-14),p)) return 'SHOT istanbul-stall'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "istanbul-stall"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local p=workspace:GetAttribute('TPPlaza') if not p then workspace:SetAttribute('ShotCF',nil) return 'SKIP istanbul-plaza' end workspace:SetAttribute('ShotFov',50) workspace:SetAttribute('ShotCF',CFrame.lookAt(p+Vector3.new(22,18,-26),p)) return 'SHOT istanbul-plaza'"
+ },
+ {
+  "type": "wait",
+  "ms": 800
+ },
+ {
+  "type": "capture",
+  "name": "istanbul-plaza"
+ }
+]

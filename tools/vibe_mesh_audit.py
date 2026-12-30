@@ -447,13 +447,45 @@ if args.source_preview_dir:
     size = max(all_hi[i] - all_lo[i] for i in range(3))
     if not math.isfinite(size) or size <= 0:
         raise ValueError('SOURCE_PREVIEW_EMPTY_BOUNDS')
-    cam.data.ortho_scale = size * 1.85
+    # Fit each direction to the full projected source, not the largest world axis.
+    # Wide wings or elongated bodies otherwise leave the other views unreadably small.
+    # For large scenes use conservative world box corners; no geometry is hidden.
+    points = []
+    if sum(len(obj.data.vertices) for obj in meshes) <= 100000:
+        for obj in meshes:
+            evaluated = obj.evaluated_get(dg)
+            measured = evaluated.to_mesh()
+            try:
+                if len(points) + len(measured.vertices) > 100000:
+                    points = []
+                    break
+                points.extend(evaluated.matrix_world @ vertex.co - center for vertex in measured.vertices)
+            finally:
+                evaluated.to_mesh_clear()
+    if not points:
+        points = [Vector((x, y, z)) - center for lo, hi in boxes.values()
+                  for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)]
+    if not points or not all(math.isfinite(value) for point in points for value in point):
+        raise ValueError('SOURCE_PREVIEW_NO_FINITE_MESH')
     cam.data.clip_start = max(1e-6, size * 0.001)
     cam.data.clip_end = max(100, size * 20)
     frames = []
     for name, vector in [('front', (1, -2, 1)), ('rear', (-1, 2, 1)), ('side', (2, 0, 0.5))]:
-        cam.location = center + Vector(vector).normalized() * size * 3
-        cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        direction = Vector(vector).normalized()
+        rotation = (-direction).to_track_quat('-Z', 'Y')
+        right = rotation @ Vector((1, 0, 0))
+        up = rotation @ Vector((0, 1, 0))
+        screen_x = [point.dot(right) for point in points]
+        screen_y = [point.dot(up) for point in points]
+        x_lo, x_hi = min(screen_x), max(screen_x)
+        y_lo, y_hi = min(screen_y), max(screen_y)
+        extent = max(x_hi - x_lo, y_hi - y_lo)
+        if not math.isfinite(extent) or extent <= 0:
+            raise ValueError('SOURCE_PREVIEW_EMPTY_BOUNDS')
+        target = center + right * ((x_lo + x_hi) / 2) + up * ((y_lo + y_hi) / 2)
+        cam.data.ortho_scale = extent * 1.22
+        cam.location = target + direction * size * 3
+        cam.rotation_euler = rotation.to_euler()
         png = out / (name + '.png')
         scene.render.filepath = str(png)
         print("MARE_SOURCE_PREVIEW_STAGE RENDER_" + name.upper(), flush=True)
@@ -486,95 +518,261 @@ if args.animal_quality_candidate:
     try:
         if not candidate_safe or not args.input.lower().endswith('.glb'):
             raise ValueError('ANIMAL_QUALITY_INPUT_UNSUPPORTED')
-        if (not 0 < result['triangles'] < 1000 or not arms
+        if (not 0 < result['triangles'] <= 3000 or not arms
                 or not 0 < sum(len(a.data.bones) for a in arms) <= 50
                 or not acts or sorted(source_mesh_names) != sorted(o.name for o in meshes)
                 or any(o.data.shape_keys or len(o.data.polygons) == 0 for o in meshes)):
             raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
-        # 실제 곡면 개선: 기존 한 단계 우선, 불충분할 때만 최대 두 단계로 재계획.
-        # 첫 세분화 이후 모든 면은 사각형이므로 두 번째 단계의 삼각형 수는 4배다.
-        # 원본 부품·UV·재질은 유지하며 실물 재검사 전에는 합격하지 않는다.
-        predicted = result['triangles']
-        selected = []
-        for obj in sorted(meshes, key=lambda o: (-len(o.data.polygons), o.name)):
-            before = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
-            after = sum(2 * len(p.vertices) for p in obj.data.polygons)
-            if after > before and predicted + after - before <= 3000:
-                selected.append((obj, 1, after))
-                predicted += after - before
-        if predicted < 1000:
-            # 부족한 원본은 가장 적은 추가 면으로 예산을 충족하는 곡면부터 개선한다.
-            for index, (obj, level, after) in sorted(enumerate(selected), key=lambda row: (row[1][2], row[1][0].name)):
-                if predicted >= 1000:
-                    break
-                if predicted + 3 * after <= 3000:
-                    selected[index] = (obj, 2, after * 4)
-                    predicted += 3 * after
-        if not selected or predicted < 1000:
-            raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
-        for obj, level, _ in selected:
-            bpy.context.view_layer.objects.active = obj
-            obj.select_set(True)
-            mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
-            mod.subdivision_type = 'CATMULL_CLARK'
-            mod.levels = mod.render_levels = level
-            # 스킨 변형 전에 기본 메시에서 수리한다.
-            while obj.modifiers.find(mod.name) > 0:
-                if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
-                    raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
-            if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
-                raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
-        actual = sum(sum(max(1, len(p.vertices) - 2) for p in o.data.polygons) for o in meshes)
-        if not 1000 <= actual <= 3000:
-            raise ValueError('ANIMAL_QUALITY_BUDGET_INVALID')
-        # 내보내기에서 스킨 가중치가 누락되거나 잘리는 모델은 보류한다.
-        for obj in meshes:
-            if any(m.type == 'ARMATURE' for m in obj.modifiers):
-                if not obj.vertex_groups:
-                    raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
-                for vertex in obj.data.vertices:
-                    weights = [g.weight for g in vertex.groups if g.weight > 1e-6]
-                    if (not 1 <= len(weights) <= 4 or abs(sum(weights) - 1.0) > 0.02):
+        if result['triangles'] >= 1000:
+            # 모바일 예산 안의 원본은 세분화하지 않는다. UV 경계에서 같은
+            # 위치·같은 스킨을 공유하며 방향이 비슷한 노멀만 평균한다.
+            # 원본 JSON·정점·UV·인덱스·골격·동작·재질은 바이트 단위로 유지한다.
+            import numpy as np
+            from collections import defaultdict
+            data = Path(args.input).read_bytes()
+            if len(data) > 5_000_000 or struct.unpack_from('<4sII', data, 0) != (b'glTF', 2, len(data)):
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            size, tag = struct.unpack_from('<II', data, 12)
+            end = 20 + size
+            if tag != 0x4e4f534a or size % 4 or end + 8 > len(data):
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            length, tag = struct.unpack_from('<II', data, end)
+            if tag != 0x004e4942 or end + 8 + length != len(data):
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            doc = json.loads(data[20:end])
+            if (len(doc.get('buffers', [])) != 1 or any('uri' in value for value in doc['buffers'])
+                    or not doc.get('meshes') or any('uri' in value for value in doc.get('images', []))):
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            patched = bytearray(data)
+            groups_changed = vertices_changed = 0
+            primitives = [p for mesh in doc['meshes'] for p in mesh['primitives']]
+            # 여러 primitive가 접근자를 공유하면 이음새의 역할이 모호하므로 보류한다.
+            if len(primitives) != 1:
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            p = primitives[0]['attributes']
+            arrays = {}
+            offsets = {}
+            for attr, cols in (('POSITION', 3), ('NORMAL', 3), ('JOINTS_0', 4), ('WEIGHTS_0', 4)):
+                ac = doc['accessors'][p[attr]]
+                view = doc['bufferViews'][ac['bufferView']]
+                if ('sparse' in ac or view.get('buffer', 0) != 0 or ac.get('normalized')
+                        or ac.get('type') != 'VEC' + str(cols)):
+                    raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+                dtype = {5126: '<f4', 5123: '<u2', 5121: 'u1'}.get(ac['componentType'])
+                if dtype is None or (attr != 'JOINTS_0' and dtype != '<f4'):
+                    raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+                stride = cols * np.dtype(dtype).itemsize
+                offset = end + 8 + view.get('byteOffset', 0) + ac.get('byteOffset', 0)
+                count = ac['count']
+                if (view.get('byteStride', stride) != stride or count <= 0
+                        or ac.get('byteOffset', 0) + count * stride > view['byteLength']
+                        or offset < end + 8 or offset + count * stride > len(data)):
+                    raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+                arrays[attr] = np.frombuffer(data, dtype=dtype, count=count * cols, offset=offset).reshape(count, cols).copy()
+                offsets[attr] = (offset, count * stride)
+            pos, normal, joints, weights = (arrays[k] for k in ('POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0'))
+            if (len({len(a) for a in arrays.values()}) != 1 or not all(np.isfinite(a).all() for a in arrays.values())
+                    or np.max(abs(np.linalg.norm(normal, axis=1) - 1)) > 0.001):
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            # 노멀 범위를 다른 접근자와 공유하는 특수 GLB는 수정하지 않는다.
+            no, nb = offsets['NORMAL']
+            normal_accessor = p['NORMAL']
+            for index, ac in enumerate(doc['accessors']):
+                if index == normal_accessor or 'bufferView' not in ac:
+                    continue
+                view = doc['bufferViews'][ac['bufferView']]
+                start = end + 8 + view.get('byteOffset', 0)
+                if start < no + nb and start + view['byteLength'] > no:
+                    raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            groups = defaultdict(list)
+            for index, (v, ji, w) in enumerate(zip(pos, joints, weights)):
+                key = (tuple(np.round(v, 6)),
+                       tuple(sorted((int(a), round(float(b), 5)) for a, b in zip(ji, w) if b > 1e-6)))
+                groups[key].append(index)
+            for ids in groups.values():
+                if len(ids) < 2:
+                    continue
+                vec = normal[ids]
+                if np.min(vec @ vec.T) < 0.78 or np.max(np.linalg.norm(vec - vec[0], axis=1)) < 1e-5:
+                    continue
+                mean = vec.mean(axis=0)
+                normal[ids] = mean / np.linalg.norm(mean)
+                groups_changed += 1
+                vertices_changed += len(ids)
+            if not groups_changed:
+                raise ValueError('ANIMAL_QUALITY_NO_SURFACE_REPAIR')
+            if not np.isfinite(normal).all() or np.max(abs(np.linalg.norm(normal, axis=1) - 1)) > 0.001:
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            patched[no:no + nb] = normal.astype('<f4').tobytes()
+            if patched[:no] != data[:no] or patched[no + nb:] != data[no + nb:]:
+                raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+            candidate.write_bytes(patched)
+            repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
+                          method='UV_SEAM_NORMAL_CONTINUITY', sourceSha256=result['sourcePreview']['sourceSha256'],
+                          sha256=hashlib.sha256(patched).hexdigest(), trianglesBefore=result['triangles'],
+                          trianglesAfter=result['triangles'], modifiedMeshes=[meshes[0].name],
+                          surfaceMeasurements={'groupsCorrected': groups_changed, 'verticesCorrected': vertices_changed},
+                          subdivisionLevels={})
+        else:
+            # 실제 곡면 개선: 기존 한 단계 우선, 불충분할 때만 최대 두 단계로 재계획.
+            # 첫 세분화 이후 모든 면은 사각형이므로 두 번째 단계의 삼각형 수는 4배다.
+            # 원본 부품·UV·재질은 유지하며 실물 재검사 전에는 합격하지 않는다.
+            predicted = result['triangles']
+            selected = []
+            for obj in sorted(meshes, key=lambda o: (-len(o.data.polygons), o.name)):
+                before = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
+                after = sum(2 * len(p.vertices) for p in obj.data.polygons)
+                if after > before and predicted + after - before <= 3000:
+                    selected.append((obj, 1, after))
+                    predicted += after - before
+            if predicted < 1000:
+                # 부족한 원본은 가장 적은 추가 면으로 예산을 충족하는 곡면부터 개선한다.
+                for index, (obj, level, after) in sorted(enumerate(selected), key=lambda row: (row[1][2], row[1][0].name)):
+                    if predicted >= 1000:
+                        break
+                    if predicted + 3 * after <= 3000:
+                        selected[index] = (obj, 2, after * 4)
+                        predicted += 3 * after
+            # 삼각형 원본은 Catmull-Clark 한 단계만으로 면이 6배가 된다.
+            # 500~750면 단일 메시는 3천 예산을 넘기므로 삼각 격자 4분할로
+            # 기존 원본의 연결·재질·UV·스킨 데이터와 곡면을 개선한다.
+            # 동일 원본에서만 가공하고 이후 기존 실물/모션 비교 절차를 유지한다.
+            triangle_grid = False
+            if not selected or predicted < 1000:
+                if (not 1000 <= result['triangles'] * 4 <= 3000
+                        or any(len(p.vertices) != 3 for o in meshes for p in o.data.polygons)):
+                    raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+                selected = [(obj, 1, len(obj.data.polygons) * 4) for obj in meshes]
+                triangle_grid = True
+            surface_measurements = {}
+            for obj, level, _ in selected:
+                if triangle_grid:
+                    import bmesh
+                    bm = bmesh.new()
+                    try:
+                        bm.from_mesh(obj.data)
+                        # 원본 정점·날카로운 실루엣은 고정하고 곡면의 새 정점만 보정한다.
+                        # 뿔·부리·지느러미·재질 경계까지 일괄 스무딩하면 종의 특징이 흐려진다.
+                        bm.normal_update()
+                        from mathutils.kdtree import KDTree
+                        original_count = len(bm.verts)
+                        edges = list(bm.edges)
+                        midpoints = KDTree(len(edges))
+                        offsets = []
+                        protected = set()
+                        longest = 0.0
+                        for index, edge in enumerate(edges):
+                            a, b = edge.verts
+                            delta = b.co - a.co
+                            length = delta.length
+                            longest = max(longest, length)
+                            midpoints.insert((a.co + b.co) * 0.5, index)
+                            faces = list(edge.link_faces)
+                            sharp = (len(faces) != 2 or not edge.smooth or edge.seam
+                                     or not all(f.smooth for f in faces)
+                                     or faces[0].material_index != faces[1].material_index
+                                     or faces[0].normal.dot(faces[1].normal) < math.cos(math.radians(40)))
+                            if sharp or length <= 1e-9:
+                                protected.update(edge.verts)
+                                offsets.append(None)
+                                continue
+                            # 양 끝의 접평면을 사용한 곡선 중점. 원본 방향과 얇은 구조를 보존한다.
+                            offset = (b.normal * delta.dot(b.normal)
+                                      - a.normal * delta.dot(a.normal)) / 8.0
+                            if offset.length > length * 0.08:
+                                offset = offset.normalized() * (length * 0.08)
+                            offsets.append(offset)
+                        protected_count = len(protected)
+                        midpoints.balance()
+                        split = bmesh.ops.subdivide_edges(bm, edges=edges, cuts=1,
+                                                          use_grid_fill=True, smooth=0.0)
+                        curved = 0
+                        # 세분화는 기존 정점 객체 참조를 무효화한다. 새 분할 정점만 사용하고
+                        # 중복 위치는 경계 찢어짐 방지를 위해 그대로 둔다.
+                        for vertex in split['geom_split']:
+                            if not isinstance(vertex, bmesh.types.BMVert):
+                                continue
+                            matches = midpoints.find_range(vertex.co, max(1e-8, longest * 1e-6))
+                            if len(matches) != 1:
+                                continue
+                            offset = offsets[matches[0][1]]
+                            if offset is not None and offset.length > 1e-9:
+                                vertex.co += offset
+                                curved += 1
+                        surface_measurements[obj.name] = {
+                            'protectedOriginalVertices': protected_count,
+                            'preservedOriginalVertices': original_count,
+                            'curvedMidpoints': curved}
+                        bm.normal_update()
+                        bm.to_mesh(obj.data)
+                        obj.data.update()
+                    finally:
+                        bm.free()
+                    continue
+                bpy.context.view_layer.objects.active = obj
+                obj.select_set(True)
+                mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
+                mod.subdivision_type = 'CATMULL_CLARK'
+                mod.levels = mod.render_levels = level
+                # 스킨 변형 전에 기본 메시에서 수리한다.
+                while obj.modifiers.find(mod.name) > 0:
+                    if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
+                        raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
+                if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
+                    raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
+            actual = sum(sum(max(1, len(p.vertices) - 2) for p in o.data.polygons) for o in meshes)
+            if not 1000 <= actual <= 3000:
+                raise ValueError('ANIMAL_QUALITY_BUDGET_INVALID')
+            # 내보내기에서 스킨 가중치가 누락되거나 잘리는 모델은 보류한다.
+            for obj in meshes:
+                if any(m.type == 'ARMATURE' for m in obj.modifiers):
+                    if not obj.vertex_groups:
                         raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
-        # 검수 장면에 원본 메시·리그가 함께 연결되어 있어 전체 장면 내보내기는
-        # 관절과 애니메이션을 이중 발행한다. 렌더 완료한 검수 장면만 제거하고
-        # 실제 원본 장면의 선택된 모델 및 상위 노드만 내보낸다.
-        if bpy.context.scene == scene:
-            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
-        bpy.data.scenes.remove(scene)
-        export_objects = set(meshes + arms)
-        for obj in list(export_objects):
-            parent = obj.parent
-            while parent is not None:
-                export_objects.add(parent)
-                parent = parent.parent
-        if any(o.type not in ('MESH', 'ARMATURE', 'EMPTY') or
-               o.name not in bpy.context.view_layer.objects for o in export_objects):
-            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
-        for obj in bpy.context.view_layer.objects:
-            obj.select_set(obj in export_objects)
-        for arm in arms:
-            arm.data.pose_position = 'POSE'
-        bpy.context.view_layer.update()
-        if 'FINISHED' not in bpy.ops.export_scene.gltf(filepath=str(candidate), export_format='GLB',
-                use_selection=True, use_active_scene=True,
-                export_skins=True, export_animations=True, export_apply=False):
-            raise ValueError('ANIMAL_QUALITY_EXPORT_FAILED')
-        if not candidate.is_file() or not 0 < candidate.stat().st_size <= 5_000_000:
-            raise ValueError('ANIMAL_QUALITY_EXPORT_SIZE')
-        exported_bytes = candidate.read_bytes()
-        exported_json_size = struct.unpack_from('<I', exported_bytes, 12)[0]
-        exported_doc = json.loads(exported_bytes[20:20 + exported_json_size])
-        if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
-            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
-        repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
-                      method=('CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
-                              else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
-                      sourceSha256=result['sourcePreview']['sourceSha256'],
-                      sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(),
-                      trianglesBefore=result['triangles'], trianglesAfter=actual,
-                      modifiedMeshes=[o.name for o, _, _ in selected],
-                      subdivisionLevels={o.name: level for o, level, _ in selected})
+                    for vertex in obj.data.vertices:
+                        weights = [g.weight for g in vertex.groups if g.weight > 1e-6]
+                        if (not 1 <= len(weights) <= 4 or abs(sum(weights) - 1.0) > 0.02):
+                            raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
+            # 검수 장면에 원본 메시·리그가 함께 연결되어 있어 전체 장면 내보내기는
+            # 관절과 애니메이션을 이중 발행한다. 렌더 완료한 검수 장면만 제거하고
+            # 실제 원본 장면의 선택된 모델 및 상위 노드만 내보낸다.
+            if bpy.context.scene == scene:
+                raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+            bpy.data.scenes.remove(scene)
+            export_objects = set(meshes + arms)
+            for obj in list(export_objects):
+                parent = obj.parent
+                while parent is not None:
+                    export_objects.add(parent)
+                    parent = parent.parent
+            if any(o.type not in ('MESH', 'ARMATURE', 'EMPTY') or
+                   o.name not in bpy.context.view_layer.objects for o in export_objects):
+                raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+            for obj in bpy.context.view_layer.objects:
+                obj.select_set(obj in export_objects)
+            for arm in arms:
+                arm.data.pose_position = 'POSE'
+            bpy.context.view_layer.update()
+            if 'FINISHED' not in bpy.ops.export_scene.gltf(filepath=str(candidate), export_format='GLB',
+                    use_selection=True, use_active_scene=True,
+                    export_skins=True, export_animations=True, export_apply=False):
+                raise ValueError('ANIMAL_QUALITY_EXPORT_FAILED')
+            if not candidate.is_file() or not 0 < candidate.stat().st_size <= 5_000_000:
+                raise ValueError('ANIMAL_QUALITY_EXPORT_SIZE')
+            exported_bytes = candidate.read_bytes()
+            exported_json_size = struct.unpack_from('<I', exported_bytes, 12)[0]
+            exported_doc = json.loads(exported_bytes[20:20 + exported_json_size])
+            if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
+                raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+            repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
+                          method=('FEATURE_PRESERVING_TRIANGLE_GRID' if triangle_grid else
+                                  'CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
+                                  else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
+                          sourceSha256=result['sourcePreview']['sourceSha256'],
+                          sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(),
+                          trianglesBefore=result['triangles'], trianglesAfter=actual,
+                          modifiedMeshes=[o.name for o, _, _ in selected],
+                          surfaceMeasurements=surface_measurements,
+                          subdivisionLevels={o.name: level for o, level, _ in selected})
     except (OSError, RuntimeError, ValueError, TypeError, AttributeError, KeyError) as error:
         if candidate_safe and candidate.is_file():
             candidate.unlink()

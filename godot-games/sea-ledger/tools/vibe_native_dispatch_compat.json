@@ -1,0 +1,178 @@
+{
+  "schema": "sea-ledger-vibe-dispatch-compat-v2",
+  "batch": {
+    "to": {
+      "blob": "db4cb6a3e9ab95be3ee96f87d6836f909a221a1e",
+      "sha256": "a98239589de87351cb475f202a712c724760b8abec7ba6d046ea64fbab5c7b95"
+    },
+    "families": {
+      "stingray": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef",
+        "nested_batch": {
+          "blob": "39a307c20c21ca750c4a456fdc9d01fec6febd39",
+          "sha256": "f0e3246ffc487a58b5f510b8ee64de66bf534408294e836f93256b7d43eb0ca4"
+        }
+      },
+      "dolphin": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef",
+        "nested_batch": {
+          "blob": "39a307c20c21ca750c4a456fdc9d01fec6febd39",
+          "sha256": "f0e3246ffc487a58b5f510b8ee64de66bf534408294e836f93256b7d43eb0ca4"
+        }
+      },
+      "orca": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef",
+        "nested_batch": {
+          "blob": "39a307c20c21ca750c4a456fdc9d01fec6febd39",
+          "sha256": "f0e3246ffc487a58b5f510b8ee64de66bf534408294e836f93256b7d43eb0ca4"
+        }
+      },
+      "oyster": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef",
+        "nested_batch": {
+          "blob": "39a307c20c21ca750c4a456fdc9d01fec6febd39",
+          "sha256": "f0e3246ffc487a58b5f510b8ee64de66bf534408294e836f93256b7d43eb0ca4"
+        }
+      },
+      "lobster": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef"
+      },
+      "manta": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef"
+      },
+      "turkey": {
+        "batch_version": "6df2fe0192d9b514bd8ed8d04acd6b48f8e52a6da403c26f9e606fe3b3d9f9ef"
+      },
+      "gum_arabic": {
+        "batch_version": "824de24c45fb86c11cb0d436b26c98eb1c4cf61896502dd6704d490bbd03575f"
+      },
+      "skate": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+      },
+      "pearl_oyster": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "barracuda": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "swordfish": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "flying_fish": {
+        "batch_version": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859",
+        "nested_batch": {
+          "blob": "6d152a83507624db1894233b67f4f7077d34c0d3",
+          "sha256": "0fb9c19d9b2ffd20c941124fc524d9e9c5d59d3738130001f0f60bd1c788f859"
+        }
+      },
+      "wildduck": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "duck": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "goose": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "quail": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "guineafowl": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "pheasant": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "blue_whale": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "humpback": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+      },
+      "whale_shark": {
+        "batch_version": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c",
+        "nested_batch": {
+          "blob": "45b366bba7734e091b98243114efea9571b109cb",
+          "sha256": "4d7687dcd1691e57964455a31a3983ba980d32a243e605b4f58f0bcc5be97b7c"
+        }
+      },
+      "dugong": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "manatee": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "flamingo": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "cflamingo": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "stork": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+      },
+      "octopus": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5",
+        "nested_batch": {
+          "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
+          "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+        }
+      },
+      "lobster_spiny": {
+        "batch_version": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5",
+        "nested_batch": {
+          "blob": "f9099e40c82ff7dd2e0de715e3bcbc44d2f2a9d2",
+          "sha256": "7932691eacef2a0c8dd68dc78ec8b2edb6fb194ef1476eb62819dda54cf280d5"
+        }
+      },
+      "piranha": {
+        "batch_version": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f",
+        "nested_batch": {
+          "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
+          "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
+        }
+      },
+      "koi": {
+        "batch_version": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f",
+        "nested_batch": {
+          "blob": "5fec74a164665959f14ebca94e1aa2bb60105e60",
+          "sha256": "1ef742bc9fe2a4b3b0f385edf57725f71aca3bbab17b336262887b887da6573f"
+        }
+      },
+      "leopard": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+        }
+      },
+      "tiger": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+        }
+      },
+      "mule": {
+        "batch_version": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102",
+        "nested_batch": {
+          "blob": "213617b6f5d61751d5e098e3394762b2fea9d576",
+          "sha256": "d8178a9ada428a95f40f2d410894112fe17e6fd566b64c3bc99eb94588430102"
+        }
+      }
+    },
+    "review": "Exact additive trusted marine and wading profiles; previous unchanged marine/bird batch identities retained, no registered recook or live overwrite. Verified source identity is retained on deterministic early HOLD; invalid receipt quarantine changes no model generation branch. Exact flamingo composite source transform variant and sparse parent evidence; existing other family dispatch identities preserved, no recook. Exact additive trusted land family route; all previous unchanged bird/marine aliases retained, no prior model recook. Exact additive crane corrected-source, narwhal and whale-oil independent container routes; previous tested unchanged family aliases retained and registered exact sources remain skipped."
+  }
+}

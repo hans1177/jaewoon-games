@@ -1,0 +1,100 @@
+{
+  "targetAssetKey": "Animals/zoo_macaque",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python mesh deformation, skinned tail surface, glTF export",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "file": "zoo_barbary_ape.glb",
+      "sha256": "ef7bdddcf227d2896678975980c8ac4bb733ed69e2526d4affb49bc8dc6e67c4"
+    }
+  ],
+  "modification": "Adjusted body proportions, muzzle and vertex pigmentation; added curved tapered skinned tail with three bones and rotation tracks; reused source texture maps and motion clips.",
+  "sourceSha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+  "sha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+  "sourceGitBlobSha1": "a94396f7afee57a7bc72a783ee114fdc0ac2a56f",
+  "bytes": 3821912,
+  "triangles": 2984,
+  "rigBones": 19,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Eat",
+    "Groom",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Attack",
+    "Hit",
+    "Death",
+    "Climb",
+    "Sniff"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Derived rhesus macaque draft. Face shape, tail attachment, texture seams, skinning and quadrupedal motion contacts not visually verified. Reused source motion; not production-approved. 2026-12-20: scalar accessor bounds normalized to one-element arrays; binary geometry, skin, texture and animation payload unchanged. Blender import and three static preview renders completed; no visual or registration approval.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "formatRepair": {
+    "date": "2026-12-20",
+    "kind": "GLTF_SCALAR_ACCESSOR_BOUNDS_ARRAY",
+    "previousSourceSha256": "bd23e88c20450166edc8a8d6f4830b585f2e5dd61bdd6f20acb0f7e346676090",
+    "previousSourceGitBlobSha1": "a029d772d8f1a2c94a60b9aafac6f8218cf962b7",
+    "previousRevision": "0ec346fbb66e3f368c3d3e6b5c250c5ca3e058bb",
+    "scalarBoundsConverted": 28,
+    "binaryChunkSha256": "3a667aa18136f133593264104c00ed14a4b750e307d1757f36d47fda09b8dbbc",
+    "binaryChunkHashIncludesHeader": true,
+    "localBlenderImportVerified": true,
+    "localPreviewViews": [
+      "front.png",
+      "rear.png",
+      "side.png"
+    ],
+    "visualQualityApproved": false,
+    "nativeRuntimeVerified": false
+  },
+  "reviewedSha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_macaque",
+    "sourceSha256": "5b290093db33d56815bc8205795621443bad4a72e253cb68daff70f36d552fc3",
+    "sourceProofSha256": "6935a2f7cd83c82911174e0f779e99c38200528f50603f67a6124339881a08a9",
+    "sourceRevision": "de567d535f32f314b5fe5e7327c5051faec97638",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "a13855e4233a514a33be6f00da8d3ef941d070f7177c59b30ed45821dd2bd8ad",
+      "9564c92da801499b8e0e222052fea808c6f5df750725866bbc5c70f49837704c",
+      "4ff57c7a47bbc560026f9d90b4054e33669135c52cefaee34cf850173077e24f"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

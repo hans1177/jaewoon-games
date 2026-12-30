@@ -1,0 +1,82 @@
+{
+  "targetAssetKey": "Animals/am_beaver",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, project QUAD rig adaptation, procedural PBR and glTF export",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+  "sha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+  "sourceGitBlobSha1": "8d8ce76d1fec9411ac7337e2c5c1b99404f2fb92",
+  "bytes": 3257192,
+  "triangles": 2008,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Hit",
+    "Death",
+    "Swim",
+    "Dive",
+    "Gnaw",
+    "Tail_Slap",
+    "Carry_Branch"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Castor canadensis original draft; new anatomy, texture atlas and five action curves; internal brown_bear QUAD hierarchy and selected motion curves adapted. Teeth, tail paddle and webbed hind-foot profile represented; skin weighting mostly rigid per ring; foot planting, surface joins, visual fit, runtime and clip quality not verified. Private archive only. Existing held third-party beaver not used.",
+  "projectInternalInputs": [
+    {
+      "file": "brown_bear.glb",
+      "sha256": "1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e"
+    }
+  ],
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/am_beaver",
+    "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+    "sourceProofSha256": "f6588b8cd5b17e187a3ed4567b730b082a04f58abce11b953cee766ec68e74a9",
+    "sourceRevision": "e2ff692f5f9ab7856404fd484c071dde7a0ba092",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "47e1814b19f6ec4025635f681a2607e336cdfbc86ab3af161b7fcf273530d3fc",
+      "e16fceff219d4cfb2e78f5d95b5a327bf9caa15d1f486f2f86c3b78d43704928",
+      "bb0009b45d97a9fcee66a7131e7e63eda8ab216db61fce8fb88a5f327d74b7b6"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

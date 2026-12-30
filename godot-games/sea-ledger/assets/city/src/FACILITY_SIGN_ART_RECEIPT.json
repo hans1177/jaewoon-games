@@ -1,0 +1,318 @@
+{
+  "review_base": "b89a0734cd011e36bc5dffd8ffc195374874aeaa",
+  "source": "Built-in OpenAI ImageGen two original 1536x1024 RGBA sheets, direct front fictional period-inspired public-facility signs, no lettering",
+  "export": "Mechanical exact grid crop, alpha <=8 zeroed to remove negligible backdrop speckles, full silhouette crop, uniform aspect-preserving Lanczos to 474 max dimension, center transparent 512. No new paint or geometry.",
+  "limit": "Source art only; not historical replica, 3D, runtime or game screenshot. Government, fire service, bank, army/navy, theater etc label is a game facility category; 1517 date/access gating and actual local names remain director-owned. Army/navy abstract pennon/anchor emblems only, no national insignia or weapon. Hospital bed not red cross.",
+  "entries": [
+    {
+      "name": "government",
+      "path": "assets/city/src/sign_government.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "source_bounds": [
+        32,
+        60,
+        497,
+        494
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        35,
+        493,
+        477
+      ],
+      "sha256": "1819367d9c8665338e41f95903d2d7d8bc0186ed3305cff480d49dce5f91f9f9",
+      "git_blob": "4d0660af4c1fd153fda56882fa3cf95b1f980f26",
+      "bytes": 462688
+    },
+    {
+      "name": "bank",
+      "path": "assets/city/src/sign_bank.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "source_bounds": [
+        18,
+        60,
+        489,
+        493
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        38,
+        493,
+        474
+      ],
+      "sha256": "e72d04c91aa8b320de91a913985a221a7421d708771b5684b486bbecb2daa325",
+      "git_blob": "7ca111a1086701c22757443e46ebb638a11f452c",
+      "bytes": 442596
+    },
+    {
+      "name": "customs",
+      "path": "assets/city/src/sign_customs.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "source_bounds": [
+        7,
+        60,
+        482,
+        493
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        40,
+        493,
+        472
+      ],
+      "sha256": "9b980d65c924cc8da0ed74cb4335bccc18f23dae00975d3efa4dc0e1b1f9f88a",
+      "git_blob": "cade8be18ee213e8139e0de1eaf14445cf1aac3c",
+      "bytes": 435368
+    },
+    {
+      "name": "fire_service",
+      "path": "assets/city/src/sign_fire_service.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "source_bounds": [
+        30,
+        17,
+        500,
+        458
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        20,
+        33,
+        493,
+        478
+      ],
+      "sha256": "36b6b8d41f7c0e0398c139a591893386bfeaee037df4c98048c73a9e72913ba2",
+      "git_blob": "757f091248d4ee745186af3b6aea23a89990bea7",
+      "bytes": 453385
+    },
+    {
+      "name": "army",
+      "path": "assets/city/src/sign_army.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "source_bounds": [
+        18,
+        18,
+        493,
+        455
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        38,
+        493,
+        474
+      ],
+      "sha256": "e888c1eb1a3db98b4b02bce887a9e9cb3a0a1a220fa44fc376f1e82e127d60b0",
+      "git_blob": "947d824e66028642d168f247e3609f3deffef339",
+      "bytes": 444389
+    },
+    {
+      "name": "navy",
+      "path": "assets/city/src/sign_navy.png",
+      "raw": "e41a003800f7d76cf26d6e353a8c11e3535f715d",
+      "source_cell": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "source_bounds": [
+        9,
+        17,
+        482,
+        456
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        36,
+        493,
+        476
+      ],
+      "sha256": "78247405427ddfddefc15f104e77ea053ca8dbaf8a1e5e64aa4c5d505bca5f3f",
+      "git_blob": "21d24cf5f53504cf894690efdb17610e10e3c7e5",
+      "bytes": 445675
+    },
+    {
+      "name": "hospital",
+      "path": "assets/city/src/sign_hospital.png",
+      "raw": "77aa94178b4e989ae2a10e932deebe018bf6852d",
+      "source_cell": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "source_bounds": [
+        54,
+        5,
+        731,
+        484
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        88,
+        492,
+        423
+      ],
+      "sha256": "886e1119fb535eec96102826d3eccebb1dbef94fa897c27b055be58d31ae5e7c",
+      "git_blob": "e038e13c44d4ab87a05d6b1cbf398cc46a27a040",
+      "bytes": 329568
+    },
+    {
+      "name": "school",
+      "path": "assets/city/src/sign_school.png",
+      "raw": "77aa94178b4e989ae2a10e932deebe018bf6852d",
+      "source_cell": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "source_bounds": [
+        35,
+        7,
+        715,
+        483
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        90,
+        492,
+        422
+      ],
+      "sha256": "2ada6a3d609c36d91f9753ce1d291c699867ebc2158ea494c6165746e589dd7f",
+      "git_blob": "7c32d014fdc6563bd5dfa7d508a0e58f0831de15",
+      "bytes": 335381
+    },
+    {
+      "name": "post",
+      "path": "assets/city/src/sign_post.png",
+      "raw": "77aa94178b4e989ae2a10e932deebe018bf6852d",
+      "source_cell": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "source_bounds": [
+        54,
+        4,
+        730,
+        496
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        83,
+        493,
+        428
+      ],
+      "sha256": "032a05fabac0948d7869b02da0bc9a979751cb53c16c30edd474344104399a58",
+      "git_blob": "15526faa5ef45090adbbf4c55ae6a29663c077f8",
+      "bytes": 343629
+    },
+    {
+      "name": "theater",
+      "path": "assets/city/src/sign_theater.png",
+      "raw": "77aa94178b4e989ae2a10e932deebe018bf6852d",
+      "source_cell": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "source_bounds": [
+        37,
+        4,
+        710,
+        498
+      ],
+      "size": [
+        512,
+        512
+      ],
+      "mode": "RGBA",
+      "bounds": [
+        19,
+        82,
+        493,
+        430
+      ],
+      "sha256": "092434cde09f3b4f984ad798eee516787224ee1e693551d6ca417e71cd24d7a6",
+      "git_blob": "13da7a326882c79003657522dfcf4e7525cbf560",
+      "bytes": 341053
+    }
+  ]
+}

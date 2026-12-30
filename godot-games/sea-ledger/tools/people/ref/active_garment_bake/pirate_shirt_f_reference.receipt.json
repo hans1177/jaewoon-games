@@ -1,0 +1,63 @@
+{
+  "schema": "sea-ledger-active-garment-reference-intake-v1",
+  "platform": "godot",
+  "reference": "pirate_shirt_f_reference.png",
+  "reference_sha256": "822a95025ad8da58970ffeeddaf08a3cfe2788a5735d0a52401a63b1d001802b",
+  "reference_git_blob": "5087fb6bb18fbc08fe8a411a2fe428740646df93",
+  "bytes": 2254550,
+  "image": {
+    "format": "PNG",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "garment_part": "pirate_shirt",
+  "sex": "f",
+  "existing_outfit": "pirate",
+  "existing_foe_use": "normal grunt/archer/charger via land_battle.gd outfit selector",
+  "existing_material": "linen",
+  "parent_obj": {
+    "path": "tools/people/src/pirate_shirt_f.obj",
+    "git_blob": "1cfa440736b778e984c4ab65d5232f6de36726d6",
+    "sha256": "875c9b54387e60b71e60a5dcc55bd8b73d7dd719b643f78bffe8d13f57c74b52",
+    "bytes": 265434,
+    "provenance": "Existing source README identifies original GPT geometry based on MakeHuman CC0 Toigo fisherman sweater. Existing raw OBJ preserved."
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen",
+    "conditioning": "Text-only from actual current role/material and existing source description; not generated from mesh render. Exact source OBJ association is identity only.",
+    "no_legacy_roblox": true
+  },
+  "layout": {
+    "kind": "garment_front_side_back",
+    "panels": [
+      {
+        "view": "front",
+        "region": "left"
+      },
+      {
+        "view": "side",
+        "region": "center"
+      },
+      {
+        "view": "back",
+        "region": "right"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY",
+    "notes": "Coherent garment shape and material reference; margins near outer sleeves. Existing OBJ silhouette/UV compatibility not measured."
+  },
+  "visual_observation": "Loose hip-length coarse gray-brown linen, subtle wrinkles, simple neckline, full sleeves, front/side/back.",
+  "intended_use": "Material detail study for existing immutable garment geometry; no automatic style or geometry changes allowed",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "mesh_conditioned": false,
+  "uv_fit_verified": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
