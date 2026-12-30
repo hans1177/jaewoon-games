@@ -21,152 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_9c46ec1b6e53a2f89d4978ba",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8703",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "f6341236f31bab4c91cc575e33719146e644c9c2",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8703,
-        "baseBranch": "main",
-        "headBranch": "owner/ocean-voyage-vintage-cc0-local-pack-20261020",
-        "baseSha": "f6341236f31bab4c91cc575e33719146e644c9c2",
-        "headSha": "6ac471a666dfbc78fdcda75c42118dcca1640a85",
-        "mergeCommitSha": "4044a07a5f87dbbd771e57a3b924ba388e2d1e55",
-        "mergedAt": "2026-10-20T13:26:31Z",
-        "authorLogin": "hans1177",
-        "titleHash": "02e45e766208a7192b3f9f8c13cc757a019733ee8a7e74707d1fd16ee0f0e2d7",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "owner/ocean-voyage-vintage-cc0-local-pack-20261020",
-        "candidateSha": "6ac471a666dfbc78fdcda75c42118dcca1640a85"
-      },
-      "changeStats": {
-        "changedFileCount": 24,
-        "codingRelevantFileCount": 8,
-        "addedLineCount": 256,
-        "deletedLineCount": 36,
-        "changedFiles": [
-          ".github/workflows/magic-forest-pages.yml",
-          ".github/workflows/owner-fast-pages-publish.yml",
-          "assets/vibe-runtime-panel.js",
-          "qa/fantasy-survival-native-3d-download.test.mjs",
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/CC0-ASSETS.md",
-          "web-games/ocean-voyage/assets/cc0/controls/joystick_circle_nub_a.png",
-          "web-games/ocean-voyage/assets/cc0/controls/joystick_circle_pad_a.png",
-          "web-games/ocean-voyage/assets/cc0/manifest.json",
-          "web-games/ocean-voyage/assets/cc0/map/castle.png",
-          "web-games/ocean-voyage/assets/cc0/map/compass.png",
-          "web-games/ocean-voyage/assets/cc0/map/dock.png",
-          "web-games/ocean-voyage/assets/cc0/map/lighthouse.png",
-          "web-games/ocean-voyage/assets/cc0/map/ship.png",
-          "web-games/ocean-voyage/assets/cc0/map/textureWater.png",
-          "web-games/ocean-voyage/assets/cc0/music/pirate_ship_in_game.ogg",
-          "web-games/ocean-voyage/assets/cc0/portraits/rpgportraits.png",
-          "web-games/ocean-voyage/assets/cc0/ui/banner_classic_curtain.png",
-          "web-games/ocean-voyage/assets/cc0/ui/button_brown.png",
-          "web-games/ocean-voyage/assets/cc0/ui/minimap_ring_brown_detail.png",
-          "web-games/ocean-voyage/assets/cc0/ui/panel_border_brown_detail.png",
-          "web-games/ocean-voyage/assets/cc0/ui/panel_brown.png",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/magic-forest-pages.yml",
-          ".github/workflows/owner-fast-pages-publish.yml",
-          "assets/vibe-runtime-panel.js",
-          "qa/fantasy-survival-native-3d-download.test.mjs",
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/assets/cc0/manifest.json",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8703",
-        "merge-commit:4044a07a5f87dbbd771e57a3b924ba388e2d1e55",
-        "base-main:f6341236f31bab4c91cc575e33719146e644c9c2"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_0bc11cc82a5e8368e9c439b0",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710492,6 +710346,128 @@
         "pull-request:23063",
         "merge-commit:33668d85a962fe55d7809c083300ace1f83059f4",
         "base-main:3c73aea3616de4b877479aab2dcc0c45cf685713"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_65935e30b41bc01d3db2fbd8",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23064",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "6f94577c2e5f336e973f7c325812ec055761987b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23064,
+        "baseBranch": "main",
+        "headBranch": "dot/godot-original-history-botany-six-20261230",
+        "baseSha": "6f94577c2e5f336e973f7c325812ec055761987b",
+        "headSha": "0da9f5cec56ecdd41d0694b21782b543b0687837",
+        "mergeCommitSha": "44ddb9d0216ea436f85a2efca9956f01da253a94",
+        "mergedAt": "2026-12-30T03:24:26Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c1e7ccba078bcc0ded0d2d4aec0f8f21b017be44a7711de54377b2e5d87046fb",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/godot-original-history-botany-six-20261230",
+        "candidateSha": "0da9f5cec56ecdd41d0694b21782b543b0687837"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 1,
+        "addedLineCount": 180,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/sea-ledger/assets/cards/bot_heather.webp",
+          "godot-games/sea-ledger/assets/cards/bot_hops.webp",
+          "godot-games/sea-ledger/assets/cards/bot_olive.webp",
+          "godot-games/sea-ledger/assets/cards/relic_amphora.webp",
+          "godot-games/sea-ledger/assets/cards/relic_mosaic.webp",
+          "godot-games/sea-ledger/assets/cards/relic_pewter_plate.webp",
+          "godot-games/sea-ledger/tools/cardart/knowledge_card_history_botany6_receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/tools/cardart/knowledge_card_history_botany6_receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23064",
+        "merge-commit:44ddb9d0216ea436f85a2efca9956f01da253a94",
+        "base-main:6f94577c2e5f336e973f7c325812ec055761987b"
       ],
       "capabilityDomains": [],
       "safety": {
