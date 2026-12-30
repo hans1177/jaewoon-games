@@ -1,0 +1,292 @@
+{
+  "schema": "sea-ledger-peafowl-closed-train-local-observation-v1",
+  "source_sha256": "2c04e56412c6b2f346979da5a39308011929bcea9c5b3f70ae45b1c87f33ea1a",
+  "profile_sha256": "c97d2c472a021524f197cee573608c6f408b6bd986a6229468138c81a9b6404e",
+  "source_note": "Exact existing Godot original. Standing folded wings, measured lateral droop and dorsal closed ornamental train. Source front train foreshortened and higher than side; no exact full orthographic silhouette or fan/flight proof. Representative seven visible crest shafts, concealed anatomical details and scale inferred.",
+  "first_iteration": {
+    "PC_full_source_IoU": [
+      0.8158693148970124,
+      0.8387261863636946
+    ],
+    "mobile_full_source_IoU": [
+      0.812488943077769,
+      0.8317168295999795
+    ],
+    "crest_shaft_body_intersection": 0,
+    "correction": "Replace coarse train samples with actual source mask side quantiles, bind root within back, bury crest shaft base in visible head. Full front remains lower due different source foreshortening."
+  },
+  "rows": [
+    {
+      "lod": "pc",
+      "sha256": "418bb561ca3c4ba75d6edfd10a7ac0296595cd151413181239e1d35f7bcd56f2",
+      "bytes": 2675020,
+      "triangles": 12112,
+      "joints": 37,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Peck",
+        "Alert",
+        "Preen",
+        "Train_Sway",
+        "Train_Raise"
+      ],
+      "fit": {
+        "body_source_IoU_side_front": [
+          0.976399091759049,
+          0.9694568038561364
+        ],
+        "full_source_IoU_side_front": [
+          0.890598598450138,
+          0.82962260572729
+        ],
+        "dorsal_train_IoU": 0.9715014777203252,
+        "rest_attachment": {
+          "train": {
+            "vertices_inside_body": 49,
+            "total_vertices": 1551
+          },
+          "crest_shaft_1": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_2": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_3": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_4": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_5": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_6": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          },
+          "crest_shaft_7": {
+            "vertices_inside_body": 13,
+            "total_vertices": 38
+          }
+        },
+        "note": "Actual closed body-only silhouette relative to conservative source body clips and exact rest train/representative crest shaft intersection; hidden feather underside inferred, not continuous collision or visual approval."
+      },
+      "native_local48": {
+        "bones": 37,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00199231272563338,
+            "minimum_motion": 0.0515242367982864,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00141459924634546,
+            "minimum_motion": 0.0749656409025192,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.00203659802675247,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Preen",
+            "driven_bones": 1,
+            "max_step_m": 7.06591163179837e-05,
+            "minimum_motion": 0.00603388786315918,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Train_Sway",
+            "driven_bones": 1,
+            "max_step_m": 0.00210918439552188,
+            "minimum_motion": 0.158357456326485,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Train_Raise",
+            "driven_bones": 1,
+            "max_step_m": 0.00145961495582014,
+            "minimum_motion": 0.139300271868706,
+            "pass": true,
+            "seam_m": 0.0
+          }
+        ],
+        "train_tip_sample_min_y": 0.0629622936248779
+      },
+      "stage_repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "sha256": "dfa61ba6e3932ab97c225d3f95f4e851346cd2af2ba03f2e0094ea38e71bbc4d",
+      "bytes": 955812,
+      "triangles": 4728,
+      "joints": 37,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Peck",
+        "Alert",
+        "Preen",
+        "Train_Sway",
+        "Train_Raise"
+      ],
+      "fit": {
+        "body_source_IoU_side_front": [
+          0.9596625397759179,
+          0.9523034348038417
+        ],
+        "full_source_IoU_side_front": [
+          0.8828456537978606,
+          0.8212416519876823
+        ],
+        "dorsal_train_IoU": 0.9549821107273592,
+        "rest_attachment": {
+          "train": {
+            "vertices_inside_body": 25,
+            "total_vertices": 495
+          },
+          "crest_shaft_1": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_2": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_3": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_4": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_5": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_6": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          },
+          "crest_shaft_7": {
+            "vertices_inside_body": 9,
+            "total_vertices": 26
+          }
+        },
+        "note": "Actual closed body-only silhouette relative to conservative source body clips and exact rest train/representative crest shaft intersection; hidden feather underside inferred, not continuous collision or visual approval."
+      },
+      "native_local48": {
+        "bones": 37,
+        "engine": "4.8-stable (official)",
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.000523592047393322,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Walk",
+            "driven_bones": 2,
+            "max_step_m": 0.00199231272563338,
+            "minimum_motion": 0.0515242367982864,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Peck",
+            "driven_bones": 1,
+            "max_step_m": 0.00141459924634546,
+            "minimum_motion": 0.0749656409025192,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Alert",
+            "driven_bones": 1,
+            "max_step_m": 0.0,
+            "minimum_motion": 0.00203659802675247,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Preen",
+            "driven_bones": 1,
+            "max_step_m": 7.06591163179837e-05,
+            "minimum_motion": 0.00603388786315918,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Train_Sway",
+            "driven_bones": 1,
+            "max_step_m": 0.00210918439552188,
+            "minimum_motion": 0.158357456326485,
+            "pass": true,
+            "seam_m": 0.0
+          },
+          {
+            "clip": "Train_Raise",
+            "driven_bones": 1,
+            "max_step_m": 0.00145918596535921,
+            "minimum_motion": 0.139260977506638,
+            "pass": true,
+            "seam_m": 0.0
+          }
+        ],
+        "train_tip_sample_min_y": 0.063675656914711
+      },
+      "stage_repeat_byte_identical": true
+    }
+  ],
+  "rest_topology_fault_counts": {
+    "pc": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "mobile": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}
