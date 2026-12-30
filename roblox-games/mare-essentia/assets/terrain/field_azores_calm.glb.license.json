@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 191328,
+  "triangles": 2400,
+  "sourceSha256": "9f9e1fb33adb8a56e650ec69dd14d62b60ce6a138bdd159e24f3fbe606a79e1c",
+  "sha256": "9f9e1fb33adb8a56e650ec69dd14d62b60ce6a138bdd159e24f3fbe606a79e1c",
+  "sourceGitBlobSha1": "55a7fa4483b545d2cb06c7e0fc625553448663b3",
+  "targetAssetKey": "Terrain/field_azores_calm",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "islands",
+    "palette": "mediterranean",
+    "crop": null,
+    "coast": null,
+    "seed": 6934
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2400,
+    "bytes": 191328,
+    "autofix": ""
+  },
+  "externalSources": []
+}

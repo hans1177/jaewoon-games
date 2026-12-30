@@ -1,0 +1,32 @@
+{
+  "source": "vibe-field-backdrop-generator",
+  "author": "Mare Essentia project original (vibe generator)",
+  "ownerDirective": "2026-12-21-vibe-field-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "bytes": 197924,
+  "triangles": 2399,
+  "sourceSha256": "433a6a72b5f25ef782d8269301ea47a190fd6cb6732c74bf4c39f34d9c75f873",
+  "sha256": "433a6a72b5f25ef782d8269301ea47a190fd6cb6732c74bf4c39f34d9c75f873",
+  "sourceGitBlobSha1": "7f0c12c8da24f59189ef9756d595ab106fd3552f",
+  "targetAssetKey": "Terrain/field_glasgow_highlands",
+  "sourceScript": "tools/vibe_field_backdrop.py",
+  "generatorCommit": "62c832ebca588908d38e4dc469e7b844648c6efc",
+  "workflowRun": "51034524577",
+  "params": {
+    "archetype": "mountain",
+    "palette": "alpine",
+    "crop": null,
+    "coast": null,
+    "seed": 6205
+  },
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 2399,
+    "bytes": 197924,
+    "autofix": ""
+  },
+  "externalSources": []
+}
