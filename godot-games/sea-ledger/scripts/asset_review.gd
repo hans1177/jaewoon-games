@@ -1,6 +1,7 @@
 extends ColorRect
 ## Read-only model catalog. Separate from knowledge discovery and gameplay routing.
 const MV = preload("res://scripts/model_view.gd")
+const ROLE_REVIEW = preload("res://scripts/role_review.gd")
 const REGISTRY = "res://data/native_knowledge_models.json"
 const COUNT_SNAPSHOT = "res://data/native_asset_counts.generated.json"
 const WORDS = {
@@ -18,7 +19,13 @@ const WORDS = {
 	"current": ["기존 사용", "Current runtime", "既存使用", "现有使用"],
 	"legacy_preview": ["기존 공유 모델 · 신규 미리보기 제외", "Legacy shared model · preview excluded", "既存共有モデル・プレビュー除外", "旧共享模型 · 不预览"],
 	"knowledge": ["지식·조업", "Knowledge/fishing", "知識・漁業", "知识／渔业"],
-	"pending_categories": ["주민 복장은 제작 현황에서 확인 (공용 몸체)", "See production counts for outfits (shared bodies)", "住民服は制作集計（共用ボディ）", "居民服装见制作统计（共用身体）"],
+	"pending_categories": ["복장은 기존 몸체에 부분 재질만 검수", "Outfits: partial materials on existing bodies", "衣装は共用ボディの部分素材確認", "服装仅预览现有身体上的局部材质"],
+	"partial": ["부분 가공", "Partial candidates", "部分加工", "局部候选"],
+	"role_farmer": ["농부 상의", "Farmer doublet", "農夫の上着", "农夫上衣"],
+	"role_fishwife": ["생선장수 숄", "Fishwife shawl", "魚売りのショール", "鱼贩披肩"],
+	"role_apron": ["생선장수 앞치마", "Fishwife apron", "魚売りの前掛け", "鱼贩围裙"],
+	"partial_hold": ["부분 재질 · 게임 미적용", "Partial material · inactive", "部分素材・未適用", "局部材质 · 未应用"],
+	"uv_pending": ["UV 수정 저장 · 3D 미리보기 준비 중", "UV repair retained · 3D preview pending", "UV修正保存・3D確認準備中", "UV修正已保存 · 3D预览待完成"],
 	"ships": ["선박", "Ships", "船", "船只"],
 	"clothing": ["주민 복장", "Resident outfits", "住民服", "居民服装"],
 	"buildings": ["랜드마크·등대", "Landmarks & lighthouses", "ランドマーク・灯台", "地标与灯塔"],
@@ -223,6 +230,12 @@ static func catalog() -> Array[Dictionary]:
 			var path := "res://assets/shared/town/" + name + ".glb"
 			if not ResourceLoader.exists(path, "PackedScene"): path = ""
 			out.append({"id": "building:" + name, "path": path, "held": false, "proven": false, "name": name.replace("_", " "), "group": word("buildings")})
+	# Partial role atlas rows are not distinct baked model registrations.
+	for role in ROLE_REVIEW.available():
+		var compact: bool = role.kind == "compact_role_uv"
+		var label := "role_apron" if compact else ("role_farmer" if role.role == "m_farmer" else "role_fishwife")
+		out.append({"id": role.kind + ":" + role.role, "path": str(role.runtime_path) if not compact else "", "held": true, "proven": false,
+			"name": word(label), "group": word("clothing"), "partial": true, "role_review": role})
 	out.sort_custom(func(a, b): return a.id < b.id)
 	return out
 
@@ -259,20 +272,22 @@ static func route_count_text(raw: Dictionary) -> String:
 	return result + "\n" + word("route_unknown")
 
 func _in_group(row: Dictionary) -> bool:
-	var groups := ["", "knowledge", "hunt", "other", "goods", "ships", "buildings"]
+	var groups := ["", "knowledge", "hunt", "other", "goods", "ships", "buildings", "clothing"]
 	return group_mode == 0 or row.group == word(groups[group_mode])
 
 func _update_filter_counts() -> void:
 	var n := 0
 	var proven := 0
 	var missing := 0
+	var partial := 0
 	for row in rows:
 		if not _in_group(row): continue
 		n += 1
-		if row.path == "": missing += 1
+		if row.get("partial", false): partial += 1
+		elif row.path == "": missing += 1
 		elif row.proven: proven += 1
-	var names := ["all", "registered", "replacement", "missing"]
-	var counts := [n, proven, n - proven - missing, missing]
+	var names := ["all", "registered", "replacement", "missing", "partial"]
+	var counts := [n, proven, n - proven - missing - partial, missing, partial]
 	for i in names.size():
 		filter_dropdown.set_item_text(i, "%s %d" % [word(names[i]), counts[i]])
 
@@ -319,6 +334,7 @@ func setup(u: float) -> void:
 	category.add_item(word("goods"))
 	category.add_item(word("ships"))
 	category.add_item(word("buildings"))
+	category.add_item(word("clothing"))
 	category.item_selected.connect(func(i):
 		group_mode = i
 		_update_filter_counts()
@@ -386,7 +402,7 @@ func setup(u: float) -> void:
 			clip_index = -1
 			_next_clip())
 	rows = catalog()
-	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
+	for key in ["all", "registered", "replacement", "missing", "partial"]: filter.add_item(word(key))
 	for i in range(1, category.item_count):
 		var label := category.get_item_text(i)
 		var size := rows.filter(func(row): return row.group == label).size()
@@ -406,9 +422,12 @@ func _filter(query: String) -> void:
 	var q := query.strip_edges().to_lower()
 	for row in rows:
 		if not _in_group(row): continue
-		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
+		var partial: bool = row.get("partial", false)
+		if mode == 4 and not partial: continue
+		if partial and mode not in [0, 4]: continue
+		if not partial and ((mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != "")): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
-		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
+		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("partial") if partial else (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement"))))))
 		list.set_item_metadata(i, row.id)
 		if row.id == selected_id: list.select(i)
 	if list.item_count > 0 and list.get_selected_items().is_empty():
@@ -435,6 +454,11 @@ func _select(id: String) -> void:
 		if row.id != id: continue
 		selected_id = id
 		status_label.text = str(row.name) + " · " + word("hold" if row.held else ("registered" if row.proven else "replacement"))
+		if row.get("partial", false):
+			status_label.text = str(row.name) + " · " + word("partial_hold")
+			if row.path == "":
+				clip_label.text = word("uv_pending")
+				return
 		if row.path == "":
 			status_label.text = str(row.name) + " · " + word("missing")
 			return
@@ -444,7 +468,7 @@ func _select(id: String) -> void:
 		view = MV.new()
 		preview.add_child(view)
 		var px := maxi(180, int(360 * scale_ui))
-		if not view.show_model(row.path, px, false, true, true):
+		if not view.show_model(row.path, px, false, true, true, row.get("role_review", {})):
 			_clear_model()
 			status_label.text = word("failed")
 			return
