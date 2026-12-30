@@ -53,6 +53,19 @@ def existing_review_source_keys(registry, paths, requested, read_receipt):
         found.add(key)
     return found,hold
 
+def sd_command(cli, mdir, prompt, negative, seed, w, h, png, init=None):
+    """One existing free local model invocation for creature and portrait lanes."""
+    return [str(cli), '--diffusion-model', os.path.join(mdir, 'dit.gguf'), '--llm', os.path.join(mdir, 'llm.gguf'), '--vae', os.path.join(mdir, 'vae.safetensors'),
+            '-p', prompt, '-n', negative, '--cfg-scale', '1.0', '--steps', '8', '-W', str(w), '-H', str(h), '-s', str(seed),
+            '-t', str(os.cpu_count() or 4), '-o', str(png)] + (['--init-img', init, '--strength', '0.6'] if init else [])
+
+
+# Optional source-only card contract; the existing scheduler does NOT select it yet.
+if len(sys.argv)>1 and sys.argv[1] in ('--card-plan','--card-stage'):
+    from card_art_stage import cli_entry
+    cli_entry(sys.argv[1:], sd_command)
+    sys.exit(0)
+
 cfg, cli, mdir, out = sys.argv[1:5]
 d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
 slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
@@ -177,9 +190,7 @@ runtime_unavailable = False
 
 
 def draw(prompt, seed, w, h, png, init=None):
-    cmd = [cli, '--diffusion-model', os.path.join(mdir, 'dit.gguf'), '--llm', os.path.join(mdir, 'llm.gguf'), '--vae', os.path.join(mdir, 'vae.safetensors'),
-           '-p', prompt, '-n', d['negative'], '--cfg-scale', '1.0', '--steps', '8', '-W', str(w), '-H', str(h), '-s', str(seed),
-           '-t', str(os.cpu_count() or 4), '-o', png] + (['--init-img', init, '--strength', '0.6'] if init else [])
+    cmd = sd_command(cli, mdir, prompt, d['negative'], seed, w, h, png, init)
     global runtime_unavailable
     event = {'provider':'local_stable_diffusion_cpp', 'model': d['model'], 'seed':seed,
              'resolution':[w,h], 'fallback':'none_verified', 'refined':init is not None}
