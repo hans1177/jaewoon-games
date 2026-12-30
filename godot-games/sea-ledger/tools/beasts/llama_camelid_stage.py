@@ -8,16 +8,15 @@ GAME=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(GAME/'tools'));sys.path.insert(0,str(GAME/'tools/beasts'))
 import vibe_native_job as native
 from fish import flat_ray_stage as shared
-from beasts import llama_ear_seating as seating
 SUPPORTED=frozenset({'llama'})
 SOURCE='tools/beasts/references/llama_reference.png'
 RECEIPT=SOURCE[:-4]+'.receipt.json'
 OBS='tools/beasts/evidence/llama_independent_source_observation.json'
 SEAT_OBS='tools/beasts/evidence/llama_ear_seating_observation.json'
 SOURCE_BLOB='4a947636cdcd5c279ac49f81ff7dfbd9338d383c'
-SOURCE_SHA=seating.SOURCE
+SOURCE_SHA='60a9f151148d2dc8786c1861ca683740b0346087203f3e988b947f1f9805a5ab'
 RECEIPT_BLOB='8c5237f21bf84a926f9083640994998d18179396'
-BASE=seating.BASE
+BASE='ad93bb279efabb421a259961ca6b337cd59e6821bbb5bee0ee01ebc6934fa9f9'
 CANDIDATE='a5d421f1570fbf5914c041d7d7469eaee8ec2e04cb705de86925eff905069b1f'
 SKIN='c3d6ffc4e5258ae25eee92917ef6494fab3ef8fb5d02dd3065b9044c6134203e'
 RAW='3b666947d056718c4d5430695f0eee29f929628c91b3686b9e898fbfec791264'
@@ -77,6 +76,8 @@ def validate_review(candidate,proof):
         raise ValueError('actual closed llama topology/rig/motion inventory changed')
     return a
 def produce(source,stage,s):
+    from beasts import llama_ear_seating as seating
+    if seating.SOURCE!=SOURCE_SHA or seating.BASE!=BASE:raise ValueError('exact source seating constants changed')
     if s not in SUPPORTED or sha(source)!=SOURCE_SHA:raise ValueError('exact source identity changed')
     for k,v in EXTRA_PINS.items():
         try:a=version(k)
