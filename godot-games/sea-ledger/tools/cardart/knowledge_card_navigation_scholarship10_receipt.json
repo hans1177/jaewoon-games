@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "87eb8a160d15d8d0de353c55010e78a88b41a6d9",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "nav_compass_rose",
+      "source_git_blob": "2b4320d9b83bba6a2630997bf4216605b3073088",
+      "source_path": "tools/cardart/references/nav_compass_rose_reference.png",
+      "source_sha256": "402efb60f47f25e7de73bb3d346d749befd5cc53c8e64793c1eafd1a15432296",
+      "source_bytes": 3534659,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "3429b22f8afc17d68151c238b94c6a7f0dbb6d39dd04222fec493ff84fa7f9e8",
+      "output_bytes": 56468,
+      "output_path": "assets/cards/nav_compass_rose.webp",
+      "output_git_blob": "6d341afe070581ae65cfea4e1a6853deb326605f",
+      "field": "Navigation",
+      "canonical_sites": [
+        "auto_navigation_genoa_low"
+      ],
+      "subject": "Creative historical navigation artifact illustration, not calibrated device or navigational chart.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "nav_lead_line",
+      "source_git_blob": "906820b02f7da7019dc8dfc44db0b2a30de6d16e",
+      "source_path": "tools/cardart/references/nav_lead_line_reference.png",
+      "source_sha256": "d936a1584838834f24341ec7217d1c3aee543005226a3d902fdf92d9a448e261",
+      "source_bytes": 3100422,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "732abcba66975e67446332ad532f79064bea484505370cd3db9be56ec449a605",
+      "output_bytes": 45398,
+      "output_path": "assets/cards/nav_lead_line.webp",
+      "output_git_blob": "2db7844d47c87cb06723e11ec624eccd86c04406",
+      "field": "Navigation",
+      "canonical_sites": [
+        "auto_navigation_amsterdam_low"
+      ],
+      "subject": "Creative historical navigation artifact illustration, not calibrated device or navigational chart.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "nav_pilot_book",
+      "source_git_blob": "bf4de366ee3b061e9514d60df56380d242357991",
+      "source_path": "tools/cardart/references/nav_pilot_book_reference.png",
+      "source_sha256": "9c8a09fd2dad98ee0b752fe8586ca997269b531196140bd13f4fd5a904bd5976",
+      "source_bytes": 3049363,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "721eca69a42262346803b26c521068e6dc4ef3d14be54fa262446ec6ec15ba7a",
+      "output_bytes": 52400,
+      "output_path": "assets/cards/nav_pilot_book.webp",
+      "output_git_blob": "9c538b9906cf2c389c5b2a6bc9245b16169271d6",
+      "field": "Navigation",
+      "canonical_sites": [
+        "auto_navigation_hamburg_low"
+      ],
+      "subject": "Creative historical navigation artifact illustration, not calibrated device or navigational chart.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_landscape",
+      "source_git_blob": "845f5723b6b45d73aad15f7426c86eeab5675aad",
+      "source_path": "tools/cardart/references/art_landscape_reference.png",
+      "source_sha256": "1da77594df86615d0101458459d35cc3415d0ee96fdfc0815f0b44af66fd1b45",
+      "source_bytes": 3049787,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "6681a44ab5f8aaccf6227d2a05b7439223e0f4f3184e65299f4d3749bd55a338",
+      "output_bytes": 44606,
+      "output_path": "assets/cards/art_landscape.webp",
+      "output_git_blob": "f1774e810c80d5246cd643a5a027a7a5dd112b09",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_amsterdam_low"
+      ],
+      "subject": "Original creative period-inspired landscape painting, not copied artwork.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "med_pharmacy",
+      "source_git_blob": "558200e690ddcd4c190ccd357b324f5bcc1197db",
+      "source_path": "tools/cardart/references/med_pharmacy_reference.png",
+      "source_sha256": "ff1597372466c99426ca32257dbebfd3887ebf5394053a305b95e127af08a1ba",
+      "source_bytes": 3042328,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "f5e8a9de3d35e2e66060af9d45b5063ecafa94bce54d2c041ea3f231d67f5a8b",
+      "output_bytes": 54504,
+      "output_path": "assets/cards/med_pharmacy.webp",
+      "output_git_blob": "46c6493a65fbf082028d1be2c1231c9af559e420",
+      "field": "Medicine",
+      "canonical_sites": [
+        "auto_medicine_antwerp_low"
+      ],
+      "subject": "Creative historical medicine scene or food still life; no treatment advice or procedure.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "med_hospital",
+      "source_git_blob": "ec674abd098848b579086b72758a30e9f1d41899",
+      "source_path": "tools/cardart/references/med_hospital_reference.png",
+      "source_sha256": "bf217ff0838d5ef8c14ba0f137ce2c3b47ef5adbf03cd21a3569d368ec76b3ce",
+      "source_bytes": 3037820,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "f6fb809163c55b4f8d4397f35e32303c8f0d7b1d77d69fbe3e75785d8a92d470",
+      "output_bytes": 37316,
+      "output_path": "assets/cards/med_hospital.webp",
+      "output_git_blob": "c899c95976402fbbfdac7d93f9232f09bf874f9f",
+      "field": "Medicine",
+      "canonical_sites": [
+        "auto_medicine_genoa_low"
+      ],
+      "subject": "Creative historical medicine scene or food still life; no treatment advice or procedure.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "med_diet",
+      "source_git_blob": "eb88d4d5b842a078e277c7fa583a68ae579a8bee",
+      "source_path": "tools/cardart/references/med_diet_reference.png",
+      "source_sha256": "c205c649f14f67eea118e4f9d9fcb6be1f6bbf2718c7b6fdeb735e61bb53a8db",
+      "source_bytes": 3115377,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "1a12f931a5fcb2c9edf968692022e93e058fc1b5d4537f729ae6ee70ff43b608",
+      "output_bytes": 50632,
+      "output_path": "assets/cards/med_diet.webp",
+      "output_git_blob": "2a05c63290bbdc7d984190c40bebfae335228296",
+      "field": "Medicine",
+      "canonical_sites": [
+        "auto_medicine_gothenburg_low"
+      ],
+      "subject": "Creative historical medicine scene or food still life; no treatment advice or procedure.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "phi_atomism",
+      "source_git_blob": "77dd3d2596f3c560bea3e541d6900478cc30dc15",
+      "source_path": "tools/cardart/references/phi_atomism_reference.png",
+      "source_sha256": "caf6b1678e22c2c7a2f8721807e14acbb3359bb747e7aa8338653d76de518a6a",
+      "source_bytes": 3017022,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "98cd7086233978bd1249a2c8bbc128707e35177dd8bf43fcb69480f95b9adf4c",
+      "output_bytes": 40996,
+      "output_path": "assets/cards/phi_atomism.webp",
+      "output_git_blob": "2d477cfb23dd9da0e24f4c96458d0833ec320077",
+      "field": "Philosophy",
+      "canonical_sites": [
+        "auto_philosophy_naples_low"
+      ],
+      "subject": "Original artistic metaphor for historical philosophy; not literal scientific model.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "phi_mechanical",
+      "source_git_blob": "71f123967a54c539c3b6b2eaca45972ec4ce9e2b",
+      "source_path": "tools/cardart/references/phi_mechanical_reference.png",
+      "source_sha256": "1d5a3be2b7e03a0588a5760755266b5f93d73deaf64beaa50cbfb9a7bd60d45e",
+      "source_bytes": 2940377,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "1710946d691bf43a92890e402cdb77032c8145020bf83dd9cbe2f8c86ea7d207",
+      "output_bytes": 47422,
+      "output_path": "assets/cards/phi_mechanical.webp",
+      "output_git_blob": "5b34833a7f3f9cd3994977ec2c8f71dc6ae12f7b",
+      "field": "Philosophy",
+      "canonical_sites": [
+        "auto_philosophy_rouen_low"
+      ],
+      "subject": "Original artistic metaphor for historical philosophy; not literal scientific model.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "lost_thule",
+      "source_git_blob": "2bc7eee0642a458bfd0683f5c6649a6f4176912d",
+      "source_path": "tools/cardart/references/lost_thule_reference.png",
+      "source_sha256": "96aedad4e20a31a315f507457c62981285d4c986957c0b1ce4720ce8de905b6b",
+      "source_bytes": 3005763,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b0023980703a9398cbecfc4e1b898cc18606b60370f4a1aa4b68edc6cca770e0",
+      "output_bytes": 43342,
+      "output_path": "assets/cards/lost_thule.webp",
+      "output_git_blob": "07d38fd60b48b317a18b5750287ac347ef7e810f",
+      "field": "Lost",
+      "canonical_sites": [
+        "auto_mystery_lost_thule"
+      ],
+      "subject": "Imaginative legendary northern land, no claim exact location or historical discovery.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}
