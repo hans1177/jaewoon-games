@@ -55,7 +55,9 @@ def bird_source_path(species):
     source=selector(species) if callable(selector) else "tools/birds/references/"+species+"_reference.png"
     standard="tools/birds/references/"+species+"_reference.png"
     corrected="tools/birds/references/"+species+"_pose_corrected_reference.png"
-    if source!=standard and not (BIRD_SPECIALISTS.get(species)==("birds","crane_wading_stage") and source==corrected):
+    if (source!=standard and not (BIRD_SPECIALISTS.get(species)==("birds","crane_wading_stage") and source==corrected)
+        and not (species=="tern" and BIRD_SPECIALISTS.get(species)==("birds","tern_seabird_stage")
+            and source=="tools/birds/references/tern_complete_views_reference.png")):
         raise ValueError("trusted bird source selector outside exact canonical scope")
     return source
 def bird_corrected_source(species):
@@ -875,7 +877,7 @@ def discover_reference_jobs(run,source_commit):
                 if family=="birds":
                     selected=[sp for sp in FAMILY_BIRDS if bird_corrected_source(sp) and source.name==Path(bird_source_path(sp)).name]
                     if len(selected)==1:match=re.fullmatch(r"("+re.escape(selected[0])+r")_pose_corrected_reference\.png",source.name)
-                    if bird_complete_source("tern") and source.name==Path(bird_source_path("tern")).name:match=re.fullmatch(r"(tern)_complete_views_reference\.png",source.name)
+                    if source.name=="tern_complete_views_reference.png" and bird_complete_source("tern"):match=re.fullmatch(r"(tern)_complete_views_reference\.png",source.name)
                 if not match and family=="fish":
                     corrected=re.fullmatch(r"([a-z][a-z0-9_]{0,79})_dorsal_front_corrected_v1\.png",source.name)
                     if corrected and corrected.group(1) in FUSIFORM_SUPPORTED:match=corrected
