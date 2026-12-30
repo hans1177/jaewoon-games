@@ -74,9 +74,12 @@ def check_prior(row, assets, repo):
 ROLE_SCHEMA="sea-ledger-vibe-role-texture-terminal-v1"
 ROLE_NAME=re.compile(r"^vibe-native-role-[0-9a-f]{64}\\.json$")
 ROLE_FIELDS=("role","runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256","parts")
-def role_terminal_name(identity):return "vibe-native-role-"+identity["slot_scope_sha256"]+".json"
+UV_SCHEMA="sea-ledger-vibe-compact-role-uv-terminal-v1"
+UV_FIELDS=("role","runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256","piece","route_sha256","material_source_sha256")
+def role_terminal_name(identity):return ("vibe-native-uv-" if identity.get("_kind")=="compact_role_uv" else "vibe-native-role-")+identity["slot_scope_sha256"]+".json"
 
 def role_valid(identity,record):
+    if identity.get("_kind")=="compact_role_uv":return compact_uv_valid(identity,record)
     try:
         if (record.get("schema")!=ROLE_SCHEMA or record.get("kind")!="role_outfit_profile"
             or record.get("status") not in ("REVIEW_HOLD","HOLD") or record.get("stage_only") is not True
@@ -91,6 +94,30 @@ def role_valid(identity,record):
         byhash={f["sha256"]:f for f in files if f["kind"]=="role_texture"}
         if set(byhash)!={m["sha256"] for m in maps} or any(byhash[m["sha256"]]["bytes"]!=m["bytes"] or not byhash[m["sha256"]]["name"].endswith(".jpg") for m in maps):return False
         proof=[f for f in files if f["kind"]!="role_texture"]
+        if len(proof)!=2 or sorted(f["kind"] for f in proof)!=["job_receipt","profile_receipt"]:return False
+        if not any(f["kind"]=="profile_receipt" and f["sha256"]==record["profile_receipt_sha256"] for f in proof):return False
+        if not any(f["kind"]=="job_receipt" and f["sha256"]==record["job_receipt_sha256"] for f in proof):return False
+        return lane.manifest_valid({**record,"candidate_sha256s":[m["sha256"] for m in maps]}) and sum(f["bytes"] for f in files)<=CAP
+    except (ValueError,TypeError,KeyError):return False
+
+def compact_uv_valid(identity,record):
+    try:
+        if (record.get("schema")!=UV_SCHEMA or record.get("kind")!="compact_role_uv" or record.get("status") not in ("REVIEW_HOLD","HOLD")
+            or record.get("stage_only") is not True or identity.get("role")!="f_fishwife" or identity.get("piece")!="apron"
+            or any(record.get(k)!=identity.get(k) for k in UV_FIELDS) or any(record.get(k) is not False for k in ("native_render_verified","visual_approval","production_activation"))):return False
+        maps=record["maps"];files=record["artifacts"]
+        if record["status"]=="HOLD":
+            return (maps==[] and len(files)==1 and files[0]["kind"]=="job_receipt" and files[0]["sha256"]==record["job_receipt_sha256"]
+                and type(record.get("producer_exit")) is int and record["producer_exit"]!=0 and lane.manifest_valid({**record,"candidate_sha256s":[]}))
+        expected={"role_uv/uv_patch.json":"uv_patch",**{"role_uv/bake_apron_f_"+q+".jpg":"material_map" for q in ("dif","nor","rou")}}
+        if len(maps)!=4 or {m["candidate"]:m["artifact_kind"] for m in maps}!=expected:return False
+        if any(type(m["bytes"]) is not int or not 0<m["bytes"]<=(65536 if m["artifact_kind"]=="uv_patch" else 2*1024*1024) for m in maps):return False
+        if sum(m["bytes"] for m in maps)>2*1024*1024:return False
+        out=[f for f in files if f["kind"] in ("uv_patch","role_texture")]
+        byhash={f["sha256"]:f for f in out}
+        if (set(byhash)!={m["sha256"] for m in maps} or any(byhash[m["sha256"]]["bytes"]!=m["bytes"] or byhash[m["sha256"]]["kind"]!=("uv_patch" if m["artifact_kind"]=="uv_patch" else "role_texture")
+            or not byhash[m["sha256"]]["name"].endswith(".json" if m["artifact_kind"]=="uv_patch" else ".jpg") for m in maps)):return False
+        proof=[f for f in files if f["kind"] not in ("uv_patch","role_texture")]
         if len(proof)!=2 or sorted(f["kind"] for f in proof)!=["job_receipt","profile_receipt"]:return False
         if not any(f["kind"]=="profile_receipt" and f["sha256"]==record["profile_receipt_sha256"] for f in proof):return False
         if not any(f["kind"]=="job_receipt" and f["sha256"]==record["job_receipt_sha256"] for f in proof):return False
@@ -114,20 +141,23 @@ def retain_roles(out,repo,commit,goods_result):
     # The existing category lane only reaches this when trade goods have
     # no pending attempt. No GLB candidate or game registrar route here.
     import vibe_role_outfit_stage as role
+    import vibe_uv_repack_stage as uv
+    adapters={role.KIND:role,uv.KIND:uv}
     secrets={k:os.environ.pop(k) for k in ("GH_TOKEN","GITHUB_TOKEN") if k in os.environ}
-    try:rows=role.discover(commit)
+    try:rows=role.discover(commit)+uv.discover(commit)
     finally:os.environ.update(secrets)
     decisions=[];pending=[]
     assets=lane.release_inventory(repo)
     for item in rows:
-        name=item["job"]["role"];row={"role":name}
+        name=item["job"]["role"];kind=item["job"]["kind"];row={"role":name,"kind":kind}
         if item["status"]!="QUEUED_ATTEMPT_ONLY":decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
-        identity=item["identity"];prior=role_prior(identity,assets,repo)
+        identity={**item["identity"],"_kind":kind};prior=role_prior(identity,assets,repo)
         if prior:decisions.append({**row,**prior});continue
         if len(pending)>=2:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
-        pending.append(item)
+        pending.append({**item,"identity":identity})
     for item in pending:
-        job=item["job"];identity=item["identity"];name=job["role"];folder=out/("role_"+name);folder.mkdir()
+        job=item["job"];identity=item["identity"];name=job["role"];kind=job["kind"];adapter=adapters[kind];compact=(kind==uv.KIND);review_fields=UV_FIELDS if compact else ROLE_FIELDS
+        folder=out/(("uv_" if compact else "role_")+name);folder.mkdir()
         jobpath=folder/"job.json";lane.dump(jobpath,job)
         queue=folder/"queue.json";lane.dump(queue,{"schema":batch.QUEUE_SCHEMA,"jobs":[{"job":jobpath.name}]})
         env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
@@ -139,19 +169,19 @@ def retain_roles(out,repo,commit,goods_result):
             summary=json.loads(raw);events=[x for x in summary.get("results",[]) if x.get("event")=="completed" and x.get("key")==key]
             if len(events)!=1:raise ValueError("no exact completed role attempt")
             event=events[0];stage,report=batch.event_receipt(folder/"history",event)
-            if (report.get("source_commit")!=commit or report.get("recipe_family")!=role.KIND
-                or report.get("stage_only") is not True or any(report.get(k)!=identity.get(k) for k in ROLE_FIELDS)
+            if (report.get("source_commit")!=commit or report.get("recipe_family")!=kind
+                or report.get("stage_only") is not True or any(report.get(k)!=identity.get(k) for k in review_fields)
                 or any(report.get(k) is not False for k in ("native_render_verified","visual_approval","production_activation"))):raise ValueError("exact role result identity not verified")
-            hold=(report.get("status")=="HOLD" and type(report.get("producer_exit")) is int and report["producer_exit"]!=0 and report.get("reason")=="role candidate producer failed; retain original")
+            hold=(report.get("status")=="HOLD" and type(report.get("producer_exit")) is int and report["producer_exit"]!=0 and report.get("reason")==("compact UV producer failed; preserve original" if compact else "role candidate producer failed; retain original"))
             if not hold and (report.get("status")!="REVIEW_HOLD" or not batch.reusable_artifacts(stage,report)):raise ValueError("exact role result not verified: "+str(report.get("reason",""))[:150])
             proof=folder/"publish";proof.mkdir()
-            maps=[] if hold else report["outputs"];records=[] if hold else role.manifest_records(stage,report)
+            maps=[] if hold else report["outputs"];records=[] if hold else adapter.manifest_records(stage,report)
             fields=[(Path(event["job_receipt"]).name,event["job_receipt_sha256"],"job_receipt")]
-            fields.extend((rel,sha,"profile_receipt" if rel==report["stage_manifest"] else "role_texture") for rel,sha in records)
+            fields.extend((rel,sha,"profile_receipt" if rel==report["stage_manifest"] else ("uv_patch" if compact and rel=="role_uv/uv_patch.json" else "role_texture")) for rel,sha in records)
             artifacts={}
-            for rel,sha,kind in fields:
-                f=lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,kind,rel);artifacts.setdefault(f["name"],f)
-            record={"schema":ROLE_SCHEMA,"kind":role.KIND,**{k:identity[k] for k in ROLE_FIELDS},
+            for rel,sha,artifact_kind in fields:
+                f=lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,artifact_kind,rel);artifacts.setdefault(f["name"],f)
+            record={"schema":UV_SCHEMA if compact else ROLE_SCHEMA,"kind":kind,**{k:identity[k] for k in review_fields},
                     "source_commit":commit,"status":"HOLD" if hold else "REVIEW_HOLD","stage_only":True,"maps":maps,"artifacts":list(artifacts.values()),
                     "job_receipt_sha256":event["job_receipt_sha256"],"profile_receipt_sha256":report.get("stage_manifest_sha256"),"producer_exit":report.get("producer_exit"),
                     "visual_approval":False,"native_render_verified":False,"production_activation":False}
@@ -170,9 +200,9 @@ def retain_roles(out,repo,commit,goods_result):
             lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
             assets=lane.release_inventory(repo)
             if (role_prior(identity,assets,repo) or {}).get("status")!=("SKIP_PERSISTED_EXACT_ROLE_HOLD" if hold else "SKIP_PERSISTED_EXACT_ROLE"):raise ValueError("role terminal upload not verified")
-            decisions.append({"role":name,"status":"ROLE_PRODUCER_HOLD_PERSISTED" if hold else "ROLE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"maps":len(maps)})
+            decisions.append({"role":name,"kind":kind,"status":"ROLE_PRODUCER_HOLD_PERSISTED" if hold else "ROLE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"maps":len(maps)})
         except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
-            decisions.append({"role":name,"status":"HOLD_ROLE_CANDIDATE","reason":str(e)[:200]})
+            decisions.append({"role":name,"kind":kind,"status":"HOLD_ROLE_CANDIDATE","reason":str(e)[:200]})
     return {**goods_result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":decisions}
 
 def run(out, repo):
