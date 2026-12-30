@@ -460127,19 +460127,51 @@
       "impactComponents": null,
       "createdAt": "2026-12-30T08:55:57.472Z",
       "updatedAt": "2026-12-30T08:55:57.472Z"
+    },
+    {
+      "id": "sys-qa-source-sync-f381cb85267e1ef170cd7fe7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/goods3d/jewelry_direct_route_probe.gd",
+        "godot-games/sea-ledger/tools/goods3d/jewelry_relief_check.py",
+        "godot-games/sea-ledger/tools/goods3d/jewelry_relief_import_probe.gd",
+        "godot-games/sea-ledger/tools/goods3d/jewelry_relief_profile.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:07c700eb3d40f5cf173b74eddd0bff6df903b1dc",
+        "qa-auto-source-head:efaa6fd7e25da44ddc7abdf04a47ed8dca4cff44",
+        "qa-auto-source-blob:39325308f8d866077a2acc03d3362fb9668b74d8:godot-games/sea-ledger/tools/goods3d/jewelry_direct_route_probe.gd",
+        "qa-auto-source-blob:74cbcf8ed33c9e5c47d1832d681b381ece503846:godot-games/sea-ledger/tools/goods3d/jewelry_relief_check.py",
+        "qa-auto-source-blob:6c9c42858595a864828eb8f627aaadc43a3b5853:godot-games/sea-ledger/tools/goods3d/jewelry_relief_import_probe.gd",
+        "qa-auto-source-blob:b3a3843f21663284dad6cf43b9360f539028464a:godot-games/sea-ledger/tools/goods3d/jewelry_relief_profile.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51299055530",
-      "head": "0160517e8080ba586d0e3e505573fd8bda7a2406",
-      "createdAt": "2026-12-23T09:33:42.000Z"
-    },
-    {
-      "runId": "51299089332",
-      "head": "43dfae1ed17b098ad2769497dcbf5a62e3cbd4f7",
-      "createdAt": "2026-12-23T09:33:53.000Z"
-    },
     {
       "runId": "51304753568",
       "head": "5e06d342c778956a9c1488e4753ad92daa5e154a",
@@ -463509,6 +463541,16 @@
       "runId": "52686749120",
       "head": "9e6b9bf31d253dcbdfba06fc2236ac380d6ac766",
       "createdAt": "2026-12-30T05:26:38.000Z"
+    },
+    {
+      "runId": "52686948030",
+      "head": "efaa6fd7e25da44ddc7abdf04a47ed8dca4cff44",
+      "createdAt": "2026-12-30T05:28:13.000Z"
+    },
+    {
+      "runId": "52687851596",
+      "head": "5465332b56dad84ee8c85d70041ca54b5f679174",
+      "createdAt": "2026-12-30T05:35:07.000Z"
     },
     {
       "runId": "52688811371",
