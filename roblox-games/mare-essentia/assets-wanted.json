@@ -8940,22 +8940,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "41e96c598a805d00699e50152cbd8816c77a438a433c730a0c69d55746ee0af8",
-       "bytes": 285089
+       "sha256": "cf7f11a320a63c855951613a415d0dc47a2a65707d71390f313acfe18806e6bb",
+       "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "2076b9633d23272d29bf6fb39a3135c1f9aba041a889d24240bcde1314cd9671",
-       "bytes": 274869
+       "sha256": "b6ef35adfd2837224b521d6a1d4327ceb64c0077f0aa970397bcfd683e6cf14a",
+       "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "84df2ca8fdf8642d1b144a90ea49d2d97c736fc0c22032862d733ab7a2f962d0",
-       "bytes": 277192
+       "sha256": "41f4b4d26a2c69bba9652d42cad141691c2b4954169ec2ea46402e62974519e9",
+       "bytes": 277258
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "52656102985",
+     "runId": "52658699799",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8966,7 +8966,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "52656102985",
+     "runId": "52658699799",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8974,7 +8974,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "46741e450b7952fcac4a10a8f086207b76e2ae19",
+     "sourceRevision": "bd94d41efa0b332c32e09f4a816f80405a7fc045",
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -8983,17 +8983,17 @@
       "tilePixels": 384,
       "inputSha256": "e0acb5e721c30baf8c39efc939a182b5da124c624bf8a9ea6c3f4218701896b7",
       "frameSha256": [
-       "cf7f11a320a63c855951613a415d0dc47a2a65707d71390f313acfe18806e6bb",
-       "b6ef35adfd2837224b521d6a1d4327ceb64c0077f0aa970397bcfd683e6cf14a",
-       "41f4b4d26a2c69bba9652d42cad141691c2b4954169ec2ea46402e62974519e9"
+       "75dec017297fdba2c4b20d57260fff73c206c52cb581e174acbb4c814ee5fe17",
+       "51225a221ad6702cf865d52ba481fbf8915b9361acd0fb080746e681832a6cfb",
+       "103b811924eb5c284f4f1d23841d2bfe7aa4a8d0816e5b34a7571d0b927ef288"
       ]
      },
      "model": "qwen3-vl:2b-instruct",
      "provider": "local:qwen3-vl:2b-instruct",
      "frameSha256": [
-      "cf7f11a320a63c855951613a415d0dc47a2a65707d71390f313acfe18806e6bb",
-      "b6ef35adfd2837224b521d6a1d4327ceb64c0077f0aa970397bcfd683e6cf14a",
-      "41f4b4d26a2c69bba9652d42cad141691c2b4954169ec2ea46402e62974519e9"
+      "75dec017297fdba2c4b20d57260fff73c206c52cb581e174acbb4c814ee5fe17",
+      "51225a221ad6702cf865d52ba481fbf8915b9361acd0fb080746e681832a6cfb",
+      "103b811924eb5c284f4f1d23841d2bfe7aa4a8d0816e5b34a7571d0b927ef288"
      ],
      "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
      "contentSafe": true,
@@ -9011,17 +9011,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "cf7f11a320a63c855951613a415d0dc47a2a65707d71390f313acfe18806e6bb",
+       "sha256": "75dec017297fdba2c4b20d57260fff73c206c52cb581e174acbb4c814ee5fe17",
        "bytes": 285114
       },
       {
        "name": "rear.png",
-       "sha256": "b6ef35adfd2837224b521d6a1d4327ceb64c0077f0aa970397bcfd683e6cf14a",
+       "sha256": "51225a221ad6702cf865d52ba481fbf8915b9361acd0fb080746e681832a6cfb",
        "bytes": 274928
       },
       {
        "name": "side.png",
-       "sha256": "41f4b4d26a2c69bba9652d42cad141691c2b4954169ec2ea46402e62974519e9",
+       "sha256": "103b811924eb5c284f4f1d23841d2bfe7aa4a8d0816e5b34a7571d0b927ef288",
        "bytes": 277258
       }
      ],
@@ -137111,7 +137111,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "52658699799",
+   "runId": "52660965311",
    "publisherSearchState": "DEFERRED_FOR_HELD_SOURCES",
    "studioSourcePriority": null,
    "sceneDatasetSources": {},
