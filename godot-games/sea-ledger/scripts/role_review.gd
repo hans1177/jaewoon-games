@@ -59,11 +59,14 @@ static func create_actor(holder: Node3D, row: Dictionary) -> Node3D:
 	if not valid(row) or row.get("preview_available") != true: return null
 	var actor = HUMAN.new()
 	holder.add_child(actor)
-	actor.build({"sex": row.sex, "outfit": row.outfit, "hair": HUMAN.HAIRS[row.sex][0], "shoes": "shoes_low", "hat": "", "arms": "", "acc": []})
+	if actor.build({"sex": row.sex, "outfit": row.outfit, "hair": HUMAN.HAIRS[row.sex][0], "shoes": "shoes_low", "hat": "", "arms": "", "acc": []}, true) == null:
+		actor.free()
+		return null
 	# Local animation player is controlled by the existing review clip cycle.
 	# Disable only this actor's gameplay process and completion callbacks.
 	actor.set_process(false)
 	actor.anim.stop()
+	actor.anim.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 	for link in actor.anim.animation_finished.get_connections():
 		actor.anim.animation_finished.disconnect(link.callable)
 	for part in row.parts:
