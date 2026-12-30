@@ -1,0 +1,138 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "9d92a9cd9b36e5811fea9468b1457d1812823931",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "bot_lavender",
+      "source_git_blob": "13ba61690e17b59dc5babda7e1231a7ddf5d7829",
+      "source_path": "tools/cardart/references/bot_lavender_reference.png",
+      "source_sha256": "c29d25c6dde03d175649d7d381fd46bdde59de81cdd4e9bc1b7a5bbc916d3eca",
+      "source_bytes": 3785574,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "7bee276e182f28e4c2c2e4425119c5923c5c30b1b789a2e89698f620e4284815",
+      "output_bytes": 79234,
+      "output_path": "assets/cards/bot_lavender.webp",
+      "output_git_blob": "2994ac7b43be50944d27ba5053179d22fa110507",
+      "field": "Botany",
+      "canonical_sites": [
+        "provence_fields",
+        "survey_22"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_pumice",
+      "source_git_blob": "a86bc2546175ab111c72dff5be0938d31e97e84c",
+      "source_path": "tools/cardart/references/min_pumice_reference.png",
+      "source_sha256": "d35eaca926dc84e53310229c5cdceb73526961569cf31ba8a1c53f826f516db4",
+      "source_bytes": 3466080,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "d91e2ec13e911a8b23cdfebd24c12592c0e9f948bf20cf7b9802c2dded54dc94",
+      "output_bytes": 60976,
+      "output_path": "assets/cards/min_pumice.webp",
+      "output_git_blob": "167c8ef1daf74c9e932f7cd32674ec09909daf5d",
+      "field": "Mineral",
+      "canonical_sites": [
+        "auto_mineral_naples_low",
+        "survey_23"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_kelp",
+      "source_git_blob": "bfcf363dc5d592665b86942b59bad566cdd31ef4",
+      "source_path": "tools/cardart/references/bot_kelp_reference.png",
+      "source_sha256": "40b89f5ce618c4656f55c45f9dea2b8887872a081ffe169cf34ac5ace20f1457",
+      "source_bytes": 2905065,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "95435f548be1ee516c0f9516e1423b5a976b744ab384d32720b0fc7a1cda1e15",
+      "output_bytes": 52816,
+      "output_path": "assets/cards/bot_kelp.webp",
+      "output_git_blob": "ccf4378ffb9c036bf1ca113c1536fafd0120ce4f",
+      "field": "Botany",
+      "canonical_sites": [
+        "bergen_kelp_coast",
+        "survey_30"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_midnight_sun",
+      "source_git_blob": "0770850701c78bf182915662ed45bd7a72940ed6",
+      "source_path": "tools/cardart/references/geo_midnight_sun_reference.png",
+      "source_sha256": "11ee370944915bf8fe09efe4de57bcafbb46db7036a08b4f291fd2c4722b79f0",
+      "source_bytes": 2886212,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "5d0c24db0da81b7c5ba02fb7b151f4c36b2624935fdb2b902f9d62a750430516",
+      "output_bytes": 45616,
+      "output_path": "assets/cards/geo_midnight_sun.webp",
+      "output_git_blob": "aa2c81a5cb67139dcad25369c845a942bb003aaa",
+      "field": "Geography",
+      "canonical_sites": [
+        "bergen_arctic_log",
+        "survey_01"
+      ],
+      "subject": "Representative low Arctic summer sun and maritime coast, not verified exact time or location.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_strait_gibraltar",
+      "source_git_blob": "2d8e1363dd55dd7bf021dfbb655fd5e2fbdbf61f",
+      "source_path": "tools/cardart/references/geo_strait_gibraltar_reference.png",
+      "source_sha256": "528464c1b1b2a742ff90067bf9f658cf8a17bff06e8ea1565d39cf911cbea954",
+      "source_bytes": 3441427,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8c1bcee245813fc3815a1a992cd28a08fa313336181b545677ce5714e829620b",
+      "output_bytes": 63260,
+      "output_path": "assets/cards/geo_strait_gibraltar.webp",
+      "output_git_blob": "6679de4d23a17772e7d112a3e23d188a42d5cd88",
+      "field": "Geography",
+      "canonical_sites": [
+        "gibraltar_strait",
+        "gibraltar_cave",
+        "tangier_pillars"
+      ],
+      "subject": "Creative period-inspired strait coastal vista, not exact geographic reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}
