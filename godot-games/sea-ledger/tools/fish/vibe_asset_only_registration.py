@@ -240,7 +240,7 @@ def source(reg,species,commit):
     if family=="beasts":
         batch_catalog.land_source_job(species,p,reg.committed(receipt,commit),commit)
     elif family=="fish":
-        if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=batch_catalog.marine_source_asset_key(species)
+        if (d.get("schema")!=batch_catalog.marine_source_schema(species) or d.get("target_asset_key")!=batch_catalog.marine_source_asset_key(species)
             or d.get("project_original") is not True or batch_catalog.marine_transport_origin(species,d.get("source_origin")) not in ("generated_original","user_original","CC0")
             or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=p.stat().st_size):
             raise ValueError("original fish receipt identity mismatch")
