@@ -21,142 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_74bd0fc9dddadef997c28545",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-9216",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "47d8ddd316d9ced1b85c35b5012047c315021f4e",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9216,
-        "baseBranch": "main",
-        "headBranch": "vibe2/asset-role-korean-insect-cozy-main-sync-20261022",
-        "baseSha": "47d8ddd316d9ced1b85c35b5012047c315021f4e",
-        "headSha": "050f6a0ddc5be7d3d9c781e6d3bd2192e861c8d8",
-        "mergeCommitSha": "257059a830828bc4312885b2d5863f5530998a85",
-        "mergedAt": "2026-10-22T11:27:33Z",
-        "authorLogin": "hans1177",
-        "titleHash": "42f806800c2f352eb5d87f01325df983f1471ffdb502ee808f5c1151248e349a",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "vibe2/asset-role-korean-insect-cozy-main-sync-20261022",
-        "candidateSha": "050f6a0ddc5be7d3d9c781e6d3bd2192e861c8d8"
-      },
-      "changeStats": {
-        "changedFileCount": 11,
-        "codingRelevantFileCount": 11,
-        "addedLineCount": 1984,
-        "deletedLineCount": 258,
-        "changedFiles": [
-          "assets/asset-selector.js",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/vibe2-external-customization.test.mjs",
-          "roblox-games/egg-heist/roblox-source-bootstrap.json",
-          "roblox-games/human-go/client/Game.client.luau",
-          "roblox-games/human-go/roblox-source-bootstrap.json",
-          "roblox-games/human-go/shared/GameConfig.luau",
-          "roblox-games/monster-adventure/roblox-source-bootstrap.json",
-          "roblox-games/zombie-survival/roblox-source-bootstrap.json"
-        ],
-        "codingRelevantFiles": [
-          "assets/asset-selector.js",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/vibe2-external-customization.test.mjs",
-          "roblox-games/egg-heist/roblox-source-bootstrap.json",
-          "roblox-games/human-go/client/Game.client.luau",
-          "roblox-games/human-go/roblox-source-bootstrap.json",
-          "roblox-games/human-go/shared/GameConfig.luau",
-          "roblox-games/monster-adventure/roblox-source-bootstrap.json",
-          "roblox-games/zombie-survival/roblox-source-bootstrap.json"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9216",
-        "merge-commit:257059a830828bc4312885b2d5863f5530998a85",
-        "base-main:47d8ddd316d9ced1b85c35b5012047c315021f4e"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_9983b1ad727577a0240b75f7",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709814,6 +709678,126 @@
         "pull-request:23210",
         "merge-commit:ff3aba0c89e8f6a921c4f396bc7cf3e3da2f1443",
         "base-main:3647ce0fc50429a22ee10116414da8378186a63e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_970e1c8215cdf58df1c0d455",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23215",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ff3aba0c89e8f6a921c4f396bc7cf3e3da2f1443",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23215,
+        "baseBranch": "main",
+        "headBranch": "dot/card-intake-americas-three-20261231",
+        "baseSha": "ff3aba0c89e8f6a921c4f396bc7cf3e3da2f1443",
+        "headSha": "ff8aa2e68fce877e24642770c125f01a9d6e204d",
+        "mergeCommitSha": "58003536732e48d0fc04600ff64012002c525cf1",
+        "mergedAt": "2026-12-30T21:56:09Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b0efe7b62adf29db538a6afafd3a3478b49b0b2d0f000949c862bfc32c2204b4",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/card-intake-americas-three-20261231",
+        "candidateSha": "ff8aa2e68fce877e24642770c125f01a9d6e204d"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 54,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/sea-ledger/tools/cardart/references/am_feather_cloak_reference.receipt.json",
+          "godot-games/sea-ledger/tools/cardart/references/am_ship_bell_reference.receipt.json",
+          "godot-games/sea-ledger/tools/cardart/references/am_wampum_reference.receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/tools/cardart/references/am_feather_cloak_reference.receipt.json",
+          "godot-games/sea-ledger/tools/cardart/references/am_ship_bell_reference.receipt.json",
+          "godot-games/sea-ledger/tools/cardart/references/am_wampum_reference.receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23215",
+        "merge-commit:58003536732e48d0fc04600ff64012002c525cf1",
+        "base-main:ff3aba0c89e8f6a921c4f396bc7cf3e3da2f1443"
       ],
       "capabilityDomains": [],
       "safety": {
