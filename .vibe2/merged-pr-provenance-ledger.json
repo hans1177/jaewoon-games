@@ -21,152 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_bdb663226c1c52f741838833",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-9042",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "84f6b2762d6b5b1ed1ec0cb4fff1176d0496d6ca",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9042,
-        "baseBranch": "main",
-        "headBranch": "star-echoes-webgl3d-20261022",
-        "baseSha": "84f6b2762d6b5b1ed1ec0cb4fff1176d0496d6ca",
-        "headSha": "e69f5f658fd33515d6dc70077203fbd2533d9b8b",
-        "mergeCommitSha": "2d0a682bbbf17316324adca4c36dbaa88f702851",
-        "mergedAt": "2026-10-21T23:37:22Z",
-        "authorLogin": "hans1177",
-        "titleHash": "b0db2cbb27e8b146d9cec42f32230265c1cbe852246928638cc86b8bdebd5eb7",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "star-echoes-webgl3d-20261022",
-        "candidateSha": "e69f5f658fd33515d6dc70077203fbd2533d9b8b"
-      },
-      "changeStats": {
-        "changedFileCount": 16,
-        "codingRelevantFileCount": 16,
-        "addedLineCount": 1658,
-        "deletedLineCount": 313,
-        "changedFiles": [
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/seed-action-survival-rogu-echoes-of-the-lost-star-3d.test.mjs",
-          "qa/seed-action-survival-rogu-echoes-of-the-lost-star-touch-bottleneck.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "roblox-games/amusement-tycoon/client/Game.client.luau",
-          "roblox-games/amusement-tycoon/roblox-source-bootstrap.json",
-          "roblox-games/amusement-tycoon/shared/GameConfig.luau",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/client/Game.client.luau",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/roblox-source-bootstrap.json",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/shared/GameConfig.luau",
-          "roblox-games/seed-casual-realm-weaver/roblox-source-bootstrap.json",
-          "roblox-games/tower-choice-rpg/roblox-source-bootstrap.json",
-          "web-games/seed-action-survival-rogu-echoes-of-the-lost-star/index.html",
-          "web-games/seed-action-survival-rogu-echoes-of-the-lost-star/star3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/seed-action-survival-rogu-echoes-of-the-lost-star-3d.test.mjs",
-          "qa/seed-action-survival-rogu-echoes-of-the-lost-star-touch-bottleneck.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "roblox-games/amusement-tycoon/client/Game.client.luau",
-          "roblox-games/amusement-tycoon/roblox-source-bootstrap.json",
-          "roblox-games/amusement-tycoon/shared/GameConfig.luau",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/client/Game.client.luau",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/roblox-source-bootstrap.json",
-          "roblox-games/seed-action-survival-rogu-echoes-of-the-lost-star/shared/GameConfig.luau",
-          "roblox-games/seed-casual-realm-weaver/roblox-source-bootstrap.json",
-          "roblox-games/tower-choice-rpg/roblox-source-bootstrap.json",
-          "web-games/seed-action-survival-rogu-echoes-of-the-lost-star/index.html",
-          "web-games/seed-action-survival-rogu-echoes-of-the-lost-star/star3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9042",
-        "merge-commit:2d0a682bbbf17316324adca4c36dbaa88f702851",
-        "base-main:84f6b2762d6b5b1ed1ec0cb4fff1176d0496d6ca"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_d81ebdb0d20c7278f5b9cd40",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709917,6 +709771,125 @@
         "pull-request:23167",
         "merge-commit:5aa073cb223b35b7df10c05b74254398351afb8c",
         "base-main:3fd5b83aa76f5b238f641e89b5e6b482822fc454"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5d68c9c8bd62d062a3abc06a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23169",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5aa073cb223b35b7df10c05b74254398351afb8c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23169,
+        "baseBranch": "main",
+        "headBranch": "vibe/sea-knowledge-52688476928-1",
+        "baseSha": "5aa073cb223b35b7df10c05b74254398351afb8c",
+        "headSha": "f98ff1e89f7b6c480ea3ec3b498a3d18dc43c3a4",
+        "mergeCommitSha": "d5da1b59249caf65d89eef619537799c3d65807c",
+        "mergedAt": "2026-12-30T05:42:31Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "20483ff044390273de098b1ff98fc9b8106c94ae93751ef62aa0216d47da05b9",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/sea-knowledge-52688476928-1",
+        "candidateSha": "f98ff1e89f7b6c480ea3ec3b498a3d18dc43c3a4"
+      },
+      "changeStats": {
+        "changedFileCount": 3,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 11,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/sea-ledger/assets/vibe_review/good_p_jewelry_review.glb",
+          "godot-games/sea-ledger/data/native_knowledge_models.json",
+          "godot-games/sea-ledger/tools/registration_evidence/good_p_jewelry_03230fd6c7945b4696e9159e0dad17c14a3bfe584c2f87e1f1afc1798f756483.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/data/native_knowledge_models.json",
+          "godot-games/sea-ledger/tools/registration_evidence/good_p_jewelry_03230fd6c7945b4696e9159e0dad17c14a3bfe584c2f87e1f1afc1798f756483.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23169",
+        "merge-commit:d5da1b59249caf65d89eef619537799c3d65807c",
+        "base-main:5aa073cb223b35b7df10c05b74254398351afb8c"
       ],
       "capabilityDomains": [],
       "safety": {
