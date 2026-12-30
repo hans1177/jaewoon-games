@@ -460731,79 +460731,51 @@
       "impactComponents": null,
       "createdAt": "2026-12-30T14:00:52.265Z",
       "updatedAt": "2026-12-30T14:00:52.265Z"
+    },
+    {
+      "id": "sys-qa-source-sync-2de34bf7f24954c5c5ee7db2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/peafowl_family_check.py",
+        "godot-games/sea-ledger/tools/birds/peafowl_family_source.py",
+        "godot-games/sea-ledger/tools/birds/peafowl_family_stage.py",
+        "godot-games/sea-ledger/tools/birds/peafowl_motion_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:e85761d18802fd1d7ba8721aa2dc3b84b4afb5cc",
+        "qa-auto-source-head:162d2dd69d92b73fc23fed8cb55a32ef4d38531d",
+        "qa-auto-source-blob:ca483de528a66f9a04e8e93be6aa09c93003846f:godot-games/sea-ledger/tools/birds/peafowl_family_check.py",
+        "qa-auto-source-blob:d5bfb4a2cae057540729c372ba9185caa52eff29:godot-games/sea-ledger/tools/birds/peafowl_family_source.py",
+        "qa-auto-source-blob:04ade113219ea362e0e8cd574906ba4133414c17:godot-games/sea-ledger/tools/birds/peafowl_family_stage.py",
+        "qa-auto-source-blob:380a811f6414e71b99e378e5c3c573421a4116d3:godot-games/sea-ledger/tools/birds/peafowl_motion_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51384471677",
-      "head": "fca3b2b7841c3047a6fbfc120c88e7fb3b987d03",
-      "createdAt": "2026-12-23T16:40:19.000Z"
-    },
-    {
-      "runId": "51387023723",
-      "head": "bdb89d761695be66e99412a42fcf2adb186f02af",
-      "createdAt": "2026-12-23T16:52:26.000Z"
-    },
-    {
-      "runId": "51391859115",
-      "head": "d1d193089dd31585e7123d753f3131ec312f400b",
-      "createdAt": "2026-12-23T17:15:23.000Z"
-    },
-    {
-      "runId": "51392133706",
-      "head": "045c8b39f34e4fde318dbe601330e2bdd1367524",
-      "createdAt": "2026-12-23T17:16:42.000Z"
-    },
-    {
-      "runId": "51393886687",
-      "head": "1ae6b0c176cc4c76a500267e11a97fc97662c48a",
-      "createdAt": "2026-12-23T17:25:01.000Z"
-    },
-    {
-      "runId": "51395732227",
-      "head": "1681909dac9017f0639897345cb70d0693451d1c",
-      "createdAt": "2026-12-23T17:33:54.000Z"
-    },
-    {
-      "runId": "51399082721",
-      "head": "1d4eb3b7eb0a3db1a62f9d5b65f9233bd4b457bd",
-      "createdAt": "2026-12-23T17:50:15.000Z"
-    },
-    {
-      "runId": "51400042256",
-      "head": "2dce2fe54de237c78a083bc1eecfd0fd69e3bfbb",
-      "createdAt": "2026-12-23T17:54:57.000Z"
-    },
-    {
-      "runId": "51403309110",
-      "head": "f033ae70cac15282c4d22ddf61899ec6ae38eac2",
-      "createdAt": "2026-12-23T18:10:48.000Z"
-    },
-    {
-      "runId": "51404284587",
-      "head": "ae41a9cd3428208c3e8a368baf89825866300117",
-      "createdAt": "2026-12-23T18:15:31.000Z"
-    },
-    {
-      "runId": "51407126125",
-      "head": "42db737f378b2fa5d6ce8c3d54437002f32e027f",
-      "createdAt": "2026-12-23T18:29:23.000Z"
-    },
-    {
-      "runId": "51407187928",
-      "head": "02a22835184f01bf72f5d8235d39c662b93e2282",
-      "createdAt": "2026-12-23T18:29:41.000Z"
-    },
-    {
-      "runId": "51410450081",
-      "head": "18033d9152480dadfda9735dd8d66a6032b0e803",
-      "createdAt": "2026-12-23T18:45:44.000Z"
-    },
-    {
-      "runId": "51410535376",
-      "head": "32062f875714a4d3450898c81ad5f27c06755957",
-      "createdAt": "2026-12-23T18:46:10.000Z"
-    },
     {
       "runId": "51412979463",
       "head": "8f1f096916da9675adaaa08f1e00bf0ac90c55f8",
@@ -463868,6 +463840,16 @@
       "runId": "52676791801",
       "head": "01571dd9c2a27370f0f1fe504c28b854bfb482ed",
       "createdAt": "2026-12-30T04:10:30.000Z"
+    },
+    {
+      "runId": "52679288518",
+      "head": "e85761d18802fd1d7ba8721aa2dc3b84b4afb5cc",
+      "createdAt": "2026-12-30T04:29:28.000Z"
+    },
+    {
+      "runId": "52679709172",
+      "head": "162d2dd69d92b73fc23fed8cb55a32ef4d38531d",
+      "createdAt": "2026-12-30T04:32:33.000Z"
     },
     {
       "runId": "52680810336",
