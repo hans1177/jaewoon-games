@@ -12,7 +12,6 @@ import re
 import subprocess
 import sys
 
-import vibe_goods_queue as goods_queue
 import vibe_native_batch as batch
 import vibe_native_job as native
 import vibe_native_source_lane as lane
@@ -283,6 +282,7 @@ def retain_roles(out,repo,commit,goods_result):
     return {**goods_result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":decisions}
 
 def run(out, repo):
+    import vibe_goods_queue as goods_queue
     out = lane.external(out)
     if repo != os.environ.get("GITHUB_REPOSITORY") or not os.environ.get("GH_TOKEN"):
         raise ValueError("existing authorized source workflow context required")

@@ -2,6 +2,8 @@ extends SubViewportContainer
 ## 교역품 3D 돌려 보기(턴테이블) — 팝업용. 원판 Cargo 3D 모델(빌드 때 assets/shared/cargo 로 동기화)을 천천히 돌린다.
 ## 끌면 직접 돌리고, 손을 떼면 다시 천천히 돈다. 모델이 없으면 false 를 돌려준다(그때는 원화만).
 
+const ROLE_REVIEW = preload("res://scripts/role_review.gd")
+
 var vp: SubViewport
 var holder: Node3D
 var cam: Camera3D
@@ -36,7 +38,7 @@ static func _registered_knowledge_model(id: String, exact: String) -> bool:
 	if not row is Dictionary: return false
 	return row.get("asset") == exact and row.get("route") == "knowledge_only" and row.get("status") == "REGISTERED_EXACT" and str(row.get("candidate_sha256", "")).length() == 64 and str(row.get("registration_proof_sha256", "")).length() == 64
 
-func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false, review_mode := false) -> bool:
+func show_model(path: String, px: int, fit_round_popup := false, marine_specimen := false, review_mode := false, review_role: Dictionary = {}) -> bool:
 	var still := false
 	if marine_specimen:
 		var settings: Dictionary = L._load_settings()
@@ -84,11 +86,17 @@ func show_model(path: String, px: int, fit_round_popup := false, marine_specimen
 	vp.add_child(fill)
 	holder = Node3D.new()
 	vp.add_child(holder)
-	var n := ps.instantiate()
-	if not n is Node3D:
-		n.free()
-		return false
-	holder.add_child(n)
+	var n: Node
+	if not review_role.is_empty():
+		if not review_mode or path != review_role.get("runtime_path"): return false
+		n = ROLE_REVIEW.create_actor(holder, review_role)
+		if n == null: return false
+	else:
+		n = ps.instantiate()
+		if not n is Node3D:
+			n.free()
+			return false
+		holder.add_child(n)
 	# 모델 크기에 맞춰 가운데 놓고 카메라 거리 맞추기
 	var box := AABB()
 	var first := true
@@ -99,6 +107,7 @@ func show_model(path: String, px: int, fit_round_popup := false, marine_specimen
 			stack.append(c)
 		if x is MeshInstance3D and (x as MeshInstance3D).mesh:
 			var mi := x as MeshInstance3D
+			if not review_role.is_empty() and not mi.is_visible_in_tree(): continue
 			var b := mi.transform * mi.get_aabb()
 			var p := mi.get_parent()
 			while p and p != holder:
