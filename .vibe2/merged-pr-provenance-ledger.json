@@ -21,154 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_6f1e47bcc2eb2945fa723d45",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-8806",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "ea414c0f34b55fe3d91612cd0d615f069fc2b6a9",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 8806,
-        "baseBranch": "main",
-        "headBranch": "fix/vibe-focus-priority-spare-capacity-20261021",
-        "baseSha": "ea414c0f34b55fe3d91612cd0d615f069fc2b6a9",
-        "headSha": "2b9285ca0f0fc4c016ce2f136dc329d4b165e0c9",
-        "mergeCommitSha": "e9572e4da3146fcf92896e21890fc7eb64d3ccf3",
-        "mergedAt": "2026-10-21T06:15:08Z",
-        "authorLogin": "hans1177",
-        "titleHash": "0b754e027d09e412aca6175b165dcb0e16a159e34d8f5444231bb03553402b94",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/vibe-focus-priority-spare-capacity-20261021",
-        "candidateSha": "2b9285ca0f0fc4c016ce2f136dc329d4b165e0c9"
-      },
-      "changeStats": {
-        "changedFileCount": 17,
-        "codingRelevantFileCount": 17,
-        "addedLineCount": 522,
-        "deletedLineCount": 299,
-        "changedFiles": [
-          ".github/workflows/company-development-roblox-runtime-continuation.yml",
-          ".github/workflows/company-development-roblox-runtime.yml",
-          "assets/vibe-continuous-queue.js",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/company-development-roblox-runtime-continuation.test.mjs",
-          "qa/company-selected-platform-router.test.mjs",
-          "qa/vibe2-queue-control.test.mjs",
-          "roblox-games/egg-heist/client/Game.client.luau",
-          "roblox-games/egg-heist/roblox-source-bootstrap.json",
-          "roblox-games/egg-heist/shared/GameConfig.luau",
-          "roblox-games/seed-casual-realm-weaver/client/Game.client.luau",
-          "roblox-games/seed-casual-realm-weaver/roblox-source-bootstrap.json",
-          "roblox-games/seed-casual-realm-weaver/shared/GameConfig.luau",
-          "tools/company-selected-platform-router.mjs",
-          "tools/vibe2-queue-control.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-development-roblox-runtime-continuation.yml",
-          ".github/workflows/company-development-roblox-runtime.yml",
-          "assets/vibe-continuous-queue.js",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/company-development-roblox-runtime-continuation.test.mjs",
-          "qa/company-selected-platform-router.test.mjs",
-          "qa/vibe2-queue-control.test.mjs",
-          "roblox-games/egg-heist/client/Game.client.luau",
-          "roblox-games/egg-heist/roblox-source-bootstrap.json",
-          "roblox-games/egg-heist/shared/GameConfig.luau",
-          "roblox-games/seed-casual-realm-weaver/client/Game.client.luau",
-          "roblox-games/seed-casual-realm-weaver/roblox-source-bootstrap.json",
-          "roblox-games/seed-casual-realm-weaver/shared/GameConfig.luau",
-          "tools/company-selected-platform-router.mjs",
-          "tools/vibe2-queue-control.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:8806",
-        "merge-commit:e9572e4da3146fcf92896e21890fc7eb64d3ccf3",
-        "base-main:ea414c0f34b55fe3d91612cd0d615f069fc2b6a9"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_347fbd981944fb8190a52afd",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710188,6 +710040,131 @@
         "pull-request:23111",
         "merge-commit:ceacaa1c54c52a1f8f379f52abc28821ca7ae1c7",
         "base-main:03da8a88d8a72048929de4ce80b5fb62e3409041"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ab5108cdb9ee330782e10b3c",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23112",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ceacaa1c54c52a1f8f379f52abc28821ca7ae1c7",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23112,
+        "baseBranch": "main",
+        "headBranch": "dot/sea-ledger-penguin-family-source-1230",
+        "baseSha": "ceacaa1c54c52a1f8f379f52abc28821ca7ae1c7",
+        "headSha": "49da7badb7dcb1f66a21b8148df25b708ce6d31d",
+        "mergeCommitSha": "04a1c7773b58b07a565d585129015f7d4590fead",
+        "mergedAt": "2026-12-30T04:24:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "43e23e18a73d2da0629202bd828fb5a90fb9286cdd7cb9ac1c0c42e480a0020a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/sea-ledger-penguin-family-source-1230",
+        "candidateSha": "49da7badb7dcb1f66a21b8148df25b708ce6d31d"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 1156,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/sea-ledger/tools/birds/evidence/penguin_family_local_observation.json",
+          "godot-games/sea-ledger/tools/birds/penguin_family_check.py",
+          "godot-games/sea-ledger/tools/birds/penguin_family_profiles.json",
+          "godot-games/sea-ledger/tools/birds/penguin_family_source.py",
+          "godot-games/sea-ledger/tools/birds/penguin_family_stage.py",
+          "godot-games/sea-ledger/tools/birds/penguin_motion_probe.gd"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/tools/birds/evidence/penguin_family_local_observation.json",
+          "godot-games/sea-ledger/tools/birds/penguin_family_check.py",
+          "godot-games/sea-ledger/tools/birds/penguin_family_profiles.json",
+          "godot-games/sea-ledger/tools/birds/penguin_family_source.py",
+          "godot-games/sea-ledger/tools/birds/penguin_family_stage.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23112",
+        "merge-commit:04a1c7773b58b07a565d585129015f7d4590fead",
+        "base-main:ceacaa1c54c52a1f8f379f52abc28821ca7ae1c7"
       ],
       "capabilityDomains": [],
       "safety": {
