@@ -121,7 +121,23 @@ def run(job,jobpath,out,report,key,timeout):
     if sha(copy)!=key["reference_sha256"]:raise ValueError("copied source changed")
     stage=out/"camelid_stage"
     code=native.call(Path(__file__),["--produce","--reference",copy,"--output",stage,"--species",s],out,timeout,report)
-    if code:report.update(status="HOLD",reason="exact independent camelid baseline/repair refused; no repeated attempt",retry_same_identity=False);return
+    if code:
+        # Retain only bounded exception summaries from this owned producer,
+        # not arbitrary stdout/stderr or environment values.
+        import re
+        errors=[]
+        for label,log in (("stage",out/"producer.log"),("baseline",stage/"producer.log")):
+            if not log.is_file() or log.is_symlink():continue
+            with log.open("rb") as f:
+                f.seek(max(0,log.stat().st_size-16384))
+                tail=f.read(16384).decode("utf-8",errors="replace")
+            for line in tail.splitlines():
+                if not re.fullmatch(r"(?:ValueError|RuntimeError|FileNotFoundError|ModuleNotFoundError|ImportError|KeyError|TypeError|AssertionError|OSError|TimeoutError|AttributeError): .{1,512}",line):continue
+                line=re.sub(r"/(?:home|tmp|workspace|opt)/[^ '\"]+", "<runner-path>", line)
+                line=re.sub(r"(?i)(?:gh[pousr]_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+)", "<redacted>",line)
+                errors.append(label+": "+line[:180])
+        report.update(status="HOLD",reason=("exact independent camelid baseline/repair refused; exit="+str(code)+"; "+" | ".join(errors[-3:]))[:500],producer_diagnostic=errors[-3:],retry_same_identity=False)
+        return
     mp=stage/"manifest.json";m=native.read_json(mp)
     if m.get("schema")!="sea-ledger-camelid-source-producer-v1" or m.get("species")!=s or m.get("source_sha256")!=key["reference_sha256"] or any(m.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or len(m.get("rows",[]))!=1:raise ValueError("exact camelid stage mismatch")
     row=m["rows"][0];candidate=native.within(stage,row["candidate"]);p=PROFILES[s]
