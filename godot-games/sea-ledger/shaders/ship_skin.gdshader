@@ -1,6 +1,7 @@
 // 배 표면: 원래 색(정점 색·그림)은 그대로 두고 재질을 입힌다. 갈색=널빤지(결·이음매·못), 밝은 무채색=돛천(천 결·솔기·얼룩·비치는 빛·펄럭임), 물에 닿는 곳=젖은 색과 물이끼
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform vec4 tint : source_color = vec4(1.0);
 uniform sampler2D skin : source_color, hint_default_white, filter_linear_mipmap;
 uniform bool vcol = false;
@@ -75,7 +76,7 @@ void fragment() {
 	mc *= 1.0 - 0.5 * smoothstep(0.86, 0.95, abs(fract(sq.y / 1.35) - 0.5) * 2.0);   // 대나무 활대
 	sc = mix(sc, mc * mix(vec3(1.0), clamp(c / max(cl, 0.01) * 1.1, 0.0, 1.3), 0.14), mat);
 	sc = mix(sc, sc * vec3(0.62, 0.55, 0.48), worn * smoothstep(0.45, 0.7, stain)) * sail_dye;
-	ALBEDO = mix(wd, sc, sail);
+	ALBEDO = mare_world_color(mix(wd, sc, sail), 1.14, 0.55);
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	vec3 nt = mix(texture(wood_n, wuv).xyz, texture(cloth_n, sq * 0.8).xyz, sail) * 2.0 - 1.0;
 	vec3 up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz);

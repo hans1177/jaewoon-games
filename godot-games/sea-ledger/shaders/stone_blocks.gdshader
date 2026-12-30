@@ -2,6 +2,7 @@
 // 1 흙바닥·바퀴 자국·물웅덩이 → 2 자갈과 널길 → 3 막돌 포장 → 4 다듬은 돌과 물길 → 5 광장에 고장 무늬.
 // 포장은 광장에서 시작해 바깥으로 번진다. 옆은 이끼 낀 석축이고 물 닿는 아래쪽은 젖어 있다.
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2DArray tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nrm : filter_linear_mipmap, repeat_enable;
 uniform vec4 stone : source_color = vec4(0.62, 0.56, 0.47, 1.0);
@@ -24,7 +25,7 @@ void fragment() {
 		vec3 n = texture(nrm, vec3(q, 11.0)).rgb;
 		vec3 t = abs(wn.z) > 0.6 ? vec3(n.r - 0.5, n.g - 0.5, 0.0) : vec3(0.0, n.g - 0.5, n.r - 0.5);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * 2.0, 0.0)).xyz);
-		ALBEDO = c; ROUGHNESS = mix(n.b, 0.25, wet); SPECULAR = 0.35;
+		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(n.b, 0.25, wet); SPECULAR = 0.35;
 	} else {
 		vec2 p = wp.xz - mid.xz;
 		float far = length(p * vec2(0.55, 1.0) - vec2(0.0, -10.0));
@@ -93,6 +94,6 @@ void fragment() {
 		vec3 t = vec3(n.r - 0.5, 0.0, n.g - 0.5) * cobn * 2.0;
 		t += vec3(ns(p * 4.0 + 1.0) - 0.5, 0.0, ns(p * 4.0 + 9.0) - 0.5) * 0.5 * (1.0 - smoothstep(2.0, 2.7, at)) * (1.0 - mud);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t, 0.0)).xyz);
-		ALBEDO = c; ROUGHNESS = mix(mix(0.92, n.b, cobn), 0.06, mud); ROUGHNESS = mix(ROUGHNESS, 0.72, smoothstep(3.4, 3.6, at)); SPECULAR = mix(0.35, 0.7, mud);
+		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(mix(0.92, n.b, cobn), 0.06, mud); ROUGHNESS = mix(ROUGHNESS, 0.72, smoothstep(3.4, 3.6, at)); SPECULAR = mix(0.35, 0.7, mud);
 	}
 }
