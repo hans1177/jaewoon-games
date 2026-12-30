@@ -458839,64 +458839,91 @@
       "learningCandidate": true,
       "createdAt": "2026-12-30T04:02:31.329Z",
       "updatedAt": "2026-12-30T04:02:31.329Z"
+    },
+    {
+      "id": "sys-qa-source-sync-f88fb962b49d9abf26234e97",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/goods3d/clove_cluster_check.py",
+        "godot-games/sea-ledger/tools/goods3d/clove_cluster_import_probe.gd",
+        "godot-games/sea-ledger/tools/goods3d/clove_cluster_profile.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:aaf19ec69de2a4085fddfd8df46c8f0b8b5ba912",
+        "qa-auto-source-head:84bb0d1c8d5d6f7cc4c4c21ee0b37ca45e519f22",
+        "qa-auto-source-blob:d6d7864d8d8e2c0e3a8d74da18fbc582cbca8f10:godot-games/sea-ledger/tools/goods3d/clove_cluster_check.py",
+        "qa-auto-source-blob:5aaab772e0ec0a02c8c20866dce8a0d3323af24e:godot-games/sea-ledger/tools/goods3d/clove_cluster_import_probe.gd",
+        "qa-auto-source-blob:cb174e618dafa62fa90f6f0b92fc4e023c33bbd6:godot-games/sea-ledger/tools/goods3d/clove_cluster_profile.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-b48fec39bf6335e7a653a31f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/goods3d/specimen_tray_check.py",
+        "godot-games/sea-ledger/tools/goods3d/specimen_tray_import_probe.gd",
+        "godot-games/sea-ledger/tools/goods3d/specimen_tray_profile.py",
+        "godot-games/sea-ledger/tools/vibe_goods_specimen_tray_adapter.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:39c6d68ae7627336246c088c45af5f804a6e6d2b",
+        "qa-auto-source-head:d9b9d01c4cf86cb56c346c9d4ff38384befea576",
+        "qa-auto-source-blob:2dda98603494c3d685e9ab117091a70862f38d5c:godot-games/sea-ledger/tools/goods3d/specimen_tray_check.py",
+        "qa-auto-source-blob:22d8d86435b73bd61a5fdf6c17344a946d2cd296:godot-games/sea-ledger/tools/goods3d/specimen_tray_import_probe.gd",
+        "qa-auto-source-blob:1843c67237cce7372ab275cc9cd1bd037dae6560:godot-games/sea-ledger/tools/goods3d/specimen_tray_profile.py",
+        "qa-auto-source-blob:270526848338fed9c24845ba23f6f980e8679344:godot-games/sea-ledger/tools/vibe_goods_specimen_tray_adapter.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51245897623",
-      "head": "ec6a497f7293e29bd1e4a6fc108053a0970886d4",
-      "createdAt": "2026-12-23T04:19:52.000Z"
-    },
-    {
-      "runId": "51245906077",
-      "head": "8fb7bc31959c2494c2ee10eccb7a576cff8fc990",
-      "createdAt": "2026-12-23T04:19:55.000Z"
-    },
-    {
-      "runId": "51246926603",
-      "head": "8bf7854af0b3fc7dbe9dd5af0d07eb9f8b16644e",
-      "createdAt": "2026-12-23T04:26:26.000Z"
-    },
-    {
-      "runId": "51247499615",
-      "head": "328d972b41a038063f986ee6a7554e25dcd7f474",
-      "createdAt": "2026-12-23T04:30:15.000Z"
-    },
-    {
-      "runId": "51248371038",
-      "head": "bc4d6edfa2964bc33a4fad59a5873008863603c2",
-      "createdAt": "2026-12-23T04:35:49.000Z"
-    },
-    {
-      "runId": "51250131576",
-      "head": "d3c8f57907a33d2a1fc134ba3515a418ad442910",
-      "createdAt": "2026-12-23T04:47:30.000Z"
-    },
-    {
-      "runId": "51251322204",
-      "head": "baa7f697f6c693e8ef7b0fc03317d21fe1eab657",
-      "createdAt": "2026-12-23T04:55:25.000Z"
-    },
-    {
-      "runId": "51251472544",
-      "head": "ce33fbe0909b73e8311ee5026b9b9c32e9e372b2",
-      "createdAt": "2026-12-23T04:56:26.000Z"
-    },
-    {
-      "runId": "51252780878",
-      "head": "4414700fda1ee669f616af2c0a15480c540d7149",
-      "createdAt": "2026-12-23T05:04:57.000Z"
-    },
-    {
-      "runId": "51253254548",
-      "head": "ce27677f830882dc0f57eab910313b44bee5ca20",
-      "createdAt": "2026-12-23T05:07:57.000Z"
-    },
-    {
-      "runId": "51253301313",
-      "head": "b2ed3ca7e923bb17acb99b967d28a9513ceb4d6b",
-      "createdAt": "2026-12-23T05:08:16.000Z"
-    },
     {
       "runId": "51254312530",
       "head": "e43ba21de917bd21c68f57c96d02ba614e83b25e",
@@ -462366,6 +462393,16 @@
       "runId": "52671338379",
       "head": "359507cdbc4fee42d8ed21037575c3c2fc8cf1a9",
       "createdAt": "2026-12-30T03:29:31.000Z"
+    },
+    {
+      "runId": "52683553973",
+      "head": "84bb0d1c8d5d6f7cc4c4c21ee0b37ca45e519f22",
+      "createdAt": "2026-12-30T05:02:39.000Z"
+    },
+    {
+      "runId": "52684607752",
+      "head": "d9b9d01c4cf86cb56c346c9d4ff38384befea576",
+      "createdAt": "2026-12-30T05:10:36.000Z"
     }
   ]
 }
