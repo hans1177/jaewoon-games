@@ -1,0 +1,251 @@
+{
+  "schema": "sea-ledger-tern-seabird-profile-v1",
+  "profiles": {
+    "tern": {
+      "runtime_species": "tern",
+      "label": "제비갈매기",
+      "card": "zoo_tern",
+      "source_sha256": "11044bbd8e850536d67e7c8f33868d7d100e6f0d3c96cb986e40a89da07619ba",
+      "source_git_blob": "e2c5c4bb9850d03567e683f617596b2025f1d3eb",
+      "receipt_git_blob": "6b0fa236679f9287071e06aff0ba9622f96e9475",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "background_rgb": [
+        99,
+        99,
+        98
+      ],
+      "component_bounds": [
+        [
+          157,
+          65,
+          919,
+          432
+        ],
+        [
+          1076,
+          65,
+          1289,
+          435
+        ],
+        [
+          283,
+          460,
+          1250,
+          950
+        ]
+      ],
+      "authoring_height_m": 0.3,
+      "side_origin_x": 420,
+      "front_center_x": 1182,
+      "side_core_bottom_y": 350,
+      "side_pelvis": [
+        500,
+        297
+      ],
+      "side_chest": [
+        355,
+        235
+      ],
+      "side_neck": [
+        307,
+        159
+      ],
+      "side_head": [
+        315,
+        95
+      ],
+      "side_beak_base": [
+        247,
+        121
+      ],
+      "side_beak_tip": [
+        158,
+        151
+      ],
+      "side_tail_base": [
+        650,
+        298
+      ],
+      "side_tail_tip": [
+        918,
+        310
+      ],
+      "side_wing_root": [
+        390,
+        240
+      ],
+      "side_wing_tip": [
+        920,
+        236
+      ],
+      "side_leg": [
+        [
+          437,
+          329
+        ],
+        [
+          420,
+          350
+        ],
+        [
+          449,
+          377
+        ],
+        [
+          427,
+          416
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1221,
+        "R": 1143
+      },
+      "front_toe_span_px": 70,
+      "side_forward_toe": [
+        359,
+        420
+      ],
+      "side_rear_toe": [
+        454,
+        419
+      ],
+      "leg_radii_px": [
+        10,
+        8,
+        5,
+        4
+      ],
+      "beak_curve": [
+        [
+          250,
+          120,
+          9
+        ],
+        [
+          210,
+          132,
+          7
+        ],
+        [
+          177,
+          143,
+          4
+        ],
+        [
+          158,
+          151,
+          1.2
+        ]
+      ],
+      "digit_radius_px": 2.4,
+      "webbed_digits": 3,
+      "web_extent": 0.82,
+      "flight_flap_seconds": 0.56,
+      "side_beak_cut_y": [
+        105,
+        160
+      ],
+      "tail_thickness_m": 0.0018,
+      "front_wing_root_lateral_px": 75,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            805,
+            600
+          ],
+          "box": [
+            801,
+            570,
+            1249,
+            724
+          ],
+          "center": [
+            961,
+            641
+          ]
+        },
+        "R": {
+          "anchor": [
+            728,
+            600
+          ],
+          "box": [
+            284,
+            570,
+            732,
+            724
+          ],
+          "center": [
+            566,
+            641
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          767,
+          748
+        ],
+        "box": [
+          695,
+          748,
+          838,
+          949
+        ],
+        "center": [
+          767,
+          771
+        ]
+      },
+      "forked_tail": [
+        {
+          "box": [
+            695,
+            748,
+            767,
+            949
+          ],
+          "center": [
+            742,
+            811
+          ]
+        },
+        {
+          "box": [
+            767,
+            748,
+            838,
+            949
+          ],
+          "center": [
+            792,
+            811
+          ]
+        }
+      ],
+      "visual_approval": false,
+      "production_activation": false,
+      "fork_side_tips": [
+        [
+          918,
+          282
+        ],
+        [
+          908,
+          338
+        ]
+      ],
+      "fold_pitch_degrees": 7,
+      "observed_side_wing_tip": [
+        899,
+        236
+      ],
+      "fold_span_compensation_px": 21,
+      "fold_pitch_status": "Creative measured-fit correction, not observed hidden shoulder angle. 21px span compensation offsets dorsal vertex radial sampler and folded projection."
+    }
+  }
+}
