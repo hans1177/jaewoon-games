@@ -125,6 +125,12 @@ jobs:
             godot-games/sea-ledger/tools/vibe_image_ingress.py
             godot-games/sea-ledger/tools/vibe_authenticated_upload.py
             godot-games/sea-ledger/tools/vibe_github_source_intake.py
+            godot-games/sea-ledger/tools/vibe_card_archive_technical.py
+            godot-games/sea-ledger/tools/cardart/references/am_emerald_colombia_reference.receipt.json
+            godot-games/sea-ledger/tools/cardart/references/am_gold_nugget_am_reference.receipt.json
+            godot-games/sea-ledger/tools/cardart/references/am_jade_maya_reference.receipt.json
+            godot-games/sea-ledger/tools/cardart/references/am_pearl_carib_reference.receipt.json
+            godot-games/sea-ledger/tools/cardart/references/am_pottery_native_reference.receipt.json
             godot-games/sea-ledger/tools/vibe_native_registration.py
             godot-games/sea-ledger/tools/vibe_native_registration_probe.gd
             godot-games/sea-ledger/tools/vibe_native_registration_policy.json
@@ -201,6 +207,52 @@ jobs:
             result=$(python3 "$PROJ/tools/vibe_native_source_lane.py" relevant --before "$BEFORE" --after "$(git rev-parse HEAD)")
           fi
           echo "enabled=$(jq -r .relevant <<< "$result")" >> "$GITHUB_OUTPUT"
+      - name: Exact archived card source technical review only
+        id: archive_card_technical
+        if: github.event_name == 'push' && github.run_attempt == '1'
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]] || exit 0
+          [ "$BEFORE" != 0000000000000000000000000000000000000000 ] || exit 0
+          # Run once on exact changed archive input/adapter, not every build.
+          if ! changed=$(git diff --name-only --diff-filter=AM "$BEFORE" HEAD -- \
+            "$PROJ/tools/vibe_card_archive_technical.py" \
+            "$PROJ/tools/cardart/references/am_emerald_colombia_reference.receipt.json" \
+            "$PROJ/tools/cardart/references/am_gold_nugget_am_reference.receipt.json" \
+            "$PROJ/tools/cardart/references/am_jade_maya_reference.receipt.json" \
+            "$PROJ/tools/cardart/references/am_pearl_carib_reference.receipt.json" \
+            "$PROJ/tools/cardart/references/am_pottery_native_reference.receipt.json"); then
+            echo 'Archive card source changed-path proof HOLD; existing native queue continues.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [ -n "$changed" ] || exit 0
+          if ! python3 -c 'from importlib.metadata import version; assert version("Pillow")=="13.0.0"' 2>/dev/null; then
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir Pillow==13.0.0 || { echo 'Archive card decoder missing; HOLD.' >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          fi
+          if env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_card_archive_technical.py" \
+              --out "$RUNNER_TEMP/vibe-card-archive-technical" > "$RUNNER_TEMP/vibe-card-archive-report.json"; then
+            jq -c '{schema,archive_commit,checked_main,workflow_head,ready,rows,status,reason,visual_approval,production_activation}' "$RUNNER_TEMP/vibe-card-archive-report.json" >> "$GITHUB_STEP_SUMMARY"
+            if jq -e '.schema=="sea-ledger-card-archive-technical-v1" and .visual_approval==false and .production_activation==false and (.ready>=1 and .ready<=5)' "$RUNNER_TEMP/vibe-card-archive-report.json" >/dev/null &&
+                [ -s "$RUNNER_TEMP/vibe-card-archive-technical/summary.json" ]; then
+              echo ready=true >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo 'Archive card technical review HOLD; existing native queue continues.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.archive_card_technical.outputs.ready == 'true'
+        continue-on-error: true
+        with:
+          name: sea-ledger-card-archive-technical-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/vibe-card-archive-technical/*__technical_review.webp
+            ${{ runner.temp }}/vibe-card-archive-technical/*__technical_review.receipt.json
+            ${{ runner.temp }}/vibe-card-archive-technical/summary.json
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Capture or recover exact authenticated image-only source attempts
         if: steps.scope.outputs.enabled == 'true'
         env:
