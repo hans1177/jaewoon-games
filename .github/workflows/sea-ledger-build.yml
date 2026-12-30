@@ -268,6 +268,17 @@ jobs:
             "$PROJ/tools/vibe_goods_queue.py" \
             "$PROJ/tools/vibe_goods_adapter.py" \
             "$PROJ/tools/vibe_goods_container_adapter.py" \
+            "$PROJ/tools/vibe_goods_feather_adapter.py" \
+            "$PROJ/tools/goods3d/feather_profile.py" \
+            "$PROJ/tools/goods3d/feather_depth_check.py" \
+            "$PROJ/tools/goods3d/feather_import_probe.gd" \
+            "$PROJ/tools/goods3d/feather_source_observation.json" \
+            "$PROJ/tools/goods3d/references/feathers_side_rear_top_reference.png" \
+            "$PROJ/tools/goods3d/references/feathers_side_rear_top_reference.png.receipt.json" \
+            "$PROJ/assets/goods3d_glb/feathers.glb" \
+            "$PROJ/assets/goods3d_glb/feathers.json" \
+            "$PROJ/assets/goods/feathers.png" \
+            "$PROJ/assets/goods3d_ai/feathers.png" \
             "$PROJ/tools/vibe_role_outfit_stage.py" \
             "$PROJ/tools/vibe_uv_repack_stage.py" \
             "$PROJ/tools/people/garment_uv_repack.py" \
@@ -303,6 +314,21 @@ jobs:
             tools/vibe_refine.py tools/vibe_material_audit.py
           if ! python3 -c 'from importlib.metadata import version; assert all(version(k)==v for k,v in {"numpy":"2.3.5","scipy":"1.17.0","Pillow":"13.0.0"}.items())' 2>/dev/null; then
             env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+          fi
+          # Feather geometry requires the existing exact native engine before
+          # category identity/planning; already registered sources never fetch it.
+          if jq -e '.models.good_feathers == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/feathers_side_rear_top_reference.png" ] && [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
+            mkdir -p "$RUNNER_TEMP/vibe-category-engine"
+            GD="$RUNNER_TEMP/vibe-category-engine/Godot_v4.3-stable_linux.x86_64"
+            if env -u GH_TOKEN -u GITHUB_TOKEN curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-category-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip &&
+               unzip -q "$RUNNER_TEMP/vibe-category-engine/godot.zip" -d "$RUNNER_TEMP/vibe-category-engine" &&
+               echo "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd  $GD" | sha256sum --check &&
+               "$GD" --version | grep -q '^4.3.stable.official.77dcf97d8'; then
+              export VIBE_GODOT43_BIN="$GD"
+              echo "VIBE_GODOT43_BIN=$GD" >> "$GITHUB_ENV"
+            else
+              echo "Exact feather target43 unavailable; no geometry attempt."
+            fi
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"

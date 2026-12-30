@@ -11,6 +11,7 @@ import subprocess
 
 import vibe_goods_adapter as goods
 import vibe_goods_container_adapter as container
+import vibe_goods_feather_adapter as feather
 import hashlib,re
 import vibe_native_batch as batch
 import vibe_native_job as native
@@ -60,7 +61,7 @@ def discover(out: Path, source_commit: str):
         raise ValueError("source commit is not exact checkout HEAD")
     out.mkdir(parents=True, exist_ok=False)
     rows, jobs = [], []
-    for adapter,good in [(goods,g) for g in sorted(goods.GOODS)]+[(container,g) for g in sorted(container.GOODS)]:
+    for adapter,good in [(goods,g) for g in sorted(goods.GOODS)]+[(container,g) for g in sorted(container.GOODS)]+[(feather,g) for g in sorted(feather.GOODS)]:
         row = {"good": good, "kind": adapter.KIND, "production_activation": False,
                "visual_approval": False}
         job = {"schema": native.SCHEMA, "platform": "godot",
@@ -79,17 +80,19 @@ def discover(out: Path, source_commit: str):
                        slot_scope_sha256=scope["slot_scope_sha256"])
             if scope.get("profile") is None:
                 row.update(status="NO_CHANGE", reason="NO_EXACT_INSTALLED_REPAIR_PROFILE")
-            elif (adapter is goods and good=="gum_arabic" and scope["profile"]==goods.PROFILE) or (adapter is container and good in container.GOODS and scope["profile"]==container.PROFILE):
-                if adapter is container:
+            elif (adapter is goods and good=="gum_arabic" and scope["profile"]==goods.PROFILE) or (adapter is container and good in container.GOODS and scope["profile"]==container.PROFILE) or (adapter is feather and good in feather.GOODS and scope["profile"]==feather.PROFILE):
+                if adapter in (container,feather):
                     row.update(source_reference_sha256=scope["source_reference_sha256"],source_receipt_sha256=scope["source_receipt_sha256"])
+                if adapter is feather:row["target_43_sha256"]=scope.get("target_43_sha256")
                 prior=registered_state(good,scope,source_commit)
                 if prior:row.update(prior)
+                elif adapter is feather and scope.get("target_43_sha256")!=native.TURKEY_TARGET43_SHA:row.update(status="HOLD",reason="EXACT_TARGET43_UNAVAILABLE_NO_ATTEMPT")
                 elif jobs:row.update(status="DEFERRED",reason="ONE_EXISTING_CATEGORY_ATTEMPT_PER_RUN")
                 else:
                     with path.open("x", encoding="utf-8") as f:
                         json.dump(job, f, sort_keys=True, separators=(",", ":"))
                     jobs.append({"job": name})
-                    row.update(status="QUEUED_ATTEMPT_ONLY", reason="EXACT_EXISTING_CARGO_PROFILE" if adapter is goods else "EXACT_SOURCE_CLOSED_CONTAINER_PROFILE")
+                    row.update(status="QUEUED_ATTEMPT_ONLY", reason="EXACT_EXISTING_CARGO_PROFILE" if adapter is goods else ("EXACT_SOURCE_FEATHER_PROFILE" if adapter is feather else "EXACT_SOURCE_CLOSED_CONTAINER_PROFILE"))
             else:
                 raise ValueError("unreviewed trade-good recipe; no automatic routing")
         except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as e:
