@@ -460272,54 +460272,83 @@
       "impactComponents": null,
       "createdAt": "2026-12-30T09:37:54.473Z",
       "updatedAt": "2026-12-30T09:37:54.473Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1100f9cadf380e78df2938df",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/card_art_controller.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c2c03d64ef7c8c1b8b131ac8898e4d3c619f9ef4",
+        "qa-auto-source-head:748d70e78f102eaa8be2a2b912eba16d4b4c2ee7",
+        "qa-auto-source-blob:c7fcb5bd5a2b9aba3713860786a0e6f25c6819a7:godot-games/sea-ledger/tools/card_art_controller.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-19505a67a40df07a4f470fea",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/people/role_fabric_native_probe.gd",
+        "godot-games/sea-ledger/tools/people/role_fabric_profile.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:84cd53b7080881e9972dcd408240092856a7e746",
+        "qa-auto-source-head:11808b477bdfbc2e3de6e8137bbf6980b9c5de9f",
+        "qa-auto-source-blob:371861c06aac1ffb8f48c6202805487069a05bdc:godot-games/sea-ledger/tools/people/role_fabric_native_probe.gd",
+        "qa-auto-source-blob:5e82759caba94401ad5b34b2dc9ec6d2dd173907:godot-games/sea-ledger/tools/people/role_fabric_profile.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51326955480",
-      "head": "cd9229181ea7babeccb9d5303da3cb9342739364",
-      "createdAt": "2026-12-23T12:00:36.000Z"
-    },
-    {
-      "runId": "51328050253",
-      "head": "4cabdc4c8d367aae3912a162598578dc46443fb9",
-      "createdAt": "2026-12-23T12:06:21.000Z"
-    },
-    {
-      "runId": "51328800592",
-      "head": "3b7d214d6b167a8312b63ab8412920465ef37839",
-      "createdAt": "2026-12-23T12:10:21.000Z"
-    },
-    {
-      "runId": "51328834370",
-      "head": "ba32c7159d095d8cadf74b88aca7b85c2454a333",
-      "createdAt": "2026-12-23T12:10:31.000Z"
-    },
-    {
-      "runId": "51330827209",
-      "head": "8ab9f9a1275a61ab2a2dc024ff31adeb423a59fb",
-      "createdAt": "2026-12-23T12:20:52.000Z"
-    },
-    {
-      "runId": "51331162858",
-      "head": "dd4080caa2646ecf086966785e4e528b36650c6a",
-      "createdAt": "2026-12-23T12:22:37.000Z"
-    },
-    {
-      "runId": "51332973196",
-      "head": "0bd4e8601f5d886a6c64c8bf69bd78626e195b78",
-      "createdAt": "2026-12-23T12:32:06.000Z"
-    },
-    {
-      "runId": "51333281139",
-      "head": "e37d3d681d39d4c2982d68cbd027a302406305f3",
-      "createdAt": "2026-12-23T12:33:44.000Z"
-    },
-    {
-      "runId": "51335635525",
-      "head": "2e24fe0304f494808bd9125fd49e7411c8469079",
-      "createdAt": "2026-12-23T12:45:58.000Z"
-    },
     {
       "runId": "51336692652",
       "head": "7b49d86cdac6bfbb5465db30e4ba1f6c5e5832b5",
@@ -463541,6 +463570,11 @@
       "createdAt": "2026-12-30T03:29:31.000Z"
     },
     {
+      "runId": "52671546955",
+      "head": "11808b477bdfbc2e3de6e8137bbf6980b9c5de9f",
+      "createdAt": "2026-12-30T03:30:55.000Z"
+    },
+    {
       "runId": "52671583938",
       "head": "137a8653c46050e325d898497562e44535412f60",
       "createdAt": "2026-12-30T03:31:11.000Z"
@@ -463639,6 +463673,11 @@
       "runId": "52702793491",
       "head": "cd45047e20f2b39a60cebec25a7e747be2721401",
       "createdAt": "2026-12-30T07:25:15.000Z"
+    },
+    {
+      "runId": "52751906833",
+      "head": "748d70e78f102eaa8be2a2b912eba16d4b4c2ee7",
+      "createdAt": "2026-12-30T12:40:12.000Z"
     }
   ]
 }
