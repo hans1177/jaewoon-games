@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
+#include "res://shaders/mare_character_style.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(0.2, 0.12, 0.07);
 uniform sampler2D strand : repeat_enable, filter_linear_mipmap_anisotropic;
@@ -21,17 +22,17 @@ void fragment() {
 	float g = clamp(t.r * 0.50 + (s1 - 0.5) * 1.1 + (s2 - 0.5) * 0.85 + (s3 - 0.5) * 0.5 + 0.20, 0.0, 1.0);
 	g = mix(g, clamp((t.r - 0.50) * 2.4 + 0.42 + (s2 - 0.5) * 0.25, 0.0, 1.0), own);
 	float gap = smoothstep(0.16, 0.46, g);   // 가닥 사이 그늘
-	ALBEDO = tint * mix(0.22, 1.55, g) * mix(0.55, 1.0, gap);
+	ALBEDO = mare_toon_color(tint * mix(0.22, 1.55, g) * mix(0.55, 1.0, gap), 1.10, abs(dot(NORMAL, VIEW)));
 	float al = t.a + (s1 - 0.5) * 0.55 * (1.0 - smoothstep(0.75, 1.0, t.a));   // 끝이 가닥으로 흩어진다
 	al = mix(al, t.a * (1.0 - smoothstep(0.86, 0.97, t.r)), own);   // 그림 가장자리의 흰 부스러기는 버린다
 	ALPHA = clamp((al - cut) / max(fwidth(al), 0.0001) * 0.7 + 0.5, 0.0, 1.0);
 	NORMAL = normalize(NORMAL + TANGENT * mix((s1 - 0.5) * 1.5 + (s2 - 0.5) * 1.1, (g - 0.5) * 1.3, own));
-	ROUGHNESS = 0.7;
-	SPECULAR = 0.22 * gap;
+	ROUGHNESS = mix(0.7, 0.77, mare_visual_toon);
+	SPECULAR = mix(0.22, 0.18, mare_visual_toon) * gap;
 }
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += clamp(nl * 0.75 + 0.25, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += mare_toon_light(clamp(nl * 0.75 + 0.25, 0.0, 1.0)) * ATTENUATION * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float th = NORMAL.y * 0.0 + abs(dot(normalize(cross(NORMAL, vec3(1.0, 0.0, 0.0)) + vec3(0.0001)), h));
 	SPECULAR_LIGHT += pow(sqrt(max(0.0, 1.0 - th * th)), 40.0) * 0.016 * max(nl, 0.0) * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;

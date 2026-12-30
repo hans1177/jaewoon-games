@@ -8,6 +8,24 @@ const LIVE := [0.80, 0.70, 0.62, 0.55]   # 바다를 그대로 쓰는 화면은 
 ## 그림 설정(오너 2026-12-28 00:03 "렉이 있네, 설정에서 되나"): smooth 부드럽게 · balance 균형(폰 추천) · sharp 선명하게(PC 추천)
 ## [세로 점 수, 시작 선명함 칸, 계단 현상 줄이기, 먼 풀숲, 목표 프레임]
 const GFX := {"minimum": [360.0, 3, false, false, 30], "smooth": [480.0, 1, false, false, 60], "balance": [600.0, 1, false, true, 60], "sharp": [720.0, 0, true, true, 60]}
+# Art style is independent of rendering resolution and saved separately.
+# Default follows the chosen semi-stylized art direction; "realistic" restores the old material response.
+static var _art_style := ""
+static func art_style() -> String:
+	if _art_style == "":
+		var stored := str(L._load_settings().get("art_style", "cartoon"))
+		_art_style = stored if stored in ["cartoon", "realistic"] else "cartoon"
+	return _art_style
+
+static func apply_art_style() -> void:
+	RenderingServer.global_shader_parameter_set("mare_visual_toon", 1.0 if art_style() == "cartoon" else 0.0)
+
+static func set_art_style(k: String) -> void:
+	if k not in ["cartoon", "realistic"]: return
+	_art_style = k
+	L._save_settings({"art_style": k})
+	apply_art_style()
+
 static var _gfx := ""
 static func gfx() -> String:
 	if _gfx == "": _gfx = str(L._load_settings().get("gfx", ""))
