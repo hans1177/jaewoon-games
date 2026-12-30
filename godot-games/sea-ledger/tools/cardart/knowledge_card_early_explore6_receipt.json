@@ -1,0 +1,171 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "de654f7865deec3192b289025c8df54b8a20fda2",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "relic_amber_room",
+      "source_git_blob": "c60ac897e86a27b665c29efd1bf4c8916a17604d",
+      "source_path": "tools/cardart/references/relic_amber_room_reference.png",
+      "source_sha256": "948b533af54fa074311c7148e0a0057eeecedab2d39ca0006a858ea283adeebe",
+      "source_bytes": 2926657,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "6aacf9945202a34c61b86e5bf6f40f23ffe80a8632ebe98f12fa9ddd7f54abb9",
+      "output_bytes": 44196,
+      "output_path": "assets/cards/relic_amber_room.webp",
+      "output_git_blob": "c922bda3d4189d041549f02ba98626054feadde7",
+      "field": "Relic",
+      "canonical_sites": [
+        "gdansk_amber_beach",
+        "cadiz_treasure_fleet",
+        "istanbul_bazaar",
+        "koenigsberg_amber"
+      ],
+      "subject": "Original amber-inlaid casket, not the historical Amber Room.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_pine_resin",
+      "source_git_blob": "3f76f33f759a853a432ecac5371d68a8473ddc1c",
+      "source_path": "tools/cardart/references/bot_pine_resin_reference.png",
+      "source_sha256": "fc149169b0a8a88619687d0949483e0717cc90ae9309c9805da5399db992bf80",
+      "source_bytes": 3544780,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e05c4936f69175f34063c769ed57a849fa7a0d1f084807a572a32281f8ca815a",
+      "output_bytes": 70388,
+      "output_path": "assets/cards/bot_pine_resin.webp",
+      "output_git_blob": "79a9723ee651b2616ffee34931400bf2cefbdef7",
+      "field": "Botany",
+      "canonical_sites": [
+        "riga_guild_hall",
+        "tallinn_forest",
+        "toulon_arsenal",
+        "beirut_cedars"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_dhow_model",
+      "source_git_blob": "8a0424df340bbec7fdb55ca3082e8b9d70383c85",
+      "source_path": "tools/cardart/references/relic_dhow_model_reference.png",
+      "source_sha256": "d19cd24c24d53f4662a8805ec2b36401086658114a4608f4d80da2d276eb9c0d",
+      "source_bytes": 3206074,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "e6df5c2d298054b06dde246d9c09a2efd7083d0f19e9281fc3cdf834f4cac48a",
+      "output_bytes": 45022,
+      "output_path": "assets/cards/relic_dhow_model.webp",
+      "output_git_blob": "0daf986a86ee79cccce05743b33f4902e5e3a878",
+      "field": "Relic",
+      "canonical_sites": [
+        "kilwa_ruins",
+        "mogadishu_coast",
+        "muscat_forts",
+        "diu_fortress"
+      ],
+      "subject": "Decorative historical-inspired dhow miniature, not a technical ship plan.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_dune_grass",
+      "source_git_blob": "4663aeceac3499b69b25ca79e68f70d6918182b7",
+      "source_path": "tools/cardart/references/bot_dune_grass_reference.png",
+      "source_sha256": "ba5bfc1c450d376b27b3ef5780e05b6936f24733f59ec6531ccbf977ad60a141",
+      "source_bytes": 3431705,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "d0c0b305091c1cdf0d938080f29efcc522c83edc43ddde2361a446f2f4163051",
+      "output_bytes": 57748,
+      "output_path": "assets/cards/bot_dune_grass.webp",
+      "output_git_blob": "f0cb544f317659ea41609130a73c8f7dc698dd92",
+      "field": "Botany",
+      "canonical_sites": [
+        "norman_orchards",
+        "tripoli_oasis",
+        "las_palmas_volcano"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_hamburg_speicher",
+      "source_git_blob": "edadd909d8fba028239719e7383a6ce9581e3514",
+      "source_path": "tools/cardart/references/site_hamburg_speicher_reference.png",
+      "source_sha256": "e0dc16def3c78c609fefd98b24500d319893d224d3f0f0d588bb330918eb863b",
+      "source_bytes": 3221226,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "66e851f6de053726b2bbefb232f82bf2defb379e78d4b5fe2df31ea53773c672",
+      "output_bytes": 51296,
+      "output_path": "assets/cards/site_hamburg_speicher.webp",
+      "output_git_blob": "ffbc8375eb4a0c26a36297381f3065945b4f2245",
+      "field": "Site",
+      "canonical_sites": [
+        "hamburg_speicher",
+        "lubeck_hansa_hall",
+        "riga_old_town"
+      ],
+      "subject": "Creative early Renaissance Hanseatic merchant waterfront, not a reconstruction of later nineteenth-century Speicherstadt.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_basalt",
+      "source_git_blob": "c5be2eab723879c2b9018440b2fe4df23aab95aa",
+      "source_path": "tools/cardart/references/min_basalt_reference.png",
+      "source_sha256": "b690e9c72a4480b2a304faa4100e8703052f0895f3c970c9a37c5a80a739e193",
+      "source_bytes": 3251342,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "1e530379ca326348f4cc7d604f14e2ea227a4509f05737f3bd8f80a5126a4f66",
+      "output_bytes": 54970,
+      "output_path": "assets/cards/min_basalt.webp",
+      "output_git_blob": "c3f71bd37a574131330a996ccd2718a5f8b0a844",
+      "field": "Mineral",
+      "canonical_sites": [
+        "dublin_stones",
+        "tunis_carthage",
+        "palermo_etna",
+        "las_palmas_volcano",
+        "azores_crater"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}
