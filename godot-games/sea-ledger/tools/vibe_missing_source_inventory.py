@@ -52,7 +52,7 @@ ALIASES = {'am_cod_grand':'cod', 'am_manatee_carib':'manatee', 'am_turtle_green'
  'zoo_peacock':'peafowl','zoo_sea_eagle':'seaeagle','zoo_flamingo_lake':'flamingo','zoo_lobster_blue':'lobster',
  # Explicit existing Godot Life keys. Reviewed elk/moose shared source;
  # Gothenburg Eurasian beaver stays distinct from North American am_beaver.
- 'am_bison':'bison','am_jaguar':'jaguar','am_moose':'moose','zoo_elk':'moose',
+ 'am_bison':'bison','am_jaguar':'jaguar','am_llama':'llama','am_moose':'moose','zoo_elk':'moose',
  'zoo_bengal_tiger':'tiger','zoo_reindeer':'reindeer','zoo_camel':'camel'}
 GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones','zoo_sea_turtle','zoo_redi_experiment','zoo_surinam_insects'}
 BIRDS = set('turkey duck wildduck pheasant pigeon guineafowl goose quail peafowl macaw toucan ostrich seaeagle flamingo pelican cflamingo'.split())
@@ -80,6 +80,7 @@ def land_review_key(root, species):
                 found.append(key)
         except (ValueError,OSError,TypeError,AttributeError):continue
     if len(found)==1:return found[0]
+    if species=='llama' and (Path(root)/'tools/beasts/llama_camelid_stage.py').is_file():return 'am_llama'
     return species if species.startswith(('am_','pac_','zoo_')) else 'zoo_'+species
 
 def bird_review_key(root, species):

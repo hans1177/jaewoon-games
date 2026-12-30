@@ -320,7 +320,7 @@ def choose(reg,job,terminal):
         if len(matches)!=1:raise ValueError("candidate artifact not unique")
         return matches[0]
     ordinary=job.get("outputs",[])
-    if job.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):
+    if job.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source","llama_camelid_source"):
         variants=[r for r in ordinary if r.get("lod")=="mobile" and str(r.get("candidate","")).endswith(".glb") and not r.get("artifact_kind")]
         if job.get("single_all_device_lod") is not True or job.get("source_texture_embedded") is not True or len(variants)!=1:raise ValueError("exact single legacy quadruped variant required")
         return artifact(variants[0])
@@ -424,6 +424,92 @@ def waterfowl_open_surface_ok(reg,id,commit,authored,decision):
 def ratite_route(species):
     return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","ratite_family_stage")
 
+
+def penguin_route(species):
+    return batch_catalog.BIRD_SPECIALISTS.get(species)==("birds","penguin_family_stage")
+
+def penguin_motion_classification(motion,log):
+    try:
+        lines=log.splitlines();reports=[(i,json.loads(x)) for i,x in enumerate(lines) if x.startswith("{")]
+        if len(reports)!=1 or reports[0][1]!=motion.get("metrics"):return None
+        at,m=reports[0];angles=m.get("terminal_root_tilt_degrees",{})
+        expected={"Idle","Walk","Preen","Alert","Swim_Stroke","Swim_Glide","Dive","Surface"}
+        if (not lines or not lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8")
+            or not str(m.get("engine","")).startswith("4.3") or m.get("bones")!=31 or m.get("failures")!=0
+            or len(m.get("rows",[]))!=8 or {x.get("clip") for x in m["rows"]}!=expected or not all(x.get("pass") is True for x in m["rows"])
+            or not (angles.get("Dive",-1)>60 and angles.get("Surface",999)<1 and angles.get("Swim_Stroke",-1)>60 and angles.get("Walk",999)<1)):return None
+        errors=[i for i,x in enumerate(lines) if "ERROR:" in x or "WARNING:" in x]
+        if not errors and motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":return "NATIVE43_TECHNICAL_MOTION_PASS"
+        if (motion.get("status")=="HOLD_NATIVE_MOTION" and errors
+            and all(i>at and lines[i]=='ERROR: Parameter "m" is null.' and i+1<len(lines)
+                and lines[i+1].strip()=="at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)" for i in errors)):
+            return "NATIVE43_PENGUIN_METRICS_PASS_DUMMY_RENDER_HOLD"
+        return None
+    except (ValueError,TypeError,KeyError):return None
+
+def penguin_receipts(reg,repo,inventory,folder,job,t,candidate):
+    if job.get("recipe_family")!="penguin_source":raise ValueError("exact penguin producer required")
+    def fetch(rel,digest,name):
+        rows=[x for x in t["artifacts"] if x["source_artifact"]==rel and x["sha256"]==digest]
+        if len(rows)!=1 or not 0<rows[0]["bytes"]<=65536:raise ValueError("exact penguin proof artifact absent")
+        reg.visual.download(repo,rows[0],inventory[rows[0]["name"]],folder/name)
+    manifest=job["stage_manifest"];fetch(manifest,job["stage_manifest_sha256"],"penguin_manifest.json")
+    m=reg.native.read_json(folder/"penguin_manifest.json");rows=[x for x in m["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(rows)!=1:raise ValueError("exact penguin candidate manifest row absent")
+    row=rows[0];parent=Path(manifest).parent
+    if candidate.get("source_artifact")!=str(parent/row["candidate"]):raise ValueError("exact penguin candidate path changed")
+    fetch(str(parent/row["receipt"]),row["receipt_sha256"],"penguin_producer.json")
+    fetch(str(parent/row["fit_proof"]),row["fit_proof_sha256"],"penguin_fit.json")
+    motion=row.get("native",{})
+    if not motion.get("artifact") or not motion.get("sha256"):raise ValueError("penguin target4.3 motion proof absent")
+    fetch(str(parent/motion["artifact"]),motion["sha256"],"penguin_native.log")
+    if penguin_motion_classification(motion,(folder/"penguin_native.log").read_text()) is None:
+        raise ValueError("penguin exact target4.3 motion HOLD: "+str(motion.get("status"))+" failures="+str((motion.get("metrics") or {}).get("failures")))
+
+def penguin_proof(reg,folder,job,t,candidate):
+    paths={"manifest":folder/"penguin_manifest.json","producer":folder/"penguin_producer.json","fit":folder/"penguin_fit.json","native_log":folder/"penguin_native.log"}
+    values={}
+    for name,path in paths.items():
+        raw=path.read_bytes();digest=reg.sha(path)
+        if not 0<len(raw)<=65536 or not any(x["sha256"]==digest and x["source_artifact"].startswith(str(Path(job["stage_manifest"]).parent)+"/") for x in t["artifacts"]):raise ValueError("exact penguin proof identity")
+        values[name+"_sha256"]=digest;values[name+"_text"]=raw.decode("utf-8")
+    if values["manifest_sha256"]!=job["stage_manifest_sha256"]:raise ValueError("penguin manifest digest changed")
+    selected=[x for x in json.loads(values["manifest_text"])["rows"] if x.get("sha256")==candidate["sha256"]]
+    if len(selected)!=1:raise ValueError("exact selected penguin row missing")
+    values["motion_classification"]=penguin_motion_classification(selected[0]["native"],values["native_log_text"])
+    if values["motion_classification"] is None:raise ValueError("penguin measured motion not qualified")
+    values["native_motion_approval"]=False
+    return values
+
+def penguin_proof_ok(reg,species,commit,candidate,decision):
+    try:
+        if not penguin_route(species):return False
+        stage=batch_catalog.family_stage(species);proof=decision["penguin_stage_proof"]
+        for name in ("manifest","producer","fit","native_log"):
+            raw=proof[name+"_text"].encode("utf-8")
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=proof[name+"_sha256"]:return False
+        m=json.loads(proof["manifest_text"]);producer=json.loads(proof["producer_text"]);fit=json.loads(proof["fit_text"])
+        selected=[x for x in m["rows"] if x.get("sha256")==decision["candidate_sha256"]]
+        if len(selected)!=1:return False
+        row=selected[0];motion=row["native"];a=stage.check_file(candidate,decision["candidate_sha256"],row["lod"])
+        profile_sha=reg.sha(reg.committed(stage.PROFILE_PATH,commit))
+        return (decision.get("id")==batch_catalog.bird_asset_key(species) and decision.get("route")==ROUTE
+            and m.get("schema")=="sea-ledger-penguin-stage-v1" and m.get("species")==species and m.get("status")=="REVIEW_HOLD"
+            and m.get("source_sha256")==decision.get("source_sha256")==source(reg,species,commit)
+            and m.get("profile_sha256")==profile_sha and m.get("native_runner_sha256")==reg.lane.TARGET43
+            and sorted(x.get("lod") for x in m["rows"])==["mobile","pc"]
+            and producer.get("schema")=="sea-ledger-penguin-source-candidate-v1" and producer.get("species")==species
+            and producer.get("source_sha256")==m["source_sha256"] and producer.get("profile_sha256")==profile_sha
+            and producer.get("sha256")==a["sha256"]==decision["candidate_sha256"] and producer.get("lod")==row["lod"]
+            and row["receipt_sha256"]==proof["producer_sha256"] and motion["sha256"]==proof["native_log_sha256"] and row["fit_proof_sha256"]==proof["fit_sha256"]
+            and producer.get("joints")==a["joints"]==31 and producer.get("triangles")==a["triangles"] and set(producer.get("clips",[]))==stage.EXPECTED
+            and producer.get("webbed_digits")==3 and not a["measured_issues"] and proof.get("native_motion_approval") is False
+            and min(fit["body_source_IoU_side_front"])>=.93 and min(fit["full_source_IoU_side_front"])>=.87 and bool(fit["rest_attachment"])
+            and all(v["vertices_inside_body"]>=3 for v in fit["rest_attachment"].values())
+            and proof.get("motion_classification") in ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_PENGUIN_METRICS_PASS_DUMMY_RENDER_HOLD")
+            and proof["motion_classification"]==penguin_motion_classification(motion,proof["native_log_text"])
+            and all(m.get(k) is False and producer.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
+    except (ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
 
 def ratite_motion_classification(motion,log):
     """Retain the actual motion measurements, never grant renderer/visual approval.
@@ -623,6 +709,18 @@ def camelid_expected_open(reg,species,commit,m,actual):
         and all(q["mesh"]==k["mesh"] and q["triangles"]==k["triangles"] and q["welded_boundary_edges"]==k["boundary"] and not any(q[z] for z in ("welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals")) for q,k in zip(top["primitives"],p["known_parts"]))
         and all(d.get(k) is False and repair.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
 
+def llama_attachment_proof(reg,species,commit,m,actual,candidate):
+    if species!="llama" or batch_catalog.LAND_SPECIALISTS.get(species)!=("beasts","llama_camelid_stage"):return False
+    stage=batch_catalog.family_stage(species);repair=m.get("source_ear_seating",{})
+    observed=reg.native.read_json(reg.committed("tools/beasts/evidence/llama_ear_seating_observation.json",commit))
+    if (m.get("source_sha256")!=stage.SOURCE_SHA or m.get("baseline_sha256")!=stage.BASE
+        or actual["sha256"]!=stage.CANDIDATE or m.get("source_skin_sha256")!=stage.SKIN or m.get("source_metadata_sha256")!=stage.METADATA
+        or hashlib.sha256((json.dumps(repair,indent=2)+"\n").encode()).hexdigest()!=m.get("source_ear_seating_sha256")):return False
+    # The exact existing source-specific validator rechecks actual candidate,
+    # source-supported ear seating, all authored-frame attachments and topology.
+    measured=stage.validate_review(candidate,repair)
+    return measured==actual and observed.get("candidate_sha256")==stage.CANDIDATE and observed.get("baseline_sha256")==stage.BASE
+
 def quadruped_alias_required(m):
     rows=m.get("rows",[])
     return len(rows)==1 and {"sit","sit_loop"}.issubset(rows[0].get("clips",[]))
@@ -640,18 +738,19 @@ def quadruped_proof_ok(reg,species,commit,candidate,decision):
         stage=batch_catalog.family_stage(species);motion=m.get("native_motion_proof") or {};metric=motion.get("metrics") or {}
         equid=m.get("schema")=="sea-ledger-equid-family-producer-v1"
         camelid=m.get("schema")=="sea-ledger-camelid-source-producer-v1"
+        llama=m.get("schema")=="sea-ledger-llama-camelid-source-producer-v1"
         repair=m.get("body_index_repair",{})
         if repair.get("status")=="NO_BODY_REPAIR_NEEDED" and (repair.get("removed_opposite_duplicate_pairs")!=[] or repair.get("filled_micro_triangle_loops")!=[]):return False
-        open_proof=(camelid_expected_open(reg,species,commit,m,actual) if camelid else equid_expected_open(reg,species,commit,m,actual) if equid else (m.get("intended_open_nonbody_proof") is True and stage.intended_open_layout(species,m["source_sha256"],actual,repair,m["source_skin_sha256"])))
+        open_proof=(llama_attachment_proof(reg,species,commit,m,actual,candidate) if llama else camelid_expected_open(reg,species,commit,m,actual) if camelid else equid_expected_open(reg,species,commit,m,actual) if equid else (m.get("intended_open_nonbody_proof") is True and stage.intended_open_layout(species,m["source_sha256"],actual,repair,m["source_skin_sha256"])))
         return (species in LAND_ROUTES and m["species"]==species and decision["id"]==batch_catalog.land_asset_key(species)
-            and decision["route"]==ROUTE and m["schema"] in ("sea-ledger-quadruped-family-producer-v1","sea-ledger-equid-family-producer-v1","sea-ledger-camelid-source-producer-v1") and m["status"]=="REVIEW_HOLD"
+            and decision["route"]==ROUTE and m["schema"] in ("sea-ledger-quadruped-family-producer-v1","sea-ledger-equid-family-producer-v1","sea-ledger-camelid-source-producer-v1","sea-ledger-llama-camelid-source-producer-v1") and m["status"]=="REVIEW_HOLD"
             and len(m["rows"])==1 and r["lod"]=="mobile" and m["single_all_device_lod"] is True and m["source_texture_embedded"] is True
             and m["source_sha256"]==decision["source_sha256"]==source(reg,species,commit)
             and r["candidate_sha256"]==original_sha and actual["sha256"]==decision["candidate_sha256"] and r["topology"]==actual["topology"]
             and expected_clips==actual["clips"]
             and m["source_skin_sha256"]==embedded_skin_sha(candidate)
             and open_proof
-            and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in (("NATIVE43_MOTION_METRICS_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD") if equid or camelid else ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD"))
+            and m["native_runner_sha256"]==reg.lane.TARGET43 and m["technical_status"] in (("NATIVE43_MOTION_METRICS_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD") if equid or camelid or llama else ("NATIVE43_TECHNICAL_MOTION_PASS","NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD"))
             and motion.get("exit_code")==0 and metric.get("bones")==actual["joints"] and metric.get("failures")==0
             and len(metric.get("rows",[]))==4 and all(x.get("pass") is True for x in metric["rows"])
             and re.fullmatch(r"[0-9a-f]{64}",motion.get("sha256","")) is not None
@@ -681,7 +780,7 @@ def prepare(reg,d,out,repo,inventory,registry):
             a=next(a for a in t["artifacts"] if a["sha256"]==t["job_receipt_sha256"])
             reg.visual.download(repo,a,inventory[a["name"]],folder/"job.json")
             j=reg.native.read_json(folder/"job.json");candidate=choose(reg,j,t)
-            if ratite_route(sp):
+            if ratite_route(sp) or penguin_route(sp):
                 selected=[x.get("lod") for x in j.get("outputs",[]) if x.get("sha256")==candidate.get("sha256")]
                 if len(selected)==1 and selected[0] in ("pc","mobile"):selected_lod=selected[0]
             if candidate["bytes"]>reg.lane.MAX_BLOB:raise ValueError("asset candidate cap")
@@ -689,14 +788,15 @@ def prepare(reg,d,out,repo,inventory,registry):
             reg.visual.download(repo,candidate,inventory[candidate["name"]],folder/"candidate.glb")
             if sp in WATERFOWL and j.get("recipe_family")=="waterfowl_source":waterfowl_receipts(reg,repo,inventory,folder,j,t,candidate)
             if ratite_route(sp):ratite_receipts(reg,repo,inventory,folder,j,t,candidate)
-            if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):quadruped_receipt(reg,repo,inventory,folder,j,t)
+            if penguin_route(sp):penguin_receipts(reg,repo,inventory,folder,j,t,candidate)
+            if sp in LAND_ROUTES and j.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source","llama_camelid_source"):quadruped_receipt(reg,repo,inventory,folder,j,t)
             jobs.append({"species":sp,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),
                     "candidate_sha256":candidate["sha256"]});seen.add(sp);reserved+=candidate["bytes"]
         except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            if ratite_route(sp):
+            if ratite_route(sp) or penguin_route(sp):
                 # Controlled receipt/proof error text; never dump raw HTTP or environment.
                 reason=str(e)[:650] if isinstance(e,(ValueError,KeyError,TypeError)) else type(e).__name__
-                print("Ratite registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
+                print("Flightless bird registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
             continue
     if len(jobs)<MAX_ASSET_BATCH:
         good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
@@ -758,6 +858,9 @@ def stage(reg,j,plan_path,out,commit,registry):
                   "native_terminal_sha256":j["terminal_sha256"],"metrics":metrics,**({"side_source_sha256":side_sha} if side_sha else {}),
                   "visual_approval":False,"production_activation":False}
     if sp in BIRD_ROUTES:decision["canonical_bird_slot"]=bird_slot(reg,sp,commit)
+    if penguin_route(sp):
+        decision["penguin_stage_proof"]=penguin_proof(reg,folder,job,t,choose(reg,job,t))
+        if not penguin_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact penguin native source/fit/swim proof HOLD")
     if ratite_route(sp):
         decision["ratite_stage_proof"]=ratite_proof(reg,folder,job,t,choose(reg,job,t))
         if not ratite_proof_ok(reg,sp,commit,p,decision):raise ValueError("exact ratite grounded-only source and target4.3 motion proof HOLD")
@@ -773,6 +876,9 @@ def stage(reg,j,plan_path,out,commit,registry):
         if sp=="camel" and job.get("recipe_family")=="camelid_padded_source":
             required=[(str(Path(job["stage_manifest"]).parent/"source_sliver_repair.json"),m["source_sliver_repair_sha256"]),(str(Path(job["stage_manifest"]).parent/"baseline/camel_original.glb"),m["baseline_sha256"])]
             if any(not any(x["source_artifact"]==rel and x["sha256"]==sha for x in t["artifacts"]) for rel,sha in required):raise ValueError("exact camel baseline/repair proof absent")
+        if sp=="llama" and job.get("recipe_family")=="llama_camelid_source":
+            required=[(str(Path(job["stage_manifest"]).parent/"source_ear_seating.json"),m["source_ear_seating_sha256"]),(str(Path(job["stage_manifest"]).parent/"baseline/llama_original.glb"),m["baseline_sha256"])]
+            if any(not any(x["source_artifact"]==rel and x["sha256"]==sha for x in t["artifacts"]) for rel,sha in required):raise ValueError("exact llama baseline/attachment proof absent")
         decision["quadruped_stage_proof"]={"manifest_sha256":reg.sha(mp),"manifest_json":mp.read_text(),"single_all_device_lod":True,"visual_approval":False,"motion_approval":False}
         if not quadruped_proof_ok(reg,sp,commit,p,decision):raise ValueError("quadruped exact source/body/expected open parts or target4.3 metrics HOLD")
         if quadruped_alias_required(m):
@@ -821,6 +927,7 @@ def verify_item(reg,stage,current,m,proof_local):
         _,receipt,_=source_paths(reg,sp,current)
         if decision.get("side_source_sha256")!=side_source(reg,sp,current,reg.native.read_json(reg.committed(receipt,current))):raise ValueError("staged dual-source lineage changed")
     if sp in BIRD_ROUTES and decision.get("canonical_bird_slot")!=bird_slot(reg,sp,current):raise ValueError("canonical bird slot changed")
+    if penguin_route(sp) and not penguin_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged penguin source/fit/swim proof changed")
     if ratite_route(sp) and not ratite_proof_ok(reg,sp,current,p,decision):raise ValueError("exact staged ratite ground-only proof changed")
     binding=marine_card_binding(sp)
     if binding is not None and decision.get("canonical_marine_card_binding")!=binding:raise ValueError("canonical marine card/model binding changed")

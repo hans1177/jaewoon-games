@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -101,7 +101,7 @@ def installed_marine_profiles():
 MARINE_SPECIALISTS=installed_marine_profiles()
 FAMILY_SPECIALISTS.update(MARINE_SPECIALISTS)
 FAMILY_FISH=set(FAMILY_SPECIALISTS)-FAMILY_BIRDS
-TRUSTED_LAND_MAKERS=("quadruped_family_stage","equid_family_stage","camelid_family_stage")
+TRUSTED_LAND_MAKERS=("quadruped_family_stage","equid_family_stage","camelid_family_stage","llama_camelid_stage")
 def installed_land_profiles():
     routes={}
     for module in TRUSTED_LAND_MAKERS:
@@ -425,18 +425,18 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family")=="eider_source":
+        if receipt.get("recipe_family") in ("eider_source","penguin_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!="sea-ledger-eider-stage-v1" or data.get("species")!="eider"
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"eider_source":"sea-ledger-eider-stage-v1","penguin_source":"sea-ledger-penguin-stage-v1"}[receipt["recipe_family"]] or data.get("species")!={"eider_source":"eider","penguin_source":"penguin"}[receipt["recipe_family"]]
                 or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(r["lod"] for r in data["rows"])!=["mobile","pc"]
                 or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"] if r.get("lod") in ("mobile","pc") and not r.get("artifact_kind"))):
-                raise ValueError("exact eider native stage proof mismatch")
+                raise ValueError("exact source-specific bird native stage proof mismatch")
             for row in data["rows"]:
                 required=[(row["receipt"],row["receipt_sha256"]),(row["fit_proof"],row["fit_proof_sha256"])]
                 proof=row.get("native",{})
                 if proof.get("artifact"):required.append((proof["artifact"],proof["sha256"]))
-                if any(((p.parent/rel).relative_to(stage).as_posix(),sha) not in out for rel,sha in required):raise ValueError("exact eider retained proof absent")
+                if any(((p.parent/rel).relative_to(stage).as_posix(),sha) not in out for rel,sha in required):raise ValueError("exact source-specific bird retained proof absent")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","upright_marine_family"):
             data=native.read_json(p)
@@ -452,9 +452,9 @@ def candidate_records(stage,receipt):
             expected={"flat_ray_family_observed_ventral":"sea-ledger-flat-ray-stage-v1","fusiform":"sea-ledger-fusiform-stage-v1","baleen_family":"sea-ledger-baleen-stage-v1"}[receipt["recipe_family"]]
             if receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or any(data.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("family stage receipt mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source"):
+        if receipt.get("recipe_family") in ("quadruped_existing_beast","equid_existing_beast","camelid_padded_source","llama_camelid_source"):
             data=native.read_json(p)
-            expected={"quadruped_existing_beast":"sea-ledger-quadruped-family-producer-v1","equid_existing_beast":"sea-ledger-equid-family-producer-v1","camelid_padded_source":"sea-ledger-camelid-source-producer-v1"}[receipt["recipe_family"]]
+            expected={"quadruped_existing_beast":"sea-ledger-quadruped-family-producer-v1","equid_existing_beast":"sea-ledger-equid-family-producer-v1","camelid_padded_source":"sea-ledger-camelid-source-producer-v1","llama_camelid_source":"sea-ledger-llama-camelid-source-producer-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=expected or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or data.get("single_all_device_lod") is not True or data.get("source_texture_embedded") is not True
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
