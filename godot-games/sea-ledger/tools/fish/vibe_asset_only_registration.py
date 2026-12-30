@@ -174,6 +174,7 @@ def prepare_feather(reg,d,out,repo,inventory,registry,remaining,species=FEATHER)
         folder=out/species;folder.mkdir()
         t=reg.visual.remote_json(repo,item,folder/"terminal.json");row["key"]=t["key"]
         if not category.valid(row,t) or any(not reg.lane.matches_remote(inventory.get(x["name"],{}),x) for x in t["artifacts"]):raise ValueError("exact feather terminal mismatches")
+        if t.get("status")=="HOLD":return None
         art={x["kind"]:x for x in t["artifacts"]};model=art["candidate"]
         if model["bytes"]>min(remaining,reg.lane.MAX_BLOB):return None
         names={"candidate":"candidate.glb","job_receipt":"job.json","profile_receipt":"profile.json","static_import_receipt":"static.json","native_import_pc":"pc.log","native_import_mobile":"mobile.log"}

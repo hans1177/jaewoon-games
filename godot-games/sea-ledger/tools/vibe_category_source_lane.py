@@ -23,6 +23,21 @@ CAP = 8 * 1024 * 1024
 STATIC_GOODS={"goods_feather_profile":("feathers","feather","source_feather_depth_proof"),"goods_vanilla_bundle_profile":("vanilla","vanilla-bundle","source_vanilla_bundle_contact_proof"),"goods_clove_cluster_profile":("cloves","clove","source_clove_cluster_depth_proof")}
 
 
+STATIC_HOLD_REASONS={
+    "exact observed repeat manifest mismatch":"STATIC_EXACT_MANIFEST_MISMATCH",
+    "exact static vanilla_bundle candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
+    "exact static feather candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
+    "exact static clove_cluster candidate refused":"STATIC_EXACT_CANDIDATE_REFUSED",
+    "source pod separation or rope contact proof changed":"STATIC_SOURCE_CONTACT_PROOF_MISMATCH",
+    "source overlap correction proof changed":"STATIC_SOURCE_DEPTH_PROOF_MISMATCH",
+    "exact vanilla_bundle maker refused input":"STATIC_PRODUCER_REFUSED",
+    "exact feather maker refused input":"STATIC_PRODUCER_REFUSED",
+    "exact clove_cluster maker refused input":"STATIC_PRODUCER_REFUSED",
+    "exact existing native dependencies":"STATIC_DEPENDENCIES_CHANGED",
+    "source changed during stage":"STATIC_SOURCE_CHANGED",
+}
+STATIC_HOLD_CODES=frozenset(STATIC_HOLD_REASONS.values())|{"STATIC_OTHER_PRODUCER_HOLD","STATIC_UNVERIFIED_REPORT","STATIC_ARTIFACT_HASH_REFUSED","STATIC_STAGE_PROOF_SCHEMA_REFUSED","STATIC_ARTIFACT_CHECK_EXCEPTION"}
+
 def terminal_name(row):
     return "vibe-native-category-" + (row["slot_scope_sha256"] if row.get("kind") in STATIC_GOODS else row["key"]) + ".json"
 
@@ -32,12 +47,22 @@ def valid(row, record):
     good=row.get("good",row.get("species","gum_arabic"))
     allowed=(kind=="goods_profile" and good=="gum_arabic") or (kind=="goods_container_profile" and good=="whale_oil") or (kind in STATIC_GOODS and good==STATIC_GOODS[kind][0])
     if (not allowed or record.get("schema")!=SCHEMA or record.get("kind")!=kind
-        or record.get("good")!=good or record.get("status")!="REVIEW_HOLD"
+        or record.get("good")!=good or record.get("status") not in ("REVIEW_HOLD","HOLD")
         or any(record.get(k)!=row.get(k) for k in ("runtime_sha256","runtime_path","slot_scope_sha256"))
         or (kind not in STATIC_GOODS and record.get("key")!=row.get("key")) or not re.fullmatch(r"[0-9a-f]{64}",record.get("key",""))
         or any(record.get(k) is not False for k in ("visual_approval","production_activation","native_render_verified"))):
         return False
     files=record.get("artifacts",[])
+    if record.get("status")=="HOLD":
+        return (kind in STATIC_GOODS and record.get("reason_code") in STATIC_HOLD_CODES
+            and record.get("verified_candidate") is False
+            and all(k not in record for k in ("candidate_sha256","mobile_candidate_sha256","static_import_proof_sha256"))
+            and all(record.get(k)==row.get(k) and re.fullmatch(r"[0-9a-f]{64}",record.get(k,"")) for k in ("source_reference_sha256","source_receipt_sha256","target_43_sha256"))
+            and record.get("target_43_sha256")==lane.TARGET43
+            and len(files)==1 and files[0].get("kind")=="job_receipt"
+            and re.fullmatch(r"[0-9a-f]{64}",record.get("job_receipt_sha256","")) and files[0].get("sha256")==record["job_receipt_sha256"]
+            and re.fullmatch(r"[0-9a-f]{64}",record.get("job_sha256",""))
+            and lane.manifest_valid({**record,"candidate_sha256s":[]}) and 0<files[0]["bytes"]<=65536)
     required=["candidate","job_receipt","profile_receipt"]
     hashes=[record.get("candidate_sha256")]
     if kind in ("goods_container_profile",*STATIC_GOODS):
@@ -72,9 +97,45 @@ def check_prior(row, assets, repo):
         if not valid(row, doc) or any(not lane.matches_remote(assets.get(f["name"], {}), f)
                                       for f in doc["artifacts"]):
             raise ValueError("category terminal/proof mismatch")
+        if doc.get("status")=="HOLD":return {"status":"SKIP_PERSISTED_EXACT_CATEGORY_HOLD","terminal":name,"reason_code":doc["reason_code"]}
         return {"status": "SKIP_PERSISTED_EXACT_CATEGORY", "terminal": name}
     except (ValueError, OSError, TypeError, KeyError, subprocess.SubprocessError) as e:
         return {"status": "HOLD_INVALID_CATEGORY_TERMINAL", "reason": str(e)[:200]}
+
+
+def retain_static_hold(row,event,stage,report,discovery_dir,out,repo,assets,commit,verification_code):
+    """Retain only an exact observed job receipt, never unverified model bytes."""
+    jobpath=discovery_dir/("goods_"+row["good"]+".json")
+    if (row["kind"] not in STATIC_GOODS or report.get("source_commit")!=commit
+        or report.get("job_sha256")!=native.digest(jobpath)
+        or report.get("status") not in ("HOLD","REVIEW_HOLD")
+        or any(report.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):
+        return {"status":"HOLD_UNBOUND_CATEGORY_FAILURE_NO_RETENTION"}
+    src=batch.resolved_file(stage,Path(event["job_receipt"]).name)
+    if not 0<src.stat().st_size<=65536 or native.digest(src)!=event["job_receipt_sha256"]:
+        return {"status":"HOLD_UNBOUND_CATEGORY_FAILURE_NO_RETENTION"}
+    reason=report.get("reason");code=(STATIC_HOLD_REASONS.get(reason,"STATIC_OTHER_PRODUCER_HOLD") if isinstance(reason,str) else "STATIC_OTHER_PRODUCER_HOLD") if report["status"]=="HOLD" else verification_code
+    proof=out/"publish-hold";proof.mkdir()
+    artifact=lane.collect_blob(proof,src,event["job_receipt_sha256"],"job_receipt",src.name)
+    record={"schema":SCHEMA,"kind":row["kind"],"good":row["good"],"key":row["key"],
+        **{k:row[k] for k in ("runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256")},
+        "source_commit":commit,"status":"HOLD","verified_candidate":False,"reason_code":code,
+        "job_sha256":report["job_sha256"],"job_receipt_sha256":event["job_receipt_sha256"],"artifacts":[artifact],
+        "visual_approval":False,"native_render_verified":False,"production_activation":False}
+    if not valid(row,record):raise ValueError("invalid exact static category HOLD receipt")
+    prior=assets.get(artifact["name"])
+    if prior:
+        if not lane.matches_remote(prior,artifact):raise ValueError("immutable category HOLD job receipt conflict")
+    else:lane.gh("release","upload",lane.TAG,str(proof/artifact["name"]),"--repo",repo)
+    assets=lane.release_inventory(repo)
+    if not lane.matches_remote(assets.get(artifact["name"],{}),artifact):raise ValueError("exact static category HOLD job receipt upload not verified")
+    marker=proof/terminal_name(row)
+    if marker.name in assets:raise ValueError("unexpected immutable category terminal")
+    lane.dump(marker,record);lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
+    prior=check_prior(row,lane.release_inventory(repo),repo)
+    if (prior or {}).get("status")!="SKIP_PERSISTED_EXACT_CATEGORY_HOLD":raise ValueError("exact static category HOLD terminal upload not verified")
+    print("Static category exact HOLD: "+json.dumps({"good":row["good"],"reason_code":code,"terminal":marker.name}),file=sys.stderr)
+    return {"status":"CATEGORY_EXACT_HOLD_PERSISTED","terminal":marker.name,"reason_code":code}
 
 
 ROLE_SCHEMA="sea-ledger-vibe-role-texture-terminal-v1"
@@ -232,20 +293,22 @@ def run(out, repo):
     # One genuinely new static attempt at most. A verified immutable persisted
     # predecessor must not block a different independent goods source.
     retained_scopes=set()
-    last_prior=None
-    while prior and prior["status"]=="SKIP_PERSISTED_EXACT_CATEGORY" and row["kind"] in STATIC_GOODS:
+    last_prior=None;last_hold=None
+    while prior and prior["status"] in ("SKIP_PERSISTED_EXACT_CATEGORY","SKIP_PERSISTED_EXACT_CATEGORY_HOLD") and row["kind"] in STATIC_GOODS:
         if row["slot_scope_sha256"] in retained_scopes or len(retained_scopes)>=len(STATIC_GOODS):
             return {**result,**prior}
-        retained_scopes.add(row["slot_scope_sha256"]);last_prior=prior
+        retained_scopes.add(row["slot_scope_sha256"])
+        if prior["status"]=="SKIP_PERSISTED_EXACT_CATEGORY":last_prior=prior
+        else:last_hold=prior
         discovery_dir=out/("discovery-after-"+str(len(retained_scopes)))
         secrets = {k: os.environ.pop(k) for k in ("GH_TOKEN", "GITHUB_TOKEN") if k in os.environ}
         try:plan=goods_queue.discover(discovery_dir,commit,frozenset(retained_scopes))
         finally:os.environ.update(secrets)
         result={"discovery":plan["rows"],"production_activation":False}
         queued=[r for r in plan["rows"] if r["status"]=="QUEUED_ATTEMPT_ONLY"]
-        if not queued:return {**result,**last_prior}
+        if not queued:return {**result,**(last_prior or last_hold)}
         if len(queued)!=1 or queued[0]["kind"] not in STATIC_GOODS or queued[0]["good"]!=STATIC_GOODS[queued[0]["kind"]][0]:
-            return {**result,**last_prior}
+            return {**result,**(last_prior or last_hold)}
         row=queued[0];prior=check_prior(row,assets,repo)
     if prior:
         return {**result,**last_prior,"next_category_status":prior["status"]} if last_prior else {**result, **prior}
@@ -260,10 +323,20 @@ def run(out, repo):
         return {**result,**last_prior,"next_category_status":"HOLD_NO_EXACT_CATEGORY_COMPLETION"} if last_prior else {**result, "status": "HOLD_NO_EXACT_CATEGORY_COMPLETION"}
     event = completed[0]
     stage, report = batch.event_receipt(out / "history", event)
-    if (report.get("source_commit") != commit or report.get("recipe_family") != row["kind"]
-        or report.get("canonical_good") != row["good"] or report.get("status") != "REVIEW_HOLD"
-        or any(report.get(k) != row.get(k) for k in ("runtime_path", "runtime_sha256", "slot_scope_sha256"))
-        or not batch.reusable_artifacts(stage, report)):
+    verified=(report.get("source_commit")==commit and report.get("recipe_family")==row["kind"]
+        and report.get("canonical_good")==row["good"] and report.get("status")=="REVIEW_HOLD"
+        and all(report.get(k)==row.get(k) for k in ("runtime_path","runtime_sha256","slot_scope_sha256")))
+    verification_code="STATIC_UNVERIFIED_REPORT"
+    if verified:
+        try:
+            verified=batch.reusable_artifacts(stage,report)
+            if not verified:verification_code="STATIC_ARTIFACT_HASH_REFUSED"
+        except (ValueError,OSError,KeyError,TypeError) as e:
+            verified=False;verification_code="STATIC_STAGE_PROOF_SCHEMA_REFUSED" if str(e)=="exact static goods stage proof mismatch" else "STATIC_ARTIFACT_CHECK_EXCEPTION"
+    if not verified:
+        if row["kind"] in STATIC_GOODS:
+            hold=retain_static_hold(row,event,stage,report,discovery_dir,out,repo,assets,commit,verification_code)
+            return {**result,**last_prior,"next_category_status":hold["status"],"reason_code":hold.get("reason_code")} if last_prior else {**result,**hold}
         return {**result,**last_prior,"next_category_status":"HOLD_CATEGORY_OUTPUT_NOT_VERIFIED"} if last_prior else {**result, "status": "HOLD_CATEGORY_OUTPUT_NOT_VERIFIED", "reason": str(report.get("reason", ""))[:260]}
     outputs=report.get("outputs",[])
     kind=row["kind"];extra={}
