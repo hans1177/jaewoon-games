@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_workshop_drying",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 182668,
+  "triangles": 670,
+  "sourceSha256": "5b73677a5698b2a3a0f9ade9baad4db3d2f20043bbb4576eb96ad5301542f752",
+  "sha256": "5b73677a5698b2a3a0f9ade9baad4db3d2f20043bbb4576eb96ad5301542f752",
+  "sourceGitBlobSha1": "5593cad4fc308d4b59b9129b7fc3a10e9c1002ab",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "d882ef002b8943d40517601eac195e021dbfd424",
+  "workflowRun": "51864628539",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "workshop_drying"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 670,
+    "bytes": 182668
+  }
+}
