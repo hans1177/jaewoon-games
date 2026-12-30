@@ -10,7 +10,6 @@ sys.path.insert(0,str(GAME/"tools"))
 sys.path.insert(0,str(GAME/"tools/beasts"))
 import vibe_native_job as native
 from fish import flat_ray_stage as shared
-from beasts import source_surface_sliver_repair as sliver
 PROFILES=json.loads(Path(__file__).with_name("camelid_family_profiles.json").read_text())
 SUPPORTED=frozenset(PROFILES)
 EXTRA_PINS={"fast-simplification":"0.2.0","scikit-image":"0.26.0"}
@@ -46,6 +45,7 @@ def identity(job,jobpath,source_commit):
       "target_43_sha256":shared.TARGET_43_SHA if shared.engine() else None}
 
 def validate_review(p,baseline,candidate,repair):
+    from beasts import source_surface_sliver_repair as sliver
     if (sha(baseline)!=p["baseline_sha256"] or sha(candidate)!=p["candidate_sha256"]
         or repair.get("schema")!="sea-ledger-source-surface-sliver-repair-v1" or repair.get("baseline_sha256")!=p["baseline_sha256"] or repair.get("candidate_sha256")!=p["candidate_sha256"]
         or repair.get("normalized_source_sha256")!=p["normalized_source_sha256"] or repair.get("source_metadata_sha256")!=p["source_metadata_sha256"]
@@ -77,6 +77,7 @@ def validate_review(p,baseline,candidate,repair):
     return a
 
 def produce(source,stage,s):
+    from beasts import source_surface_sliver_repair as sliver
     p=PROFILES[s]
     actual_deps={}
     for k,v in EXTRA_PINS.items():
