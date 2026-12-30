@@ -485,6 +485,30 @@ def select(plan_path,receipts,out):
         if (receipts/(row["terminal_name"]+".invalid")).exists() or (p.exists() and not terminal_valid(row,p)):
             decisions.append({"key":row["key"],"species":row["species"],"status":"HOLD_INVALID_TERMINAL"});continue
         if p.exists():
+            # One exact retained llama HOLD diagnostic. The verified terminal is
+            # already present; no new download, recipe identity or retry.
+            if (row["species"]=="llama"
+                and row["key"]=="8f4ec43a6c855254468c842bd2f38b242b29fd4cd5e774dcc78d0d3980da6217"):
+                try:
+                    held=native.read_json(p)
+                    if (native.digest(p)=="60a91e8b043d974b5a8894b6d39a3f060a000fed6cc1039625ee6110972f072e"
+                        and held.get("status")=="HOLD"
+                        and held.get("job_receipt_sha256")=="39945dccaeabdd73a3aa6defa3f38bb25d4b6bc8611eac416b1f31a9ca030862"):
+                        raw=str(held.get("reason",""))[:500]
+                        # Only known owned producer codes or a whitelisted
+                        # exception class; never expose paths, raw stderr or secrets.
+                        known={
+                            "exact independent llama source/ear attachment stage refused; no repeat":"LLAMA_STAGE_REFUSED_GENERIC_NO_RETRY",
+                            "exact observed baseline bytes changed; no repeat":"LLAMA_BASELINE_BYTES_CHANGED",
+                            "actual sampled deforming ear root separation remains":"LLAMA_EAR_ATTACHMENT_REFUSED",
+                            "exact llama baseline maker refused":"LLAMA_BASELINE_MAKER_REFUSED",
+                        }
+                        cls=re.match(r"^(ValueError|RuntimeError|FileNotFoundError|ModuleNotFoundError|ImportError|KeyError|TypeError|AssertionError|OSError|TimeoutError|AttributeError)(?=[: ]|$)",raw)
+                        code=known.get(raw,"RETAINED_EXCEPTION_"+cls.group(1) if cls else "RETAINED_REASON_NOT_CLASSIFIED")
+                        print("Vibe retained exact llama HOLD diagnostic: "+json.dumps({"species":"llama","key":row["key"],"reason_code":code,"underlying_child_log_retained":False,"retry":False}),file=sys.stderr)
+                except (ValueError,OSError,TypeError,KeyError):
+                    # The existing terminal decision remains fail-closed.
+                    pass
             decisions.append({"key":row["key"],"species":row["species"],"status":"SKIP_PERSISTED_EXACT_HOLD"});continue
         cap=row["durable_cap_bytes"]
         if reserved+cap>MAX_RUN_BYTES:
