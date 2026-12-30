@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Role-specific source fabric preparation for existing Godot outfit baker.
-Exact male farmer source and body only. Reuses unchanged existing atlas,
+Exact reviewed role/body/source rows only. Reuses unchanged existing atlas,
 seam, wrinkle, UV and skinning calculations; does not replace body/materials.
 """
 import argparse, hashlib, json, math, shutil, subprocess, sys
@@ -20,6 +20,12 @@ GENERIC_WOOL_SHA={'dif':'fb0f8e880c370d1f2e08f24b0943dbc384072b8aa40dc4ea7011297
 # face, hands, seam, belt or background. Rear patch held out from derivation.
 PATCHES=[(305,210,369,290),(214,209,276,289),(215,303,271,367)]
 HOLDOUT=(1263,202,1315,282)
+ROLE_PROFILES={
+    'm_farmer': {'sex':'m','outfit':'farmer','body_sha':BODY_SHA,'role_sha':ROLE_SHA,'receipt_sha':RECEIPT_SHA,'parts':PARTS,'focus':'doublet:wool','patches':PATCHES,'holdout':HOLDOUT},
+    'f_fishwife': {'sex':'f','outfit':'fishwife','body_sha':'ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3',
+        'role_sha':'ea4e4cebeab3a08a01285efd80f1d8c48a6a7f6adbe98b85f763af5034d2d8b5','receipt_sha':'545e96f678d0b6cc1f46e99b39fa49a2672947ecfd9d438b0a5e8291932810c1',
+        'parts':{'shawl'},'focus':'shawl:wool','patches':[(210,178,252,220),(355,179,395,220),(292,248,335,278)],'holdout':(1185,191,1238,235)},
+}
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def blob(path):
     b=path.read_bytes();return hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
@@ -31,7 +37,7 @@ def contrast(a):
     return float(np.std(a-gaussian_filter(a,2))/max(.001,float(a.mean())))
 def save(a,path):
     Image.fromarray(np.uint8(np.clip(a*255,0,255)),'RGB').save(path,'JPEG',quality=94,subsampling=0)
-def role_inputs(ref,people,out):
+def role_inputs(ref,people,out,patches=PATCHES,holdout=HOLDOUT):
     src=read(ref)
     if src.shape!=(1024,1536,3):raise ValueError('unknown source layout')
     if {k:sha(people/'tex'/('fab_wool_'+k+'.jpg')) for k in GENERIC_WOOL_SHA}!=GENERIC_WOOL_SHA:
@@ -41,7 +47,7 @@ def role_inputs(ref,people,out):
     if size!=(512,512) or any(a.shape!=(512,512,3) for a in base.values()):raise ValueError('unknown base wool texture layout')
     target=float(dl.mean()); yy,xx=np.mgrid[:512,:512]
     layers=[]
-    for i,box in enumerate(PATCHES):
+    for i,box in enumerate(patches):
         p=patch(src,box)
         if not .15<p.mean()<.6:raise ValueError('cloth patch uncertain')
         # Only source microstructure; low-frequency scene lighting removed.
@@ -54,10 +60,10 @@ def role_inputs(ref,people,out):
     # mirrored phase mappings. Retain original wool mean/runtime tint.
     weights=[.55+.15*np.sin(xx*math.pi/256)*np.cos(yy*math.pi/256),.25,.20-.15*np.sin(xx*math.pi/256)*np.cos(yy*math.pi/256)]
     detail=sum(w*a for w,a in zip(weights,layers))
-    ref=patch(src,HOLDOUT);target_contrast=contrast(ref)
+    ref=patch(src,holdout);target_contrast=contrast(ref)
     measured=np.std(detail)
     # Derivation is calibrated from FRONT patches only, not held-out rear.
-    calibration=float(np.median([contrast(patch(src,b)) for b in PATCHES]))
+    calibration=float(np.median([contrast(patch(src,b)) for b in patches]))
     detail*=calibration/max(.001,measured)
     # Keep a restrained portion of the existing physical weave; role source
     # replaces excess high-frequency contrast, never the authored palette.
@@ -76,41 +82,45 @@ def role_inputs(ref,people,out):
     old=contrast(dl)
     if abs(observed-target_contrast)>=abs(old-target_contrast):
         raise ValueError('held-out source texture statistic did not improve')
-    return {'patches':PATCHES,'held_out_patch':HOLDOUT,'front_calibration_contrast':calibration,
+    return {'patches':patches,'held_out_patch':holdout,'front_calibration_contrast':calibration,
             'heldout_rear_highpass_contrast':target_contrast,'generic_wool_highpass_contrast':old,
             'derived_wool_highpass_contrast':observed,'metric':'standardized high-pass luminance std / mean at source pixel scale; material statistic only, not geometry or full-game visual score',
             'generic_input_sha256':{k:sha(people/'tex'/('fab_wool_'+k+'.jpg')) for k in base},
             'derived_input_sha256':{k:sha(out/('fab_wool_'+k+'.jpg')) for k in base}}
-def run(people,ref,receipt,human,baker,out):
-    model=people/'human_m.glb'
-    if (sha(model),sha(ref),sha(receipt),sha(human),blob(baker))!=(BODY_SHA,ROLE_SHA,RECEIPT_SHA,HUMAN_SHA,BAKER_BLOB):
+def run(people,ref,receipt,human,baker,out,role='m_farmer'):
+    profile=ROLE_PROFILES.get(role)
+    if not profile:raise ValueError('unreviewed role profile')
+    sex,outfit=profile['sex'],profile['outfit']
+    body_sha,role_sha,receipt_sha=profile['body_sha'],profile['role_sha'],profile['receipt_sha']
+    model=people/('human_'+sex+'.glb')
+    if (sha(model),sha(ref),sha(receipt),sha(human),blob(baker))!=(body_sha,role_sha,receipt_sha,HUMAN_SHA,BAKER_BLOB):
         raise ValueError('unreviewed existing source/role/baker revision')
     doc=json.loads(receipt.read_text())
-    if (doc.get('schema')!='sea-ledger-original-source-art-v1' or doc.get('target_asset_key')!='m_farmer'
+    if (doc.get('schema')!='sea-ledger-original-source-art-v1' or doc.get('target_asset_key')!=role
         or doc.get('source_kind')!='active_outfit_role_front_side_rear_reference'
         or doc.get('source_sha256')!=sha(ref) or doc.get('source_git_blob')!=blob(ref)
         or doc.get('source_bytes')!=ref.stat().st_size or doc.get('project_original') is not True
         or doc.get('role_identity',{}).get('runtime_glb_git_blob')!=blob(model)
-        or 'doublet:wool' not in doc.get('role_identity',{}).get('source_focus',[])
+        or profile['focus'] not in doc.get('role_identity',{}).get('source_focus',[])
         or doc.get('production_activation') is not False):
         raise ValueError('source receipt mismatch')
     out.mkdir(parents=True,exist_ok=False)
     isolated=out/'isolated_people';isolated.mkdir()
-    shutil.copyfile(model,isolated/'human_m.glb')
-    metrics=role_inputs(ref,people,isolated/'tex')
+    shutil.copyfile(model,isolated/model.name)
+    metrics=role_inputs(ref,people,isolated/'tex',profile['patches'],profile['holdout'])
     # Existing maker is invoked unchanged. Only role-specific wool materials
     # are available here; unrelated leather/linen are not new source claims.
     refs=out/'empty_generic_reference';refs.mkdir()
     stage=out/'existing_baker_stage'
-    subprocess.run([sys.executable,str(baker.resolve()),'--sex','m','--outfit','farmer',
+    subprocess.run([sys.executable,str(baker.resolve()),'--sex',sex,'--outfit',outfit,
                     '--people',str(isolated.resolve()),'--refs',str(refs.resolve()),
                     '--human-script',str(human.resolve()),'--output',str(stage.resolve())],check=True,timeout=120)
     result=json.loads((stage/'receipt.json').read_text())
-    if result.get('source_sha256')!=BODY_SHA or result.get('route_source_sha256')!=HUMAN_SHA:
+    if result.get('source_sha256')!=body_sha or result.get('route_source_sha256')!=HUMAN_SHA:
         raise ValueError('existing baker source changed')
     selected=[];target=out/'role_candidate';target.mkdir()
     for row in result.get('pieces',[]):
-        if row.get('piece') not in PARTS:continue
+        if row.get('piece') not in profile['parts']:continue
         if row.get('material')!='wool' or row.get('status')!='READY_NATIVE_REVIEW' or row.get('overlap_conflict_pixels')!=0:
             raise ValueError('role garment not eligible; retain original')
         if row.get('material_source_sha256')!=metrics['derived_input_sha256']:
@@ -120,12 +130,12 @@ def run(people,ref,receipt,human,baker,out):
             if sha(p)!=f['sha256']:raise ValueError('atlas digest mismatch')
             shutil.copyfile(p,target/f['file'])
         selected.append(row)
-    if {r['piece'] for r in selected}!=PARTS:raise ValueError('both real upper garment routes required')
-    report={'schema':'sea-ledger-source-role-garment-profile-v1','role':'m_farmer','body_sha256':BODY_SHA,'body_git_blob':blob(model),
-            'source_sha256':ROLE_SHA,'source_receipt_sha256':RECEIPT_SHA,'existing_baker_git_blob':BAKER_BLOB,
+    if {r['piece'] for r in selected}!=profile['parts']:raise ValueError('all reviewed role garment routes required')
+    report={'schema':'sea-ledger-source-role-garment-profile-v1','role':role,'body_sha256':body_sha,'body_git_blob':blob(model),
+            'source_sha256':role_sha,'source_receipt_sha256':receipt_sha,'existing_baker_git_blob':BAKER_BLOB,
             'existing_route_sha256':HUMAN_SHA,'existing_baker_receipt_sha256':sha(stage/'receipt.json'),
             'role_material_metrics':metrics,'selected_parts':selected,'other_parts_not_adopted':True,
-            'geometry_rig_skin_weights_uv_unchanged':sha(isolated/'human_m.glb')==BODY_SHA,
+            'geometry_rig_skin_weights_uv_unchanged':sha(isolated/model.name)==body_sha,
             'native_render_verified':False,'production_activation':False,'visual_approval':False,'status':'REVIEW_HOLD'}
     (out/'role_receipt.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
@@ -134,8 +144,9 @@ def main():
     p.add_argument('--people',type=Path,required=True);p.add_argument('--reference',type=Path,required=True)
     p.add_argument('--receipt',type=Path,required=True);p.add_argument('--human-script',type=Path,required=True)
     p.add_argument('--baker',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--role',choices=sorted(ROLE_PROFILES),default='m_farmer')
     a=p.parse_args()
     if 'godot-games' in Path(__file__).resolve().parts and a.out.resolve().is_relative_to(Path(__file__).resolve().parents[4]):
         raise SystemExit('external review directory required')
-    print(json.dumps(run(a.people,a.reference,a.receipt,a.human_script,a.baker,a.out),indent=2))
+    print(json.dumps(run(a.people,a.reference,a.receipt,a.human_script,a.baker,a.out,a.role),indent=2))
 if __name__=='__main__':main()

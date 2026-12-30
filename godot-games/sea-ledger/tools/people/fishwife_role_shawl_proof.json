@@ -1,0 +1,191 @@
+{
+  "schema": "sea-ledger-source-role-garment-profile-v1",
+  "role": "f_fishwife",
+  "body_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+  "body_git_blob": "2b7e3ff5c5d743969c423d7745b479117c9f2201",
+  "source_sha256": "ea4e4cebeab3a08a01285efd80f1d8c48a6a7f6adbe98b85f763af5034d2d8b5",
+  "source_receipt_sha256": "545e96f678d0b6cc1f46e99b39fa49a2672947ecfd9d438b0a5e8291932810c1",
+  "existing_baker_git_blob": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+  "existing_route_sha256": "39415e03b451027614459e929738d8613a67de7df67e49f03a316abb4c320db8",
+  "existing_baker_receipt_sha256": "46f38ffb21f914ebe8f1ed8cd4ec0a9d845c251d4528a81c2187b47315fb12bd",
+  "role_material_metrics": {
+    "patches": [
+      [
+        210,
+        178,
+        252,
+        220
+      ],
+      [
+        355,
+        179,
+        395,
+        220
+      ],
+      [
+        292,
+        248,
+        335,
+        278
+      ]
+    ],
+    "held_out_patch": [
+      1185,
+      191,
+      1238,
+      235
+    ],
+    "front_calibration_contrast": 0.13439100476958074,
+    "heldout_rear_highpass_contrast": 0.13797182796194968,
+    "generic_wool_highpass_contrast": 0.23858689821701512,
+    "derived_wool_highpass_contrast": 0.1162933934183985,
+    "metric": "standardized high-pass luminance std / mean at source pixel scale; material statistic only, not geometry or full-game visual score",
+    "generic_input_sha256": {
+      "dif": "fb0f8e880c370d1f2e08f24b0943dbc384072b8aa40dc4ea70112976ccc06766",
+      "nor": "b59e65dbbcfaf4bce2d92086de8f05f9686c6f22110a3228929035fcdf8ab603",
+      "rou": "89a675ed9a31656bf07a911872a67ebd6058c9586978cc10b5f8648be7ea75e0"
+    },
+    "derived_input_sha256": {
+      "dif": "6628c3eecd1393f4aa9829bc21064afb2608af4334bd939d483dcd2a2cdfac34",
+      "nor": "47790fea39fa6a2f2434e5f81ce471b70c51fd0281abedffff002ce846d0e359",
+      "rou": "41916c745fdb1237229c24120626919745e89b83d10af240dc6d2f37db5f0c3d"
+    }
+  },
+  "selected_parts": [
+    {
+      "sex": "f",
+      "piece": "shawl",
+      "material": "wool",
+      "variant": "",
+      "triangles": 1270,
+      "vertices": 850,
+      "uv_min": [
+        0.1128000020980835,
+        -6.8856000900268555
+      ],
+      "uv_max": [
+        7.860799789428711,
+        -0.7120000123977661
+      ],
+      "shader_transform": [
+        -0.08089999854564667,
+        -7.039939880371094,
+        0.12291960418224335,
+        0.15426671504974365
+      ],
+      "occupancy": 0.2684898376464844,
+      "overlap_conflict_pixels": 0,
+      "occupied_pixels": 70383,
+      "physical_boundary_edges": 120,
+      "status": "READY_NATIVE_REVIEW",
+      "files": [
+        {
+          "file": "bake_shawl_f_dif.jpg",
+          "bytes": 86047,
+          "sha256": "88dba1d79ea16501d1f9f181e8a55d4476a329d11eab1ccadf34798c5a6ed30a"
+        },
+        {
+          "file": "bake_shawl_f_nor.jpg",
+          "bytes": 68423,
+          "sha256": "e57a2c58ef5509ebdb20b1c5eaf10f007ae450d4bd54d160f35c23111bc21ad6"
+        },
+        {
+          "file": "bake_shawl_f_rou.jpg",
+          "bytes": 91009,
+          "sha256": "b78b9ac6358f38a2b31dcb743286393a9dad29a6f98ce6117b4ba448d7364281"
+        }
+      ],
+      "material_source_sha256": {
+        "dif": "6628c3eecd1393f4aa9829bc21064afb2608af4334bd939d483dcd2a2cdfac34",
+        "nor": "47790fea39fa6a2f2434e5f81ce471b70c51fd0281abedffff002ce846d0e359",
+        "rou": "41916c745fdb1237229c24120626919745e89b83d10af240dc6d2f37db5f0c3d"
+      },
+      "stage_path": "pieces/shawl__wool__default"
+    }
+  ],
+  "other_parts_not_adopted": true,
+  "geometry_rig_skin_weights_uv_unchanged": true,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "status": "REVIEW_HOLD",
+  "actual_recipe_receipt_sha256": "3ff3c6fc80a2f0dc87396b2dafa0bc8f4731a2eeb4eebd50a08f12c8140f4a89",
+  "actual_native_import": {
+    "engine": "4.3.stable.official.77dcf97d8",
+    "binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+    "result_sha256": "e62cf503f8dc39869488057238db50571b250f4f662030efc1a421b95ca1f556",
+    "scope": "Actual GLTFDocument female body import, existing cloth shader and three new textures; no full Human.build, no actual game rendering or collision fit claim.",
+    "result": {
+      "bones": 69,
+      "clips": [
+        {
+          "clip": "idle",
+          "distinct_poses": 4,
+          "pose_sha256": "0f8afdb26498bc0ad52cbe382a8a92d140ae51e1b9401a649c305556b995c1f9"
+        },
+        {
+          "clip": "walk",
+          "distinct_poses": 4,
+          "pose_sha256": "79e73f00e155e0bf45bda4a644de05a72621bf461f0691ad2ce5a09777749fca"
+        },
+        {
+          "clip": "run",
+          "distinct_poses": 4,
+          "pose_sha256": "92235842d1dab45a12d043dba94b41e2cf5ef5c4920670c2de79ac67d0d04259"
+        },
+        {
+          "clip": "hammer",
+          "distinct_poses": 4,
+          "pose_sha256": "b1934e98083ca5b56c39e57d9faf2c441542582dc80f0d52564e64f370058bb7"
+        }
+      ],
+      "native_actual_import": true,
+      "parts": [
+        {
+          "bind_count": 69,
+          "bind_sha256": "04b9693c8b4bc41a6c644446dbd1dfdc72fcc4e5d506a8738f6d2ca1a740af05",
+          "material_widths": [
+            512,
+            512,
+            512
+          ],
+          "piece": "shawl",
+          "shader": "res://shaders/cloth.gdshader",
+          "surface_sha256": "3254aff10062c4272660ddeb089299abb321976a7fae53fc2d9421446ea273c5",
+          "uv_unchanged": true
+        }
+      ],
+      "pose_samples_unchanged": 16,
+      "rendered": false
+    }
+  },
+  "actual_visual_preview": {
+    "engine": "Blender 4.3.2, same camera light, existing shawl mesh only; approximation of existing runtime linen diffuse and wool normal/rough, not Godot worn shader",
+    "before_sha256": "6fcde710794d6d658b038f708de668f1bc207bcf00dda71574c80995348e856b",
+    "after_sha256": "f912027b75a9216ab0a1b2928595095020747ed21a91c3878f541f9c71df5a91",
+    "observed": "Source wool texture adds grain and wear; existing truncated standalone shawl appearance and trim overlap remain, full outfit and commercial quality HOLD."
+  },
+  "generic_baked_shawl_bytes": 349155,
+  "source_baked_shawl_bytes": 245479,
+  "other_existing_outfit_uv_holds": [
+    {
+      "piece": "apron",
+      "occupied_pixels": 84762,
+      "overlap_conflict_pixels": 8925,
+      "status": "HOLD_OVERLAPPING_UV_KEEP_ORIGINAL"
+    },
+    {
+      "piece": "shawl_trim",
+      "occupied_pixels": 238144,
+      "overlap_conflict_pixels": 182024,
+      "status": "HOLD_OVERLAPPING_UV_KEEP_ORIGINAL"
+    }
+  ],
+  "skirt_not_adopted": true,
+  "farmer_default_byte_identical": {
+    "receipt_sha256": "50c331a33c74918ffd16eb37ec8fc9ce952416d3336c667fedce10605a7d1e15",
+    "all_six_maps": true
+  },
+  "source_commit_observed": "359507cdbc4fee42d8ed21037575c3c2fc8cf1a9",
+  "source_receipt_git_blob": "0a607d831c6931348d192e95f56ffa99f49781ad"
+}

@@ -22,19 +22,22 @@ func run():
  var sk:Skeleton3D=skels[0];var ap:AnimationPlayer=aps[0]
  var result={"bones":sk.get_bone_count(),"clips":[],"parts":[]}
  var meta:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(args[2]))
+ var expected: Array = ["shawl"] if meta.get("role") == "f_fishwife" else ["doublet","doublet_in"] if meta.get("role") == "m_farmer" else []
+ if expected.is_empty() or meta.selected_parts.size()!=expected.size():quit(3);return
  var found:Dictionary={}
  for mi in actor.find_children("*","MeshInstance3D",true,false):
-  if str(mi.name) in ["doublet","doublet_in"]:found[str(mi.name)]=mi
- if found.size()!=2 or sk.get_bone_count()!=69:quit(3);return
+  if str(mi.name) in expected:found[str(mi.name)]=mi
+ if found.size()!=expected.size() or sk.get_bone_count()!=69:quit(3);return
  var poses:Array=[]
  var original_mats:Dictionary={}
  var candidate_mats:Dictionary={}
  for row in meta.selected_parts:
+  if row.piece not in expected or candidate_mats.has(row.piece):quit(3);return
   var mi:MeshInstance3D=found[row.piece]
   var before=digest(mi.mesh.surface_get_arrays(0));var skin=[]
   for i in mi.skin.get_bind_count():skin.append([mi.skin.get_bind_name(i),mi.skin.get_bind_pose(i)])
   var bind_hash=digest(skin)
-  var mat=ShaderMaterial.new();mat.shader=load("res://shaders/cloth.gdshader");mat.set_shader_parameter("tint",Color(.24,.20,.13));mat.set_shader_parameter("uvs",7.0)
+  var mat=ShaderMaterial.new();mat.shader=load("res://shaders/cloth.gdshader");mat.set_shader_parameter("tint",Color(.24,.05,.04) if meta.role=="f_fishwife" else Color(.24,.20,.13));mat.set_shader_parameter("uvs",1.0 if meta.role=="f_fishwife" else 7.0)
   var t=row.shader_transform
   mat.set_shader_parameter("bake_uv",Vector4(t[0],t[1],t[2],t[3]))
   var widths=[]
