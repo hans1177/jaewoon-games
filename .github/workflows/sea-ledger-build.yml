@@ -1249,7 +1249,11 @@ jobs:
               *) echo cr_an_turkey >> concepts/hold.txt; echo '칠면조 기존 삼종 입고 증거 불일치, 자동 중복 생성 보류' >> "$GITHUB_STEP_SUMMARY" ;;
             esac
           fi
-          python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
+          # Keep existing creature planner and model setup; one durable review
+          # card turn may use this same existing run instead. No second job.
+          GITHUB_OUTPUT="$PWD/concepts/creature-plan.txt" python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" unused unused concepts --plan
+          mkdir "$RUNNER_TEMP/direct-card-review"
+          python3 "$PROJ/tools/char_design.py" --card-controller-plan --creature-plan concepts/creature-plan.txt --out "$RUNNER_TEMP/direct-card-review"
       - name: Restore portable image executable only
         if: steps.inventory.outputs.pending != 'false'
         id: image_binary_cache
@@ -1375,7 +1379,16 @@ jobs:
         run: |
           set -euo pipefail
           env -u GH_TOKEN -u GITHUB_TOKEN pip install -q --break-system-packages Pillow==11.0.0 numpy==2.1.3 || echo "채점 도구 설치 실패 → 한 장만 뽑음"
-          CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | env -u GH_TOKEN -u GITHUB_TOKEN tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$VIBE_AUTO" = 1 ] && [ "${{ steps.inventory.outputs.lane }}" = card ]; then
+            python3 "$PROJ/tools/char_design.py" --card-controller-run --creature-plan concepts/creature-plan.txt --out "$RUNNER_TEMP/direct-card-review" --cli ~/sdcpp/bin/sd-cli --models ~/sdcpp | env -u GH_TOKEN -u GITHUB_TOKEN tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            if [ "$VIBE_AUTO" = 1 ]; then
+              # A card claim gets one existing creature generation attempt
+              # before another card turn; failure to record is conservative.
+              python3 "$PROJ/tools/char_design.py" --card-controller-creature-turn --out "$RUNNER_TEMP/direct-card-review" | env -u GH_TOKEN -u GITHUB_TOKEN tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            CHAR_BUDGET_SEC=5400 python3 "$PROJ/tools/char_design.py" "$PROJ/tools/$ART_CFG" ~/sdcpp/bin/sd-cli ~/sdcpp concepts | env -u GH_TOKEN -u GITHUB_TOKEN tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Fetch exposure-check model for manual creator
         if: env.VIBE_AUTO != '1' && steps.inventory.outputs.pending != 'false'
         run: bash "$PROJ/tools/char_vision_setup.sh"
