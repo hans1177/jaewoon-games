@@ -12,6 +12,47 @@ try:
 except ImportError as e:   # numpy·Pillow 가 없으면 예전처럼 한 장만
     print('CHAR_SCORE_OFF', e); score = None
 
+def existing_review_source_keys(registry, paths, requested, read_receipt):
+    """Only exact already registered review sources, never a live-slot claim.
+    Preserve unregistered candidates and manual creator behavior. Reuse the
+    committed registry/proof ledger; never rebake or recheck model geometry.
+    """
+    import hashlib,re
+    if not isinstance(registry,dict) or registry.get("schema")!="sea-ledger-native-knowledge-model-registry-v1" or not isinstance(registry.get("models"),dict):
+        raise ValueError("exact current review registry unavailable")
+    hex64=lambda v:isinstance(v,str) and re.fullmatch(r"[0-9a-f]{64}",v) is not None
+    found=set();hold=set()
+    for key in sorted(set(requested)&set(registry["models"])):
+        row=registry["models"][key]
+        if not isinstance(row,dict) or row.get("status")!="ASSET_REGISTERED_REVIEW_HOLD" or row.get("route")!="asset_only":
+            continue
+        try:
+            asset=row["asset"];proof_sha=row["registration_proof_sha256"];candidate=row["candidate_sha256"];source=row["source_sha256"]
+            if (not re.fullmatch(r"[a-z][a-z0-9_]{0,100}",key) or asset!=key+"_review"
+                or not all(hex64(v) for v in (proof_sha,candidate,source))
+                or row.get("production_activation") is not False or row.get("visual_approval") is not False):
+                raise ValueError("registry row identity")
+            proof_path="tools/registration_evidence/"+key+"_"+proof_sha+".json"
+            if "assets/vibe_review/"+asset+".glb" not in paths or proof_path not in paths:
+                raise ValueError("registered source proof or asset path missing")
+            raw=read_receipt(proof_path)
+            if not 0<len(raw)<=2*1024*1024 or hashlib.sha256(raw).hexdigest()!=proof_sha:
+                raise ValueError("registered source receipt digest")
+            proof=json.loads(raw);d=proof["decision"];native=proof["runtime_proof"]
+            if (proof.get("schema")!="sea-ledger-native-knowledge-registration-v1" or proof.get("production_activation") is not False
+                or d.get("id")!=key or d.get("source_sha256")!=source or d.get("candidate_sha256")!=candidate
+                or d.get("route")!="asset_only" or d.get("status")!="ASSET_TECHNICAL_IMPORT_CANDIDATE_READY"
+                or d.get("production_activation") is not False or d.get("visual_approval") is not False
+                or native.get("id")!=key or native.get("candidate_sha256")!=candidate
+                or native.get("actual_godot_load") is not True or native.get("asset_review_inactive") is not True):
+                raise ValueError("registered source proof identity")
+        except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError):
+            # A broken claimed registration is not ownership or permission to
+            # regenerate it; keep only this exact source on repair HOLD.
+            hold.add(key);continue
+        found.add(key)
+    return found,hold
+
 cfg, cli, mdir, out = sys.argv[1:5]
 d = json.load(open(cfg)); os.makedirs(out, exist_ok=True); tmp = tempfile.mkdtemp()
 slot = int(os.environ.get('CHAR_SLOT') or time.time() // 14400)
@@ -29,7 +70,10 @@ if CREATURE:
     slots = {n for port in life['ports'].values() for field in ('common','rare') for n in port.get(field, [])}
     owned = set(json.loads((game/'assets/beasts/beasts.json').read_text()))
     # Sparse checkout still has the full Git tree. Never assume an unreadable tree is empty.
-    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--','assets','tools/beasts/ref','tools/birds/references'], text=True, env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")})
+    clean_git_env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+    tracked=['assets','tools/beasts/ref','tools/birds/references']
+    if AUTO: tracked.append('tools/registration_evidence')
+    paths = subprocess.check_output(['git','-C',str(game),'ls-tree','-r','--name-only','HEAD','--',*tracked], text=True, env=clean_git_env)
     owned.update(Path(path).stem for path in paths.splitlines() if path.endswith('.glb') or path.startswith('tools/beasts/ref/') and path.endswith('.png'))
     owned.update(path.stem for path in (game/'assets').rglob('*.glb'))
     owned.update(Path(p).stem.removesuffix('_skin') for p in paths.splitlines() if p.endswith('_skin.jpg'))
@@ -43,10 +87,24 @@ if CREATURE:
         if hold_file.is_file(): held = set(hold_file.read_text().splitlines()) & {r['id'] for r in d['subjects']}
     aliases = {'wolf_pack_alpha':'wolf','korean_tiger':'tiger','grizzly':'bear','wild_boar':'boar',
                'bengal_tiger':'tiger','lion_pride':'lion','frost_wolf':'wolf','snow_bear':'bear'}
+    registered_review=set();registered_review_hold=set()
+    if AUTO:
+        keys={aliases.get(key,key) for key in (row['id'].removeprefix('cr_').removeprefix('an_') for row in subs)}
+        # Existing exact matching only: no invented regional/taxon alias.
+        exact={k for key in keys for k in (key,'zoo_'+key)}
+        prefix=subprocess.check_output(['git','-C',str(game),'rev-parse','--show-prefix'],text=True,env=clean_git_env).strip()
+        if prefix!='godot-games/sea-ledger/':raise ValueError('unexpected canonical Godot source checkout')
+        def read_ledger(rel):
+            return subprocess.check_output(['git','-C',str(game),'show','HEAD:'+prefix+rel],env=clean_git_env,timeout=15)
+        registry=json.loads(read_ledger('data/native_knowledge_models.json'))
+        registered_review,registered_review_hold=existing_review_source_keys(registry,set(paths.splitlines()),exact,read_ledger)
+        print('VIBE_EXISTING_REVIEW_SOURCE',json.dumps({'preserved':sorted(registered_review),'repair_hold':sorted(registered_review_hold),'live_slot_unchanged':True}),flush=True)
     missing = {}
     for row in subs:
         key = row['id'].removeprefix('cr_').removeprefix('an_')
         key = aliases.get(key,key)
+        if {key,'zoo_'+key} & (registered_review|registered_review_hold):
+            continue
         if not {key, row['id'], 'zoo_'+key, 'zoo_'+key+'_original'} & owned:
             missing.setdefault(key,row)
     subs = sorted(missing.values(),key=lambda row: row['id'].removeprefix('cr_an_') not in slots)
