@@ -71,6 +71,110 @@ def check_prior(row, assets, repo):
         return {"status": "HOLD_INVALID_CATEGORY_TERMINAL", "reason": str(e)[:200]}
 
 
+ROLE_SCHEMA="sea-ledger-vibe-role-texture-terminal-v1"
+ROLE_NAME=re.compile(r"^vibe-native-role-[0-9a-f]{64}\\.json$")
+ROLE_FIELDS=("role","runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256","parts")
+def role_terminal_name(identity):return "vibe-native-role-"+identity["slot_scope_sha256"]+".json"
+
+def role_valid(identity,record):
+    try:
+        if (record.get("schema")!=ROLE_SCHEMA or record.get("kind")!="role_outfit_profile"
+            or record.get("status") not in ("REVIEW_HOLD","HOLD") or record.get("stage_only") is not True
+            or any(record.get(k)!=identity.get(k) for k in ROLE_FIELDS)
+            or any(record.get(k) is not False for k in ("native_render_verified","visual_approval","production_activation"))):return False
+        maps=record["maps"];files=record["artifacts"]
+        if record["status"]=="HOLD":
+            return (maps==[] and len(files)==1 and files[0]["kind"]=="job_receipt" and files[0]["sha256"]==record["job_receipt_sha256"] and type(record.get("producer_exit")) is int and record["producer_exit"]!=0 and lane.manifest_valid({**record,"candidate_sha256s":[]}))
+        expected={(piece,q) for piece in identity["parts"] for q in ("dif","nor","rou")}
+        if len(maps)!=len(expected) or {(m["piece"],m["map"]) for m in maps}!=expected:return False
+        if any(m["candidate"]!="role/role_candidate/bake_"+m["piece"]+"_"+identity["sex"]+"_"+m["map"]+".jpg" or m.get("material")!="wool" or not 0<m["bytes"]<=2*1024*1024 for m in maps):return False
+        byhash={f["sha256"]:f for f in files if f["kind"]=="role_texture"}
+        if set(byhash)!={m["sha256"] for m in maps} or any(byhash[m["sha256"]]["bytes"]!=m["bytes"] or not byhash[m["sha256"]]["name"].endswith(".jpg") for m in maps):return False
+        proof=[f for f in files if f["kind"]!="role_texture"]
+        if len(proof)!=2 or sorted(f["kind"] for f in proof)!=["job_receipt","profile_receipt"]:return False
+        if not any(f["kind"]=="profile_receipt" and f["sha256"]==record["profile_receipt_sha256"] for f in proof):return False
+        if not any(f["kind"]=="job_receipt" and f["sha256"]==record["job_receipt_sha256"] for f in proof):return False
+        return lane.manifest_valid({**record,"candidate_sha256s":[m["sha256"] for m in maps]}) and sum(f["bytes"] for f in files)<=CAP
+    except (ValueError,TypeError,KeyError):return False
+
+def role_prior(identity,assets,repo):
+    name=role_terminal_name(identity);item=assets.get(name)
+    if not item:return None
+    try:
+        if item.get("state")!="uploaded" or not 0<item["size"]<=16384:raise ValueError("role terminal metadata")
+        raw=lane.gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(item["id"]))
+        if len(raw)!=item["size"] or "sha256:"+hashlib.sha256(raw).hexdigest()!=item["digest"]:raise ValueError("role terminal bytes changed")
+        d=json.loads(raw)
+        if not role_valid(identity,d) or any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in d["artifacts"]):raise ValueError("role terminal/proof mismatch")
+        return {"status":"SKIP_PERSISTED_EXACT_ROLE" if d["status"]=="REVIEW_HOLD" else "SKIP_PERSISTED_EXACT_ROLE_HOLD","terminal":name}
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        return {"status":"HOLD_INVALID_ROLE_TERMINAL","reason":str(e)[:180]}
+
+def retain_roles(out,repo,commit,goods_result):
+    # The existing category lane only reaches this when trade goods have
+    # no pending attempt. No GLB candidate or game registrar route here.
+    import vibe_role_outfit_stage as role
+    secrets={k:os.environ.pop(k) for k in ("GH_TOKEN","GITHUB_TOKEN") if k in os.environ}
+    try:rows=role.discover(commit)
+    finally:os.environ.update(secrets)
+    decisions=[];pending=[]
+    assets=lane.release_inventory(repo)
+    for item in rows:
+        name=item["job"]["role"];row={"role":name}
+        if item["status"]!="QUEUED_ATTEMPT_ONLY":decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
+        identity=item["identity"];prior=role_prior(identity,assets,repo)
+        if prior:decisions.append({**row,**prior});continue
+        if len(pending)>=2:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
+        pending.append(item)
+    for item in pending:
+        job=item["job"];identity=item["identity"];name=job["role"];folder=out/("role_"+name);folder.mkdir()
+        jobpath=folder/"job.json";lane.dump(jobpath,job)
+        queue=folder/"queue.json";lane.dump(queue,{"schema":batch.QUEUE_SCHEMA,"jobs":[{"job":jobpath.name}]})
+        env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+        try:
+            key_secrets={k:os.environ.pop(k) for k in ("GH_TOKEN","GITHUB_TOKEN") if k in os.environ}
+            try:key,_=batch.job_key(job,jobpath,commit)
+            finally:os.environ.update(key_secrets)
+            raw=subprocess.check_output([sys.executable,str(native.GAME/"tools/vibe_native_batch.py"),"--queue",str(queue),"--history-dir",str(folder/"history"),"--workers","1","--timeout","150"],env=env,timeout=180)
+            summary=json.loads(raw);events=[x for x in summary.get("results",[]) if x.get("event")=="completed" and x.get("key")==key]
+            if len(events)!=1:raise ValueError("no exact completed role attempt")
+            event=events[0];stage,report=batch.event_receipt(folder/"history",event)
+            if (report.get("source_commit")!=commit or report.get("recipe_family")!=role.KIND
+                or report.get("stage_only") is not True or any(report.get(k)!=identity.get(k) for k in ROLE_FIELDS)
+                or any(report.get(k) is not False for k in ("native_render_verified","visual_approval","production_activation"))):raise ValueError("exact role result identity not verified")
+            hold=(report.get("status")=="HOLD" and type(report.get("producer_exit")) is int and report["producer_exit"]!=0 and report.get("reason")=="role candidate producer failed; retain original")
+            if not hold and (report.get("status")!="REVIEW_HOLD" or not batch.reusable_artifacts(stage,report)):raise ValueError("exact role result not verified: "+str(report.get("reason",""))[:150])
+            proof=folder/"publish";proof.mkdir()
+            maps=[] if hold else report["outputs"];records=[] if hold else role.manifest_records(stage,report)
+            fields=[(Path(event["job_receipt"]).name,event["job_receipt_sha256"],"job_receipt")]
+            fields.extend((rel,sha,"profile_receipt" if rel==report["stage_manifest"] else "role_texture") for rel,sha in records)
+            artifacts={}
+            for rel,sha,kind in fields:
+                f=lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,kind,rel);artifacts.setdefault(f["name"],f)
+            record={"schema":ROLE_SCHEMA,"kind":role.KIND,**{k:identity[k] for k in ROLE_FIELDS},
+                    "source_commit":commit,"status":"HOLD" if hold else "REVIEW_HOLD","stage_only":True,"maps":maps,"artifacts":list(artifacts.values()),
+                    "job_receipt_sha256":event["job_receipt_sha256"],"profile_receipt_sha256":report.get("stage_manifest_sha256"),"producer_exit":report.get("producer_exit"),
+                    "visual_approval":False,"native_render_verified":False,"production_activation":False}
+            if not role_valid(identity,record):raise ValueError("exact role terminal validation failed")
+            new=[]
+            for f in record["artifacts"]:
+                prior=assets.get(f["name"])
+                if prior:
+                    if not lane.matches_remote(prior,f):raise ValueError("immutable role artifact conflict")
+                else:new.append(proof/f["name"])
+            if new:lane.gh("release","upload",lane.TAG,*map(str,new),"--repo",repo)
+            assets=lane.release_inventory(repo)
+            if any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in record["artifacts"]):raise ValueError("role artifact upload not verified")
+            marker=proof/role_terminal_name(identity);lane.dump(marker,record)
+            if marker.name in assets:raise ValueError("unexpected existing role terminal")
+            lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
+            assets=lane.release_inventory(repo)
+            if (role_prior(identity,assets,repo) or {}).get("status")!=("SKIP_PERSISTED_EXACT_ROLE_HOLD" if hold else "SKIP_PERSISTED_EXACT_ROLE"):raise ValueError("role terminal upload not verified")
+            decisions.append({"role":name,"status":"ROLE_PRODUCER_HOLD_PERSISTED" if hold else "ROLE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"maps":len(maps)})
+        except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+            decisions.append({"role":name,"status":"HOLD_ROLE_CANDIDATE","reason":str(e)[:200]})
+    return {**goods_result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":decisions}
+
 def run(out, repo):
     out = lane.external(out)
     if repo != os.environ.get("GITHUB_REPOSITORY") or not os.environ.get("GH_TOKEN"):
@@ -84,7 +188,7 @@ def run(out, repo):
     queued = [r for r in plan["rows"] if r["status"] == "QUEUED_ATTEMPT_ONLY"]
     result = {"discovery": plan["rows"], "production_activation": False}
     if len(queued)!=1 or (queued[0]["kind"],queued[0]["good"]) not in (("goods_profile","gum_arabic"),("goods_container_profile","whale_oil")):
-        return {**result, "status": "NO_ELIGIBLE_CATEGORY_ATTEMPT"}
+        return retain_roles(out,repo,commit,result)
     row = queued[0]
     assets = lane.release_inventory(repo)
     prior = check_prior(row, assets, repo)

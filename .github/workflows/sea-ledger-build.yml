@@ -263,6 +263,20 @@ jobs:
             "$PROJ/tools/vibe_goods_queue.py" \
             "$PROJ/tools/vibe_goods_adapter.py" \
             "$PROJ/tools/vibe_goods_container_adapter.py" \
+            "$PROJ/tools/vibe_role_outfit_stage.py" \
+            "$PROJ/tools/vibe_outfit_stage.py" \
+            "$PROJ/tools/people/role_fabric_profile.py" \
+            "$PROJ/tools/people/active_garment_female_sailor.py" \
+            "$PROJ/scripts/human.gd" \
+            "$PROJ/assets/people/human_m.glb" \
+            "$PROJ/assets/people/human_f.glb" \
+            "$PROJ/assets/people/tex/fab_wool_dif.jpg" \
+            "$PROJ/assets/people/tex/fab_wool_nor.jpg" \
+            "$PROJ/assets/people/tex/fab_wool_rou.jpg" \
+            "$PROJ/tools/people/ref/active_garment_bake/roles/m_farmer_reference.png" \
+            "$PROJ/tools/people/ref/active_garment_bake/roles/m_farmer_reference.png.receipt.json" \
+            "$PROJ/tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png" \
+            "$PROJ/tools/people/ref/active_garment_bake/roles/f_fishwife_reference.png.receipt.json" \
             "$PROJ/tools/vibe_active_stage.py" \
             "$PROJ/tools/goods3d/cargo_material_profile.py" \
             "$PROJ/tools/goods3d/container_profile.py" "$PROJ/tools/goods3d/whale_oil_closed_container_proof.json" \
@@ -280,7 +294,7 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
-          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}] }' "$RUNNER_TEMP/vibe-category-source.json"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
           if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
