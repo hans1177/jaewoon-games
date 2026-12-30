@@ -137,6 +137,7 @@ def run(job,jobpath,out,report,key,timeout):
                 line=re.sub(r"(?i)(?:gh[pousr]_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-[A-Za-z0-9_-]+)", "<redacted>",line)
                 errors.append(label+": "+line[:180])
         report.update(status="HOLD",reason=("exact independent camelid baseline/repair refused; exit="+str(code)+"; "+" | ".join(errors[-3:]))[:500],producer_diagnostic=errors[-3:],retry_same_identity=False)
+        print("Camelid exact producer HOLD: "+report["reason"],file=sys.stderr)
         return
     mp=stage/"manifest.json";m=native.read_json(mp)
     if m.get("schema")!="sea-ledger-camelid-source-producer-v1" or m.get("species")!=s or m.get("source_sha256")!=key["reference_sha256"] or any(m.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or len(m.get("rows",[]))!=1:raise ValueError("exact camelid stage mismatch")
