@@ -301,6 +301,29 @@ jobs:
             "$PROJ/assets/goods3d_glb/cloves.json" \
             "$PROJ/assets/goods/cloves.png" \
             "$PROJ/assets/goods3d_ai/cloves.png" \
+            "$PROJ/tools/vibe_goods_specimen_tray_adapter.py" \
+            "$PROJ/tools/goods3d/specimen_tray_profile.py" \
+            "$PROJ/tools/goods3d/specimen_tray_check.py" \
+            "$PROJ/tools/goods3d/specimen_tray_import_probe.gd" \
+            "$PROJ/tools/goods3d/specimen_tray_source_observation.json" \
+            "$PROJ/tools/goods3d/references/nitrate_side_rear_top_reference.png" \
+            "$PROJ/tools/goods3d/references/nitrate_side_rear_top_reference.png.receipt.json" \
+            "$PROJ/assets/goods3d_glb/nitrate.glb" \
+            "$PROJ/assets/goods3d_glb/nitrate.json" \
+            "$PROJ/assets/goods/nitrate.png" \
+            "$PROJ/assets/goods3d_ai/nitrate.png" \
+            "$PROJ/tools/vibe_goods_jewelry_relief_adapter.py" \
+            "$PROJ/tools/goods3d/jewelry_relief_profile.py" \
+            "$PROJ/tools/goods3d/jewelry_relief_check.py" \
+            "$PROJ/tools/goods3d/jewelry_relief_import_probe.gd" \
+            "$PROJ/tools/goods3d/jewelry_relief_source_observation.json" \
+            "$PROJ/tools/goods3d/references/p_jewelry_side_rear_top_reference.png" \
+            "$PROJ/tools/goods3d/references/p_jewelry_side_rear_top_reference.png.receipt.json" \
+            "$PROJ/assets/goods3d_glb/p_jewelry.glb" \
+            "$PROJ/assets/goods3d_glb/p_jewelry.json" \
+            "$PROJ/assets/goods/p_jewelry.png" \
+            "$PROJ/assets/goods3d_ai/p_jewelry.png" \
+            "$PROJ/tools/goods3d/jewelry_direct_route_probe.gd" \
             "$PROJ/tools/vibe_role_outfit_stage.py" \
             "$PROJ/tools/vibe_uv_repack_stage.py" \
             "$PROJ/tools/people/garment_uv_repack.py" \
@@ -341,7 +364,9 @@ jobs:
           # category identity/planning; already registered sources never fetch it.
           if { { jq -e '.models.good_feathers == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/feathers_side_rear_top_reference.png" ]; } ||
                { jq -e '.models.good_vanilla == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/vanilla_side_rear_top_reference.png" ]; } ||
-               { jq -e '.models.good_cloves == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/cloves_side_rear_top_reference.png" ]; }; } && [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
+               { jq -e '.models.good_cloves == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/cloves_side_rear_top_reference.png" ]; } ||
+               { jq -e '.models.good_nitrate == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/nitrate_side_rear_top_reference.png" ]; } ||
+               { jq -e '.models.good_p_jewelry == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/p_jewelry_side_rear_top_reference.png" ]; }; } && [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
             mkdir -p "$RUNNER_TEMP/vibe-category-engine"
             GD="$RUNNER_TEMP/vibe-category-engine/Godot_v4.3-stable_linux.x86_64"
             if env -u GH_TOKEN -u GITHUB_TOKEN curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-category-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip &&

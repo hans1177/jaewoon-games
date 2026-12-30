@@ -70,7 +70,7 @@ def validate(stage,row,obs):
 def native_import(exe,stage,path,actual,lod):
  if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE","native_render_verified":False}
  log=stage/("native_import_"+lod+".log")
- try:r=subprocess.run([str(exe),"--headless","--path",str(stage),"--script",str(native.GAME/PROBE),"--",str(path)],capture_output=True,text=True,timeout=70)
+ try:r=subprocess.run([str(exe),"--headless","--audio-driver","Dummy","--path",str(stage),"--script",str(native.GAME/PROBE),"--",str(path)],capture_output=True,text=True,timeout=70)
  except subprocess.SubprocessError as e:return {"status":"HOLD_NATIVE_IMPORT_ERROR","reason":str(e)[:160],"native_render_verified":False}
  log.write_text(r.stdout+"\n"+r.stderr);rows=[json.loads(x) for x in r.stdout.splitlines() if x.startswith("{")];m=rows[0] if len(rows)==1 else {}
  good=(r.returncode==0 and m.get("pass") is True and m.get("triangles")==actual["triangles"] and m.get("mesh_instances")==26 and m.get("normal_surfaces")==26 and m.get("uv_surfaces")==6 and m.get("materials")==26 and m.get("albedo_surfaces")==6 and not any("ERROR:" in x or "WARNING:" in x for x in r.stderr.splitlines()))
@@ -83,8 +83,8 @@ def direct_route(exe,stage):
  (fixture/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated exact jewelry source route"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  log=stage/"native_direct_route.log"
  try:
-  r=subprocess.run([str(exe),"--headless","--editor","--import","--path",str(fixture)],capture_output=True,text=True,timeout=60)
-  q=subprocess.run([str(exe),"--headless","--path",str(fixture),"--script",str(native.GAME/ROUTE_PROBE)],capture_output=True,text=True,timeout=25)
+  r=subprocess.run([str(exe),"--headless","--audio-driver","Dummy","--editor","--import","--path",str(fixture)],capture_output=True,text=True,timeout=60)
+  q=subprocess.run([str(exe),"--headless","--audio-driver","Dummy","--path",str(fixture),"--script",str(native.GAME/ROUTE_PROBE)],capture_output=True,text=True,timeout=25)
  except subprocess.SubprocessError as e:return {"status":"HOLD_NATIVE_DIRECT_ROUTE","reason":str(e)[:200]}
  log.write_text(r.stdout+"\n"+r.stderr+"\n"+q.stdout+"\n"+q.stderr);rows=[json.loads(x) for x in q.stdout.splitlines() if x.startswith("{")];m=rows[0] if len(rows)==1 else {}
  good=r.returncode==0 and q.returncode==0 and m=={"actual_direct_model_path":"res://assets/goods3d_glb/p_jewelry.glb","direct_resource_exists":True,"legacy_fallback_mapping":"gem-medium","pass":True}

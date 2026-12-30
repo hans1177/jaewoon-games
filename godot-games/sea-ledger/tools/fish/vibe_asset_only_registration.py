@@ -29,7 +29,11 @@ VANILLA="vanilla"
 ASSET_ROUTES[VANILLA]="good_vanilla"
 CLOVES="cloves"
 ASSET_ROUTES[CLOVES]="good_cloves"
-STATIC_GOODS={FEATHER:("feather",{"mesh_instances":4,"normal_surfaces":4,"uv_surfaces":2,"materials":4,"albedo_surfaces":2}),VANILLA:("vanilla-bundle",{"mesh_instances":7,"normal_surfaces":7,"uv_surfaces":7,"materials":7,"albedo_surfaces":7}),CLOVES:("clove",{"mesh_instances":5,"normal_surfaces":5,"uv_surfaces":5,"materials":5,"albedo_surfaces":5})}
+TRAY="nitrate"
+JEWELRY="p_jewelry"
+ASSET_ROUTES[TRAY]="good_nitrate"
+ASSET_ROUTES[JEWELRY]="good_p_jewelry"
+STATIC_GOODS={FEATHER:("feather",{"mesh_instances":4,"normal_surfaces":4,"uv_surfaces":2,"materials":4,"albedo_surfaces":2}),VANILLA:("vanilla-bundle",{"mesh_instances":7,"normal_surfaces":7,"uv_surfaces":7,"materials":7,"albedo_surfaces":7}),CLOVES:("clove",{"mesh_instances":5,"normal_surfaces":5,"uv_surfaces":5,"materials":5,"albedo_surfaces":5}),TRAY:("specimen-tray",{"mesh_instances":8,"normal_surfaces":8,"uv_surfaces":8,"materials":8,"albedo_surfaces":8}),JEWELRY:("jewelry-relief",{"mesh_instances":26,"normal_surfaces":26,"uv_surfaces":6,"materials":26,"albedo_surfaces":6})}
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
@@ -154,6 +158,8 @@ def feather_identity(reg,commit,species=FEATHER):
     if species==FEATHER:import vibe_goods_feather_adapter as adapter
     elif species==VANILLA:import vibe_goods_vanilla_bundle_adapter as adapter
     elif species==CLOVES:import vibe_goods_clove_cluster_adapter as adapter
+    elif species==TRAY:import vibe_goods_specimen_tray_adapter as adapter
+    elif species==JEWELRY:import vibe_goods_jewelry_relief_adapter as adapter
     else:raise ValueError("untrusted static goods recipe")
     job={"schema":reg.native.SCHEMA,"platform":"godot","kind":adapter.KIND,"good":species}
     identity=adapter.identity(job,Path("."),commit)
@@ -178,6 +184,7 @@ def prepare_feather(reg,d,out,repo,inventory,registry,remaining,species=FEATHER)
         art={x["kind"]:x for x in t["artifacts"]};model=art["candidate"]
         if model["bytes"]>min(remaining,reg.lane.MAX_BLOB):return None
         names={"candidate":"candidate.glb","job_receipt":"job.json","profile_receipt":"profile.json","static_import_receipt":"static.json","native_import_pc":"pc.log","native_import_mobile":"mobile.log"}
+        if species==JEWELRY:names["native_direct_route"]="direct.log"
         for k,n in names.items():reg.visual.download(repo,art[k],inventory[art[k]["name"]],folder/n)
         return {"species":species,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),"candidate_sha256":model["sha256"]}
     except (ImportError,ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
@@ -200,6 +207,33 @@ def feather_static_log_ok(row,log,expected,species=FEATHER):
             and lines[i+1].strip()=="at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)")
     except (ValueError,TypeError,KeyError):return False
 
+
+def jewelry_quality_ok(x,v,o,manifest):
+    """New profile accepts only actual host measured source fit/aperture topology."""
+    try:
+        lod=x["lod"];q=v["quality"];g=q["actual_geometry"];threshold=.831 if lod=="pc" else .808
+        return (lod in ("pc","mobile") and type(x["triangles"]) is int and 0<x["triangles"]<=(12000 if lod=="pc" else 6000)
+            and re.fullmatch(r"[0-9a-f]{64}",x["sha256"]) and isinstance(x["bytes"],int) and 0<x["bytes"]<=8*1024*1024
+            and q["local_historical_sha256"]==o["sha256"] and q["local_byte_match"] is (x["sha256"]==o["sha256"])
+            and abs(q["broad_fit"]-x["fit_iou"])<=1e-10 and q["broad_fit"]>=threshold and abs(q["old_broad_fit"]-manifest["legacy_broad_iou"])<=1e-10 and q["broad_fit"]-q["old_broad_fit"]>=.20
+            and x["source_geometry"]["part_names"]==o["source_geometry"]["part_names"] and x["source_geometry"]["source_hole_count_ge25px"]==12
+            and g["frame_iou"]>=(.989 if lod=="pc" else .954) and len(g["source_holes"])==12 and g["source_holes_center_open"]==12 and g["source_holes_majority_open"]==12
+            and all(h["center_open"] is True and h["open_fraction"]>=(.85 if lod=="pc" else .87) for h in g["source_holes"])
+            and g["ring_aperture_open_rays"]==25 and g["bail_aperture_open_rays"]==25 and g["pendant_ring_sampled_overlap_count"]==0
+            and max(c["nearest_actual_vertex_gap_m"] for c in g["connection_nearest_vertex_gaps"])<=.0072)
+    except (TypeError,ValueError,KeyError):return False
+
+def jewelry_direct_route_ok(proof,log,decision):
+    try:
+        p=proof["direct_route"];lines=log.splitlines()
+        expected={"actual_direct_model_path":"res://assets/goods3d_glb/p_jewelry.glb","direct_resource_exists":True,"legacy_fallback_mapping":"gem-medium","pass":True}
+        reports=[json.loads(s) for s in lines if s.startswith("{")]
+        return (p.get("status")=="NATIVE43_DIRECT_ROUTE_PASS" and p.get("sha256")==decision["native_direct_route_sha256"]
+            and p.get("metrics")==expected and reports==[expected] and sum(s.startswith("Godot Engine v4.3.stable.official.77dcf97d8") for s in lines)==2
+            and not any("ERROR:" in s or "WARNING:" in s for s in lines)
+            and decision.get("legacy_fallback_alias")=="gem-medium")
+    except (TypeError,ValueError,KeyError):return False
+
 def feather_proof_ok(reg,commit,candidate,decision,species=FEATHER):
     def refused(code,**fields):
         print("Feather retained proof HOLD: "+json.dumps({"good":species,"reason":code,**fields},sort_keys=True),file=sys.stderr)
@@ -211,22 +245,25 @@ def feather_proof_ok(reg,commit,candidate,decision,species=FEATHER):
             or any(decision.get(k)!=identity[k] for k in ("slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256"))):return refused("EXACT_IDENTITY")
         obs=reg.native.read_json(reg.committed(adapter.OBSERVATION,commit))
         texts={}
-        for key in ("profile_receipt","static_import_proof","native_import_pc","native_import_mobile"):
+        roles=("profile_receipt","static_import_proof","native_import_pc","native_import_mobile")
+        for key in roles+(("native_direct_route",) if species==JEWELRY else ()):
             s=decision[key+"_text"];raw=s.encode()
             if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=decision[key+"_sha256"]:return refused("RETAINED_DIGEST",artifact=key)
             texts[key]=s
         m=json.loads(texts["profile_receipt"]);proof=json.loads(texts["static_import_proof"])
-        if (decision["profile_receipt_sha256"]!=obs["manifest_sha256"] or m.get("schema")!="sea-ledger-"+STATIC_GOODS[species][0]+"-source-stage-v1" or m.get("profile")!=adapter.PROFILE
+        if ((species!=JEWELRY and decision["profile_receipt_sha256"]!=obs["manifest_sha256"]) or m.get("schema")!="sea-ledger-"+STATIC_GOODS[species][0]+"-source-stage-v1" or m.get("profile")!=adapter.PROFILE
             or (m["runtime_sha256"],m["source_sha256"],m["source_receipt_sha256"])!=(identity["runtime_sha256"],identity["source_reference_sha256"],identity["source_receipt_sha256"])
             or proof.get("schema")!="sea-ledger-"+STATIC_GOODS[species][0]+"-static-import-proof-v1" or proof.get("target_43_sha256")!=reg.lane.TARGET43
             or any(m.get(k) is not False or proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):return refused("MANIFEST_OR_PROOF_IDENTITY")
+        if species==JEWELRY and (proof.get("host_manifest_sha256")!=decision["profile_receipt_sha256"] or proof.get("local_historical_manifest_sha256")!=obs["manifest_sha256"] or not jewelry_direct_route_ok(proof,texts["native_direct_route"],decision)):
+            return refused("JEWELRY_DIRECT_ROUTE_OR_HOST_MANIFEST")
         variants={x["lod"]:x for x in m["rows"]};observed={x["lod"]:x for x in obs["rows"]};probes={x["lod"]:x for x in proof["rows"]}
         if set(variants)!=set(observed) or set(variants)!=set(probes) or set(variants)!={"pc","mobile"} or any(len(rows)!=2 for rows in (m["rows"],obs["rows"],proof["rows"])):return refused("LOD_SCHEMA")
         native_ok=True
         for lod in ("pc","mobile"):
             x=variants[lod];o=observed[lod];v=probes[lod];log=texts["native_import_"+lod]
-            if (x["sha256"]!=o["sha256"] or x["triangles"]!=o["triangles"] or v["candidate_sha256"]!=x["sha256"] or v["depth"]!=o["sampled_depth_proof"]
-                or v["native"]["sha256"]!=decision["native_import_"+lod+"_sha256"]):return refused("EXACT_LOD_DEPTH_OR_HASH",lod=lod)
+            if (v["candidate_sha256"]!=x["sha256"] or v["native"]["sha256"]!=decision["native_import_"+lod+"_sha256"]
+                or (not jewelry_quality_ok(x,v,o,m) if species==JEWELRY else (x["sha256"]!=o["sha256"] or x["triangles"]!=o["triangles"] or v["depth"]!=o["sampled_depth_proof"]))):return refused("EXACT_LOD_DEPTH_OR_HASH",lod=lod)
             if not feather_static_log_ok(v,log,x,species):
                 p=v["native"];metrics=p.get("metrics") or {};lines=log.splitlines()
                 expected={"triangles":x["triangles"],**STATIC_GOODS[species][1]}
@@ -250,7 +287,8 @@ def feather_proof_ok(reg,commit,candidate,decision,species=FEATHER):
                     report_precedes_known_dummy=any(line.startswith("{") and known_dummy in later for i,line in enumerate(lines) for later in lines[i+1:]))
         if not native_ok:return False
         if variants["pc"]["sha256"]!=decision["candidate_sha256"] or variants["mobile"]["sha256"]!=decision["retained_mobile_candidate_sha256"]:return refused("CANDIDATE_LOD_HASH")
-        _,actual,_=adapter.validate(candidate.parent,{**variants["pc"],"candidate":candidate.name},obs)
+        _,actual,quality=adapter.validate(candidate.parent,{**variants["pc"],"candidate":candidate.name},obs)
+        if species==JEWELRY and quality!=probes["pc"]["quality"]:return refused("JEWELRY_ACTUAL_SELECTED_QUALITY")
         return (actual["sha256"]==decision["candidate_sha256"] and actual["sha256"]==reg.sha(candidate)) or refused("ACTUAL_STATIC_CANDIDATE_HASH")
     except (ImportError,ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError) as exc:return refused("CHECK_EXCEPTION",exception=type(exc).__name__)
 
@@ -263,7 +301,8 @@ def feather_decision(reg,j,folder,commit,species=FEATHER):
         or reg.sha(p)!=j["candidate_sha256"] or t["candidate_sha256"]!=j["candidate_sha256"] or job.get("recipe_family")!=adapter.KIND or job.get("canonical_good")!=species or job.get("status")!="REVIEW_HOLD"
         or any(job.get(k)!=identity[k] for k in FEATHER_FIELDS if k!="target_43_sha256") or any(job.get(k) is not False for k in ("visual_approval","production_activation","native_render_verified"))):raise ValueError("exact feather persisted source mismatch")
     art={x["kind"]:x for x in t["artifacts"]};texts={}
-    for role,name,key in (("profile_receipt","profile.json","profile_receipt"),("static_import_receipt","static.json","static_import_proof"),("native_import_pc","pc.log","native_import_pc"),("native_import_mobile","mobile.log","native_import_mobile")):
+    roles=(("profile_receipt","profile.json","profile_receipt"),("static_import_receipt","static.json","static_import_proof"),("native_import_pc","pc.log","native_import_pc"),("native_import_mobile","mobile.log","native_import_mobile"))
+    for role,name,key in roles+((("native_direct_route","direct.log","native_direct_route"),) if species==JEWELRY else ()):
         raw=(folder/name).read_bytes();sha=hashlib.sha256(raw).hexdigest()
         if not 0<len(raw)<=65536 or sha!=art[role]["sha256"]:raise ValueError("exact feather retained proof changed")
         texts[key+"_sha256"]=sha;texts[key+"_text"]=raw.decode()
@@ -272,6 +311,9 @@ def feather_decision(reg,j,folder,commit,species=FEATHER):
         "native_job_receipt_sha256":t["job_receipt_sha256"],"native_terminal_sha256":j["terminal_sha256"],"metrics":geometry(reg,p),"recipe_family":adapter.KIND,"slot_scope_sha256":identity["slot_scope_sha256"],
         "source_reference_sha256":identity["source_reference_sha256"],"source_receipt_sha256":identity["source_receipt_sha256"],"target_43_sha256":identity["target_43_sha256"],"geometry_unchanged":False,
         "retained_mobile_candidate_sha256":t["mobile_candidate_sha256"],**texts,"visual_approval":False,"production_activation":False}
+    if species==JEWELRY:
+        if t.get("legacy_fallback_alias")!="gem-medium" or job.get("legacy_fallback_alias")!="gem-medium" or t.get("native_direct_route_sha256")!=texts["native_direct_route_sha256"]:raise ValueError("exact jewelry original route changed")
+        decision["legacy_fallback_alias"]="gem-medium"
     if not feather_proof_ok(reg,commit,p,decision,species):raise ValueError("exact feather source/depth/static target43 proof HOLD")
     return decision
 
@@ -407,7 +449,7 @@ def scope(reg,species,commit):
         adapter,identity=feather_identity(reg,commit,species)
         paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py","tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","scripts/model_view.gd","scripts/fishing_view.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb","export_presets.cfg",*identity["source_files"]]
         values={p:reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+p) for p in set(paths)}
-        values["feather_slot_scope_sha256" if species==FEATHER else "vanilla_slot_scope_sha256" if species==VANILLA else "cloves_slot_scope_sha256"]=identity["slot_scope_sha256"]
+        values[{FEATHER:"feather_slot_scope_sha256",VANILLA:"vanilla_slot_scope_sha256",CLOVES:"cloves_slot_scope_sha256",TRAY:"nitrate_slot_scope_sha256",JEWELRY:"jewelry_slot_scope_sha256"}[species]]=identity["slot_scope_sha256"]
         return values
     if species==OIL:
         adapter,identity=container_identity(reg,commit)
@@ -1031,14 +1073,10 @@ def prepare(reg,d,out,repo,inventory,registry):
             closed=prepare_container(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
             if closed:jobs.append(closed)
             elif len(jobs)<MAX_ASSET_BATCH:
-                feather=prepare_feather(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
-                if feather:jobs.append(feather);reserved+=int((out/FEATHER/"candidate.glb").stat().st_size)
-                if len(jobs)<MAX_ASSET_BATCH:
-                    vanilla=prepare_feather(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved,VANILLA)
-                    if vanilla:jobs.append(vanilla);reserved+=int((out/VANILLA/"candidate.glb").stat().st_size)
-                if len(jobs)<MAX_ASSET_BATCH:
-                    cloves=prepare_feather(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved,CLOVES)
-                    if cloves:jobs.append(cloves)
+                for good_id in (FEATHER,VANILLA,CLOVES,TRAY,JEWELRY):
+                    if len(jobs)>=MAX_ASSET_BATCH:break
+                    static_job=prepare_feather(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved,good_id)
+                    if static_job:jobs.append(static_job);reserved+=(out/good_id/"candidate.glb").stat().st_size
     return jobs
 
 
