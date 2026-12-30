@@ -291,6 +291,9 @@ def job_key(job,jobpath,source_commit):
     elif kind=="goods_profile":
         import vibe_goods_adapter as goods
         key.update(goods.identity(job,jobpath,source_commit))
+    elif kind=="goods_feather_profile":
+        import vibe_goods_feather_adapter as feather
+        key.update(feather.identity(job,jobpath,source_commit))
     elif kind=="goods_container_profile":
         import vibe_goods_container_adapter as container
         key.update(container.identity(job,jobpath,source_commit))
@@ -404,6 +407,11 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
+        if receipt.get("recipe_family")=="goods_feather_profile":
+            m=native.read_json(p);q=resolved_file(stage,receipt["static_import_proof"]);proof=native.read_json(q)
+            if (m.get("schema")!="sea-ledger-feather-source-stage-v1" or proof.get("schema")!="sea-ledger-feather-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
+                or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact feather stage proof mismatch")
+            out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source"):
             data=native.read_json(p)
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
@@ -698,6 +706,9 @@ def worker(item,source_commit,timeout):
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
         elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
+        elif key["kind"]=="goods_feather_profile":
+            import vibe_goods_feather_adapter as feather
+            feather.run(job,jobpath,out,report,key,timeout)
         elif key["kind"]=="goods_container_profile":
             import vibe_goods_container_adapter as container
             container.run(job,jobpath,out,report,key,timeout)

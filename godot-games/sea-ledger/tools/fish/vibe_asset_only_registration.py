@@ -23,6 +23,8 @@ GOOD = "gum_arabic"
 ASSET_ROUTES[GOOD] = "good_gum_arabic"
 OIL="whale_oil"
 ASSET_ROUTES[OIL]="good_whale_oil"
+FEATHER="feathers"
+ASSET_ROUTES[FEATHER]="good_feathers"
 FUSIFORM = {"barracuda","swordfish","flying_fish"}
 ROUTE = "asset_only"
 BATCH_ROUTE = "asset_only_batch"
@@ -143,6 +145,95 @@ def marine_card_binding(species):
     return {"canonical_card_id":batch_catalog.marine_source_asset_key(species),"resource_id":ASSET_ROUTES[species]}
 
 
+def feather_identity(reg,commit):
+    import vibe_goods_feather_adapter as adapter
+    job={"schema":reg.native.SCHEMA,"platform":"godot","kind":adapter.KIND,"good":FEATHER}
+    identity=adapter.identity(job,Path("."),commit)
+    if identity.get("good")!=FEATHER or identity.get("profile")!=adapter.PROFILE or identity.get("material_only") is not False or identity.get("target_43_sha256")!=reg.lane.TARGET43:
+        raise ValueError("exact current feather producer/target43 unavailable")
+    return adapter,identity
+
+FEATHER_FIELDS=("runtime_sha256","runtime_path","slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256")
+def prepare_feather(reg,d,out,repo,inventory,registry,remaining):
+    if ASSET_ROUTES[FEATHER] in registry["models"] or remaining<=0:return None
+    if reg.lane.git("ls-tree",d["source_commit"],"--","godot-games/sea-ledger/"+asset_path(FEATHER)):return None
+    try:
+        import vibe_category_source_lane as category
+        adapter,identity=feather_identity(reg,d["source_commit"])
+        row={"species":FEATHER,"kind":adapter.KIND,"good":FEATHER,**{k:identity[k] for k in FEATHER_FIELDS}}
+        name=category.terminal_name(row);item=inventory.get(name)
+        if not item:return None
+        folder=out/FEATHER;folder.mkdir()
+        t=reg.visual.remote_json(repo,item,folder/"terminal.json");row["key"]=t["key"]
+        if not category.valid(row,t) or any(not reg.lane.matches_remote(inventory.get(x["name"],{}),x) for x in t["artifacts"]):raise ValueError("exact feather terminal mismatches")
+        art={x["kind"]:x for x in t["artifacts"]};model=art["candidate"]
+        if model["bytes"]>min(remaining,reg.lane.MAX_BLOB):return None
+        names={"candidate":"candidate.glb","job_receipt":"job.json","profile_receipt":"profile.json","static_import_receipt":"static.json","native_import_pc":"pc.log","native_import_mobile":"mobile.log"}
+        for k,n in names.items():reg.visual.download(repo,art[k],inventory[art[k]["name"]],folder/n)
+        return {"species":FEATHER,"route":ROUTE,"row":row,"terminal_sha256":reg.sha(folder/"terminal.json"),"candidate_sha256":model["sha256"]}
+    except (ImportError,ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+        print("Feather registration HOLD: "+(str(e)[:220] if isinstance(e,(ValueError,KeyError,TypeError)) else type(e).__name__),file=sys.stderr)
+        return None
+
+def feather_static_log_ok(row,log,expected):
+    try:
+        p=row["native"];m=p["metrics"];lines=log.splitlines();parsed=[json.loads(s) for s in lines if s.startswith("{")]
+        return (p.get("status")=="NATIVE43_STATIC_IMPORT_PASS" and p.get("native_render_verified") is False
+            and lines and lines[0].startswith("Godot Engine v4.3.stable.official.77dcf97d8") and parsed==[m]
+            and str(m.get("engine","")).startswith("4.3") and not any("ERROR:" in s or "WARNING:" in s for s in lines)
+            and m.get("pass") is True and m.get("triangles")==expected["triangles"]
+            and all(m.get(k)==v for k,v in {"mesh_instances":4,"normal_surfaces":4,"uv_surfaces":2,"materials":4,"albedo_surfaces":2}.items()))
+    except (ValueError,TypeError,KeyError):return False
+
+def feather_proof_ok(reg,commit,candidate,decision):
+    try:
+        adapter,identity=feather_identity(reg,commit)
+        if (decision.get("recipe_family")!=adapter.KIND or decision.get("geometry_unchanged") is not False
+            or decision.get("source_sha256")!=identity["runtime_sha256"]
+            or any(decision.get(k)!=identity[k] for k in ("slot_scope_sha256","source_reference_sha256","source_receipt_sha256","target_43_sha256"))):return False
+        obs=reg.native.read_json(reg.committed(adapter.OBSERVATION,commit))
+        texts={}
+        for key in ("profile_receipt","static_import_proof","native_import_pc","native_import_mobile"):
+            s=decision[key+"_text"];raw=s.encode()
+            if not 0<len(raw)<=65536 or hashlib.sha256(raw).hexdigest()!=decision[key+"_sha256"]:return False
+            texts[key]=s
+        m=json.loads(texts["profile_receipt"]);proof=json.loads(texts["static_import_proof"])
+        if (decision["profile_receipt_sha256"]!=obs["manifest_sha256"] or m.get("schema")!="sea-ledger-feather-source-stage-v1" or m.get("profile")!=adapter.PROFILE
+            or (m["runtime_sha256"],m["source_sha256"],m["source_receipt_sha256"])!=(identity["runtime_sha256"],identity["source_reference_sha256"],identity["source_receipt_sha256"])
+            or proof.get("schema")!="sea-ledger-feather-static-import-proof-v1" or proof.get("target_43_sha256")!=reg.lane.TARGET43
+            or any(m.get(k) is not False or proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):return False
+        variants={x["lod"]:x for x in m["rows"]};observed={x["lod"]:x for x in obs["rows"]};probes={x["lod"]:x for x in proof["rows"]}
+        if set(variants)!=set(observed) or set(variants)!=set(probes) or set(variants)!={"pc","mobile"} or any(len(rows)!=2 for rows in (m["rows"],obs["rows"],proof["rows"])):return False
+        for lod in ("pc","mobile"):
+            x=variants[lod];o=observed[lod];v=probes[lod];log=texts["native_import_"+lod]
+            if (x["sha256"]!=o["sha256"] or x["triangles"]!=o["triangles"] or v["candidate_sha256"]!=x["sha256"] or v["depth"]!=o["sampled_depth_proof"]
+                or v["native"]["sha256"]!=decision["native_import_"+lod+"_sha256"] or not feather_static_log_ok(v,log,x)):return False
+        if variants["pc"]["sha256"]!=decision["candidate_sha256"] or variants["mobile"]["sha256"]!=decision["retained_mobile_candidate_sha256"]:return False
+        _,actual,_=adapter.validate(candidate.parent,{**variants["pc"],"candidate":candidate.name},obs)
+        return actual["sha256"]==decision["candidate_sha256"] and actual["sha256"]==reg.sha(candidate)
+    except (ImportError,ValueError,OSError,TypeError,KeyError,IndexError,subprocess.SubprocessError):return False
+
+def feather_decision(reg,j,folder,commit):
+    import vibe_category_source_lane as category
+    adapter,identity=feather_identity(reg,commit)
+    t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json");row=j["row"];p=folder/"candidate.glb"
+    if (row.get("species")!=FEATHER or row.get("kind")!=adapter.KIND or any(row.get(k)!=identity[k] for k in FEATHER_FIELDS)
+        or not category.valid(row,t) or reg.sha(folder/"terminal.json")!=j["terminal_sha256"] or reg.sha(folder/"job.json")!=t["job_receipt_sha256"]
+        or reg.sha(p)!=j["candidate_sha256"] or t["candidate_sha256"]!=j["candidate_sha256"] or job.get("recipe_family")!=adapter.KIND or job.get("canonical_good")!=FEATHER or job.get("status")!="REVIEW_HOLD"
+        or any(job.get(k)!=identity[k] for k in FEATHER_FIELDS if k!="target_43_sha256") or any(job.get(k) is not False for k in ("visual_approval","production_activation","native_render_verified"))):raise ValueError("exact feather persisted source mismatch")
+    art={x["kind"]:x for x in t["artifacts"]};texts={}
+    for role,name,key in (("profile_receipt","profile.json","profile_receipt"),("static_import_receipt","static.json","static_import_proof"),("native_import_pc","pc.log","native_import_pc"),("native_import_mobile","mobile.log","native_import_mobile")):
+        raw=(folder/name).read_bytes();sha=hashlib.sha256(raw).hexdigest()
+        if not 0<len(raw)<=65536 or sha!=art[role]["sha256"]:raise ValueError("exact feather retained proof changed")
+        texts[key+"_sha256"]=sha;texts[key+"_text"]=raw.decode()
+    if job.get("stage_manifest_sha256")!=texts["profile_receipt_sha256"] or job.get("static_import_proof_sha256")!=texts["static_import_proof_sha256"]:raise ValueError("exact feather stage proof changed")
+    decision={"status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","route":ROUTE,"id":ASSET_ROUTES[FEATHER],"candidate_sha256":reg.sha(p),"source_sha256":identity["runtime_sha256"],"native_key":t["key"],
+        "native_job_receipt_sha256":t["job_receipt_sha256"],"native_terminal_sha256":j["terminal_sha256"],"metrics":geometry(reg,p),"recipe_family":adapter.KIND,"slot_scope_sha256":identity["slot_scope_sha256"],
+        "source_reference_sha256":identity["source_reference_sha256"],"source_receipt_sha256":identity["source_receipt_sha256"],"target_43_sha256":identity["target_43_sha256"],"geometry_unchanged":False,
+        "retained_mobile_candidate_sha256":t["mobile_candidate_sha256"],**texts,"visual_approval":False,"production_activation":False}
+    if not feather_proof_ok(reg,commit,p,decision):raise ValueError("exact feather source/depth/static target43 proof HOLD")
+    return decision
+
 def container_identity(reg,commit):
     import vibe_goods_container_adapter as adapter
     job={"schema":reg.native.SCHEMA,"platform":"godot","kind":adapter.KIND,"good":OIL}
@@ -232,6 +323,7 @@ def bird_slot(reg,species,commit,d=None):
 def source(reg,species,commit):
     if species==GOOD:return goods_identity(reg,commit)[1]["runtime_sha256"]
     if species==OIL:return container_identity(reg,commit)[1]["runtime_sha256"]
+    if species==FEATHER:return feather_identity(reg,commit)[1]["runtime_sha256"]
     raw,receipt,family=source_paths(reg,species,commit)
     p=reg.committed(raw,commit);d=reg.native.read_json(reg.committed(receipt,commit))
     sha=reg.sha(p);blob=reg.lane.git("hash-object","--no-filters",str(p))
@@ -270,6 +362,12 @@ def source(reg,species,commit):
 
 
 def scope(reg,species,commit):
+    if species==FEATHER:
+        adapter,identity=feather_identity(reg,commit)
+        paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/fish/vibe_asset_only_registration.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","tools/vibe_native_source_lane.py","tools/vibe_category_source_lane.py","tools/vibe_goods_queue.py","scripts/model_view.gd","scripts/fishing_view.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb","export_presets.cfg",*identity["source_files"]]
+        values={p:reg.lane.git("rev-parse",commit+":godot-games/sea-ledger/"+p) for p in set(paths)}
+        values["feather_slot_scope_sha256"]=identity["slot_scope_sha256"]
+        return values
     if species==OIL:
         adapter,identity=container_identity(reg,commit)
         paths=[reg.POLICY,reg.REGISTRY,"tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd",
@@ -891,6 +989,9 @@ def prepare(reg,d,out,repo,inventory,registry):
         elif len(jobs)<MAX_ASSET_BATCH:
             closed=prepare_container(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
             if closed:jobs.append(closed)
+            elif len(jobs)<MAX_ASSET_BATCH:
+                feather=prepare_feather(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
+                if feather:jobs.append(feather)
     return jobs
 
 
@@ -919,10 +1020,10 @@ def proof_ok(reg,r,id,candidate_sha):
 
 def stage(reg,j,plan_path,out,commit,registry):
     sp=j["species"];id=ASSET_ROUTES[sp];folder=plan_path.parent/sp
-    if sp in (GOOD,OIL):
+    if sp in (GOOD,OIL,FEATHER):
         if id in registry["models"] or reg.lane.git("ls-tree",commit,"--","godot-games/sea-ledger/"+asset_path(sp)):
             raise ValueError("existing registration preserved")
-        p=folder/"candidate.glb";decision=(goods_decision(reg,j,folder,commit) if sp==GOOD else container_decision(reg,j,folder,commit))
+        p=folder/"candidate.glb";decision=(goods_decision(reg,j,folder,commit) if sp==GOOD else container_decision(reg,j,folder,commit) if sp==OIL else feather_decision(reg,j,folder,commit))
     else:
         row=j["row"];t=reg.native.read_json(folder/"terminal.json");job=reg.native.read_json(folder/"job.json")
         p=folder/"candidate.glb";source_sha=source(reg,sp,commit)
@@ -1027,6 +1128,7 @@ def verify_item(reg,stage,current,m,proof_local):
         qm=json.loads(decision["quadruped_stage_proof"]["manifest_json"])
         if not quadruped_proof_ok(reg,sp,current,p,decision) or (quadruped_alias_required(qm) and (not decision.get("quadruped_import_alias") or runtime.get("quadruped_import_alias_verified") is not True)):
             raise ValueError("staged quadruped proof changed")
+    if sp==FEATHER and not feather_proof_ok(reg,current,p,decision):raise ValueError("exact staged feather source/depth/static proof changed")
     if sp==OIL:
         adapter,identity=container_identity(reg,current)
         raw=decision.get("profile_receipt_text","").encode("utf-8")
