@@ -60,7 +60,13 @@ def sd_command(cli, mdir, prompt, negative, seed, w, h, png, init=None):
             '-t', str(os.cpu_count() or 4), '-o', str(png)] + (['--init-img', init, '--strength', '0.6'] if init else [])
 
 
-# Optional source-only card contract; the existing scheduler does NOT select it yet.
+# The existing scheduled controller chooses exactly one creator lane.
+if len(sys.argv)>1 and sys.argv[1] in ('--card-controller-plan','--card-controller-run','--card-controller-creature-turn'):
+    from card_art_controller import cli_entry
+    cli_entry(sys.argv[1:], sd_command)
+    sys.exit(0)
+
+# Optional source-only card entrypoints remain available to the controller.
 if len(sys.argv)>1 and sys.argv[1] in ('--card-plan','--card-stage'):
     from card_art_stage import cli_entry
     cli_entry(sys.argv[1:], sd_command)
