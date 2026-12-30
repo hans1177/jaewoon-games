@@ -82,7 +82,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -167,6 +167,8 @@ def marine_source_asset_key(species):
     key=selector(species) if callable(selector) else "zoo_"+species
     if not isinstance(key,str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,99}",key):raise ValueError("invalid trusted marine source identity")
     return key
+def marine_source_schema(species):
+    return "sea-ledger-native-reference-supplement-v1" if MARINE_SPECIALISTS.get(species)==("fish","elongate_family_stage") else "sea-ledger-original-source-art-v1"
 def marine_transport_origin(species,origin):
     # Only an installed exact trusted specialist can opt into a composite.
     # The exact maker identity independently verifies all committed parents.
@@ -410,9 +412,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -829,7 +831,10 @@ def discover_reference_jobs(run,source_commit):
                     if bird_corrected_source(species) and source.name==species+"_reference.png":
                         row.update(status="SKIP_SUPERSEDED_SOURCE",reason="PRESERVED_ORIGINAL_PARENT_OF_TRUSTED_CORRECTED_SOURCE");results.append(row);continue
                     raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
-                if family=="fish" and species in FUSIFORM_SUPPORTED|set(MARINE_SPECIALISTS) and source.name!=Path(marine_source_path(species)).name:raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
+                if family=="fish" and species in FUSIFORM_SUPPORTED|set(MARINE_SPECIALISTS) and source.name!=Path(marine_source_path(species)).name:
+                    if marine_source_schema(species)=="sea-ledger-native-reference-supplement-v1" and source.name==species+"_reference.png":
+                        row.update(status="SKIP_SUPERSEDED_SOURCE",reason="PRESERVED_ORIGINAL_PARENT_OF_TRUSTED_SUPPLEMENT");results.append(row);continue
+                    raise ValueError("EXACT_SPECIALIST_SOURCE_REQUIRED")
                 paths=["assets/animals/"+species+".glb","assets/beasts/"+species+".glb"] if family=="birds" else ["assets/animals/zoo_"+species+"_original.glb"]
                 if family=="birds" and species in FAMILY_BIRDS:
                     # Existing live resource and exact stage-declared canonical
@@ -888,7 +893,7 @@ def discover_reference_jobs(run,source_commit):
                         # composite and exact maker profile independently validates it.
                         origin="generated_original"
                 else:
-                    if (d.get("schema")!="sea-ledger-original-source-art-v1" or d.get("target_asset_key")!=marine_source_asset_key(species)
+                    if (d.get("schema")!=marine_source_schema(species) or d.get("target_asset_key")!=marine_source_asset_key(species)
                         or d.get("source_sha256")!=sha or d.get("source_git_blob")!=blob or d.get("source_bytes")!=len(raw)
                         or d.get("project_original") is not True or (species not in MARINE_SPECIALISTS and not (species in FAMILY_FISH and ((species=="skate" and d.get("source_review")=="HOLD_MISSING_TRUE_FRONT; preserve ventral as observed source") or (species=="pearl_oyster" and d.get("source_review")=="HOLD_LAYOUT_ANATOMY_PENDING; no visual approval") or (species=="whale_shark" and d.get("source_review")=="HOLD specialized whale-shark profile not yet implemented") or (species in FUSIFORM_SUPPORTED and d.get("source_kind")=="supplemental_dorsal_front_correction_v1" and d.get("source_review")=="HOLD_CORRECTED_SOURCE_INDEPENDENT_VALIDATION_PENDING"))) and "authorized construction attempt only" not in str(d.get("source_review","")) and not ((species=="dolphin" and d.get("source_review")=="HOLD specialized marine mammal profile not yet implemented" and sha=="2f79c866fd89e07583a57d1e1514125ea7fcb82cecad48473663a0c76e262bf6") or (species=="orca" and d.get("source_review")=="HOLD specialized cetacean profile not yet implemented" and sha=="267c483825043720de8c8701c8309fe5b8677f4879961fb182a9f6e6aa930119") or (species=="manta" and d.get("source_review")=="source_only; construction attempt review pending" and sha=="0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667")))):
                         raise ValueError("FISH_SOURCE_RECEIPT_IDENTITY_MISMATCH")
