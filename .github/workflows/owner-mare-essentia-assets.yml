@@ -110,8 +110,11 @@ concurrency:
 
 jobs:
   wardrobe_prepare:
+    # Owner 2026-12-28: Mare Roblox production paused while Godot develops.
+    # Explicit repository-owner resume only; default/unset stays paused.
     # Only eligible candidate derivatives go to public Actions storage. No source/reference upload or Roblox registration.
     if: >-
+      vars.MARE_ROBLOX_RESUME_AFTER_20261228 == 'true' &&
       github.repository == 'hans1177/jaewoon-games' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'hans1177' && github.triggering_actor == 'hans1177' &&
@@ -806,7 +809,8 @@ jobs:
           path: ${{ runner.temp }}/mare-resident-complete
           key: ${{ steps.resident_inputs.outputs.key }}
   register:
-    if: ${{ !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10792746752' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
+    # Same owner pause gate covers scheduled, push, callback and manual recovery.
+    if: ${{ vars.MARE_ROBLOX_RESUME_AFTER_20261228 == 'true' && !(github.event_name == 'schedule' && github.event.schedule == '23 */2 * * *') && inputs.wardrobe_prepare != true && inputs.asset_prepare == '' && !(github.event_name == 'push' && github.actor == 'hans1177' && contains(github.event.head_commit.message, '[mare-wardrobe-prepare]')) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.head_repository.full_name == github.repository && (startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-card-') || startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')))) && (inputs.scheduled_recovery != true || (inputs.studio_regrant != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) && (inputs.card_receipt_recovery != true || (github.event_name == 'workflow_dispatch' && github.repository == 'hans1177/jaewoon-games' && github.ref == 'refs/heads/main' && github.actor == 'hans1177' && github.triggering_actor == 'hans1177' && inputs.universe_id == '10792746752' && inputs.scheduled_recovery != true && inputs.animal_preview != true && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:

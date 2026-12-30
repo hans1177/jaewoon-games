@@ -141,6 +141,7 @@ jobs:
         if: ${{ always() && vars.VIBE_GYM_CLOUD != 'off' && vars.VIBE_GYM_CHAIN != 'off' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          MARE_ROBLOX_RESUME_AFTER_20261228: ${{ vars.MARE_ROBLOX_RESUME_AFTER_20261228 }}
         run: |
           # 회차가 약 3분 걸리므로 2분 쉬고 다음을 예약하면 대략 5분 간격이 된다.
           sleep 120
@@ -154,7 +155,10 @@ jobs:
           fi
           # [마레 정기 누락 복구] 이미 실행 중인 무료 연습 체인에서 기존 자산 작업만 깨운다.
           # 5분 내 정기/복구 요청 또는 실행 중인 등록이 있으면 건너뛴다. 조회 실패는 실행하지 않는다.
-          if mare_runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-assets.yml/runs?branch=main&per_page=100"); then
+          # Owner pause applies only to the specific Mare Roblox recovery nudge.
+          if [ "${MARE_ROBLOX_RESUME_AFTER_20261228:-}" != true ]; then
+            echo "MARE_PERIODIC_RECOVERY_SKIP=OWNER_ROBLOX_PAUSED"
+          elif mare_runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/owner-mare-essentia-assets.yml/runs?branch=main&per_page=100"); then
             cutoff=$(date -u -d '5 minutes ago' +%s)
             # 동일 중복 방지 조건을 한 번만 계산하고 실제 차단 실행 번호를 남긴다.
             if blockers=$(jq -ce --argjson cutoff "$cutoff" '
