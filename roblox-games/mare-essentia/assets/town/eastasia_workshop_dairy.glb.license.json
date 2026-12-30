@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_workshop_dairy",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 166996,
+  "triangles": 608,
+  "sourceSha256": "3356a092479d7629bf8162d6ed36a4a6dd8050e19c64c2e0b7a3091326bf8c47",
+  "sha256": "3356a092479d7629bf8162d6ed36a4a6dd8050e19c64c2e0b7a3091326bf8c47",
+  "sourceGitBlobSha1": "99d8b2cd850ddd5144fbef83a4f471047c90313b",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "6270352afa43a4f43ea3150091922020cbe53120",
+  "workflowRun": "52021554452",
+  "params": {
+    "port": "eastasia",
+    "style": "eastasia",
+    "kind": "workshop_dairy"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 608,
+    "bytes": 166996
+  }
+}
