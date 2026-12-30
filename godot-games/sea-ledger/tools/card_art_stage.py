@@ -45,16 +45,19 @@ def file_sha(path):
         for block in iter(lambda:f.read(1024*1024),b""):h.update(block)
     return h.hexdigest()
 
-def read_json(path,limit=8*1024*1024):
-    if not path.is_file() or path.is_symlink() or not 0<path.stat().st_size<=limit:
-        raise ValueError("required JSON unavailable or oversized")
+def decode_json(raw):
     def pairs(rows):
         out={}
         for key,value in rows:
             if key in out:raise ValueError("duplicate JSON key")
             out[key]=value
         return out
-    return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=pairs)
+    return json.loads(raw,object_pairs_hook=pairs)
+
+def read_json(path,limit=8*1024*1024):
+    if not path.is_file() or path.is_symlink() or not 0<path.stat().st_size<=limit:
+        raise ValueError("required JSON unavailable or oversized")
+    return decode_json(path.read_text(encoding="utf-8"))
 
 def write_new(path,obj):
     with path.open("xb") as f:f.write(encoded(obj))
@@ -125,16 +128,17 @@ def git(*args,timeout=30):
     from char_handoff import clean_env
     return subprocess.check_output(["git","-C",str(GAME),*args],env=clean_env(),timeout=timeout)
 
-def inventory(snapshot,out):
-    commit=git("rev-parse","HEAD").decode().strip()
+def inventory(snapshot,out,commit=None):
+    commit=commit or git("rev-parse","HEAD").decode().strip()
+    if not COMMIT.fullmatch(commit):raise ValueError("invalid exact source commit")
     if git("rev-parse","--show-prefix").decode().strip()!=PREFIX:raise ValueError("unexpected canonical checkout")
-    cards=json.loads(git("show","HEAD:"+PREFIX+"data/explore.json"))["cards"]
-    cfg=json.loads(git("show","HEAD:"+PREFIX+"tools/creature_art.json"))
-    install_cfg=json.loads(git("show","HEAD:"+PREFIX+"tools/char_design.json"))
+    cards=decode_json(git("show",commit+":"+PREFIX+"data/explore.json"))["cards"]
+    cfg=decode_json(git("show",commit+":"+PREFIX+"tools/creature_art.json"))
+    install_cfg=decode_json(git("show",commit+":"+PREFIX+"tools/char_design.json"))
     if cfg["model"]!=install_cfg["model"]:raise ValueError("existing free model configuration mismatch")
-    paths=set(git("ls-tree","-r","--full-tree","--name-only","HEAD","--",PREFIX+"assets/cards",PREFIX+"tools/cardart/references").decode().splitlines())
+    paths=set(git("ls-tree","-r","--full-tree","--name-only",commit,"--",PREFIX+"assets/cards",PREFIX+"tools/cardart/references").decode().splitlines())
     local=set()
-    if out.exists():
+    if out is not None and out.exists():
         if out.is_symlink() or not out.is_dir():raise ValueError("invalid local stage")
         for p in out.glob("*.claim.json"):
             local.add(p.name.removesuffix(".claim.json"))
@@ -194,7 +198,7 @@ def numeric_portrait(raw,dest):
             "nonblank_spread":round(spread,4),"raw_sha256":file_sha(raw),"card_sha256":file_sha(dest),
             "raw_bytes":raw.stat().st_size,"card_bytes":dest.stat().st_size}
 
-def stage(planned,model,cli,mdir,out,draw_command):
+def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
     """Bounded optional local staging, no publishing or production activation."""
     from char_handoff import command, vision, EXPOSURE
     if os.environ.get("VIBE_AUTO")!="1" or os.environ.get("VIBE_DIRECT_CARDS")!="1":
@@ -209,10 +213,11 @@ def stage(planned,model,cli,mdir,out,draw_command):
     ids=model_identity(cli,mdir,generation_deadline)
     results=[]
     selected=planned["pending"][:PRIMARY]
+    control_reserve=240 if reserve or publish else 0
     for i,row in enumerate(selected):
         # Reserve both independent QA deadlines for each remaining subject.
         remaining=min(generation_deadline,hard)-time.monotonic()
-        share=(remaining-QA_RESERVE*(len(selected)-i))/(len(selected)-i)
+        share=(remaining-(QA_RESERVE+control_reserve)*(len(selected)-i))/(len(selected)-i)
         if share<300:break
         card=row["id"];claim=row["claim_sha256"]
         claimfile=out/(card+".claim.json")
@@ -220,6 +225,9 @@ def stage(planned,model,cli,mdir,out,draw_command):
             write_new(claimfile,{"schema":RECIPE,"card_id":card,"claim_sha256":claim,
                                 "source_commit":planned["source_commit"],"status":"CLAIMED_SOURCE_ONLY"})
         except FileExistsError:
+            continue
+        if reserve is not None and not reserve(row,planned["source_commit"],min(generation_deadline,hard,time.monotonic()+120)):
+            print("VIBE_DIRECT_CARD",card,"CLAIM_NOT_ACQUIRED_HOLD",flush=True)
             continue
         prefix="card_"+card+"__"+claim+"__"
         raw=out/(prefix+"raw.png");dest=out/(prefix+"card.webp")
@@ -233,10 +241,10 @@ def stage(planned,model,cli,mdir,out,draw_command):
         receipt.update(prompt=prompt,negative=NEGATIVE,seed=seed)
         try:
             if raw.exists() or dest.exists():raise ValueError("exact local output already present")
-            gen_end=min(generation_deadline-QA_RESERVE*(len(selected)-i),time.monotonic()+share)
+            gen_end=min(generation_deadline-(QA_RESERVE+control_reserve)*(len(selected)-i),time.monotonic()+share)
             command(draw_command(str(cli),str(mdir),prompt,NEGATIVE,seed,*RAW_WH,str(raw)),gen_end,share)
             receipt["format_proof"]=numeric_portrait(raw,dest)
-            qa_end=min(hard,generation_deadline,time.monotonic()+QA_RESERVE)
+            qa_end=min(hard,generation_deadline-control_reserve,time.monotonic()+QA_RESERVE)
             receipt["exposure"]=vision(raw,EXPOSURE,b"NO",qa_end)
             question=(f'Is this a coherent single realistic knowledge illustration of {row["name"]} ({card}), '
                       f'{row["description"]}, with the correct identifiable subject and no visible text, '
@@ -251,7 +259,10 @@ def stage(planned,model,cli,mdir,out,draw_command):
             receipt["hold_reason"]=type(e).__name__   # no private paths or child error output
         # Always durable local HOLD receipt. No automatic second draw of the same ID.
         rsha=digest(encoded(receipt))
-        write_new(out/(prefix+"receipt_"+rsha+".json"),receipt)
+        receipt_path=out/(prefix+"receipt_"+rsha+".json")
+        write_new(receipt_path,receipt)
+        if publish is not None and receipt["status"]=="TECHNICAL_AND_VISION_PASSED_REVIEW_HOLD":
+            publish(receipt,raw,dest,receipt_path,min(hard,generation_deadline,time.monotonic()+120))
         print("VIBE_DIRECT_CARD",card,receipt["status"],rsha,flush=True)
         results.append(receipt)
     return results
