@@ -1,6 +1,7 @@
 // 땅: 풀·바위·모래·돌길·눈 사진 재질을 경사와 높이로 섞는다. 정점 색 rgb = 풀빛, a = 돌길 정도. 물가에는 밀려오는 흰 거품.
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2DArray tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nrm : filter_linear_mipmap, repeat_enable;
 uniform vec4 rock : source_color = vec4(0.5, 0.46, 0.41, 1.0);
@@ -68,5 +69,5 @@ void fragment() {
 		c = mix(c, d, nk);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(sn2.x, 0.0, sn2.y, 0.0)).xyz * nk);
 	}
-	ALBEDO = c * 0.85; ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)) * mix(1.0, 0.55, shine); SPECULAR = 0.25;
+	ALBEDO = mare_world_color(c * 0.85, 1.20, 0.35); ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)) * mix(1.0, 0.55, shine); SPECULAR = 0.25;
 }

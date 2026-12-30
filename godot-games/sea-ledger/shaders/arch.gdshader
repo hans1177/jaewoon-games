@@ -1,6 +1,7 @@
 // 건축 재질: 정점 색의 알파 = 재질 번호. 사진 재질 묶음(무늬만)에 나라별 색을 입힌다. 기왓골·창호 살은 계산으로 그린다.
 // 10 회벽 · 9 벽돌 · 8 세로 널판 · 7 동아시아 기와 · 6 이엉 · 5 돌 · 4 민무늬 · 3 창호 살 · 2 가로 널판 · 1 서양 기와(붉은색=반원, 회색=돌판)
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2DArray tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nrm : filter_linear_mipmap, repeat_enable;
 varying vec3 lp;
@@ -86,5 +87,5 @@ void fragment() {
 	// 처마 밑·모서리 때: 집 전체 색이 한 가지로 안 보이게 큰 얼룩
 	c *= mix(0.80, 1.12, texture(tex, vec3(q * 0.021 + 0.4, 8.0)).g);
 	NORMAL = normalize(NORMAL + normalize(vu) * n.x * 0.8 + normalize(vv) * n.y * 0.8);
-	ALBEDO = c * 0.80; ROUGHNESS = rough; SPECULAR = 0.35;
+	ALBEDO = mare_world_color(c * 0.80, 1.18, 0.7); ROUGHNESS = mix(rough, min(rough + 0.04, 1.0), mare_visual_toon); SPECULAR = mix(0.35, 0.29, mare_visual_toon);
 }
