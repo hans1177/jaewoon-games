@@ -1,0 +1,56 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "llama",
+  "canonical_knowledge_card": "am_llama",
+  "animal_family": "mammal",
+  "reference": "llama_reference.png",
+  "reference_sha256": "60a9f151148d2dc8786c1861ca683740b0346087203f3e988b947f1f9805a5ab",
+  "reference_git_blob": "4a947636cdcd5c279ac49f81ff7dfbd9338d383c",
+  "bytes": 1777843,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independently generated original; no legacy Roblox or knowledge-card artwork",
+    "taxon": "Adult domestic llama representative, Lama glama",
+    "existing_game_species": "canonical Zoology card am_llama; no new hunting or port placement asserted",
+    "canonical_knowledge_card": "am_llama",
+    "anatomy_text_references": []
+  },
+  "layout": {
+    "kind": "quadruped_side_front_rear",
+    "status": "VISUAL_INSPECTION_ONLY_PARSER_NOT_EXECUTED",
+    "coordinates": "Source native bbox not measured",
+    "foreground_method": "Not executed; reusable camelid maker parser requires distinct measured profile",
+    "panels": [
+      {
+        "view": "side",
+        "region": "left two-thirds"
+      },
+      {
+        "view": "front",
+        "region": "upper right"
+      },
+      {
+        "view": "rear",
+        "region": "lower right"
+      }
+    ],
+    "limit": "Near/far limbs overlap in side and front/rear, no direct dorsal or underside; distinct llama landmarks and body proportions required, no hump/camel morphology reuse without validation."
+  },
+  "visual_observation": "Long upright neck, two banana-curved ears, tan wool with white chest and distal legs, no hump, short wool tail, four legs with two-toed feet; ear tips fully within canvas though modest top margin. All three silhouettes visibly contained.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
