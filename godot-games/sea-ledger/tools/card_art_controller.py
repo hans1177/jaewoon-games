@@ -120,6 +120,9 @@ INVENTORY_REASONS={
     "duplicate/invalid PR path":"PR_FILES_IDENTITY_INVALID",
     "PR changed during inventory":"PR_CHANGED",
     "partial PR path inventory":"PR_FILES_INCOMPLETE",
+    "REST PR detail refused":"PR_REST_DETAIL_REFUSED",
+    "REST PR file inventory incomplete":"PR_REST_FILES_INCOMPLETE",
+    "REST PR file cap exceeded":"PR_REST_FILE_CAP_EXCEEDED",
     "open PR roster changed during inventory":"PR_ROSTER_CHANGED",
     "main changed during inventory":"MAIN_CHANGED",
     "incomplete API inventory":"STORAGE_INVENTORY_INCOMPLETE",
@@ -151,7 +154,7 @@ INVENTORY_REASONS={
 }
 INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
-                  "extra_pr_file_pages","release_shards")
+                  "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -223,8 +226,9 @@ class Controller:
     def open_roster(self,deadline,with_files):
         fields="number headRefOid baseRefName"
         if with_files:fields+=" files(first:100){totalCount nodes{path} pageInfo{hasNextPage endCursor}}"
+        page_size=50 if with_files else 100
         q=("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
-           "pullRequests(states:OPEN,baseRefName:\"main\",first:20,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
+           "pullRequests(states:OPEN,baseRefName:\"main\",first:"+str(page_size)+",after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
         seen={};paths=set();cursor=None;expected=None
         prefix="file_roster" if with_files else "stable_roster"
         self.inventory_counts[prefix+"_pages"]=0
@@ -251,11 +255,44 @@ class Controller:
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
         return seen,paths
 
+    def rest_pr_paths(self,number,head,deadline):
+        # GraphQL can return files:null without an error for a real open PR.
+        # Recover only through the same authenticated read-only REST endpoints;
+        # never treat absence as an empty change list. Verify identity and exact
+        # complete file count before and after retrieval (REST caps at 3,000).
+        root="repos/"+self.repo+"/pulls/"+str(number)
+        def detail():
+            row=json.loads(self.gh(["api",root,"--jq",
+                 "{number,state,head:.head.sha,base_ref:.base.ref,base_sha:.base.sha,changed_files,updated_at}"],deadline,25))
+            if (not isinstance(row,dict) or row.get("number")!=number or row.get("state")!="open"
+                or row.get("head")!=head or row.get("base_ref")!="main"
+                or not isinstance(row.get("base_sha"),str) or not COMMIT.fullmatch(row["base_sha"])
+                or type(row.get("changed_files")) is not int or row["changed_files"]<0
+                or not isinstance(row.get("updated_at"),str) or not row["updated_at"]):
+                raise ValueError("REST PR detail refused")
+            if row["changed_files"]>3000:raise ValueError("REST PR file cap exceeded")
+            return row
+        before=detail()
+        rows=checked_rows(self.gh(["api","--paginate",root+"/files?per_page=100",
+                                  "--jq",".[] | {filename,previous_filename}"],deadline,45))
+        if len(rows)!=before["changed_files"]:raise ValueError("REST PR file inventory incomplete")
+        seen=set();paths=set()
+        for row in rows:
+            path=row.get("filename");previous=row.get("previous_filename")
+            if not isinstance(path,str) or not path or path in seen or previous is not None and (not isinstance(previous,str) or not previous):
+                raise ValueError("duplicate/invalid PR path")
+            seen.add(path);paths.add(path)
+            if previous is not None:paths.add(previous)
+        if detail()!=before:raise ValueError("PR changed during inventory")
+        self.inventory_counts["rest_pr_file_fallbacks"]=self.inventory_counts.get("rest_pr_file_fallbacks",0)+1
+        return {p for p in paths if p.startswith(PREFIX+"assets/cards/") or p.startswith(PREFIX+"tools/cardart/references/")}
+
     def pr_paths(self,number,head,conn,deadline):
         q=("query($owner:String!,$name:String!,$number:Int!,$cursor:String){repository(owner:$owner,name:$name){"
            "pullRequest(number:$number){headRefOid state files(first:100,after:$cursor){totalCount nodes{path} pageInfo{hasNextPage endCursor}}}}}")
         seen=set();expected=None;cursor=None
         while True:
+            if conn is None:return self.rest_pr_paths(number,head,deadline)
             total,nodes,next_cursor=validate_pr_connection(conn,seen,"PR path")
             if expected is None:expected=total
             if total!=expected or next_cursor is not None and next_cursor==cursor:raise ValueError("unstable PR paths")
