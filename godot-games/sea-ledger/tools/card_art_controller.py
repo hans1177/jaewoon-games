@@ -90,9 +90,100 @@ def validate_pr_connection(conn,seen,field):
     if len(seen)>total:raise ValueError("unstable "+field+" inventory")
     return total,nodes,info["endCursor"] if info["hasNextPage"] else None
 
+# Emit only closed diagnostic codes and bounded counts. Never print raw CLI
+# stderr, exception messages, paths, PR numbers, release IDs or tokens.
+INVENTORY_PHASES=("runner_context","fetch_main","source_pin","open_pr_files_roster",
+                  "open_pr_files","open_pr_stable_roster","release_list",
+                  "release_assets","storage_validation","main_recheck","claim_identity","planner")
+INVENTORY_REASONS={
+    "existing single scheduled creator only":"CONTEXT_REFUSED",
+    "unexpected project":"CONTEXT_REFUSED",
+    "invalid existing run identity":"CONTEXT_REFUSED",
+    "dedicated runner stage unavailable":"CONTEXT_REFUSED",
+    "latest main absent":"MAIN_ABSENT",
+    "open PR GraphQL inventory unavailable":"GRAPHQL_RESPONSE_REFUSED",
+    "open PR GraphQL access refused":"GRAPHQL_ACCESS_REFUSED",
+    "open PR GraphQL limit refused":"GRAPHQL_LIMIT_REFUSED",
+    "open PR GraphQL query refused":"GRAPHQL_QUERY_REFUSED",
+    "absent open PR connection":"PR_CONNECTION_ABSENT",
+    "incomplete open PR":"PR_CONNECTION_INCOMPLETE",
+    "invalid open PR pagination":"PR_PAGINATION_INVALID",
+    "unstable open PR inventory":"PR_ROSTER_UNSTABLE",
+    "unstable open PR roster":"PR_ROSTER_UNSTABLE",
+    "invalid open PR identity":"PR_IDENTITY_INVALID",
+    "incomplete open PR roster":"PR_ROSTER_INCOMPLETE",
+    "absent PR path connection":"PR_FILES_CONNECTION_ABSENT",
+    "incomplete PR path":"PR_FILES_CONNECTION_INCOMPLETE",
+    "invalid PR path pagination":"PR_FILES_PAGINATION_INVALID",
+    "unstable PR path inventory":"PR_FILES_UNSTABLE",
+    "unstable PR paths":"PR_FILES_UNSTABLE",
+    "duplicate/invalid PR path":"PR_FILES_IDENTITY_INVALID",
+    "PR changed during inventory":"PR_CHANGED",
+    "partial PR path inventory":"PR_FILES_INCOMPLETE",
+    "open PR roster changed during inventory":"PR_ROSTER_CHANGED",
+    "main changed during inventory":"MAIN_CHANGED",
+    "incomplete API inventory":"STORAGE_INVENTORY_INCOMPLETE",
+    "invalid exact review storage release":"STORAGE_RELEASE_INVALID",
+    "incomplete/concurrent release inventory":"STORAGE_ASSETS_INCOMPLETE",
+    "unexpected storage shard inventory":"STORAGE_SHARD_INVALID",
+    "invalid storage shard capacity":"STORAGE_CAPACITY_INVALID",
+    "invalid release asset row":"STORAGE_ASSET_INVALID",
+    "duplicate release asset name":"STORAGE_ASSET_DUPLICATE",
+    "unknown asset in dedicated card shard":"STORAGE_ASSET_UNKNOWN",
+    "card in wrong deterministic shard":"STORAGE_SHARD_INVALID",
+    "invalid claim creation receipt":"STORAGE_CLAIM_INVALID",
+    "owned claim or concurrent candidate mismatch":"CLAIM_IDENTITY_MISMATCH",
+    "invalid exact source commit":"SOURCE_COMMIT_INVALID",
+    "unexpected canonical checkout":"SOURCE_CHECKOUT_INVALID",
+    "existing free model configuration mismatch":"MODEL_CONFIG_MISMATCH",
+    "duplicate JSON key":"SOURCE_JSON_DUPLICATE",
+    "canonical Explore/commit unavailable":"CANONICAL_SOURCE_UNAVAILABLE",
+    "noncanonical card ID":"CANONICAL_CARD_INVALID",
+    "existing free provider identity unavailable":"MODEL_IDENTITY_INVALID",
+    "trusted controller inventory incomplete or stale":"PLANNER_SNAPSHOT_INVALID",
+    "invalid/incomplete open_paths":"PLANNER_OPEN_PATHS_INVALID",
+    "invalid/incomplete queued_ids":"PLANNER_QUEUED_IDS_INVALID",
+    "invalid local claim":"PLANNER_LOCAL_CLAIM_INVALID",
+    "invalid release inventory":"PLANNER_RELEASE_INVENTORY_INVALID",
+    "invalid/duplicate release inventory identity":"PLANNER_RELEASE_IDENTITY_INVALID",
+    "job-tail/handoff time budget exhausted":"TIME_BUDGET_EXHAUSTED",
+    "handoff subprocess timed out; owned process group stopped":"OWNED_SUBPROCESS_TIMEOUT",
+}
+INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
+                  "stable_roster_pages","stable_roster_expected","stable_roster_seen",
+                  "extra_pr_file_pages","release_shards")
+
+def inventory_diagnostic(exc,controller):
+    phase=getattr(controller,"inventory_phase","runner_context")
+    if phase not in INVENTORY_PHASES:phase="runner_context"
+    kind=type(exc).__name__
+    if kind not in ("ValueError","KeyError","TypeError","OSError","FileNotFoundError","CalledProcessError","TimeoutExpired","JSONDecodeError"):
+        kind="Other"
+    reason="UNCLASSIFIED"
+    if isinstance(exc,json.JSONDecodeError):reason="JSON_DECODE_REFUSED"
+    elif isinstance(exc,ValueError):
+        msg=str(exc)
+        reason=INVENTORY_REASONS.get(msg,"UNCLASSIFIED")
+        if msg.startswith("handoff command failed: "):
+            reason="OWNED_COMMAND_FAILED"
+            normalized=msg.lower()
+            if any(x in normalized for x in ("rate limit","http 429","secondary rate")):
+                reason="API_RATE_REFUSED"
+            elif any(x in normalized for x in ("resource not accessible by integration","http 401","bad credentials","requires authentication")):
+                reason="API_AUTH_OR_ACCESS_REFUSED"
+            elif "http 403" in normalized:
+                reason="API_ACCESS_OR_LIMIT_REFUSED"
+    elif isinstance(exc,subprocess.TimeoutExpired):reason="OWNED_SUBPROCESS_TIMEOUT"
+    elif isinstance(exc,subprocess.CalledProcessError):reason="OWNED_COMMAND_FAILED"
+    counts=getattr(controller,"inventory_counts",{})
+    bounded={k:v for k,v in counts.items() if k in INVENTORY_COUNTS and type(v) is int and 0<=v<=50000}
+    return {"phase":phase,"reason":reason,"exception":kind,"counts":bounded}
+
 class Controller:
     def __init__(self,out):
         self.out=out
+        self.inventory_phase="runner_context"
+        self.inventory_counts={}
         if (os.environ.get("VIBE_AUTO")!="1" or os.environ.get("GITHUB_EVENT_NAME")!="schedule"
             or os.environ.get("GITHUB_REF")!="refs/heads/main" or os.environ.get("ART_CFG")!="creature_art.json"
             or os.environ.get("CHAR_SHARDS")!="1" or os.environ.get("CHAR_SHARD")!="0"):
@@ -116,6 +207,16 @@ class Controller:
             options+=["-F" if isinstance(v,int) else "-f",k+"="+str(v)]
         response=json.loads(self.gh(options,deadline))
         if response.get("errors") or not isinstance(response.get("data"),dict):
+            # GitHub may return GraphQL errors with a successful transport.
+            # Classify only documented/static categories, not message text.
+            errors=response.get("errors")
+            types={e["type"] for e in errors if isinstance(e,dict) and isinstance(e.get("type"),str)} if isinstance(errors,list) else set()
+            if types.intersection({"FORBIDDEN","UNAUTHORIZED","RESOURCE_NOT_ACCESSIBLE"}):
+                raise ValueError("open PR GraphQL access refused")
+            if types.intersection({"RATE_LIMITED","MAX_NODE_LIMIT_EXCEEDED"}):
+                raise ValueError("open PR GraphQL limit refused")
+            if types.intersection({"GRAPHQL_VALIDATION_FAILED","GRAPHQL_PARSE_FAILED"}):
+                raise ValueError("open PR GraphQL query refused")
             raise ValueError("open PR GraphQL inventory unavailable")
         return response["data"]["repository"]
 
@@ -125,9 +226,14 @@ class Controller:
         q=("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
            "pullRequests(states:OPEN,baseRefName:\"main\",first:20,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
         seen={};paths=set();cursor=None;expected=None
+        prefix="file_roster" if with_files else "stable_roster"
+        self.inventory_counts[prefix+"_pages"]=0
+        self.inventory_counts[prefix+"_seen"]=0
         while True:
             c=self.graphql(q,{"owner":self.owner,"name":self.name,"cursor":cursor},deadline)["pullRequests"]
             total,nodes,next_cursor=validate_pr_connection(c,seen,"open PR")
+            self.inventory_counts[prefix+"_pages"]+=1
+            self.inventory_counts[prefix+"_expected"]=total
             if expected is None:expected=total
             if total!=expected or next_cursor is not None and next_cursor==cursor:raise ValueError("unstable open PR roster")
             for pr in nodes:
@@ -135,7 +241,11 @@ class Controller:
                 if not isinstance(n,int) or n in seen or not isinstance(head,str) or not COMMIT.fullmatch(head) or pr.get("baseRefName")!="main":
                     raise ValueError("invalid open PR identity")
                 seen[n]=head
-                if with_files:paths.update(self.pr_paths(n,head,pr["files"],deadline))
+                self.inventory_counts[prefix+"_seen"]=len(seen)
+                if with_files:
+                    self.inventory_phase="open_pr_files"
+                    paths.update(self.pr_paths(n,head,pr["files"],deadline))
+                    self.inventory_phase="open_pr_files_roster"
             if next_cursor is None:break
             cursor=next_cursor
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
@@ -158,6 +268,7 @@ class Controller:
             pr=self.graphql(q,{"owner":self.owner,"name":self.name,"number":number,"cursor":cursor},deadline)["pullRequest"]
             if pr.get("headRefOid")!=head or pr.get("state")!="OPEN":raise ValueError("PR changed during inventory")
             conn=pr["files"]
+            self.inventory_counts["extra_pr_file_pages"]=self.inventory_counts.get("extra_pr_file_pages",0)+1
         if len(seen)!=expected:raise ValueError("partial PR path inventory")
         return {p for p in seen if p.startswith(PREFIX+"assets/cards/") or p.startswith(PREFIX+"tools/cardart/references/")}
 
@@ -184,19 +295,30 @@ class Controller:
         return rows
 
     def storage(self,deadline):
-        releases=self.releases(deadline);by_tag={tag:self.assets(tag,rid,deadline) for tag,rid in releases.items()}
+        self.inventory_phase="release_list"
+        releases=self.releases(deadline)
+        self.inventory_counts["release_shards"]=len(releases)
+        self.inventory_phase="release_assets"
+        by_tag={tag:self.assets(tag,rid,deadline) for tag,rid in releases.items()}
+        self.inventory_phase="storage_validation"
         return releases,by_tag,inspect_storage(releases,by_tag)
 
     def refresh(self,deadline,ignore_owned=None):
         # Do not mutate checkout or trust a stale workflow event SHA.
+        self.inventory_counts={"extra_pr_file_pages":0}
+        self.inventory_phase="fetch_main"
         command(["git","fetch","--no-tags","--depth=1","origin","main"],deadline,35,cwd=ROOT)
         commit=handoff_git(deadline,"rev-parse","FETCH_HEAD")
         if not COMMIT.fullmatch(commit):raise ValueError("latest main absent")
+        self.inventory_phase="source_pin"
         command(["git","diff","--quiet","HEAD",commit,"--",*RECIPE_PATHS],deadline,20,cwd=ROOT)
+        self.inventory_phase="open_pr_files_roster"
         roster,paths=self.open_roster(deadline,True)
+        self.inventory_phase="open_pr_stable_roster"
         stable,_=self.open_roster(deadline,False)
         if roster!=stable:raise ValueError("open PR roster changed during inventory")
         releases,by_tag,storage=self.storage(deadline)
+        self.inventory_phase="main_recheck"
         current=self.gh(["api","repos/"+self.repo+"/git/ref/heads/main","--jq",".object.sha"],deadline,20).decode().strip()
         if current!=commit:raise ValueError("main changed during inventory")
         # Ignore only the exact claim that this same runner just acquired. All
@@ -204,6 +326,7 @@ class Controller:
         queued=set(storage["queued"])
         assets=[a for rows in by_tag.values() for a in rows]
         if ignore_owned is not None:
+            self.inventory_phase="claim_identity"
             card,asset_id=ignore_owned
             own=[a for a in assets if a.get("id")==asset_id and a.get("name")=="card_"+card+"__claim.json" and valid_uploaded(a)]
             others=[a for a in assets if a.get("id")!=asset_id and any((rx.fullmatch(a["name"]) and rx.fullmatch(a["name"]).group(1)==card) for rx in (CLAIM_RE,BUNDLE_RE,FILE_RE))]
@@ -212,6 +335,7 @@ class Controller:
             assets=[a for a in assets if a.get("id")!=asset_id]
         snapshot={"schema":SCHEMA,"source_commit":commit,"open_paths_complete":True,"queued_ids_complete":True,
                   "release_assets_complete":True,"open_paths":sorted(paths),"queued_ids":sorted(queued),"release_assets":assets}
+        self.inventory_phase="planner"
         planned,model=inventory(snapshot,None,commit)
         return planned,model,releases,by_tag,storage
 
@@ -326,6 +450,7 @@ def cli_entry(argv,draw_command):
     a=p.parse_args(argv[1:])
     if mode=="--card-controller-plan":
         original=read_creature_plan(a.creature_plan)
+        controller=None
         try:
             controller=Controller(a.out)
             plan,_,_,by_tag,state=controller.refresh(time.monotonic()+120)
@@ -334,7 +459,7 @@ def cli_entry(argv,draw_command):
             print("VIBE_DIRECT_CARD_PLAN",json.dumps({"pending":len(usable),"present":len(plan["present"]),
                   "lane":lane,"open_or_source_hold":len(plan["source_or_open_hold"]),"queued_hold":len(plan["queued_hold"])}),flush=True)
         except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
-            print("VIBE_CARD_CONTROLLER_INVENTORY_HOLD",type(e).__name__,flush=True)
+            print("VIBE_CARD_CONTROLLER_INVENTORY_HOLD",json.dumps(inventory_diagnostic(e,controller),sort_keys=True),flush=True)
             lane="creature" if original["pending"]=="true" else "none"
         if lane=="card":original={"pending":"true","leopard":"false","planned_subjects":str(min(2,len(usable)))}
         with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -342,6 +467,7 @@ def cli_entry(argv,draw_command):
             print("lane="+lane,file=f)
         return
     # This executes only after the existing model installation step.
+    controller=None
     try:
         controller=Controller(a.out)
         started=float(os.environ["VIBE_JOB_STARTED_UNIX"])
@@ -360,4 +486,4 @@ def cli_entry(argv,draw_command):
         os.environ["VIBE_DIRECT_CARDS"]="1"
         stage(plan,model,a.cli,a.models,a.out,draw_command,reserve=controller.claim,publish=controller.publish)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
-        print("VIBE_CARD_CONTROLLER_HOLD",type(e).__name__,flush=True)
+        print("VIBE_CARD_CONTROLLER_HOLD",json.dumps(inventory_diagnostic(e,controller),sort_keys=True),flush=True)
