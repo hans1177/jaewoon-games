@@ -21,128 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_d81ebdb0d20c7278f5b9cd40",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-9064",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "3e5a658c713eb9e29fe791b7cdcef76d5484e3be",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9064,
-        "baseBranch": "main",
-        "headBranch": "gem-survivor-webgl3d-20261022",
-        "baseSha": "3e5a658c713eb9e29fe791b7cdcef76d5484e3be",
-        "headSha": "11e5fd26359ee96b67c73cdd9259289d5f4b8a24",
-        "mergeCommitSha": "673db4f0f0d0a0ef438b7ff064fef74b1d6eefbb",
-        "mergedAt": "2026-10-22T02:50:04Z",
-        "authorLogin": "hans1177",
-        "titleHash": "3ed5e7df605446b3eabe57b467ace7edcf51860f9a773dac86a9f73327ff31c0",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "gem-survivor-webgl3d-20261022",
-        "candidateSha": "11e5fd26359ee96b67c73cdd9259289d5f4b8a24"
-      },
-      "changeStats": {
-        "changedFileCount": 4,
-        "codingRelevantFileCount": 4,
-        "addedLineCount": 360,
-        "deletedLineCount": 95,
-        "changedFiles": [
-          "qa/gem-survivor-3d.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "web-games/gem-survivor/gem3d.mjs",
-          "web-games/gem-survivor/index.html"
-        ],
-        "codingRelevantFiles": [
-          "qa/gem-survivor-3d.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "web-games/gem-survivor/gem3d.mjs",
-          "web-games/gem-survivor/index.html"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9064",
-        "merge-commit:673db4f0f0d0a0ef438b7ff064fef74b1d6eefbb",
-        "base-main:3e5a658c713eb9e29fe791b7cdcef76d5484e3be"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_98f4131876e8d7a5f4a30bf6",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709890,6 +709768,132 @@
         "pull-request:23169",
         "merge-commit:d5da1b59249caf65d89eef619537799c3d65807c",
         "base-main:5aa073cb223b35b7df10c05b74254398351afb8c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4e98c957b5618b3cfb1a3530",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23174",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d5da1b59249caf65d89eef619537799c3d65807c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23174,
+        "baseBranch": "main",
+        "headBranch": "dot/godot-original-maritime-geography-ten-20261230",
+        "baseSha": "d5da1b59249caf65d89eef619537799c3d65807c",
+        "headSha": "c63d6dcb053a1dbbe39a12a9012927a76a7dce2f",
+        "mergeCommitSha": "50fdbe0ab940bf4a76536080b13b5544d39064bb",
+        "mergedAt": "2026-12-30T05:57:05Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4775bd11902ba7782f41b9f90b9bc2f651d727d701d092ddac47359f683c0ffd",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/godot-original-maritime-geography-ten-20261230",
+        "candidateSha": "c63d6dcb053a1dbbe39a12a9012927a76a7dce2f"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 1,
+        "addedLineCount": 242,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/sea-ledger/assets/cards/geo_cape.webp",
+          "godot-games/sea-ledger/assets/cards/geo_coromandel_coast.webp",
+          "godot-games/sea-ledger/assets/cards/geo_florida_strait.webp",
+          "godot-games/sea-ledger/assets/cards/geo_humboldt.webp",
+          "godot-games/sea-ledger/assets/cards/geo_hurricane.webp",
+          "godot-games/sea-ledger/assets/cards/geo_kuroshio.webp",
+          "godot-games/sea-ledger/assets/cards/geo_maldives_atoll.webp",
+          "godot-games/sea-ledger/assets/cards/geo_niger_delta.webp",
+          "godot-games/sea-ledger/assets/cards/geo_north_sea_swell.webp",
+          "godot-games/sea-ledger/assets/cards/geo_st_elmo.webp",
+          "godot-games/sea-ledger/tools/cardart/knowledge_card_maritime_geography10_receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/tools/cardart/knowledge_card_maritime_geography10_receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23174",
+        "merge-commit:50fdbe0ab940bf4a76536080b13b5544d39064bb",
+        "base-main:d5da1b59249caf65d89eef619537799c3d65807c"
       ],
       "capabilityDomains": [],
       "safety": {
