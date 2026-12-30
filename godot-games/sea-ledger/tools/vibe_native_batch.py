@@ -291,9 +291,11 @@ def job_key(job,jobpath,source_commit):
     elif kind=="goods_profile":
         import vibe_goods_adapter as goods
         key.update(goods.identity(job,jobpath,source_commit))
-    elif kind=="goods_feather_profile":
-        import vibe_goods_feather_adapter as feather
-        key.update(feather.identity(job,jobpath,source_commit))
+    elif kind in ("goods_feather_profile","goods_vanilla_bundle_profile","goods_clove_cluster_profile"):
+        if kind=="goods_feather_profile":import vibe_goods_feather_adapter as static_goods
+        elif kind=="goods_vanilla_bundle_profile":import vibe_goods_vanilla_bundle_adapter as static_goods
+        else:import vibe_goods_clove_cluster_adapter as static_goods
+        key.update(static_goods.identity(job,jobpath,source_commit))
     elif kind=="goods_container_profile":
         import vibe_goods_container_adapter as container
         key.update(container.identity(job,jobpath,source_commit))
@@ -407,10 +409,11 @@ def candidate_records(stage,receipt):
     if receipt.get("stage_manifest"):
         p=resolved_file(stage,receipt["stage_manifest"])
         if native.digest(p)!=receipt["stage_manifest_sha256"]:raise ValueError("stage receipt changed")
-        if receipt.get("recipe_family")=="goods_feather_profile":
+        if receipt.get("recipe_family") in ("goods_feather_profile","goods_vanilla_bundle_profile","goods_clove_cluster_profile"):
+            profile={"goods_feather_profile":"feather","goods_vanilla_bundle_profile":"vanilla-bundle","goods_clove_cluster_profile":"clove"}[receipt["recipe_family"]]
             m=native.read_json(p);q=resolved_file(stage,receipt["static_import_proof"]);proof=native.read_json(q)
-            if (m.get("schema")!="sea-ledger-feather-source-stage-v1" or proof.get("schema")!="sea-ledger-feather-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
-                or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact feather stage proof mismatch")
+            if (m.get("schema")!="sea-ledger-"+profile+"-source-stage-v1" or proof.get("schema")!="sea-ledger-"+profile+"-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
+                or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact static goods stage proof mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
         if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source"):
             data=native.read_json(p)
@@ -706,9 +709,11 @@ def worker(item,source_commit,timeout):
             report["learned_from"]=item["learned_from"]
             replay(job,jobpath,out,report,key,profile,timeout)
         elif key["kind"]=="active_fish":active_fish(job,jobpath,out,report,key,timeout)
-        elif key["kind"]=="goods_feather_profile":
-            import vibe_goods_feather_adapter as feather
-            feather.run(job,jobpath,out,report,key,timeout)
+        elif key["kind"] in ("goods_feather_profile","goods_vanilla_bundle_profile","goods_clove_cluster_profile"):
+            if key["kind"]=="goods_feather_profile":import vibe_goods_feather_adapter as static_goods
+            elif key["kind"]=="goods_vanilla_bundle_profile":import vibe_goods_vanilla_bundle_adapter as static_goods
+            else:import vibe_goods_clove_cluster_adapter as static_goods
+            static_goods.run(job,jobpath,out,report,key,timeout)
         elif key["kind"]=="goods_container_profile":
             import vibe_goods_container_adapter as container
             container.run(job,jobpath,out,report,key,timeout)
