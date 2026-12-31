@@ -304,6 +304,7 @@ jobs:
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Existing exact concept outfit repair queue (all enabled native runs)
+        id: concept_outfit
         if: steps.scope.outputs.enabled == 'true'
         continue-on-error: true
         env:
@@ -362,7 +363,27 @@ jobs:
             "$PROJ/tools/people/merchant_baker.py" \
             "$PROJ/tools/people/voyager_bake_receipt.json" \
             "$PROJ/tools/vibe_concept_outfit_profiles.json" \
-            "$PROJ/tools/vibe_concept_outfit_queue.py"
+            "$PROJ/tools/vibe_concept_outfit_queue.py" \
+            "$PROJ/tools/vibe_concept_outfit_restore.py" \
+            "$PROJ/scripts/human.gd"
+          restore="$RUNNER_TEMP/vibe-concept-restore"
+          # Restore bytes from the exact previously merged and tested wardrobe,
+          # rather than rebaking known approved assets. No active overwrite.
+          if env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_concept_outfit_restore.py" inventory > "$RUNNER_TEMP/vibe-concept-restore-inventory.json"; then
+            if jq -e '.paths | length > 0' "$RUNNER_TEMP/vibe-concept-restore-inventory.json" >/dev/null; then
+              approved=541a8b1b652d0fddbbd8589f07566dee42149753
+              if git cat-file -e "$approved^{commit}" 2>/dev/null || timeout 45 env -u GH_TOKEN -u GITHUB_TOKEN git fetch --no-tags --depth=1 origin "$approved"; then
+                if env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_concept_outfit_restore.py" stage --stage-dir "$restore" > "$RUNNER_TEMP/vibe-concept-restore-stage.json"; then
+                  if jq -e '.status == "STAGED_PR_ONLY"' "$RUNNER_TEMP/vibe-concept-restore-stage.json" >/dev/null; then
+                    echo "restore_ready=true" >> "$GITHUB_OUTPUT"
+                    echo "Previously approved exact concept restoration staged: $(jq -c '.rows' "$RUNNER_TEMP/vibe-concept-restore-stage.json")" >> "$GITHUB_STEP_SUMMARY"
+                    exit 0
+                  fi
+                fi
+              fi
+              echo "Exact approved restoration not available; existing candidate-only lane remains." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
           CQ="$RUNNER_TEMP/vibe-concept-outfit-source"
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_concept_outfit_queue.py" --inventory-only --out "$CQ/candidate" > "$RUNNER_TEMP/vibe-concept-inventory.json"
           echo "Concept outfit inventory: $(jq -c . "$RUNNER_TEMP/vibe-concept-inventory.json")" >> "$GITHUB_STEP_SUMMARY"
@@ -664,7 +685,7 @@ jobs:
             echo ready=true >> "$GITHUB_OUTPUT"
           fi
       - name: Existing short-lived asset publisher for verified registration only
-        if: steps.registration_stage.outputs.ready == 'true'
+        if: steps.registration_stage.outputs.ready == 'true' || steps.concept_outfit.outputs.restore_ready == 'true'
         id: registration_publisher
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
@@ -672,26 +693,43 @@ jobs:
           private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Submit exact knowledge-only registration through existing PR flow
-        if: steps.registration_stage.outputs.ready == 'true'
+      - name: Submit exact verified registration or previously approved restoration through existing PR flow
+        if: steps.registration_stage.outputs.ready == 'true' || steps.concept_outfit.outputs.restore_ready == 'true'
         env:
           GH_TOKEN: ${{ steps.registration_publisher.outputs.token }}
+          CONCEPT_RESTORE: ${{ steps.concept_outfit.outputs.restore_ready }}
         run: |
           set -euo pipefail
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
           gh auth setup-git
           git fetch --no-tags --depth=1 origin main
           branch="vibe/sea-knowledge-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          title='바다의 장부 검증된 지식 전용 3D 자동 등록'
+          description="독립 원화·실제 렌더·Godot 로딩 검증 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$CONCEPT_RESTORE" = true ]; then
+            branch="vibe/sea-concept-restore-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            title='바다의 장부 이전 승인 의상 정확 복구'
+            description="기존 실제 승인 main 541a8b1b652d0fddbbd8589f07566dee42149753 의 정확 SHA 바이트 복구만 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
           git switch -c "$branch" FETCH_HEAD
           [ "$(git branch --show-current)" = "$branch" ]
           stage="$RUNNER_TEMP/vibe-registration-stage/candidate_stage"
           # Materialize verifies current exact source/config/registry scope again
           # on freshly fetched main; one exact registry plus per-asset model/proof.
-          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" materialize --stage-dir "$stage" > "$RUNNER_TEMP/vibe-registration-publish.json"
+          if [ "$CONCEPT_RESTORE" = true ]; then
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_concept_outfit_restore.py" materialize --stage-dir "$RUNNER_TEMP/vibe-concept-restore" > "$RUNNER_TEMP/vibe-registration-publish.json"
+          else
+            env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" materialize --stage-dir "$stage" > "$RUNNER_TEMP/vibe-registration-publish.json"
+          fi
           mapfile -t files < <(jq -r '.paths[]' "$RUNNER_TEMP/vibe-registration-publish.json")
           route=$(jq -r '.route // "knowledge_only"' "$RUNNER_TEMP/vibe-registration-publish.json")
           expected=3
-          if [ "$route" = asset_only_batch ]; then
+          if [ "$route" = concept_exact_restore ]; then
+            [ "$CONCEPT_RESTORE" = true ]
+            n=$(jq -r .asset_count "$RUNNER_TEMP/vibe-registration-publish.json")
+            [[ "$n" =~ ^([1-9]|1[0-9]|2[0-4])$ ]]
+            expected=$n
+          elif [ "$route" = asset_only_batch ]; then
             n=$(jq -r .asset_count "$RUNNER_TEMP/vibe-registration-publish.json")
             [[ "$n" =~ ^[1-3]$ ]]
             expected=$((2*n+1))
@@ -701,9 +739,13 @@ jobs:
           printf '%s\n' "${files[@]}" | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-expected.txt"
           git diff --cached --name-only | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-actual.txt"
           cmp "$RUNNER_TEMP/vibe-registration-expected.txt" "$RUNNER_TEMP/vibe-registration-actual.txt"
-          git -c user.name='Vibe Maker' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '바다의 장부 검증된 지식 전용 3D 등록'
+          if [ "$route" = concept_exact_restore ]; then
+            git diff --cached --diff-filter=A --name-only | LC_ALL=C sort > "$RUNNER_TEMP/vibe-registration-add-only.txt"
+            cmp "$RUNNER_TEMP/vibe-registration-expected.txt" "$RUNNER_TEMP/vibe-registration-add-only.txt"
+          fi
+          git -c user.name='Vibe Maker' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "$title"
           git push origin "HEAD:refs/heads/$branch"
-          pr=$(gh pr create --base main --head "$branch" --title '바다의 장부 검증된 지식 전용 3D 자동 등록' --body "독립 원화·실제 렌더·Godot 로딩 검증 $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          pr=$(gh pr create --base main --head "$branch" --title "$title" --body "$description")
           head=$(git rev-parse HEAD)
           [ "$(gh pr view "$pr" --json headRefOid -q .headRefOid)" = "$head" ]
           [ "$(gh pr view "$pr" --json baseRefName -q .baseRefName)" = main ]
