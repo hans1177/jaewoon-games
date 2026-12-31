@@ -28,6 +28,7 @@ var char_identity: Label
 var char_tabs: HBoxContainer
 var char_scroll: ScrollContainer
 var char_nav := {}
+var char_focus := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -200,7 +201,7 @@ func _build_character() -> void:
 	stage_row.add_child(char_stage)
 	char_slots = VBoxContainer.new()
 	char_slots.name = "EquippedSlots"
-	char_slots.custom_minimum_size.x = _cp(74 if sm else 116)
+	char_slots.custom_minimum_size.x = _cp(92 if sm else 142)
 	char_slots.add_theme_constant_override("separation", ceili(_cp(3)))
 	stage_row.add_child(char_slots)
 	var right := VBoxContainer.new()
@@ -216,6 +217,7 @@ func _build_character() -> void:
 		var key := str(pair[0])
 		var b := _char_button(str(pair[1]), str(pair[2]), 44, func():
 			tab = key
+			char_focus = ""
 			result_text = ""
 			_select(picked))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -265,18 +267,19 @@ func _refresh_character(id: String, state: Dictionary) -> void:
 	if id == "":
 		for slot in ["primary", "reserve"]:
 			var w := str(state.get(slot, ""))
-			_slot(L.t("EQ_SLOT_PRIMARY" if slot == "primary" else "EQ_SLOT_RESERVE"), Equipment.weapon_name(w) if w != "" else _cw("empty"), "swords", "weapon")
+			_slot(L.t("EQ_SLOT_PRIMARY" if slot == "primary" else "EQ_SLOT_RESERVE"), Equipment.weapon_name(w) if w != "" else _cw("empty"), "swords", "weapon", null, "slot:" + slot)
 		for i in Equipment.SLOTS:
 			var g := str(state.gear_equipped[i]) if i < state.gear_equipped.size() else ""
-			_slot(_cw("gear") + " " + str(i + 1), Equipment.gear_name(g) if g != "" else _cw("empty"), "gem", "gear", _gear_icon(Equipment.gear_def(g)) if g != "" else null)
+			_slot(_cw("gear") + " " + str(i + 1), Equipment.gear_name(g) if g != "" else _cw("empty"), "gem", "gear", _gear_icon(Equipment.gear_def(g)) if g != "" else null, "gear:" + g if g != "" else "")
 	else:
-		_slot(L.t("EQ_SLOT_CREW"), Equipment.weapon_name(primary) if primary != "" else _cw("empty"), "swords", "weapon")
+		_slot(L.t("EQ_SLOT_CREW"), Equipment.weapon_name(primary) if primary != "" else _cw("empty"), "swords", "weapon", null, "slot:" + id)
 
 
-func _slot(title: String, value: String, icon: String, to: String, tex: Texture2D = null) -> void:
+func _slot(title: String, value: String, icon: String, to: String, tex: Texture2D = null, focus := "") -> void:
 	var b := _char_button(title, icon, 44, func():
 		tab = to
-		_select(picked), "ink")
+		char_focus = focus
+		_select(picked), "ink" if focus != "" and char_focus == focus else "paper")
 	b.tooltip_text = title + "\n" + value
 	b.name = "EquippedSlot"
 	if tex != null: b.icon = tex
@@ -334,6 +337,7 @@ func _add_person(id: String, nm: String, art: Texture2D) -> void:
 	choices[id] = btn
 
 func _select(id: String) -> void:
+	if id != picked: char_focus = ""
 	picked = id
 	for key in choices: UISkin.menu_button_skin(choices[key], "ink" if key == id else "paper", 4, 3)
 	for child in body.get_children():
@@ -351,22 +355,39 @@ func _select(id: String) -> void:
 		"stats": _attribute_panel(id)
 		"appearance": _appearance_panel(id)
 		_: _equipment_panel(id)
+	if char_focus != "": _focus_equipped.call_deferred()
+
+func _focus_equipped() -> void:
+	if not is_instance_valid(char_scroll): return
+	for card in body.get_children():
+		if card.get_meta("char_focus", "") != char_focus: continue
+		var skin := UISkin.menu_surface("card", "normal", ceili(_cp(5)), ceili(_cp(4)))
+		skin.border_color = UISkin.MENU_BRASS
+		skin.set_border_width_all(2)
+		card.add_theme_stylebox_override("panel", skin)
+		char_scroll.ensure_control_visible(card)
+		break
 
 func _appearance_panel(id: String) -> void:
 	if id != "":
 		body.add_child(_label(_cw("crew_appearance"), _cf(13 if sm else 18)))
 		return
-	# Saved appearance remains a preview; actual combat equipment is controlled above.
+	# Owned wardrobe and cosmetic look remain separate from combat equipment.
 	var look: Dictionary = CaptainLook.clean(GameState.saga.look)
 	if not look.is_empty() and GameState.appearance_hint.is_empty():
-		body.add_child(_label(L.t("PI_APPEARANCE"), _cf(14 if sm else 21)))
+		var tiles := GridContainer.new()
+		tiles.columns = 2
+		tiles.add_theme_constant_override("h_separation", ceili(_cp(4)))
+		tiles.add_theme_constant_override("v_separation", ceili(_cp(4)))
+		body.add_child(tiles)
 		var names := PackedStringArray()
-		for a in look.acc: names.append(L.t("HR_A_" + str(a).to_upper()))
-		for item in [["HR_OUTFIT", "HR_O_" + str(look.outfit).to_upper()], ["HR_SHOES", "HR_S_" + str(look.shoes).to_upper()], ["HR_HAT", "HR_HAT_" + (str(look.hat).to_upper() if str(look.hat) != "" else "NONE")], ["HR_JOB", "HR_W_" + str(look.arms).to_upper() if str(look.arms) != "" else "HR_HAT_NONE"]]:
-			body.add_child(_label(L.t(item[0]) + " · " + L.t(item[1]), _cf(13 if sm else 19)))
-		body.add_child(_label(L.t("HR_ACC") + " · " + (", ".join(names) if not names.is_empty() else L.t("HR_HAT_NONE")), 15 if sm else 19))
+		for id0 in look.acc: names.append(L.t("HR_A_" + str(id0).to_upper()))
+		_card(L.t("HR_OUTFIT"), L.t("HR_O_" + str(look.outfit).to_upper()), UISkin.icon("personal_items"), tiles)
+		_card(L.t("HR_HAT"), L.t("HR_HAT_" + (str(look.hat).to_upper() if str(look.hat) != "" else "NONE")), UISkin.icon("mask"), tiles)
+		_card(L.t("HR_SHOES"), L.t("HR_S_" + str(look.shoes).to_upper()), UISkin.icon("personal_items"), tiles)
+		_card(L.t("HR_ACC"), ", ".join(names) if not names.is_empty() else L.t("HR_HAT_NONE"), UISkin.icon("gem"), tiles)
 	else:
-		body.add_child(_label(L.t("PI_NO_LOOK"), 15 if sm else 19))
+		body.add_child(_label(L.t("PI_NO_LOOK"), _cf(13 if sm else 19)))
 	var edit := _char_button(L.t("HR_TITLE"), "personal_items", 44, func():
 		captain_look.emit()
 		_close(), "gold")
@@ -406,6 +427,7 @@ func _card(nm: String, note: String, art: Texture2D, host: Control = null, model
 	st.set_content_margin_all(9.0 if sm else 13.0)
 	p.add_theme_stylebox_override("panel", st if shop_mode else UISkin.menu_surface("card", "normal", ceili(_cp(5)), ceili(_cp(4))))
 	(host if is_instance_valid(host) else body).add_child(p)
+	if not shop_mode and model_id != "": p.set_meta("char_focus", "gear:" + model_id)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5 if sm else 8)
 	p.add_child(col)
@@ -559,10 +581,12 @@ func _equipment_panel(id: String) -> void:
 				for slot in ["primary", "reserve"]:
 					var w := str(state[slot])
 					var c := _card(L.t("EQ_SLOT_PRIMARY" if slot=="primary" else "EQ_SLOT_RESERVE") + " · " + Equipment.weapon_name(w), "", UISkin.icon("swords"))
+					c.get_parent().set_meta("char_focus", "slot:" + slot)
 					if w != "": _action(c, "EQ_UNEQUIP", func(): return Equipment.unequip_weapon(slot), ["EQ_LAST_WEAPON",{}] if slot=="primary" and state.reserve=="" else [], {}, "paper")
 			else:
 				var w := str(state.crew.get(id, ""))
 				var c := _card(L.t("EQ_SLOT_CREW") + " · " + Equipment.weapon_name(w), L.t("EQ_ROLE_KIT"), UISkin.icon("swords"))
+				c.get_parent().set_meta("char_focus", "slot:" + id)
 				if w != "": _action(c, "EQ_UNEQUIP", func(): return Equipment.unequip_weapon(id), [], {}, "paper")
 			for item_id in state.weapons:
 				var w := str(item_id)
