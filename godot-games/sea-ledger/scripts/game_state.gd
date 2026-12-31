@@ -6,6 +6,7 @@ const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const Saga = preload("res://scripts/saga.gd")
+const CareerInterest = preload("res://scripts/career_interest.gd")
 const AppearanceHint = preload("res://scripts/captain_appearance_hint.gd")
 const Life = preload("res://scripts/life.gd")
 const Fleet = preload("res://scripts/fleet.gd")
@@ -81,7 +82,7 @@ func _ready() -> void:
 	if _smoke_events_only or not load_game():
 		new_game(nation_id)
 
-func new_game(nid: String, origin_id := "") -> void:
+func new_game(nid: String, origin_id := "", starting_port := "", career_interest_id := "") -> void:
 	appearance_hint = {}
 	nation_id = nid
 	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
@@ -95,7 +96,10 @@ func new_game(nid: String, origin_id := "") -> void:
 	first_profit = 0
 	# 원판 State.new: portId = PortEras.startPortFor(nation, startYear). 고도판 기준 연도 1517(GPT data/port_eras_1517.json 의 effectivePort).
 	# 지금까지 모든 나라가 리스본에서 시작하던 버그(자동 플레이 봇이 찾음: 중국·조선·말라바르·스와힐리 서막이 보급 부족으로 시작 불가).
-	port_id = start_port(nid)
+	var effective_port := start_port(nid)
+	# Keep existing nation story/effective 1517 port authority. The selected
+	# starting port is the existing effective port, not a free teleport.
+	port_id = starting_port if starting_port == effective_port and data.get("Ports", {}).has(starting_port) else effective_port
 	_era_shelf()
 	visited = {port_id: true}
 	var sd: Dictionary = data.get("Ships", {}).get(ship_id, {})
@@ -110,6 +114,7 @@ func new_game(nid: String, origin_id := "") -> void:
 	quests_done = {}
 	reported = {}
 	saga = Saga.fresh()
+	saga["career_path"] = CareerInterest.fresh(career_interest_id)
 	var origin_data: Dictionary = load("res://scripts/origin.gd").get_info(origin_id)
 	if not origin_data.is_empty(): saga.origin = origin_id
 	era = 1
@@ -141,6 +146,27 @@ func new_game(nid: String, origin_id := "") -> void:
 	Race.st()
 	Race.wake()
 	Race.sync()
+
+## Separate prologue career guidance state. Existing village lessons do not
+## call these hooks, and no stats/gear/permissions depend on them.
+func career_path() -> Dictionary:
+	return CareerInterest.restore(saga.get("career_path"))
+
+func record_career_experience(id: String) -> bool:
+	var path := career_path()
+	if not CareerInterest.record_experience(path, id):
+		return false
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func choose_career(id: String) -> bool:
+	var path := career_path()
+	if not CareerInterest.choose(path, id):
+		return false
+	saga["career_path"] = path
+	save_game()
+	return true
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
