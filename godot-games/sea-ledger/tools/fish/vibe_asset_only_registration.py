@@ -1121,7 +1121,7 @@ def tern_proof_ok(reg,species,commit,candidate,decision):
             and all(m.get(k) is False and p.get(k) is False for k in ("visual_approval","native_render_verified","production_activation")))
     except (ImportError,ValueError,OSError,KeyError,TypeError,IndexError,subprocess.SubprocessError):return False
 
-def prepare(reg,d,out,repo,inventory,registry):
+def prepare(reg,d,out,repo,inventory,registry,*,include_categories=True):
     jobs=[];seen=set();reserved=0
     for row in d["rows"]:
         if len(jobs)>=MAX_ASSET_BATCH:break
@@ -1163,7 +1163,7 @@ def prepare(reg,d,out,repo,inventory,registry):
                 reason=str(e)[:650] if isinstance(e,(ValueError,KeyError,TypeError)) else type(e).__name__
                 print("Source bird registration HOLD species="+sp+" lod="+selected_lod+" reason="+reason,file=sys.stderr)
             continue
-    if len(jobs)<MAX_ASSET_BATCH:
+    if include_categories and len(jobs)<MAX_ASSET_BATCH:
         good=prepare_goods(reg,d,out,repo,inventory,registry,MAX_ASSET_BATCH_BYTES-reserved)
         if good:jobs.append(good)
         elif len(jobs)<MAX_ASSET_BATCH:

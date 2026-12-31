@@ -350,6 +350,70 @@ def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_pro
             "existing_herring_sha256":sha(herring),"model_view_sha256":sha(view),"fishing_model_source_sha256":sha(fish),"logs":logs,
             **({"generated_optional_lod_diagnostic":generated_lod_diagnostic} if generated_lod_diagnostic else {}),
             "scope":("isolated actual asset import/load and inactive consumer route + existing herring; not visual or game activation" if asset_only else "isolated actual consumer source + exact candidate/existing herring native imports; not full game, visual or device approval")}
+def ordinary_fallback_plan(d,plan_path,registry):
+    """Validate the separately prepared ordinary plan, never caller-selected paths."""
+    if "ordinary_fallback" not in d:return None,[]
+    from fish import vibe_asset_only_registration as assets
+    meta=d["ordinary_fallback"];primary=d.get("jobs",[])
+    if (not isinstance(meta,dict) or set(meta)!={"path","sha256"} or meta.get("path")!=RETAINED_ORDINARY_FALLBACK
+        or not isinstance(meta.get("sha256"),str) or not HEX.fullmatch(meta["sha256"])
+        or not isinstance(primary,list) or len(primary)!=1 or not isinstance(primary[0],dict) or primary[0].get("route") not in SPECIAL_REVISION_ROUTES):
+        raise ValueError("invalid exact ordinary fallback plan binding")
+    p=native.within(plan_path.parent,RETAINED_ORDINARY_FALLBACK)
+    if p.is_symlink() or sha(p)!=meta["sha256"]:raise ValueError("ordinary fallback plan changed")
+    f=native.read_json(p);jobs=f.get("jobs")
+    if (not isinstance(f,dict) or set(f)!={"schema","source_commit","jobs"} or f.get("schema")!="sea-ledger-registration-intake-v1"
+        or f.get("source_commit")!=d["source_commit"] or not isinstance(jobs,list)
+        or not 1<=len(jobs)<=assets.MAX_ASSET_BATCH):raise ValueError("invalid bounded ordinary fallback intake")
+    seen=set();total=0
+    for j in jobs:
+        if not isinstance(j,dict):raise ValueError("invalid ordinary fallback job")
+        sp=j.get("species")
+        if (not isinstance(sp,str) or sp in seen or sp==primary[0].get("species") or sp not in assets.ASSET_ROUTES
+            or assets.ASSET_ROUTES[sp] in registry["models"] or j.get("route")!=assets.ROUTE
+            or not isinstance(j.get("row"),dict) or j["row"].get("species")!=sp):
+            raise ValueError("ordinary fallback route or existing asset conflict")
+        # The existing stage_batch repeats its authoritative aggregate cap and
+        # each stage checks the exact terminal/job/source/candidate evidence.
+        candidate=native.within(p.parent,sp+"/candidate.glb")
+        total+=candidate.stat().st_size;seen.add(sp)
+        if total>assets.MAX_ASSET_BATCH_BYTES:raise ValueError("ordinary fallback byte cap")
+    return p,jobs
+
+def stage_special_registration(revision,d,plan_path,out,commit,registry):
+    """One special attempt; on a witnessed HOLD only, one ordinary batch.
+    Unknown/tampered special requests remain HOLD and do not select fallback.
+    """
+    from fish import vibe_asset_only_registration as assets
+    primary=d["jobs"][0];fallback_path,fallback=ordinary_fallback_plan(d,plan_path,registry)
+    attempt=out
+    if fallback:
+        attempt=out/"special_attempt";attempt.mkdir()
+    allowed_hold=False
+    try:
+        result=revision.stage(sys.modules[__name__],primary,plan_path,attempt,commit,registry)
+        allowed_hold=(isinstance(result,dict) and result.get("status")=="HOLD")
+    except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+        result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
+        # Actual #564 emitted this exact maker identity HOLD. Never publish
+        # its special candidate, and never classify arbitrary exception text.
+        allowed_hold=(revision.ROUTE=="asset_only_wildduck_closed_revision" and type(e) is ValueError
+                      and str(e)=="exact source recipe output identity changed")
+    if (not isinstance(result,dict) or result.get("species")!=revision.SPECIES or result.get("route")!=revision.ROUTE
+        or result.get("status") not in ("HOLD","STAGED_PR_ONLY")):
+        raise ValueError("unexpected special registration result")
+    if result["status"]=="STAGED_PR_ONLY":
+        if fallback:
+            candidate=attempt/"candidate_stage"
+            if candidate.is_symlink() or not (candidate/"registration_manifest.json").is_file() or (out/"candidate_stage").exists():
+                raise ValueError("exact special registration stage absent or conflicting")
+            candidate.rename(out/"candidate_stage")
+        return {"results":[result],"production_activation":False}
+    if fallback and allowed_hold and not (attempt/"candidate_stage").exists():
+        ordinary=assets.stage_batch(sys.modules[__name__],fallback,fallback_path,out,commit,registry)
+        return {"results":[result,*ordinary],"production_activation":False}
+    return {"results":[result],"production_activation":False}
+
 def stage_verified(plan_path,out):
     """Token-free exact stage from an authenticated prepare plan.
     Re-evaluate evidence and run actual consumer; supplied PASS cannot skip.
@@ -361,23 +425,14 @@ def stage_verified(plan_path,out):
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
     if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_wildduck_closed_revision":
         from birds import wildduck_closed_registration as revision
-        try: result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
-        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
-        return {"results":[result],"production_activation":False}
+        return stage_special_registration(revision,d,plan_path,out,commit,registry)
     if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_cormorant_motion_revision":
         from birds import cormorant_review_registration as revision
-        try: result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
-        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
-        return {"results":[result],"production_activation":False}
+        return stage_special_registration(revision,d,plan_path,out,commit,registry)
     if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_revision":
         from birds import raptor_review_revision as revision
-        try:
-            result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
-        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
-            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
-        return {"results":[result],"production_activation":False}
+        return stage_special_registration(revision,d,plan_path,out,commit,registry)
+    if "ordinary_fallback" in d:raise ValueError("ordinary fallback requires a single special revision")
     if d["jobs"] and all(j.get("route")=="asset_only" for j in d["jobs"]):
         from fish import vibe_asset_only_registration as assets
         return {"results":assets.stage_batch(sys.modules[__name__],d["jobs"],plan_path,out,commit,registry),"production_activation":False}
@@ -421,6 +476,38 @@ def stage_verified(plan_path,out):
         manifest=_stage_candidate(decision,candidate,registry,out/"candidate_stage",commit,proof,scope)
         results.append({"species":species,"status":manifest["status"],"manifest":"candidate_stage/registration_manifest.json"})
     return {"results":results,"production_activation":False}
+SPECIAL_REVISION_ROUTES={"asset_only_wildduck_closed_revision","asset_only_cormorant_motion_revision","asset_only_revision"}
+RETAINED_ORDINARY_FALLBACK="retained_ordinary/registration_plan.json"
+
+def prepare_special_registration(d,out,repo,registry,j,inventory=None):
+    """Retain one independently authenticated ordinary batch beside a revision.
+    No ordinary maker/category invocation; only existing release terminal bytes.
+    A revision success still publishes alone.
+    """
+    from fish import vibe_asset_only_registration as assets
+    manifest={"schema":"sea-ledger-registration-intake-v1","source_commit":d["source_commit"],"jobs":[j]}
+    eligible=[row for row in d["rows"] if row["species"]!=j["species"] and row["species"] in assets.ASSET_ROUTES
+              and assets.ASSET_ROUTES[row["species"]] not in registry["models"]]
+    fallback=[]
+    if eligible:
+        # Isolate the authenticated intake paths from special revision inputs.
+        try:
+            inv=lane.release_inventory(repo) if inventory is None else inventory
+            if any(row["terminal_name"] in inv for row in eligible):
+                fallback_root=out/"retained_ordinary";fallback_root.mkdir()
+                fallback=assets.prepare(sys.modules[__name__],{**d,"rows":eligible},fallback_root,repo,inv,registry,include_categories=False)
+                if fallback:
+                    p=fallback_root/"registration_plan.json"
+                    lane.dump(p,{"schema":"sea-ledger-registration-intake-v1","source_commit":d["source_commit"],"jobs":fallback})
+                    manifest["ordinary_fallback"]={"path":RETAINED_ORDINARY_FALLBACK,"sha256":sha(p)}
+        except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
+            # An unavailable/untrusted optional intake cannot displace the
+            # independently prepared special revision. No fallback selected.
+            fallback=[]
+            print("Ordinary retained fallback intake HOLD: "+type(e).__name__,file=sys.stderr)
+    lane.dump(out/"registration_plan.json",manifest)
+    return {"pending":1,"ordinary_fallback_pending":len(fallback),"production_activation":False}
+
 def prepare_registration(plan_path,out,repo):
     """Authenticated exact release intake only after a committed profile is calibrated."""
     d=lane.plan_read(plan_path);commit=d["source_commit"];policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
@@ -429,13 +516,11 @@ def prepare_registration(plan_path,out,repo):
     from birds import cormorant_review_registration as cormorant
     j=cormorant.prepare(sys.modules[__name__],commit)
     if j:
-        lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":[j]})
-        return {"pending":1,"production_activation":False}
+        return prepare_special_registration(d,out,repo,registry,j)
     from birds import wildduck_closed_registration as wildduck
     j=wildduck.prepare(sys.modules[__name__],commit,out,repo)
     if j:
-        lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":[j]})
-        return {"pending":1,"production_activation":False}
+        return prepare_special_registration(d,out,repo,registry,j)
     profiles=policy.get("calibrated_profiles",{})
     inventory=lane.release_inventory(repo)
     if any(p.get("status")=="CALIBRATED" for p in profiles.values()):
@@ -475,7 +560,7 @@ def prepare_registration(plan_path,out,repo):
     if not jobs:
         from birds import raptor_review_revision as revision
         j=revision.prepare(sys.modules[__name__],d,out,repo,inventory)
-        if j:jobs.append(j)
+        if j:return prepare_special_registration(d,out,repo,registry,j,inventory)
     if not jobs:
         from fish import vibe_asset_only_registration as assets
         jobs.extend(assets.prepare(sys.modules[__name__],d,out,repo,inventory,registry))
