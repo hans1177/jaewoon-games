@@ -484,6 +484,14 @@ jobs:
             "$PROJ/tools/goods3d/jewelry_direct_route_probe.gd" \
             "$PROJ/tools/vibe_role_outfit_stage.py" \
             "$PROJ/tools/vibe_layer_fit_retention.py" \
+            "$PROJ/tools/vibe_female_merchant_stage.py" \
+            "$PROJ/tools/people/female_merchant_pose_probe.gd" \
+            "$PROJ/tools/people/merchant_baker_exact_surface.py" \
+            "$PROJ/tools/people/merchant_baker.py" \
+            "$PROJ/tools/people/ref/active_garment_bake/female_merchant_reference.png" \
+            "$PROJ/tools/people/ref/active_garment_bake/female_merchant_reference.receipt.json" \
+            "$PROJ/assets/people/tex/bake_coat_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_coat_skirt_f_dif.jpg" \
             "$PROJ/tools/people/garment_layer_fit.py" \
             "$PROJ/tools/people/garment_fit.py" \
             "$PROJ/tools/people/fit_pose_capture_dockhand.gd" \
@@ -525,13 +533,18 @@ jobs:
           if ! python3 -c 'from importlib.metadata import version; assert all(version(k)==v for k,v in {"numpy":"2.3.5","scipy":"1.17.0","Pillow":"13.0.0"}.items())' 2>/dev/null; then
             env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
           fi
+          # Only a new source-bound female merchant scope may request the existing engine.
+          merchant_pending=false
+          if python3 "$PROJ/tools/vibe_female_merchant_stage.py" --needs-native --repo "$GITHUB_REPOSITORY"; then
+            merchant_pending=true
+          fi
           # Exact source geometry goods require the existing native engine before
           # category identity/planning; already registered sources never fetch it.
           if { { jq -e '.models.good_feathers == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/feathers_side_rear_top_reference.png" ]; } ||
                { jq -e '.models.good_vanilla == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/vanilla_side_rear_top_reference.png" ]; } ||
                { jq -e '.models.good_cloves == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/cloves_side_rear_top_reference.png" ]; } ||
                { jq -e '.models.good_nitrate == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/nitrate_side_rear_top_reference.png" ]; } ||
-               { jq -e '.models.good_p_jewelry == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/p_jewelry_side_rear_top_reference.png" ]; }; } && [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
+               { jq -e '.models.good_p_jewelry == null' "$PROJ/data/native_knowledge_models.json" >/dev/null && [ -s "$PROJ/tools/goods3d/references/p_jewelry_side_rear_top_reference.png" ]; } || [ "$merchant_pending" = true ]; } && [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
             mkdir -p "$RUNNER_TEMP/vibe-category-engine"
             GD="$RUNNER_TEMP/vibe-category-engine/Godot_v4.3-stable_linux.x86_64"
             if env -u GH_TOKEN -u GITHUB_TOKEN curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-category-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip &&

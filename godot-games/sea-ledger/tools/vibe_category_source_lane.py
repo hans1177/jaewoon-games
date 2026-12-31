@@ -538,6 +538,11 @@ def retain_remaining(out,repo,commit,result):
         roles["position_reviews"]=[fit.retain(out,repo,commit)]
     except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
         roles["position_reviews"]=[{"status":"HOLD_POSITION_REVIEW_SOURCE","reason":str(e)[:160]}]
+    try:
+        import vibe_female_merchant_stage as merchant
+        roles["female_merchant_reviews"]=[merchant.retain(out,repo,commit)]
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        roles["female_merchant_reviews"]=[{"status":"HOLD_FEMALE_MERCHANT_SOURCE","reason":str(e)[:180]}]
     try:return retain_interiors(out,repo,commit,roles)
     except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
         return {**roles,"interior_reviews":[{"status":"HOLD_INTERIOR_SOURCE","reason":str(e)[:160]}]}
