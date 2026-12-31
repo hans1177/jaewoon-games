@@ -463396,6 +463396,112 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T04:02:30.455Z",
       "updatedAt": "2026-12-31T04:02:30.455Z"
+    },
+    {
+      "id": "sys-qa-source-sync-ceda474144c6bfc9150baa6c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/asset_review.gd",
+        "godot-games/sea-ledger/scripts/body_layer.gd",
+        "godot-games/sea-ledger/scripts/career_interest.gd",
+        "godot-games/sea-ledger/scripts/career_overview.gd",
+        "godot-games/sea-ledger/scripts/character_status_preview.gd",
+        "godot-games/sea-ledger/scripts/game_state.gd",
+        "godot-games/sea-ledger/scripts/human_room.gd",
+        "godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/scripts/menu_frame.gd",
+        "godot-games/sea-ledger/scripts/opening_ui.gd",
+        "godot-games/sea-ledger/scripts/personal_items.gd",
+        "godot-games/sea-ledger/scripts/saga.gd",
+        "godot-games/sea-ledger/scripts/ship_refit_panel.gd",
+        "godot-games/sea-ledger/tools/vibe_concept_outfit_restore.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ee3545d872978b8a9bdff6a5247b11cd77c33364",
+        "qa-auto-source-head:6bbe760fc2087647c043ab9d6d97b6376fef8e5f",
+        "qa-auto-source-blob:6422fd3e21b9eaccc43e6446b69207e1d8ffde20:godot-games/sea-ledger/scripts/asset_review.gd",
+        "qa-auto-source-blob:73aa8f63d3e3431094205eeea6ab05663eab2e78:godot-games/sea-ledger/scripts/body_layer.gd",
+        "qa-auto-source-blob:423af06df1a245b90d1945776e335b0369b3a772:godot-games/sea-ledger/scripts/career_interest.gd",
+        "qa-auto-source-blob:bdadee1f787cf3ca52ebf867433adb2146c1cf18:godot-games/sea-ledger/scripts/career_overview.gd",
+        "qa-auto-source-blob:06109c08c49bf4f0e40e2e4607e0f32ab35f2954:godot-games/sea-ledger/scripts/character_status_preview.gd",
+        "qa-auto-source-blob:c9bccc466e8ca1682fabc2edbc2997622ee01bca:godot-games/sea-ledger/scripts/game_state.gd",
+        "qa-auto-source-blob:57f801206c206b5de0b6c02cb8b70bed182d186b:godot-games/sea-ledger/scripts/human_room.gd",
+        "qa-auto-source-blob:6ac72545dde8ba167db2550105d2ae00ffc4e6f5:godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "qa-auto-source-blob:d098050ebdfc4bf4251280fb7047ab140052572b:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:2bb0a51aa535f0931a109b74252d4b9ac29b1f68:godot-games/sea-ledger/scripts/menu_frame.gd",
+        "qa-auto-source-blob:106a8f16118427b74c5e8cdfa9553f9a29601573:godot-games/sea-ledger/scripts/opening_ui.gd",
+        "qa-auto-source-blob:0c2ec383cafb16245ba1f63dc3eb5ea02240160f:godot-games/sea-ledger/scripts/personal_items.gd",
+        "qa-auto-source-blob:fc5638ab4b5ca9147ceb520829a0d8666d2e5ea1:godot-games/sea-ledger/scripts/saga.gd",
+        "qa-auto-source-blob:67f537350af84dccabfa11784382350a5b69e988:godot-games/sea-ledger/scripts/ship_refit_panel.gd",
+        "qa-auto-source-blob:8ebfe3d6aa962e0d9aa5d1a01ec32e3fcdfe7ae4:godot-games/sea-ledger/tools/vibe_concept_outfit_restore.py",
+        "qa-auto-source-blob:0aaeb3603ae96942592a40295a76e799fa34873c:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-b805127cfc8851d66b43bcd2",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/otariid_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/otariid_family.py",
+        "godot-games/sea-ledger/tools/fish/pinniped_motion_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1f861f877e6f372408f51c69dfd9ed9ae4f068b2",
+        "qa-auto-source-head:220f49376bfcdb0e52d73760f2fea502387d224d",
+        "qa-auto-source-blob:5493ddf7fb3f906a73c94829d9315bf4560898f3:godot-games/sea-ledger/tools/fish/otariid_family_stage.py",
+        "qa-auto-source-blob:39288a5de2949e28074f0d2e918f047a7a1b34ea:godot-games/sea-ledger/tools/fish/otariid_family.py",
+        "qa-auto-source-blob:7133300bef38fdae8427f07e83537d2dcacfdad0:godot-games/sea-ledger/tools/fish/pinniped_motion_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -466395,6 +466501,11 @@
       "createdAt": "2026-12-31T01:47:13.000Z"
     },
     {
+      "runId": "52882136415",
+      "head": "220f49376bfcdb0e52d73760f2fea502387d224d",
+      "createdAt": "2026-12-31T01:54:06.000Z"
+    },
+    {
       "runId": "52882672449",
       "head": "54b212b1e26054f269cde74a16d10a84c732f1bf",
       "createdAt": "2026-12-31T01:58:31.000Z"
@@ -466413,6 +466524,11 @@
       "runId": "52895563182",
       "head": "ee3545d872978b8a9bdff6a5247b11cd77c33364",
       "createdAt": "2026-12-31T03:40:27.000Z"
+    },
+    {
+      "runId": "52897597107",
+      "head": "6bbe760fc2087647c043ab9d6d97b6376fef8e5f",
+      "createdAt": "2026-12-31T03:57:27.000Z"
     }
   ]
 }
