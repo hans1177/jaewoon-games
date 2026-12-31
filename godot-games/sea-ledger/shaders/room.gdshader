@@ -1,5 +1,6 @@
 // 방 안 낡음: 옅은 손때·그을음·긁힌 나무·술잔 자국·바랜 천(폐허처럼 보이지 않게: 오너 2026-12-27 17:41). kind 0 바닥 1 벽 2 나무 가구 3 천
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2D tex : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D nrm : repeat_enable, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -41,6 +42,6 @@ void fragment() {
 		vec2 id = floor(uv * 2.6); vec2 f = abs(fract(uv * 2.6) - 0.5); float p = step(0.86, h(id + 3.0)) * step(max(f.x, f.y), 0.34); c = mix(c, c.brg * 0.8 + 0.05, p * wear * 0.8);   // 기운 자리
 		c *= 1.0 - p * wear * 0.5 * step(0.30, max(f.x, f.y)); r = 0.95;
 	}
-	ALBEDO = c; ROUGHNESS = r; SPECULAR = 0.35;
-	vec3 nw = normalize(wn + tu * m.x * 0.7 + tv * m.y * 0.7); NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
+	ALBEDO = mare_world_color(c, 1.14, 0.75); ROUGHNESS = mix(r, min(r + 0.08, 1.0), mare_visual_toon); SPECULAR = mix(0.35, 0.20, mare_visual_toon);
+	vec3 nw = normalize(wn + tu * m.x * mix(0.7, 0.38, mare_visual_toon) + tv * m.y * mix(0.7, 0.38, mare_visual_toon)); NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
 }

@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "octo.gdshaderinc"
 render_mode cull_back;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 바다 괴물의 긴 몸·촉수: 등뼈 점(path)을 따라 관을 휜다. VERTEX.x = 머리 0 → 꼬리 1, VERTEX.y = 둘레 각(0 = 등), 겉무늬는 옆모습 그림의 목 부분을 등→배로 입힌다.
 uniform vec3 path[24];
 uniform float radius = 2.0;
@@ -72,10 +73,10 @@ void fragment() {
 		gloss = 1.0;
 	}
 	float wet = 1.0 - smoothstep(0.0, 2.6, wy - sea_y);
-	ALBEDO = (c * c * 0.30 + c * 0.62) * mix(1.0, 0.62, wet);
+	ALBEDO = mare_toon_color((c * c * 0.30 + c * 0.62) * mix(1.0, 0.62, wet), 1.10, abs(dot(NORMAL, VIEW)));
 	vec3 vx = normalize(cross(VIEW, vec3(0.0, 1.0, 0.0)) + vec3(0.0001));
 	if (gloss < 0.5) NORMAL = normalize(NORMAL + (vx * hx + vec3(0.0, 1.0, 0.0) * hy) * 1.8 + (vec3(n1, n2, n1) - 0.5) * 0.08);
-	ROUGHNESS = mix(0.36 + 0.2 * n2, 0.16, wet); SPECULAR = 0.55;
+	ROUGHNESS = mix(mix(0.36 + 0.2 * n2, 0.16, wet), 0.62, mare_visual_toon * 0.65); SPECULAR = mix(0.55, 0.24, mare_visual_toon);
 	RIM = 0.25; RIM_TINT = 0.4;
 	EMISSION = aura * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 }

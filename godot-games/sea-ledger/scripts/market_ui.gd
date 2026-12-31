@@ -225,7 +225,7 @@ func _layout_global_header() -> void:
 	var header_h: float = fr.top.size.y
 	var h: float = 44.0 * touch if nar else 52.0
 	var y := maxf(0.0, (header_h - h) * 0.5)
-	var status_left := 118.0 * touch if nar else 206.0
+	var status_left := 148.0 * touch if nar else 220.0
 	fr.place.clip_text = true
 	fr.place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	fr.place.tooltip_text = fr.place.text
@@ -242,13 +242,16 @@ func _layout_global_header() -> void:
 		bt.add_theme_constant_override("icon_max_width", ceili(22.0 * touch))
 		bt.custom_minimum_size = Vector2(44.0 * touch, h)
 		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bt.size_flags_stretch_ratio = 0.90
-	item_menu.text = L.t("PI_MENU")
+		bt.size_flags_stretch_ratio = 0.65 if nar else 0.82
+	item_menu.text = "" if nar else L.t("PI_MENU")
+	item_menu.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
 	item_menu.tooltip_text = L.t("PI_TITLE")
 	settings_menu.text = L.t("TITLE_SETTINGS")
 	settings_menu.tooltip_text = settings_menu.text
-	close_btn.text = L.t("CLOSE")
-	close_btn.tooltip_text = close_btn.text
+	settings_menu.custom_minimum_size.x = 72.0 * touch if nar else 88.0
+	close_btn.text = "" if nar else L.t("CLOSE")
+	close_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
+	close_btn.tooltip_text = L.t("CLOSE")
 	close_btn.icon = UISkin.icon("close")
 	for pc in chips.get_children():
 		if not pc.has_meta("status_key"): continue
@@ -258,18 +261,29 @@ func _layout_global_header() -> void:
 		pc.custom_minimum_size = Vector2(44.0 * touch, h)
 		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var row: BoxContainer = pc.get_node("Row")
-		row.add_theme_constant_override("separation", 0 if nar else 3)
-		var icon: TextureRect = row.get_node("Icon")
-		icon.custom_minimum_size = Vector2.ONE * (18.0 * touch if nar else 26.0)
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if nar else Control.SIZE_FILL
-		var val: Label = row.get_node("V")
-		val.clip_text = true
-		val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
-		val.add_theme_font_size_override("font_size", ceili((12.0 if nar else 16.0) * touch))
-		pc.size_flags_stretch_ratio = 1.35 if str(pc.get_meta("status_key")) == "hull" else 1.0
+		if str(pc.get_meta("status_key")) == "ship":
+			row.add_theme_constant_override("separation", ceili(3.0 * touch))
+			pc.custom_minimum_size.x = (138.0 * touch if nar else 224.0)
+			pc.size_flags_stretch_ratio = 2.5
+			for segment in row.get_children(): _layout_status_segment(segment, nar, touch)
+		else:
+			_layout_status_segment(row, nar, touch)
+			pc.custom_minimum_size.x = (65.0 * touch if nar else 95.0)
+			pc.size_flags_stretch_ratio = 1.0
 	chips.reset_size()
 	chips.size = Vector2(maxf(1.0, fr.size.x - status_left - 6.0 * touch), h)
+
+
+func _layout_status_segment(row: BoxContainer, nar: bool, touch: float) -> void:
+	row.add_theme_constant_override("separation", 0 if nar else 3)
+	var icon: TextureRect = row.get_node("Icon")
+	icon.custom_minimum_size = Vector2.ONE * (18.0 * touch if nar else 24.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if nar else Control.SIZE_FILL
+	var val: Label = row.get_node("V")
+	val.clip_text = true
+	val.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
+	val.add_theme_font_size_override("font_size", ceili((13.0 if nar else 16.0) * touch))
 
 
 func _side_fill(it: Dictionary) -> void:
@@ -521,7 +535,7 @@ func _compact_content_width() -> float:
 
 # ---------- 카드: 제목 · 지금 상태(한두 줄) · 할 일 버튼 ----------
 func _narrow() -> bool:
-	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	return UISkin.small()
 
 func _card(head: String, body: String, buttons: Array, art: Texture2D = null, strip := Color(0, 0, 0, 0), facts := []) -> void:
 	if fr:
@@ -1265,7 +1279,52 @@ func _puppy_after_story(qid: String) -> void:
 	if q.is_empty() or GameState.quest_visible(q) != "" or GameState.quest_progress(q) >= int(q.amount): return
 	_puppy.call_deferred()
 
-## 아이콘 + 숫자 칩. 위험하면(돈 0·화물 가득·선체 40% 아래·선원 절반 아래·보급 20 아래) 붉게.
+## Shared status is informational; maintenance/trade actions live in their existing panels.
+func _status_segment(key: String, value: String, nar: bool) -> BoxContainer:
+	var holder := UISkin.header_counter(key, value, nar)
+	var row: BoxContainer = holder.get_node("Row")
+	holder.remove_child(row)
+	holder.queue_free()
+	if nar:
+		var stacked := VBoxContainer.new()
+		stacked.name = "Row"
+		stacked.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for child in row.get_children():
+			row.remove_child(child)
+			stacked.add_child(child)
+		row.queue_free()
+		row = stacked
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return row
+
+func _header_status(key: String, parts: Array, nar: bool) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var warn := false
+	var tips: PackedStringArray = []
+	for it in parts:
+		warn = warn or bool(it[2])
+		tips.append(L.t("CI_" + str(it[0]).to_upper()) + " · " + str(it[1]))
+	pc.set_meta("status_key", key)
+	pc.set_meta("warn", warn)
+	if parts.size() == 1:
+		pc.add_child(_status_segment(str(parts[0][0]), str(parts[0][1]), nar))
+	else:
+		var group := HBoxContainer.new()
+		group.name = "Row"
+		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for it in parts: group.add_child(_status_segment(str(it[0]), str(it[1]), nar))
+		pc.add_child(group)
+	pc.mouse_filter = Control.MOUSE_FILTER_STOP
+	pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	pc.tooltip_text = " · ".join(tips)
+	pc.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			pc.accept_event()
+			chip_info(key))
+	chips.add_child(pc)
+	chips.move_child(pc, chips.get_child_count() - 4)
+	return pc
+
 func _chips(items: Array) -> void:
 	for c in chips.get_children():
 		if c in [item_menu, settings_menu, close_btn]: continue
@@ -1273,43 +1332,17 @@ func _chips(items: Array) -> void:
 		c.queue_free()
 	var nar := _narrow()
 	chips.tooltip_text = header.text
-	var crew_warn := false
-	var crew_text := ""
+	var ship: Array = items.filter(func(it): return str(it[0]) in ["hull", "crew", "food"])
 	for it in items:
-		if it[0] == "crew":
-			crew_warn = bool(it[2])
-			crew_text = str(it[1])
-	for it in items:
-		if it[0] == "crew": continue # companion placement is in Story > People, crew count in ship status
 		var key: String = it[0]
-		var warn: bool = bool(it[2]) or (key == "hull" and crew_warn)
-		var value := str(it[1])
-		if key == "hull": value += " · " + crew_text
-		var pc := UISkin.header_counter(key, value, nar, warn)
-		pc.set_meta("status_key", key)
-		pc.set_meta("warn", warn)
-		var vl: Label = pc.get_node("Row/V")
-		if nar:
-			var old_row: HBoxContainer = pc.get_node("Row")
-			var new_row := VBoxContainer.new()
-			new_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			for child in old_row.get_children():
-				old_row.remove_child(child)
-				new_row.add_child(child)
-			pc.remove_child(old_row)
-			old_row.queue_free()
-			new_row.name = "Row"
-			pc.add_child(new_row)
+		if key in ["crew", "food"]: continue
+		var pc := _header_status("ship" if key == "hull" else key, ship if key == "hull" else [it], nar)
+		# Cargo is already visible on the trade page one; retain the shortcut on later pages.
+		if key == "crate": pc.visible = tab != "goods" or int(page.get("goods", 0)) > 0
 		if key == "coin":
+			var vl: Label = pc.get_node("Row/V")
 			if was_coins >= 0 and was_coins != GameState.coins: load("res://scripts/coin_fx.gd").change.call_deferred(vl, was_coins, GameState.coins, _commas, self)
 			was_coins = GameState.coins
-		pc.mouse_filter = Control.MOUSE_FILTER_STOP
-		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		pc.tooltip_text = L.t("CI_" + key.to_upper()) + " · " + str(it[1])
-		if key == "hull": pc.tooltip_text += " · " + L.t("CI_CREW") + " " + crew_text
-		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
-		chips.add_child(pc)
-		chips.move_child(pc, chips.get_child_count() - 4)
 	_layout_global_header()
 
 func _personal_items(character_mode := false, start_tab := "gear") -> Control:
@@ -1341,7 +1374,6 @@ func chip_info(k: String) -> void:
 		if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _board()
 		return
 	var GS = GameState
-	var sd: Dictionary = GS.ship_def()
 	var d: Dictionary = Saga.drama()
 	var fa: Array = []
 	var body := ""
@@ -1357,31 +1389,18 @@ func chip_info(k: String) -> void:
 				if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _personal_items(false, "shop_gear"))
 			btns.append(personal)
 		"crate":
-			fa = [["crate", "%d / %d" % [GS.cargo_used(), GS.cargo_cap()]]]
-			var carried: Array = []
-			for g in GS.cargo:
-				if int(GS.cargo[g]) <= 0: continue
-				carried.append(str(g))
-				fa.append([GoodIcon.texture3d(str(g), port_id, false), "%s ×%d" % [GS.good_name(str(g)), int(GS.cargo[g])]])
-			body = L.t("CARGO_EMPTY") if carried.is_empty() else L.t("CI_CARGO_SELL")
-			if not carried.is_empty():
-				var sell := UISkin.button(L.t("CI_CARGO_SELL"), "gold", Vector2(120, 58))
-				sell.pressed.connect(func():
-					tab = "goods"
-					sel_gid = str(carried[0])
-					qty = int(GS.cargo.get(sel_gid, 1))
-					page["goods"] = 0
-					refresh()
-					if _narrow() and fr: fr.show_pop(true))
-				btns.append(sell)
-		"food":
-			fa = [["food", "%d / %d" % [GS.supplies, GS.MAX_SUPPLIES], GS.supplies < 20], ["coin", _commas(GS.coins)]]
-			body = L.t("CI_SUPPLY_UNIT", {"cost": GS.svc_cost(GS.SUPPLY_COST)})
-			var unit: int = GS.svc_cost(GS.SUPPLY_COST)
-			var missing: int = GS.MAX_SUPPLIES - GS.supplies
-			var affordable := mini(mini(30, missing), int(floor(GS.coins / float(unit))))
-			btns.append(_chip_action("food", L.t("CI_SUPPLY_BUY", {"n": affordable, "cost": affordable * unit}), "gold", affordable > 0, func(): return GS.resupply_to(GS.supplies + affordable)))
-			btns.append(_chip_action("food", L.t("SVC_BTN_SUPMAX", {"cost": missing * unit}), "paper", missing > 0 and GS.coins >= missing * unit, func(): return GS.resupply("supplies")))
+			# The existing cargo bar lists every carried good and opens its trade detail.
+			page["goods"] = 0
+			_go_tab("goods")
+			fr.show_pop(false)
+			return
+		"ship", "hull", "food":
+			# One route, one repair/resupply implementation, including partial affordability.
+			page["yard"] = 0
+			picked["yard"] = L.t("CARD_MAINT")
+			_go_tab("yard")
+			if _narrow(): fr.show_pop(true)
+			return
 		"day":
 			fa = [["day", L.t("DAY_N", {"day": GS.day + 1})]]
 			if not d.is_empty() and not d.paid:
@@ -1389,29 +1408,9 @@ func chip_info(k: String) -> void:
 			var fest = load("res://scripts/festival.gd")
 			var nx: Array = fest.next(port_id)
 			body = str(fest.title(port_id, nx[1])) + "  D-%d" % int(nx[0]) if not nx.is_empty() else L.t("CI_DAY_NONE")
-		"hull":
-			fa = [["hull", "%d / %d" % [GS.hull, int(sd.get("hull", 100))], GS.hull * 10 < int(sd.get("hull", 100)) * 4], ["crew", "%d / %d" % [GS.crew, int(sd.get("crew", 20))], GS.crew * 2 < int(sd.get("crew", 20))], ["food", "%d / %d" % [GS.supplies, GS.MAX_SUPPLIES], GS.supplies < 20]]
-			body = L.t("CI_SHIP") + ("" if bool(GS.port(port_id).get("shipyard", false)) else "\n" + L.t("CARD_FIELD_REPAIR"))
-			var can_repair: bool = GS.hull < int(sd.get("hull", 100)) or GS.Fleet.st().ships.any(func(f): return int(f.hull) < int(GS.Fleet.ships()[f.id].hull))
-			btns.append(_chip_action("hull", L.t("SVC_BTN_REPAIR"), "gold", can_repair, func(): return GS.repair()))
 		_:
 			return
 	_side({"head": L.t("CI_" + k.to_upper()), "facts": fa, "body": body, "buttons": btns, "art": UISkin.icon(k)})
-
-## 기존 정비 명령을 한 번만 실행하고 그 상태창에서 결과와 현재 값을 보여 준다.
-func _chip_action(k: String, label: String, style: String, enabled: bool, action: Callable) -> Button:
-	var b := UISkin.button(label, style, Vector2(120, 58))
-	b.disabled = not enabled
-	b.pressed.connect(func():
-		if b.disabled: return
-		b.disabled = true
-		var lines: Array = action.call()
-		var result: Array = lines if not lines.is_empty() and lines[0] is Array else [lines]
-		refresh()
-		chip_info(k)
-		msg.text = "\n".join(result.filter(func(x): return x is Array and x.size() >= 2).map(func(x): return L.t(x[0], x[1]))))
-	return b
-
 
 ## 오른쪽 판(전화기는 팝업)에 아무 내용이나 펼친다
 func _side(it: Dictionary) -> void:
@@ -1566,6 +1565,11 @@ func _paginate() -> void:
 	if not late.is_empty(): page_n += 1
 	at = clampi(at, 0, page_n - 1)
 	page[tab] = at
+	# A page clamp after purchase/sale may reveal the existing cargo bar again.
+	if tab == "goods":
+		for pc in chips.get_children():
+			if str(pc.get_meta("status_key", "")) == "crate": pc.visible = at > 0
+		_layout_global_header()
 	var a := 0 if at == 0 else n0 + (at - 1) * n1
 	var show_: Array = tiles.slice(a, a + (n0 if at == 0 else n1)) if at < tile_pages else []
 	for c in late: c.visible = at == page_n - 1

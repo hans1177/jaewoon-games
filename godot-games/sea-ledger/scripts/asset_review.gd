@@ -82,6 +82,7 @@ var elapsed := 0.0
 var scale_ui := 1.0
 var compact_layout := false
 var preview_display_size := Vector2(800, 420)
+var bird_fit_cache := {}
 const CATEGORY_KEYS := ["all", "bird", "fish", "marine", "land_mammal", "land_domestic", "reptile_insect", "goods", "ships", "buildings", "other"]
 var browser_panel: VBoxContainer
 var viewer_panel: VBoxContainer
@@ -149,6 +150,63 @@ static func proven_prior_fish(id: String, path: String, proof: Dictionary) -> bo
 	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: return false
 	return ResourceLoader.exists(path, "PackedScene")
 
+# One versioned inspection-only eagle slot. The old row and model remain
+# authoritative; the new fixed path can only replace its catalog preview.
+# Source checkouts validate raw candidate bytes and the receipt where present.
+# Exports strip tools/* and imported raw GLBs, so rely on the packaged
+# publisher registry evidence plus the actual PackedScene in that case.
+static func _eagle_review_revision_path(doc: Dictionary, prior: Dictionary) -> String:
+	const PRIOR_MODEL := "b51028607c43c4eee92f7b06f730c4d210704c7ba52838b6febfbaab044f7f15"
+	const PRIOR_PROOF := "df346608465792063c5e0e3da19d0aa50b19db262a4ae23411eea8f61d18fade"
+	const SOURCE := "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612"
+	const MAKER := "7b50c6b92272f7f1e45e6772505b541be02d1ee3"
+	const ASSET := "am_bald_eagle_review_soaring_v1"
+	if prior.get("asset") != "am_bald_eagle_review" or prior.get("route") != "asset_only" or prior.get("status") != "ASSET_REGISTERED_REVIEW_HOLD": return ""
+	if prior.get("candidate_sha256") != PRIOR_MODEL or prior.get("source_sha256") != SOURCE or prior.get("registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not prior.get("visual_approval") is bool or prior.visual_approval or not prior.get("production_activation") is bool or prior.production_activation: return ""
+	var revisions: Variant = doc.get("review_revisions", {})
+	if not revisions is Dictionary: return ""
+	var revision: Variant = revisions.get("am_bald_eagle", {})
+	if not revision is Dictionary: return ""
+	if revision.get("revision") != "bald_eagle_soaring_v1" or revision.get("asset") != ASSET: return ""
+	if revision.get("route") != "asset_only_revision" or revision.get("status") != "REVIEW_REVISION_REGISTERED_HOLD": return ""
+	if revision.get("source_sha256") != SOURCE or revision.get("maker_git_blob") != MAKER: return ""
+	if revision.get("prior_candidate_sha256") != PRIOR_MODEL or revision.get("prior_registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not revision.get("visual_approval") is bool or revision.visual_approval or not revision.get("production_activation") is bool or revision.production_activation: return ""
+	if not valid_sha(revision.get("candidate_sha256")) or not valid_sha(revision.get("registration_proof_sha256")): return ""
+	if revision.candidate_sha256 == PRIOR_MODEL or revision.registration_proof_sha256 == PRIOR_PROOF: return ""
+	var path := "res://assets/vibe_review/" + ASSET + ".glb"
+	if not ResourceLoader.exists(path, "PackedScene"): return ""
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != revision.candidate_sha256: return ""
+	var receipt := "res://tools/registration_evidence/am_bald_eagle_revision_%s.json" % revision.registration_proof_sha256
+	if FileAccess.file_exists(receipt):
+		if FileAccess.get_sha256(receipt) != revision.registration_proof_sha256: return ""
+		var evidence: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+		if not _eagle_receipt_matches(evidence, revision): return ""
+	elif OS.has_feature("editor") and FileAccess.file_exists(path):
+		# A source checkout with the original file must also retain its proof.
+		# The export preset intentionally excludes tools/*.
+		return ""
+	return path
+
+
+static func _eagle_receipt_matches(evidence: Variant, revision: Dictionary) -> bool:
+	if not evidence is Dictionary or evidence.get("schema") != "sea-ledger-native-knowledge-registration-v1": return false
+	var commit := str(evidence.get("source_commit", ""))
+	if commit.length() != 40 or not commit.is_valid_hex_number(): return false
+	if not evidence.get("production_activation") is bool or evidence.production_activation: return false
+	var decision: Variant = evidence.get("decision", {})
+	var runtime: Variant = evidence.get("runtime_proof", {})
+	if not decision is Dictionary or not runtime is Dictionary: return false
+	if decision.get("status") != "ASSET_TECHNICAL_IMPORT_CANDIDATE_READY" or decision.get("id") != "am_bald_eagle": return false
+	for key in ["revision", "route", "source_sha256", "maker_git_blob", "prior_candidate_sha256", "prior_registration_proof_sha256", "candidate_sha256", "visual_approval", "production_activation"]:
+		if decision.get(key) != revision.get(key): return false
+	if runtime.get("candidate_sha256") != revision.candidate_sha256: return false
+	if runtime.get("engine_sha256") != "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd": return false
+	if runtime.get("actual_godot_load") != true or runtime.get("actual_consumer_route") != false or runtime.get("asset_review_inactive") != true: return false
+	return true
+
+
 static func catalog() -> Array[Dictionary]:
 	# Counts are canonical route entries, not unique biological species.
 	# A review model can exist without the separate hunting slot being active.
@@ -209,6 +267,9 @@ static func catalog() -> Array[Dictionary]:
 			var path := ("res://assets/vibe_review/" if held else "res://assets/animals/") + exact + ".glb"
 			if not ResourceLoader.exists(path, "PackedScene"): continue
 			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
+			if held and id == "am_bald_eagle":
+				var revision_path := _eagle_review_revision_path(doc, row)
+				if not revision_path.is_empty(): path = revision_path
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
 			# Exact native publisher records the canonical Life/card pairing.
@@ -810,9 +871,122 @@ func _select(id: String) -> void:
 				var length := player.get_animation(clip).length
 				if length <= 0.0: continue
 				sequence.append({"player": player, "clip": clip, "length": length})
+		if row.category == "bird": _bird_preview_fit(str(row.path))
 		if sequence.is_empty(): clip_label.text = word("clips")
 		else: _next_clip()
 		return
+
+# Bird silhouettes need a raised three-quarter view, not an edge-on front.
+# Fit once from the selected imported rig's mesh influence bounds and its own
+# authored clips. No mesh, animation resource, registry or per-frame skin bake.
+func _bird_preview_fit(path: String) -> void:
+	var camera: Camera3D = view.cam
+	var elevation := deg_to_rad(28.0)
+	var direction := Vector3(0, sin(elevation), cos(elevation))
+	var distance := camera.position.length()
+	# The vertical FOV remains the user's zoom control; reserve a small margin
+	# and fit for the compact viewport; enlarged is wider. When selecting
+	# inside the enlarged screen or before layout, use a square safe fallback.
+	var slope := tan(deg_to_rad(camera.fov * 0.5)) * 0.90
+	var aspect := 1.0
+	if not enlarged and preview.size.y > 0.0 and preview.size.x > 0.0:
+		aspect = minf(1.6, preview.size.x / preview.size.y * 0.94)
+	# Round down, never wider, to share fits across small layout differences.
+	aspect = maxf(0.25, floorf(aspect * 20.0) / 20.0)
+	var cache_key := "%s|%.2f" % [path, aspect]
+	var cached: Dictionary = bird_fit_cache.get(cache_key, {})
+	if not cached.is_empty() and cached.distances.size() == sequence.size():
+		for i in sequence.size(): sequence[i]["review_distance"] = cached.distances[i]
+		_bird_camera_pose(camera, direction, float(cached.distance), float(cached.farthest))
+		return
+	var rig_boxes: Array[Dictionary] = []
+	var floor_points: Array[Vector3] = []
+	for child in view.holder.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		if mesh.mesh == null: continue
+		var rig := mesh.get_node_or_null(mesh.skeleton) as Skeleton3D
+		if rig == null or mesh.skin == null:
+			for corner in 8:
+				floor_points.append(view.holder.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb().get_endpoint(corner))
+			continue
+		var boxes := {}
+		for surface in mesh.mesh.get_surface_count():
+			var arrays := mesh.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			if vertices.is_empty() or arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null: continue
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var stride := int(bones.size() / vertices.size())
+			if stride <= 0 or weights.size() != bones.size(): continue
+			for i in vertices.size():
+				for j in stride:
+					var at := i * stride + j
+					if weights[at] <= 0.0: continue
+					var bind := bones[at]
+					if bind < 0 or bind >= mesh.skin.get_bind_count(): continue
+					var bone := mesh.skin.get_bind_bone(bind)
+					if bone < 0: bone = rig.find_bone(mesh.skin.get_bind_name(bind))
+					if bone < 0 or bone >= rig.get_bone_count(): continue
+					var point := mesh.skin.get_bind_pose(bind) * vertices[i]
+					boxes[bone] = (boxes[bone] as AABB).expand(point) if boxes.has(bone) else AABB(point, Vector3.ZERO)
+		if not boxes.is_empty(): rig_boxes.append({"rig": rig, "boxes": boxes})
+	for point in floor_points:
+		distance = maxf(distance, _bird_fit_distance(point, elevation, slope, aspect))
+	# Each skin-weighted vertex lies inside the convex hull of its bone
+	# influences. Test the small bone boxes, not every vertex at each pose.
+	distance = maxf(distance, _bird_pose_distance(rig_boxes, elevation, slope, aspect))
+	# Keep each clip's framing steady; idle need not be as distant as flight.
+	var farthest := distance
+	var distances := PackedFloat32Array()
+	for entry in sequence:
+		var clip_distance := distance
+		var player: AnimationPlayer = entry.player
+		player.play(entry.clip)
+		for sample in 13:
+			player.seek(float(entry.length) * sample / 12.0, true)
+			clip_distance = maxf(clip_distance, _bird_pose_distance(rig_boxes, elevation, slope, aspect))
+		player.stop()
+		entry["review_distance"] = clip_distance
+		distances.append(clip_distance)
+		farthest = maxf(farthest, clip_distance)
+	bird_fit_cache[cache_key] = {"distance": distance, "farthest": farthest, "distances": distances}
+	_bird_camera_pose(camera, direction, distance, farthest)
+
+
+func _bird_camera_pose(camera: Camera3D, direction: Vector3, distance: float, farthest: float) -> void:
+	# Initial yaw is applied immediately, including reduced-motion mode.
+	# Existing drag rotation, auto spin and zoom buttons are unchanged.
+	view.yaw = deg_to_rad(36.0)
+	view.holder.rotation.y = view.yaw
+	camera.transform = Transform3D(Basis(), direction * distance).looking_at(Vector3.ZERO, Vector3.UP)
+	camera.far = maxf(camera.far, farthest * 4.0)
+
+
+func _bird_pose_distance(rig_boxes: Array[Dictionary], elevation: float, slope: float, aspect: float) -> float:
+	var required := 0.0
+	for entry in rig_boxes:
+		var rig: Skeleton3D = entry.rig
+		rig.force_update_all_bone_transforms()
+		var relative: Transform3D = view.holder.global_transform.affine_inverse() * rig.global_transform
+		for bone in entry.boxes:
+			var box: AABB = entry.boxes[bone]
+			var pose: Transform3D = relative * rig.get_bone_global_pose(bone)
+			for corner in 8:
+				required = maxf(required, _bird_fit_distance(pose * box.get_endpoint(corner), elevation, slope, aspect))
+	return required
+
+
+func _bird_fit_distance(point: Vector3, elevation: float, slope: float, aspect: float) -> float:
+	# Maximum perspective fit over all horizontal rotations; no selected pose
+	# or user drag can accidentally set the default camera to a narrow side.
+	var radial := Vector2(point.x, point.z).length()
+	var e_sin := sin(elevation)
+	var e_cos := cos(elevation)
+	var upper := radial * absf(e_cos - e_sin / slope) + point.y * (e_sin + e_cos / slope)
+	var lower := radial * absf(e_cos + e_sin / slope) + point.y * (e_sin - e_cos / slope)
+	var horizontal := radial * sqrt(e_cos * e_cos + 1.0 / pow(slope * aspect, 2.0)) + point.y * e_sin
+	return maxf(horizontal, maxf(upper, lower))
+
 
 func _next_clip() -> void:
 	if sequence.is_empty(): return
@@ -822,6 +996,9 @@ func _next_clip() -> void:
 	clip_index = (clip_index + 1) % sequence.size()
 	var entry: Dictionary = sequence[clip_index]
 	var player: AnimationPlayer = entry.player
+	# Reframe only at clip changes. Preserve the user's yaw and FOV zoom.
+	if entry.has("review_distance") and is_instance_valid(view) and view.cam:
+		view.cam.position = view.cam.position.normalized() * float(entry.review_distance)
 	player.play(entry.clip)
 	player.seek(0.0, true)
 	elapsed = 0.0

@@ -1,9 +1,10 @@
 extends Node
-## Existing imported Godot meshes: reversible one-pass cartoon light response.
+## Existing imported Godot meshes: reversible one-pass painted palette and light response.
 ## Never mutate a source material/GLB, rig, mesh, or shared override in place.
 ## Custom shaders (skin, cloth, sea, terrain), sky and effects stay unchanged.
 const GROUP := "mare_toon_material_controller"
 const CACHE_CAP := 256
+const PAINT_SHADER = preload("res://shaders/mare_imported_toon.gdshader")
 # Shared clean cartoon material profile for all existing imported assets.
 # Exact textures and geometry remain authoritative. Custom shader families
 # (cloth, skin, water, terrain) retain their own existing art-style controls.
@@ -19,6 +20,7 @@ const STYLE_PROFILE := {
 var enabled := false
 var records := {}
 var variants := {}
+var shaders := {}   # at most 3 culls x 3 linear filters x 2 repeat modes
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -73,7 +75,7 @@ static func _source_path(node: MeshInstance3D) -> String:
 
 static func style_profile(path: String) -> String:
 	if path.begins_with("res://assets/people/"): return "people"
-	if path.begins_with("res://assets/animals/"): return "animal"
+	if path.begins_with("res://assets/animals/") or path.begins_with("res://assets/beasts/") or path.begins_with("res://assets/ogres/") or path.begins_with("res://assets/seabeasts/"): return "animal"
 	if path.begins_with("res://assets/vibe_review/"):
 		var file := path.get_file()
 		if file.begins_with("good_"): return "goods"
@@ -81,7 +83,7 @@ static func style_profile(path: String) -> String:
 	if path.begins_with("res://assets/goods3d") or path.begins_with("res://assets/goods/"): return "goods"
 	if path.begins_with("res://assets/ships/") or path.begins_with("res://assets/ship/"): return "ship"
 	if path.begins_with("res://assets/city/") or path.begins_with("res://assets/ports/") or path.begins_with("res://assets/buildings/") or path.begins_with("res://assets/interiors/"): return "architecture"
-	if path.begins_with("res://assets/env/") or path.begins_with("res://assets/terrain/"): return "environment"
+	if path.begins_with("res://assets/env/") or path.begins_with("res://assets/terrain/") or path.begins_with("res://assets/wild/"): return "environment"
 	return "default"
 
 static func _eligible(material: Material) -> bool:
@@ -92,15 +94,77 @@ static func _eligible(material: Material) -> bool:
 		and m.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH]
 		and not m.emission_enabled and not m.refraction_enabled)
 
-func _variant(source: BaseMaterial3D, profile: String) -> BaseMaterial3D:
+# The custom shader represents the simple, opaque GLTF material path only.
+# Everything else keeps the previous safe local BaseMaterial3D duplicate.
+# In particular no alpha-scissor/hash, triplanar, packed ORM, special depth,
+# emission, roughness/AO texture, or custom ShaderMaterial is replaced.
+static func _paintable(m: BaseMaterial3D) -> bool:
+	return (m is StandardMaterial3D and m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
+		and m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		and m.blend_mode == BaseMaterial3D.BLEND_MODE_MIX and m.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		and not m.no_depth_test and not m.disable_ambient_light and not m.disable_fog
+		and not m.disable_receive_shadows and not m.shadow_to_opacity
+		and not m.albedo_texture_force_srgb and not m.albedo_texture_msdf
+		and m.metallic <= 0.05 and m.metallic_texture == null and m.roughness_texture == null
+		and not m.emission_enabled and (not m.normal_enabled or m.normal_texture != null)
+		and not m.rim_enabled and not m.clearcoat_enabled and not m.anisotropy_enabled
+		and not m.ao_enabled and not m.heightmap_enabled and not m.subsurf_scatter_enabled
+		and not m.subsurf_scatter_transmittance_enabled and not m.backlight_enabled and not m.refraction_enabled
+		and not m.detail_enabled and not m.uv1_triplanar and not m.uv2_triplanar
+		and not m.grow and not m.fixed_size and not m.use_point_size and not m.use_particle_trails
+		and not m.proximity_fade_enabled and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_DISABLED
+		and m.texture_filter in [BaseMaterial3D.TEXTURE_FILTER_LINEAR, BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC])
+
+func _paint_shader(source: BaseMaterial3D) -> Shader:
+	# Compile a bounded set of literal shader variants preserving the source's
+	# cull, filter and wrap settings. No per-object shader compilation or
+	# shader-string generation from asset data.
+	var key := "%s:%s:%s" % [source.cull_mode, source.texture_filter, source.texture_repeat]
+	if not shaders.has(key):
+		var cull: String = ["cull_back", "cull_front", "cull_disabled"][source.cull_mode]
+		var filter: String = {
+			BaseMaterial3D.TEXTURE_FILTER_LINEAR: "filter_linear",
+			BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS: "filter_linear_mipmap",
+			BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC: "filter_linear_mipmap_anisotropic",
+		}[source.texture_filter]
+		var repeat := "repeat_enable" if source.texture_repeat else "repeat_disable"
+		var shader := Shader.new()
+		shader.code = PAINT_SHADER.code.replace("cull_back", cull).replace("filter_linear_mipmap", filter).replace("repeat_disable", repeat)
+		shaders[key] = shader
+	return shaders[key]
+
+func _paint_variant(source: BaseMaterial3D, profile: String, params: Array) -> ShaderMaterial:
+	var styled := ShaderMaterial.new()
+	styled.shader = _paint_shader(source)
+	styled.render_priority = source.render_priority
+	styled.set_shader_parameter("source_albedo", source.albedo_texture)
+	styled.set_shader_parameter("source_tint", source.albedo_color)
+	styled.set_shader_parameter("use_vertex_color", source.vertex_color_use_as_albedo)
+	styled.set_shader_parameter("srgb_vertex_color", source.vertex_color_is_srgb)
+	styled.set_shader_parameter("uv_scale", Vector2(source.uv1_scale.x, source.uv1_scale.y))
+	styled.set_shader_parameter("uv_offset", Vector2(source.uv1_offset.x, source.uv1_offset.y))
+	styled.set_shader_parameter("has_normal", source.normal_enabled)
+	styled.set_shader_parameter("source_normal", source.normal_texture)
+	styled.set_shader_parameter("normal_strength", source.normal_scale * float(params[0]))
+	styled.set_shader_parameter("surface_roughness", clampf(lerpf(source.roughness, float(params[2]), 0.60), 0.34, 0.86))
+	styled.set_shader_parameter("surface_metallic", source.metallic)
+	styled.set_shader_parameter("paint_chroma", float(params[1]) * 1.18)
+	styled.set_shader_parameter("paint_strength", 0.78 if profile == "animal" else 0.72)
+	return styled
+
+func _variant(source: BaseMaterial3D, profile: String) -> Material:
 	var id := str(source.get_instance_id()) + ":" + profile
 	var params: Array = STYLE_PROFILE.get(profile, STYLE_PROFILE.default)
 	if variants.has(id):
 		var entry: Dictionary = variants[id]
 		if entry.source.get_ref() == source: return entry.style
 		variants.erase(id)
-	# Shallow duplication retains exact texture maps and alpha/vertex color
-	# settings; only the material's light response changes.
+	if _paintable(source):
+		var painted := _paint_variant(source, profile, params)
+		_remember(id, source, painted)
+		return painted
+	# Unsupported families keep the prior non-destructive built-in diffuse toon
+	# response, with their exact texture/alpha/vertex settings unchanged.
 	var styled := source.duplicate(false) as BaseMaterial3D
 	styled.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	styled.specular_mode = BaseMaterial3D.SPECULAR_TOON if source.metallic >= float(params[3]) else BaseMaterial3D.SPECULAR_DISABLED
@@ -111,12 +175,15 @@ func _variant(source: BaseMaterial3D, profile: String) -> BaseMaterial3D:
 	styled.albedo_color = Color(clampf(lum + (c.r - lum) * float(params[1]), 0.0, 1.0),
 		clampf(lum + (c.g - lum) * float(params[1]), 0.0, 1.0),
 		clampf(lum + (c.b - lum) * float(params[1]), 0.0, 1.0), c.a)
+	_remember(id, source, styled)
+	return styled
+
+func _remember(id: String, source: BaseMaterial3D, styled: Material) -> void:
 	# Bound retained variants across repeated port/scene changes. Existing
 	# applied instances keep their own resource reference if cache is evicted.
 	if variants.size() >= CACHE_CAP:
 		variants.erase(variants.keys()[0])
 	variants[id] = {"source": weakref(source), "style": styled}
-	return styled
 
 func _apply(node: MeshInstance3D) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree(): return

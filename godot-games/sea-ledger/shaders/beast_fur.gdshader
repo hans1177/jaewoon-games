@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 짐승 털: 같은 몸을 조금씩 부풀려 여러 겹 그린다. 털 한 올의 자리는 쉬는 자세의 위치(UV·UV2.x)로 정해 움직여도 미끄러지지 않는다.
 // UV2.y = 털 길이(m), TANGENT = 결 방향, COLOR = 털색
 uniform float shell = 0.0;      // 0 살갗 … 1 털끝
@@ -79,10 +80,11 @@ void fragment() {
 	float deep = mix(mix(0.52, 0.72, skin_k), 1.10, pow(shell, 0.8)) * mix(1.0, 0.62 + 0.38, step(len, 0.006));
 	if (len < 0.006) deep = mix(0.85, 1.05, shell);
 	c *= mix(deep * (0.88 + 0.24 * r) * (0.80 + 0.40 * clump), 0.95, wet_eye);
-	ALBEDO = mix(c, c * 0.5, wet);
-	ROUGHNESS = mix(0.78, 0.35, wet);
+	vec3 original_fur = mix(c, c * 0.5, wet);
+	ALBEDO = mix(mare_toon_color(original_fur, 1.10, abs(dot(NORMAL, VIEW))), original_fur, wet_eye);
+	ROUGHNESS = mix(mix(0.78, 0.35, wet), 0.82, mare_visual_toon * 0.65);
 	ROUGHNESS = mix(ROUGHNESS, 0.06, wet_eye);
-	SPECULAR = mix(0.22, 0.75, wet_eye);
+	SPECULAR = mix(mix(0.22, 0.14, mare_visual_toon), 0.75, wet_eye);
 	RIM = 0.25 * shell;
 	RIM_TINT = 0.7;
 	EMISSION = aura * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0) * (0.4 + shell);

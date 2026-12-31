@@ -35,6 +35,9 @@ def identity(job,jobpath,source_commit):
   or r.get("reference_origin")!="generated_original"):
   raise ValueError("exact raptor source identity refused")
  files={f:shared.committed(f,source_commit) for f in RECIPE}
+ if s=="bald_eagle":
+  from birds import raptor_review_revision as revision
+  files[revision.HELPER]=shared.committed(revision.HELPER,source_commit)
  life=native.read_json(GAME/"data/life.json");files["data/life.json"]=shared.committed("data/life.json",source_commit)
  slot=life.get("species",{}).get(s)
  if slot is not None:
@@ -73,7 +76,11 @@ def produce(ref,stage,s):
  for lod in ("pc","mobile"):
   r=producer.produce(ref,GAME/PROFILE_PATH,s,stage/lod,lod);path=stage/lod/r["file"];m=native.check_bird_file(path,r["sha256"],lod)
   if m["measured_issues"] or m["joints"]!=39 or len(m["clips"])!=10:raise ValueError("raptor candidate measured issues")
-  rows.append({"lod":lod,"candidate":lod+"/"+r["file"],"sha256":r["sha256"],"receipt":lod+"/receipt.json","receipt_sha256":sha(stage/lod/"receipt.json"),"native":native_check(exe,stage,path,lod,m["joints"])})
+  if s=="bald_eagle":
+   from birds import raptor_review_revision as revision
+   measured=revision.cleanup_native_check(exe,stage,path,lod,(GAME/PROBE).read_bytes())
+  else:measured=native_check(exe,stage,path,lod,m["joints"])
+  rows.append({"lod":lod,"candidate":lod+"/"+r["file"],"sha256":r["sha256"],"receipt":lod+"/receipt.json","receipt_sha256":sha(stage/lod/"receipt.json"),"native":measured})
  manifest={"schema":"sea-ledger-raptor-stage-v1","species":s,"source_sha256":sha(ref),"profile_sha256":sha(GAME/PROFILE_PATH),"native_runner_sha256":native.TURKEY_TARGET43_SHA if exe else None,"rows":rows,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False,"retry_same_identity":False,"reason":"SOURCE_CREATIVE_INFERENCE; concealed joints, projected underside, wing gaps and actual native visuals not approved"}
  (stage/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 def run(job,jobpath,out,report,key,timeout):
