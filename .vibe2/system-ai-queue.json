@@ -462975,14 +462975,77 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T02:59:58.377Z",
       "updatedAt": "2026-12-31T02:59:58.377Z"
+    },
+    {
+      "id": "sys-qa-source-sync-09864e69e877e1264e4b4989",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/avatar_customization_panel.gd",
+        "godot-games/sea-ledger/scripts/human.gd",
+        "godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "godot-games/sea-ledger/scripts/mare_toon_materials.gd",
+        "godot-games/sea-ledger/scripts/menu_frame.gd",
+        "godot-games/sea-ledger/scripts/ui_skin.gd",
+        "godot-games/sea-ledger/tools/birds/hummingbird_family_source.py",
+        "godot-games/sea-ledger/tools/birds/hummingbird_family_stage.py",
+        "godot-games/sea-ledger/tools/birds/hummingbird_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/green_turtle_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/green_turtle_family.py",
+        "godot-games/sea-ledger/tools/fish/green_turtle_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "godot-games/sea-ledger/tools/people/merchant_baker.py",
+        "godot-games/sea-ledger/tools/vibe_concept_outfit_queue.py",
+        "godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:aa74607facb44dfa54ad7fd6035da63ab3b1667c",
+        "qa-auto-source-head:541a8b1b652d0fddbbd8589f07566dee42149753",
+        "qa-auto-source-blob:6a03e88116614b6f49e06dc8448ff70212036f8d:godot-games/sea-ledger/scripts/avatar_customization_panel.gd",
+        "qa-auto-source-blob:cd57c0313f7fae74ee3b59a58f1665c88b47dc8c:godot-games/sea-ledger/scripts/human.gd",
+        "qa-auto-source-blob:a719729390724c68b202120307bc078103b9c3a3:godot-games/sea-ledger/scripts/ledger_ui.gd",
+        "qa-auto-source-blob:ac9ce321eaea7d59983b755c9030ff1dd30696c2:godot-games/sea-ledger/scripts/mare_toon_materials.gd",
+        "qa-auto-source-blob:30696a649b3914464ff37eb6e4d5ea501f70d6c5:godot-games/sea-ledger/scripts/menu_frame.gd",
+        "qa-auto-source-blob:4c1c70f9d5968ccd411c5eac56c745bbfd0cbac5:godot-games/sea-ledger/scripts/ui_skin.gd",
+        "qa-auto-source-blob:1fc59b7ebee545395f77e09f00bb4aea82205aa9:godot-games/sea-ledger/tools/birds/hummingbird_family_source.py",
+        "qa-auto-source-blob:ffe065a61e1221e62fe79b717845add68e74f29a:godot-games/sea-ledger/tools/birds/hummingbird_family_stage.py",
+        "qa-auto-source-blob:c4e19b62db0840e6130297148939c877ccf41c3f:godot-games/sea-ledger/tools/birds/hummingbird_motion_probe.gd",
+        "qa-auto-source-blob:9c0d1180dda2b8c92a2becaa687e35eef7b30f23:godot-games/sea-ledger/tools/fish/green_turtle_family_stage.py",
+        "qa-auto-source-blob:5ebde39e83ebe1f85ad187cc91631a70773fd897:godot-games/sea-ledger/tools/fish/green_turtle_family.py",
+        "qa-auto-source-blob:b6e3ae584e4775b2fc68332e6afe22875b839b98:godot-games/sea-ledger/tools/fish/green_turtle_motion_probe.gd",
+        "qa-auto-source-blob:2debe119806e5e01346d3d39c5a0b23176a10d59:godot-games/sea-ledger/tools/fish/vibe_asset_only_registration.py",
+        "qa-auto-source-blob:b2b31eb0997f6eab7ff6ba26fde62432a0de1d11:godot-games/sea-ledger/tools/people/merchant_baker.py",
+        "qa-auto-source-blob:b267197f3478f8283d40a9653061d974c142a6d2:godot-games/sea-ledger/tools/vibe_concept_outfit_queue.py",
+        "qa-auto-source-blob:2d24a75f6ab6e5844911870c0fd49b66ed41b14c:godot-games/sea-ledger/tools/vibe_native_batch.py",
+        "qa-auto-source-blob:5c02dbae5f6e67aeb1dd1a9be2363d1aadaff451:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51499278056",
-      "head": "39857c3f220dbe1fd96437d72a2ac70ae6113c85",
-      "createdAt": "2026-12-24T03:19:09.000Z"
-    },
     {
       "runId": "51500424046",
       "head": "8de16009a6a48a6a5203469e5c2dc1efe502ef35",
@@ -466019,9 +466082,19 @@
       "createdAt": "2026-12-31T01:47:13.000Z"
     },
     {
+      "runId": "52882672449",
+      "head": "54b212b1e26054f269cde74a16d10a84c732f1bf",
+      "createdAt": "2026-12-31T01:58:31.000Z"
+    },
+    {
       "runId": "52887155181",
       "head": "c5c67cafe8bfbce3652c01142eb7367f4ea51d99",
       "createdAt": "2026-12-31T02:33:20.000Z"
+    },
+    {
+      "runId": "52892690856",
+      "head": "541a8b1b652d0fddbbd8589f07566dee42149753",
+      "createdAt": "2026-12-31T03:17:24.000Z"
     }
   ]
 }
