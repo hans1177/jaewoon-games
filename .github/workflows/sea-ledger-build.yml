@@ -67,6 +67,7 @@ on:
       - '!godot-games/sea-ledger/tools/char_sheet_score.py'
       - '!godot-games/sea-ledger/tools/turkey_intake.py'
       - '!godot-games/sea-ledger/tools/char_handoff.py'
+      - '!godot-games/sea-ledger/tools/art_release_store.py'
       - '!godot-games/sea-ledger/tools/char_vision_setup.sh'
       - '!godot-games/sea-ledger/tools/creature_art.json'
       - '!godot-games/sea-ledger/tools/interiors/VIBE_INTERIOR_ADAPTER.md'
@@ -1435,14 +1436,12 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           echo "VIBE_JOB_STARTED_UNIX=$(date +%s)" >> "$GITHUB_ENV"
           mkdir -p concepts
-          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-concepts" --jq '.id' > concepts/tag 2> concepts/error; then
-            grep -q 'HTTP 404' concepts/error || exit 1
-            : > concepts/tag
-          fi
+          python3 "$PROJ/tools/art_release_store.py" inventory --repo "$GITHUB_REPOSITORY" > concepts/release-assets.jsonl
+          : > concepts/tag
+          if [ -s concepts/release-assets.jsonl ]; then echo inventory > concepts/tag; fi
           : > concepts/ready.txt
           : > concepts/hold.txt
           if [ -s concepts/tag ]; then
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat concepts/tag)/assets?per_page=100" --jq '.[] | {name,id,size,digest,state}' > concepts/release-assets.jsonl
             jq -r '.name' concepts/release-assets.jsonl |
               sed -nE 's/^r[0-9]+_(cr_[a-z0-9_]+)\.png$/\1/p' | sed '/^cr_an_turkey$/d' > concepts/ready.txt
             ordinary_state=$(env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/char_handoff.py" --ordinary-ready --assets concepts/release-assets.jsonl)
@@ -1633,14 +1632,12 @@ jobs:
           pathlib.Path(sys.argv[1], "meta.json").write_text(json.dumps(
               [row for row in rows if row.get("id") in accepted], ensure_ascii=False, indent=1))
           PY
-          tag=sea-ledger-concepts
-          gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)" --notes "캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."
           title="[캐릭터 디자인부] 문화권 의상 시트"; [ "$ART_CFG" = goods_art.json ] && title="[교역품 원화부] 유화풍 새 원화"; [ "$ART_CFG" = creature_art.json ] && title="[괴물 디자인부] 괴물·들짐승 참고 시트"; [ "$ART_CFG" = humanoid_art.json ] && title="[괴물 디자인부] 사람형 괴물 정면 시트"; [ "$ART_CFG" = sea_art.json ] && title="[괴물 디자인부] 바다 전설 괴수 시트"
           body="## $title · 빌드 ${GITHUB_RUN_NUMBER}"$'\n'"무료 공개 모델 Z-Image Turbo(Apache 2.0) + Qwen3-4B, 빌드 서버 CPU · 노출 검사(Gemma 3 4B) 통과분만 · **게임 미연결, 오너 눈검수 전**"$'\n'
           for f in "${kept[@]}"; do
             name="r${GITHUB_RUN_NUMBER}_$f"
             if [ "$VIBE_AUTO" = 1 ] && { [ "$f" = cr_an_leopard.png ] || [ "$f" = cr_an_turkey.png ]; }; then continue; fi
-            gh release upload "$tag" "$passed_dir/$name" --repo "$GITHUB_REPOSITORY" --clobber
+            tag=$(python3 "$PROJ/tools/art_release_store.py" publish --repo "$GITHUB_REPOSITORY" "$passed_dir/$name")
             body="$body"$'\n'"### ${f%.png}"$'\n'"![${f%.png}](https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name)"$'\n'
           done
           if [ "$VIBE_AUTO" = 1 ]; then exit 0; fi
