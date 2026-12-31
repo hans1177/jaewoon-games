@@ -6,6 +6,7 @@ signal finished(result: Dictionary)
 const Net = preload("res://scripts/net_cloth.gd")
 const FishObservation = preload("res://scripts/fish_observation.gd")
 const NetFeedback = preload("res://scripts/net_haul_feedback.gd")
+const NetDial = preload("res://scripts/net_control_visual.gd")
 const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_sardine_original", "대구": "zoo_cod_original", "고등어": "zoo_mackerel_original", "연어": "zoo_salmon_original", "참치": "zoo_tuna_original", "가다랑어": "zoo_skipjack_original", "만새기": "zoo_mahi_original", "도미": "zoo_seabream_original", "농어": "zoo_seabass_original", "조기": "zoo_croaker_original"}
 const HAUL := 3.3
 const Pad = preload("res://scripts/play_pad.gd")
@@ -138,6 +139,7 @@ func open(r: Dictionary) -> void:
 	pad.look_drag = false
 	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
 	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
+	_net_dial_update()
 	pad.down.connect(func(id):
 		if is_instance_valid(net_result): return
 		if _observe_mode:
@@ -888,6 +890,14 @@ func _haul(d: float) -> void:
 func _zone() -> float:
 	return 0.5 + 0.16 * sin(t * 1.1)
 
+func _net_dial_update() -> void:
+	if not is_instance_valid(pad) or pad.keys.is_empty(): return
+	if spear or _observe_mode or not phase in ["aim", "fly", "haul"]:
+		pad.keys[0].erase("net_dial")
+		return
+	var fly: float = 1.0 if net.phase == "sink" else float(net.t) / 0.9
+	pad.keys[0]["net_dial"] = NetDial.state(phase, prog, tension, _zone(), fly, not cur.is_empty(), t, chase_reduced)
+
 
 func _process(d: float) -> void:
 	# This is a reading pause, not gameplay time. No timer, catch, or progress
@@ -941,6 +951,7 @@ func _process(d: float) -> void:
 	if is_instance_valid(net_result): return
 	if left <= 0.0 and phase == "aim":
 		_finish()
+	_net_dial_update()
 	hud.queue_redraw()
 
 
