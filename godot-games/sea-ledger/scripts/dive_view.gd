@@ -24,6 +24,14 @@ const WORD := {
 	"caught": ["물고기 포획", "Fish caught", "魚を捕獲", "捕获鱼类"],
 	"ended": ["잠수 종료 · 미정산", "Dive ended · no reward", "潜水終了・報酬なし", "潜水结束 · 无奖励"],
 	"return": ["수면 복귀 · 정산 완료", "Surfaced · settled", "浮上・精算完了", "返回水面 · 已结算"],
+	"no_session": ["잠수할 수 없는 상태입니다.", "Dive unavailable.", "潜水できない状態です。", "当前无法潜水。"],
+	"timeout": ["숨 게이지 소진 · 이번 획득분 미정산", "Breath gauge expired · no cargo settled", "息ゲージ切れ・今回の取得分は未精算", "气息耗尽 · 本次收获未结算"],
+	"cancelled": ["중도 종료 · 이번 획득분 미정산", "Dive cancelled · no cargo settled", "途中終了・今回の取得分は未精算", "中途退出 · 本次收获未结算"],
+	"invalid": ["잠수 장소 또는 날짜 변경 · 미정산", "Dive location or day changed · unsettled", "場所または日付変更・未精算", "潜水地点或日期改变 · 未结算"],
+	"none": ["적재한 어획·진주 없음", "No fish or pearl stored", "魚・真珠の積載なし", "没有鱼或珍珠入舱"],
+	"report": ["학자 보고 대기", "Awaiting scholar report", "学者への報告待ち", "等待学者报告"],
+	"known": ["이미 보고한 관찰 지식", "Observation already reported", "報告済みの観察知識", "已报告的观察知识"],
+	"blocked": ["관찰 보고에 선행 지식 필요", "Observation needs prior knowledge", "観察報告に前提知識が必要", "观察报告需要前置知识"],
 	"locked": ["무스카트 · 모험 Lv.3 · 조업 기회 공유", "Muscat · Adventure Lv.3 · shares fishing allowance", "マスカット・冒険Lv.3・漁業回数共用", "马斯喀特 · 冒险Lv.3 · 共用捕鱼次数"],
 }
 var vp: SubViewport
@@ -46,6 +54,10 @@ var collected := false
 var caught := false
 var p := Vector2.ZERO
 var t := 0.0
+var result_panel: PanelContainer
+var result_button: Button
+var result_out := {}
+var result_sent := false
 
 static func word(id: String) -> String:
 	var i := ["ko", "en", "ja", "zh_CN"].find(L.lang)
@@ -58,7 +70,7 @@ func open() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	if not available() or not GameState.Life._day_use("catch", int(GameState.Life.data().fish.per_day)):
-		call_deferred("_finish", false)
+		call_deferred("_finish", false, "no_session")
 		return
 	started_day = GameState.day
 	open_session = true
@@ -114,7 +126,7 @@ func open() -> void:
 	fish = _model(FISH, 1.4)
 	pearl = _model(PEARL, 0.72)
 	if fish == null or pearl == null:
-		_finish(false)
+		_finish(false, "no_session")
 		return
 	stage.add_child(fish)
 	stage.add_child(pearl)
@@ -197,12 +209,12 @@ func _model(path: String, width: float) -> Node3D:
 func _process(d: float) -> void:
 	if not open_session or not is_instance_valid(pad): return
 	if GameState.day != started_day or GameState.port_id != PORT:
-		_finish(false)
+		_finish(false, "invalid")
 		return
 	elapsed += d
 	t += d
 	if elapsed >= LIMIT:
-		_finish(false)
+		_finish(false, "timeout")
 		return
 	p += Vector2(pad.move.x,-pad.move.y) * d * 4.0
 	p = p.clamp(Vector2(-10,-7),Vector2(10,7))
@@ -245,7 +257,7 @@ func _action(id: String) -> void:
 		hint.text = word("near")
 	_refresh()
 
-func _finish(surfaced: bool) -> void:
+func _finish(surfaced: bool, reason := "") -> void:
 	if ended: return
 	ended = true
 	var out := {"goods": {}, "lost": 0, "fresh": [], "pending": [], "n": 0}
@@ -258,6 +270,9 @@ func _finish(surfaced: bool) -> void:
 				if GameState.Life.FishKnowledge.card_for("만새기",GameState.Life.here()) == id and not Knowledge.node(id).is_empty() and GameState.card_block(id).is_empty():
 					if GameState.grant_card(id,"fish_observation",msgs): out.fresh.append(id)
 					if GameState.discovered.has(id) and GameState.reported.get(id) != true: out.pending.append(id)
+					out["dive_observation"] = "known" if GameState.reported.get(id) == true else ("report" if out.pending.has(id) else "blocked")
+				else:
+					out["dive_observation"] = "blocked"
 			for item in [["pearls",collected],["fish",caught]]:
 				if not item[1]: continue
 				var good: String = item[0]
@@ -273,7 +288,75 @@ func _finish(surfaced: bool) -> void:
 			GameState.save_game()
 			out["msgs"] = msgs
 			out["dive_summary"] = word("return") + " · " + GameState.good_name("pearls") + " ×" + str(out.goods.get("pearls",0)) + " · " + Feedback.species("만새기") + " ×" + str(out.goods.get("fish",0))
-		else: out["dive_summary"] = word("ended")
+
+			out["dive_settled"] = true
+		else:
+			if reason.is_empty(): reason = "invalid" if GameState.port_id != PORT or GameState.day != started_day else ("timeout" if elapsed >= LIMIT else "cancelled")
+	if not out.get("dive_settled", false):
+		out["dive_summary"] = word("ended")
+		out["dive_reason"] = reason if not reason.is_empty() else "no_session"
 	if is_instance_valid(vp): vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	finished.emit(out)
+	if is_instance_valid(pad): pad.hide()
+	_show_dive_result(out)
+
+func _show_dive_result(out: Dictionary) -> void:
+	result_out = out
+	var settled: bool = out.get("dive_settled", false)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.04, 0.06, 0.70)
+	shade.mouse_filter = MOUSE_FILTER_STOP
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(center)
+	var ratio := maxf(1.0, UISkin.menu_touch_ratio())
+	var width := minf(size.x * 0.78, 520.0 * ratio)
+	result_panel = PanelContainer.new()
+	result_panel.name = "DiveResult"
+	result_panel.mouse_filter = MOUSE_FILTER_STOP
+	result_panel.custom_minimum_size.x = width
+	result_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 10, 8))
+	center.add_child(result_panel)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = maxf(1.0, width - 16.0 * ratio)
+	col.add_theme_constant_override("separation", ceili(4.0 * ratio))
+	result_panel.add_child(col)
+	var rows: Array = [[word("return") if settled else word("ended"), 20, Color("286c46") if settled else Color("9e4b36")]]
+	if settled:
+		var counts := GameState.good_name("pearls") + " ×%d   ·   " % int(out.goods.get("pearls",0)) + Feedback.species("만새기") + " ×%d" % int(out.goods.get("fish",0))
+		rows.append([counts, 17, UISkin.MENU_INK])
+		if out.goods.is_empty(): rows.append([word("none"), 13, UISkin.MENU_INK])
+		if str(out.get("dive_observation","")) in ["known","blocked"]: rows.append([Feedback.species("만새기") + " · " + word(str(out.dive_observation)), 13, UISkin.MENU_INK])
+		if not out.pending.is_empty(): rows.append([word("report") + " · " + ", ".join((out.pending as Array).map(func(id): return GameState.card_name(str(id)))), 13, UISkin.MENU_INK])
+		if int(out.lost) > 0: rows.append([L.t("LF_LOST", {"n":int(out.lost)}), 13, Color("9e4b36")])
+	else:
+		rows.append([word(str(out.dive_reason)), 15, UISkin.MENU_INK])
+	for row in rows:
+		var l := Label.new()
+		l.mouse_filter = MOUSE_FILTER_IGNORE
+		l.text = str(row[0])
+		l.add_theme_font_size_override("font_size", ceili(float(row[1])*ratio))
+		l.add_theme_color_override("font_color", row[2])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.custom_minimum_size.x = col.custom_minimum_size.x
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(l)
+	result_button = UISkin.button(L.t("EX_DONE"), "gold", Vector2(0,44.0 * ratio))
+	result_button.name = "DiveResultDone"
+	result_button.add_theme_font_size_override("font_size", ceili(15.0 * ratio))
+	UISkin.menu_button_skin(result_button,"gold",8,4)
+	col.add_child(result_button)
+	result_button.pressed.connect(_ack_dive_result)
+	result_button.grab_focus.call_deferred()
+
+func _ack_dive_result() -> void:
+	if result_sent or not is_instance_valid(result_panel): return
+	result_sent = true
+	finished.emit(result_out)
 	queue_free()
+
+func go_back() -> void:
+	if is_instance_valid(result_panel): _ack_dive_result()
+	elif not ended: _finish(false, "cancelled")
