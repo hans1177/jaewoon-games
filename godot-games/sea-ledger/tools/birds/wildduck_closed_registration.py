@@ -27,6 +27,33 @@ PROFILE_BLOB="c0c362c3a1d15136b6a85ff5fd06b3fcf995a490"
 PC="c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8"
 MOBILE="296e5c84dd6f50d5ddabadb51dbe50862290ca3bf9d0fd322f3fb4df87d75853"
 TARGET43="6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd"
+# Immutable previously produced source-bound candidates. This route does not
+# claim that the hosted generator reproduced the local byte digest; #564 proved
+# that it did not. Existing native importer, motion and renderer independently
+# verify the exact retained bytes without another geometry build.
+RETAINED={
+ "pc": {
+  "model": "tools/birds/evidence/wildduck_closed_v1_pc_c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8.glb",
+  "receipt": "tools/birds/evidence/wildduck_closed_v1_pc_c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8.receipt.json",
+  "model_blob": "f80d6f3319761a6ee93a9045467d821641a729bf",
+  "receipt_blob": "455e417631b5e974194386f8d58814ff843fc589",
+  "model_sha256": "c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8",
+  "receipt_sha256": "af4e18f77ffd20cb5dbc0e7fc7115b2b8e2492c35346afe49de406b4dc553dcb",
+  "bytes": 1889680,
+  "file": "wildduck.glb"
+ },
+ "mobile": {
+  "model": "tools/birds/evidence/wildduck_closed_v1_mobile_296e5c84dd6f50d5ddabadb51dbe50862290ca3bf9d0fd322f3fb4df87d75853.glb",
+  "receipt": "tools/birds/evidence/wildduck_closed_v1_mobile_296e5c84dd6f50d5ddabadb51dbe50862290ca3bf9d0fd322f3fb4df87d75853.receipt.json",
+  "model_blob": "7f84a64df0176fb4d889af4bd57dfb88782fc375",
+  "receipt_blob": "1ac76d143bf3043dd12499d875709faa38defc1a",
+  "model_sha256": "296e5c84dd6f50d5ddabadb51dbe50862290ca3bf9d0fd322f3fb4df87d75853",
+  "receipt_sha256": "2af750f2675d40ee675931e7621e9ae574cb9165a8bc66aa1d6f01b41352f9f5",
+  "bytes": 883768,
+  "file": "wildduck_mobile.glb"
+ }
+}
+PROFILE_SHA="af7e9ec0e6d7db0ec4d76407be86befd6c44ed7fbd357a1a182450b6023c4c1f"
 CLIPS={"Idle","Walk","Run","Peck","Alert","Fly_Takeoff","Fly_Flap","Fly_Glide","Fly_Land","Flee_Start"}
 PANELS={"side":[30,170,832,829],"front":[1047,22,1283,462],"dorsal":[785,485,1521,999]}
 VIEWS=["side","front","dorsal","iso","motion","motion_phase_b"]
@@ -34,6 +61,8 @@ FILES=[x+".png" for x in VIEWS]+[x+"_mask.png" for x in ("side","front","dorsal"
 PINNED={SOURCE:"d30b3964c7915865320c3aff3423130c9582640d",RECEIPT:"9f0cbdb1bec785e8834e72c9df48d049330ebf73",MAKER:MAKER_BLOB,PROFILE:PROFILE_BLOB,OLD_ASSET:"1b2666858542fb1433ad0811aa5c675a69dbb16c",OLD_EVIDENCE:"d5235c73b71fc2c501b1836c744360451605795f",
  "tools/birds/eider_family_source.py":"7bd4736ef8070b8620503e636566fa91ac758008","tools/birds/seabird_family_source.py":"8392c34ad4cf57a5e8c9623089668b5b01f01e40","tools/birds/raptor_family_source.py":"7b50c6b92272f7f1e45e6772505b541be02d1ee3","tools/birds/compact_galliform_source.py":"e835a84f34b4ee43154f4fa7529b8c15e5e29fcc","tools/birds/turkey_native_mesh.py":"08d1bf52c8468934a14b653b0e4b1a1f6f07bfbb","tools/birds/galliform_turkey.py":"a14644a3a503358718b5537e14daa03a59991f52","tools/fish/fish_gltf.py":"5c9aec1bdd067caa26ba5f81bf699e0bcb29baf3",PROBE:"7bc0f9eb4a0eb4d88f43d60556b6334afdfc1a73",RENDER:"7e79175c3c82b2873930a880c2e404dadb186024"}
 OLD_ROW={"asset":ID+"_review","candidate_sha256":OLD_MODEL,"canonical_bird_slot":{"card_id":None,"life_species":SPECIES},"production_activation":False,"registration_proof_sha256":OLD_PROOF,"route":"asset_only","source_sha256":SOURCE_SHA,"status":"ASSET_REGISTERED_REVIEW_HOLD","visual_approval":False}
+for _retained in RETAINED.values():
+ PINNED[_retained["model"]]=_retained["model_blob"];PINNED[_retained["receipt"]]=_retained["receipt_blob"]
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def evidence_path(ph):return "tools/registration_evidence/"+ID+"_revision_"+ph+".json"
 def bundle_path(h):return "tools/registration_evidence/"+ID+"_visual_"+h+".zip"
@@ -74,6 +103,16 @@ def prepare(reg,commit,out,repo):
 def scope(reg,commit):
  paths=[*PINNED,REGISTRY,HELPER,"tools/birds/raptor_review_revision.py","tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_visual_lane.py","tools/vibe_native_source_lane.py","tools/fish/vibe_asset_only_registration.py","scripts/model_view.gd","scripts/fishing_view.gd","scripts/asset_review.gd","data/knowledge.json","assets/animals/zoo_herring_original.glb","export_presets.cfg"]
  return {p:util.blob(reg.ROOT,commit,p) for p in paths}
+def retained_input(game,lod):
+ # baseline() pins Git blobs and exact checkout bytes before this is called.
+ # Also bind receipt semantic lineage and the original local hash independently.
+ d=RETAINED[lod];model=game/d["model"];receipt=game/d["receipt"]
+ if model.is_symlink() or receipt.is_symlink() or not model.is_file() or not receipt.is_file():raise ValueError("exact retained mallard input missing")
+ if model.stat().st_size!=d["bytes"] or sha(model.read_bytes())!=d["model_sha256"] or sha(receipt.read_bytes())!=d["receipt_sha256"]:raise ValueError("exact retained mallard input bytes changed")
+ r=json.loads(receipt.read_bytes())
+ expected={"schema":"sea-ledger-wildduck-closed-revision-candidate-v1","species":SPECIES,"source_sha256":SOURCE_SHA,"profile_sha256":PROFILE_SHA,"prior_candidate_sha256":OLD_MODEL,"prior_registration_proof_sha256":OLD_PROOF,"prior_visual_receipt_sha256":OLD_VISUAL,"lod":lod,"file":d["file"],"sha256":d["model_sha256"],"bytes":d["bytes"],"triangles":{"pc":13536,"mobile":4416}[lod],"joints":39,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False}
+ if any(r.get(k)!=v for k,v in expected.items()) or set(r.get("clips",[]))!=CLIPS or r.get("webbed_digits")!=3:raise ValueError("exact retained mallard producer receipt changed")
+ return model,r,{"kind":"retained_exact_local_source_production","producer_git_blob":MAKER_BLOB,"profile_git_blob":PROFILE_BLOB,"model_git_blob":d["model_blob"],"model_sha256":d["model_sha256"],"receipt_git_blob":d["receipt_blob"],"receipt_sha256":d["receipt_sha256"],"hosted_generator_reproduced":False}
 def check_geometry(reg,model,lod):
  from fish import vibe_asset_only_registration as assets
  got=assets.geometry(reg,model);top=got["topology"]
@@ -117,7 +156,6 @@ def render(reg,engine,out,model,source):
  items={k:(out/k).read_bytes() for k in FILES};metrics=compare_capture(reg,Image.open(source).convert("RGB"),items)
  return items,metrics
 def stage(reg,j,plan_path,out,commit,registry):
- from birds import wildduck_closed_revision_source as maker
  from fish import vibe_asset_only_registration as assets
  before,done=baseline(reg.ROOT,reg.GAME,commit)
  if done or before!=registry or j!={"species":SPECIES,"route":ROUTE,"revision":REVISION,"prior_candidate_sha256":OLD_MODEL,"prior_visual_receipt_sha256":OLD_VISUAL}:raise ValueError("exact request changed")
@@ -126,12 +164,13 @@ def stage(reg,j,plan_path,out,commit,registry):
  if not engine or sha(Path(engine).read_bytes())!=TARGET43:raise ValueError("official target4.3 unavailable")
  variants={};work=out/"producer";work.mkdir();(work/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Mallard motion proof"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  for lod,want in (("pc",PC),("mobile",MOBILE)):
-  folder=work/lod;r=maker.produce(reg.GAME/SOURCE,reg.GAME/PROFILE,folder,lod);model=folder/r["file"]
-  if reg.sha(model)!=want or r.get("sha256")!=want or any(r.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")):raise ValueError("exact source recipe output identity changed")
+  archived,r,retained=retained_input(reg.GAME,lod)
+  folder=work/lod;folder.mkdir();model=folder/r["file"];shutil.copyfile(archived,model)
+  if reg.sha(model)!=want:raise ValueError("exact retained mallard input bytes changed")
   geo=check_geometry(reg,model,lod)
   motion=util.cleanup_native_check(engine,work,model,lod,util.obj(reg.ROOT,commit,PROBE))
   log=(work/motion["artifact"]).read_text(encoding="utf-8")
-  variants[lod]={"sha256":want,"receipt":r,"motion_log":log,"motion":motion,"geometry":geo}
+  variants[lod]={"sha256":want,"receipt":r,"retained_input":retained,"motion_log":log,"motion":motion,"geometry":geo}
  candidate=work/"pc"/variants["pc"]["receipt"]["file"]
  items,visual=render(reg,engine,out/"native_render",candidate,reg.GAME/SOURCE)
  # The independent diagnostics remain HOLD even if all silhouettes pass.
@@ -176,6 +215,8 @@ def verify(reg,stage,current,m):
  if compare_capture(reg,Image.open(reg.GAME/SOURCE).convert("RGB"),items)!=d.get("actual_visual"):raise ValueError("actual renderer comparison changed")
  for lod,want in (("pc",PC),("mobile",MOBILE)):
   v=d["variants"][lod];mr=v["motion"];receipt=v["receipt"];log=v["motion_log"]
+  _,retained_receipt,retained=retained_input(reg.GAME,lod)
+  if receipt!=retained_receipt or v.get("retained_input")!=retained:raise ValueError("exact retained mallard producer receipt changed")
   if v["sha256"]!=want or receipt.get("sha256")!=want or receipt.get("source_sha256")!=SOURCE_SHA or receipt.get("prior_candidate_sha256")!=OLD_MODEL or any(receipt.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or mr.get("sha256")!=sha(log.encode()) or mr.get("metrics")!=util.motion_metrics(log):raise ValueError("exact motion receipt changed")
  files={ASSET_NAME+".glb":ASSET,"native_knowledge_models.json":REGISTRY,"registration_proof.json":evidence_path(ph),"visual_evidence.zip":bundle_path(bh)}
  if len(m["files"])!=4 or {f["local"]:f["path"] for f in m["files"]}!=files:raise ValueError("exact scoped paths changed")
