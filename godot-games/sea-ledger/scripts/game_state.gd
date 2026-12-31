@@ -154,8 +154,8 @@ func career_path() -> Dictionary:
 	return CareerInterest.restore(saga.get("career_path"))
 
 func record_career_experience(id: String) -> bool:
-	# Research is recorded only by a fresh successful scholar report below.
-	if id in ["research", "seafaring_trade"]: return false
+	# These experiences are recorded only by their real transactions below.
+	if id in ["research", "seafaring_trade", "engineering_crafting"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -370,6 +370,65 @@ func trade_trial_task() -> Dictionary:
 	if str(lot.arrival_port) == port_id and port_id != str(lot.buy_port) and int(lot.arrival_day) > int(lot.buy_day):
 		return {"phase": "sell", "good": str(lot.good), "port": port_id}
 	return {"phase": "sail", "good": str(lot.good), "port": str(lot.buy_port)}
+
+## Craft experience is only awarded after the real licensed workshop creates
+## an actual cargo product and records its craft count. No extra reward/save.
+func start_crafting_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("engineering_crafting") == true or not path.craft_trial.is_empty(): return false
+	path.craft_trial = {"started_day": day, "result": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+# Internal hook of Life.shop_make, invoked after existing input/fee/output,
+# life count and skill bookkeeping, before the original single save.
+func _complete_crafting_trial(recipe: String, output: String, batch: int, before_output: int, before_count: int, overflow: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.craft_trial
+	if trial.is_empty() or path.experienced.get("engineering_crafting") == true or day < int(trial.started_day): return
+	if batch <= 0 or batch > 5 or overflow != 0 or before_output < 0 or before_count < 0: return
+	var r: Dictionary = Life.shop_recipe(recipe)
+	if r.is_empty() or str(r.output) != output or not data.get("Goods", {}).has(output): return
+	if str(Life.shop().get("stage", "")) != "licensed" or not Life.shop_here() or not Life.shop_knows(recipe): return
+	if int(cargo.get(output, 0)) != before_output + batch or Life.count("craft", output) != before_count + batch: return
+	if not CareerInterest.record_experience(path, "engineering_crafting"): return
+	trial.result = {"recipe": recipe, "good": output, "port": port_id, "day": day, "quantity": batch}
+	saga["career_path"] = path
+
+func crafting_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.craft_trial
+	if path.experienced.get("engineering_crafting") == true:
+		return {"phase": "complete", "result": trial.get("result", {})}
+	if trial.is_empty(): return {"phase": "idle"}
+	var shop: Dictionary = Life.shop()
+	if str(shop.get("stage", "")) != "licensed":
+		var step: Dictionary = Life.shop_step()
+		return {"phase": "license", "port": str(step.get("port", port_id))}
+	if not Life.shop_here():
+		for pid in shop.get("ports", []):
+			if not port(str(pid)).is_empty() and Saga.is_open(str(pid), year()):
+				return {"phase": "visit", "port": str(pid)}
+		return {"phase": "learn", "port": port_id}
+	var known := ""
+	for r in Life.shop_list():
+		var id := str(r.id)
+		if not Life.shop_knows(id): continue
+		if known == "": known = str(r.output)
+		if not Life.shop_pick(r).is_empty():
+			return {"phase": "make", "good": str(r.output), "port": port_id}
+	# A known recipe may not be on the contextual list if its ingredients
+	# are unavailable. Use the existing studied recipes for guidance too.
+	if known == "":
+		for id in shop.get("studies", {}).get(port_id, {}):
+			if not Life.shop_knows(str(id)): continue
+			var r: Dictionary = Life.shop_recipe(str(id))
+			if not r.is_empty():
+				known = str(r.output)
+				break
+	if known != "": return {"phase": "materials", "good": known, "port": port_id}
+	return {"phase": "learn", "port": port_id}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
