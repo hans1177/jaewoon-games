@@ -1,6 +1,7 @@
 extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const ExpeditionSpecialty = preload("res://scripts/expedition_specialty.gd")
 const TradeSpecialty = preload("res://scripts/trade_specialty.gd")
 const Homes = preload("res://scripts/homes.gd")
 const Explore = preload("res://scripts/explore.gd")
@@ -1502,6 +1503,8 @@ func explore_begin(site: Dictionary, rng: Callable) -> Dictionary:
 	if not trial.is_empty():
 		run["trial_start"] = int(trial.started_day)
 		run["depart_day"] = day
+	var specialty := ExpeditionSpecialty.departure(site, str(run.card))
+	if not specialty.is_empty(): run["expedition_specialty"] = specialty
 	return run
 
 ## 마지막 구역에서 정산: 보급·날짜를 쓰고, 확률에 들면 그 후보 카드를 준다. 못 찾아도 모험 경험치 5.
@@ -1524,7 +1527,9 @@ func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
 		_xp_msgs(out.msgs, "adventure", 5)
 		out.xp = 5
 	saga.explored = int(saga.explored) + 1
-	if out.card != "": _complete_exploration_trial(run, str(out.card), depart, before_supplies)
+	if out.card != "":
+		_complete_exploration_trial(run, str(out.card), depart, before_supplies)
+		ExpeditionSpecialty.settled(run, str(out.card), depart, before_supplies)
 	out.coins = coins - c0
 	out.fame = fame - f0
 	save_game()
@@ -2442,6 +2447,7 @@ func report_knowledge() -> Array:
 				Saga.add_affinity(1, msgs)
 				msgs.append(["KN_REPORTED", {"name": card_name(id), "fx": str(n.fx) if n.get("fx") != null else ""}])
 				if _complete_research_trial(id): msgs.append(["CR_TRIAL_RESEARCH_COMPLETE", {"name": card_name(id)}])
+				ExpeditionSpecialty.scholar_report(id)
 		if not progressed:
 			break
 	if msgs.is_empty():

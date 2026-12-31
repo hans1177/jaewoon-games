@@ -3,6 +3,7 @@ extends Control
 ## main menu or XP system. Optional field research and seafaring trade trials
 ## use existing gameplay settlement, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
+const ExpeditionSpecialty = preload("res://scripts/expedition_specialty.gd")
 const CraftSpecialty = preload("res://scripts/craft_specialty.gd")
 const TradeSpecialty = preload("res://scripts/trade_specialty.gd")
 const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
@@ -155,6 +156,22 @@ var trade_specialty_page: VBoxContainer
 var trade_specialty_labels: Array[Label] = []
 var _trade_specialty_active := false
 var _craft_specialty_active := false
+var _expedition_specialty_active := false
+var expedition_specialty_page: VBoxContainer
+var expedition_specialty_labels: Array[Label] = []
+var expedition_specialty_back: Button
+const EXPEDITION_SPECIALTY_TEXT := {
+	"title":["유적 탐사","Heritage mastery","遺跡探査","遗迹探察"],
+	"one":["기초 · 새 유적 지식 %d/1","Basic · heritage discovery %d/1","基礎・新遺跡知識 %d/1","基础·新遗迹知识 %d/1"],
+	"two":["전문 · 다른 항구 원정 %d/2","Specialist · distinct ports %d/2","専門・別港の遠征 %d/2","专业·不同港口远征 %d/2"],
+	"three":["심화 · 학자 보고 %d/2","Advanced · scholar reports %d/2","応用・学者報告 %d/2","进阶·学者报告 %d/2"],
+	"search":["모험 → 탐험: 유적·유물·건축 지식 찾기","Adventure → Explore: find heritage knowledge","冒険 → 探検：遺跡・遺物・建築の発見","冒险 → 探索：发现遗迹、遗物或建筑"],
+	"other":["다른 항구의 새 유적을 탐험하세요.","Explore a new heritage site at another port.","別港の新遺跡を探検","探索另一港口的新遗迹"],
+	"ready":["원정 후보","Expedition candidate","遠征候補","远征地点"],
+	"report":["학자가 있는 항구 서재에서 두 발견을 보고하세요.","Report both discoveries to a port scholar.","学者の書斎で二つの発見を報告","向港口学者报告两项发现"],
+	"blocked":["선행 지식·보급·모험 조건을 확인하세요.","Check prerequisites, supplies and adventure level.","前提知識・補給・冒険条件を確認","确认前置知识、补给和冒险条件"],
+	"complete":["유적 탐사 전문 완료","Heritage mastery complete","遺跡探査の応用完了","遗迹探察进阶完成"]
+}
 var craft_specialty_page: VBoxContainer
 var craft_specialty_labels: Array[Label] = []
 var craft_specialty_back: Button
@@ -239,6 +256,7 @@ func _ready() -> void:
 		_marine_active = not _marine_active
 		_trade_specialty_active = false
 		_craft_specialty_active = false
+		_expedition_specialty_active = false
 		refresh())
 	header.add_child(marine_button)
 	trade_specialty_button = UISkin.button("", "paper", Vector2(98, 44) * touch)
@@ -249,6 +267,7 @@ func _ready() -> void:
 		_trade_specialty_active = not _trade_specialty_active
 		_marine_active = false
 		_craft_specialty_active = false
+		_expedition_specialty_active = false
 		refresh())
 	header.add_child(trade_specialty_button)
 	_close = UISkin.button("", "gold", Vector2(82, 44) * touch)
@@ -271,6 +290,7 @@ func _ready() -> void:
 	_build_marine_page(v)
 	_build_trade_specialty_page(v)
 	_build_craft_specialty_page(v)
+	_build_expedition_specialty_page(v)
 	resized.connect(_layout)
 	L.changed.connect(refresh)
 	GameState.changed.connect(refresh)
@@ -296,10 +316,12 @@ func _layout() -> void:
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	marine_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	trade_specialty_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
-	for l in trade_specialty_labels + craft_specialty_labels:
+	for l in trade_specialty_labels + craft_specialty_labels + expedition_specialty_labels:
 		l.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 20)
 	craft_specialty_back.custom_minimum_size.y = 44.0 * touch
 	craft_specialty_back.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
+	expedition_specialty_back.custom_minimum_size.y = 44.0 * touch
+	expedition_specialty_back.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
 	for b in [marine_action, marine_fish]:
 		b.custom_minimum_size.y = 44.0 * touch
 		b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -359,7 +381,12 @@ func _card(id: String) -> void:
 		UISkin.menu_button_skin(explore_start, "gold", 8, 4)
 		explore_start.icon = UISkin.icon("compass")
 		explore_start.pressed.connect(func():
-			GameState.start_exploration_trial()
+			if ExpeditionSpecialty.enabled():
+				_expedition_specialty_active = true
+				_marine_active = false
+				_trade_specialty_active = false
+				_craft_specialty_active = false
+			else: GameState.start_exploration_trial()
 			refresh())
 		v.add_child(explore_start)
 	if id == "research":
@@ -388,6 +415,7 @@ func _card(id: String) -> void:
 		craft_start.pressed.connect(func():
 			if CraftSpecialty.enabled():
 				_craft_specialty_active = true
+				_expedition_specialty_active = false
 				_marine_active = false
 				_trade_specialty_active = false
 			else:
@@ -435,16 +463,18 @@ func _card(id: String) -> void:
 func refresh() -> void:
 	if grid == null: return
 	var path := GameState.career_path()
-	_title.text = tr_(CRAFT_SPECIALTY_TEXT.title) if _craft_specialty_active else (tr_(TRADE_SPECIALTY_TEXT.title) if _trade_specialty_active else (tr_(MARINE_TXT.title) if _marine_active else button_text()))
+	_title.text = tr_(EXPEDITION_SPECIALTY_TEXT.title) if _expedition_specialty_active else (tr_(CRAFT_SPECIALTY_TEXT.title) if _craft_specialty_active else (tr_(TRADE_SPECIALTY_TEXT.title) if _trade_specialty_active else (tr_(MARINE_TXT.title) if _marine_active else button_text())))
 	marine_button.text = tr_(MARINE_TXT.back if _marine_active else MARINE_TXT.title)
 	trade_specialty_button.text = tr_(MARINE_TXT.back if _trade_specialty_active else TRADE_SPECIALTY_TEXT.title)
-	grid.visible = not _marine_active and not _trade_specialty_active and not _craft_specialty_active
+	grid.visible = not _marine_active and not _trade_specialty_active and not _craft_specialty_active and not _expedition_specialty_active
 	summary.visible = grid.visible
 	xp_line.visible = grid.visible
 	trade_specialty_page.visible = _trade_specialty_active
 	if _trade_specialty_active: _refresh_trade_specialty_page()
 	craft_specialty_page.visible = _craft_specialty_active
 	if _craft_specialty_active: _refresh_craft_specialty_page()
+	expedition_specialty_page.visible = _expedition_specialty_active
+	if _expedition_specialty_active: _refresh_expedition_specialty_page()
 	marine_page.visible = _marine_active
 	if _marine_active: _refresh_marine_page()
 	_codex.text = L.t("CX_OPEN")
@@ -566,8 +596,8 @@ func _update_explore_task() -> void:
 	var status: Label = c.status
 	var route: Label = c.route
 	status.tooltip_text = ""
-	explore_start.text = tr_(TXT.explore_start)
-	explore_start.visible = task.phase == "idle"
+	explore_start.text = tr_(EXPEDITION_SPECIALTY_TEXT.title if task.phase == "complete" else TXT.explore_start)
+	explore_start.visible = task.phase in ["idle","complete"]
 	match str(task.phase):
 		"idle": status.text = tr_(TXT.explore_intro)
 		"explore", "followup":
@@ -850,3 +880,49 @@ func _refresh_craft_specialty_page() -> void:
 				break
 	craft_specialty_labels[3].text = hint
 	craft_specialty_back.text = tr_(MARINE_TXT.back)
+
+func _build_expedition_specialty_page(parent: VBoxContainer) -> void:
+	expedition_specialty_page = VBoxContainer.new()
+	expedition_specialty_page.name = "ExpeditionSpecialtyPage"
+	expedition_specialty_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	expedition_specialty_page.add_theme_constant_override("separation",4)
+	parent.add_child(expedition_specialty_page)
+	for i in 4:
+		var p:=PanelContainer.new()
+		p.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel",UISkin.menu_surface("card","normal",8,4))
+		expedition_specialty_page.add_child(p)
+		var l:=_label("",20)
+		p.add_child(l)
+		expedition_specialty_labels.append(l)
+	expedition_specialty_back=UISkin.button("","paper",Vector2(0,44))
+	expedition_specialty_back.name="ExpeditionSpecialtyBack"
+	UISkin.menu_button_skin(expedition_specialty_back,"paper",8,4)
+	expedition_specialty_back.pressed.connect(func():
+		_expedition_specialty_active=false
+		refresh())
+	expedition_specialty_page.add_child(expedition_specialty_back)
+	expedition_specialty_page.hide()
+
+func _refresh_expedition_specialty_page() -> void:
+	var rows:=ExpeditionSpecialty.finds()
+	var count:=rows.size()
+	var reports:=rows.filter(func(r):return not r.report.is_empty()).size()
+	for i in 3:
+		var l:=expedition_specialty_labels[i]
+		var done:=count>=i+1 if i<2 else reports>=2
+		l.add_theme_color_override("font_color",Color(0.16,0.40,0.23) if done else Color(0.39,0.27,0.12))
+		l.text=tr_(EXPEDITION_SPECIALTY_TEXT.one)%mini(1,count) if i==0 else (tr_(EXPEDITION_SPECIALTY_TEXT.two)%count if i==1 else tr_(EXPEDITION_SPECIALTY_TEXT.three)%reports)
+		if i<2 and i<count:
+			var r: Dictionary=rows[i]
+			l.text+="   ·   "+GameState.card_name(r.card)+"   ·   "+GameState.port_name(r.port)
+		if i==2 and reports>0:
+			l.text+="   ·   "+", ".join(rows.filter(func(r):return not r.report.is_empty()).map(func(r):return GameState.port_name(r.report.port)))
+	var hint:=tr_(EXPEDITION_SPECIALTY_TEXT.search) if count==0 else tr_(EXPEDITION_SPECIALTY_TEXT.other)
+	if count<2:
+		var site:=ExpeditionSpecialty.next_site()
+		if not site.is_empty():hint=tr_(EXPEDITION_SPECIALTY_TEXT.ready)+" · "+GameState.port_name(str(site.port))+" / "+GameState.Explore.site_label(site)
+		else:hint+=" · "+tr_(EXPEDITION_SPECIALTY_TEXT.blocked)
+	else:hint=tr_(EXPEDITION_SPECIALTY_TEXT.complete if reports>=2 else EXPEDITION_SPECIALTY_TEXT.report)
+	expedition_specialty_labels[3].text=hint
+	expedition_specialty_back.text=tr_(MARINE_TXT.back)
