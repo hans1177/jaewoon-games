@@ -67,7 +67,7 @@ const TXT := {
 	"explore_done":["탐험 완료: %s", "Found: %s", "探検完了: %s", "探险完成: %s"],
 	"explore_next":["후속 원정 1/2", "Next expedition 1/2", "次の遠征 1/2", "后续远征 1/2"],
 	"explore_next_prepare":["후속 원정 준비 1/2", "Prepare next trip 1/2", "次の遠征準備 1/2", "准备后续远征 1/2"],
-	"explore_chain_done":["원정 2/2: %s", "Expeditions 2/2: %s", "遠征 2/2: %s", "远征 2/2: %s"]
+	"explore_chain_done":["원정 2/2: %s", "2/2: %s", "遠征 2/2: %s", "远征 2/2: %s"]
 }
 signal closed
 signal codex_requested
@@ -164,6 +164,7 @@ func _layout() -> void:
 	var touch := UISkin.menu_touch_ratio() if nar else 1.0
 	main_stack.add_theme_constant_override("separation", 2 if nar else 5)
 	grid.add_theme_constant_override("v_separation", 4 if nar else 7)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if nar else Control.SIZE_EXPAND_FILL
 	# Logical canvas may be twice the physical phone size. Keep text readable
 	# in actual screen pixels rather than merely passing logical bounds.
 	_title.add_theme_font_size_override("font_size", ceili(20 * touch) if nar else 28)
@@ -372,6 +373,7 @@ func _update_explore_task() -> void:
 	var c: Dictionary = cards["exploration"]
 	var status: Label = c.status
 	var route: Label = c.route
+	status.tooltip_text = ""
 	explore_start.text = tr_(TXT.explore_start)
 	explore_start.visible = task.phase == "idle"
 	match str(task.phase):
@@ -385,5 +387,6 @@ func _update_explore_task() -> void:
 			var result: Dictionary = task.result
 			if not result.is_empty():
 				status.text = tr_(TXT.explore_chain_done if task.get("followup") == true else TXT.explore_done) % GameState.card_name(str(result.card))
+				status.tooltip_text = status.text
 				route.text = GameState.port_name(str(result.port))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
