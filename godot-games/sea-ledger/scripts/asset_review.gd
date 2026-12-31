@@ -4,7 +4,10 @@ const MV = preload("res://scripts/model_view.gd")
 const REGISTRY = "res://data/native_knowledge_models.json"
 const COUNT_SNAPSHOT = "res://data/native_asset_counts.generated.json"
 const WORDS = {
-	"title": ["3D 자산 검수", "3D asset review", "3D素材確認", "3D资产预览"],
+	"title": ["3D 도감 · 자산 검수", "3D Catalog · asset review", "3D図鑑・素材確認", "3D图鉴・资产预览"],
+	"back_list": ["목록", "List", "一覧", "列表"],
+	"marine": ["해양생물", "Marine life", "海洋生物", "海洋生物"],
+	"reptile_insect": ["파충류·곤충", "Reptiles & insects", "爬虫類・昆虫", "爬虫・昆虫"],
 	"search": ["이름 검색", "Search model", "名前検索", "搜索名称"],
 	"hold": ["검수 대기 · 게임 미적용", "Review pending · inactive", "確認待ち・未適用", "待检查 · 未应用"],
 	"registered": ["베이크 등록", "Proven baked", "ベイク登録", "已验证烘焙"],
@@ -65,6 +68,22 @@ var sequence: Array[Dictionary] = []
 var clip_index := -1
 var elapsed := 0.0
 var scale_ui := 1.0
+var compact_layout := false
+var preview_display_size := Vector2(800, 420)
+const CATEGORY_KEYS := ["all", "bird", "fish", "marine", "land_mammal", "land_domestic", "reptile_insect", "goods", "ships", "buildings", "other"]
+var browser_panel: VBoxContainer
+var viewer_panel: VBoxContainer
+var back_btn: Button
+var view_counts: VBoxContainer
+var page_text: Label
+var page_prev: Button
+var page_next: Button
+var asset_prev: Button
+var asset_next: Button
+var matches: Array[Dictionary] = []
+var page_size := 8
+var page_index := 0
+var match_index := -1
 var selected_id := ""
 
 static func word(key: String) -> String:
@@ -259,8 +278,21 @@ static func route_count_text(raw: Dictionary) -> String:
 	return result + "\n" + word("route_unknown")
 
 func _in_group(row: Dictionary) -> bool:
-	var groups := ["", "knowledge", "hunt", "other", "goods", "ships", "buildings"]
-	return group_mode == 0 or row.group == word(groups[group_mode])
+	return group_mode == 0 or row.get("category", "other") == CATEGORY_KEYS[group_mode]
+
+static func _category(row: Dictionary, snapshot: Dictionary) -> String:
+	var groups: Variant = snapshot.get("catalog_categories", {})
+	var exact := str(groups.get(row.id, "")) if groups is Dictionary else ""
+	match exact:
+		"bird": return "bird"
+		"fish", "freshwater_fish": return "fish"
+		"marine_mammal", "marine_reptile", "mollusk", "crustacean", "cnidarian", "echinoderm": return "marine"
+		"land_mammal": return "land_mammal"
+		"land_domestic": return "land_domestic"
+		"land_reptile", "insect": return "reptile_insect"
+	for key in ["goods", "ships", "buildings"]:
+		if row.group == word(key): return key
+	return "other"
 
 func _update_filter_counts() -> void:
 	var n := 0
@@ -276,8 +308,16 @@ func _update_filter_counts() -> void:
 	for i in names.size():
 		filter_dropdown.set_item_text(i, "%s %d" % [word(names[i]), counts[i]])
 
+func go_back() -> void:
+	if is_instance_valid(viewer_panel) and viewer_panel.visible: _back_to_list()
+	else: queue_free()
+
 func setup(u: float) -> void:
-	scale_ui = maxf(0.72, u)
+	var vp_size := get_viewport_rect().size
+	compact_layout = vp_size.y < 520.0
+	scale_ui = clampf(u, 0.60, 0.85) if compact_layout else maxf(0.72, u)
+	page_size = clampi(int((vp_size.y - 112.0) / (28.0 if compact_layout else 36.0)), 2, 12)
+	preview_display_size = Vector2(maxf(160.0, vp_size.x - (22.0 if compact_layout else 64.0)), maxf(76.0, vp_size.y - (91.0 if compact_layout else 150.0)))
 	color = Color(0.045, 0.065, 0.09, 0.98)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -285,67 +325,97 @@ func setup(u: float) -> void:
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for key in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(key, int(24 * scale_ui))
+		margin.add_theme_constant_override(key, 5 if compact_layout else 20)
 	var col := VBoxContainer.new()
 	margin.add_child(col)
-	col.add_theme_constant_override("separation", int(12 * scale_ui))
+	col.add_theme_constant_override("separation", 4 if compact_layout else 10)
 	var header := HBoxContainer.new()
 	col.add_child(header)
-	var title := Label.new()
-	title.text = title_text()
-	title.add_theme_font_size_override("font_size", int(26 * scale_ui))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	var close: Button = UISkin.button(word("close"), "ink", Vector2(110, 46) * scale_ui)
+	back_btn = UISkin.button(word("back_list"), "paper", Vector2(72, 29) if compact_layout else Vector2(130, 45))
+	back_btn.visible = false
+	back_btn.pressed.connect(_back_to_list)
+	header.add_child(back_btn)
+	status_label = Label.new()
+	status_label.text = title_text()
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status_label.add_theme_font_size_override("font_size", 15 if compact_layout else 26)
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(status_label)
+	var close: Button = UISkin.button(word("close"), "ink", Vector2(60, 29) if compact_layout else Vector2(110, 46))
 	header.add_child(close)
 	close.pressed.connect(queue_free)
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(body)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 300 * scale_ui
-	body.add_child(left)
+	browser_panel = VBoxContainer.new()
+	browser_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	browser_panel.add_theme_constant_override("separation", 4 if compact_layout else 10)
+	col.add_child(browser_panel)
+	var filters := HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 4)
+	browser_panel.add_child(filters)
 	var search := LineEdit.new()
 	search.placeholder_text = word("search")
-	search.custom_minimum_size.y = 46 * scale_ui
-	left.add_child(search)
+	search.custom_minimum_size = Vector2(76, 29) if compact_layout else Vector2(110, 44)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filters.add_child(search)
 	var category := OptionButton.new()
-	category.custom_minimum_size.y = 44 * scale_ui
-	left.add_child(category)
-	category.add_item(word("all"))
-	category.add_item(word("knowledge"))
-	category.add_item(word("hunt"))
-	category.add_item(word("other"))
-	category.add_item(word("goods"))
-	category.add_item(word("ships"))
-	category.add_item(word("buildings"))
+	category.clip_text = true
+	category.custom_minimum_size = Vector2(88, 29) if compact_layout else Vector2(150, 44)
+	category.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filters.add_child(category)
+	var filter := OptionButton.new()
+	filter_dropdown = filter
+	filter.clip_text = true
+	filter.custom_minimum_size = Vector2(88, 29) if compact_layout else Vector2(155, 44)
+	filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filters.add_child(filter)
+	var snapshot := source_count_snapshot()
+	rows = catalog()
+	for row in rows: row.category = _category(row, snapshot)
+	for key in CATEGORY_KEYS:
+		var count := rows.size() if key == "all" else rows.filter(func(row): return row.category == key).size()
+		category.add_item("%s %d" % [word(key), count])
+	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
+	_update_filter_counts()
 	category.item_selected.connect(func(i):
 		group_mode = i
 		_update_filter_counts()
 		_filter(search_query))
-	var filter := OptionButton.new()
-	filter_dropdown = filter
-	filter.custom_minimum_size.y = 44 * scale_ui
-	left.add_child(filter)
-	var pending := Label.new()
-	pending.text = word("pending_categories") + "\n" + word("background")
-	pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pending.add_theme_font_size_override("font_size", maxi(12, int(14 * scale_ui)))
-	left.add_child(pending)
+	filter.item_selected.connect(func(i):
+		mode = i
+		_filter(search_query))
+	search.text_changed.connect(_filter)
 	list = ItemList.new()
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("v_separation", int(14 * scale_ui))
-	left.add_child(list)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	status_label = Label.new()
-	right.add_child(status_label)
-	var snapshot := source_count_snapshot()
+	list.add_theme_constant_override("v_separation", 5 if compact_layout else 10)
+	browser_panel.add_child(list)
+	list.item_selected.connect(func(i):
+		var asset := str(list.get_item_metadata(i))
+		for at in matches.size():
+			if matches[at].id == asset:
+				_open_match(at)
+				return)
+	var pages := HBoxContainer.new()
+	pages.alignment = BoxContainer.ALIGNMENT_CENTER
+	browser_panel.add_child(pages)
+	page_prev = UISkin.button("◀", "paper", Vector2(44, 30) if compact_layout else Vector2(68, 44))
+	page_next = UISkin.button("▶", "paper", Vector2(44, 30) if compact_layout else Vector2(68, 44))
+	page_text = Label.new()
+	page_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	page_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.add_child(page_prev)
+	pages.add_child(page_text)
+	pages.add_child(page_next)
+	page_prev.pressed.connect(func(): page_index -= 1; _show_page())
+	page_next.pressed.connect(func(): page_index += 1; _show_page())
 	if not snapshot.is_empty():
+		var counts_button := UISkin.button(word("build_counts"), "ink", Vector2(94, 30) if compact_layout else Vector2(170, 44))
+		pages.add_child(counts_button)
+		var stats := VBoxContainer.new()
+		stats.visible = false
+		stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		browser_panel.add_child(stats)
 		var selector := OptionButton.new()
-		selector.add_item(word("build_counts") + " · " + word("knowledge") + "/" + word("hunt"))
 		var keys: Array[String] = [""]
+		selector.add_item(word("all"))
 		for key in snapshot.category_counts:
 			if key is String and WORDS.has(key):
 				keys.append(key)
@@ -356,67 +426,102 @@ func setup(u: float) -> void:
 				if key is String and WORDS.has(key) and routes[key] is Dictionary:
 					keys.append(key)
 					selector.add_item(word(key))
-		right.add_child(selector)
+		stats.add_child(selector)
 		var summary := Label.new()
 		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		summary.add_theme_font_size_override("font_size", maxi(12, int(14 * scale_ui)))
+		summary.add_theme_font_size_override("font_size", 12 if compact_layout else 16)
 		summary.text = source_count_text(snapshot, "")
-		summary.tooltip_text = word("build_counts") + " · UTC " + str(snapshot.get("snapshot_utc", ""))
-		right.add_child(summary)
+		stats.add_child(summary)
 		selector.item_selected.connect(func(i): summary.text = source_count_text(snapshot, keys[i]))
+		counts_button.pressed.connect(func():
+			stats.visible = not stats.visible
+			list.visible = not stats.visible
+			page_prev.visible = not stats.visible
+			page_next.visible = not stats.visible
+			page_text.visible = not stats.visible)
+		view_counts = stats
+	viewer_panel = VBoxContainer.new()
+	viewer_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	viewer_panel.add_theme_constant_override("separation", 4 if compact_layout else 8)
+	viewer_panel.visible = false
+	col.add_child(viewer_panel)
 	preview = CenterContainer.new()
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(preview)
+	viewer_panel.add_child(preview)
 	clip_label = Label.new()
 	clip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	right.add_child(clip_label)
+	viewer_panel.add_child(clip_label)
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_child(controls)
+	viewer_panel.add_child(controls)
+	asset_prev = UISkin.button("◀", "paper", Vector2(41, 29) if compact_layout else Vector2(70, 46))
+	asset_next = UISkin.button("▶", "paper", Vector2(41, 29) if compact_layout else Vector2(70, 46))
+	controls.add_child(asset_prev)
+	asset_prev.pressed.connect(func(): _open_match(match_index - 1))
 	for info in [["-", -8.0], ["+", 8.0]]:
-		var b: Button = UISkin.button(info[0], "paper", Vector2(75, 48) * scale_ui)
+		var b: Button = UISkin.button(info[0], "paper", Vector2(41, 29) if compact_layout else Vector2(75, 48))
 		controls.add_child(b)
 		b.pressed.connect(func():
 			if is_instance_valid(view) and view.cam:
 				view.cam.fov = clampf(view.cam.fov - info[1], 18.0, 65.0))
-	var replay: Button = UISkin.button(word("replay"), "gold", Vector2(180, 48) * scale_ui)
+	var replay: Button = UISkin.button(word("replay"), "gold", Vector2(99, 29) if compact_layout else Vector2(180, 48))
 	controls.add_child(replay)
 	replay.pressed.connect(func():
 		if not sequence.is_empty():
 			clip_index = -1
 			_next_clip())
-	rows = catalog()
-	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
-	for i in range(1, category.item_count):
-		var label := category.get_item_text(i)
-		var size := rows.filter(func(row): return row.group == label).size()
-		category.set_item_text(i, "%s %d" % [label, size])
-	category.set_item_text(0, "%s %d" % [word("all"), rows.size()])
-	_update_filter_counts()
-	filter.item_selected.connect(func(i):
-		mode = i
-		_filter(search_query))
-	list.item_selected.connect(func(i): _select(str(list.get_item_metadata(i))))
-	search.text_changed.connect(_filter)
+	controls.add_child(asset_next)
+	asset_next.pressed.connect(func(): _open_match(match_index + 1))
 	_filter("")
 
 func _filter(query: String) -> void:
 	search_query = query
-	list.clear()
+	page_index = 0
+	matches.clear()
 	var q := query.strip_edges().to_lower()
 	for row in rows:
 		if not _in_group(row): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
-		var i := list.add_item(str(row.name) + " · " + str(row.group) + (" · " + word("missing") if row.path == "" else (" · HOLD" if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
+		matches.append(row)
+	_show_page()
+
+func _show_page() -> void:
+	var total := maxi(1, ceili(float(matches.size()) / page_size))
+	page_index = clampi(page_index, 0, total - 1)
+	list.clear()
+	for at in range(page_index * page_size, mini(matches.size(), (page_index + 1) * page_size)):
+		var row := matches[at]
+		var i := list.add_item(str(row.name) + (" · " + word("missing") if row.path == "" else (" · " + word("hold") if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
 		list.set_item_metadata(i, row.id)
-		if row.id == selected_id: list.select(i)
-	if list.item_count > 0 and list.get_selected_items().is_empty():
-		list.select(0)
-		_select(str(list.get_item_metadata(0)))
-	elif list.item_count == 0:
-		_clear_model()
-		status_label.text = word("none")
+	page_text.text = "%d / %d  ·  %d" % [page_index + 1, total, matches.size()]
+	page_prev.disabled = page_index == 0
+	page_next.disabled = page_index + 1 >= total
+
+func _open_match(at: int) -> void:
+	if at < 0 or at >= matches.size(): return
+	match_index = at
+	page_index = int(float(at) / page_size)
+	browser_panel.visible = false
+	viewer_panel.visible = true
+	back_btn.visible = true
+	asset_prev.disabled = at == 0
+	asset_next.disabled = at + 1 >= matches.size()
+	_select(str(matches[at].id))
+
+func _back_to_list() -> void:
+	_clear_model()
+	viewer_panel.visible = false
+	browser_panel.visible = true
+	back_btn.visible = false
+	status_label.text = title_text()
+	if is_instance_valid(view_counts):
+		view_counts.visible = false
+		list.visible = true
+		page_prev.visible = true
+		page_next.visible = true
+		page_text.visible = true
+	_show_page()
 
 func _clear_model() -> void:
 	sequence.clear()
@@ -443,11 +548,12 @@ func _select(id: String) -> void:
 			return
 		view = MV.new()
 		preview.add_child(view)
-		var px := maxi(180, int(360 * scale_ui))
+		var px := maxi(180, int(preview_display_size.y))
 		if not view.show_model(row.path, px, false, true, true):
 			_clear_model()
 			status_label.text = word("failed")
 			return
+		view.custom_minimum_size = preview_display_size
 		# Only actual imported AnimationPlayer data. RESET is a bind-pose
 		# helper, not a playable motion. Never edit the shared animation assets.
 		for node in view.holder.find_children("*", "AnimationPlayer", true, false):
