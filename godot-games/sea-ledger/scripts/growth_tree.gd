@@ -4,6 +4,7 @@ extends Control
 signal closed
 const R = preload("res://scripts/nation_race.gd")
 const FIELDS := ["agri", "craft", "commerce", "sea", "medicine", "politics", "art", "culture", "learning"]
+const FIELD_ICONS := {"agri": "leaf", "craft": "crate", "commerce": "coin", "sea": "ship", "medicine": "flask", "politics": "flag", "art": "mask", "culture": "urn", "learning": "book", "res": "gem", "race": "star"}
 const TONE := {"race": Color("e6c26a"), "res": Color("d8c08a"), "agri": Color("9fc45a"), "craft": Color("e8784a"), "commerce": Color("f0b04a"), "sea": Color("5fb4dc"), "medicine": Color("68cfa6"), "politics": Color("b894e0"), "art": Color("f08ab0"), "culture": Color("dcb468"), "learning": Color("86a8f0")}
 const DEEP := {"race": Color("141a2a"), "res": Color("1e1a14"), "agri": Color("1c2412"), "craft": Color("2a130c"), "commerce": Color("2a1c0a"), "sea": Color("0c1c28"), "medicine": Color("0d221c"), "politics": Color("1c1428"), "art": Color("281019"), "culture": Color("241a0c"), "learning": Color("101a30")}
 const ICON := {"granary": "@rice", "salt": "@salt", "sugar": "@sugar", "watermill": "@maize", "polder": "food", "ledger": "coin", "port_law": "trade", "council": "flag", "academy": "book", "printing": "quest", "star_nav": "compass", "projection": "map", "squadron": "swords", "carvel": "ship", "beacon": "port", "crane": "crate", "masonry": "@marble", "dome": "port", "frame": "@timber", "waterwork": "hull", "hygiene": "hull", "anatomy": "crew", "husbandry": "@wool", "grafting": "@apple", "hunting": "find", "mining": "@iron", "papermaking": "book", "clockwork": "compass", "logging": "@timber", "caravan": "map", "insurance": "coin", "fishing": "@fish", "rigging": "@linen", "cannon": "swords", "diving": "@pearls", "midwifery": "crew", "seahealth": "crew", "herbgarden": "@ginseng", "watch": "port", "fortress": "port", "instrument": "@ebony", "costume": "@silk", "calendar": "compass", "village_pact": "crew", "city_ledger": "coin", "embassy": "quest", "charter": "flag", "song": "crew", "pigment": "@brazilwood", "perspective": "map", "engraving": "quest", "stagecraft": "flag", "rites": "port", "feast": "food", "collection": "book", "exposition": "trade", "letters": "book", "translation": "book", "experiment": "@glass", "society": "book", "sericulture": "@silk", "kiln": "@porcelain"}
@@ -19,6 +20,7 @@ var born := 0.0
 var bloom: Array = []      # 꽃잎 {p, v, a, r, c}
 var motes: Array = []
 var canvas: Control
+var tree_surface: StyleBoxFlat
 var panel: PanelContainer
 var info: VBoxContainer
 var tabs := {}
@@ -31,8 +33,20 @@ var grid: ScrollContainer   # 자원 선반
 var res := {}
 var lit := {}              # 고른 기술과 이어진 것
 var header: HBoxContainer
-var tab_scroll: ScrollContainer
+var header_shell: PanelContainer
+var header_title: Label
+var field_button: Button
+var close_button: Button
+var field_picker: Control
+var picker_panel: PanelContainer
+var picker_grid: GridContainer
+var picker_title: Label
+var picker_close: Button
+var detail_header: HBoxContainer
+var detail_title: Label
+var detail_close: Button
 var detail_scroll: ScrollContainer
+var touch_ratio := 1.0
 
 static func table() -> Dictionary:
 	if _table.is_empty():
@@ -46,62 +60,65 @@ func _ready() -> void:
 	table()
 	nar = UISkin.small()
 	nid = GameState.nation_id
+	tree_surface = UISkin.menu_surface("navy", "normal", 0, 0)
 	canvas = Control.new()
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas.draw.connect(_paint)
 	canvas.gui_input.connect(_touch)
 	add_child(canvas)
-	var h := Label.new()
-	h.text = L.t("GT_TITLE")
-	h.add_theme_font_size_override("font_size", 20 if nar else 30)
-	h.add_theme_color_override("font_color", Color(1.0, 0.88, 0.62))
-	if L.title_font: h.add_theme_font_override("font", L.title_font)
+	touch_ratio = UISkin.menu_touch_ratio() if nar else 1.0
+	header_shell = PanelContainer.new()
+	header_shell.name = "GrowthHeader"
+	header_shell.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 7, 4))
+	add_child(header_shell)
 	header = HBoxContainer.new()
-	header.add_theme_constant_override("separation", 12)
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(header)
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(h)
-	var x := UISkin.button(L.t("CLOSE"), "paper", Vector2(92, 52) if nar else Vector2(110, 52))
-	header.add_child(x)
-	x.pressed.connect(func(): closed.emit())
-	# Long localized field names never grow into the title or close control.
-	tab_scroll = ScrollContainer.new()
-	tab_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	tab_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tab_scroll.follow_focus = true
-	add_child(tab_scroll)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4 if nar else 6)
-	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tab_scroll.add_child(row)
-	for f in FIELDS + (["res", "race"] if R.live else ["res"]):
-		var b := UISkin.button("", "ink", Vector2(76, 52) if nar else Vector2(82, 52))
-		b.add_theme_font_size_override("font_size", 14 if nar else 16)
-		b.pressed.connect(func(): _open(f))
-		# Retain field identity without making the navigation look like a rainbow of pills.
-		var field_tone: Color = TONE[f]
-		b.draw.connect(func():
-			b.draw_rect(Rect2(10, b.size.y - 8, b.size.x - 20, 2), field_tone))
-		row.add_child(b)
-		tabs[f] = b
+	header.name = "FixedGrowthHeader"
+	header.add_theme_constant_override("separation", 6)
+	header_shell.add_child(header)
+	header_title = _lab(L.t("GT_TITLE"), ceili((18 if nar else 26) * touch_ratio), UISkin.MENU_IVORY)
+	if L.title_font: header_title.add_theme_font_override("font", L.title_font)
+	header_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_title.clip_text = true
+	header_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	header_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(header_title)
+	field_button = _field_control("", "book", "gold")
+	field_button.name = "DisciplinePickerButton"
+	field_button.pressed.connect(_toggle_picker)
+	header.add_child(field_button)
+	close_button = _field_control(L.t("CLOSE"), "close", "paper")
+	close_button.name = "CloseGrowthTree"
+	close_button.pressed.connect(func(): closed.emit())
+	header.add_child(close_button)
 	panel = PanelContainer.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.945, 0.885, 0.745, 0.98)
-	s.border_color = Color(0.72, 0.54, 0.28)
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(10)
-	s.set_content_margin_all(10 if nar else 16)
-	s.shadow_color = Color(0, 0, 0, 0.55)
-	s.shadow_size = 12
-	panel.add_theme_stylebox_override("panel", s)
+	panel.name = "GrowthDetails"
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 8, 6))
 	add_child(panel)
+	var detail_col := VBoxContainer.new()
+	detail_col.add_theme_constant_override("separation", 4)
+	panel.add_child(detail_col)
+	detail_header = HBoxContainer.new()
+	detail_header.add_theme_constant_override("separation", 4)
+	detail_col.add_child(detail_header)
+	detail_title = _lab("", ceili((17 if nar else 22) * touch_ratio), UISkin.MENU_INK)
+	detail_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_title.clip_text = true
+	detail_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	detail_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if L.title_font: detail_title.add_theme_font_override("font", L.title_font)
+	detail_header.add_child(detail_title)
+	detail_close = _field_control("", "close", "paper")
+	detail_close.name = "CloseTechDetails"
+	detail_close.tooltip_text = L.t("CLOSE")
+	detail_close.custom_minimum_size = Vector2.ONE * 44.0 * touch_ratio
+	detail_close.pressed.connect(_clear_selection)
+	detail_header.add_child(detail_close)
 	var sc := ScrollContainer.new()
 	detail_scroll = sc
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(sc)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_col.add_child(sc)
 	info = VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 5 if nar else 8)
@@ -109,21 +126,130 @@ func _ready() -> void:
 	grid = ScrollContainer.new()
 	grid.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(grid)
+	_build_picker()
 	resized.connect(func(): _open(field, true))
+	L.changed.connect(func(): _open(field, true))
 	_open.call_deferred(field)
 
+func _field_control(caption: String, icon_key: String, kind: String) -> Button:
+	var btn := Button.new()
+	btn.text = caption
+	if icon_key != "": btn.icon = UISkin.icon(icon_key)
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.add_theme_constant_override("icon_max_width", ceili(24.0 * touch_ratio))
+	btn.custom_minimum_size.y = 44.0 * touch_ratio
+	btn.add_theme_font_size_override("font_size", ceili((14 if nar else 17) * touch_ratio))
+	btn.clip_text = true
+	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	btn.tooltip_text = caption
+	UISkin.menu_button_skin(btn, kind, 6, 3)
+	return btn
+
+func _field_name(f: String) -> String:
+	return L.t("RACE_F_" + f.to_upper()) if FIELDS.has(f) else L.t("GT_RES" if f == "res" else "GT_RACE")
+
+func _build_picker() -> void:
+	field_picker = Control.new()
+	field_picker.name = "DisciplinePicker"
+	field_picker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	field_picker.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(field_picker)
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.03, 0.05, 0.08, 0.78)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	field_picker.add_child(backdrop)
+	backdrop.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed: _toggle_picker(false))
+	picker_panel = PanelContainer.new()
+	picker_panel.name = "DisciplinePickerCard"
+	picker_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 10, 8))
+	field_picker.add_child(picker_panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	picker_panel.add_child(col)
+	var row := HBoxContainer.new()
+	col.add_child(row)
+	picker_title = _lab(L.t("GT_TITLE"), ceili(19 * touch_ratio), UISkin.MENU_INK)
+	picker_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	picker_title.clip_text = true
+	picker_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(picker_title)
+	picker_close = _field_control(L.t("CLOSE"), "close", "paper")
+	picker_close.custom_minimum_size.x = 86.0 * touch_ratio
+	picker_close.pressed.connect(func(): _toggle_picker(false))
+	row.add_child(picker_close)
+	picker_grid = GridContainer.new()
+	picker_grid.name = "DisciplineTiles"
+	picker_grid.columns = 4
+	picker_grid.add_theme_constant_override("h_separation", 5)
+	picker_grid.add_theme_constant_override("v_separation", 5)
+	col.add_child(picker_grid)
+	for f in FIELDS + (["res", "race"] if R.live else ["res"]):
+		var btn := _field_control(_field_name(f), FIELD_ICONS[f], "paper")
+		btn.name = "Field_" + f
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size.y = maxf(44.0 * touch_ratio, 48.0)
+		btn.pressed.connect(func(): _toggle_picker(false); _open(f))
+		picker_grid.add_child(btn)
+		tabs[f] = btn
+	field_picker.hide()
+
+func _toggle_picker(on := true) -> void:
+	field_picker.visible = on
+	if on:
+		_header_layout()
+		if tabs.has(field): (tabs[field] as Button).grab_focus()
+	else: field_button.grab_focus()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(field_picker) and field_picker.visible and event.is_action_pressed("ui_cancel"):
+		_toggle_picker(false)
+		get_viewport().set_input_as_handled()
+
+func _content_top() -> float:
+	return maxf(60.0, 52.0 * touch_ratio + 8.0)
+
 func _header_layout() -> void:
-	header.position = Vector2(14, 4) if nar else Vector2(28, 4)
-	header.size = Vector2(maxf(0, size.x - header.position.x - 12), 52)
-	tab_scroll.position = Vector2(10, 56)
-	tab_scroll.size = Vector2(maxf(0, size.x - 20), 62)
+	header_shell.position = Vector2(6, 4)
+	header_shell.size = Vector2(maxf(0, size.x - 12), _content_top() - 9.0)
+	field_button.custom_minimum_size.x = minf(size.x * 0.40, (235.0 if nar else 310.0) * touch_ratio)
+	close_button.custom_minimum_size.x = minf(size.x * 0.16, 94.0 * touch_ratio)
+	header_title.text = L.t("GT_TITLE")
+	close_button.text = L.t("CLOSE")
+	if not is_instance_valid(picker_panel): return
+	picker_title.text = L.t("GT_TITLE")
+	picker_close.text = L.t("CLOSE")
+	picker_grid.columns = 4 if size.x >= 680.0 * touch_ratio else 3
+	var w := minf(size.x - 24.0, (720.0 if nar else 820.0) * touch_ratio)
+	for btn in picker_grid.get_children():
+		btn.custom_minimum_size.x = maxf(0, (w - 24.0 - (picker_grid.columns - 1) * 5.0) / picker_grid.columns)
+	var hh := 26.0 + 44.0 * touch_ratio + ceili(float(tabs.size()) / picker_grid.columns) * (maxf(44.0 * touch_ratio, 48.0) + 5.0)
+	picker_panel.size = Vector2(w, minf(size.y - 16.0, hh))
+	picker_panel.position = (size - picker_panel.size) * 0.5
+
+func _detail_width() -> float:
+	return clampf(284.0 * touch_ratio, size.x * 0.32, size.x * 0.40) if nar else clampf(size.x * 0.27, 320.0, 420.0)
 
 func _area() -> Rect2:
-	var pw: float = 0.0 if nar else clampf(size.x * 0.27, 320.0, 420.0)
-	var top := 122.0
-	return Rect2(6, top, size.x - pw - 12, maxf(0, size.y - top - 6))
+	var pw: float = _detail_width() + 8.0 if not nar or pick != "" or not FIELDS.has(field) else 0.0
+	var top := _content_top()
+	return Rect2(6, top, maxf(1.0, size.x - pw - 12.0), maxf(0.0, size.y - top - 6.0))
+
+func _position_detail() -> void:
+	var top := _content_top()
+	var pw := _detail_width()
+	panel.size = Vector2(pw, maxf(0, size.y - top - 6.0))
+	panel.position = Vector2(size.x - pw - 6.0, top)
+
+func _clear_selection() -> void:
+	pick = ""
+	if FIELDS.has(field): _layout()
+	_position_detail()
+	_show()
 
 func _open(f: String, keep := false) -> void:
+	if not tabs.has(f): return
 	field = f
 	_header_layout()
 	if not keep:
@@ -133,18 +259,19 @@ func _open(f: String, keep := false) -> void:
 		bloom.clear()
 	for k in tabs:
 		var on: bool = k == f
-		var b: Button = tabs[k]
-		b.text = (L.t("RACE_F_" + str(k).to_upper()) + (" %d%%" % _done(k) if on and not nar else "")) if FIELDS.has(k) else L.t("GT_RES" if k == "res" else "GT_RACE")
-		UISkin.restyle(b, "gold" if on else "ink")
-		UISkin.flat_skin(b, "gold" if on else "ink")
-	if tabs.has(f): tab_scroll.ensure_control_visible.call_deferred(tabs[f])
+		var btn: Button = tabs[k]
+		btn.text = _field_name(k) + (" · %d%%" % _done(k) if FIELDS.has(k) else "")
+		btn.tooltip_text = btn.text
+		UISkin.menu_button_skin(btn, "gold" if on else "paper", 6, 3)
+	field_button.text = _field_name(f) + (" · %d%%" % _done(f) if FIELDS.has(f) else "")
+	field_button.tooltip_text = field_button.text
+	field_button.icon = UISkin.icon(FIELD_ICONS[f])
 	grid.visible = not FIELDS.has(f)
+	_position_detail()
+	detail_header.visible = FIELDS.has(f) and pick != ""
 	if f == "res": _shelf()
 	elif f == "race": _board()
 	else: _layout()
-	var pw: float = 300.0 if nar else clampf(size.x * 0.27, 320.0, 420.0)
-	panel.size = Vector2(pw, maxf(0, size.y - 128))
-	panel.position = Vector2(size.x - pw - 8, 122)
 	if f == "res":
 		_show_res()
 		return
@@ -255,7 +382,8 @@ func _paint() -> void:
 	var c := canvas
 	var tone: Color = TONE[field]
 	var a := _area()
-	c.draw_rect(Rect2(Vector2.ZERO, size), DEEP[field])
+	c.draw_rect(Rect2(Vector2.ZERO, size), UISkin.MENU_NAVY)
+	c.draw_style_box(tree_surface, a)
 	for i in 7: c.draw_circle(Vector2(a.position.x + a.size.x * 0.52, a.position.y + a.size.y * 0.5), a.size.x * (0.62 - i * 0.075), Color(tone, 0.016))
 	for m in motes:   # 나무마다 다른 공기: 들바람·불티·물빛·반딧불
 		var u: float = fposmod(m[0] + t * 0.012 * m[2] * (1.0 if field != "craft" else 0.3), 1.0)
@@ -263,7 +391,7 @@ func _paint() -> void:
 		c.draw_circle(a.position + Vector2(u, w) * a.size, 1.2 + m[2], Color(tone.lightened(0.35), 0.10 + 0.22 * (0.5 + 0.5 * sin(t * 1.7 * m[2] + m[3]))))
 	if not FIELDS.has(field): return
 	c.draw_set_transform(Vector2(0, oy))
-	var wood := Color(0.34, 0.22, 0.12)
+	var wood := Color(0.44, 0.36, 0.26)
 	var x0: float = roots[0].pos.x if not roots.is_empty() else a.position.x + 70.0
 	var step := (a.size.x - (110.0 if nar else 150.0)) / 5.0
 	for s in range(1, 6):   # 단계 글씨와 옅은 세로 띠
@@ -372,7 +500,7 @@ func _dot(n: Dictionary, now: String) -> void:
 			c.draw_circle(q, 5.5, Color(0.15, 0.08, 0.03, al))
 			c.draw_circle(q, 4.4, Color(0.52, 0.76, 0.30, al))
 			c.draw_circle(q + Vector2(-1.2, -1.4), 1.3, Color(0.92, 1.0, 0.78, al))
-	_word(n.name, p + Vector2(0, rad + (10 if nar else 13)), 12 if nar else 15, Color(Color(1.0, 0.93, 0.76) if n.known else (Color(0.86, 0.78, 0.64) if n.open else Color(0.62, 0.57, 0.50)), al), 118 if nar else 150)
+	_word(n.name, p + Vector2(0, rad + (10 if nar else 13)), 12 if nar else 15, Color(Color(1.0, 0.93, 0.76) if n.known else (Color(0.86, 0.78, 0.64) if n.open else Color(0.62, 0.57, 0.50)), al), minf(118.0 if nar else 150.0, maxf(56.0, (_area().size.x - (110.0 if nar else 150.0)) / 5.0 + 4.0)))
 
 func _word(s: String, at: Vector2, px: int, col: Color, width := 200.0, edge := true) -> void:
 	var f: Font = L.title_font if L.title_font else get_theme_default_font()
@@ -383,19 +511,21 @@ func _word(s: String, at: Vector2, px: int, col: Color, width := 200.0, edge := 
 
 # ---------- 만지기 ----------
 func _touch(e: InputEvent) -> void:
-	if not FIELDS.has(field): return
+	if not FIELDS.has(field) or field_picker.visible: return
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
+			if not _area().has_point(e.position): return
 			drag = true
 			moved = 0.0
 		else:
+			if not drag: return
 			drag = false
-			if moved < 9.0: _tap(e.position - Vector2(0, oy))
+			if moved < 9.0 and _area().has_point(e.position): _tap(e.position - Vector2(0, oy))
 	elif e is InputEventMouseMotion and drag:
 		moved += (e.relative as Vector2).length()
 		_scroll(e.relative.y)
 	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		_scroll(40.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -40.0)
+		if _area().has_point(e.position): _scroll(40.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -40.0)
 
 func _scroll(y: float) -> void: oy = clampf(oy + y, _area().size.y - span, 0.0)
 
@@ -409,7 +539,10 @@ func _tap(p: Vector2) -> void:
 			best = n.id
 	if best == "" and pick == "": return
 	Sfx.play("paper" if best != "" else "click", -10.0)
+	var had := pick != ""
 	pick = best
+	if nar and had != (pick != ""): _layout()
+	_position_detail()
 	_show()
 
 func _trace() -> void:   # 고른 기술의 앞길(필요한 것)과 뒷길(열리는 것)
@@ -433,17 +566,19 @@ func _show() -> void:
 	_trace()
 	for c in info.get_children(): c.queue_free()
 	panel.visible = pick != "" or not nar
+	detail_header.visible = pick != ""
 	if pick == "":
 		_txt(L.t("GT_HELP"), 17, Color(0.36, 0.24, 0.12))
 		return
 	var q: Dictionary = R.tech(pick)
 	var n := _node(pick)
 	if n.is_empty(): return
-	_txt(R.tech_name(pick), 21 if nar else 27, Color(0.24, 0.12, 0.04), true)
+	detail_title.text = R.tech_name(pick)
+	detail_title.tooltip_text = detail_title.text
 	if L.lang == "ko": _txt(str(q.line), 15 if nar else 17, Color(0.42, 0.29, 0.15))
 	var now := R.target(nid)
 	var st: String = L.t("GT_KNOWN") if n.known else (L.t("GT_NOW", {"n": R.days_left(nid)}) if now == pick and R.live else (L.t("GT_OPEN") if n.open else L.t("GT_FAR", {"l": ", ".join((q.after as Array).filter(func(z): return not R.knows(nid, z)).map(func(z): return R.tech_name(z)))})))
-	_txt(GameState.nation_name(nid) + " · " + st, 15 if nar else 17, Color(0.55, 0.32, 0.04) if n.known else Color(0.30, 0.36, 0.50))
+	_status_card(GameState.nation_name(nid) + " · " + st, "star" if n.known else ("book" if n.open else "lock"), n.known)
 	_head("GT_ROOT")
 	_chips((q.needs as Array).map(func(d): return [L.t("DISC_" + str(d)), _known_disc(str(d))]))
 	if L.lang == "ko":   # 세부 기법(data/catalog.json)
@@ -508,10 +643,11 @@ func _show() -> void:
 		if here != "" and R.give_block().is_empty(): _act(L.t("RACE_GIVE", {"tech": R.tech_name(R.st().book)}), "gold", [], func(): return R.give(), "give")
 
 func _act(s: String, kind: String, block: Array, f: Callable, research := "") -> void:
-	var b := UISkin.button(s, kind if block.is_empty() else "paper", Vector2(0, 52 if nar else 54))
+	var b := _field_control(s, "book" if research != "" else "quest", kind if block.is_empty() else "paper")
 	b.add_theme_font_size_override("font_size", 14 if nar else 16)
 	b.disabled = not block.is_empty()
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.clip_text = false
 	b.pressed.connect(func():
 		var was := field
 		var prior := {"aim": R.st().get("aim", ""), "book": R.st().get("book", ""), "gave": int(R.st().get("gave", 0))} if research != "" else {}
@@ -582,28 +718,52 @@ func _txt(s: String, px: int, col: Color, head := false) -> void:
 
 func _head(k: String) -> void:
 	var l := _lab(L.t(k), 14 if nar else 16, Color(0.62, 0.40, 0.12))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if L.title_font: l.add_theme_font_override("font", L.title_font)
 	info.add_child(l)
 
+func _status_card(text: String, icon_key: String, ready: bool) -> void:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if ready else "paper", "normal", 6, 4))
+	info.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	card.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = UISkin.icon(icon_key)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * (24.0 if nar else 30.0)
+	row.add_child(icon)
+	var label := _lab(text, 14 if nar else 16, UISkin.MENU_INK)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
+
 func _chips(l: Array) -> void:
 	var h := HFlowContainer.new()
-	h.add_theme_constant_override("h_separation", 5)
-	h.add_theme_constant_override("v_separation", 5)
+	h.add_theme_constant_override("h_separation", 4)
+	h.add_theme_constant_override("v_separation", 4)
 	info.add_child(h)
 	for q in l:
-		var p := PanelContainer.new()
-		var s := StyleBoxFlat.new()
-		s.bg_color = Color(1.0, 0.86, 0.50) if q[1] else Color(0.86, 0.80, 0.68)
-		s.border_color = Color(0.74, 0.52, 0.18) if q[1] else Color(0.68, 0.60, 0.46)
-		s.set_border_width_all(1)
-		s.set_corner_radius_all(11)
-		s.content_margin_left = 9
-		s.content_margin_right = 9
-		s.content_margin_top = 2
-		s.content_margin_bottom = 3
-		p.add_theme_stylebox_override("panel", s)
-		p.add_child(_lab(q[0], 14 if nar else 15, Color(0.26, 0.14, 0.04) if q[1] else Color(0.42, 0.36, 0.28)))
-		h.add_child(p)
+		var box := PanelContainer.new()
+		box.add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if q[1] else "paper", "normal", 5, 3))
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 3)
+		box.add_child(line)
+		var icon := TextureRect.new()
+		icon.texture = UISkin.icon("star" if q[1] else "lock")
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2.ONE * (16.0 if nar else 18.0)
+		line.add_child(icon)
+		var label := _lab(str(q[0]), 13 if nar else 15, UISkin.MENU_INK)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.tooltip_text = label.text
+		var font := label.get_theme_default_font()
+		label.custom_minimum_size.x = minf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if nar else 15).x + 2.0, maxf(64.0, _detail_width() - 64.0))
+		line.add_child(label)
+		h.add_child(box)
 
 ## 지난번에 본 뒤로 새로 익힌 기술: 꽃이 터진다
 func _fresh() -> void:
@@ -642,7 +802,7 @@ func _shelf() -> void:
 	for c in grid.get_children(): c.queue_free()
 	var a := _area()
 	grid.position = a.position + Vector2(8, 0)
-	grid.size = Vector2(a.size.x - 16 - (308.0 if nar else 0.0), a.size.y)
+	grid.size = Vector2(maxf(1.0, a.size.x - 16.0), a.size.y)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_child(v)
@@ -666,13 +826,8 @@ func _shelf() -> void:
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(w, w * 1.02)
 			b.focus_mode = Control.FOCUS_NONE
-			for st in ["normal", "hover", "pressed", "focus"]:
-				var s := StyleBoxFlat.new()
-				s.bg_color = Color(0.30, 0.21, 0.12, 0.92) if known else Color(0.15, 0.12, 0.10, 0.92)
-				s.border_color = Color(1.0, 0.85, 0.5) if res.get("name", "") == r.name else (Color(0.80, 0.60, 0.30) if known else Color(0.36, 0.30, 0.24))
-				s.set_border_width_all(3 if res.get("name", "") == r.name else (2 if st == "hover" else 1))
-				s.set_corner_radius_all(10)
-				b.add_theme_stylebox_override(st, s)
+			var selected: bool = res.get("name", "") == r.name
+			UISkin.menu_button_skin(b, "gold" if selected else ("paper" if known else "grey"), 3, 3)
 			var im := TextureRect.new()
 			im.texture = GoodIcon.texture3d(r.mat[0], "", false)
 			im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -683,7 +838,7 @@ func _shelf() -> void:
 			im.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			im.modulate = Color.WHITE if known else Color(0.55, 0.52, 0.50)
 			b.add_child(im)
-			var l := _lab(_res_name(r), 13 if nar else 14, Color(1.0, 0.93, 0.78) if known else Color(0.72, 0.66, 0.58))
+			var l := _lab(_res_name(r), 13 if nar else 14, UISkin.MENU_INK)
 			l.position = Vector2(2, w * 0.73)
 			l.size = Vector2(w - 4, w * 0.26)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -701,6 +856,7 @@ func _shelf() -> void:
 func _show_res() -> void:
 	for c in info.get_children(): c.queue_free()
 	panel.visible = true
+	detail_header.hide()
 	if res.is_empty():
 		_txt(L.t("GT_RES_HELP"), 17, Color(0.36, 0.24, 0.12))
 		_here()
@@ -724,6 +880,8 @@ func _show_res() -> void:
 			field = R.tech(tid).field
 			_open(field)
 			pick = tid
+			if nar: _layout()
+			_position_detail()
 			_show())
 	var bl: Array = []
 	var jl: Array = []
@@ -799,7 +957,7 @@ func _board() -> void:
 	for c in grid.get_children(): c.queue_free()
 	var a := _area()
 	grid.position = a.position + Vector2(8, 0)
-	grid.size = Vector2(a.size.x - 16 - (308.0 if nar else 0.0), a.size.y)
+	grid.size = Vector2(maxf(1.0, a.size.x - 16.0), a.size.y)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 4)
@@ -809,7 +967,8 @@ func _board() -> void:
 	v.add_child(hd)
 	for k in [""] + R.SCORES:
 		var key: String = k
-		var b := UISkin.button(L.t("RACE_S_TOTAL" if key == "" else "RACE_S_" + key.to_upper()), "gold" if sort_by == key else "ink", Vector2(0, 40))
+		var b := _field_control(L.t("RACE_S_TOTAL" if key == "" else "RACE_S_" + key.to_upper()), "", "gold" if sort_by == key else "ink")
+		b.custom_minimum_size.x = 0.0
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 12 if nar else 16)
@@ -821,15 +980,14 @@ func _board() -> void:
 	for i in l.size():
 		var n: String = l[i][0]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 40 if nar else 46)
+		b.custom_minimum_size = Vector2(0, 44.0 * touch_ratio if nar else 46.0)
 		b.focus_mode = Control.FOCUS_NONE
 		for st in ["normal", "hover", "pressed", "focus"]:
-			var s := StyleBoxFlat.new()
-			s.bg_color = Color(0.34, 0.25, 0.10, 0.95) if n == nid else (Color(0.16, 0.18, 0.26, 0.95) if n == foe or st == "hover" else Color(0.10, 0.11, 0.16, 0.9))
-			s.border_color = Color(1.0, 0.82, 0.42) if n == nid or n == foe else Color(0.28, 0.30, 0.38)
-			s.set_border_width_all(1)
-			s.set_corner_radius_all(8)
-			b.add_theme_stylebox_override(st, s)
+			var skin := UISkin.menu_surface("navy", st, 3, 3)
+			if n == nid or n == foe:
+				skin.bg_color = UISkin.MENU_NAVY_LIGHT
+				skin.set_border_width_all(2)
+			b.add_theme_stylebox_override(st, skin)
 		var rank := i + 1
 		b.draw.connect(func(): _race_row(b, n, rank))
 		b.pressed.connect(func():
@@ -860,6 +1018,7 @@ func _race_row(b: Button, n: String, rank: int) -> void:
 func _show_race() -> void:
 	for c in info.get_children(): c.queue_free()
 	panel.visible = true
+	detail_header.hide()
 	var n := foe if foe != "" else nid
 	var r: Dictionary = R.ruler(n)
 	_txt(GameState.nation_name(n), 21 if nar else 27, Color(0.24, 0.12, 0.04), true)
