@@ -4,6 +4,7 @@ extends Control
 signal closed
 signal act(what: String)
 const Human = preload("res://scripts/human.gd")
+const GaitSync = preload("res://scripts/locomotion_sync.gd")
 const Folk = preload("res://scripts/port_folk.gd")
 const Arch = preload("res://scripts/port_arch.gd")
 const Homes = preload("res://scripts/homes.gd")
@@ -1597,7 +1598,7 @@ func _stroll(mv: Vector2, d: float) -> void:
 			break
 	goal = man.position
 	var real: float = from.distance_to(man.position) / maxf(d, 0.001)
-	if real > 0.25: man.move(maxf(real, 0.8))
+	if real > 0.25: GaitSync.travel(man, man.position - from, d, speed)
 	elif man._state != "idle": man.play("idle", 0.3)
 	walking = true
 
@@ -1620,8 +1621,9 @@ func _follow(d: float) -> void:
 		speed = move_toward(speed, want, d * 8.0)
 		var next: Vector3 = man.position + to.normalized() * minf(speed * d, dist)
 		if _walk_segment_clear(man.position, next, 0.26):
+			var from: Vector3 = man.position
 			man.position = next
-			man.move(maxf(speed, 0.7))
+			GaitSync.travel(man, man.position - from, d, speed)
 			walking = true
 			return
 		waypoints.clear()   # 뜻밖에 막히면 도착한 것으로 치지 않는다
