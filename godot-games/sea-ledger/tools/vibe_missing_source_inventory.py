@@ -104,6 +104,16 @@ def bird_review_key(root, species):
     if species=='peafowl' and (Path(root)/'tools/birds/peafowl_family_stage.py').is_file():return 'zoo_peacock'
     return 'zoo_'+species
 
+def marine_review_key(root,species):
+    if species=="sea_otter":
+        p=Path(root)/"tools/fish/sea_otter_family_profile.json"
+        if p.is_file() and not p.is_symlink():
+            try:
+                d=load(p);row=d.get("profile",{})
+                if d.get("schema")=="sea-ledger-sea-otter-source-profile-v1" and row.get("key")=="pac_sea_otter" and row.get("source_asset_key")=="zoo_sea_otter":return "pac_sea_otter"
+            except (ValueError,OSError,TypeError,AttributeError):pass
+    return "zoo_"+species
+
 def summarize(root, inventory, *, listed_paths=None):
     """One count per existing species target; exact proof lower bounds only.
     Remote transient candidates are not in this checkout, so total-made is
@@ -135,7 +145,7 @@ def summarize(root, inventory, *, listed_paths=None):
         else:catalog_categories[key]=cat
     for r in inventory:
         if 'species' not in r:continue
-        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else (bird_review_key(root,sp) if cat=='bird' else 'zoo_'+sp)
+        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else (bird_review_key(root,sp) if cat=='bird' else marine_review_key(root,sp))
         for catalog_id in [key,"hunt:"+sp]+list(r.get("card_ids",[])):
             catalog_group(catalog_id,cat)
         c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
