@@ -737,15 +737,19 @@ static func shop_make(id: String, batch: int) -> Array:
 	var fee := int(r.fee) * batch
 	if GameState.cargo_used() - qty - (batch if p[1] != "" else 0) + batch > GameState.cargo_cap():
 		return ["WS_NEED_ROOM", {}]
+	var output := str(r.output)
+	var before_output := int(GameState.cargo.get(output, 0))
+	var before_count := count("craft", output)
 	var cost: float = float(GameState.basis.get(p[0], GameState.data.Goods[p[0]].basePrice)) * qty + fee
 	if p[1] != "":
 		cost += float(GameState.basis.get(p[1], GameState.data.Goods[p[1]].basePrice)) * batch
 		take(p[1], batch)
 	take(p[0], qty)
 	GameState.coins -= fee
-	put(str(r.output), batch, cost)
-	record("craft", str(r.output), batch)
+	var overflow := put(output, batch, cost)
+	record("craft", output, batch)
 	shop()["xp"] = int(shop().get("xp", 0)) + 1
+	GameState._complete_crafting_trial(id, output, batch, before_output, before_count, overflow)
 	GameState.save_game()
 	return ["WS_MADE", {"name": GameState.good_name(str(r.output)), "n": batch}]
 
