@@ -4,6 +4,7 @@ extends Control
 ## 열기/닫기는 오른쪽 위 '장부' 버튼(하단 고정 없음). 첫 이익은 금색 잉크로 크게 한 번.
 
 const Explore = preload("res://scripts/explore.gd")
+const CareerOverview = preload("res://scripts/career_overview.gd")
 var book: TextureRect
 var frame: AspectRatioContainer
 var left: VBoxContainer
@@ -14,6 +15,8 @@ var open := true
 var _sig := ""
 var shown_first_profit := false
 var wardrobe_router: Control
+var career_overview: Control
+var career_codex: Control
 signal captain_look
 var _session_active := false
 var _flash_tween: Tween
@@ -124,6 +127,12 @@ func begin_session() -> void:
 	refresh()
 
 func set_open(v: bool) -> void:
+	if not v and is_instance_valid(career_codex):
+		career_codex.queue_free()
+		career_codex = null
+	if not v and is_instance_valid(career_overview):
+		career_overview.queue_free()
+		career_overview = null
 	if v: _sig = ""
 	open = v
 	frame.visible = v
@@ -147,11 +156,17 @@ func refresh() -> void:
 	toggle.text = L.t("LEDGER_CLOSE") if open else L.t("LEDGER_OPEN")
 	if not open and shown_first_profit: return   # 덮여 있으면 다시 쓰지 않는다
 	# 내용이 그대로면 단추를 새로 만들지 않는다(누르는 사이에 단추가 바뀌어 안 눌리던 것)
-	var sig := str([L.lang, _session_active, GameState.tutorial_goals(), GameState.careers, GameState.profit_rows(7), GameState.total_profit(), GameState.discovered.size(), GameState.first_profit, GameState.Saga.guide()])
+	var sig := str([L.lang, _session_active, GameState.tutorial_goals(), GameState.careers, GameState.career_path(), GameState.profit_rows(7), GameState.total_profit(), GameState.discovered.size(), GameState.first_profit, GameState.Saga.guide()])
 	if sig == _sig and left.get_child_count() > 0: return
 	_sig = sig
-	for c in left.get_children(): c.queue_free()
-	for c in right.get_children(): c.queue_free()
+	# Detach old rows immediately so stable button names and touch targets are
+	# not duplicated while queue_free waits until the end of the frame.
+	for c in left.get_children():
+		left.remove_child(c)
+		c.queue_free()
+	for c in right.get_children():
+		right.remove_child(c)
+		c.queue_free()
 	var GS = GameState
 	left.add_child(_line(L.t("LEDGER_TITLE"), _sz(30), INK, false, L.title_font))
 	left.add_child(_line(L.t("GOALS"), _sz(20), INK))
@@ -164,6 +179,12 @@ func refresh() -> void:
 	# 경력(원판 Careers): 세 경력 레벨과 교역 판매 보너스
 	var cr: Dictionary = GS.careers
 	right.add_child(_line(L.t("CAREER_LINE", {"t": int(cr.trade.level), "a": int(cr.adventure.level), "b": int(cr.battle.level), "pct": "%.1f" % (Careers.sell_bonus(int(cr.trade.level)) * 100.0)}), _sz(17), INK))
+	var career_btn := UISkin.button(CareerOverview.button_text(), "paper", Vector2(0, 46 * (UISkin.menu_touch_ratio() if UISkin.small() else 1.0)))
+	career_btn.name = "CareerDirections"
+	career_btn.icon = UISkin.icon("crew")
+	UISkin.menu_button_skin(career_btn, "paper", 8, 4)
+	career_btn.pressed.connect(_open_career_overview)
+	right.add_child(career_btn)
 	right.add_child(_line(L.t("LEDGER_RECORDS"), _sz(22), INK, false, L.title_font))
 	var rows := GS.profit_rows(7)
 	if rows.is_empty():
@@ -181,10 +202,7 @@ func refresh() -> void:
 	var cb := UISkin.button(L.t("CX_OPEN"), "gold", Vector2(0, 46 * tap_ratio))
 	cb.icon = UISkin.icon("book")
 	UISkin.menu_button_skin(cb, "ink", 8, 4)
-	cb.pressed.connect(func():
-		var c = load("res://scripts/codex_ui.gd").new()
-		add_child(c)
-		c.open())
+	cb.pressed.connect(_open_codex)
 	right.add_child(cb)
 	for id in seen.slice(maxi(0, seen.size() - 3)):
 		var c: Dictionary = GS.card_def(id)
@@ -207,6 +225,24 @@ func refresh() -> void:
 	if _session_active and not shown_first_profit and GS.first_profit > 0:
 		shown_first_profit = true
 		_flash("+%d %s" % [GS.first_profit, L.t("DUCATS")])
+
+func _open_codex() -> void:
+	if is_instance_valid(career_overview) and is_instance_valid(career_codex): return
+	var c = load("res://scripts/codex_ui.gd").new()
+	if is_instance_valid(career_overview):
+		career_codex = c
+		c.closed.connect(func(): career_codex = null)
+	add_child(c)
+	c.open()
+
+func _open_career_overview() -> void:
+	if not open or is_instance_valid(career_overview): return
+	career_overview = CareerOverview.new()
+	career_overview.closed.connect(func():
+		career_overview.queue_free()
+		career_overview = null)
+	career_overview.codex_requested.connect(_open_codex)
+	add_child(career_overview)
 
 func _flash(text: String) -> void:
 	flash.text = text
