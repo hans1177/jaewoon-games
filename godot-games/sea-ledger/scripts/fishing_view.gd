@@ -94,8 +94,9 @@ var tension_hauls := 0
 var shake := 0.0
 
 
-func open(r: Dictionary) -> void:
+func open(r: Dictionary, start_spear := false) -> void:
 	run = r
+	spear = start_spear and not bool(r.get("lesson", false))
 	_observe_day = GameState.day
 	left = float(r.duration)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -133,7 +134,8 @@ func open(r: Dictionary) -> void:
 	add_child(quit)
 	_stop_button = quit
 	ptr = get_viewport_rect().size * 0.5
-	_say(str(r.sea))
+	if spear: ptr = size * Vector2(0.5, 0.52)
+	_say(L.t("FV_HARPOON_MODE") if spear else str(r.sea))
 	pad = Pad.new()
 	pad.stick = false
 	pad.look_drag = false
@@ -186,12 +188,15 @@ func open(r: Dictionary) -> void:
 	_observe_button.pressed.connect(_observe_toggle)
 	add_child(_observe_button)
 	_observe_button.visible = not run.get("lesson", false)
-	if not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
+	if not spear and not Coach.seen("fish") and not OS.get_cmdline_user_args().has("--test-events"): _teach()
 
 
 ## 한 수 배우기: 떼 위에 던지기 → 가라앉기 기다리기 → 눈금 맞춰 당기기
 func _teach() -> void:
 	if phase == "deck" or is_instance_valid(net_result) or coach.active(): return
+	if spear:
+		_say(L.t("FT_SPEAR_HINT"))
+		return
 	var o := {"c": casts, "p": pulled}
 	coach.start("fish", [
 		{"say": "CF_THROW", "at": _near_school, "done": func(): return casts > o.c},

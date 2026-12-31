@@ -17,16 +17,24 @@ var sp: Dictionary
 var theme := "bot"
 var low := false
 var relief := 1.0
+var route_seed := 0
+var trail := -1   # 사냥터와 갯벌은 기존 길 유지
 var grass_mat: ShaderMaterial
 var glade := Vector3.INF   # 싸움터: 밟혀 드러난 풀밭(가운데는 비우고 가장자리로 갈수록 우거진다)
 var wild: Node3D   # 살아 있는 배경(scripts/wild_life.gd)
 
 
 func path_x(z: float) -> float:
+	match trail:
+		0: return sin(z * 0.056 + 0.5) * 8.0
+		1: return sin(z * 0.032) * 4.0 - sin(z * 0.1) * 1.6
+		2: return -sin(z * 0.061) * 6.5 + cos(z * 0.12) * 1.4
+		3: return sin(z * 0.038 - 0.7) * 10.0
 	return sin(z * 0.045) * 7.0 + sin(z * 0.11 + 1.0) * 2.2
 
 
 func stream_x(z: float) -> float:
+	if trail == 0 or trail == 2: return path_x(z) - 15.0 + sin(z * 0.09) * 3.0
 	return path_x(z) + 15.0 + sin(z * 0.07) * 5.0
 
 
@@ -35,6 +43,12 @@ func ground(x: float, z: float) -> float:
 	var h := nz.get_noise_2d(x, z) * 5.0 * relief + nz.get_noise_2d(x * 5.0, z * 5.0) * 0.7
 	h += smoothstep(14.0, 70.0, d) * (6.0 + 9.0 * relief) * (0.6 + 0.6 * nz.get_noise_2d(x * 0.6 + 90.0, z * 0.6))
 	h = lerpf(nz.get_noise_2d(0.0, z) * 3.0 * relief + 3.0, h + 3.4, smoothstep(1.2, 9.0, d))   # 길은 고르게
+	# 길과 전투 공간 밖에서만 절벽, 단구, 모래 능선을 만든다.
+	if d > 10.0:
+		match trail:
+			1: h += smoothstep(10.0, 21.0, d) * (10.0 + 4.0 * sin(z * 0.13)) * relief
+			2: h += (smoothstep(11.0, 16.0, d) + smoothstep(23.0, 30.0, d)) * 4.0
+			3: h += smoothstep(10.0, 25.0, d) * (3.0 + 3.0 * sin(x * 0.21 + z * 0.1))
 	if has_stream():
 		var s := absf(x - stream_x(z))
 		h = minf(h, 1.4 + smoothstep(1.6, 9.0, s) * 5.0) if s < 9.0 else h
@@ -69,12 +83,15 @@ func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") ->
 		sp = sp.duplicate()
 		sp.merge(site.land, true)
 	low = is_low
-	rng.seed = hash(str(site.name))
+	rng.seed = route_seed if trail >= 0 else hash(str(site.name))
 	nz.seed = rng.randi() % 9999
 	nz.frequency = 0.013
 	nz.fractal_octaves = 4
 	relief = {"flat": 0.35, "dune": 0.8, "hills": 0.9, "ridge": 1.3, "alps": 1.7, "fjord": 1.6, "volcano": 1.3, "karst": 1.2, "mesa": 1.1, "table": 1.1}.get(sp.form, 1.0)
 	theme = {"WHY_MIN": "min", "WHY_ZOO": "zoo", "WHY_BOT": "bot", "WHY_SITE": "site", "WHY_RELIC": "relic"}.get(Explore.kind(find if find != "" else str(site.pool[0]))[1], "camp")
+	if trail >= 0:
+		nz.frequency = [0.011, 0.016, 0.014, 0.009][trail]
+		relief *= [0.65, 1.0, 0.85, 0.55][trail]
 	var leaves := ShaderMaterial.new()
 	leaves.shader = load("res://shaders/foliage.gdshader")
 	leaves.set_shader_parameter("leaves", load("res://assets/env/leaves.png"))
@@ -234,6 +251,7 @@ func _wild(name: String, pts: Array, lo: float, hi: float, leafy := true, shadow
 func _forest(leaves: ShaderMaterial) -> void:
 	var veg: Dictionary = Land.VEG[sp.veg]
 	var dense: float = clampf(float(veg.dense), 0.25, 1.7)
+	if trail >= 0: dense *= [1.0, 0.32, 0.58, 0.18][trail]
 	var total := 0.0
 	for e in veg.trees:
 		total += float(e[1])
@@ -347,6 +365,7 @@ func _rock_mesh(v: int, tall: float) -> ArrayMesh:
 
 func _rocks(gm: ShaderMaterial) -> void:
 	var many := 1.6 if sp.form in ["alps", "fjord", "karst", "mesa", "volcano"] else 0.8
+	if trail >= 0: many *= [0.55, 1.0, 0.85, 0.38][trail]
 	var wet: bool = sp.veg not in ["desert", "savanna", "med", "eucalypt"]   # 젖은 땅은 이끼 바위, 마른 땅은 민바위
 	var big := _scatter(int((16 if low else 42) * many), 3.6, 60.0, -140.0)
 	var done := _wild("mossrock", big, 0.55, 1.5, false, true, 0.12, Color.WHITE, 0.45) and _wild("mossrock2", _scatter(int((30 if low else 90) * many), 2.0, 30.0, -100.0), 0.45, 1.2, false, true, 0.12, Color.WHITE, 0.25) if wet else _wild("boulder", big, 0.4, 1.3, false, true, 0.1, Color.WHITE, 0.55) and _wild("mossrock2", _scatter(int((20 if low else 70) * many), 2.0, 30.0, -100.0), 0.4, 1.0, false, true, 0.1, Color(1.12, 1.0, 0.82), 0.25)

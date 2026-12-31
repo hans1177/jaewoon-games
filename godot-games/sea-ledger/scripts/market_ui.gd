@@ -3404,14 +3404,18 @@ func _life_tab() -> void:
 				[] if o.done else [_btn(L.t("LD_GIVE"), "gold", int(GS.cargo.get(o.good, 0)) >= int(o.qty), func(): return LD.deliver(o))], GoodIcon.texture3d(str(o.good), port_id, false), Color(0.62, 0.36, 0.22))
 		if LD.market_day() and not LD.market().is_empty():
 			_card(L.t("LD_MARKET"), "\n".join(LD.market().map(func(e): return "%s ×%d — %s" % [GS.good_name(str(e.good)), int(e.n), str(e.say)])), [], UISkin.icon("trade"), Color(0.86, 0.60, 0.16))
-		_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
-			[_btn(L.t("LF_FISH_GO"), "gold", Life.left_today("catch") > 0, func():
+		# 두 방식은 같은 조업 횟수와 정산을 공유한다.
+		var fishing_buttons: Array = []
+		for method in ["FT_NET", "FT_SPEAR"]:
+			fishing_buttons.append(_btn(L.t(method), "gold" if method == "FT_SPEAR" else "paper", Life.left_today("catch") > 0, func():
 				var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
 				if not run.is_empty():
 					var v: Control = load("res://scripts/fishing_view.gd").new()
 					_open_view(v)
-					v.open(run)
-				return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+					v.open(run, method == "FT_SPEAR")
+				return ["", {}]))
+		_card(L.t("LF_FISH") + " · " + str(h.sea), ", ".join(h.kinds) + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")}) + "\n" + _rank_text("catch"),
+			fishing_buttons, GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
 		var tidal_site: Dictionary = Life.tidal_site()
 		if not tidal_site.is_empty():
 			var known: bool = GS.discovered.has(Life.TIDAL_CARD)
@@ -3437,7 +3441,7 @@ func _life_tab() -> void:
 				_open_view(v)
 				v.open()
 				return ["", {}])], GoodIcon.texture3d("pearls",port_id,false), Color(0.2,0.57,0.64))
-		var beasts: Array = (h.common + h.rare).map(func(id): return str(Life.data().species[id].name))
+		var beasts: Array = (h.common + h.rare).filter(Life.has_beast).map(func(id): return str(Life.data().species[id].name))
 		_card(L.t("LF_HUNT") + " · " + str(h.ground), ", ".join(beasts) + ((" · " + L.t("LF_LEFT", {"n": Life.left_today("hunt")}) + "\n" + _rank_text("hunt")) if Life.hunt_open() else "\n" + L.t("LF_HUNT_SHUT")),
 			[] if not Life.hunt_open() else [_btn(L.t("LF_HUNT_GO"), "gold", Life.left_today("hunt") > 0, func():
 				var run: Dictionary = Life.hunt_start(randi() % 1000000 + GS.day * 7919)

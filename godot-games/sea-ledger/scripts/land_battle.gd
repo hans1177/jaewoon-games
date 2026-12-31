@@ -310,10 +310,29 @@ var coming := 0
 func _spawn(port: String, theme: String) -> void:
 	var regs: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/port_regions.json"))
 	var nids: Array = REGION_NATION.get(str(regs.get(port, "")), ["portugal", "spain"])
+	# 항구·탐험지·발견 종류와 차수에 따라 선봉과 지원 병종을 바꾼다.
 	var ks := R.kinds(danger)
+	var on_trail := ex.get("trail") != null and int(ex.get("trail")) >= 0
+	if on_trail:
+		var count := ks.size()
+		var local := posmod(int(ex.get("route_seed")) + hash(port + theme) + wave - 1, 4)
+		if theme == "wolves":
+			ks.fill("grunt")
+			if local != 0: ks[2] = "charger"
+			if danger >= 3 and local >= 2: ks[1] = "charger"
+		else:
+			var front := "shield" if theme in ["mine", "looter"] else "charger"
+			var flank := "charger" if front == "shield" else "shield"
+			match local:
+				0: ks = ["grunt", "archer", "grunt", "grunt"] if danger < 3 else ["grunt", "archer", front, "grunt", "archer"]
+				1: ks = [front, "grunt", "grunt", "grunt", "archer"]
+				2: ks = ["grunt", flank, "archer", "grunt", front]
+				3: ks = ["archer", "grunt", "archer", "grunt", "grunt"] if danger < 3 else [front, flank, "grunt", "archer", front]
+			ks = ks.slice(0, count)
+
 	var sp: String = beast if beast != "" else REGION_BEAST.get(str(regs.get(port, "")), "wolf")
 	if theme == "wolves": ks = ks.map(func(k): return "grunt" if k == "archer" else ("charger" if k == "shield" else k))   # 짐승은 쏘거나 방패를 들지 않는다
-	if wave > 1: ks = ks.slice(wave % ks.size()) + ks.slice(0, wave % ks.size())   # 물결마다 앞장서는 이가 다르다
+	if wave > 1 and not on_trail: ks = ks.slice(wave % ks.size()) + ks.slice(0, wave % ks.size())   # 물결마다 앞장서는 이가 다르다
 	ks = ks.slice(0, 3 if low else 5)   # 원본은 20명 넘게 흩어져 있다 → 스팀판은 한 구역 한 무리(사람마다 실사 몸)
 	if danger >= 3 and wave == waves: ks = ks.slice(0, 1 if low else 2) + ["boss"]
 	if theme == "wolves" and sp != "wolf": ks = ks.slice(-2)   # 큰 맹수는 떼로 다니지 않는다
