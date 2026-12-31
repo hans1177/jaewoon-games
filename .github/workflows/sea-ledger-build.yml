@@ -967,19 +967,47 @@ jobs:
         if: steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          HOUSE_CAPTURE_BEFORE: ${{ github.event.before || '' }}
         run: |
           set -uo pipefail
           mkdir -p shots
           optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
           python3 "$optional" --write || exit 0
           deadline=$((SECONDS+900))
-          for r in "800x360 ko phone_ko --shot-market" "800x360 ko catalog_phone_ko --shot-ui=asset_catalog" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth" "1280x720 ko chart_ko --shot-ui=chart_10_43_40" "1280x720 ko reveal_ko --shot-ui=reveal_0.8" "1280x720 ko beast_ko --shot-ui=farm_animals" "1280x720 ko village_ko --shot-ui=village_0" "800x360 ko village_phone_ko --shot-ui=village_0" "1280x720 en village_en --shot-ui=village_0" "1280x720 ko folk_ko --shot-ui=folk_see"; do
+          # Existing optional renderer only: first house capture or actual
+          # relevant source change. Build checkout is depth 1, so compare
+          # the exact push before/current SHA through the existing read API.
+          house_rows=()
+          if grep -q '^func _shot_home(' "$PROJ/scripts/main.gd"; then
+            house_changes=""
+            if [[ "$HOUSE_CAPTURE_BEFORE" =~ ^[0-9a-f]{40}$ ]] && [[ "$HOUSE_CAPTURE_BEFORE" != "0000000000000000000000000000000000000000" ]]; then
+              house_changes=$(gh api "repos/$GITHUB_REPOSITORY/compare/$HOUSE_CAPTURE_BEFORE...$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null || true)
+            else
+              house_changes=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null || true)
+            fi
+            house_existing=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-latest" --jq '.assets[].name' 2>/dev/null || true)
+            if grep -Eq '^godot-games/sea-ledger/scripts/(homes|port_city|port_walk|room_view)\.gd$' <<< "$house_changes" || ! grep -qx 'house_exterior_ko.png' <<< "$house_existing" || ! grep -qx 'house_interior_ko.png' <<< "$house_existing"; then
+              house_rows=("1280x720 ko house_exterior_ko --shot-ui=house_quest_exterior" "1280x720 ko house_interior_ko --shot-ui=house_quest_interior")
+            fi
+          fi
+          for r in "800x360 ko phone_ko --shot-market" "${house_rows[@]}" "800x360 ko catalog_phone_ko --shot-ui=asset_catalog" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth" "1280x720 ko chart_ko --shot-ui=chart_10_43_40" "1280x720 ko reveal_ko --shot-ui=reveal_0.8" "1280x720 ko beast_ko --shot-ui=farm_animals" "1280x720 ko village_ko --shot-ui=village_0" "800x360 ko village_phone_ko --shot-ui=village_0" "1280x720 en village_en --shot-ui=village_0" "1280x720 ko folk_ko --shot-ui=folk_see"; do
             python3 "$optional" || exit 0
             remaining=$((deadline-SECONDS)); [ "$remaining" -gt 0 ] || break
             limit=$((remaining<180?remaining:180))
             set -- $r
+            if [[ "$3" == house_* ]]; then limit=$((limit<75?limit:75)); fi
             python3 "$optional" -- timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
             if [ "$3" = catalog_phone_ko ]; then grep -E '^ASSET_CATALOG_CAPTURE_(REAL|NOT_READY)' "shots/$3.log" || true; fi
+            if [[ "$3" == house_* ]]; then
+              # No route proof, no publish; optional house capture does not
+              # turn an already-published APK into a failed release.
+              if ! test -s "shots/$3.png" || ! grep -q "^HOUSE_CAPTURE_REAL ${4#--shot-ui=} " "shots/$3.log" || grep -Eq 'SCRIPT ERROR|Parse Error' "shots/$3.log"; then
+                rm -f "shots/$3.png"
+                echo "HOUSE_CAPTURE_NOT_READY $3" >> "$GITHUB_STEP_SUMMARY"
+              else
+                grep '^HOUSE_CAPTURE_REAL ' "shots/$3.log" | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
+            fi
           done
           i=0   # 서막 인물 줄 세우기: 15개국 주인공 남녀 + 주민(부서 folk1~5 가 본다)
           for n in portugal,spain,england netherlands,denmark,sweden france,venice,ottoman china,korea,japan swahili,malabar,new_spain; do
@@ -990,7 +1018,7 @@ jobs:
           done
           [ "$SECONDS" -lt "$deadline" ] || echo "PREVIEW_OPTIONAL_CAPTURE_BUDGET_REACHED" >> "$GITHUB_STEP_SUMMARY"
           ls -la shots
-          if grep -h -E 'SCRIPT ERROR|Parse Error' shots/*.log; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
+          if find shots -maxdepth 1 -name '*.log' ! -name 'house_*.log' -print0 | xargs -0 -r grep -h -E 'SCRIPT ERROR|Parse Error'; then echo "SEA_LEDGER_SCRIPT_ERROR"; exit 1; fi
           test -s shots/pc_ko.png
           python3 "$optional" --write || exit 0
           gh release upload sea-ledger-latest --repo "$GITHUB_REPOSITORY" --clobber shots/*.png || echo "SHOTS_UPLOAD_SKIPPED"
