@@ -927,7 +927,7 @@ func _strike(mult: float, reach: float, arc: float, knock: float, stag: bool, be
 			if R.try_move(pl, id, now)[0]:
 				skill = id
 				skill_at = now + 0.40
-				hero.play("%s_%d" % [Human.FAMILY[arms], 3 if id == "sweep" else 1], 0.08)
+				hero.play_mastery_skill(id, "%s_%d" % [Human.FAMILY[arms], 3 if id == "sweep" else 1], 0.08)
 				hud.say(L.t("LB_" + id.to_upper()), Color(0.62, 0.90, 1.0), 0.9)
 
 
@@ -1488,7 +1488,9 @@ func _boss(e: Dictionary, dist: float) -> void:
 			elif s[0] == "crossfire": c.points += [a + sd * c.r * 1.8, a - sd * c.r * 1.8, a + f * c.r * 1.8, a - f * c.r * 1.8]
 	e.cast = c
 	_mark(c, float(s[2]))
-	m.play(BOSS_ACT.get(s[0], "heavy_1"), 0.12)
+	if s[0] in ["rally", "frenzy"] and m is Human:
+		m.play_skill_gesture("boss_" + str(s[0]), 0.12)
+	else: m.play(BOSS_ACT.get(s[0], "heavy_1"), 0.12)
 	m.hit_in(float(s[2]))
 	hud.say(L.t("LB_S_" + str(s[0]).to_upper()), _tint(e), float(s[2]))
 
@@ -1659,7 +1661,8 @@ func _help(id: String, foe: Dictionary) -> bool:
 	if id in ["volley", "snipe"]: m.attack(0)
 	elif id == "bash": m.play("%s_1" % Human.FAMILY.get(m.look.arms, "blade"), 0.06)
 	else:
-		m.play("taunt", 0.1)
+		if m is Human: m.play_skill_gesture(id, 0.1)
+		else: m.play("taunt", 0.1)
 		hero._pillar(c, 1.0)
 	m._ring(m.position + Vector3(0, 0.05, 0), 1.6, c, 0.6)
 	Sfx.play("coin", -8.0, 0.8)

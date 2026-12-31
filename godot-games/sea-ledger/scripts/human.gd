@@ -1030,10 +1030,19 @@ func _tool_tick() -> void:
 		x = (Vector3.UP - ax * ax.y).normalized()
 	tool_at.transform = Transform3D(Basis(x, ax, x.cross(ax)), c[0])
 
-func play(s: String, blend := 0.35) -> void:
+const SkillGesture = preload("res://scripts/skill_gesture.gd")
+func play_skill_gesture(id: String, blend := 0.10) -> void:
+	var visual := SkillGesture.ensure(anim, skel, id, "taunt")
+	play("taunt", blend, visual)
+
+func play_mastery_skill(id: String, base: String, blend := 0.08) -> void:
+	var visual := SkillGesture.ensure_recovery(anim, skel, id, base, gait.get(base, {}))
+	play(base, blend, visual)
+
+func play(s: String, blend := 0.35, visual_clip := "") -> void:
 	if anim == null: return
 	_tool(TOOLS.get(s, ""))
-	var clip := s
+	var clip := visual_clip if not visual_clip.is_empty() and anim.has_animation(visual_clip) else s
 	_wind_at = -1.0
 	_go = 0.0
 	if body and body.has_method("begin") and body.begin(s):   # 일하는 동작은 움직임 엔진이 푼다
@@ -1047,7 +1056,7 @@ func play(s: String, blend := 0.35) -> void:
 	if s == "hit" and randf() < 0.5: clip = "hit_head"
 	if s == "block" and FAMILY.get(look.arms, "") == "shield": clip = "block_shield"
 	var h: String = str(ARMS[look.arms][3])
-	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
+	if visual_clip.is_empty() and h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
 	if anim.has_animation(clip) and (clip != anim.current_animation or is_act(s)):
 		_clip_handoff(blend)
 		_state = s
