@@ -81,7 +81,8 @@ void fragment() {
 	vec3 nt = mix(texture(wood_n, wuv).xyz, texture(cloth_n, sq * 0.8).xyz, sail) * 2.0 - 1.0;
 	vec3 up = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4((inverse(to_ship) * vec4(deck ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0), 0.0)).xyz, 0.0)).xyz);
 	vec3 si = normalize(cross(up, NORMAL) + vec3(0.0001));
-	NORMAL = normalize(NORMAL + si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail)));
+	NORMAL = normalize(NORMAL + (si * nt.x * 0.55 + up * (nt.y * 0.55 - sign(fract(q.y / w) - 0.5) * gap * 0.5 * (1.0 - sail))) * mix(1.0, 0.40, mare_visual_toon));
 	ROUGHNESS = mix(mix(0.82, 0.24, wet), 0.96, sail); SPECULAR = mix(0.35, 0.15, sail);
 	BACKLIGHT = vec3(0.42, 0.36, 0.26) * sail;
 }
+

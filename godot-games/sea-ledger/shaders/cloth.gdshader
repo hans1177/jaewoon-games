@@ -30,8 +30,8 @@ void fragment() {
 	vec3 n = texture(nor, u).rgb;
 	if (own_k > 0.5) { vec3 o = texture(own, UV).rgb; n = vec3(o.xy + (n.xy - 0.5) * 0.45, o.z); }
 	NORMAL_MAP = n;
-	NORMAL_MAP_DEPTH = mix(1.1, 0.88, mare_visual_toon) * (1.0 + 0.30 * compression);
-	SPECULAR = mix(0.3, 0.24, mare_visual_toon);
+	NORMAL_MAP_DEPTH = mix(1.1, 0.34, mare_visual_toon) * (1.0 + 0.30 * compression);
+	SPECULAR = mix(0.3, 0.15, mare_visual_toon);
 	RIM = rim;
 	RIM_TINT = 0.8;
 }

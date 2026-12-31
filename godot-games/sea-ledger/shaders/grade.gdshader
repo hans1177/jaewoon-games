@@ -18,11 +18,20 @@ void fragment() {
 		float n = float((reach + 1) * (reach + 1)); m /= n; s = abs(s / n - m * m); float v = s.r + s.g + s.b;
 		if (v < bv) { bv = v; best = m; }
 	}
-	c = mix(c, best, paint * mix(1.0, 0.72, mare_visual_toon));
+	c = mix(c, best, paint * mix(1.0, 1.25, mare_visual_toon));
 	c = (c - 0.5) * contrast + 0.5;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	c = mix(vec3(l), c, saturation * mix(1.0, 1.06, mare_visual_toon));
+	c = mix(vec3(l), c, saturation * mix(1.0, 1.17, mare_visual_toon));
 	c *= mix(vec3(0.97, 1.0, 1.04), vec3(1.04, 1.0, 0.94), smoothstep(0.15, 0.85, l));
+	// Stronger illustration on the existing high-quality 3D layer, HUD untouched.
+	float tone = dot(c, vec3(0.299, 0.587, 0.114));
+	float poster = 0.07 + 0.24 * smoothstep(0.11, 0.25, tone)
+		+ 0.25 * smoothstep(0.34, 0.48, tone) + 0.24 * smoothstep(0.57, 0.71, tone)
+		+ 0.18 * smoothstep(0.79, 0.93, tone);
+	vec3 stylized = c + vec3((poster - tone) * 0.64);
+	stylized *= mix(vec3(0.84, 0.98, 1.15), vec3(1.10, 1.05, 0.93), smoothstep(0.20, 0.72, tone));
+	c = mix(c, clamp(stylized, vec3(0.0), vec3(1.0)), mare_visual_toon);
 	vec2 e = SCREEN_UV - 0.5;
 	COLOR = vec4(c * (1.0 - dot(e, e) * 0.36), 1.0);
 }
+

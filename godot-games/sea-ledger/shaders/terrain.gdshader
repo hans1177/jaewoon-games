@@ -58,7 +58,7 @@ void fragment() {
 	float foam = smoothstep(0.75, 0.35, surf) * smoothstep(-1.2, 0.1, surf) * smoothstep(0.7, 1.2, T(p * 0.21 + vec2(0.0, TIME * 0.02), 9.0).g);
 	c = mix(c, vec3(0.86, 0.90, 0.90), foam * 0.85 * (1.0 - far));
 	vec2 n = (texture(nrm, vec3(rk > 0.5 ? side * rs : p * mix(0.16, 0.45, near_detail), rk > 0.5 ? 9.0 : (rd > 0.5 ? road_layer : 12.0))).rg * 2.0 - 1.0) * mix(0.9, 1.4, rk);
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, rk > 0.5 ? n.y : 0.0, rk > 0.5 ? 0.0 : n.y, 0.0)).xyz);
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(n.x, rk > 0.5 ? n.y : 0.0, rk > 0.5 ? 0.0 : n.y, 0.0)).xyz * mix(1.0, 0.40, mare_visual_toon));
 	if (near_detail > 0.5) { vec2 q = lp.xz * 0.028 - vec2(0.82, 0.57) * TIME * 0.10; vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453); c *= mix(0.66, 1.05, smoothstep(0.36, 0.60, mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y))); }   // 구름 그림자(잎과 같은 식)
 	float shine = 0.0;
 	if (near_detail > 0.5 && -VERTEX.z < 26.0) {
@@ -67,7 +67,8 @@ void fragment() {
 		vec2 sn2 = vec2(0.0); vec4 cg = close_ground(p, rd, sn2);
 		vec3 d = c * mix(1.0, fine, 0.75); d = mix(d, d * vec3(0.70, 0.92, 0.50) * 1.25, moss * 0.55 * (1.0 - cg.a)); d *= cg.xyz; d *= mix(1.0, 0.58, damp); shine = damp * nk;
 		c = mix(c, d, nk);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(sn2.x, 0.0, sn2.y, 0.0)).xyz * nk);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(sn2.x, 0.0, sn2.y, 0.0)).xyz * nk * mix(1.0, 0.38, mare_visual_toon));
 	}
 	ALBEDO = mare_world_color(c * 0.85, 1.20, 0.35); ROUGHNESS = mix(0.45, 0.95, smoothstep(-0.2, 1.4, lp.y)) * mix(1.0, 0.55, shine); SPECULAR = 0.25;
 }
+
