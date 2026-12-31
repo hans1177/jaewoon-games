@@ -1060,7 +1060,9 @@ jobs:
           - 화면: pc_ko.png · phone_ko.png · pc_en/ja/zh.png"
           # 지우고 다시 만들면 그 사이에 취소될 때 링크가 404 가 된다(GPT 8064009857). 있으면 파일만 덮어쓰고 제목·대상만 고친다.
           if [ "$exists" = true ]; then
-            gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber dist/*
+            # Verify staged bytes before replacing any canonical download name.
+            python3 "$PROJ/tools/publish_preview_assets.py" --repo "$GITHUB_REPOSITORY" --tag "$tag" \
+              --expected-body "$prior_body" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" dist/*
             git tag -f "$tag" "$GITHUB_SHA" && git push -f "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "refs/tags/$tag" > /dev/null 2>&1 || echo "TAG_MOVE_SKIPPED"
             gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "바다의 장부 미리보기 (${GITHUB_SHA::7})" --notes "$notes" --prerelease
           else
