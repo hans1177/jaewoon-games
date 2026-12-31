@@ -9,6 +9,7 @@ const PROFILES := {
 var receipt: Dictionary = {}
 var profile: Dictionary
 var low := false
+var illustrated := false
 var rng := RandomNumberGenerator.new()
 var batches: Dictionary = {}
 var materials: Dictionary = {}
@@ -42,6 +43,11 @@ var atlas_normal: Image
 var material_layers: Dictionary = {}
 const ATLAS_COLOR_SHA := "72d59b5aa4ce352e8b6b1ba1a5ad145a8e3615a00d957ebeb8a13babed04c95c"
 const ATLAS_NORMAL_SHA := "d518546ebbd22abfd3824d7a8f2f339991da0283dbeae298103c5485a5c6160a"
+
+func configure_art_style(style: String) -> bool:
+	if not receipt.is_empty() or get_child_count()!=0 or style not in ["realistic", "cartoon"]: return false
+	illustrated = style == "cartoon"
+	return true
 
 func configure_existing_atlas(color_path: String,normal_path: String) -> bool:
 	var start:=Time.get_ticks_msec()
@@ -97,7 +103,7 @@ func build(site: Dictionary, is_low: bool) -> bool:
 	var placement_check := _check_placement()
 	var used_layers:Dictionary={}
 	for key in batches:used_layers[key]=material_layers.get(key,"procedural:emission")
-	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_used else "own deterministic procedural materials", "material_layers":used_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_used else [],"timings_ms":{"atlas_prepare":atlas_prepare_ms,"geometry_authoring":geometry_ms,"material_bake":material_build_ms,"mesh_commit_including_materials":mesh_ms,"collision_setup":collision_ms,"total_build":Time.get_ticks_msec()-build_start},"density":{"floor_area_m2":float(profile.width)*float(profile.depth),"triangles_per_m2":float(actual_triangle_count)/(float(profile.width)*float(profile.depth)),"vertices":vertex_count},"payload_bytes":{"texture_cpu_image_data":texture_cpu_payload_bytes,"unique_texture_maps":unique_texture_maps,"shared_texture_map_reuses":shared_texture_map_reuses,"mesh_cpu_arrays":mesh_cpu_payload_bytes,"source_atlas_cpu_image_data_before_release":atlas_source_image_bytes,"gpu_or_device_peak":"NOT MEASURED"}, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
+	receipt = {"status":"NATIVE_REVIEW_REQUIRED", "approved":false, "site":site_id, "port":profile.port, "profile":profile.kind, "culture":profile.culture, "lod":"mobile" if low else "pc", "art_style":"cartoon" if illustrated else "realistic", "triangles":triangle_count, "native_triangle_count":actual_triangle_count,"geometry_sha256":geometry_fingerprint,"material_batches":draw_batches, "collision_boxes":blockers.size(), "portal_count":portals.size(), "route":checks, "placement":placement_check, "semantic_roles":semantics, "texture_px":256 if low else 512, "material_source":"exact existing licensed game photo atlas + own procedural materials" if atlas_used else "own deterministic procedural materials", "material_layers":used_layers, "material_source_hashes":[ATLAS_COLOR_SHA,ATLAS_NORMAL_SHA] if atlas_used else [],"timings_ms":{"atlas_prepare":atlas_prepare_ms,"geometry_authoring":geometry_ms,"material_bake":material_build_ms,"mesh_commit_including_materials":mesh_ms,"collision_setup":collision_ms,"total_build":Time.get_ticks_msec()-build_start},"density":{"floor_area_m2":float(profile.width)*float(profile.depth),"triangles_per_m2":float(actual_triangle_count)/(float(profile.width)*float(profile.depth)),"vertices":vertex_count},"payload_bytes":{"texture_cpu_image_data":texture_cpu_payload_bytes,"unique_texture_maps":unique_texture_maps,"shared_texture_map_reuses":shared_texture_map_reuses,"mesh_cpu_arrays":mesh_cpu_payload_bytes,"source_atlas_cpu_image_data_before_release":atlas_source_image_bytes,"gpu_or_device_peak":"NOT MEASURED"}, "historical_status":"period-informed generic room, not an exact reconstruction", "gameplay_coupling":false}
 	return checks.clear and placement_check.valid and actual_triangle_count==triangle_count
 
 func _make_materials() -> void:
@@ -137,6 +143,15 @@ func _make_materials() -> void:
 	materials["flame"] = lit
 
 func _register(key:String,tint:Color,kind:String,rough:float,metal:=0.0) -> void:
+	if illustrated:
+		# Broad warm ochre / teal planes; mine stays visibly rock, not plaster.
+		var palette := {"wood":Color("ae7044"),"floor_wood":Color("926340"),"wood_dark":Color("65442f"),"stone":Color("968d82"),"stone_dark":Color("555761"),"wall":Color("e3cf9d"),"mortar":Color("66636a"),"iron":Color("51606c"),"paper":Color("f5dfaf"),"cloth":Color("b96d54"),"book_red":Color("bf5147"),"book_blue":Color("407b98"),"book_green":Color("718a4b"),"ore":Color("a3a86f"),"trim":Color("387b82"),"brass":Color("c69d50"),"candle":Color("f6dca6"),"ceramic":Color("d5ac77"),"copper":Color("bd7554")}
+		tint = palette.get(key,tint)
+		if profile.kind=="mine":
+			if key=="wall": tint=Color("777582")
+			elif key=="stone": tint=Color("87818a")
+			elif key=="stone_dark": tint=Color("555660")
+			elif key=="ore": tint=Color("c6a96b")
 	material_recipes[key]={"tint":tint,"kind":kind,"rough":rough,"metal":metal}
 	var layer:=_layer_for(key,kind)
 	material_layers[key]="existing_CC0_atlas_layer_%d" % layer if layer>=0 else "procedural:"+kind
@@ -179,6 +194,8 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 			var h := v*.65 + detail*.35
 			height[y*size+x] = h
 			var gain := clampf(1.0 + v*.23 + detail*.105,.65,1.30)
+			if illustrated:
+				gain = lerpf(1.0, gain, .44)
 			tex.set_pixel(x,y,Color(clampf(tint.r*gain,0,1),clampf(tint.g*gain,0,1),clampf(tint.b*gain,0,1)))
 			var r := clampf(rough + detail*.10,.12,.99)
 			rough_img.set_pixel(x,y,Color(r,r,r))
@@ -193,13 +210,14 @@ func _material(key: String, tint: Color, kind: String, rough: float, metal := 0.
 	mat.albedo_texture = ImageTexture.create_from_image(tex)
 	mat.normal_enabled = true
 	mat.normal_texture = ImageTexture.create_from_image(normal)
-	mat.normal_scale = .34 if kind == "plaster" else .72
+	mat.normal_scale = .18 if illustrated else (.34 if kind == "plaster" else .72)
 	mat.roughness = rough
 	mat.roughness_texture = ImageTexture.create_from_image(rough_img)
 	mat.metallic = metal
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.texture_repeat = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_style_material(mat)
 	materials[key] = mat
 	texture_cpu_payload_bytes+=tex.get_data().size()+normal.get_data().size()+rough_img.get_data().size()
 	unique_texture_maps+=3
@@ -223,6 +241,7 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 			var c:=source.get_pixel(xx,yy)
 			var lum:=c.r*.30+c.g*.59+c.b*.11
 			var gain:=clampf(lum/.67,.25,1.45)
+			if illustrated: gain=lerpf(1.0,gain,.38)
 			if layer==0:
 				# Smooth historic plaster carries broad age variation, not flat gray or procedural speckle.
 				var u:=float(xx)/size;var v:=float(yy)/size
@@ -246,10 +265,17 @@ func _photo_material(key:String,tint:Color,rough:float,metal:float,layer:int,siz
 	else:shared_texture_map_reuses+=1
 	var mat:=StandardMaterial3D.new()
 	mat.albedo_texture=ImageTexture.create_from_image(tex)
-	mat.normal_enabled=true;mat.normal_texture=normal_cache[nkey];mat.normal_scale=.72
+	mat.normal_enabled=true;mat.normal_texture=normal_cache[nkey];mat.normal_scale=.22 if illustrated else .72
 	mat.roughness=rough;mat.roughness_texture=rough_cache[rkey];mat.metallic=metal
 	mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC;mat.texture_repeat=true;mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	_style_material(mat)
 	materials[key]=mat;material_layers[key]="existing_CC0_atlas_layer_%d" % layer
+
+func _style_material(mat: StandardMaterial3D) -> void:
+	if not illustrated: return
+	mat.diffuse_mode=BaseMaterial3D.DIFFUSE_TOON
+	mat.specular_mode=BaseMaterial3D.SPECULAR_TOON if mat.metallic>=.25 else BaseMaterial3D.SPECULAR_DISABLED
+	mat.roughness=lerpf(mat.roughness,.66,.5)
 
 func _batch(key: String) -> SurfaceTool:
 	if not batches.has(key):
@@ -342,7 +368,9 @@ func _light(at:Vector3, warm:bool, energy:float, reach:float) -> void:
 	var l := OmniLight3D.new()
 	l.position = at
 	l.light_color = Color(1,.73,.39) if warm else Color(.66,.80,1.0)
-	l.light_energy=energy
+	if illustrated:
+		l.light_color=Color(1,.82,.55) if warm else Color(.58,.80,1.)
+	l.light_energy=energy*(1.26 if illustrated else 1.0)
 	l.omni_range=reach
 	l.omni_attenuation=1.2
 	l.shadow_enabled=false # local lights pooled, main fixture supplies optional desktop shadow

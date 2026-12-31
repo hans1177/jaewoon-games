@@ -303,7 +303,7 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
-      - name: Existing exact Godot original category queue (trade goods)
+      - name: Existing exact Godot original category queue (goods, clothing, interiors)
         id: category_source
         if: steps.scope.outputs.enabled == 'true' && (steps.plan.outputs.count == '0' || steps.pending.outputs.count == '0')
         env:
@@ -313,6 +313,13 @@ jobs:
           # No broad asset tree, no Roblox original and no second scheduler.
           git sparse-checkout add \
             "$PROJ/tools/vibe_category_source_lane.py" \
+            "$PROJ/tools/interiors/vibe_interior_queue.py" \
+            "$PROJ/tools/interiors/vibe_interior_adapter.py" \
+            "$PROJ/tools/interiors/vibe_interior_stage.py" \
+            "$PROJ/tools/interiors/interior_producer.gd" \
+            "$PROJ/tools/interiors/stage_native.gd" \
+            "$PROJ/tools/interiors/project.godot" \
+            "$PROJ/data/explore.json" \
             "$PROJ/tools/vibe_goods_queue.py" \
             "$PROJ/tools/vibe_goods_adapter.py" \
             "$PROJ/tools/vibe_goods_container_adapter.py" \
@@ -429,7 +436,7 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
-          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
           if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi

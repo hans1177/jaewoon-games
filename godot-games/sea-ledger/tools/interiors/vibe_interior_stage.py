@@ -39,7 +39,9 @@ def committed(repo, commit, relative):
         raise ValueError("source file differs from committed bytes: " + str(relative))
     return raw, sha(raw)
 
-def source_identity(repo, commit, site, lod, atlas):
+def source_identity(repo, commit, site, lod, atlas, style="realistic"):
+    if style not in ("realistic", "cartoon"):
+        raise ValueError("unsupported art style")
     files = [GAME / "data/explore.json", TOOL / "vibe_interior_stage.py", *(TOOL / name for name in FIXTURE)]
     if atlas:
         files += [GAME / name for name in ATLAS] + [GAME / "ASSET_SOURCES.md", GAME / "tools/photo_materials.py"]
@@ -54,7 +56,7 @@ def source_identity(repo, commit, site, lod, atlas):
         raise ValueError("unknown, duplicated or changed canonical site")
     if atlas and tuple(hashes[(GAME / name).as_posix()] for name in ATLAS) != ATLAS_SHA:
         raise ValueError("existing atlas bytes changed; use explicit procedural mode or update reviewed recipe")
-    return {"site": site, "port": matches[0]["port"], "lod": lod,
+    return {"site": site, "port": matches[0]["port"], "lod": lod, "art_style": style,
             "materials": "exact_existing_atlas" if atlas else "procedural",
             "source_hashes": hashes, "site_record": matches[0]}, raw
 
@@ -94,6 +96,7 @@ def checked_result(result, identity, lod):
         or row.get("status") != "NATIVE_REVIEW_REQUIRED" or row.get("approved") is not False
         or row.get("gameplay_coupling") is not False
         or row.get("site") != identity["site"] or row.get("port") != identity["port"] or row.get("lod") != lod
+        or row.get("art_style") != identity["art_style"]
         or row.get("route", {}).get("clear") is not True or row.get("route", {}).get("obstructed_samples") != 0
         or row.get("placement", {}).get("valid") is not True or row.get("portal_count") != 1
         or before != after or before["triangles"] != row["native_triangle_count"] or before["boxes"] != row["collision_boxes"]
@@ -134,6 +137,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--godot", default="godot")
     p.add_argument("--atlas", action="store_true")
+    p.add_argument("--style", choices=["realistic", "cartoon"], default="realistic")
     p.add_argument("--timeout", type=int, default=120)
     a = p.parse_args()
     repo = a.repo.resolve(); out = a.out.resolve()
@@ -142,7 +146,7 @@ def main():
     lods = ["pc", "mobile"] if a.lod == "both" else [a.lod]
     try:
         commit = git(repo, "rev-parse", "HEAD")
-        identity, sources = source_identity(repo, commit, a.site, a.lod, a.atlas)
+        identity, sources = source_identity(repo, commit, a.site, a.lod, a.atlas, a.style)
         version = subprocess.check_output([a.godot, "--version"], text=True, timeout=15,
                                           stderr=subprocess.DEVNULL).strip()
         if not version.startswith("4."):
@@ -180,13 +184,14 @@ def main():
                         "--", a.site, identity["port"], lod, str(target)]
                 if a.atlas:
                     args += [str(repo / GAME / name) for name in ATLAS]
+                if a.style == "cartoon": args.append("--cartoon")
                 result = checked_result(run_child(args, out / (lod + ".log"), remaining), identity, lod)
                 if not target.is_file() or not target.stat().st_size:
                     raise ValueError("native candidate missing")
                 staged.append((target, {"lod": lod, "candidate": name, "sha256": sha(target.read_bytes()),
                                       "bytes": target.stat().st_size, "native": result}))
             # A changed current checkout/recipe cannot produce a reusable success receipt.
-            if git(repo, "rev-parse", "HEAD") != commit or source_identity(repo, commit, a.site, a.lod, a.atlas)[0] != {k: v for k, v in identity.items() if k != "engine"}:
+            if git(repo, "rev-parse", "HEAD") != commit or source_identity(repo, commit, a.site, a.lod, a.atlas, a.style)[0] != {k: v for k, v in identity.items() if k != "engine"}:
                 raise ValueError("source checkout changed during production")
             for target, row in staged:
                 os.replace(target, out / row["candidate"])
