@@ -17,7 +17,7 @@ import subprocess
 ASSET_ROUTES = {s:"zoo_"+s for s in ("skate","pearl_oyster","barracuda","swordfish","flying_fish","whale_shark","blue_whale","humpback","orca","stingray","oyster","lobster","manta")}
 BIRD_ROUTES=set(batch_catalog.FAMILY_BIRDS)|set(batch_catalog.native.BIRDS)|{"turkey"}
 ASSET_ROUTES.update({s:batch_catalog.bird_asset_key(s) for s in BIRD_ROUTES})
-ASSET_ROUTES.update({s:"zoo_"+s for s in batch_catalog.MARINE_SPECIALISTS})
+ASSET_ROUTES.update({s:batch_catalog.marine_asset_key(s) for s in batch_catalog.MARINE_SPECIALISTS})
 LAND_ROUTES=set(batch_catalog.FAMILY_BEASTS)
 ASSET_ROUTES.update({s:batch_catalog.land_asset_key(s) for s in LAND_ROUTES})
 GOOD = "gum_arabic"
@@ -153,7 +153,7 @@ def marine_card_binding(species):
     # Green-turtle source receipt names zoo_green_turtle while its actual existing
     # canonical card is am_turtle_green. Preserve existing binding semantics for
     # every other already installed family and do not activate gameplay.
-    card=(stage.canonical_card_key(species) if batch_catalog.MARINE_SPECIALISTS.get(species)==("fish","green_turtle_family_stage")
+    card=(stage.canonical_card_key(species) if batch_catalog.MARINE_SPECIALISTS.get(species) in (("fish","green_turtle_family_stage"),("fish","sea_otter_family_stage"))
           else batch_catalog.marine_source_asset_key(species))
     return {"canonical_card_id":card,"resource_id":ASSET_ROUTES[species]}
 

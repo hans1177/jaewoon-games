@@ -202,14 +202,9 @@ def commit_api(commit):
     if not SHA.fullmatch(commit):raise ValueError('INVALID_COMMIT_ID')
     return api('repos/'+REPO+'/commits/'+commit)
 def inventory():
-    release=api('repos/'+REPO+'/releases/tags/'+TAG);out={}
-    raw=gh('api','--paginate','repos/'+REPO+'/releases/'+str(release['id'])+'/assets?per_page=100','--jq','.[] | {name,id,size,digest,state,uploader}').decode()
-    for line in raw.splitlines():
-        a=json.loads(line);n=a.get('name','')
-        if not NAME.fullmatch(n):continue
-        if n in out:raise ValueError('DUPLICATE_REMOTE_INTAKE_ASSET')
-        out[n]=a
-    return out
+    # Same exact immutable native store; preserve uploader identity checks.
+    import vibe_native_source_lane as lane
+    return {n:a for n,a in lane.release_inventory(REPO).items() if NAME.fullmatch(n)}
 def bot_asset(a):
     u=a.get('uploader') or {}
     return u.get('type')=='Bot' and u.get('login')=='github-actions[bot]' and u.get('id')==41898282
@@ -219,6 +214,7 @@ def fetch_record(a,name):
     if len(raw)!=a['size'] or a.get('digest')!='sha256:'+hash256(raw) or not name.endswith('-'+hash256(raw)+'.json'):raise ValueError('REMOTE_INTAKE_DIGEST_MISMATCH')
     return json.loads(raw)
 def publish_current(out,rows):
+    import vibe_native_source_lane as lane
     assets=inventory()
     for row in rows:
         n=row.get('record')
@@ -228,7 +224,7 @@ def publish_current(out,rows):
         if n in assets:
             if fetch_record(assets[n],n)!=doc:raise ValueError('REMOTE_INTAKE_IMMUTABLE_CONFLICT')
             continue
-        gh('release','upload',TAG,str(p),'--repo',REPO)
+        lane.gh('release','upload',TAG,str(p),'--repo',REPO)
         a=inventory().get(n,{})
         if fetch_record(a,n)!=doc:raise ValueError('INTAKE_UPLOAD_NOT_VERIFIED')
 def recover(game,out):
