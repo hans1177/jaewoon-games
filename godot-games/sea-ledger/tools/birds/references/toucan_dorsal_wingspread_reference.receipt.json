@@ -1,0 +1,63 @@
+{
+  "schema": "sea-ledger-bird-supplement-source-v1",
+  "platform": "godot",
+  "species": "toucan",
+  "reference": "tools/birds/references/toucan_dorsal_wingspread_reference.png",
+  "reference_sha256": "178fad23208d77dc5a8a25b6a046d066024736666784fd8a3bf199ff52377e58",
+  "reference_git_blob": "a7201a409287d69eff526ce51da2dfd7beff37b5",
+  "bytes": 1617341,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen original dorsal supplement observed directly by supervising creation task; exact raw output retained without editing; no independent provider signature or model/version receipt returned.",
+    "parent_original": {
+      "path": "tools/birds/references/toucan_reference.png",
+      "sha256": "ada5dc52e93414d6cb2d768517afcdcceb3a540275f01889e82f2289f985729c",
+      "git_blob": "a6e7ab0ee51999a9a2bd373cd42d27f73027f145"
+    },
+    "provider_receipt_authenticated": false,
+    "owner_signed_original_claim": false,
+    "rights_independently_verified": false
+  },
+  "layout": {
+    "kind": "avian_spread_dorsal_single",
+    "orientation": "head up; tail down; horizontal full extended wings",
+    "neutral_background_rgb": [
+      210,
+      210,
+      210
+    ],
+    "foreground_threshold": 12,
+    "component_bounds": [
+      [
+        45,
+        13,
+        1489,
+        1010
+      ]
+    ],
+    "margins_LTRB": [
+      45,
+      13,
+      47,
+      14
+    ],
+    "threshold8_same_complete_extent": true,
+    "raw_unchanged": true,
+    "note": "Requested40px framing preferred; actual top/bottom13/14px not cropped; complete connected silhouette at8-12, pale rump disconnects at18; construction attempt only."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
