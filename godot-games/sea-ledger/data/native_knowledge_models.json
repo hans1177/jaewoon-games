@@ -28,6 +28,20 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "am_hummingbird": {
+      "asset": "am_hummingbird_review",
+      "candidate_sha256": "10604d9eacc11f5d0b24f27b9188b7310211fbdadfcca2322db0d333789eb150",
+      "canonical_bird_slot": {
+        "card_id": "am_hummingbird",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "3d611e236ac111ea9d554a743882a0d0396f5830f14a911b58c3ce6e805e028a",
+      "route": "asset_only",
+      "source_sha256": "252b695ac97f45f9095e77ff6bc88ad70f7aafd6bbd692f8f7d58e1aaf753385",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "am_moose": {
       "asset": "am_moose_review",
       "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
@@ -323,6 +337,16 @@
       "registration_proof_sha256": "298f949bc3ccdf756141d28ab192474dd3b055ded3cf5b138bc70f9b04b94569",
       "route": "asset_only",
       "source_sha256": "928ecc95bbbdb3584c108782184233934394e235479388a155bd277bbe5ac1e8",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_green_turtle": {
+      "asset": "zoo_green_turtle_review",
+      "candidate_sha256": "88b17b5ae3c1aec18bb16209c40b7b5034d119c36bc9a271db50adb10f9fca69",
+      "production_activation": false,
+      "registration_proof_sha256": "3614b7032782228e26d05af5251d9ae3bb5f963e1a8a766d3e7d2ef355e0c9ed",
+      "route": "asset_only",
+      "source_sha256": "4348b79d3253345b6dec5e54b6f6d871af09b2f5aab9db7c29633d3bbf281463",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
