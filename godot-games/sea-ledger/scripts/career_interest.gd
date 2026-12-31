@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -78,6 +78,7 @@ static func restore(value: Variant) -> Dictionary:
 	out.trade_trial = _trade_restore(value.get("trade_trial"), out.experienced.get("seafaring_trade") == true)
 	out.craft_trial = _craft_restore(value.get("craft_trial"), out.experienced.get("engineering_crafting") == true)
 	out.exploration_trial = _exploration_restore(value.get("exploration_trial"), out.experienced.get("exploration") == true)
+	out.livelihood_trial = _livelihood_restore(value.get("livelihood_trial"), out.experienced.get("livelihood") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -192,6 +193,37 @@ static func _exploration_restore(value: Variant, experienced: bool) -> Dictionar
 				var day2 := _day(second.get("day"))
 				if site2 != "" and site2 != site and port2 != "" and card2 != "" and card2 != card and depart2 >= finish and day2 > depart2:
 					out.followup = {"site": site2, "port": port2, "card": card2, "depart_day": depart2, "day": day2}
+	return out
+
+## Actual fish settlement followed by a new fish recipe; no duplicated reward.
+static func _livelihood_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}, "followup": {}}
+	var result: Variant = value.get("result")
+	if not experienced or not result is Dictionary: return out
+	var port := _key(result.get("port"))
+	var day := _day(result.get("day"))
+	var qty := _day(result.get("quantity"))
+	if port == "" or day < start or qty < 1 or qty > 24: return out
+	out.result = {"port": port, "day": day, "quantity": qty}
+	var second: Variant = value.get("followup")
+	if not second is Dictionary: return out
+	var p2 := _key(second.get("port"))
+	var d2 := _day(second.get("day"))
+	var key: Variant = second.get("recipe")
+	if p2 == "" or d2 < day or not key is String or key.length() > 512: return out
+	var parts: PackedStringArray = key.split("|")
+	if parts.size() != 2 or not parts[1] in ["boil", "roast"]: return out
+	var ings: PackedStringArray = parts[0].split("+")
+	if ings.size() < 2 or ings.size() > 4 or not ings.has("fish"): return out
+	var sorted := ings.duplicate()
+	sorted.sort()
+	if sorted != ings: return out
+	for ing in ings:
+		if _key(ing.trim_prefix("game:")) == "": return out
+	out.followup = {"recipe": key, "port": p2, "day": d2}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

@@ -87,8 +87,11 @@ static func schools(seed_n: int) -> Array:
 static func fish_start(seed_n: int) -> Dictionary:
 	if not _day_use("catch", int(data().fish.per_day)):
 		return {}
+	var witness: Dictionary = GameState.livelihood_trial_witness()
 	GameState.save_game()
-	return {"seed": seed_n, "schools": schools(seed_n), "sea": here().sea, "kinds": (here().kinds as Array).duplicate(), "port": GameState.port_id, "duration": float(data().fish.duration)}
+	var run := {"seed": seed_n, "schools": schools(seed_n), "sea": here().sea, "kinds": (here().kinds as Array).duplicate(), "port": GameState.port_id, "duration": float(data().fish.duration)}
+	if not witness.is_empty(): run["livelihood_witness"] = witness
+	return run
 
 ## hauls = [{i: 무리 번호(0부터), q: 1.0|0.5}], elapsed = 실제 걸린 초
 static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictionary:
@@ -120,6 +123,7 @@ static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictio
 		run["fish_study_settled"] = true
 		var loaded := maxi(0, int(GameState.cargo.get("fish", 0)) - int(before.get("fish", 0)))
 		study = FishKnowledge.register(accepted, loaded, run.kinds, here())
+		GameState._complete_livelihood_fishing(run, accepted, loaded)
 	var out := _done("catch", before, n, lost)
 	# Read-only receipt for the UI: exact accepted quota and species order.
 	# Existing cargo, science, rewards and settlement arithmetic are unchanged.
@@ -367,6 +371,7 @@ static func develop(base_key: String, op: String, slot: int, what: String) -> Di
 	var stars := mini(3, int(ev[1]) + (1 if local else 0) + (0 if legend.is_empty() else 1))
 	var name := str(legend.name) if not legend.is_empty() else dish_name(ings, method, accent)
 	GameState.saga.recipes.append({"key": key, "name": name, "ings": ings, "method": method, "stars": stars, "port": GameState.port_id, "day": GameState.day})
+	GameState._complete_livelihood_recipe(GameState.saga.recipes.back())
 	record("cook", "dish", 1)
 	GameState.save_game()
 	return {"ok": true, "name": name, "stars": stars, "local": local, "legend": not legend.is_empty()}
