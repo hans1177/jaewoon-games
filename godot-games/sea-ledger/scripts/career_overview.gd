@@ -160,7 +160,9 @@ func _layout() -> void:
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	for id in cards:
 		var c: Dictionary = cards[id]
-		(c.name_label as Label).add_theme_font_size_override("font_size", ceili(16 * touch) if nar else 22)
+		var compact_craft: bool = nar and id == "engineering_crafting" and L.lang == "en"
+		(c.name_label as Label).add_theme_font_size_override("font_size", ceili((14 if compact_craft else 16) * touch) if nar else 22)
+		if id == "engineering_crafting": (c.name_label as Label).text = "Engineering / craft" if compact_craft else CareerInterest.name(id)
 		(c.activity as Label).add_theme_font_size_override("font_size", ceili(12 * touch) if nar else 18)
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
@@ -241,7 +243,7 @@ func refresh() -> void:
 		var c: Dictionary = cards[id]
 		var featured: bool = path.interest == id or path.chosen == id
 		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 6))
-		(c.name_label as Label).text = CareerInterest.name(id)
+		(c.name_label as Label).text = "Engineering / craft" if id == "engineering_crafting" and UISkin.small() and L.lang == "en" else CareerInterest.name(id)
 		(c.activity as Label).text = tr_(ACTIVITIES[id])
 		(c.route as Label).text = tr_(MENU_PATHS[id])
 		var recorded: bool = path.experienced.get(id) == true
@@ -253,6 +255,8 @@ func refresh() -> void:
 	_update_research_task()
 	_update_trade_task()
 	_update_craft_task()
+	# Language changes can also change the compact English card title.
+	_layout()
 
 func _update_research_task() -> void:
 	var task := GameState.research_trial_task()
