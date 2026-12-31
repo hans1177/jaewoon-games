@@ -67,6 +67,8 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/fish/flat_ray_motion_probe.gd","tools/fish/fish_gltf.py","tools/fish/swim_motion.py",
  "tools/fish/marine_native_stage.py","tools/fish/cetacean_generator.py","tools/fish/cetacean_motion_probe.gd",
  "tools/fish/bivalve_generator.py","tools/fish/bivalve_motion_probe.gd","tools/fish/orca_profile.py",
+ "tools/fish/giant_clam_stage.py","tools/fish/giant_clam_generator.py","tools/fish/giant_clam_motion_probe.gd",
+ "tools/fish/evidence/source_archive/giant_clam_closed_lip.png","tools/fish/evidence/source_archive/giant_clam_closed_lip_observation.json","tools/fish/evidence/source_archive/giant_clam_rear_hinge.png","tools/fish/evidence/source_archive/giant_clam_rear_hinge_observation.json",
  "data/life.json","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json")}
 def git(*args):
     return subprocess.check_output(["git","-C",str(ROOT),*args],text=True,timeout=30).strip()

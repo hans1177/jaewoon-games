@@ -87,7 +87,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage","giant_clam_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
