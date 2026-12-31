@@ -5,6 +5,7 @@ extends Control
 signal visit(what: String)
 signal sail
 const Human = preload("res://scripts/human.gd")
+const GaitSync = preload("res://scripts/locomotion_sync.gd")
 const Folk = preload("res://scripts/port_folk.gd")
 const Pad = preload("res://scripts/play_pad.gd")
 const VIEWS := [[5.4, 2.35, 0.0, 52.0], [2.7, 1.95, 0.55, 58.0], [0.0, 1.72, 0.0, 66.0]]   # 거리, 눈높이, 옆으로, 화각
@@ -563,9 +564,10 @@ func _process(d: float) -> void:
 	var street: Node3D = folk.get_node_or_null("PortStreetLife")
 	if street:
 		for animal in street.blockers(): p = _keep(p, animal[0], animal[1], float(animal[2]) + 0.35)
+	var from: Vector3 = hero.position
 	var y := ground(p.x, p.z)
 	if y < hero.position.y + 1.2 and y > -2.6: hero.position = Vector3(p.x, lerpf(hero.position.y, y, 1.0 - exp(-d * 16.0)), p.z)   # 너무 가파르거나 물이면 막힌다
-	hero.move(speed)
+	GaitSync.travel(hero, hero.position - from, d, speed)
 	_find()
 	hud.queue_redraw()
 
