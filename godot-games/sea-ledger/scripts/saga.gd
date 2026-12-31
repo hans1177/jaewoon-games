@@ -173,9 +173,12 @@ static func recruit(id: String) -> Array:
 	var why := recruit_block(c)
 	if not why.is_empty():
 		return why
+	var before_coins := GameState.coins
+	var before_count: int = GameState.saga.companions.size()
 	GameState.coins -= int(c.fee)
 	GameState.saga.companions.append(id)
 	var st := _seat_for(id)
+	GameState._complete_management_recruit(id, before_count, before_coins, int(c.fee))
 	GameState.save_game()
 	return ["CR_JOIN", {"name": str(c.name), "seat": station_name(st)}]
 
@@ -203,12 +206,14 @@ static func seat(id: String, to: String) -> void:
 	var from := seat_of(id)
 	if from == to or not GameState.saga.companions.has(id):
 		return
+	var before_strength := strength(id)
 	var other: Variant = seats.get(to)
 	seats[to] = id
 	GameState.saga.tour["seat"] = true
 	if from != "":
 		if other == null: seats.erase(from)
 		else: seats[from] = other
+	GameState._complete_management_assignment(id, from, to, before_strength)
 	GameState.save_game()
 
 static func add_affinity(n: int, msgs: Array) -> void:

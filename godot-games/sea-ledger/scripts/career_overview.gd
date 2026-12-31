@@ -74,7 +74,13 @@ const TXT := {
 	"life_wait":["다음 조업 기회 0/2", "Next fishing chance 0/2", "次の漁業機会 0/2", "下次捕鱼机会 0/2"],
 	"life_cook":["새 생선 요리 1/2", "New fish recipe 1/2", "新しい魚料理 1/2", "新鱼料理 1/2"],
 	"life_need":["생선 확보 후 새 요리 1/2", "Get fish for recipe 1/2", "魚を確保して新料理 1/2", "取得鱼后新料理 1/2"],
-	"life_done":["조업·요리 2/2", "Fish & cook 2/2", "漁業・料理 2/2", "捕鱼·料理 2/2"]
+	"life_done":["조업·요리 2/2", "Fish & cook 2/2", "漁業・料理 2/2", "捕鱼·料理 2/2"],
+	"manage_start":["경영 체험 시작", "Start management", "経営体験を開始", "开始经营体验"],
+	"manage_intro":["동료 → 항구 발전", "Crew → port growth", "仲間 → 港の発展", "同伴 → 港口发展"],
+	"manage_crew":["영입 또는 적성 배치 0/2", "Recruit or fit a role 0/2", "加入・適性配置 0/2", "招募或适任配置 0/2"],
+	"manage_invest":["항구 발전까지 %d 1/2", "%d to port growth 1/2", "港の発展まで %d 1/2", "港口升级尚需 %d 1/2"],
+	"manage_other":["다른 항구 발전 1/2", "Grow another port 1/2", "別の港の発展 1/2", "发展另一港口 1/2"],
+	"manage_done":["동료·항구 발전 2/2", "Crew & port growth 2/2", "仲間・港の発展 2/2", "同伴·港口发展 2/2"]
 }
 signal closed
 signal codex_requested
@@ -91,6 +97,7 @@ var trade_start: Button
 var craft_start: Button
 var explore_start: Button
 var life_start: Button
+var manage_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -191,7 +198,7 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	for b in [research_start, trade_start, craft_start, explore_start, life_start]:
+	for b in [research_start, trade_start, craft_start, explore_start, life_start, manage_start]:
 		if is_instance_valid(b):
 			b.custom_minimum_size.y = 44.0 * touch
 			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -270,6 +277,15 @@ func _card(id: String) -> void:
 			GameState.start_livelihood_trial()
 			refresh())
 		v.add_child(life_start)
+	if id == "management":
+		manage_start = UISkin.button("", "gold", Vector2(0, 44))
+		manage_start.name = "ManagementTrialStart"
+		UISkin.menu_button_skin(manage_start, "gold", 8, 4)
+		manage_start.icon = UISkin.icon("crew")
+		manage_start.pressed.connect(func():
+			GameState.start_management_trial()
+			refresh())
+		v.add_child(manage_start)
 	cards[id] = {"panel":panel, "stack":v, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -299,6 +315,7 @@ func refresh() -> void:
 	_update_craft_task()
 	_update_explore_task()
 	_update_life_task()
+	_update_management_task()
 	# Language changes can also change the compact English card title.
 	_layout()
 
@@ -427,4 +444,27 @@ func _update_life_task() -> void:
 			route.text = L.t("RM_COOK") if task.phase == "cook" else L.t("LF_FISH")
 		"complete":
 			if not task.followup.is_empty(): status.text = tr_(TXT.life_done)
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_management_task() -> void:
+	var task := GameState.management_trial_task()
+	var c: Dictionary = cards["management"]
+	var status: Label = c.status
+	var route: Label = c.route
+	manage_start.text = tr_(TXT.manage_start)
+	manage_start.visible = task.phase == "idle"
+	status.tooltip_text = ""
+	match str(task.phase):
+		"idle": status.text = tr_(TXT.manage_intro)
+		"crew":
+			status.text = tr_(TXT.manage_crew)
+			route.text = L.t("RM_CREW")
+		"invest":
+			status.text = tr_(TXT.manage_invest) % int(task.need)
+			route.text = GameState.port_name(str(task.port)) + " · " + L.t("TAB_PORT")
+		"other_port": status.text = tr_(TXT.manage_other)
+		"complete":
+			if not task.followup.is_empty():
+				status.text = tr_(TXT.manage_done)
+				route.text = GameState.port_name(str(task.followup.port)) + " · " + L.t("HARBOR_LV_%d" % int(task.followup.to_level))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
