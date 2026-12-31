@@ -174,6 +174,13 @@ def marine_review_key(root,species):
                 d=load(p);row=d.get("profile",{})
                 if d.get("schema")=="sea-ledger-marine-iguana-profile-v1" and row.get("key")=="pac_marine_iguana" and row.get("source_asset_key")=="zoo_marine_iguana":return "pac_marine_iguana"
             except (ValueError,OSError,TypeError,AttributeError):pass
+    if species=="manowar_jelly":
+        p=Path(root)/"tools/fish/float_tentacle_profile.json"
+        if p.is_file() and not p.is_symlink():
+            try:
+                d=load(p);row=d.get("profiles",{}).get(species,{})
+                if d.get("schema")=="sea-ledger-float-tentacle-profile-v1" and row.get("key")=="am_manowar_jelly" and row.get("source_asset_key")=="zoo_manowar_jelly":return "am_manowar_jelly"
+            except (ValueError,OSError,TypeError,AttributeError):pass
     return "zoo_"+species
 
 def summarize(root, inventory, *, listed_paths=None):
