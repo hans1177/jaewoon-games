@@ -24,7 +24,9 @@ ROOT=GAME.parents[1]
 TAG_BASE="sea-ledger-card-review-v1-"
 SHARDS=8
 INVENTORY_BUDGET=900  # Full 4,800+ PR roster; existing job limit unchanged.
-ROOT_PAGE_WORKERS=4
+HEAD_ALIAS_BATCH=32  # immutable commit objects, not nested moving PR pages
+HEAD_ALIAS_WORKERS=2
+HEAD_REST_FALLBACK_MAX=32
 CAP=900   # below official GitHub 1,000 asset/release hard cap.
 CLAIM_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__claim\.json\Z")
 TURN_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__creature_turn_([1-9][0-9]{0,19})\.json\Z")
@@ -148,7 +150,7 @@ def source_names(entries,folder):
 # Emit only closed diagnostic codes and bounded counts. Never print raw CLI
 # stderr, exception messages, paths, PR numbers, release IDs or tokens.
 INVENTORY_PHASES=("runner_context","fetch_main","source_pin","open_pr_files_roster",
-                  "open_pr_files","open_pr_stable_roster","release_list",
+                  "open_pr_files","open_pr_heads","open_pr_stable_roster","release_list",
                   "release_assets","storage_validation","main_recheck","claim_identity","planner")
 INVENTORY_REASONS={
     "existing single scheduled creator only":"CONTEXT_REFUSED",
@@ -183,6 +185,9 @@ INVENTORY_REASONS={
     "PR tree object hash mismatch":"PR_TREE_HASH_MISMATCH",
     "canonical PR folder is not a tree":"PR_TREE_FOLDER_INVALID",
     "exact PR head unavailable":"PR_HEAD_UNAVAILABLE",
+    "incomplete exact PR head batch":"PR_HEAD_BATCH_INCOMPLETE",
+    "exact PR head object mismatch":"PR_HEAD_OBJECT_MISMATCH",
+    "exact PR head REST fallback cap":"PR_HEAD_FALLBACK_CAP",
     "open PR roster changed during inventory":"PR_ROSTER_CHANGED",
     "main changed during inventory":"MAIN_CHANGED",
     "incomplete API inventory":"STORAGE_INVENTORY_INCOMPLETE",
@@ -215,7 +220,8 @@ INVENTORY_REASONS={
 INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
                   "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards",
-                  "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique")
+                  "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique",
+                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -237,6 +243,12 @@ def inventory_diagnostic(exc,controller):
                 reason="API_AUTH_OR_ACCESS_REFUSED"
             elif "http 403" in normalized:
                 reason="API_ACCESS_OR_LIMIT_REFUSED"
+            elif any(x in normalized for x in ("http 500","http 502","http 503","http 504")):
+                reason="API_SERVICE_REFUSED"
+            elif "http 404" in normalized:
+                reason="API_OBJECT_NOT_FOUND"
+            elif any(x in normalized for x in ("context deadline exceeded","i/o timeout","connection reset","tls handshake timeout")):
+                reason="API_TRANSPORT_REFUSED"
     elif isinstance(exc,subprocess.TimeoutExpired):reason="OWNED_SUBPROCESS_TIMEOUT"
     elif isinstance(exc,subprocess.CalledProcessError):reason="OWNED_COMMAND_FAILED"
     counts=getattr(controller,"inventory_counts",{})
@@ -290,6 +302,7 @@ class Controller:
         if not self.out.is_dir() or self.out.is_symlink():raise ValueError("dedicated runner stage unavailable")
         self.owned={}
         self.tree_cache={}  # immutable, cryptographically verified content only
+        self.head_roots={}  # exact commit -> proven godot-games tree (or proven absence)
         self.validated_roster=None
         self.validated_paths=None
 
@@ -327,24 +340,66 @@ class Controller:
         self.inventory_counts["pr_tree_rest_fallbacks"]=self.inventory_counts.get("pr_tree_rest_fallbacks",0)+1
         return proven
 
-    def head_root(self,pr,head,deadline):
-        # Last listed commit must equal the exact roster head, not a moving ref.
-        # If GitHub omits nested tree data, recover the immutable head via REST.
-        conn=pr.get("commits")
-        nodes=conn.get("nodes") if isinstance(conn,dict) else None
-        node=nodes[0].get("commit") if isinstance(nodes,list) and len(nodes)==1 and isinstance(nodes[0],dict) else None
-        if isinstance(node,dict) and node.get("oid")==head:
-            root=node.get("tree")
-            if isinstance(root,dict) and isinstance(root.get("oid"),str) and COMMIT.fullmatch(root["oid"]):
-                sha=root["oid"]
-                if sha not in self.tree_cache:
-                    try:self.tree_cache[sha]=exact_tree(sha,root.get("entries"),graphql=True)
-                    except ValueError:self.rest_tree(sha,deadline)
-                return self.tree_cache[sha]
-        row=json.loads(self.gh(["api","repos/"+self.repo+"/git/commits/"+head,"--jq","{sha,tree:.tree.sha}"],deadline,25))
-        if not isinstance(row,dict) or row.get("sha")!=head or not isinstance(row.get("tree"),str) or not COMMIT.fullmatch(row["tree"]):
+    def head_rest_fallback(self,deadline,head,tree_sha=None):
+        # An inaccessible or incomplete object may use a bounded exact REST
+        # proof; never turn a batch failure into thousands of per-PR calls.
+        n=self.inventory_counts.get("pr_head_rest_fallbacks",0)
+        if n>=HEAD_REST_FALLBACK_MAX:raise ValueError("exact PR head REST fallback cap")
+        self.inventory_counts["pr_head_rest_fallbacks"]=n+1
+        if tree_sha is None:
+            row=json.loads(self.gh(["api","repos/"+self.repo+"/git/commits/"+head,"--jq","{sha,tree:.tree.sha}"],deadline,25))
+            if not isinstance(row,dict) or row.get("sha")!=head or not isinstance(row.get("tree"),str) or not COMMIT.fullmatch(row["tree"]):
+                raise ValueError("exact PR head unavailable")
+            tree_sha=row["tree"]
+        return self.rest_tree(tree_sha,deadline)
+
+    def head_root(self,node,head,deadline):
+        # Each alias requests the immutable exact Git object identified by
+        # the complete open roster. A missing response is not absent art.
+        if node is None:return self.head_rest_fallback(deadline,head)
+        if not isinstance(node,dict) or node.get("oid")!=head:
+            raise ValueError("exact PR head object mismatch")
+        root=node.get("tree")
+        if isinstance(root,dict) and isinstance(root.get("oid"),str) and COMMIT.fullmatch(root["oid"]):
+            sha=root["oid"]
+            if sha not in self.tree_cache:
+                try:self.tree_cache[sha]=exact_tree(sha,root.get("entries"),graphql=True)
+                except ValueError:self.head_rest_fallback(deadline,head,sha)
+            return self.tree_cache[sha]
+        return self.head_rest_fallback(deadline,head)
+
+    def load_head_roots(self,heads,deadline):
+        if any(not isinstance(head,str) or not COMMIT.fullmatch(head) for head in heads):
             raise ValueError("exact PR head unavailable")
-        return self.rest_tree(row["tree"],deadline)
+        # Resolve each unique immutable commit once. A changed open roster can
+        # reuse exact head proofs, but still requires the full stable roster.
+        todo=sorted(set(heads)-set(self.head_roots))
+        self.inventory_counts["pr_head_expected"]=len(heads)
+        self.inventory_counts["pr_head_cache_hits"]=len(heads)-len(todo)
+        self.inventory_counts["pr_head_seen"]=len(heads)-len(todo)
+        self.inventory_counts["pr_head_batches"]=0
+        self.inventory_counts["pr_head_rest_fallbacks"]=0
+        groups=[todo[i:i+HEAD_ALIAS_BATCH] for i in range(0,len(todo),HEAD_ALIAS_BATCH)]
+        def read_group(group):
+            fields=" ".join('h'+str(j)+':object(oid:"'+head+'"){... on Commit{oid tree{oid entries{nameRaw mode oid}}}}' for j,head in enumerate(group))
+            q=("query($owner:String!,$name:String!){repository(owner:$owner,name:$name){"+fields+"}}")
+            rows=self.graphql(q,{"owner":self.owner,"name":self.name},deadline)
+            if not isinstance(rows,dict) or set(rows)!={"h"+str(j) for j in range(len(group))}:
+                raise ValueError("incomplete exact PR head batch")
+            return group,rows
+        # Fewer objects per query and no nested pullRequests/commits
+        # connections. Only bounded parallel requests; verify Git tree bytes
+        # and mutate caches on caller thread. Never accept partial coverage.
+        with ThreadPoolExecutor(max_workers=HEAD_ALIAS_WORKERS) as pool:
+            for i in range(0,len(groups),HEAD_ALIAS_WORKERS):
+                for group,rows in pool.map(read_group,groups[i:i+HEAD_ALIAS_WORKERS]):
+                    self.inventory_counts["pr_head_batches"]+=1
+                    for j,head in enumerate(group):
+                        root=self.head_root(rows["h"+str(j)],head,deadline)
+                        self.head_roots[head]=child_tree(root,"godot-games")
+                        self.inventory_counts["pr_head_seen"]+=1
+        if not set(heads).issubset(self.head_roots):raise ValueError("incomplete exact PR head batch")
+        return {self.head_roots[h] for h in heads if self.head_roots[h] is not None}
 
     def load_trees(self,shas,deadline):
         # Query only the small set of unique, immutable directory IDs; reuse
@@ -375,7 +430,7 @@ class Controller:
             return ("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
                     "pullRequests(states:OPEN,baseRefName:\"main\",first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
         q=query(fields)
-        seen={};paths=set();roots=set();cursor=None;expected=None;pages=[]
+        seen={};paths=set();cursor=None;expected=None
         prefix="file_roster" if with_files else "stable_roster"
         self.inventory_counts[prefix+"_pages"]=0
         self.inventory_counts[prefix+"_seen"]=0
@@ -399,31 +454,13 @@ class Controller:
                 if n in seen:raise ValueError("invalid open PR identity")
                 seen[n]=head
                 self.inventory_counts[prefix+"_seen"]=len(seen)
-            if with_files:pages.append((cursor,identities,next_cursor))
             if next_cursor is None:break
             cursor=next_cursor
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
         if with_files:
+            self.inventory_phase="open_pr_heads"
+            roots=self.load_head_roots(set(seen.values()),deadline)
             self.inventory_phase="open_pr_files"
-            # Resolve only root entries for already enumerated pages in a bounded
-            # parallel read. Each result must match the complete light roster
-            # including page boundary, total and every ordered exact head.
-            heavy=query(fields+" commits(last:1){nodes{commit{oid tree{oid entries{nameRaw mode oid}}}}}")
-            def read_page(page):
-                c=self.graphql(heavy,{"owner":self.owner,"name":self.name,"cursor":page[0]},deadline)["pullRequests"]
-                total,nodes,next_cursor=validate_pr_connection(c,{},"open PR")
-                if total!=expected or next_cursor!=page[2] or page_ids(nodes)!=page[1]:
-                    raise ValueError("open PR roster changed during inventory")
-                return nodes
-            # Bound outstanding requests, and keep tree cache/REST fallback
-            # mutations on the caller thread. Never accept a partial page set.
-            with ThreadPoolExecutor(max_workers=ROOT_PAGE_WORKERS) as pool:
-                for i in range(0,len(pages),ROOT_PAGE_WORKERS):
-                    for nodes in pool.map(read_page,pages[i:i+ROOT_PAGE_WORKERS]):
-                        for pr in nodes:
-                            root=self.head_root(pr,pr["headRefOid"],deadline)
-                            godot=child_tree(root,"godot-games")
-                            if godot is not None:roots.add(godot)
             self.inventory_counts["pr_tree_roots"]=len(roots)
             games=self.descend_trees(roots,"sea-ledger",deadline)
             for folder in CARD_DIRS:
