@@ -25,7 +25,13 @@ var zoom_to := 0.0
 var held := false
 var touch := {}
 var nar := false
-var side: VBoxContainer
+var side: BoxContainer
+var _view_host: Control
+var _part_nav: GridContainer
+var _focus_parts: Dictionary = {}
+var _scale := 1.0
+var _group_override := ""
+var _zoom_button: Button
 var list: VBoxContainer
 var scroll: ScrollContainer
 var drag_from := {}
@@ -40,19 +46,36 @@ func open(start: Dictionary, initial_origin := "") -> void:
 	look.merge(start, true)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	nar = get_viewport_rect().size.y < 480.0
+	_configure_layout(UISkin.window_pixels(), get_viewport_rect().size)
 	_stage()
 	_frame()
 	_refresh()
 
 
+# Keep hit targets in physical pixels even when Godot stretches the canvas.
+func _configure_layout(pixels:Vector2, logical:Vector2) -> void:
+	if pixels.x<=0.0 or pixels.y<=0.0 or (DisplayServer.get_name()=="headless" and pixels.x<100.0):
+		pixels=logical
+	_scale=maxf(1.0,maxf(logical.x/maxf(1.0,pixels.x),logical.y/maxf(1.0,pixels.y)))
+	nar=pixels.y<480.0
+
 func _stage() -> void:
+	var background := Panel.new()
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 0, 0))
+	add_child(background)
+	_view_host = Control.new()
+	_view_host.name = "CharacterPreviewArea"
+	_view_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view_host.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_view_host)
 	var c := SubViewportContainer.new()
 	c.stretch = true
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	load("res://scripts/quiet.gd").sharp(c)
-	add_child(c)
+	_view_host.add_child(c)
 	vp = SubViewport.new()
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X if nar else Viewport.MSAA_4X
@@ -78,9 +101,9 @@ func _stage() -> void:
 		vp.add_child(l)
 	# 선장실: 널마루와 나무 벽, 창으로 드는 빛
 	var wood := StandardMaterial3D.new()
-	wood.albedo_texture = load("res://assets/env/one_wood.webp")
+	if ResourceLoader.exists("res://assets/env/one_wood.webp"): wood.albedo_texture = load("res://assets/env/one_wood.webp")
 	wood.normal_enabled = true
-	wood.normal_texture = load("res://assets/env/one_wood_n.webp")
+	if ResourceLoader.exists("res://assets/env/one_wood_n.webp"): wood.normal_texture = load("res://assets/env/one_wood_n.webp")
 	wood.albedo_color = Color(0.40, 0.33, 0.28)
 	wood.roughness = 0.75
 	wood.uv1_scale = Vector3(4, 4, 1)
@@ -124,7 +147,7 @@ func _aim(k: float) -> void:
 	cam.fov = lerpf(30.0, 20.0, z)
 	cam.position = Vector3(0, lerpf(1.12, 1.64 * h, z), lerpf(4.1 if not nar else 4.0, 1.62, z))
 	cam.look_at(Vector3(0, lerpf(0.90 * h, 1.60 * h, z), 0))
-	cam.h_offset = lerpf(0.12, 0.045, z)
+	cam.h_offset = 0.0
 	man.rotation.y = yaw
 
 
@@ -146,49 +169,41 @@ func _gui_input(e: InputEvent) -> void:
 		touch[e.index] = e.position
 		o = touch.values()
 		zoom_to = clampf(zoom_to + ((o[0] as Vector2).distance_to(o[1]) - was) * 0.005, 0.0, 1.0)
-	elif e is InputEventMouseButton:
+	elif e is InputEventScreenDrag and touch.has(e.index):
+		touch[e.index] = e.position
+		yaw += e.relative.x * 0.009
+		spin = e.relative.x * 0.12
+		accept_event()
+	elif e is InputEventMouseButton and touch.is_empty():
 		if e.button_index == MOUSE_BUTTON_LEFT: held = e.pressed
 		elif e.button_index == MOUSE_BUTTON_WHEEL_UP: zoom_to = minf(1.0, zoom_to + 0.12)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: zoom_to = maxf(0.0, zoom_to - 0.12)
-	elif e is InputEventMouseMotion and held and touch.size() < 2:
+	elif e is InputEventMouseMotion and held and touch.is_empty():
 		yaw += e.relative.x * 0.009
 		spin = e.relative.x * 0.12
 
 
 # ---------- 틀 ----------
-func _sbox(a: float, edge := false) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.055, 0.046, 0.040, a)
-	s.set_content_margin_all(8 if nar else 14)
-	s.set_corner_radius_all(4)
-	if edge:
-		s.border_color = Color(GOLD, 0.45)
-		s.set_border_width_all(1)
-	return s
+func _px(n: float) -> float: return n * _scale
 
-func _lab(t: String, px: int, c := Color(0.90, 0.85, 0.76)) -> Label:
+func _sbox(_a: float, _edge := false) -> StyleBoxFlat:
+	return UISkin.menu_surface("navy", "normal", ceili(_px(6)), ceili(_px(5)))
+
+func _lab(t: String, px: int, c := UISkin.MENU_IVORY) -> Label:
 	var l := Label.new()
 	l.text = t
-	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_font_size_override("font_size", ceili(_px(px)))
 	l.add_theme_color_override("font_color", c)
 	return l
 
 func _btn(t: String, on: bool, cb: Callable, w := 0.0) -> Button:
 	var b := Button.new()
 	b.text = t
-	b.custom_minimum_size = Vector2(w, 34 if nar else 46)
-	b.add_theme_font_size_override("font_size", 12 if nar else 17)
-	b.add_theme_color_override("font_color", Color(1.0, 0.93, 0.76) if on else Color(0.78, 0.73, 0.66))
-	b.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.82))
-	for st in ["normal", "hover", "pressed", "focus"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = Color(0.36, 0.235, 0.10, 0.92) if on else Color(0.12, 0.10, 0.085, 0.80 if st == "normal" else 0.95)
-		s.border_color = GOLD if on or st == "hover" else Color(GOLD, 0.22)
-		s.set_border_width_all(1)
-		s.set_corner_radius_all(4)
-		s.content_margin_left = 6 if nar else 10
-		s.content_margin_right = s.content_margin_left
-		b.add_theme_stylebox_override(st, s)
+	b.tooltip_text = t
+	b.custom_minimum_size = Vector2(_px(maxf(44.0,w)), _px(44))
+	b.add_theme_font_size_override("font_size", ceili(_px(13 if nar else 16)))
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UISkin.menu_button_skin(b, "gold" if on else "ink", ceili(_px(6)), ceili(_px(3)))
 	b.pressed.connect(func():
 		Sfx.play("click", -8.0)
 		cb.call())
@@ -196,58 +211,150 @@ func _btn(t: String, on: bool, cb: Callable, w := 0.0) -> Button:
 	return b
 
 func _frame() -> void:
-	var m := 8 if nar else 18
+	var m := _px(5 if nar else 12)
+	var top := _px(54) if nar else m
+	var bottom := _px(54)
+	var right_width := _px(320 if nar else 370)
+	var left_width := _px(0 if nar else 188)
 	var left := PanelContainer.new()
+	left.name = "AppearanceCategoryRail"
 	left.add_theme_stylebox_override("panel", _sbox(0.62, true))
-	left.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	left.offset_left = m
-	left.offset_top = m
-	left.offset_right = m + (104 if nar else 190)
-	left.offset_bottom = -m
+	if nar:
+		left.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		left.offset_left = m; left.offset_right = -m
+		left.offset_top = m; left.offset_bottom = top
+	else:
+		left.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		left.offset_left = m; left.offset_right = m + left_width
+		left.offset_top = m; left.offset_bottom = -bottom
 	add_child(left)
-	side = VBoxContainer.new()
-	side.add_theme_constant_override("separation", 3 if nar else 7)
+	side = BoxContainer.new()
+	side.vertical = not nar
+	side.add_theme_constant_override("separation", ceili(_px(3)))
 	left.add_child(side)
 	var right := PanelContainer.new()
+	right.name = "AppearanceOptionsPane"
 	right.add_theme_stylebox_override("panel", _sbox(0.72, true))
 	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
-	right.offset_left = -m - (262 if nar else 380)
-	right.offset_top = m
+	right.offset_left = -right_width - m
 	right.offset_right = -m
-	right.offset_bottom = -m - (42 if nar else 62)
+	right.offset_top = top + m if nar else top
+	right.offset_bottom = -bottom
 	add_child(right)
+	var option_stack := VBoxContainer.new()
+	option_stack.add_theme_constant_override("separation", ceili(_px(4)))
+	right.add_child(option_stack)
+	_part_nav = GridContainer.new()
+	_part_nav.name = "AppearanceSubcategoryGrid"
+	_part_nav.columns = 4
+	_part_nav.add_theme_constant_override("h_separation", ceili(_px(3)))
+	_part_nav.add_theme_constant_override("v_separation", ceili(_px(3)))
+	option_stack.add_child(_part_nav)
 	scroll = ScrollContainer.new()
+	scroll.name = "AppearanceChoiceScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	option_stack.add_child(scroll)
 	list = VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 5 if nar else 9)
+	list.add_theme_constant_override("separation", ceili(_px(5)))
 	scroll.add_child(list)
+	_view_host.offset_left = m if nar else left_width + m * 2
+	_view_host.offset_top = top + m if nar else top
+	_view_host.offset_right = -right_width - m * 2
+	_view_host.offset_bottom = -bottom
+	# One action strip instead of overlapping motion and confirm rows.
 	var foot := HBoxContainer.new()
-	foot.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	foot.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	foot.offset_right = -m
-	foot.offset_bottom = -m
-	foot.add_theme_constant_override("separation", 6)
+	foot.name = "AppearanceActions"
+	foot.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	foot.offset_left = m; foot.offset_right = -m
+	foot.offset_top = -bottom + m; foot.offset_bottom = -m
+	foot.add_theme_constant_override("separation", ceili(_px(3)))
 	add_child(foot)
-	foot.add_child(_btn(L.t("HR_UNDO"), false, undo))
-	foot.add_child(_btn(L.t("HR_REDO"), false, redo))
-	foot.add_child(_btn(L.t("HR_RANDOM"), false, random))
-	foot.add_child(_btn(L.t("HR_OK"), true, func(): done.emit(look.duplicate(true)), 84 if nar else 120))
-	var mid := HBoxContainer.new()
-	mid.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	mid.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	mid.offset_left = m * 2 + (104 if nar else 190)
-	mid.offset_bottom = -m
-	mid.add_theme_constant_override("separation", 6)
-	add_child(mid)
 	for a in ["idle", "walk", "run"]:
-		mid.add_child(_btn(L.t("HR_" + a.to_upper()), false, func():
+		foot.add_child(_btn(L.t("HR_" + a.to_upper()), false, func():
 			man.play(a)
 			if a != "idle": zoom_to = 0.0))
-	mid.add_child(_btn(L.t("HR_ZOOM"), false, func(): zoom_to = 0.0 if zoom_to > 0.5 else 1.0))
+	_zoom_button = _btn(_short_menu("HR_ZOOM") if nar else L.t("HR_ZOOM"), false, func(): zoom_to = 0.0 if zoom_to > 0.5 else 1.0)
+	_zoom_button.icon = UISkin.icon("find")
+	_zoom_button.expand_icon = true
+	_zoom_button.add_theme_constant_override("icon_max_width", ceili(_px(18)))
+	foot.add_child(_zoom_button)
+	foot.add_child(_btn(L.t("HR_UNDO"), false, undo))
+	foot.add_child(_btn(L.t("HR_REDO"), false, redo))
+	foot.add_child(_btn(_short_menu("HR_RANDOM") if nar else L.t("HR_RANDOM"), false, random))
+	foot.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
+	foot.add_child(_btn(L.t("HR_OK"), true, func(): done.emit(look.duplicate(true))))
+	for b: Button in foot.get_children(): b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func _clear_controls(node: Node) -> void:
+	for c: Node in node.get_children():
+		node.remove_child(c)
+		c.queue_free()
+
+func _part_ids() -> Array:
+	match tab:
+		"nation": return ["HR_NATION", "HR_SEX"] + (["HR_FACES"] if str(look.nation) != "" else [])
+		"face": return ["HR_SEX", "HR_TYPE", "HR_FACES", "HR_SHAPE", "HR_SKIN", "HR_EYE", "HR_AGE"]
+		"detail": return ["HR_BROWS", "HR_G_EYE", "HR_G_NOSE", "HR_G_MOUTH"]
+		"hair": return ["HR_HAIR"] + (["HR_BEARD"] if look.sex == "m" else []) + ["HR_HAIRCOL"]
+		"body": return []
+		"cloth":
+			var ids: Array = ["HR_OUTFIT", "HR_SHOES"]
+			for i in DYE_ON.size():
+				if DYE_ON[i].any(func(n): return Human.CLOTH[look.outfit].has(n) or Human.HATS[look.hat].has(n)): ids.append("HR_DYE%d" % i)
+			return ids
+		"extra": return ["HR_HAT", "HR_ACC"]
+		"job":
+			var ids: Array = ["FO_TITLE", "HR_JOB"]
+			for g in Human.ARM_GROUPS:
+				if Human.ARM_GROUPS[g].any(func(w): return int(Human.ARMS[w][4]) <= preview_year): ids.append("HR_G_" + str(g).to_upper())
+			ids.append("HR_MOVES")
+			return ids
+	return []
+
+func _part_active(key: String) -> bool:
+	var focus := String(_focus_parts.get(tab, ""))
+	return focus == "" or focus == key
+
+# Compact labels retain their full localized names as tooltips and headings.
+func _short_menu(key:String) -> String:
+	var short := {
+		"HR_T_NATION":["나라","Nation","国","国家"],"HR_T_DETAIL":["세부","Detail","細部","细节"],
+		"HR_T_HAIR":["머리","Hair","髪","头发"],"HR_T_CLOTH":["복장","Clothes","衣装","服装"],
+		"HR_T_EXTRA":["장식","Extras","装飾","配饰"],"HR_T_JOB":["직업","Trade","職業","职业"],
+		"HR_NATION":["나라","Nation","国","国家"],"HR_TYPE":["유형","Type","タイプ","类型"],
+		"HR_SHAPE":["형태","Shape","輪郭","脸型"],"HR_FACES":["얼굴본","Preset","見本","范本"],
+		"HR_HAIR":["머리","Style","髪型","发型"],"HR_HAIRCOL":["머리색","Colour","髪色","发色"],
+		"HR_SHOES":["신발","Shoes","靴","鞋"],"HR_DYE0":["윗옷색","Shirt","上着色","上衣色"],
+		"HR_DYE1":["겉옷색","Outer","外衣色","外衣色"],"HR_DYE2":["바지색","Pants","ズボン色","裤色"],
+		"HR_DYE3":["장식색","Trim","装飾色","配饰色"],"HR_ACC":["장신구","Extras","装飾","配饰"],
+		"FO_TITLE":["집안","Family","出身","家族"],"HR_JOB":["직업","Trade","職業","职业"],
+		"HR_G_HEAVY":["중장비","Heavy","重装備","重装备"],"HR_MOVES":["동작","Moves","動作","动作"],
+		"HR_ZOOM":["확대","Zoom","拡大","远近"],"HR_RANDOM":["랜덤","Random","ランダム","随机"]
+	}
+	return String(short[key][maxi(0,["ko","en","ja","zh_CN"].find(L.lang))]) if short.has(key) else L.t(key)
+
+func _refresh_parts() -> void:
+	_clear_controls(_part_nav)
+	var ids := _part_ids()
+	if ids.is_empty():
+		_focus_parts.erase(tab)
+		_part_nav.hide()
+		return
+	_part_nav.show()
+	_part_nav.columns = mini(4 if nar else 3, ids.size())
+	if not _focus_parts.get(tab, "") in ids: _focus_parts[tab] = ids[0]
+	for id: String in ids:
+		var b := _btn(_short_menu(id), id == _focus_parts[tab], func():
+			_focus_parts[tab] = id
+			scroll.scroll_vertical = 0
+			_refresh())
+		b.tooltip_text = L.t(id)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# A compact label keeps the real localized full title in its tooltip.
+		_part_nav.add_child(b)
 
 # ---------- 바꾸기 ----------
 func change(k: String, v: Variant, sub := "") -> void:
@@ -312,43 +419,48 @@ func random() -> void:
 
 # ---------- 갈래별 내용 ----------
 func _refresh() -> void:
-	for c in side.get_children(): c.queue_free()
-	for c in list.get_children(): c.queue_free()
-	side.add_child(_lab(L.t("HR_TITLE"), 15 if nar else 24, GOLD))
+	_clear_controls(side)
+	_clear_controls(list)
+	_refresh_parts()
+	if not nar: side.add_child(_lab(L.t("HR_TITLE"), 20, GOLD))
 	for t in TABS:
-		var b := _btn(L.t("HR_T_" + t.to_upper()), t == tab, func():
+		var tag: String = "HR_T_" + str(t).to_upper()
+		var b := _btn(_short_menu(tag) if nar else L.t(tag), t == tab, func():
 			tab = t
 			zoom_to = 1.0 if t in ["face", "detail", "hair"] else 0.0
 			scroll.scroll_vertical = 0
 			_refresh())
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.size_flags_vertical = Control.SIZE_EXPAND_FILL if nar else Control.SIZE_FILL
-		if nar: b.custom_minimum_size.y = 30
+		b.tooltip_text = L.t(tag)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
+		var icon_name: String = {"nation":"flag","face":"mask","detail":"find","body":"crew","cloth":"personal_items","extra":"gem","job":"star"}.get(t,"")
+		if not icon_name.is_empty(): b.icon = UISkin.icon(icon_name)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", ceili(_px(18 if nar else 24)))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		side.add_child(b)
-	var sp := Control.new()
-	sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	if not nar: side.add_child(sp)
-	side.add_child(_btn(L.t("HR_BACK"), false, func(): closed.emit()))
 	match tab:
 		"nation":
-			var f := _flow("HR_NATION")
-			for n in Human.NATION:
-				var b := _btn(L.t("HR_N_" + str(n).to_upper()), str(look.get("nation", "")) == n, func():
-					past.append(look.duplicate(true))
-					later.clear()
-					look = Human.nation_look(n, look)
-					look["nation"] = n
-					_show(), (118 if nar else 168))
-				b.icon = load("res://assets/ui/flags/%s.png" % n)
-				b.expand_icon = true
-				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.add_theme_constant_override("icon_max_width", 26 if nar else 36)
-				f.add_child(b)
-			var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
-			tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			list.add_child(tip)
+			if _part_active("HR_NATION"):
+				var f := _flow("HR_NATION")
+				for n in Human.NATION:
+					var b := _btn(L.t("HR_N_" + str(n).to_upper()), str(look.get("nation", "")) == n, func():
+						past.append(look.duplicate(true))
+						later.clear()
+						look = Human.nation_look(n, look)
+						look["nation"] = n
+						_show(), (118 if nar else 168))
+					var flag_path := "res://assets/ui/flags/%s.png" % n
+					if ResourceLoader.exists(flag_path): b.icon = load(flag_path)
+					b.expand_icon = true
+					b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+					b.add_theme_constant_override("icon_max_width", ceili(_px(24 if nar else 36)))
+					f.add_child(b)
+				var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
+				tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				if _part_active("HR_NATION"): list.add_child(tip)
+				else: tip.free()
 			_chips("HR_SEX", "sex", ["m", "f"], "HR_SEX_")
-			if str(look.nation) != "":   # 나라 사람 여섯 얼굴을 바로 고른다
+			if str(look.nation) != "" and _part_active("HR_FACES"):   # 나라 사람 여섯 얼굴을 바로 고른다
 				var nf := _flow("HR_FACES")
 				for i in 6:
 					nf.add_child(_btn("%d" % (i + 1), int(look.face) == i, func():
@@ -359,13 +471,14 @@ func _refresh() -> void:
 		"face":
 			_chips("HR_SEX", "sex", ["m", "f"], "HR_SEX_")
 			_chips("HR_TYPE", "type", Human.TYPES.keys(), "HR_TY_")
-			var fc := _flow("HR_FACES")   # 문화별 얼굴본: 고른 뒤 막대로 더 다듬는다
-			for i in (6 if str(look.nation) != "" else Human.FACES[look.type].size()):
-				fc.add_child(_btn("%d" % (i + 1), int(look.get("face", 0)) == i and not look.morph.is_empty(), func():
-					past.append(look.duplicate(true))
-					later.clear()
-					Human.nation_face(look, str(look.nation), i)
-					_show(), 44 if nar else 58))
+			if _part_active("HR_FACES"):
+				var fc := _flow("HR_FACES")   # 문화별 얼굴본: 고른 뒤 막대로 더 다듬는다
+				for i in (6 if str(look.nation) != "" else Human.FACES[look.type].size()):
+					fc.add_child(_btn("%d" % (i + 1), int(look.get("face", 0)) == i and not look.morph.is_empty(), func():
+						past.append(look.duplicate(true))
+						later.clear()
+						Human.nation_face(look, str(look.nation), i)
+						_show(), 44 if nar else 58))
 			_chips("HR_SHAPE", "shape", Human.SHAPES.keys(), "HR_SH_")
 			var sk: Array = []
 			for q in Human.SKINS:
@@ -378,8 +491,10 @@ func _refresh() -> void:
 		"detail":
 			_chips("HR_BROWS", "brows", [0, 1, 2, 3], "HR_BR_")
 			for g in GROUPS:
-				_flow("HR_G_" + str(g).to_upper())
-				for k in GROUPS[g]: _slide("HR_D_" + k.to_upper(), "morph", k, -1.0, 1.0, float(look.morph.get(k, 0.0)))
+				_group_override = "HR_G_" + str(g).to_upper()
+				if _part_active(_group_override):
+					for k in GROUPS[g]: _slide("HR_D_" + k.to_upper(), "morph", k, -1.0, 1.0, float(look.morph.get(k, 0.0)))
+				_group_override = ""
 		"hair":
 			_chips("HR_HAIR", "hair", Human.HAIRS[look.sex], "HR_H_")
 			if look.sex == "m": _chips("HR_BEARD", "beard", Human.BEARDS, "HR_B_")
@@ -403,15 +518,16 @@ func _refresh() -> void:
 					_show())
 		"extra":
 			_chips("HR_HAT", "hat", Human.HATS.keys(), "HR_HAT_")
-			var f := _flow("HR_ACC")
-			for k in Human.ACC:
-				f.add_child(_btn(L.t("HR_A_" + str(k).to_upper()), k in look.acc, func():
-					var a: Array = look.acc.duplicate()
-					if k in a: a.erase(k)
-					else: a.append(k)
-					change("acc", a)))
+			if _part_active("HR_ACC"):
+				var f := _flow("HR_ACC")
+				for k in Human.ACC:
+					f.add_child(_btn(L.t("HR_A_" + str(k).to_upper()), k in look.acc, func():
+						var a: Array = look.acc.duplicate()
+						if k in a: a.erase(k)
+						else: a.append(k)
+						change("acc", a)))
 		"job":
-			_origin_preview()
+			if _part_active("FO_TITLE"): _origin_preview()
 			var jf := _flow("HR_JOB")
 			for j in Human.JOBS:
 				var id: String = Human.job_arms(j, str(look.get("nation", GameState.nation_id)))
@@ -420,10 +536,11 @@ func _refresh() -> void:
 			for g in Human.ARM_GROUPS:
 				var ids: Array = Human.ARM_GROUPS[g].filter(func(w): return int(Human.ARMS[w][4]) <= preview_year)
 				_chips("HR_G_" + str(g).to_upper(), "arms", ids, "HR_W_")
-			list.add_child(_btn(L.t("HR_ATTACK"), true, func():
-				zoom_to = 0.0
-				swing += 1
-				man.attack(swing)))
+			if _part_active("HR_MOVES"):
+				list.add_child(_btn(L.t("HR_ATTACK"), true, func():
+					zoom_to = 0.0
+					swing += 1
+					man.attack(swing)))
 			var mv := _flow("HR_MOVES")
 			for a in Human.MOVES:
 				mv.add_child(_btn(L.t("HR_M_" + str(a).to_upper()), false, func():
@@ -447,7 +564,7 @@ func _origin_preview() -> void:
 			var arm := Origin.visual(raw, nid, preview_year)
 			var label := L.t("FO_PREVIEW_PRIMARY" if i == 0 else "FO_PREVIEW_SECONDARY", {"name": Origin.gear_name(raw)})
 			var b := _btn(label, str(look.arms) == arm, func(): change("arms", arm))
-			b.custom_minimum_size.y = 52 if nar else 48
+			b.custom_minimum_size.y = _px(52 if nar else 48)
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			list.add_child(b)
 	if preview_origin == "clergy":
@@ -460,23 +577,32 @@ func _origin_preview() -> void:
 	list.add_child(HSeparator.new())
 
 func _flow(title: String) -> HFlowContainer:
-	list.add_child(_lab(L.t(title), 12 if nar else 16, GOLD))
+	var title_label := _lab(L.t(title), 13 if nar else 16, GOLD)
+	title_label.visible = _part_active(title)
+	list.add_child(title_label)
 	var f := HFlowContainer.new()
-	f.add_theme_constant_override("h_separation", 5 if nar else 7)
-	f.add_theme_constant_override("v_separation", 5 if nar else 7)
+	f.add_theme_constant_override("h_separation", ceili(_px(4)))
+	f.add_theme_constant_override("v_separation", ceili(_px(4)))
+	f.visible = _part_active(title)
 	list.add_child(f)
 	return f
 
 func _chips(title: String, key: String, ids: Array, pre: String) -> void:
+	if not _part_active(title): return
 	var f := _flow(title)
 	for id in ids:
-		f.add_child(_btn(L.t(pre + (str(id).to_upper() if str(id) != "" else "NONE")), str(look[key]) == str(id), func(): change(key, id)))
+		var label := L.t(pre + (str(id).to_upper() if str(id) != "" else "NONE"))
+		var font: Font = get_theme_default_font()
+		var w := clampf(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(_px(13 if nar else 16))).x / _scale + 16.0, 72.0, 148.0)
+		f.add_child(_btn(label, str(look[key]) == str(id), func(): change(key, id), w))
 
 func _swatch(title: String, cols: Array, at: int, cb: Callable) -> void:
+	if not _part_active(title): return
 	var f := _flow(title)
 	for i in cols.size():
 		var b := Button.new()
-		var z := 36.0 if nar else 40.0
+		var z := _px(44.0)
+		b.tooltip_text = "%d · #%s" % [i+1, Color(cols[i],1.0).to_html(false)]
 		b.custom_minimum_size = Vector2(z, z)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var s := StyleBoxFlat.new()
@@ -492,9 +618,10 @@ func _swatch(title: String, cols: Array, at: int, cb: Callable) -> void:
 		f.add_child(b)
 
 func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: float) -> void:
+	if not _part_active(_group_override if _group_override != "" else title): return
 	var h := HBoxContainer.new()
 	var l := _lab(L.t(title), 12 if nar else 16)
-	l.custom_minimum_size.x = 74 if nar else 112
+	l.custom_minimum_size.x = _px(84 if nar else 112)
 	l.clip_text = true
 	h.add_child(l)
 	var s := HSlider.new()
@@ -504,7 +631,7 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 	s.value = v
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	s.custom_minimum_size.y = 34 if nar else 36
+	s.custom_minimum_size.y = _px(44)
 	var bar := StyleBoxFlat.new()
 	bar.bg_color = Color(0.25, 0.20, 0.15)
 	bar.content_margin_top = 3
@@ -515,8 +642,11 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 	fill.bg_color = GOLD.darkened(0.25)
 	s.add_theme_stylebox_override("grabber_area", fill)
 	s.add_theme_stylebox_override("grabber_area_highlight", fill)
+	var value_label := _lab("%.2f" % v, 12 if nar else 15, GOLD)
+	value_label.custom_minimum_size.x = _px(42)
 	s.drag_started.connect(func(): drag_from = look.duplicate(true))
 	s.value_changed.connect(func(x: float):   # 끄는 동안 바로 보이고, 되돌리기는 한 번으로 묶는다
+		value_label.text = "%.2f" % x
 		if sub != "": look[key][sub] = x
 		else: look[key] = x
 		man.look = look.duplicate(true)
@@ -526,4 +656,5 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 			past.append(drag_from)
 			later.clear())
 	h.add_child(s)
+	h.add_child(value_label)
 	list.add_child(h)
