@@ -42,6 +42,20 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "am_macaw": {
+      "asset": "am_macaw_review",
+      "candidate_sha256": "2d7413b94927dfdc8e45305f7698079622d42b2a6a656a52643ef1825c045513",
+      "canonical_bird_slot": {
+        "card_id": "am_macaw",
+        "life_species": "macaw"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "60ef690de8da6afffc71b02eab4b902480d23efc0324e1dd92eec482e63ca305",
+      "route": "asset_only",
+      "source_sha256": "dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "am_moose": {
       "asset": "am_moose_review",
       "candidate_sha256": "a79eedf364a214478d7c7f78a2f5c5c2b78823232c100bab2d3217b1fc97ac8b",
@@ -49,6 +63,20 @@
       "registration_proof_sha256": "de1fac32e75ec04701eb3a56bbbea099cb69bf43f4dd5bd9dd84590d8304ceaa",
       "route": "asset_only",
       "source_sha256": "df6369fe14d93a362552f1c71050a505195f96e06712164b85e044bfefa3e20c",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "am_toucan": {
+      "asset": "am_toucan_review",
+      "candidate_sha256": "60ad1038a10cbb5f2fa4eeef18082c025f0dd935a46a5d9e56e31dd963155ed9",
+      "canonical_bird_slot": {
+        "card_id": "am_toucan",
+        "life_species": "toucan"
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "6f3b3131f1b3505cc98b261b35accf81be2cfd8173420fac61967f7cea174745",
+      "route": "asset_only",
+      "source_sha256": "ada5dc52e93414d6cb2d768517afcdcceb3a540275f01889e82f2289f985729c",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
@@ -337,6 +365,16 @@
       "registration_proof_sha256": "2fb073045d02438c0851624c60c909e771f9d1f801b457c8809ac6d9e54bebc9",
       "route": "asset_only",
       "source_sha256": "eadce6f8e3e0bfca1b9f074e389828f5dff7a87caf30d1132218a6d4b54f56ff",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_giant_clam": {
+      "asset": "zoo_giant_clam_review",
+      "candidate_sha256": "40d984c65eebf62a7b47ce6706991a9dbb1a58a6159d32ac1908861964716e8f",
+      "production_activation": false,
+      "registration_proof_sha256": "392fd63dd2ddc053bd4fd3aa51cbc622846d58256596da7dc51b542d310ec87c",
+      "route": "asset_only",
+      "source_sha256": "56fd2734abd2bca225f603eb31927d7165cc85b75a9b5c192b738d942914d0ba",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
