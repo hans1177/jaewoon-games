@@ -64,6 +64,18 @@ var _battle_feet := {}
 var _battle_raw_yaw := 0.0
 var _action_poles := {}
 
+# Idle turns also need a support foot: rotating the character root with
+# both feet glued to its local pose otherwise makes them skate in a circle.
+var _pivot_root := Vector3.INF
+var _pivot_yaw := 0.0
+var _pivot_last_t := -1.0
+var _pivot_side := ""
+var _pivot_angle := 0.0
+var _pivot_anchor := Vector3.ZERO
+var _pivot_toes := {}
+var _pivot_offsets := {"l": Vector3.ZERO, "r": Vector3.ZERO}
+
+
 
 
 
@@ -370,8 +382,74 @@ func _action_shift(s: String, d: float, valid: bool) -> Vector3:
 	_action_feet[s] = c
 	return (c.offset as Vector3).limit_length(cap) * float(c.w) * on
 
+
+func _pivot_reset() -> void:
+	_pivot_root = Vector3.INF
+	_pivot_side = ""
+	_pivot_angle = 0.0
+	_pivot_toes.clear()
+	_pivot_offsets.l = Vector3.ZERO
+	_pivot_offsets.r = Vector3.ZERO
+
+func _pivot_idle(st: String) -> bool:
+	return st in ["idle", "idle_b", "idle_fold", "talk", "guard"] or st.ends_with("_guard")
+
+func _pivot_sample(d: float) -> void:
+	var st: String = man._state
+	var root := man.global_position
+	var f := man.global_basis.orthonormalized().z
+	var yaw := atan2(f.x, f.z)
+	var prev := _pivot_root
+	var turn := wrapf(yaw - _pivot_yaw, -PI, PI)
+	var elapsed := t - _pivot_last_t
+	if prev == Vector3.INF or elapsed > 0.12 or root.distance_to(prev) > maxf(0.35, 9.0 * d) or man._gone:
+		_pivot_reset()
+		prev = Vector3.INF
+	_pivot_root = root
+	_pivot_yaw = yaw
+	_pivot_last_t = t
+	if man._gone or (not _pivot_idle(st) and not CONTACT_HEIGHT.has(st)):
+		_pivot_reset()
+		return
+	var motion := root - prev if prev != Vector3.INF else Vector3.ZERO
+	motion.y = 0.0
+	var active := _pivot_idle(st) and prev != Vector3.INF and motion.length() <= d * 0.20 and absf(turn) >= d * 0.14 and absf(turn) < d * 9.0
+	var toes := {}
+	for side in ["l", "r"]:
+		var p: Vector3 = _battle_feet[side][2] if man.combat_motion and _battle_feet.has(side) else sk.get_bone_global_pose(ix["ball_" + side]).origin
+		toes[side] = sk.global_transform * p
+	var cap := 0.075 * maxf(0.75, float(sk.motion_scale))
+	if active:
+		if _pivot_side == "":
+			_pivot_side = "l" if turn >= 0.0 else "r"
+			_pivot_anchor = _pivot_toes.get(_pivot_side, toes[_pivot_side])
+			_pivot_angle = 0.0
+		_pivot_angle += absf(turn)
+		# A short support turn followed by a natural alternate step;
+		# never drag an anchored toe beyond the rig's small visual budget.
+		var drift: Vector3 = sk.global_basis.inverse() * (_pivot_anchor - (toes[_pivot_side] as Vector3))
+		drift.y = 0.0
+		if _pivot_angle >= 0.48 or drift.length() > cap:
+			_pivot_side = "r" if _pivot_side == "l" else "l"
+			_pivot_anchor = toes[_pivot_side]
+			_pivot_angle = 0.0
+	else:
+		_pivot_side = ""
+		_pivot_angle = 0.0
+	for side in ["l", "r"]:
+		var goal := Vector3.ZERO
+		if active and side == _pivot_side:
+			goal = sk.global_basis.inverse() * (_pivot_anchor - (toes[side] as Vector3))
+			goal.y = 0.0
+			goal = goal.limit_length(cap)
+		elif active:
+			goal.y = sin(PI * clampf(_pivot_angle / 0.48, 0.0, 1.0)) * 0.035 * maxf(0.75, float(sk.motion_scale))
+		_pivot_offsets[side] = (_pivot_offsets[side] as Vector3).move_toward(goal, d * 0.50)
+	_pivot_toes = toes
+
 func _legs(d: float) -> void:
 	var moving := _motion_sample(d)
+	_pivot_sample(d)
 	var action_valid := _action_sample(d) if man.combat_motion else false
 	var pb: int = ix.pelvis
 	var pp := sk.get_bone_pose_position(pb)
@@ -384,7 +462,7 @@ func _legs(d: float) -> void:
 		if _battle_feet.has(s):
 			fo = _battle_feet[s][0]
 			pole = _battle_feet[s][1]
-		var shift := _contact_shift(s, d, moving) + _action_shift(s, d, action_valid)
+		var shift: Vector3 = _contact_shift(s, d, moving) + _action_shift(s, d, action_valid) + (_pivot_offsets[s] as Vector3)
 		if _action_feet.has(s) and bool(_action_feet[s].planted) and pole.length_squared() > 0.00001:
 			var prev: Vector3 = _action_poles.get(s, pole)
 			# A nearly extended support knee can flip its solver plane.
@@ -407,6 +485,9 @@ func _legs(d: float) -> void:
 	sink = lerpf(sink, drop * rise + minf(0.0, minf(lift.x, lift.y)) * 0.85, 1.0 - exp(-d * 14.0))
 	pp.y += sink * on
 	pp += sway * on
+	var pivot_hip: Vector3 = ((_pivot_offsets.l as Vector3) + (_pivot_offsets.r as Vector3)) * 0.22
+	pivot_hip.y = 0.0
+	pp += pivot_hip.limit_length(0.028)
 	if _action_gait != "":
 		var shift: Vector3 = ((hold.l[2] as Vector3) + (hold.r[2] as Vector3)) * 0.30
 		_action_hip = _action_hip.lerp(shift.limit_length(0.045), 1.0 - exp(-d * 16.0))
