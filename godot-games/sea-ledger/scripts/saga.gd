@@ -700,6 +700,21 @@ static func guide() -> Dictionary:
 			var pid := GameState.start_port(GameState.nation_id)
 			var here: bool = GameState.port_id == pid
 			return {"who": _guide_person(str(n.keeper)), "text": L.t("GD_HOME_READY" if here else "GD_HOME_RETURN", {"port": GameState.port_name(pid)}), "port": pid, "tab": "quest", "quest": str(q.id), "action": "home_quest" if here else "route"}
+		# 집이 있는 항구에서는 다음 살림 목표를, 다른 항구에서는 달성한 단계만 안내한다.
+		if str(q.id).begins_with("hm_noble_") and (row.ready or GameState.Homes.owned(GameState.port_id)):
+			var mail: Variant = GameState.saga.get("post", {}).get("route_mail", {})
+			if not (mail is Dictionary and not mail.is_empty()):
+				var home_goal := _guide_quest(row)
+				home_goal["action"] = "home_quest"
+				if not row.ready:
+					var step := int(str(q.id).get_slice("_", 2))
+					var hint := str(home_goal.text)
+					if str(q.kind) == "home_facility" and GameState.Homes.here(GameState.port_id).get("type") == "father":
+						hint = L.t("Q_HOME_UPGRADE")
+					elif str(q.kind) == "home":
+						hint = L.t("Q_HOME_SECOND")
+					home_goal.text = L.t("Q_HOME_STEP", {"step": step, "name": str(home_goal.title)}) + " · " + hint
+				return home_goal
 		var score := 0
 		if row.ready and row.here: score = 120
 		elif row.active and row.here: score = 110
