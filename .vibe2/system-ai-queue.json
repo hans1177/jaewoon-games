@@ -466699,6 +466699,46 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T21:41:44.161Z",
       "updatedAt": "2026-12-31T21:41:44.161Z"
+    },
+    {
+      "id": "sys-qa-source-sync-ebd66f7f8fda6871bd70f432",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/battle.gd",
+        "godot-games/three-act-war/scripts/cards.gd",
+        "godot-games/three-act-war/scripts/simulate.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8ed459cf2ffada0d06afcec1196e402b7094a1f3",
+        "qa-auto-source-head:deec15e7e7034d08342b1c15dc9ca7602b4d20ca",
+        "qa-auto-source-blob:d00ce5076bd2b0c61105f742c7cc8f8e77f412ca:godot-games/three-act-war/scripts/battle.gd",
+        "qa-auto-source-blob:bb0c8751915473bd96043a9bcb5fe7751a0db022:godot-games/three-act-war/scripts/cards.gd",
+        "qa-auto-source-blob:775511dcb639ddc538cc8eb567de634c7f2fd30c:godot-games/three-act-war/scripts/simulate.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -468508,6 +468548,11 @@
       "createdAt": "2026-12-29T12:59:40.000Z"
     },
     {
+      "runId": "52526419342",
+      "head": "fbffd003d811a898105d9f25b2a9adc4e534e8f1",
+      "createdAt": "2026-12-29T13:03:07.000Z"
+    },
+    {
       "runId": "52527604381",
       "head": "2f931f3f43f488a0624214d78d3dc8054ee8ea05",
       "createdAt": "2026-12-29T13:10:01.000Z"
@@ -469126,6 +469171,11 @@
       "runId": "52996385091",
       "head": "9c8c3f98d245874e9e4e28b2beeff69a5f5d7a3f",
       "createdAt": "2026-12-31T16:06:40.000Z"
+    },
+    {
+      "runId": "53043915903",
+      "head": "deec15e7e7034d08342b1c15dc9ca7602b4d20ca",
+      "createdAt": "2026-12-31T21:50:33.000Z"
     }
   ]
 }
