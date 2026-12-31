@@ -8,6 +8,7 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
+from art_release_store import ArtStore
 import re
 import shutil
 import signal
@@ -124,15 +125,6 @@ def passed_source(src,rec,temp):
     temp_meta=passed/("meta_"+rec["subject"]+".tmp");write_new(temp_meta,rows+[rec["generation"]]);temp_meta.replace(meta)
     return passed,sheet
 
-def release_exists(repo,deadline):
-    rc,_=command(["gh","release","view",TAG,"--repo",repo],deadline,30,token=True,check=False)
-    if rc:
-        command(["gh","release","create",TAG,"--repo",repo,"--prerelease","--title","바다의 장부 캐릭터 컨셉(무료 AI, 검수 전)",
-                 "--notes","캐릭터 디자인부 결과. 게임 미사용·검수 전. 모델: Z-Image Turbo(Apache 2.0)."],deadline,60,token=True)
-def upload(repo,path,deadline):
-    # Immutable name: no clobber and no rerun of a failed acceptance.
-    command(["gh","release","upload",TAG,path,"--repo",repo],deadline,60,token=True)
-
 def ordinary_stage(sheet,rec,repo,path,deadline,receipt):
     name="r"+rec["run_number"]+"a"+rec["run_attempt"]+"_"+rec["subject"]+".png"
     art=path.parent/name;copy_exact(sheet,art,rec["source_sha256"])
@@ -150,18 +142,16 @@ def ordinary_stage(sheet,rec,repo,path,deadline,receipt):
     rh=hashlib.sha256(raw).hexdigest();prefix=name.removesuffix(".png")
     companion=path.parent/(prefix+"_receipt_"+rec["source_sha256"]+"_"+rh+".json")
     with companion.open("xb") as f:f.write(raw)
-    release_exists(repo,deadline)
     # Receipt first, source last. The filename binds both actual release digests;
     # future inventory needs no repeated download or vision review.
-    upload(repo,companion,deadline);upload(repo,art,deadline)
-    receipt.update(status="SOURCE_EXPOSURE_PASSED_PUBLISHED",source_name=name,source_receipt_name=companion.name,source_receipt_sha256=rh)
+    tag=ArtStore(repo,deadline).publish([companion,art])
+    receipt.update(status="SOURCE_EXPOSURE_PASSED_PUBLISHED",source_name=name,source_receipt_name=companion.name,source_receipt_sha256=rh,source_release_tag=tag)
 
 # Ordinary numeric failures are recipe-specific evidence, not approved art.
 # The deterministic body is reconstructed from exact metadata, so a partial,
 # malformed or conflicting upload cannot impersonate a successful terminal.
 FAILURE_SCHEMA="sea-ledger-char-numeric-no-output-v1"
 FAILURE_SUFFIX="__numeric_no_output_"
-FAILURE_CAP=900  # Leave existing concept release capacity for PNG/receipt pairs.
 def failure_scope():
     return (os.environ.get("VIBE_AUTO")=="1" and os.environ.get("ART_CFG")=="creature_art.json"
             and os.environ.get("GITHUB_REF")=="refs/heads/main"
@@ -206,7 +196,7 @@ def failure_inventory(source_dir):
     if not p.is_file():
         if (source_dir/"tag").read_text().strip():raise ValueError("existing concept inventory absent")
         return []
-    if p.is_symlink() or p.stat().st_size>2*1024*1024:raise ValueError("invalid concept inventory")
+    if p.is_symlink() or p.stat().st_size>16*1024*1024:raise ValueError("invalid concept inventory")
     rows=[json.loads(line) for line in p.read_text().splitlines() if line.strip()]
     if any(not isinstance(r,dict) or not isinstance(r.get("name"),str) for r in rows):
         raise ValueError("invalid concept inventory row")
@@ -246,19 +236,22 @@ def publish_failure(rec,inputs,key,source_dir,path,repo,allowance):
     subjects=[r for r in cfg["subjects"] if r["id"]==rec["subject"]]
     if len(subjects)!=1 or not ordinary_failure_subject(subjects[0]) or failure_key(inputs,subjects[0])!=key:return False
     rows=failure_inventory(source_dir)
-    if len(rows)>=FAILURE_CAP or failure_state(rows,rec["subject"],key)!="NEW":return False
+    if failure_state(rows,rec["subject"],key)!="NEW":return False
     name,raw,digest=failure_terminal(rec["subject"],key)
     target=path.parent/name
     with target.open("xb") as f:f.write(raw)
     deadline=time.monotonic()+min(allowance,120)
-    release_exists(repo,deadline)
-    upload(repo,target,deadline)
+    ArtStore(repo,deadline).publish([target])
     print("VIBE_ORDINARY_NUMERIC_TERMINAL",rec["subject"],key,digest,flush=True)
     return True
 
 def ordinary_ready(assets):
     rows=[json.loads(line) for line in assets.read_text().splitlines() if line.strip()]
     indexed={r["name"]:r for r in rows};ready=set();hold=set()
+    if len(indexed)!=len(rows):raise ValueError("duplicate immutable concept name")
+    for name in indexed:
+        m=re.fullmatch(r"(r[1-9][0-9]*a[1-9][0-9]*_(cr_[a-z0-9_]+))_receipt_[0-9a-f]{64}_[0-9a-f]{64}\.json",name)
+        if m and m[2] not in ("cr_an_leopard","cr_an_turkey") and m[1]+".png" not in indexed:hold.add(m[2])
     for name,r in indexed.items():
         m=re.fullmatch(r"(r[1-9][0-9]*a[1-9][0-9]*_(cr_[a-z0-9_]+))\.png",name)
         if not m:continue
@@ -271,7 +264,7 @@ def ordinary_ready(assets):
         matches=[(n,c) for n,c in indexed.items() if n.startswith(start) and re.fullmatch(r"[0-9a-f]{64}\.json",n[len(start):])]
         if len(matches)==1:
             n,c=matches[0];rh=n[len(start):-5]
-            if c.get("digest")=="sha256:"+rh and c.get("state")=="uploaded" and 0<c.get("size",0)<=MAX_ORDINARY_RECEIPT:
+            if c.get("release_tag",TAG)==r.get("release_tag",TAG) and c.get("digest")=="sha256:"+rh and c.get("state")=="uploaded" and 0<c.get("size",0)<=MAX_ORDINARY_RECEIPT:
                 ready.add(subject);continue
         hold.add(subject)
     return {"ready":sorted(ready),"hold":sorted(hold-ready)}
@@ -320,7 +313,7 @@ def turkey_stage(passed,rec,repo,temp,deadline,receipt):
     if data.get("status")!="SOURCE_BOUND_RIG_HOLD" or data.get("source_sha256")!=rec["source_sha256"] or data.get("source_commit")!=rec["source_commit"] or any(data.get(k) is not False for k in ("geometry_produced","visual_approval","production_activation")):
         raise ValueError("invalid exact turkey stage result")
     git(deadline,"fetch","--no-tags","--depth=1","origin","main")
-    paths=["tools/char_handoff.py","tools/turkey_intake.py","tools/char_design.py","tools/char_sheet_score.py","tools/creature_art.json","tools/birds/galliform_turkey.py","tools/birds/turkey_source_preflight.py","tools/birds/turkey_retry_budget.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/life.json"]
+    paths=["tools/art_release_store.py","tools/char_handoff.py","tools/turkey_intake.py","tools/char_design.py","tools/char_sheet_score.py","tools/creature_art.json","tools/birds/galliform_turkey.py","tools/birds/turkey_source_preflight.py","tools/birds/turkey_retry_budget.py","tools/vibe_native_job.py","tools/vibe_native_batch.py","data/life.json"]
     workflows=[".github/workflows/sea-ledger-build.yml"]
     if os.environ.get("VIBE_AUTO_CANARY")=="turkey":workflows.append(".github/workflows/sea-ledger-vibe-canary.yml")
     command(["git","-C",ROOT,"diff","--quiet","HEAD","FETCH_HEAD","--",*["godot-games/sea-ledger/"+p for p in paths],*workflows],deadline,30)
@@ -330,9 +323,8 @@ def turkey_stage(passed,rec,repo,temp,deadline,receipt):
     prefix="r"+rec["run_number"]+"a"+rec["run_attempt"]+"_cr_an_turkey"
     r=stage/(prefix+"_receipt.json");rig=stage/(prefix+"_rig.json");art=stage/(prefix+".png")
     if read(r)!=data or sha(rig)!=data["rig_sha256"] or sha(art)!=rec["source_sha256"]:raise ValueError("turkey staged source/rig hash mismatch")
-    release_exists(repo,deadline)
-    for p in (r,rig,art):upload(repo,p,deadline)
-    receipt.update(status="TURKEY_RIG_HOLD_PUBLISHED",rig_sha256=sha(rig),stage_receipt_sha256=sha(r),source_name=art.name)
+    tag=ArtStore(repo,deadline).publish([r,rig,art])
+    receipt.update(status="TURKEY_RIG_HOLD_PUBLISHED",rig_sha256=sha(rig),stage_receipt_sha256=sha(r),source_name=art.name,source_release_tag=tag)
     print(encoded(data),flush=True)
 
 def finish_subject(row,png,source_dir,allowance,*,failure_identity=None):

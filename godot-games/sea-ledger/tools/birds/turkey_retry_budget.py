@@ -4,6 +4,7 @@ Never delete or clobber the immutable Concepts release assets.
 """
 import hashlib, json, os, re, subprocess, tempfile
 from pathlib import Path
+from art_release_store import ArtStore
 from birds.turkey_source_preflight import REJECTED_SOURCE, REJECTED_RIG, REJECTED_RECEIPT, VERSION
 
 PREFIX="turkey-retry-v2-"
@@ -68,7 +69,16 @@ def reserve(game,root,repo,indexed,download,permit=False,known_keys=None):
             (event=="workflow_dispatch" and os.environ.get("VIBE_AUTO_CANARY")=="turkey"
              and workflow==repo+"/.github/workflows/sea-ledger-vibe-canary.yml@refs/heads/main")):return "HOLD"
     recipe=recipe_identity(game,root);key=recipe_key(recipe)
-    if key in (marker_inventory(indexed,download) if known_keys is None else known_keys):return "HOLD"
+    keys=marker_inventory(indexed,download) if known_keys is None else known_keys
+    if key in keys:return "HOLD"
+    # Storage-only migration must not consume an additional source retry.
+    # Compare the same current recipe with the exact pre-sharding transport
+    # files; all model/config/preflight/geometry hashes remain exact.
+    previous={**recipe,"producer_sha256":{**recipe["producer_sha256"],
+        "char_handoff.py":"b9a6113dd43a3f6ddbb89203b6f658cc61995a8928f424930100ffedaa231d5a",
+        "turkey_intake.py":"99a163232de9ec0282480af76f42d3eabb96bf9480b685a8dcd6099991cb69ef",
+        "birds/turkey_retry_budget.py":"16dc15ca0ad1c8d40a0011d5819e931b9648a152462e1befc3be8e64efc06f4d"}}
+    if recipe_key(previous) in keys:return "HOLD"
     data={"schema":SCHEMA,"status":"RESERVED_NO_OUTPUT","recipe_sha256":key,"recipe":recipe,
           "source_commit":subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True,timeout=20).strip(),
           "run_number":os.environ.get("GITHUB_RUN_NUMBER"),"run_id":os.environ.get("GITHUB_RUN_ID"),
@@ -83,17 +93,6 @@ def reserve(game,root,repo,indexed,download,permit=False,known_keys=None):
     if len(raw)>MAX_MARKER or name in indexed:return "HOLD"
     with tempfile.TemporaryDirectory(prefix="turkey-reserve-") as tmp:
         p=Path(tmp)/name; p.write_bytes(raw)
-        # No --clobber. If a concurrent runner created it after inventory, upload fails and we HOLD.
-        result=subprocess.run(["gh","release","upload","sea-ledger-concepts",str(p),"--repo",repo],
-                              capture_output=True,timeout=30)
-        if result.returncode or download(name,MAX_MARKER)!=raw:return "HOLD"
-        # Confirm server-side uploaded state and digest, not just CLI exit status.
-        tag=subprocess.run(["gh","api","repos/"+repo+"/releases/tags/sea-ledger-concepts","--jq",".id"],capture_output=True,text=True,timeout=20)
-        release_id=tag.stdout.strip()
-        if tag.returncode or not RUN.fullmatch(release_id):return "HOLD"
-        selector='.[] | select(.name == "'+name+'") | {name,size,digest,state}'
-        listing=subprocess.run(["gh","api","--paginate","repos/"+repo+"/releases/"+release_id+"/assets?per_page=100","--jq",selector],capture_output=True,text=True,timeout=30)
-        if listing.returncode:return "HOLD"
-        hits=[json.loads(line) for line in listing.stdout.splitlines() if line.strip()]
-        if hits!=[{"name":name,"size":len(raw),"digest":"sha256:"+digest(raw),"state":"uploaded"}]:return "HOLD"
+        # Immutable grouped store verifies exact remote digest and size.
+        ArtStore(repo).publish([p])
     return "NONE"
