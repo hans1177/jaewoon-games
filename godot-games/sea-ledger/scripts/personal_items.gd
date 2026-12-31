@@ -20,12 +20,24 @@ var sm: bool
 var picked := ""
 var choices := {}
 var gear_preview: ColorRect
+var char_scale := 1.0
+var char_stage: VBoxContainer
+var char_slots: VBoxContainer
+var char_preview: Control
+var char_identity: Label
+var char_tabs: HBoxContainer
+var char_scroll: ScrollContainer
+var char_nav := {}
+var char_focus := ""
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	sm = UISkin.small()
 	shop_mode = start_tab.begins_with("shop_")
+	if not shop_mode:
+		_build_character()
+		return
 	var bg := ColorRect.new()
 	bg.color = Color(0.035, 0.052, 0.075, 0.99)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -94,6 +106,218 @@ func _ready() -> void:
 	tab = start_tab if start_tab in ["gear", "weapon", "shop_gear", "shop_weapon", "shop_history"] else "gear"
 	_select("")
 
+# Character screen shares the original inventory/equipment operations below.
+# Only non-shop presentation changes, with one roster, preview, and tab row.
+const CHAR_WORDS := {
+	"stats": ["능력", "Stats", "能力", "能力"],
+	"gear": ["장비", "Gear", "装備", "装备"],
+	"weapon": ["무기", "Weapons", "武器", "武器"],
+	"appearance": ["외형", "Appearance", "外見", "外观"],
+	"equipped": ["착용 중", "Equipped", "装備中", "已装备"],
+	"empty": ["빈 슬롯", "Empty slot", "空き枠", "空槽"],
+	"rotate": ["드래그하여 회전", "Drag to rotate", "ドラッグで回転", "拖动旋转"],
+	"portrait": ["현재 초상", "Current portrait", "現在の肖像", "当前肖像"],
+	"captain": ["선장", "Captain", "船長", "船长"],
+	"crew_appearance": ["동료 외형은 고유 모습으로 표시됩니다.", "Companions use their own appearance.", "仲間は固有の外見で表示されます。", "伙伴显示其独有外观。"],
+}
+func _cw(key: String) -> String:
+	return CHAR_WORDS[key][maxi(0, ["ko", "en", "ja", "zh_CN"].find(L.lang))]
+func _cp(n: float) -> float: return n * char_scale
+func _cf(n: int) -> int: return ceili(n * char_scale)
+
+func _char_button(text: String, icon_key: String, width: float, cb: Callable, kind := "paper") -> Button:
+	var b := Button.new()
+	b.text = text
+	b.tooltip_text = text
+	b.icon = UISkin.icon(icon_key)
+	b.expand_icon = true
+	b.custom_minimum_size = Vector2(_cp(width), _cp(44 if sm else 52))
+	b.add_theme_constant_override("icon_max_width", ceili(_cp(22)))
+	b.add_theme_font_size_override("font_size", _cf(13 if sm else 18))
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	UISkin.menu_button_skin(b, kind, 4, 3)
+	b.pressed.connect(cb)
+	return b
+
+func _build_character() -> void:
+	char_scale = UISkin.menu_touch_ratio() if sm else 1.0
+	var shell := PanelContainer.new()
+	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shell.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_cp(6)), ceili(_cp(5))))
+	add_child(shell)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", ceili(_cp(4)))
+	shell.add_child(col)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", ceili(_cp(5)))
+	col.add_child(top)
+	header_title = _label(L.t("PI_CHAR_TITLE"), _cf(19 if sm else 28))
+	header_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	top.add_child(header_title)
+	var seats := _char_button(L.t("CB_TITLE"), "crew", 104 if sm else 160, func():
+		var id := picked
+		_close()
+		crew_stations.emit(id))
+	top.add_child(seats)
+	top.add_child(_char_button(L.t("CLOSE"), "close", 64 if sm else 100, _close))
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", ceili(_cp(5)))
+	col.add_child(row)
+	var roster_panel := PanelContainer.new()
+	roster_panel.custom_minimum_size.x = _cp(100 if sm else 184)
+	roster_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 3, 4))
+	row.add_child(roster_panel)
+	var roster_scroll := ScrollContainer.new()
+	roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roster_panel.add_child(roster_scroll)
+	roster = VBoxContainer.new()
+	roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	roster.add_theme_constant_override("separation", ceili(_cp(3)))
+	roster_scroll.add_child(roster)
+	_add_person("", GameState.captain_name(), _current_portrait(""))
+	for id in GameState.saga.companions:
+		var c: Dictionary = GameState.Saga.comp(str(id))
+		if not c.is_empty(): _add_person(str(id), str(c.name), Faces.crew(str(id)))
+	var middle := VBoxContainer.new()
+	middle.name = "CharacterStage"
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	middle.size_flags_stretch_ratio = 0.90
+	middle.add_theme_constant_override("separation", ceili(_cp(3)))
+	row.add_child(middle)
+	char_identity = _label("", _cf(17 if sm else 24))
+	char_identity.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	char_identity.autowrap_mode = TextServer.AUTOWRAP_OFF
+	char_identity.clip_text = true
+	middle.add_child(char_identity)
+	var stage_row := HBoxContainer.new()
+	stage_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage_row.add_theme_constant_override("separation", ceili(_cp(3)))
+	middle.add_child(stage_row)
+	char_stage = VBoxContainer.new()
+	char_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	char_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage_row.add_child(char_stage)
+	char_slots = VBoxContainer.new()
+	char_slots.name = "EquippedSlots"
+	char_slots.custom_minimum_size.x = _cp(92 if sm else 142)
+	char_slots.add_theme_constant_override("separation", ceili(_cp(3)))
+	stage_row.add_child(char_slots)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.0
+	right.add_theme_constant_override("separation", ceili(_cp(4)))
+	row.add_child(right)
+	char_tabs = HBoxContainer.new()
+	char_tabs.name = "CharacterTabs"
+	char_tabs.add_theme_constant_override("separation", ceili(_cp(3)))
+	right.add_child(char_tabs)
+	for pair in [["gear", _cw("gear"), "gem"], ["weapon", _cw("weapon"), "swords"], ["stats", _cw("stats"), "star"], ["appearance", _cw("appearance"), "personal_items"]]:
+		var key := str(pair[0])
+		var b := _char_button(str(pair[1]), str(pair[2]), 44, func():
+			tab = key
+			char_focus = ""
+			result_text = ""
+			_select(picked))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		char_tabs.add_child(b)
+		char_nav[key] = b
+	char_scroll = ScrollContainer.new()
+	char_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	char_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(char_scroll)
+	body = VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", ceili(_cp(4)))
+	char_scroll.add_child(body)
+	tab = start_tab if start_tab in ["gear", "weapon", "stats", "appearance"] else "gear"
+	_select("")
+
+func _current_portrait(id: String) -> Texture2D:
+	if id != "": return Faces.crew(id)
+	var tex := Faces.hero()
+	var scene := get_tree().current_scene
+	if is_instance_valid(scene):
+		var router: Variant = scene.get("wardrobe_router")
+		if is_instance_valid(router) and router.has_method("active_portrait_or"):
+			return router.active_portrait_or(tex)
+	return tex
+
+func _refresh_character(id: String, state: Dictionary) -> void:
+	for key in char_nav:
+		UISkin.menu_button_skin(char_nav[key], "ink" if key == tab else "paper", 3, 3)
+	char_identity.text = GameState.captain_name() if id == "" else str(GameState.Saga.comp(id).name)
+	char_identity.tooltip_text = char_identity.text
+	var primary := str(state.get("primary", "")) if id == "" else str(state.get("crew", {}).get(id, ""))
+	var preview_key := [id, primary, GameState.saga.get("look", {}).duplicate(true), GameState.appearance_hint]
+	if not is_instance_valid(char_preview) or char_preview.get_meta("preview_key", []) != preview_key:
+		if is_instance_valid(char_preview):
+			char_stage.remove_child(char_preview)
+			char_preview.queue_free()
+		char_preview = load("res://scripts/character_status_preview.gd").new()
+		char_preview.set_meta("preview_key", preview_key)
+		char_preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		char_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		char_stage.add_child(char_preview)
+		char_preview.show_character(id, primary, _current_portrait(id), sm)
+	for c in char_slots.get_children():
+		char_slots.remove_child(c)
+		c.queue_free()
+	if id == "":
+		for slot in ["primary", "reserve"]:
+			var w := str(state.get(slot, ""))
+			_slot(L.t("EQ_SLOT_PRIMARY" if slot == "primary" else "EQ_SLOT_RESERVE"), Equipment.weapon_name(w) if w != "" else _cw("empty"), "swords", "weapon", null, "slot:" + slot)
+		for i in Equipment.SLOTS:
+			var g := str(state.gear_equipped[i]) if i < state.gear_equipped.size() else ""
+			_slot(_cw("gear") + " " + str(i + 1), Equipment.gear_name(g) if g != "" else _cw("empty"), "gem", "gear", _gear_icon(Equipment.gear_def(g)) if g != "" else null, "gear:" + g if g != "" else "")
+	else:
+		_slot(L.t("EQ_SLOT_CREW"), Equipment.weapon_name(primary) if primary != "" else _cw("empty"), "swords", "weapon", null, "slot:" + id)
+
+
+func _slot(title: String, value: String, icon: String, to: String, tex: Texture2D = null, focus := "") -> void:
+	var b := _char_button(title, icon, 44, func():
+		tab = to
+		char_focus = focus
+		_select(picked), "ink" if focus != "" and char_focus == focus else "paper")
+	b.tooltip_text = title + "\n" + value
+	b.name = "EquippedSlot"
+	if tex != null: b.icon = tex
+	char_slots.add_child(b)
+	b.text = title + "\n" + value
+	b.add_theme_font_size_override("font_size", _cf(11 if sm else 15))
+
+func _attribute_panel(id: String) -> void:
+	if id != "":
+		var c: Dictionary = GameState.Saga.comp(id)
+		body.add_child(_label(str(c.get("summary", "")), _cf(13 if sm else 18)))
+		var seat := GameState.Saga.seat_of(id)
+		body.add_child(_label(L.t("PI_CHAR_SEAT", {"seat": L.t("ST_" + str(seat).to_upper()) if seat != "" else L.t("PI_CHAR_UNASSIGNED"), "aff": GameState.Saga.affinity(id)}), _cf(13 if sm else 18)))
+		return
+	var labels := {"trade": ["trade", "CAREER_trade"], "adventure": ["find", "CAREER_adventure"], "battle": ["swords", "CAREER_battle"]}
+	for id0 in ["trade", "adventure", "battle"]:
+		var progress: Dictionary = GameState.careers.get(id0, {})
+		if progress.is_empty(): continue
+		var xp := int(progress.get("xp", 0))
+		var level := int(progress.get("level", 1))
+		var max_xp := Careers.xp_for_next(level) if level < Careers.MAX_LEVEL else 1
+		var line := _label(L.t(labels[id0][1]) + "  Lv." + str(level) + ("   " + str(xp) + "/" + str(max_xp) if level < Careers.MAX_LEVEL else ""), _cf(13 if sm else 18))
+		body.add_child(line)
+		var bar := ProgressBar.new()
+		bar.min_value = 0
+		bar.max_value = max_xp
+		bar.value = xp if level < Careers.MAX_LEVEL else max_xp
+		bar.show_percentage = false
+		var track := UISkin.menu_surface("navy", "normal", 0, 0)
+		track.shadow_size = 0
+		var fill := track.duplicate() as StyleBoxFlat
+		fill.bg_color = Color(0.76, 0.58, 0.30)
+		bar.add_theme_stylebox_override("background", track)
+		bar.add_theme_stylebox_override("fill", fill)
+		bar.custom_minimum_size.y = _cp(10 if sm else 14)
+		body.add_child(bar)
+	body.add_child(_label(L.t("RW_FAME") + " · " + str(GameState.fame), _cf(13 if sm else 18)))
+	
 func _label(t: String, fs: int) -> Label:
 	var l := Label.new()
 	l.text = t
@@ -104,59 +328,69 @@ func _label(t: String, fs: int) -> Label:
 	return l
 
 func _add_person(id: String, nm: String, art: Texture2D) -> void:
-	var btn := UISkin.button(nm, "ink" if id == "" else "paper", Vector2(0, 56 if sm else 70))
+	var btn := _char_button(nm, "crew", 44, func(): _select(id), "ink" if id == "" else "paper")
 	btn.icon = art
 	btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.add_theme_constant_override("icon_max_width", 40 if sm else 52)
-	btn.add_theme_font_size_override("font_size", 16 if sm else 20)
-	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	btn.pressed.connect(func(): _select(id))
+	btn.add_theme_constant_override("icon_max_width", ceili(_cp(30 if sm else 42)))
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	roster.add_child(btn)
 	choices[id] = btn
 
 func _select(id: String) -> void:
+	if id != picked: char_focus = ""
 	picked = id
-	for key in choices: UISkin.restyle(choices[key], "ink" if key == id else "paper")
+	for key in choices: UISkin.menu_button_skin(choices[key], "ink" if key == id else "paper", 4, 3)
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
 	(body.get_parent() as ScrollContainer).scroll_vertical = 0
 	var state := Equipment.st()
 	if is_instance_valid(wallet_label):
-		wallet_label.text = L.t("CI_COIN") + " · " + str(GameState.coins) + "   ·   " + L.t("EQ_SPENT", {"n":Equipment.spent()}) if shop_mode else L.t("EQ_OWNED_COUNT", {"n":state.gear_owned.size(),"m":state.weapons.size()})
+		wallet_label.text = L.t("CI_COIN") + " · " + str(GameState.coins) + "   ·   " + L.t("EQ_SPENT", {"n":Equipment.spent()})
 	if shop_mode:
 		_equipment_panel("")
 		return
-	var name_: String = GameState.captain_name() if id == "" else str(GameState.Saga.comp(id).name)
-	if character_mode:
-		var pic := TextureRect.new()
-		pic.texture = Faces.hero() if id == "" else Faces.crew(id)
-		pic.custom_minimum_size = Vector2(86, 86) if sm else Vector2(136, 136)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		body.add_child(pic)
-	body.add_child(_label(name_, 23 if sm else 30))
-	if character_mode and id != "":
-		var seat: String = GameState.Saga.seat_of(id)
-		body.add_child(_label(L.t("PI_CHAR_SEAT", {"seat": L.t("ST_" + seat.to_upper()) if seat != "" else L.t("PI_CHAR_UNASSIGNED"), "aff": GameState.Saga.affinity(id)}), 15 if sm else 19))
-	_equipment_panel(id)
-	if id != "" or tab != "gear": return
-	# Saved appearance remains a preview; actual combat equipment is controlled above.
+	_refresh_character(id, state)
+	match tab:
+		"stats": _attribute_panel(id)
+		"appearance": _appearance_panel(id)
+		_: _equipment_panel(id)
+	if char_focus != "": _focus_equipped.call_deferred()
+
+func _focus_equipped() -> void:
+	if not is_instance_valid(char_scroll): return
+	for card in body.get_children():
+		if card.get_meta("char_focus", "") != char_focus: continue
+		var skin := UISkin.menu_surface("card", "normal", ceili(_cp(5)), ceili(_cp(4)))
+		skin.border_color = UISkin.MENU_BRASS
+		skin.set_border_width_all(2)
+		card.add_theme_stylebox_override("panel", skin)
+		char_scroll.ensure_control_visible(card)
+		break
+
+func _appearance_panel(id: String) -> void:
+	if id != "":
+		body.add_child(_label(_cw("crew_appearance"), _cf(13 if sm else 18)))
+		return
+	# Owned wardrobe and cosmetic look remain separate from combat equipment.
 	var look: Dictionary = CaptainLook.clean(GameState.saga.look)
 	if not look.is_empty() and GameState.appearance_hint.is_empty():
-		body.add_child(_label(L.t("PI_APPEARANCE"), 17 if sm else 21))
+		var tiles := GridContainer.new()
+		tiles.columns = 2
+		tiles.add_theme_constant_override("h_separation", ceili(_cp(4)))
+		tiles.add_theme_constant_override("v_separation", ceili(_cp(4)))
+		body.add_child(tiles)
 		var names := PackedStringArray()
-		for a in look.acc: names.append(L.t("HR_A_" + str(a).to_upper()))
-		for item in [["HR_OUTFIT", "HR_O_" + str(look.outfit).to_upper()], ["HR_SHOES", "HR_S_" + str(look.shoes).to_upper()], ["HR_HAT", "HR_HAT_" + (str(look.hat).to_upper() if str(look.hat) != "" else "NONE")], ["HR_JOB", "HR_W_" + str(look.arms).to_upper() if str(look.arms) != "" else "HR_HAT_NONE"]]:
-			body.add_child(_label(L.t(item[0]) + " · " + L.t(item[1]), 15 if sm else 19))
-		body.add_child(_label(L.t("HR_ACC") + " · " + (", ".join(names) if not names.is_empty() else L.t("HR_HAT_NONE")), 15 if sm else 19))
+		for id0 in look.acc: names.append(L.t("HR_A_" + str(id0).to_upper()))
+		_card(L.t("HR_OUTFIT"), L.t("HR_O_" + str(look.outfit).to_upper()), UISkin.icon("personal_items"), tiles)
+		_card(L.t("HR_HAT"), L.t("HR_HAT_" + (str(look.hat).to_upper() if str(look.hat) != "" else "NONE")), UISkin.icon("mask"), tiles)
+		_card(L.t("HR_SHOES"), L.t("HR_S_" + str(look.shoes).to_upper()), UISkin.icon("personal_items"), tiles)
+		_card(L.t("HR_ACC"), ", ".join(names) if not names.is_empty() else L.t("HR_HAT_NONE"), UISkin.icon("gem"), tiles)
 	else:
-		body.add_child(_label(L.t("PI_NO_LOOK"), 15 if sm else 19))
-	var edit := UISkin.button(L.t("HR_TITLE"), "gold", Vector2(0, 52 if sm else 54))
-	edit.pressed.connect(func():
+		body.add_child(_label(L.t("PI_NO_LOOK"), _cf(13 if sm else 19)))
+	var edit := _char_button(L.t("HR_TITLE"), "personal_items", 44, func():
 		captain_look.emit()
-		_close())
+		_close(), "gold")
 	body.add_child(edit)
 
 func _section(key: String) -> void:
@@ -170,8 +404,11 @@ func _result(action: Callable) -> void:
 
 func _action(parent: Control, key: String, action: Callable, blocked: Array = [], args := {}, kind := "gold") -> void:
 	var b := UISkin.button(L.t(key, args), kind, Vector2(0, 52 if sm else 54))
+	if not shop_mode:
+		UISkin.menu_button_skin(b, kind, 4, 3)
+		b.custom_minimum_size.y = _cp(44 if sm else 52)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", 15 if sm else 19)
+	b.add_theme_font_size_override("font_size", _cf(13 if sm else 18) if not shop_mode else (15 if sm else 19))
 	b.disabled = not blocked.is_empty()
 	b.tooltip_text = L.t(str(blocked[0]), blocked[1]) if not blocked.is_empty() else ""
 	if not blocked.is_empty():
@@ -188,8 +425,9 @@ func _card(nm: String, note: String, art: Texture2D, host: Control = null, model
 	st.set_border_width_all(1)
 	st.set_corner_radius_all(5)
 	st.set_content_margin_all(9.0 if sm else 13.0)
-	p.add_theme_stylebox_override("panel", st)
+	p.add_theme_stylebox_override("panel", st if shop_mode else UISkin.menu_surface("card", "normal", ceili(_cp(5)), ceili(_cp(4))))
 	(host if is_instance_valid(host) else body).add_child(p)
+	if not shop_mode and model_id != "": p.set_meta("char_focus", "gear:" + model_id)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 5 if sm else 8)
 	p.add_child(col)
@@ -200,7 +438,7 @@ func _card(nm: String, note: String, art: Texture2D, host: Control = null, model
 		icon.flat = true
 		icon.icon = art
 		icon.expand_icon = true
-		icon.custom_minimum_size = Vector2(52,52) if sm else Vector2(56,56)
+		icon.custom_minimum_size = Vector2.ONE * (_cp(44 if sm else 56) if not shop_mode else (52 if sm else 56))
 		icon.tooltip_text = "3D"
 		icon.pressed.connect(func(): _preview_gear(model_id))
 		row.add_child(icon)
@@ -221,10 +459,10 @@ func _card(nm: String, note: String, art: Texture2D, host: Control = null, model
 		icon.texture = art
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(42,42) if sm else Vector2(56,56)
+		icon.custom_minimum_size = Vector2.ONE * (_cp(32 if sm else 48) if not shop_mode else (42 if sm else 56))
 		row.add_child(icon)
-	row.add_child(_label(nm, 17 if sm else 23))
-	if note != "": col.add_child(_label(note, 15 if sm else 18))
+	row.add_child(_label(nm, _cf(14 if sm else 20) if not shop_mode else (17 if sm else 23)))
+	if note != "": col.add_child(_label(note, _cf(12 if sm else 17) if not shop_mode else (15 if sm else 18)))
 	return col
 
 # The existing card image opens the exact canonical item's own model, when present.
@@ -306,19 +544,20 @@ func _dock() -> bool:
 
 func _equipment_panel(id: String) -> void:
 	var state := Equipment.st()
-	var nav := HFlowContainer.new()
-	nav.add_theme_constant_override("h_separation", 6)
-	nav.add_theme_constant_override("v_separation", 4)
-	body.add_child(nav)
-	var tabs := [["shop_gear","EQ_SHOP_GEAR"],["shop_weapon","EQ_SHOP_WEAPON"],["shop_history","EQ_HISTORY"]] if shop_mode else [["gear","EQ_GEAR"],["weapon","EQ_WEAPONS"]]
-	for pair in tabs:
-		var b := UISkin.button(L.t(pair[1]), "ink" if tab == pair[0] else "paper", Vector2(110, 52 if sm else 54))
-		b.add_theme_font_size_override("font_size", 15 if sm else 18)
-		b.pressed.connect(func():
-			tab = str(pair[0])
-			result_text = ""
-			_select(picked))
-		nav.add_child(b)
+	if shop_mode:
+		var nav := HFlowContainer.new()
+		nav.add_theme_constant_override("h_separation", 6)
+		nav.add_theme_constant_override("v_separation", 4)
+		body.add_child(nav)
+		var tabs := [["shop_gear","EQ_SHOP_GEAR"],["shop_weapon","EQ_SHOP_WEAPON"],["shop_history","EQ_HISTORY"]] if shop_mode else [["gear","EQ_GEAR"],["weapon","EQ_WEAPONS"]]
+		for pair in tabs:
+			var b := UISkin.button(L.t(pair[1]), "ink" if tab == pair[0] else "paper", Vector2(110, 52 if sm else 54))
+			b.add_theme_font_size_override("font_size", 15 if sm else 18)
+			b.pressed.connect(func():
+				tab = str(pair[0])
+				result_text = ""
+				_select(picked))
+			nav.add_child(b)
 	if not result_text.is_empty():
 		var msg := _label(result_text, 15 if sm else 19)
 		msg.add_theme_color_override("font_color", Color(0.43, 0.19, 0.07))
@@ -342,10 +581,12 @@ func _equipment_panel(id: String) -> void:
 				for slot in ["primary", "reserve"]:
 					var w := str(state[slot])
 					var c := _card(L.t("EQ_SLOT_PRIMARY" if slot=="primary" else "EQ_SLOT_RESERVE") + " · " + Equipment.weapon_name(w), "", UISkin.icon("swords"))
+					c.get_parent().set_meta("char_focus", "slot:" + slot)
 					if w != "": _action(c, "EQ_UNEQUIP", func(): return Equipment.unequip_weapon(slot), ["EQ_LAST_WEAPON",{}] if slot=="primary" and state.reserve=="" else [], {}, "paper")
 			else:
 				var w := str(state.crew.get(id, ""))
 				var c := _card(L.t("EQ_SLOT_CREW") + " · " + Equipment.weapon_name(w), L.t("EQ_ROLE_KIT"), UISkin.icon("swords"))
+				c.get_parent().set_meta("char_focus", "slot:" + id)
 				if w != "": _action(c, "EQ_UNEQUIP", func(): return Equipment.unequip_weapon(id), [], {}, "paper")
 			for item_id in state.weapons:
 				var w := str(item_id)
