@@ -4,6 +4,7 @@ extends Control
 signal ended(win: bool)
 const R = preload("res://scripts/land_rules.gd")
 const Human = preload("res://scripts/human.gd")
+const GaitSync = preload("res://scripts/locomotion_sync.gd")
 const OffhandVisual = preload("res://scripts/battle_offhand_visual.gd")
 const Beast = preload("res://scripts/beast.gd")
 const Ogre = preload("res://scripts/ogre.gd")
@@ -1170,11 +1171,12 @@ func _hero(d: float) -> void:
 	var goal := w * speed if not acting else Vector3.ZERO
 	vel = vel.lerp(goal, 1.0 - exp(-d * 12.0))
 	push *= exp(-d * 6.5)
+	var from: Vector3 = hero.position
 	_move(hero, (vel + push) * d)
 	if not acting:
 		if vel.length() > 0.4:
 			face = atan2(vel.x, vel.z)
-			hero.move(vel.length())
+			GaitSync.travel(hero, hero.position - from, d, vel.length(), true)
 		elif hero._state in ["walk", "run", "idle"]: hero.guard()
 	hero.rotation.y = lerp_angle(hero.rotation.y, face, 1.0 - exp(-d * (18.0 if acting else 11.0)))
 	if pl.hp <= 0.0: _finish(false)
@@ -1213,8 +1215,9 @@ func _foe(e: Dictionary, d: float) -> void:
 		if ac.state in ["chase", "idle", "windup"]: m.rotation.y = lerp_angle(m.rotation.y, ang, 1.0 - exp(-d * (4.0 if ac.state == "windup" else 8.0)))
 		var want := _tactic(e, dist)
 		if want.length() > 0.05 and ac.state == "chase":
+			var from: Vector3 = m.position
 			_move(m, want * d)
-			if not m.is_act(m._state) or not m.anim.is_playing(): m.move(want.length())
+			if not m.is_act(m._state) or not m.anim.is_playing(): GaitSync.travel(m, m.position - from, d, want.length(), true)
 		elif m._state in ["walk", "run", "idle"]: m.guard()
 
 
@@ -1608,8 +1611,9 @@ func _ally(d: float) -> void:
 	if m.is_act(m._state) and m.anim.is_playing(): return
 	if g2.length() > 0.6:
 		var v := g2.normalized() * minf(4.4, 1.2 + g2.length())
+		var from: Vector3 = m.position
 		_move(m, v * d)
-		m.move(v.length())
+		GaitSync.travel(m, m.position - from, d, v.length(), true)
 	else:
 		if m._state in ["walk", "run", "idle"]: m.guard()
 		if now >= mate.spar and bd < 2.4 and not ranged:
@@ -1951,8 +1955,10 @@ func _auto() -> void:
 			_swing()
 		elif g > 2.6 and not hero.is_act(hero._state):
 			held = false
-			_move(hero, (target.man.position - hero.position).normalized() * 4.5 * get_process_delta_time())
-			hero.move(4.5)
+			var dt := get_process_delta_time()
+			var from: Vector3 = hero.position
+			_move(hero, (target.man.position - hero.position).normalized() * 4.5 * dt)
+			GaitSync.travel(hero, hero.position - from, dt, 4.5, true)
 			face = _yaw_to(hero.position, target.man.position)
 		elif g <= 3.0:
 			if not hero._state.ends_with("_chain") or hero.beat_i >= hero.chain_to: _down("hit")
