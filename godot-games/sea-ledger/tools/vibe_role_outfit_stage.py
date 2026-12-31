@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Source-role garment adapter for the existing bounded Vibe category lane.
 
-A candidate is only a set of wool atlas triplets on the unchanged active
+A candidate is only a set of fabric atlas triplets on the unchanged active
 human body. No full outfit approval, material routing change, placement,
 new rendering engine, or game activation is implied.
 """
@@ -82,22 +82,29 @@ def identity(job,source_commit):
     rows,literals=_profiles();role=job["role"]
     row=rows[role];sex=row["sex"];body="assets/people/human_"+sex+".glb"
     ref=ROLE_DIR+"/"+role+"_reference.png";receipt=ref+".receipt.json"
-    maps={q:"assets/people/tex/fab_wool_"+q+".jpg" for q in MAPS}
+    multi="samples" in row
+    materials=row["parts"] if multi else dict.fromkeys(row["parts"],"wool")
+    kinds=set(materials.values())
+    if multi and (set(row["samples"])!=kinds or sorted(row["focus"])!=sorted(p+":"+k for p,k in materials.items())):
+        raise ValueError("role source material scope mismatch")
+    maps={(k,q):"assets/people/tex/fab_"+k+"_"+q+".jpg" for k in sorted(kinds) for q in MAPS}
     paths=core|{body,ref,receipt,*maps.values()}
     inputs=outfit._committed_sources(source_commit,paths,paths)
     if any(inputs[k]!=v for k,v in initial.items()):raise ValueError("role source changed during planning")
     if (inputs[body],inputs[ref],inputs[receipt],inputs[ROUTE],outfit._blob((GAME/BAKER).read_bytes()))!=(
-        row["body_sha"],row["role_sha"],row["receipt_sha"],literals["HUMAN_SHA"],literals["BAKER_BLOB"]):
+        row["body_sha"],row["role_sha"],row["receipt_sha"],literals["HUMAN_SHA" if multi else "LEGACY_HUMAN_SHA"],literals["BAKER_BLOB"]):
         raise ValueError("unreviewed role input revision")
-    if {q:inputs[p] for q,p in maps.items()}!=literals["GENERIC_WOOL_SHA"]:
-        raise ValueError("unreviewed generic wool inputs")
+    hashes={k:{q:inputs[maps[k,q]] for q in MAPS} for k in kinds}
+    for k in kinds:
+        if hashes[k]!=(literals["MATERIAL_SHA"][k] if multi else literals["GENERIC_WOOL_SHA"]):
+            raise ValueError("unreviewed fabric inputs")
     manifest=native.read_json(GAME/receipt)
     if (manifest.get("schema")!="sea-ledger-original-source-art-v1" or manifest.get("target_asset_key")!=role
         or manifest.get("source_kind")!="active_outfit_role_front_side_rear_reference"
         or manifest.get("source_sha256")!=inputs[ref] or manifest.get("source_git_blob")!=outfit._blob((GAME/ref).read_bytes())
         or manifest.get("source_bytes")!=(GAME/ref).stat().st_size or manifest.get("project_original") is not True
         or manifest.get("role_identity",{}).get("runtime_glb_git_blob")!=outfit._blob((GAME/body).read_bytes())
-        or row["focus"] not in manifest.get("role_identity",{}).get("source_focus",[])
+        or not set(row["focus"] if multi else [row["focus"]]).issubset(manifest.get("role_identity",{}).get("source_focus",[]))
         or manifest.get("production_activation") is not False):
         raise ValueError("role source receipt mismatch")
     scope={"role":role,"source_files":inputs,"parts":sorted(row["parts"]),"focus":row["focus"]}
@@ -105,7 +112,7 @@ def identity(job,source_commit):
         "runtime_path":"res://"+body,"runtime_sha256":inputs[body],"runtime_git_blob":outfit._blob((GAME/body).read_bytes()),
         "source_reference":ref,"source_reference_sha256":inputs[ref],"source_receipt_sha256":inputs[receipt],
         "baker_git_blob":literals["BAKER_BLOB"],"route_sha256":inputs[ROUTE],"source_files":inputs,
-        "generic_map_hashes":{q:inputs[p] for q,p in maps.items()},
+        "generic_map_hashes":hashes if multi else hashes["wool"],"materials":materials,
         "slot_scope_sha256":hashlib.sha256(json.dumps(scope,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
 
 
@@ -120,24 +127,37 @@ def _outputs(stage,report,data):
         or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
         or any(data.get(k) is not True for k in ("geometry_rig_skin_weights_uv_unchanged","other_parts_not_adopted"))):
         raise ValueError("role stage receipt mismatch")
-    m=data["role_material_metrics"]; derived=m["derived_input_sha256"]
-    if (m["generic_input_sha256"]!=report["generic_map_hashes"] or set(derived)!=set(MAPS)
-        or any(not HEX.fullmatch(x) for x in derived.values())):raise ValueError("role wool identity mismatch")
-    old,after,target=(m[k] for k in ("generic_wool_highpass_contrast","derived_wool_highpass_contrast","heldout_rear_highpass_contrast"))
-    if not all(isinstance(x,(float,int)) and math.isfinite(x) and x>=0 for x in (old,after,target)) or abs(after-target)>=abs(old-target):
-        raise ValueError("no measured holdout improvement")
+    materials=report.get("materials",dict.fromkeys(report["parts"],"wool"))
+    held=data.get("held_parts",{})
+    if held!=report.get("held_parts",{}) or not set(held)<=set(report["parts"]) or set(materials)!=set(report["parts"]):
+        raise ValueError("role hold scope changed")
+    multi=isinstance(report["focus"],list)
+    metrics=data["role_material_metrics"]
+    if not multi:metrics={"wool":metrics}
     rows=data["selected_parts"]
-    if len(rows)!=len(report["parts"]) or sorted(r["piece"] for r in rows)!=report["parts"]:
+    active=set(report["parts"])-set(held)
+    if not active or sorted(r["piece"] for r in rows)!=sorted(active):
         raise ValueError("exact reviewed garment parts required")
+    for kind in {materials[p] for p in active}:
+        m=metrics[kind];derived=m["derived_input_sha256"]
+        expected=report["generic_map_hashes"][kind] if multi else report["generic_map_hashes"]
+        if (m["generic_input_sha256"]!=expected or set(derived)!=set(MAPS)
+            or any(not HEX.fullmatch(x) for x in derived.values())):raise ValueError("role fabric identity mismatch")
+        old,after,target=(m[k] for k in ("generic_"+kind+"_highpass_contrast","derived_"+kind+"_highpass_contrast","heldout_highpass_contrast" if multi else "heldout_rear_highpass_contrast"))
+        if not all(isinstance(x,(float,int)) and math.isfinite(x) and x>=0 for x in (old,after,target)) or abs(after-target)>=abs(old-target):
+            raise ValueError("no measured holdout improvement")
     result=[];names=set()
     for row in rows:
         part=row["piece"]
-        if (row.get("material")!="wool" or row.get("sex")!=report["sex"] or row.get("variant")!=""
+        kind=materials[part];derived=metrics[kind]["derived_input_sha256"]
+        if kind in ("linen","leather","satin") and row.get("original_reference_sha256")!=derived["dif"]:
+            raise ValueError("role reference identity mismatch")
+        if (row.get("material")!=kind or row.get("sex")!=report["sex"] or row.get("variant")!=""
             or row.get("status")!="READY_NATIVE_REVIEW" or row.get("overlap_conflict_pixels")!=0
             or row.get("material_source_sha256")!=derived or type(row.get("occupied_pixels")) is not int
             or row["occupied_pixels"]<=0 or type(row.get("triangles")) is not int or row["triangles"]<=0):
             raise ValueError("unverified garment atlas")
-        expected={"bake_"+part+"_"+report["sex"]+"_"+q+".jpg" for q in MAPS}
+        expected={"bake_"+part+"_"+report["sex"]+("_linen_" if kind=="linen" else "_")+q+".jpg" for q in MAPS}
         files=row["files"]
         if len(files)!=3 or {f["file"] for f in files}!=expected:raise ValueError("invalid role triplet")
         for f in files:
@@ -149,7 +169,7 @@ def _outputs(stage,report,data):
                 im.verify()
             names.add(name)
             result.append({"candidate":rel,"sha256":f["sha256"],"bytes":f["bytes"],"piece":part,
-                "map":name.rsplit("_",1)[-1].split(".")[0],"material":"wool"})
+                "map":name.rsplit("_",1)[-1].split(".")[0],"material":kind})
     if (sum(x["bytes"] for x in result)>MAX_BYTES or
         {p.name for p in (stage/"role/role_candidate").iterdir()}!=names):
         raise ValueError("unexpected role candidate bundle")
@@ -169,14 +189,16 @@ def manifest_records(stage,report):
 
 
 def run(job,out,report,key,timeout):
-    fields=("role","sex","outfit","parts","focus","runtime_path","runtime_sha256","runtime_git_blob","source_reference_sha256",
+    fields=("materials","role","sex","outfit","parts","focus","runtime_path","runtime_sha256","runtime_git_blob","source_reference_sha256",
             "source_receipt_sha256","baker_git_blob","route_sha256","generic_map_hashes","slot_scope_sha256")
     report.update({k:key[k] for k in fields},recipe_family=KIND,stage_only=True)
     args=["--people",GAME/"assets/people","--reference",GAME/key["source_reference"],
         "--receipt",GAME/(key["source_reference"]+".receipt.json"),"--human-script",GAME/ROUTE,
         "--baker",GAME/BAKER,"--out",out/"role","--role",key["role"]]
     if native.call(GAME/PROFILE,args,out,timeout,report)!=0:raise ValueError("role candidate producer failed; retain original")
-    p=native.within(out,"role/role_receipt.json");outputs=_outputs(out,report,native.read_json(p))
+    p=native.within(out,"role/role_receipt.json");data=native.read_json(p)
+    report["held_parts"]=data.get("held_parts",{})
+    outputs=_outputs(out,report,data)
     report.update(status="REVIEW_HOLD",outputs=outputs,stage_manifest="role/role_receipt.json",
-        stage_manifest_sha256=native.digest(p),reason="partial source-role wool maps only; original fit and shared material route unchanged")
+        stage_manifest_sha256=native.digest(p),reason="partial source-role fabric maps only; original fit and shared material route unchanged")
     manifest_records(out,report)

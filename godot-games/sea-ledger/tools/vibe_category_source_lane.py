@@ -165,9 +165,13 @@ def role_valid(identity,record):
         maps=record["maps"];files=record["artifacts"]
         if record["status"]=="HOLD":
             return (maps==[] and len(files)==1 and files[0]["kind"]=="job_receipt" and files[0]["sha256"]==record["job_receipt_sha256"] and type(record.get("producer_exit")) is int and record["producer_exit"]!=0 and lane.manifest_valid({**record,"candidate_sha256s":[]}))
-        expected={(piece,q) for piece in identity["parts"] for q in ("dif","nor","rou")}
+        materials=identity.get("materials",dict.fromkeys(identity["parts"],"wool"))
+        held=record.get("held_parts",{})
+        if not isinstance(held,dict) or not set(held)<set(identity["parts"]):return False
+        if held and not isinstance(identity.get("focus"),list):return False
+        expected={(piece,q) for piece in set(identity["parts"])-set(held) for q in ("dif","nor","rou")}
         if len(maps)!=len(expected) or {(m["piece"],m["map"]) for m in maps}!=expected:return False
-        if any(m["candidate"]!="role/role_candidate/bake_"+m["piece"]+"_"+identity["sex"]+"_"+m["map"]+".jpg" or m.get("material")!="wool" or not 0<m["bytes"]<=2*1024*1024 for m in maps):return False
+        if any(m["candidate"]!="role/role_candidate/bake_"+m["piece"]+"_"+identity["sex"]+("_linen_" if materials[m["piece"]]=="linen" else "_")+m["map"]+".jpg" or m.get("material")!=materials[m["piece"]] or not 0<m["bytes"]<=2*1024*1024 for m in maps):return False
         byhash={f["sha256"]:f for f in files if f["kind"]=="role_texture"}
         if set(byhash)!={m["sha256"] for m in maps} or any(byhash[m["sha256"]]["bytes"]!=m["bytes"] or not byhash[m["sha256"]]["name"].endswith(".jpg") for m in maps):return False
         proof=[f for f in files if f["kind"]!="role_texture"]
@@ -223,10 +227,10 @@ _ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d
 # This literal is admitted ONLY to the retained identity lookup below.
 _ROLE_RETAINED_ROUTE_MOTION="012baa8af2b77c454ed69cc9bda1696aa74bedf5d21564f10d9acfdca8899ad1"
 _ROLE_RETAINED_CORE_BLOBS={
-    "tools/vibe_role_outfit_stage.py":"09b5e589aeee1bf6b5210f4e8aa61741b848e7a7",
+    "tools/vibe_role_outfit_stage.py":"eec944d4b754d57093b25e2539975d97b6195849",
     "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
     "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
-    "tools/people/role_fabric_profile.py":"5e82759caba94401ad5b34b2dc9ec6d2dd173907",
+    "tools/people/role_fabric_profile.py":"9322e75f80e9ea872a738f99f5b9473a5debce96",
     "tools/people/garment_uv_repack.py":"06fcbdd72310f042b81ccbd5d17754c5457988b3",
     "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
 }
@@ -259,7 +263,7 @@ def retained_role_identity(job,commit):
         body="assets/people/human_"+sex+".glb"
         ref=role.ROLE_DIR+"/"+name+"_reference.png"
         maps={q:"assets/people/tex/fab_wool_"+q+".jpg" for q in role.MAPS}
-        if pins["HUMAN_SHA"]!=_ROLE_RETAINED_ROUTE_OLD:return None
+        if pins["LEGACY_HUMAN_SHA"]!=_ROLE_RETAINED_ROUTE_OLD:return None
         expected={body:row["body_sha"],ref:row["role_sha"],ref+".receipt.json":row["receipt_sha"],
                   **{p:pins["GENERIC_WOOL_SHA"][q] for q,p in maps.items()}}
         parts=sorted(row["parts"])
@@ -276,6 +280,8 @@ def retained_role_identity(job,commit):
     # not for current source validation or a new producer receipt.
     old={**inputs,adapter.ROUTE:_ROLE_RETAINED_ROUTE_OLD}
     scope={"role":name,"source_files":old}
+    if kind==role.KIND:old["tools/vibe_role_outfit_stage.py"]="e9e36d97bf79206515e81e603ad78a4e428ce34353169c2f597fecffb92df341"
+    if kind==role.KIND:old["tools/people/role_fabric_profile.py"]="d696d5a459bd45dce6030a3a030b70b40ebec623136d98c3a681f4bcbc905f88"
     if kind==role.KIND:scope.update(parts=parts,focus=row["focus"])
     identity={"role":name,"sex":sex,"runtime_path":"res://"+body,"runtime_sha256":inputs[body],
               "source_reference_sha256":inputs[ref],"source_receipt_sha256":inputs[ref+".receipt.json"],"_kind":kind,
@@ -345,6 +351,7 @@ def retain_roles(out,repo,commit,goods_result):
                     "source_commit":commit,"status":"HOLD" if hold else "REVIEW_HOLD","stage_only":True,"maps":maps,"artifacts":list(artifacts.values()),
                     "job_receipt_sha256":event["job_receipt_sha256"],"profile_receipt_sha256":report.get("stage_manifest_sha256"),"producer_exit":report.get("producer_exit"),
                     "visual_approval":False,"native_render_verified":False,"production_activation":False}
+            if not compact and report.get("held_parts"):record["held_parts"]=report["held_parts"]
             if not role_valid(identity,record):raise ValueError("exact role terminal validation failed")
             new=[]
             for f in record["artifacts"]:
