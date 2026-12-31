@@ -16,7 +16,7 @@ var sway_t := 0.0
 ## Existing discovered zoology IDs with exact live fishing or approved knowledge-only registration.
 ## No fallback, surrogate, candidate folder scan, or fishing placement from the knowledge registry.
 static func marine_specimen_path(id: String) -> String:
-	if not GameState.discovered.has(id) or not id.begins_with("zoo_"): return ""
+	if not GameState.discovered.has(id) or (not id.begins_with("zoo_") and id != "am_manowar_jelly"): return ""
 	var k: Dictionary = load("res://scripts/knowledge.gd").node(id)
 	if str(k.get("disc", "")) != "zoology": return ""
 	var exact := id + "_original"
