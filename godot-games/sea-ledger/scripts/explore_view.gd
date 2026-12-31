@@ -44,6 +44,10 @@ func open(r: Dictionary) -> void:
 	ex = Scene.new()
 	vp.add_child(ex)
 	var ze := 8.0 - (22.0 / stages) * (stages - 1) - 9.0
+	# 같은 항구라도 장소와 발견 대상, 탐험 차례에 따라 다른 길을 걷는다.
+	if not tidal:
+		ex.route_seed = hash(str(run.site.get("id", run.site.name)) + "/" + str(run.card)) + int(GameState.saga.get("explored", 0))
+		ex.trail = posmod(ex.route_seed, 4)
 	ex.glade = Vector3(ex.path_x(ze), 0, ze)
 	var visual_site: Dictionary = run.site.duplicate()
 	if tidal: visual_site["tidal_visual"] = true
