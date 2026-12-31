@@ -1,7 +1,7 @@
 {
   "source_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
   "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
-  "candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b",
+  "candidate_sha256": "a547fdb193a51464348401016aec0cd2fe8873f3f19afca3fc8c1c825675e287",
   "joints": 69,
   "pieces": [
     {
@@ -17,7 +17,7 @@
         1.3803132772445679
       ],
       "morphs": 10,
-      "max_delta": 0.043748434633016586,
+      "max_delta": 0.04213865473866463,
       "weights_unchanged": true,
       "occupied": 95271,
       "gold_pixels": 0,
@@ -39,7 +39,7 @@
       "max_delta": 0.005724877119064331,
       "weights_unchanged": true,
       "occupied": 91611,
-      "gold_pixels": 1840,
+      "gold_pixels": 735,
       "cream_pixels": 0
     },
     {
@@ -55,10 +55,10 @@
         0.9553123712539673
       ],
       "morphs": 6,
-      "max_delta": 0.06015915423631668,
+      "max_delta": 0.059377606958150864,
       "weights_unchanged": true,
       "occupied": 234967,
-      "gold_pixels": 12397,
+      "gold_pixels": 5876,
       "cream_pixels": 0
     },
     {
@@ -124,6 +124,22 @@
       "morphs": 6,
       "max_delta": 0.011757932603359222,
       "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_collar",
+      "vertices": 511,
+      "triangles": 864,
+      "original_y_range": [
+        1.3198132514953613,
+        1.401313304901123
+      ],
+      "new_y_range": [
+        1.3198132514953613,
+        1.3752332925796509
+      ],
+      "morphs": 16,
+      "max_delta": 0.026888862252235413,
+      "weights_unchanged": true
     }
   ],
   "diffuse_source_sha256": {
@@ -132,9 +148,23 @@
     "jerkin_skirt_f": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a"
   },
   "diffuse_output_sha256": {
-    "bake_voyager_blouse_f_dif.jpg": "3881b4b48c7faaba0ff377aca6744d2d8165813d671fc5fcdff5341f1a861fcc",
-    "bake_voyager_jacket_f_dif.jpg": "75991da4f9b8df4facb05b1321bdbec9b83f420a1eac22562e35aa35d2135742",
-    "bake_voyager_panel_skirt_f_dif.jpg": "469075119c8bf6dae9fc43b8a83e34befe095d053d9e9a7624126e67210abe41"
+    "bake_voyager_blouse_f_dif.jpg": "f89e156cfadf8591b312743f3354bf25f2766c5d4553c47dc10f663bd2f9320e",
+    "bake_voyager_jacket_f_dif.jpg": "f79287e8ae10bdf75b88182b4219eb489d124188c0ba7cc8b446a687c1ab97fe",
+    "bake_voyager_panel_skirt_f_dif.jpg": "2e396ae62bf98c7e434983192f0c590b9102483e8fc93cfbc8f006a3806d2c4e"
   },
-  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only"
+  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only",
+  "revision": "natural_tailoring_v2",
+  "previous_receipt_sha256": "3998da95279fde0a8c10da33c3c1cc8f74bcd718a4cd0c3539fd15adf5d9c0e7",
+  "previous_candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b",
+  "reference_observation": "Prior exact approved reference and source receipt preserved; raw concept image not re-opened in this revision.",
+  "normal_source_sha256": {
+    "doublet_f_linen": "1233c25d9d5d4bfed4ce90cf468c34806cdf691249c558a5124517a2d4bb1071",
+    "jerkin_f": "e41b2652d2fb744dc627dd40506e86835838143bf40ce49f5906657e30ef2b7f",
+    "jerkin_skirt_f": "60818b5765fd3e131871b607fba66410a9094d9781a7990da3872d150db19f43"
+  },
+  "normal_output_sha256": {
+    "bake_voyager_blouse_f_nor.jpg": "3db93dfe7a4df60ce671fa8b3e28006edc46a03f6114d2f1a4426c9de045e889",
+    "bake_voyager_jacket_f_nor.jpg": "4ce7f9bf8153b30b761c01324a7ee205d1e9e2e7af8377b5290e4cc4beecd654",
+    "bake_voyager_panel_skirt_f_nor.jpg": "8f46e7b609c12a39ef133d8946ff87cdd99f0592d83859780944c8c78b0d5624"
+  }
 }

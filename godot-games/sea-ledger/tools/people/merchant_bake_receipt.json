@@ -1,7 +1,7 @@
 {
   "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
   "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
-  "candidate_sha256": "1a618cb55bfdaae0084717663800a1954377c8c4bb77fcff58024967011a5ca9",
+  "candidate_sha256": "2aa883042239932d3291c0bea60617f50082523304c6a9490176efd40e2b38ab",
   "joints": 69,
   "pieces": [
     {
@@ -17,11 +17,11 @@
         1.5136051177978516
       ],
       "morphs": 10,
-      "max_delta": 0.029601559042930603,
+      "max_delta": 0.029054131358861923,
       "weights_unchanged": true,
       "occupied": 91249,
-      "gold_pixels": 3511,
-      "cream_pixels": 3182
+      "gold_pixels": 2414,
+      "cream_pixels": 3132
     },
     {
       "piece": "merchant_peplum_skirt",
@@ -36,10 +36,10 @@
         1.0608203411102295
       ],
       "morphs": 6,
-      "max_delta": 0.3163950741291046,
+      "max_delta": 0.31800150871276855,
       "weights_unchanged": true,
       "occupied": 231757,
-      "gold_pixels": 19317,
+      "gold_pixels": 10512,
       "cream_pixels": 0
     },
     {
@@ -105,6 +105,22 @@
       "morphs": 6,
       "max_delta": 0.021388834342360497,
       "weights_unchanged": true
+    },
+    {
+      "piece": "merchant_collar",
+      "vertices": 511,
+      "triangles": 864,
+      "original_y_range": [
+        1.453105092048645,
+        1.5346051454544067
+      ],
+      "new_y_range": [
+        1.453105092048645,
+        1.5085251331329346
+      ],
+      "morphs": 19,
+      "max_delta": 0.02748311124742031,
+      "weights_unchanged": true
     }
   ],
   "diffuse_source_sha256": {
@@ -112,8 +128,20 @@
     "coat_skirt": "24c4b98b3960a07bff6e2413f6cc86c6242d45766cfae94b34b845dc8d22fc2a"
   },
   "diffuse_output_sha256": {
-    "bake_merchant_jacket_m_dif.jpg": "6a99090d3e4cd00740d90112770dff78bc2bec06a2880b910ceeab6bddcc93b7",
-    "bake_merchant_peplum_skirt_m_dif.jpg": "3c7fd438877cc509c886294794bc9d8e638cffa2d29676bfd02acbc4c6c2ccb1"
+    "bake_merchant_jacket_m_dif.jpg": "9b044dd38e375c9a88402e5800b8a48945bb159bb5412936284983c365894a72",
+    "bake_merchant_peplum_skirt_m_dif.jpg": "4c3cf1637cf2f83f5c5262d0ec42809a5b71875090e6705cc94ae21d6eb10e66"
   },
-  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only"
+  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only",
+  "revision": "natural_tailoring_v2",
+  "previous_receipt_sha256": "cf9d695718a1801926462c0f0bd19756ef4ba3138833bbfd63558855a3d36374",
+  "previous_candidate_sha256": "1a618cb55bfdaae0084717663800a1954377c8c4bb77fcff58024967011a5ca9",
+  "reference_observation": "Prior exact approved reference and source receipt preserved; raw concept image not re-opened in this revision.",
+  "normal_source_sha256": {
+    "doublet": "a0e60a81d68c3f2027fae215b7091e7db77bdba261573780818e52980e5a1a08",
+    "coat_skirt": "e88ce2a7e8c26bc93df275eb031ba29087e41714db24f57573e5591c532abcf8"
+  },
+  "normal_output_sha256": {
+    "bake_merchant_jacket_m_nor.jpg": "73f0af99b05b70aff55c02d61bfe9aa32f634e503b5ef42255dd9e1ca54109e9",
+    "bake_merchant_peplum_skirt_m_nor.jpg": "1c8a9fd9070f8d187db7aabbaef7cd05312f634c0a0778383ec401aee1fcddb1"
+  }
 }

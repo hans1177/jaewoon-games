@@ -288,7 +288,8 @@ func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
 	if not concept.is_empty() and look.sex == concept[0]:
 		var base: String = concept[1]
 		var d := tex("bake_" + n + "_" + str(look.sex) + "_dif.jpg")
-		var no := tex(base + "nor.jpg")
+		var no := tex("bake_" + n + "_" + str(look.sex) + "_nor.jpg")
+		if no == null: no = tex(base + "nor.jpg")
 		var r := tex(base + "rou.jpg")
 		if d == null or no == null or r == null: return
 		fm.set_shader_parameter("tex", d)
@@ -576,8 +577,8 @@ func apply_shape() -> void:
 
 ## Exact concept-backed male merchant alternative. New mesh resources are shared;
 ## the skinned instances keep their original skeleton path, skin and morph names.
-const MERCHANT_BAKE_PARTS := {"merchant_jacket": "doublet", "merchant_peplum_skirt": "coat_skirt", "merchant_buttons": "buttons", "merchant_belt": "belt", "merchant_buckle": "buckle", "merchant_pouch": "pouch"}
-const VOYAGER_BAKE_PARTS := {"voyager_blouse": "doublet", "voyager_jacket": "jerkin", "voyager_panel_skirt": "jerkin_skirt", "voyager_buttons": "buttons", "voyager_belt": "belt", "voyager_buckle": "buckle", "voyager_pouch": "pouch"}
+const MERCHANT_BAKE_PARTS := {"merchant_jacket": "doublet", "merchant_peplum_skirt": "coat_skirt", "merchant_buttons": "buttons", "merchant_belt": "belt", "merchant_buckle": "buckle", "merchant_pouch": "pouch", "merchant_collar": "collar"}
+const VOYAGER_BAKE_PARTS := {"voyager_blouse": "doublet", "voyager_jacket": "jerkin", "voyager_panel_skirt": "jerkin_skirt", "voyager_buttons": "buttons", "voyager_belt": "belt", "voyager_buckle": "buckle", "voyager_pouch": "pouch", "voyager_collar": "collar"}
 func _ensure_concept_bake(mapping: Dictionary, file: String, key: String, first: String) -> bool:
 	if parts.has(first): return true
 	if not _res.has(key):
@@ -646,7 +647,7 @@ func apply() -> void:
 		on["merchant_belt"] = CLOTH.merchant.belt
 		on["merchant_buckle"] = CLOTH.merchant.buckle
 		on["merchant_pouch"] = CLOTH.merchant.pouch
-		on["collar"] = ACC.collar
+		on["merchant_collar"] = ACC.collar
 	if voyager_baked:
 		for old in ["doublet", "jerkin", "jerkin_skirt", "jerkin_trim", "buttons", "belt", "buckle", "pouch"]: on.erase(old)
 		var concept_tint := Color.WHITE
@@ -661,9 +662,10 @@ func apply() -> void:
 		on["voyager_belt"] = CLOTH.voyager.belt
 		on["voyager_buckle"] = CLOTH.voyager.buckle
 		on["voyager_pouch"] = CLOTH.voyager.pouch
-		on["collar"] = ACC.collar
+		on["voyager_collar"] = ACC.collar
 	on.merge(HATS[look.hat])
 	for k in look.acc:
+		if k == "collar" and (merchant_baked or voyager_baked): continue
 		on[k] = ACC[k]
 	if SHOES.has(look.shoes) and parts.has("feet"):
 		on.merge(SHOES[look.shoes])
