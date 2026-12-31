@@ -15,7 +15,22 @@ var pw := 0.0
 var ph := 0.0
 var turning := false
 var drag_x := 0.0
+var _trade_read_id := ""
 
+
+## Only the exact canonical card already linked by this public trade good.
+static func trade_card_id(gid: String) -> String:
+	var goods: Dictionary = GameState.data.get("Goods", {}).get(gid, {})
+	var info: Dictionary = GameState.data.get("GoodsInfo", {}).get(gid, {})
+	var id := str(goods.get("knowledgeId", ""))
+	if id == "" or id != str(info.get("card", "")): return ""
+	if not Explore.data().cards.has(id) and not Voyage.sea_data().get("cards", {}).has(id): return ""
+	return id
+
+func open_trade(gid: String) -> void:
+	_trade_read_id = trade_card_id(gid)
+	if _trade_read_id == "": return
+	open(_trade_read_id)
 
 func open(id := "") -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -94,6 +109,7 @@ func open(id := "") -> void:
 	flip.size = Vector2(pw * 2, ph)
 	flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var side := UISkin.button(L.t("CLOSE"), "paper", Vector2(76, 40) if nar else Vector2(120, 56))
+	side.name = "CodexClose"
 	side.position = Vector2(vs.x - side.custom_minimum_size.x - 10, 8)
 	side.pressed.connect(func(): closed.emit(); queue_free())
 	add_child(side)
@@ -134,7 +150,7 @@ func _plan() -> void:
 			spreads.append({"field": fd, "kind": "index", "items": ids.slice(i, i + PER * 2), "ids": ids, "first": i == 0})
 			i += PER * 2
 		for id in ids:
-			if GameState.discovered.has(id):
+			if GameState.discovered.has(id) or id == _trade_read_id:
 				spreads.append({"field": fd, "kind": "entry", "id": id})
 				var pg := _wiki_pages(str(id))
 				for k in range(0, pg.size(), 2): spreads.append({"field": fd, "kind": "wiki", "id": id, "pages": pg.slice(k, k + 2)})
@@ -288,6 +304,8 @@ func _page(n: int, side: int) -> Control:
 		else:
 			v.add_child(_lab(L.t("FIELD_" + str(s.field).to_upper()), 13 if nar else 18, brown, true))
 			v.add_child(_lab(GameState.card_desc(id), 14 if nar else 22))
+			if id == _trade_read_id and not GameState.discovered.has(id):
+				v.add_child(_lab(L.t("KRP_FIND", {"name": GameState.card_name(id)}), 12 if nar else 16, brown))
 			var wk := wiki(id)
 			if wk.has("latin"): v.add_child(_lab(str(wk.latin), 12 if nar else 18, brown))
 			if str(wk.get("s", "")) != "" and str(wk.s) != "<null>" and str(wk.s) != GameState.card_desc(id): v.add_child(_lab(str(wk.s), 13 if nar else 20, Color(0.30, 0.18, 0.08)))

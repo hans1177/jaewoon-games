@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -76,6 +76,7 @@ static func restore(value: Variant) -> Dictionary:
 		out.chosen = sanitize(value.get("chosen"))
 	out.research_trial = _research_restore(value.get("research_trial"), out.experienced.get("research") == true)
 	out.trade_trial = _trade_restore(value.get("trade_trial"), out.experienced.get("seafaring_trade") == true)
+	out.craft_trial = _craft_restore(value.get("craft_trial"), out.experienced.get("engineering_crafting") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -146,6 +147,24 @@ static func _trade_restore(value: Variant, experienced: bool) -> Dictionary:
 		var sold_day := _day(result.get("sold_day"))
 		if arrived != "" and result.get("sell_port") == arrived and sold > 0 and sold <= qty and sold_day >= arrive_day:
 			out.result = {"good": good, "buy_port": from, "sell_port": arrived, "sold_day": sold_day, "quantity": sold}
+	return out
+
+# A craft report is retained only with the completed experience and a bounded
+# result from the original workshop transaction. Legacy paths have no trial.
+static func _craft_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}}
+	var result: Variant = value.get("result")
+	if experienced and result is Dictionary:
+		var recipe := _key(result.get("recipe"))
+		var good := _key(result.get("good"))
+		var port := _key(result.get("port"))
+		var made_day := _day(result.get("day"))
+		var qty := _day(result.get("quantity"))
+		if recipe != "" and good != "" and port != "" and made_day >= start and qty > 0 and qty <= 5:
+			out.result = {"recipe": recipe, "good": good, "port": port, "day": made_day, "quantity": qty}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

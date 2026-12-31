@@ -64,6 +64,7 @@
 | assets/sfx/creak.ogg | 우리가 만든 것(로블판 audio/synth.py) | - | 원본 장부 참조 |
 | assets/sfx/hit.ogg | 우리가 만든 것(로블판 audio/synth.py) | - | 원본 장부 참조 |
 | assets/sfx/splash_r.ogg | 우리가 만든 것(로블판 audio/synth.py) | - | 원본 장부 참조 |
+| assets/sfx/stream_water.wav | 기존 splash_r.ogg 파생(사냥 개울 전용) | 동일 원본, PCM44.1kHz·0.48초·-3dBFS·양 끝 페이드 | 58effdcbb526fee0 |
 | assets/sfx/fanfare.ogg | 우리가 만든 것(로블판 audio/synth.py) | - | 원본 장부 참조 |
 | assets/sfx/contract.ogg | Kenney | https://opengameart.org/content/50-rpg-sound-effects | 원본 장부 참조 |
 | assets/sfx/reload_r.ogg | Kenney | https://opengameart.org/content/50-rpg-sound-effects | 원본 장부 참조 |

@@ -1496,7 +1496,7 @@ func _turn(by: int) -> void:
 	refresh()
 
 func _input(e: InputEvent) -> void:
-	if (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
+	if is_instance_valid(_trade_codex) or (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
 		_swipe = Vector2.INF
 		return
 	if fr == null or not panel_box.is_visible_in_tree() or not fr.book.get_global_rect().has_point(e.position if e is InputEventMouse else Vector2.INF):
@@ -1745,6 +1745,7 @@ func _goods_tab() -> void:
 
 # 상품 팝업(오너 "팝업창에서 구매, 내 물건 판매도 마찬가지"): 큰 원화 + 값·보유·이익 + 수량 + 사기·팔기·흥정
 var popup: Control
+var _trade_codex: Control
 
 func _popup(gid: String, tag: String) -> void:
 	var nar := _narrow()
@@ -1877,81 +1878,211 @@ func _goods_side(gid: String, tag: String) -> void:
 		fr.mid.add_child(t)
 	_detail_into(fr.info, gid, tag, false)
 
-## 전화기 교역판: 그림·값·수량·사기/팔기가 한 화면에. 값은 두카트 그림으로
+## Trade-only phone modal: dominant actual product art, compact purchase
+## details and fixed right-hand controls. Long descriptive text alone scrolls.
 func _quick(gid: String, tag: String) -> void:
 	var GS = GameState
+	var touch := UISkin.menu_touch_ratio()
 	var have := int(GS.cargo.get(gid, 0))
 	var basis := float(GS.basis.get(gid, 0.0))
 	var bp: int = GS.buy_price(port_id, gid)
 	var sp: int = GS.sell_price(port_id, gid)
 	var base := float(GS.data.get("Goods", {}).get(gid, {}).get("basePrice", bp))
-	var box: VBoxContainer = fr.info
-	box.add_theme_constant_override("separation", 5)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	box.add_child(top)
-	var t: TextureRect = fr._pic(GoodIcon.texture_hd(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-	t.custom_minimum_size = Vector2(132, 128)
-	top.add_child(t)
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 3)
-	top.add_child(v)
-	var nm := _label(GS.good_name(gid), 20, INK)
-	if L.title_font: nm.add_theme_font_override("font", L.title_font)
-	v.add_child(nm)
-	var trend := "▼" if bp < base * 0.9 else ("▲" if bp > base * 1.1 else "＝")
-	var fa: Array = [[["coin"], L.t("BUY") + " %d %s" % [bp, trend]], [["coin"], L.t("SELL") + " %d" % sp], ["crate", "×%d" % have]]
-	if have > 0 and basis > 0.0:
-		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
-		fa.append(["trade", ("+%d" if d >= 0 else "%d") % d, d < 0])
-	v.add_child(UISkin.facts(fa))
-	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
-	if not gi.is_empty():
-		var dd := _label(_gi_text(str(gi.get("desc", ""))), 14, INK)
-		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		v.add_child(dd)
 	var lock: Array = GS.buy_lock(port_id, gid)
-	if not lock.is_empty():
-		var lk := _label(L.t(lock[0], lock[1]), 12, Color(0.55, 0.20, 0.10))
-		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(lk)
 	var max_buy: int = mini(int(GS.coins / bp), GS.cargo_cap() - GS.cargo_used()) if bp > 0 else 0
 	var max_n := maxi(1, maxi(max_buy, have))
 	qty = clampi(qty, 1, max_n)
+	fr.set_product_popup(true)
+	var box: VBoxContainer = fr.info
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 0)
+	var row := HBoxContainer.new()
+	row.name = "TradeProductDetail"
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", ceili(7.0 * touch))
+	box.add_child(row)
+	var art_box := PanelContainer.new()
+	art_box.name = "TradeProductArtCard"
+	var material := UISkin.menu_surface("card", "normal", ceili(5.0 * touch), ceili(5.0 * touch))
+	material.bg_color = Color(0.98, 0.95, 0.88)
+	material.border_color = UISkin.MENU_BRASS
+	art_box.add_theme_stylebox_override("panel", material)
+	art_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	art_box.size_flags_stretch_ratio = 0.85
+	art_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art_box.clip_contents = true
+	row.add_child(art_box)
+	var art := TextureRect.new()
+	art.name = "TradeProductArt"
+	var local_special: bool = (GS.port(port_id).get("produces", []) as Array).has(gid)
+	art.texture = GoodIcon.texture_hd(gid, port_id, local_special)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_box.add_child(art)
+	var right := VBoxContainer.new()
+	right.name = "TradeProductActions"
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 1.0
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", ceili(3.0 * touch))
+	row.add_child(right)
+	var heading := HBoxContainer.new()
+	heading.custom_minimum_size.y = 44.0 * touch
+	right.add_child(heading)
+	var nm := _label(GS.good_name(gid), ceili(20.0 * touch), UISkin.MENU_INK)
+	nm.name = "TradeProductName"
+	nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if L.title_font: nm.add_theme_font_override("font", L.title_font)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.clip_text = true
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm.tooltip_text = nm.text
+	heading.add_child(nm)
+	# Shared close button is above this corner, not over the title.
+	var close_space := Control.new()
+	close_space.custom_minimum_size.x = 61.0 * touch
+	heading.add_child(close_space)
+	var trend := "▼" if bp < base * 0.9 else ("▲" if bp > base * 1.1 else "＝")
+	var prices := HBoxContainer.new()
+	prices.add_theme_constant_override("separation", ceili(4.0 * touch))
+	right.add_child(prices)
+	prices.add_child(_trade_unit_price(L.t("BUY"), "%s %s" % [_commas(bp), trend], touch))
+	prices.add_child(_trade_unit_price(L.t("SELL"), _commas(sp), touch))
+	var held_text := L.t("HAVE", {"n": have})
+	if tag in ["TAG_PRODUCE", "TAG_DEMAND"]: held_text += " · " + L.t(tag)
+	if have > 0 and basis > 0.0:
+		var d := sp - int(floor(sp * GS.tariff_rate(port_id))) - int(round(basis))
+		held_text += " · " + L.t("DETAIL_BASIS", {"n": int(round(basis))}) + " · " + (("▲%d" % d) if d >= 0 else ("▼%d" % -d))
+	var held := _label(held_text, ceili(12.0 * touch), INK_SOFT)
+	held.name = "TradeProductHeld"
+	held.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(held)
+	var description := ScrollContainer.new()
+	description.name = "TradeProductDescription"
+	description.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	description.custom_minimum_size.y = 34.0 * touch
+	description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(description)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.add_theme_constant_override("separation", ceili(2.0 * touch))
+	description.add_child(copy)
+	if not lock.is_empty():
+		var lk := _label(L.t(lock[0], lock[1]), ceili(12.0 * touch), Color(0.55, 0.20, 0.10))
+		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		copy.add_child(lk)
+	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
+	if not gi.is_empty():
+		var paragraphs: Array[String] = []
+		for field in ["desc", "details", "context", "history"]:
+			var original := str(gi.get(field, ""))
+			var paragraph := _gi_text(original)
+			# The extra source paragraphs are Korean-only unless their exact
+			# translations exist; never mix unlocalized optional details into other locales.
+			if field != "desc" and L.lang != "ko" and paragraph == original: continue
+			if paragraph != "" and not paragraphs.has(paragraph): paragraphs.append(paragraph)
+		var dd := _label("\n\n".join(paragraphs), ceili(13.0 * touch), UISkin.MENU_INK)
+		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		copy.add_child(dd)
+	var codex_link := _trade_codex_button(gid, touch)
+	right.add_child(codex_link)
 	var q := HBoxContainer.new()
-	q.add_theme_constant_override("separation", 5)
-	fr.acts.add_child(q)
-	var q2 := HBoxContainer.new()
-	q2.add_theme_constant_override("separation", 5)
-	fr.acts.add_child(q2)
-	var put := func(row: HBoxContainer, txt: String, kind: String, w: float, on: bool, f: Callable, grow := false) -> void:
-		var b := UISkin.button(txt, kind if on else "paper", Vector2(w, 44))
-		b.add_theme_font_size_override("font_size", 14)
-		b.disabled = not on
-		if grow: b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(f)
-		row.add_child(b)
-	for st in [-10, -1]: put.call(q, str(st), "paper", 44.0, qty > 1, func():
-		qty = maxi(1, qty + st)
-		refresh())
-	var ql := _label(str(qty), 22, INK)
+	q.name = "TradeProductQuantity"
+	q.add_theme_constant_override("separation", ceili(2.0 * touch))
+	right.add_child(q)
+	var put := func(target: HBoxContainer, label: String, kind: String, key: String, on: bool, run: Callable, grow := false) -> Button:
+		var button := Button.new()
+		button.name = key
+		button.text = label
+		button.tooltip_text = label
+		button.custom_minimum_size = Vector2(44.0, 44.0) * touch
+		button.add_theme_font_size_override("font_size", ceili(13.0 * touch))
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		UISkin.menu_button_skin(button, kind, ceili(4.0 * touch), ceili(2.0 * touch))
+		button.disabled = not on
+		if grow: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(run)
+		target.add_child(button)
+		return button
+	for st in [-10, -1]:
+		put.call(q, str(st), "paper", "TradeQuantityMinus" + str(-st), qty > 1, func():
+			qty = maxi(1, qty + st)
+			refresh())
+	var ql := _label(str(qty), ceili(17.0 * touch), UISkin.MENU_INK)
+	ql.name = "TradeQuantityValue"
+	ql.custom_minimum_size.x = 30.0 * touch
 	ql.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ql.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ql.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if L.title_font: ql.add_theme_font_override("font", L.title_font)
 	q.add_child(ql)
-	for st in [1, 10]: put.call(q, "+%d" % st, "paper", 44.0, qty < max_n, func():
-		qty = mini(max_n, qty + st)
-		refresh())
-	put.call(q, L.t("QTY_MAX"), "paper", 58.0, true, func():
+	for st in [1, 10]:
+		put.call(q, "+%d" % st, "paper", "TradeQuantityPlus" + str(st), qty < max_n, func():
+			qty = mini(max_n, qty + st)
+			refresh())
+	put.call(q, L.t("QTY_MAX"), "paper", "TradeQuantityMax", true, func():
 		qty = max_n
 		refresh())
+	var actions := HBoxContainer.new()
+	actions.name = "TradeProductTransactions"
+	actions.add_theme_constant_override("separation", ceili(3.0 * touch))
+	right.add_child(actions)
 	var hblk: String = GS.haggle_block(gid)
 	var dpct: int = GS.haggle_deal_pct(gid)
-	put.call(q2, L.t("HAG_SHORT") + (" -%d%%" % dpct if dpct > 0 else ""), "ink", 86.0, hblk == "", func(): _open_haggle(gid))
-	put.call(q2, "%s ×%d  -%s" % [L.t("BUY"), qty, _commas(bp * qty)], "gold", 90.0, lock.is_empty() and max_buy > 0, func(): _act(GS.buy(port_id, gid, qty)), true)
-	put.call(q2, "%s ×%d  +%s" % [L.t("SELL"), mini(qty, maxi(have, 1)), _commas(sp * mini(qty, maxi(have, 1)))], "ink", 90.0, have > 0, func(): _act(GS.sell(port_id, gid, mini(qty, int(GS.cargo.get(gid, 0))))), true)
+	var haggle: Button = put.call(actions, L.t("HAG_SHORT") + (" -%d%%" % dpct if dpct > 0 else ""), "ink", "TradeProductHaggle", hblk == "", func(): _open_haggle(gid), true)
+	if hblk != "": haggle.tooltip_text = L.t(hblk)
+	var buy: Button = put.call(actions, "%s ×%d -%s" % [L.t("BUY"), qty, _commas(bp * qty)], "gold", "TradeProductBuy", lock.is_empty() and max_buy > 0, func(): _act(GS.buy(port_id, gid, qty)), true)
+	if not lock.is_empty(): buy.tooltip_text = L.t(lock[0], lock[1])
+	var sell: Button = put.call(actions, "%s ×%d +%s" % [L.t("SELL"), mini(qty, maxi(have, 1)), _commas(sp * mini(qty, maxi(have, 1)))], "ink", "TradeProductSell", have > 0, func(): _act(GS.sell(port_id, gid, mini(qty, int(GS.cargo.get(gid, 0))))), true)
+	# The two money actions have more width than the short haggle action.
+	haggle.size_flags_stretch_ratio = 0.72
+	buy.size_flags_stretch_ratio = 1.2
+	sell.size_flags_stretch_ratio = 1.2
+
+
+func _trade_codex_button(gid: String, touch: float) -> Button:
+	var script = load("res://scripts/codex_ui.gd")
+	var btn := UISkin.button(L.t("CX_OPEN"), "paper", Vector2(0, 44.0 * touch))
+	btn.name = "TradeProductCodex"
+	btn.add_theme_font_size_override("font_size", ceili(13.0 * touch))
+	btn.disabled = script.trade_card_id(gid) == ""
+	if btn.disabled: btn.tooltip_text = L.t("EQ_UNKNOWN")
+	btn.pressed.connect(func():
+		if is_instance_valid(_trade_codex): return
+		var c = script.new()
+		_trade_codex = c
+		c.closed.connect(func(): _trade_codex = null)
+		add_child(c)
+		c.open_trade(gid))
+	return btn
+
+func _trade_unit_price(label: String, value: String, touch: float) -> Control:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("paper", "normal", ceili(5.0 * touch), ceili(2.0 * touch)))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	panel.add_child(col)
+	col.add_child(_label(label, ceili(11.0 * touch), INK_SOFT))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", ceili(3.0 * touch))
+	col.add_child(line)
+	var icon := TextureRect.new()
+	icon.texture = UISkin.icon("coin")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * (17.0 * touch)
+	line.add_child(icon)
+	var number := _label(value, ceili(17.0 * touch), UISkin.MENU_INK)
+	if L.title_font: number.add_theme_font_override("font", L.title_font)
+	line.add_child(number)
+	return panel
+
 
 # 내 화물 줄(오너 "내 물건 팔 때는? 내 화물 보여?"): 교역 탭 맨 위, 가진 물건마다 그림·수량·이 항구에서 팔면 개당 이익
 func _cargo_bar() -> void:
@@ -2189,6 +2320,7 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 		var dd := _label(_gi_text(str(gi.get("desc", ""))), 14 if nar else 17, INK)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dv.add_child(dd)
+		dv.add_child(_trade_codex_button(gid, UISkin.menu_touch_ratio()))
 		var np := 0
 		var nd := 0
 		for p_ in GS.data.get("Ports", {}).values():
