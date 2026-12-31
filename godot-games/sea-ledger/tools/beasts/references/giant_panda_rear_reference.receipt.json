@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "giant_panda",
+  "canonical_knowledge_card": "zoo_giant_panda",
+  "reference": "giant_panda_rear_reference.png",
+  "reference_sha256": "fc480751775a64f6310ad783ee1c67d5d3422deba7650e4b580eb6f0371dd970",
+  "reference_git_blob": "273582fe57452e73d788056c10d943280dc5ec3f",
+  "bytes": 1922204,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Giant panda adult representative",
+    "conditioned_on_sha256": "228e5ef5cea3dd0d399bbeb43a0ed2e517ed6762a418bced41042e5674a937a6"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

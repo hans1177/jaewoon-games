@@ -1,0 +1,41 @@
+{
+  "schema": "sea-ledger-beast-reference-intake-v1",
+  "platform": "godot",
+  "species": "macaque",
+  "canonical_knowledge_card": "zoo_macaque",
+  "reference": "macaque_rear_reference.png",
+  "reference_sha256": "3d141c2acb5373e1f010516d48dd4fcdc351603b35be9279bd95e66c039529ff",
+  "reference_git_blob": "75d449346f82e702f0b328fc884a934ccbfb45d1",
+  "bytes": 1782186,
+  "image": {
+    "format": "PNG",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "OpenAI ImageGen",
+    "taxon": "Long-tailed-macaque-type adult representative",
+    "conditioned_on_sha256": "0090c6e49584a7c82466e62c3e5e7b437f7072a6256f6f59eea4cdd656f03dc2"
+  },
+  "layout": {
+    "kind": "quadruped_rear",
+    "status": "RAW_SOURCE_ONLY_HOLD",
+    "panels": [
+      {
+        "view": "rear",
+        "region": "full"
+      }
+    ]
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
