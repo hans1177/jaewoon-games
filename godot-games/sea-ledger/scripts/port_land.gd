@@ -240,7 +240,9 @@ static func card(s: SurfaceTool, o: Vector3, r: Vector3, u: Vector3, cell: int, 
 		var p: Vector3 = o + r * float(k[0]) + u * float(k[1])
 		c.a = clampf(occ * (1.0 if k[1] > 0 else 0.70), 0.0, 1.0)
 		s.set_color(c)
-		s.set_uv(uv0 + Vector2((k[0] + 1) * 0.125, (1 - k[1]) / 6.0))
+		# Keep UV interpolation inside each source atlas cell; shaders pad mip footprints.
+		var local_uv := Vector2((k[0] + 1) * 0.5, (1 - k[1]) * 0.5)
+		s.set_uv(uv0 + (Vector2(0.009, 0.009) + local_uv * 0.982) * Vector2(0.25, 1.0 / 3.0))
 		s.set_normal((p - core).normalized())
 		s.add_vertex(p)
 

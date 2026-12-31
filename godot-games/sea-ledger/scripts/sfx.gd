@@ -97,7 +97,8 @@ func _emit(name: String, db: float, pitch: float) -> void:
 	if streams.has(BETTER.get(name, "")): name = BETTER[name]
 	if not streams.has(name): return
 	var ms := Time.get_ticks_msec()
-	if ms - int(_at.get(name, -999)) < 55: return   # 같은 소리가 한꺼번에 겹쳐 터지지 않게
+	var interval := 280 if name == "stream_water" else 55
+	if ms - int(_at.get(name, -999)) < interval: return   # 개울 연속 물소리의 중첩도 제한
 	_at[name] = ms
 	_last = ms
 	var busy := 0

@@ -15,3 +15,16 @@ vec3 mare_world_color(vec3 c, float chroma, float warmth) {
 	color *= mix(vec3(1.0), shade, mix(0.65, 1.0, warmth));
 	return mix(c, clamp(color, vec3(0.0), vec3(1.0)), mare_visual_toon);
 }
+
+// Eye-height outdoor scenery uses continuous painted values, not stacked tone bands.
+// Keep source texture identity; lift clipped shadows and temper exaggerated chroma.
+// Only callers on the outdoor material route use this helper.
+vec3 mare_outdoor_color(vec3 c, float chroma, float warmth) {
+	vec3 base = max(c, vec3(0.0));
+	float l = dot(base, vec3(0.2126, 0.7152, 0.0722));
+	float value = l + 0.022 * (1.0 - smoothstep(0.04, 0.38, l));
+	value = mix(value, value / (0.96 + 0.09 * value), 0.25);
+	vec3 refined = vec3(value) + (base - vec3(l)) * chroma;
+	vec3 shade = mix(vec3(0.94, 0.99, 1.04), vec3(1.035, 1.015, 0.965), smoothstep(0.12, 0.75, l));
+	return mix(c, clamp(refined * mix(vec3(1.0), shade, warmth), vec3(0.0), vec3(1.0)), mare_visual_toon);
+}

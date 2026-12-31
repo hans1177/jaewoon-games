@@ -15,6 +15,12 @@ var face_i := 0
 var name_in: LineEdit
 var info: VBoxContainer
 var port_buttons := {}
+var region_buttons := {}
+var region_grids := {}
+var region_pick := "europe"
+var face_button: Button
+var _custom_room: Control
+var _region_icon_cache := {}
 var _start_narrow := false
 var _start_scale := 1.0
 var root: Control
@@ -56,15 +62,72 @@ const START_WORDS := {
 	"details": ["자세히", "Details", "詳細", "详情"],
 	"begin": ["항해 시작", "Begin voyage", "航海を始める", "开始航行"],
 	"captain": ["선장 설정", "Captain setup", "船長設定", "船长设置"],
-	"interest": ["관심 진로", "Career interest", "関心のある進路", "感兴趣的职业方向"],
-	"interest_none": ["선택 안 함 (서막 후 결정)", "Undecided (after prologue)", "未定（序章後に選択）", "未定（序章后选择）"],
-	"interest_hint": ["관심 분야만 정합니다. 서막 체험은 모두 유지되며 이후 진로를 정합니다.", "This is an interest only. All prologue activities remain; choose your final path later.", "関心分野だけを選びます。序章の全体験は共通で、進路は後で決めます。", "仅选择感兴趣的方向。序章体验全部保留，之后再决定职业。"],
+	"interest": ["관심 학문", "Field of interest", "関心のある学問", "感兴趣的学科"],
+	"interest_none": ["선택 안 함", "None selected", "選択なし", "未选择"],
+	"art": ["지역 참고 원화", "Regional illustration", "地域参考イラスト", "地区参考原画"],
+	"art_missing": ["참고 원화 미등록", "Illustration unavailable", "参考画像なし", "参考原画未注册"],
+	"portrait": ["기본 얼굴 선택", "Choose portrait", "肖像を選択", "选择头像"],
+	"name_confirm": ["이름 확인", "Confirm name", "名前を確定", "确认姓名"],
+	"name_customize": ["이름을 확인하고 외형을 꾸밉니다.", "Confirm your name and customize your look.", "名前を確定して外見を設定します。", "确认姓名后设置外观。"],
+	"art_details": ["참고 원화 · 항구 정보", "Illustration · port details", "参考画像・港の情報", "参考原画·港口详情"],
+	"interest_hint": ["원하는 분야를 선택하세요. 선택하지 않아도 됩니다.", "Choose a field if you wish.", "興味のある分野を選択できます。任意です。", "可选择感兴趣的学科，也可不选。"],
 }
 func _start_word(key: String) -> String:
 	return START_WORDS[key][maxi(0, ["ko", "en", "ja", "zh_CN"].find(L.lang))]
 
 func _px(n: float) -> float: return n * _start_scale
 func _fs(n: int) -> int: return ceili(n * _start_scale)
+
+# Existing illustrated landmarks and regional scenery only, not invented
+# 1517 city photographs. The actual card title is shown in the scenic preview.
+const START_ART := {
+	"portugal": "site_belem_tower",
+	"spain": "site_alhambra",
+	"england": "geo_white_cliffs",
+	"france": "site_rouen_cathedral",
+	"netherlands": "arch_canal_house",
+	"denmark": "site_copenhagen_castle",
+	"sweden": "geo_skerries",
+	"venice": "arch_arsenal",
+	"ottoman": "site_hagia_sophia",
+	"malabar": "site_cochin_nets",
+	"swahili": "site_zanzibar_stone",
+	"china": "geo_south_china_sea",
+	"korea": "bot_busan_paddy_specimen",
+	"japan": "site_himeji",
+}
+# Five simple code-native category pictograms, not raster port imagery.
+const REGION_PICTOGRAM := {
+	"europe": '<path d="M5 27h38v17H5zM7 17h10v10H7zM31 17h10v10H31zM20 12h8v15h-8zM6 17l6-9 6 9zm14-5 4-9 4 9zm11 5 5-9 6 9z"/><path fill="#f0dca4" d="M11 29h4v6h-4zm22 0h4v6h-4zm-11 5h4v10h-4z"/>',
+	"middle_east": '<path d="M8 26h32v18H8zM12 26c0-9 8-9 12-16 4 7 12 7 12 16zM4 14h4v30H4zM40 14h4v30h-4zM3 14l3-7 3 7zm36 0 3-7 3 7z"/><path fill="#f0dca4" d="M21 44V34a3 3 0 016 0v10zM12 32h4v6h-4zm20 0h4v6h-4z"/>',
+	"south_asia": '<path d="M8 18c2-7 12-10 21-8 8 1 11 6 11 13v8c0 5 2 7 5 6v4c-6 2-10-2-10-7v-4h-4v14h-5l-2-10h-8l-2 10H8l1-15-5-1V19z"/><circle fill="#f0dca4" cx="34" cy="20" r="2"/><path fill="none" stroke="#f0dca4" stroke-width="2" d="M24 14c7 0 9 6 5 11"/>',
+	"africa": '<path d="M20 19c-2 8-3 16-6 25h5c3-10 4-18 4-25zM12 15C8 6 0 9 1 11l13 5C5 15 2 22 3 25l14-7C11 27 4 32 6 36l13-15C19 6 25 4 29 5l-5 13c8-6 14-2 15 3l-15-1zM33 24c2 5 1 12-2 20h5c2-9 2-15 1-20zM35 23c-8-6-10-1-12 1l11 1c-3 1-4 5-4 7l6-5c3-7 9-8 12-5l-10 4 9 5c-3-6-6-8-12-8z"/>',
+	"east_asia": '<path d="M4 18h40l-5 5H9zM11 22h26v9H11zM3 30h42l-6 5H9zM12 35h24v9H12zM11 17l13-10 13 10zM21 7l3-4 3 4z"/><path fill="#f0dca4" d="M21 35h6v9h-6zm-5-11h4v6h-4zm12 0h4v6h-4z"/>'
+}
+
+func _start_art(nid: String) -> Texture2D:
+	var id := str(START_ART.get(nid, ""))
+	var path := "res://assets/cards/%s.webp" % id
+	return UISkin.keep(path) if id != "" and ResourceLoader.exists(path, "Texture2D") else null
+
+func _art_title(nid: String) -> String:
+	var id := str(START_ART.get(nid, ""))
+	return _start_word("art") + " · " + GameState.card_name(id) if id != "" and _start_art(nid) != null else _start_word("art_missing")
+
+func _flag(nid: String) -> Texture2D:
+	var path := "res://assets/ui/flags/%s.png" % nid
+	return UISkin.keep(path) if ResourceLoader.exists(path, "Texture2D") else null
+
+func _region_symbol(id: String, selected: bool) -> Texture2D:
+	var key := id + ("_on" if selected else "_off")
+	if _region_icon_cache.has(key): return _region_icon_cache[key]
+	var color := "#e9bc65" if selected else "#8b5724"
+	var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="%s">%s</svg>' % [color, REGION_PICTOGRAM[id]]
+	var img := Image.new()
+	if img.load_svg_from_string(svg, 2.0) != OK: return UISkin.icon("compass")
+	var tex := ImageTexture.create_from_image(img)
+	_region_icon_cache[key] = tex
+	return tex
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,27 +136,48 @@ func _ready() -> void:
 	_start_scale = UISkin.menu_touch_ratio() if _start_narrow else 1.0
 	root = PanelContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", ceili(_px(6)), ceili(_px(5))))
+	root.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", ceili(_px(4)), ceili(_px(4))))
 	add_child(root)
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", ceili(_px(4)))
+	root.add_child(page)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", ceili(_px(8)))
+	head.custom_minimum_size.y = _px(28 if _start_narrow else 38)
+	page.add_child(head)
+	var compass := TextureRect.new()
+	compass.texture = UISkin.icon("compass")
+	compass.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	compass.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	compass.custom_minimum_size = Vector2(_px(34), _px(26))
+	head.add_child(compass)
+	var heading := _t(_start_word("heading"), _fs(20 if _start_narrow else 28), UISkin.MENU_IVORY, true)
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.clip_text = true
+	head.add_child(heading)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", ceili(_px(8)))
-	root.add_child(h)
+	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	h.add_theme_constant_override("separation", ceili(_px(5)))
+	page.add_child(h)
 	var region_panel := PanelContainer.new()
 	region_panel.name = "StartingRegionCard"
 	region_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	region_panel.size_flags_stretch_ratio = 1.15
+	region_panel.size_flags_stretch_ratio = 1.25
 	region_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(4))))
 	h.add_child(region_panel)
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", ceili(_px(3)))
+	left.add_theme_constant_override("separation", ceili(_px(5)))
 	region_panel.add_child(left)
-	left.add_child(_t(_start_word("heading"), _fs(19 if _start_narrow else 26), UISkin.MENU_INK, true))
-	_add_port_group(left, START_GROUPS[0], 4)
-	var central := HBoxContainer.new()
-	central.add_theme_constant_override("separation", ceili(_px(4)))
-	left.add_child(central)
-	for i in range(1, 4): _add_port_group(central, START_GROUPS[i], 1)
-	_add_port_group(left, START_GROUPS[4], 3)
+	var tabs := HBoxContainer.new()
+	tabs.name = "StartingRegionTabs"
+	tabs.add_theme_constant_override("separation", ceili(_px(3)))
+	left.add_child(tabs)
+	for spec in START_GROUPS:
+		var id := str(spec[0])
+		_add_region_tab(tabs, id)
+		_add_port_group(left, spec)
 	var captain_panel := PanelContainer.new()
 	captain_panel.name = "StartingCaptainCard"
 	captain_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -101,50 +185,142 @@ func _ready() -> void:
 	captain_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(4))))
 	h.add_child(captain_panel)
 	info = VBoxContainer.new()
-	info.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_theme_constant_override("separation", ceili(_px(3)))
 	captain_panel.add_child(info)
 	if not port_buttons.has(pick): pick = "portugal"
 	_select(pick)
 
-func _add_port_group(parent: Container, spec: Array, columns: int) -> void:
-	var group := VBoxContainer.new()
-	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	group.add_theme_constant_override("separation", ceili(_px(2)))
-	parent.add_child(group)
-	var heading := _t(_start_word(str(spec[0])), _fs(13 if _start_narrow else 18), UISkin.MENU_INK, true)
-	group.add_child(heading)
+func _add_region_tab(parent: Container, id: String) -> void:
+	var button := Button.new()
+	button.name = "StartRegion_" + id
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(_px(44), _px(46 if _start_narrow else 64))
+	button.tooltip_text = _start_word(id)
+	parent.add_child(button)
+	var content := VBoxContainer.new()
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_top = _px(2)
+	content.offset_bottom = -_px(2)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 0)
+	button.add_child(content)
+	var icon := TextureRect.new()
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size.y = _px(22 if _start_narrow else 31)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(icon)
+	var word := _t(_start_word(id), _fs(12 if _start_narrow else 17), UISkin.MENU_INK, true)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.autowrap_mode = TextServer.AUTOWRAP_OFF
+	word.clip_text = true
+	word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(word)
+	region_buttons[id] = {"button": button, "icon": icon, "label": word}
+	button.pressed.connect(func(): _select_region(id))
+
+func _add_port_group(parent: Container, spec: Array) -> void:
+	var id := str(spec[0])
 	var cards := GridContainer.new()
-	cards.columns = columns
-	cards.add_theme_constant_override("h_separation", ceili(_px(3)))
-	cards.add_theme_constant_override("v_separation", ceili(_px(3)))
-	group.add_child(cards)
-	for id in spec[1]:
-		var nid := str(id)
+	cards.name = "StartPorts_" + id
+	cards.columns = 4 if id == "europe" else maxi(1, mini(3, spec[1].size()))
+	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards.add_theme_constant_override("h_separation", ceili(_px(4)))
+	cards.add_theme_constant_override("v_separation", ceili(_px(5)))
+	parent.add_child(cards)
+	region_grids[id] = cards
+	cards.hide()
+	for entry in spec[1]:
+		var nid := str(entry)
 		if not GameState.data.Nations.has(nid): continue
 		var n: Dictionary = GameState.data.Nations[nid]
 		var port := GameState.port_name(GameState.start_port(nid))
 		var button := Button.new()
-		button.text = port
-		var flag_path := "res://assets/ui/flags/%s.png" % nid
-		if ResourceLoader.exists(flag_path, "Texture2D"):
-			button.icon = load(flag_path)
-			button.expand_icon = true
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("icon_max_width", ceili(_px(17 if _start_narrow else 24)))
-			button.add_theme_constant_override("h_separation", ceili(_px(3)))
 		button.name = "StartPort_" + nid
-		button.tooltip_text = _start_word(str(spec[0])) + " · " + port + " · " + L.name_of("nation", nid, str(n.name))
+		button.tooltip_text = port + " · " + L.name_of("nation", nid, str(n.name)) + "\n" + _art_title(nid)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(_px(44), _px(44 if _start_narrow else 68))
-		button.add_theme_font_size_override("font_size", _fs((12 if port.length() > 6 else 14) if _start_narrow else 20))
-		button.clip_text = true
-		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		UISkin.menu_button_skin(button, "paper", ceili(_px(3)), ceili(_px(3)))
-		button.pressed.connect(func(): _select(nid))
+		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(_px(44), _px(64 if _start_narrow else 112))
 		button.set_meta("nid", nid)
+		button.set_meta("region", id)
 		cards.add_child(button)
+		var content := VBoxContainer.new()
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = _px(3)
+		content.offset_right = -_px(3)
+		content.offset_top = _px(3)
+		content.offset_bottom = -_px(2)
+		content.add_theme_constant_override("separation", ceili(_px(2)))
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(content)
+		var art := TextureRect.new()
+		art.name = "PortArt"
+		art.texture = _start_art(nid)
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		if art.texture == null:
+			art.texture = _flag(nid)
+			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(art)
+		var word := _t(port, _fs(14 if _start_narrow else 21), UISkin.MENU_INK, true)
+		word.name = "PortName"
+		word.autowrap_mode = TextServer.AUTOWRAP_OFF
+		word.clip_text = true
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		word.custom_minimum_size.y = _px(23 if _start_narrow else 36)
+		content.add_child(word)
+		var chosen := Label.new()
+		chosen.name = "Chosen"
+		chosen.text = "✓"
+		chosen.add_theme_font_size_override("font_size", _fs(18))
+		chosen.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+		chosen.add_theme_color_override("font_outline_color", UISkin.MENU_NAVY)
+		chosen.add_theme_constant_override("outline_size", ceili(_px(4)))
+		chosen.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		chosen.offset_left = -_px(24)
+		chosen.offset_right = -_px(3)
+		chosen.offset_top = _px(2)
+		chosen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(chosen)
+		button.pressed.connect(func(): _select(nid))
 		port_buttons[nid] = button
 
+func _select_region(id: String) -> void:
+	if not region_grids.has(id): return
+	if port_buttons.has(pick) and str(port_buttons[pick].get_meta("region")) == id:
+		_show_region(id)
+		return
+	for n in port_buttons:
+		if str(port_buttons[n].get_meta("region")) == id:
+			_select(str(n))
+			return
+
+func _show_region(id: String) -> void:
+	region_pick = id
+	for key in region_grids:
+		region_grids[key].visible = key == id
+		var row: Dictionary = region_buttons[key]
+		var selected: bool = key == id
+		UISkin.menu_button_skin(row.button, "ink" if selected else "paper", ceili(_px(2)), ceili(_px(2)))
+		(row.icon as TextureRect).texture = _region_symbol(str(key), selected)
+		(row.label as Label).add_theme_color_override("font_color", UISkin.MENU_IVORY if selected else UISkin.MENU_INK)
+
+func _port_skin(button: Button, selected: bool) -> void:
+	UISkin.menu_button_skin(button, "ink" if selected else "paper", ceili(_px(2)), ceili(_px(2)))
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var base := UISkin.menu_surface("ink" if selected else "paper", state, ceili(_px(2)), ceili(_px(2)))
+		base.border_color = Color(0.98, 0.76, 0.29) if selected else Color(0.65, 0.45, 0.25)
+		base.set_border_width_all(ceili(_px(3 if selected else 1)))
+		button.add_theme_stylebox_override(state, base)
+	var label := button.find_child("PortName", true, false) as Label
+	label.add_theme_color_override("font_color", UISkin.MENU_IVORY if selected else UISkin.MENU_INK)
+	button.get_node("Chosen").visible = selected
 
 func _t(s: String, n: int, c := Color(0.24, 0.14, 0.06), head := false) -> Label:
 	var l := Label.new()
@@ -163,45 +339,178 @@ func _select(nid: String) -> void:
 	if nid != pick:
 		face_i = 0
 	pick = nid
-	for id in port_buttons:
-		UISkin.menu_button_skin(port_buttons[id], "ink" if id == nid else "paper", ceili(_px(3)), ceili(_px(3)))
+	_show_region(str(port_buttons[nid].get_meta("region")))
+	for id in port_buttons: _port_skin(port_buttons[id], id == nid)
 	for c in info.get_children():
 		info.remove_child(c)
 		c.queue_free()
 	var nar := _start_narrow
 	var n: Dictionary = GameState.data.Nations[nid]
-	var hi: Dictionary = GameState.Saga.data().history1517.get(nid, {})
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", ceili(_px(4)))
 	info.add_child(top)
 	var flag := TextureRect.new()
-	var flag_path := "res://assets/ui/flags/%s.png" % nid
-	if ResourceLoader.exists(flag_path): flag.texture = load(flag_path)
+	flag.texture = _flag(nid)
 	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	flag.custom_minimum_size = Vector2(_px(34), _px(28))
+	flag.custom_minimum_size = Vector2(_px(33), _px(24))
 	top.add_child(flag)
-	var identity := _t(GameState.port_name(GameState.start_port(nid)) + " · " + L.name_of("nation", nid, str(n.name)), _fs(18 if nar else 25), UISkin.MENU_INK, true)
+	var full_identity := GameState.port_name(GameState.start_port(nid)) + " · " + L.name_of("nation", nid, str(n.name))
+	var identity := _t(full_identity, _fs(16 if nar else 25), UISkin.MENU_INK, true)
+	identity.name = "SelectedPortName"
+	identity.autowrap_mode = TextServer.AUTOWRAP_OFF
+	identity.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	identity.clip_text = true
+	identity.tooltip_text = full_identity
+	identity.mouse_filter = Control.MOUSE_FILTER_STOP
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	top.add_child(identity)
-	var details := Button.new()
-	details.text = _start_word("details")
-	details.custom_minimum_size = Vector2(_px(56), _px(44))
-	details.add_theme_font_size_override("font_size", _fs(12 if nar else 16))
-	UISkin.menu_button_skin(details, "paper", ceili(_px(4)), ceili(_px(3)))
-	details.pressed.connect(_show_start_details)
-	top.add_child(details)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", ceili(_px(3)))
-	info.add_child(row)
-	var faces: Array = Faces.heroes(nid)
+	_add_scenic_preview(nid, nar)
+	_interest_panel(nar)
+	_origin_panel(nar)
+	var edit_row := HBoxContainer.new()
+	edit_row.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_child(edit_row)
+	face_button = Button.new()
+	face_button.name = "StartingPortrait"
+	face_button.custom_minimum_size = Vector2(_px(44), _px(44))
+	face_button.tooltip_text = _start_word("portrait")
+	face_button.expand_icon = true
+	face_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	face_button.add_theme_constant_override("icon_max_width", ceili(_px(34)))
+	UISkin.menu_button_skin(face_button, "paper", ceili(_px(3)), ceili(_px(3)))
+	face_button.pressed.connect(_show_portrait_picker)
+	edit_row.add_child(face_button)
+	_refresh_face_button()
+	name_in = LineEdit.new()
+	name_in.name = "StartingCaptainName"
+	name_in.max_length = 12
+	name_in.text = typed
+	name_in.placeholder_text = L.t("OP_NAME")
+	name_in.tooltip_text = L.t("OP_NAME")
+	name_in.custom_minimum_size = Vector2(_px(60), _px(44))
+	name_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_in.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
+	for state in ["normal", "focus", "read_only"]:
+		name_in.add_theme_stylebox_override(state, UISkin.menu_surface("paper", "focus" if state == "focus" else "normal", ceili(_px(5)), ceili(_px(3))))
+	name_in.add_theme_color_override("font_color", UISkin.MENU_INK)
+	name_in.add_theme_color_override("font_placeholder_color", Color(0.42, 0.34, 0.25))
+	name_in.add_theme_color_override("caret_color", UISkin.MENU_INK)
+	edit_row.add_child(name_in)
+	var deco := Button.new()
+	deco.name = "StartingCustomize"
+	deco.text = _start_word("name_confirm")
+	deco.tooltip_text = _start_word("name_customize")
+	deco.clip_text = true
+	deco.custom_minimum_size = Vector2(_px(90 if nar else 120), _px(44))
+	deco.add_theme_font_size_override("font_size", _fs(12 if nar else 18))
+	UISkin.menu_button_skin(deco, "ink" if my_look.is_empty() else "gold", ceili(_px(4)), ceili(_px(3)))
+	deco.disabled = name_in.text.strip_edges() == ""
+	deco.pressed.connect(_confirm_name_and_customize)
+	name_in.text_changed.connect(func(value: String): deco.disabled = value.strip_edges() == "")
+	name_in.text_submitted.connect(func(_value: String): _confirm_name_and_customize())
+	edit_row.add_child(deco)
+	var go := Button.new()
+	go.name = "StartingVoyage"
+	go.text = _start_word("begin")
+	go.custom_minimum_size = Vector2(0, _px(44 if nar else 64))
+	go.add_theme_font_size_override("font_size", _fs(17 if nar else 25))
+	go.icon = UISkin.icon("ship")
+	go.expand_icon = true
+	go.add_theme_constant_override("icon_max_width", ceili(_px(28)))
+	UISkin.menu_button_skin(go, "gold", ceili(_px(4)), ceili(_px(3)))
+	go.pressed.connect(_start)
+	info.add_child(go)
+
+func _add_scenic_preview(nid: String, nar: bool) -> void:
+	var button := Button.new()
+	button.name = "SelectedPortScenery"
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = _px(58 if nar else 126)
+	button.tooltip_text = _start_word("art_details") + "\n" + _art_title(nid)
+	UISkin.menu_button_skin(button, "paper", ceili(_px(2)), ceili(_px(2)))
+	button.pressed.connect(_show_start_details)
+	info.add_child(button)
+	var art := TextureRect.new()
+	art.name = "ScenicArt"
+	art.texture = _start_art(nid)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if art.texture == null:
+		art.texture = _flag(nid)
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.offset_left = _px(3)
+	art.offset_right = -_px(3)
+	art.offset_top = _px(3)
+	art.offset_bottom = -_px(3)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(art)
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.11, 0.18, 0.88)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	shade.offset_left = _px(3)
+	shade.offset_right = -_px(3)
+	shade.offset_top = -_px(20 if nar else 28)
+	shade.offset_bottom = -_px(3)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(shade)
+	var cap := _t(_art_title(nid) + "  ·  " + _start_word("details"), _fs(11 if nar else 15), UISkin.MENU_IVORY)
+	cap.name = "ScenicArtTitle"
+	cap.autowrap_mode = TextServer.AUTOWRAP_OFF
+	cap.clip_text = true
+	cap.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	cap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cap.offset_left = _px(4)
+	cap.offset_right = -_px(4)
+	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.add_child(cap)
+
+func _refresh_face_button() -> void:
+	if not is_instance_valid(face_button): return
+	var faces: Array = Faces.heroes(pick)
+	face_button.icon = Faces._tex(str(faces[clampi(face_i, 0, faces.size()-1)])) if not faces.is_empty() else null
+	if face_button.icon == null: face_button.icon = UISkin.icon("crew")
+
+func _show_portrait_picker() -> void:
+	if is_instance_valid(get_node_or_null("StartPortraitPicker")): return
+	var overlay := ColorRect.new()
+	overlay.name = "StartPortraitPicker"
+	overlay.color = Color(0.05, 0.08, 0.12, 0.78)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.12
+	panel.anchor_right = 0.88
+	panel.anchor_top = 0.04
+	panel.anchor_bottom = 0.96
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(7)), ceili(_px(5))))
+	overlay.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", ceili(_px(4)))
+	panel.add_child(col)
+	col.add_child(_t(_start_word("portrait"), _fs(18), UISkin.MENU_INK, true))
+	var portraits := GridContainer.new()
+	portraits.name = "StartingPortraitChoices"
+	portraits.columns = 3
+	portraits.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	portraits.add_theme_constant_override("h_separation", ceili(_px(4)))
+	portraits.add_theme_constant_override("v_separation", ceili(_px(4)))
+	col.add_child(portraits)
+	var faces: Array = Faces.heroes(pick)
 	for i in faces.size():
 		var fb := TextureButton.new()
+		fb.name = "StartingFace_" + str(i)
 		fb.texture_normal = Faces._tex(str(faces[i]))
+		if fb.texture_normal == null: fb.texture_normal = UISkin.icon("crew")
 		fb.ignore_texture_size = true
-		fb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
+		fb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fb.custom_minimum_size = Vector2(_px(44), _px(55 if nar else 108))
+		fb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		fb.custom_minimum_size = Vector2(_px(44), _px(44))
 		var frame := Panel.new()
 		frame.name = "PortraitSelectionFrame"
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -210,42 +519,13 @@ func _select(nid: String) -> void:
 		_portrait_skin(fb, i == face_i)
 		fb.pressed.connect(func():
 			face_i = i
-			for j in row.get_child_count(): _portrait_skin(row.get_child(j), j == face_i))
-		row.add_child(fb)
-	_interest_panel(nar)
-	_origin_panel(nar)
-	var edit_row := HBoxContainer.new()
-	edit_row.add_theme_constant_override("separation", ceili(_px(4)))
-	info.add_child(edit_row)
-	name_in = LineEdit.new()
-	name_in.max_length = 12
-	name_in.text = typed
-	name_in.placeholder_text = L.t("OP_NAME")
-	name_in.custom_minimum_size = Vector2(_px(80), _px(44))
-	name_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_in.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
-	for state in ["normal", "focus", "read_only"]:
-		name_in.add_theme_stylebox_override(state, UISkin.menu_surface("paper", "focus" if state == "focus" else "normal", ceili(_px(6)), ceili(_px(3))))
-	name_in.add_theme_color_override("font_color", UISkin.MENU_INK)
-	name_in.add_theme_color_override("font_placeholder_color", Color(0.42, 0.34, 0.25))
-	name_in.add_theme_color_override("caret_color", UISkin.MENU_INK)
-	edit_row.add_child(name_in)
-	var deco := Button.new()
-	deco.text = L.t("HR_TITLE")
-	deco.tooltip_text = deco.text
-	deco.clip_text = true
-	deco.custom_minimum_size = Vector2(_px(100), _px(44))
-	deco.add_theme_font_size_override("font_size", _fs(13 if nar else 18))
-	UISkin.menu_button_skin(deco, "ink" if my_look.is_empty() else "gold", ceili(_px(4)), ceili(_px(3)))
-	deco.pressed.connect(_decorate)
-	edit_row.add_child(deco)
-	var go := Button.new()
-	go.text = _start_word("begin")
-	go.custom_minimum_size = Vector2(0, _px(44 if nar else 64))
-	go.add_theme_font_size_override("font_size", _fs(16 if nar else 22))
-	UISkin.menu_button_skin(go, "gold", ceili(_px(4)), ceili(_px(3)))
-	go.pressed.connect(_start)
-	info.add_child(go)
+			_refresh_face_button()
+			overlay.queue_free())
+		portraits.add_child(fb)
+	var close := UISkin.button(L.t("CLOSE"), "paper", Vector2(0, _px(44)))
+	UISkin.menu_button_skin(close, "paper")
+	close.pressed.connect(overlay.queue_free)
+	col.add_child(close)
 
 # A readable brass/ink portrait border instead of only darkening the face.
 func _portrait_skin(button: TextureButton, selected: bool) -> void:
@@ -325,7 +605,7 @@ func _interest_panel(nar: bool) -> void:
 
 func _update_interest_button(button: Button) -> void:
 	button.text = _start_word("interest_none") if career_interest_id == "" else CareerInterest.name(career_interest_id)
-	button.tooltip_text = _start_word("interest_hint") + "\n" + CareerInterest.description(career_interest_id)
+	button.tooltip_text = _start_word("interest_hint") if career_interest_id == "" else CareerInterest.description(career_interest_id)
 	button.icon = UISkin.icon(str(CAREER_ICONS.get(career_interest_id, "quest")))
 	button.expand_icon = true
 	button.add_theme_constant_override("icon_max_width", ceili(_px(22)))
@@ -349,7 +629,7 @@ func _show_interest_picker(button: Button) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", ceili(_px(4)))
 	panel.add_child(box)
-	var heading := _t(_start_word("interest") + " · " + _start_word("interest_hint"), _fs(13 if _start_narrow else 18), UISkin.MENU_INK, true)
+	var heading := _t(_start_word("interest"), _fs(13 if _start_narrow else 18), UISkin.MENU_INK, true)
 	box.add_child(heading)
 	var tiles := GridContainer.new()
 	tiles.name = "CareerTiles"
@@ -418,6 +698,9 @@ func _show_interest_picker(button: Button) -> void:
 			overlay.queue_free())
 
 ## The existing ten family origins and actual perks are distinct from player professions.
+const ORIGIN_ICONS := {"farmer":"leaf", "noble":"star", "merchant":"coin", "sailor":"ship", "soldier":"swords", "scholar":"book", "cook":"food", "doctor":"flask", "craftsman":"crate", "clergy":"column"}
+
+## Family choice is a dedicated one-tap card picker, not a text dropdown.
 func _origin_panel(nar: bool) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", ceili(_px(4)))
@@ -425,28 +708,105 @@ func _origin_panel(nar: bool) -> void:
 	var label := _t(L.t("FO_TITLE"), _fs(13 if nar else 20), UISkin.MENU_INK, true)
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	line.add_child(label)
-	var choice := OptionButton.new()
+	var choice := Button.new()
 	choice.name = "StartingOrigin"
 	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	choice.add_theme_font_size_override("font_size", _fs(14 if nar else 20))
-	UISkin.menu_button_skin(choice, "paper", ceili(_px(5)), ceili(_px(3)))
-	var popup := choice.get_popup()
-	popup.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(3))))
-	popup.add_theme_stylebox_override("hover", UISkin.menu_surface("gold", "hover", 0, 0))
-	popup.add_theme_color_override("font_color", UISkin.MENU_INK)
-	popup.add_theme_color_override("font_hover_color", UISkin.MENU_INK)
-	for id in Origin.ORDER: choice.add_item(Origin.name_of(id))
-	choice.select(Origin.ORDER.find(origin_pick))
+	choice.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
+	choice.clip_text = true
+	choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(choice)
+	_update_origin_button(choice)
+	choice.pressed.connect(func(): _show_origin_picker(choice))
 	origin_detail = _t("", _fs(12 if nar else 16))
 	origin_detail.max_lines_visible = 1
+	origin_detail.clip_text = true
 	info.add_child(origin_detail)
 	_origin_text()
-	choice.item_selected.connect(func(i):
-		if i >= 0 and i < Origin.ORDER.size():
-			origin_pick = Origin.ORDER[i]
-			_origin_text())
+
+func _update_origin_button(button: Button) -> void:
+	button.text = Origin.name_of(origin_pick)
+	button.tooltip_text = Origin.benefit(origin_pick)
+	button.icon = UISkin.icon(str(ORIGIN_ICONS.get(origin_pick, "crew")))
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", ceili(_px(22)))
+	UISkin.menu_button_skin(button, "paper", ceili(_px(5)), ceili(_px(3)))
+
+func _show_origin_picker(button: Button) -> void:
+	if is_instance_valid(get_node_or_null("StartOriginPicker")): return
+	var overlay := ColorRect.new()
+	overlay.name = "StartOriginPicker"
+	overlay.color = Color(0.05, 0.08, 0.12, 0.78)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.04
+	panel.anchor_right = 0.96
+	panel.anchor_top = 0.04
+	panel.anchor_bottom = 0.96
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(6)), ceili(_px(4))))
+	overlay.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", ceili(_px(4)))
+	panel.add_child(col)
+	var title := _t(L.t("FO_TITLE"), _fs(18), UISkin.MENU_INK, true)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	col.add_child(title)
+	var tiles := GridContainer.new()
+	tiles.name = "StartingFamilyCards"
+	tiles.columns = 5
+	tiles.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tiles.add_theme_constant_override("h_separation", ceili(_px(4)))
+	tiles.add_theme_constant_override("v_separation", ceili(_px(4)))
+	col.add_child(tiles)
+	for id in Origin.ORDER:
+		var key := str(id)
+		var picked := origin_pick == key
+		var tile := Button.new()
+		tile.name = "Family_" + key
+		tile.set_meta("origin", key)
+		tile.custom_minimum_size = Vector2(_px(44), _px(85 if _start_narrow else 140))
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tile.tooltip_text = Origin.name_of(key) + "\n" + Origin.benefit(key)
+		UISkin.menu_button_skin(tile, "ink" if picked else "paper", ceili(_px(3)), ceili(_px(3)))
+		tiles.add_child(tile)
+		var content := VBoxContainer.new()
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = _px(4)
+		content.offset_right = -_px(4)
+		content.offset_top = _px(4)
+		content.offset_bottom = -_px(4)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_theme_constant_override("separation", ceili(_px(2)))
+		tile.add_child(content)
+		var icon := TextureRect.new()
+		icon.texture = UISkin.icon(str(ORIGIN_ICONS[key]))
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size.y = _px(22 if _start_narrow else 48)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(icon)
+		var fg := UISkin.MENU_IVORY if picked else UISkin.MENU_INK
+		var word := _t(("✓ " if picked else "") + Origin.name_of(key), _fs(13 if _start_narrow else 20), fg, true)
+		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		word.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(word)
+		var perk := _t(Origin.benefit(key), _fs(11 if _start_narrow else 15), fg)
+		perk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		perk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		perk.max_lines_visible = 3
+		content.add_child(perk)
+		tile.pressed.connect(func():
+			origin_pick = key
+			_update_origin_button(button)
+			_origin_text()
+			overlay.queue_free())
+	var close := UISkin.button(L.t("CLOSE"), "paper", Vector2(0, _px(44)))
+	UISkin.menu_button_skin(close, "paper")
+	close.pressed.connect(overlay.queue_free)
+	col.add_child(close)
 
 func _origin_text() -> void:
 	var gear := Origin.gear(origin_pick, 1517)
@@ -460,15 +820,25 @@ func _origin_start_look() -> Dictionary:
 	if not gear.is_empty(): result.arms = Origin.visual(str(gear[0]), pick, 1517)
 	return result
 
+func _confirm_name_and_customize() -> void:
+	if not is_instance_valid(name_in) or name_in.text.strip_edges() == "":
+		if is_instance_valid(name_in): name_in.grab_focus()
+		return
+	_decorate()
+
 func _decorate() -> void:
+	if is_instance_valid(_custom_room) or _started_story or is_instance_valid(_appearance_step): return
 	var rm: Control = load("res://scripts/human_room.gd").new()
+	_custom_room = rm
+	rm.name = "StartingCustomizationRoom"
 	add_child(rm)
-	rm.open(my_look if not my_look.is_empty() else _origin_start_look(), origin_pick)
+	rm.tree_exited.connect(func(): _custom_room = null, CONNECT_ONE_SHOT)
 	rm.done.connect(func(l):
 		my_look = l
 		rm.queue_free()
 		_select(pick))
 	rm.closed.connect(rm.queue_free)
+	rm.open(my_look if not my_look.is_empty() else _origin_start_look(), origin_pick)
 
 
 func _start() -> void:
