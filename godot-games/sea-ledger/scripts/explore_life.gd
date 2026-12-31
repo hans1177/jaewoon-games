@@ -2,6 +2,7 @@ extends Node3D
 ## 탐험지에서 함께 걷는 이들: 주인공·동료·개, 그리고 그 땅에 사는 짐승 떼. 겉모습만 다룬다(보상·판정 없음).
 ## 전투가 시작되면 걷던 자리를 넘겨주고(places), 끝나면 그 자리에서 다시 걷는다.
 const Human = preload("res://scripts/human.gd")
+const GaitSync = preload("res://scripts/locomotion_sync.gd")
 const Beast = preload("res://scripts/beast.gd")
 const Look = preload("res://scripts/captain_look.gd")
 const R = preload("res://scripts/land_rules.gd")
@@ -147,8 +148,9 @@ func _walk(d: float) -> void:
 		var x: float = ex.path_x(z)
 		var yaw := atan2(ex.path_x(z - 1.2) - x, -1.2)
 		hero.rotation.y = lerp_angle(hero.rotation.y, yaw, 1.0 - exp(-6.0 * d))
+		var from: Vector3 = hero.position
 		hero.position = Vector3(x, ex.ground(x, z), z)
-		hero.move(v)
+		GaitSync.travel(hero, hero.position - from, d, v)
 		hero.body.gaze = Vector3.INF
 	elif mood == "walk":
 		mood = "look"
@@ -167,9 +169,10 @@ func _follow(d: float) -> void:
 	mv = move_toward(mv, clampf(to.length() * 1.3, 0.0, 3.8) if to.length() > 0.45 else 0.0, d * 2.6)
 	if mv > 0.08:
 		mate.rotation.y = lerp_angle(mate.rotation.y, atan2(to.x, to.z), 1.0 - exp(-5.0 * d))
+		var from: Vector3 = mate.position
 		mate.position += to.normalized() * mv * d
 		mate.position.y = ex.ground(mate.position.x, mate.position.z)
-		mate.move(mv)
+		GaitSync.travel(mate, mate.position - from, d, mv)
 	elif mate._state in ["walk", "run"]: mate.play("idle", 0.4)
 
 ## 개: 앞장서 냄새를 맡고, 뒤처지면 달려오고, 짐승 떼를 보면 귀를 세운다
