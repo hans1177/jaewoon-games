@@ -64,6 +64,8 @@ var scroll: ScrollContainer
 var _outfit_host: VBoxContainer
 var _outfit_group := ""
 var _nation_group := ""
+var _direct_choices := false
+var _slider_grid: GridContainer
 var _options_pane: PanelContainer
 var drag_from := {}
 var swing := 0
@@ -471,7 +473,12 @@ func _refresh() -> void:
 	_refresh_parts()
 	var grouped := tab == "cloth" and _part_active("HR_OUTFIT") and _outfit_groups_complete()
 	var nation_grouped := tab == "nation" and _part_active("HR_NATION") and _nation_groups_complete()
-	var direct := grouped or nation_grouped
+	# These bounded subcategories fit as real controls in one viewport;
+	# keep the ordinary scroll route for other sections not yet redesigned.
+	var slider_section := tab == "body" or (tab == "detail" and not _part_active("HR_BROWS"))
+	var cloth_detail := tab == "cloth" and (_part_active("HR_SHOES") or String(_focus_parts.get(tab,"")).begins_with("HR_DYE"))
+	_direct_choices = slider_section or tab == "detail" or cloth_detail or (tab == "extra" and _part_active("HR_HAT"))
+	var direct := grouped or nation_grouped or _direct_choices
 	scroll.visible = not direct
 	_outfit_host.visible = direct
 	# Keep prior preview width on every unrelated subcategory.
@@ -479,6 +486,15 @@ func _refresh() -> void:
 	var width := _px((352 if nar else 500) if direct else (320 if nar else 370))
 	_options_pane.offset_left = -width - margin
 	_view_host.offset_right = -width - margin * 2
+	_slider_grid = null
+	if slider_section:
+		_slider_grid = GridContainer.new()
+		_slider_grid.name = "ShapeSliderGrid"
+		_slider_grid.columns = 2
+		_slider_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_slider_grid.add_theme_constant_override("h_separation", ceili(_px(8)))
+		_slider_grid.add_theme_constant_override("v_separation", ceili(_px(8)))
+		_outfit_host.add_child(_slider_grid)
 	if not nar: side.add_child(_lab(L.t("HR_TITLE"), 20, GOLD))
 	for t in TABS:
 		var tag: String = "HR_T_" + str(t).to_upper()
@@ -790,23 +806,40 @@ func _flow(title: String) -> HFlowContainer:
 	list.add_child(f)
 	return f
 
+func _direct_grid(columns: int, name_hint: String) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.name = name_hint
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", ceili(_px(4)))
+	grid.add_theme_constant_override("v_separation", ceili(_px(3)))
+	_outfit_host.add_child(grid)
+	return grid
+
 func _chips(title: String, key: String, ids: Array, pre: String) -> void:
 	if not _part_active(title): return
-	var f := _flow(title)
+	var f: Container = _direct_grid(4, "DirectChoices_" + key) if _direct_choices else _flow(title)
 	for id in ids:
 		var label := L.t(pre + (str(id).to_upper() if str(id) != "" else "NONE"))
 		var font: Font = get_theme_default_font()
 		var w := clampf(font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ceili(_px(13 if nar else 16))).x / _scale + 16.0, 72.0, 148.0)
-		f.add_child(_btn(label, str(look[key]) == str(id), func(): change(key, id), w))
+		var b := _btn(label, str(look[key]) == str(id), func(): change(key, id), 0.0 if _direct_choices else w)
+		if _direct_choices:
+			b.name = "Choice_" + key + "_" + (str(id) if str(id) != "" else "none")
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		f.add_child(b)
 
 func _swatch(title: String, cols: Array, at: int, cb: Callable) -> void:
 	if not _part_active(title): return
-	var f := _flow(title)
+	var f: Container = _direct_grid(4, "DirectSwatches_" + title) if _direct_choices else _flow(title)
 	for i in cols.size():
 		var b := Button.new()
 		var z := _px(44.0)
 		b.tooltip_text = "%d · #%s" % [i+1, Color(cols[i],1.0).to_html(false)]
 		b.custom_minimum_size = Vector2(z, z)
+		if _direct_choices:
+			b.name = "Swatch_" + str(i)
+			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		for st in ["normal", "hover", "pressed", "focus"]:
 			var s := StyleBoxFlat.new()
 			s.bg_color = Color(cols[i], 1.0)
@@ -822,12 +855,23 @@ func _swatch(title: String, cols: Array, at: int, cb: Callable) -> void:
 
 func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: float) -> void:
 	if not _part_active(_group_override if _group_override != "" else title): return
-	var h := HBoxContainer.new()
+	var direct_slider := is_instance_valid(_slider_grid)
+	var h: Container = VBoxContainer.new() if direct_slider else HBoxContainer.new()
+	var heading: HBoxContainer
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_theme_constant_override("separation", ceili(_px(3)))
 	var l := _lab(L.t(title), 12 if nar else 16)
-	l.custom_minimum_size.x = _px(84 if nar else 112)
+	l.tooltip_text = L.t(title)
+	l.custom_minimum_size.x = 0.0 if direct_slider else _px(84 if nar else 112)
 	l.clip_text = true
-	h.add_child(l)
+	if direct_slider:
+		heading = HBoxContainer.new()
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		heading.add_child(l)
+		h.add_child(heading)
+	else: h.add_child(l)
 	var s := HSlider.new()
+	s.name = "Slider_" + (sub if sub != "" else key)
 	s.min_value = lo
 	s.max_value = hi
 	s.step = (hi - lo) / 100.0
@@ -859,5 +903,9 @@ func _slide(title: String, key: String, sub: String, lo: float, hi: float, v: fl
 			past.append(drag_from)
 			later.clear())
 	h.add_child(s)
-	h.add_child(value_label)
-	list.add_child(h)
+	if direct_slider:
+		heading.add_child(value_label)
+		_slider_grid.add_child(h)
+	else:
+		h.add_child(value_label)
+		list.add_child(h)
