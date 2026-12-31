@@ -153,7 +153,7 @@ def marine_card_binding(species):
     # Green-turtle source receipt names zoo_green_turtle while its actual existing
     # canonical card is am_turtle_green. Preserve existing binding semantics for
     # every other already installed family and do not activate gameplay.
-    card=(stage.canonical_card_key(species) if batch_catalog.MARINE_SPECIALISTS.get(species) in (("fish","green_turtle_family_stage"),("fish","sea_otter_family_stage"))
+    card=(stage.canonical_card_key(species) if batch_catalog.MARINE_SPECIALISTS.get(species) in (("fish","green_turtle_family_stage"),("fish","sea_otter_family_stage"),("fish","marine_iguana_family_stage"))
           else batch_catalog.marine_source_asset_key(species))
     return {"canonical_card_id":card,"resource_id":ASSET_ROUTES[species]}
 

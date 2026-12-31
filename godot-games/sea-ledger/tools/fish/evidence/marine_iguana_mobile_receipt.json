@@ -1,0 +1,674 @@
+{
+  "schema": "sea-ledger-marine-iguana-producer-v1",
+  "species": "marine_iguana",
+  "asset_key": "pac_marine_iguana",
+  "source_sha256": "0e8ef599d6e924916051d0092b42e7d1116d0bfb261c14bf37ccdc3a93c91db7",
+  "profile_sha256": "903b285140dc575b81c90cf73dcf7662d8de16141d35bcbeecb6391ddf99dd75",
+  "lod": "mobile",
+  "source_silhouette_iou": {
+    "side": 0.8428458770762483,
+    "top": 0.8478311175905677
+  },
+  "body_root_intersection_vertices": {
+    "fore_l": 12,
+    "fore_r": 10,
+    "hind_l": 10,
+    "hind_r": 12
+  },
+  "distinct_crest_spines": 56,
+  "digit_rays": 20,
+  "geometry": {
+    "body": {
+      "triangles": 2736,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00825501699000597,
+      "uv_seam_skin_mismatch": 0
+    },
+    "fore_l_upper": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00011649361113086343
+    },
+    "fore_l_lower": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.540144800557755e-05
+    },
+    "fore_l_foot": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2567841622512788e-05
+    },
+    "fore_l_digit1": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.4449906302616e-06
+    },
+    "fore_l_digit2": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.3604771993414033e-06
+    },
+    "fore_l_digit3": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2354071259323973e-06
+    },
+    "fore_l_digit4": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0315075087419245e-06
+    },
+    "fore_l_digit5": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.60982527986198e-07
+    },
+    "fore_r_upper": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0001007279715850018
+    },
+    "fore_r_lower": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.617590093403123e-05
+    },
+    "fore_r_foot": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2642830370168667e-05
+    },
+    "fore_r_digit1": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.4678493016617722e-06
+    },
+    "fore_r_digit2": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.4450644130192813e-06
+    },
+    "fore_r_digit3": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.1751790225389414e-06
+    },
+    "fore_r_digit4": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.970719136414118e-07
+    },
+    "fore_r_digit5": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.5346155868865026e-07
+    },
+    "hind_l_upper": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0001143218032666482
+    },
+    "hind_l_lower": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.391551818931475e-05
+    },
+    "hind_l_foot": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.0085406251600944e-05
+    },
+    "hind_l_digit1": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.335656293122156e-06
+    },
+    "hind_l_digit2": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.1770654282372561e-06
+    },
+    "hind_l_digit3": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0034408433057251e-06
+    },
+    "hind_l_digit4": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.977228501156787e-07
+    },
+    "hind_l_digit5": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.360733095789328e-07
+    },
+    "hind_r_upper": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.8035903647542e-05
+    },
+    "hind_r_lower": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.178059943020344e-05
+    },
+    "hind_r_foot": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.9780110708088614e-05
+    },
+    "hind_r_digit1": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2598959528986597e-06
+    },
+    "hind_r_digit2": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.1398459491829271e-06
+    },
+    "hind_r_digit3": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0396356628916692e-06
+    },
+    "hind_r_digit4": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.355123324894521e-07
+    },
+    "hind_r_digit5": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.983069968351629e-07
+    },
+    "crest_23": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0795444183031577e-07
+    },
+    "crest_35": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.501763666870829e-07
+    },
+    "crest_59": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.627619993400003e-07
+    },
+    "crest_84": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.752695066505112e-07
+    },
+    "crest_112": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.73744249677111e-07
+    },
+    "crest_131": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.462605822183832e-07
+    },
+    "crest_143": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0827640295474339e-07
+    },
+    "crest_156": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.2113029274350993e-07
+    },
+    "crest_171": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.4680669475383183e-07
+    },
+    "crest_185": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.390434185097547e-07
+    },
+    "crest_201": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.643829829679817e-08
+    },
+    "crest_223": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.017378193386321e-07
+    },
+    "crest_235": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.9762372005516227e-07
+    },
+    "crest_246": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.4927763913874514e-07
+    },
+    "crest_262": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.285162281623343e-07
+    },
+    "crest_278": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.1347538847749092e-07
+    },
+    "crest_287": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.246527716602941e-07
+    },
+    "crest_307": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.1367501429049298e-07
+    },
+    "crest_322": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2984162367501995e-07
+    },
+    "crest_333": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.063179362556184e-08
+    },
+    "crest_342": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0617267065526903e-07
+    },
+    "crest_351": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.215446456460995e-08
+    },
+    "crest_361": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0751432455435861e-07
+    },
+    "crest_383": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.974938398547238e-08
+    },
+    "crest_403": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.517780886701075e-08
+    },
+    "crest_425": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.4546962502399765e-08
+    },
+    "crest_436": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.533718467314429e-08
+    },
+    "crest_449": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.079187724912117e-08
+    },
+    "crest_460": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.445131444683284e-08
+    },
+    "crest_469": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.758820430581181e-08
+    },
+    "crest_480": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.72682903718669e-08
+    },
+    "crest_491": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.024812020972604e-08
+    },
+    "crest_503": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.108005999929446e-08
+    },
+    "crest_526": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.392100798142565e-08
+    },
+    "crest_541": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.085288444841353e-08
+    },
+    "crest_556": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.090368197599673e-08
+    },
+    "crest_572": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0186158760916442e-07
+    },
+    "crest_582": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.053986195160178e-08
+    },
+    "crest_592": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.481081982201431e-08
+    },
+    "crest_602": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.71585667078034e-08
+    },
+    "crest_617": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.8003802649864156e-08
+    },
+    "crest_638": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.2608707673252866e-08
+    },
+    "crest_655": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.680789362192627e-08
+    },
+    "crest_670": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.7722013956908995e-08
+    },
+    "crest_688": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.736901632578338e-08
+    },
+    "crest_707": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.726514208324261e-08
+    },
+    "crest_719": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.3145095557074455e-08
+    },
+    "crest_730": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.3826228929001445e-08
+    },
+    "crest_746": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.461074626898153e-08
+    },
+    "crest_763": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.3444091940282306e-08
+    },
+    "crest_782": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.680649385273682e-08
+    },
+    "crest_809": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.006597009720281e-08
+    },
+    "crest_826": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.1987579635360817e-08
+    },
+    "crest_837": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.256033392380232e-08
+    },
+    "crest_885": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.2431832270040104e-08
+    },
+    "crest_982": {
+      "triangles": 48,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.704610662680352e-08
+    }
+  },
+  "triangles": 6960,
+  "bone_count": 40,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "glb": "pac_marine_iguana_original.glb",
+  "glb_sha256": "28a18bc69c5f755ad640fbac6eff78e2f65402f2596cbb329ec1c899363f9cee",
+  "glb_bytes": 3084696,
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "scientific_anatomy_verified": false,
+  "source_limitations": "Source-specific two-plane body and observed limb/toe/spine silhouettes; hidden lateral cross-section, occluded toes and gait contact inferred, not biological scan."
+}

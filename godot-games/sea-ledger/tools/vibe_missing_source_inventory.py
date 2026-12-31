@@ -112,6 +112,13 @@ def marine_review_key(root,species):
                 d=load(p);row=d.get("profile",{})
                 if d.get("schema")=="sea-ledger-sea-otter-source-profile-v1" and row.get("key")=="pac_sea_otter" and row.get("source_asset_key")=="zoo_sea_otter":return "pac_sea_otter"
             except (ValueError,OSError,TypeError,AttributeError):pass
+    if species=="marine_iguana":
+        p=Path(root)/"tools/fish/marine_iguana_profile.json"
+        if p.is_file() and not p.is_symlink():
+            try:
+                d=load(p);row=d.get("profile",{})
+                if d.get("schema")=="sea-ledger-marine-iguana-profile-v1" and row.get("key")=="pac_marine_iguana" and row.get("source_asset_key")=="zoo_marine_iguana":return "pac_marine_iguana"
+            except (ValueError,OSError,TypeError,AttributeError):pass
     return "zoo_"+species
 
 def summarize(root, inventory, *, listed_paths=None):
