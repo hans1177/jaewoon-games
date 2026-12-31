@@ -137,7 +137,7 @@ var sub_view: Control   # 우편함·발전 나무·화첩
 var items: Array = []                # 이번 화면의 카드들 [{head, body, buttons, art}]
 var picked := {}                     # 탭 → 고른 카드 이름
 const CAT_OF := {"goods": "trade", "quest": "story", "people": "story", "explore": "quest", "life": "life", "yard": "ship", "refit": "ship", "fleet": "ship", "ships": "ship", "port": "port", "facilities": "port", "visits": "port", "talk": "port", "book": "book"}
-const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "SUB_YARD_MAINT"], ["refit", "SUB_REFIT"], ["fleet", "SUB_FLEET"], ["ships", "SUB_SHIPS"]], "port": [["port", "TAB_PORT"], ["facilities", "SUB_FACILITIES"], ["visits", "SUB_VISITS"], ["talk", "TAB_TALK"]], "book": [["book", "CAT_BOOK"], ["tree", "SUB_TREE"], ["album", "SUB_ALBUM"]]}
+const SUBS := {"trade": [["goods", "SUB_TRADE"]], "story": [["quest", "TAB_QUEST"], ["mail", "SUB_MAIL"], ["people", "TAB_PEOPLE"]], "quest": [["explore", "TAB_EXPLORE"]], "life": [["life", "TAB_LIFE"]], "ship": [["yard", "SUB_YARD_MAINT"], ["refit", "SUB_REFIT"], ["fleet", "SUB_FLEET"], ["ships", "SUB_SHIPS"]], "port": [["port", "TAB_PORT"], ["facilities", "SUB_FACILITIES"], ["visits", "SUB_VISITS"], ["talk", "TAB_TALK"]], "book": [["book", "CAT_BOOK"], ["asset_review", "SUB_ASSET_REVIEW"], ["tree", "SUB_TREE"], ["album", "SUB_ALBUM"]]}
 
 func _frame_up(col: Control, panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
@@ -206,6 +206,9 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 func _go_tab(t: String) -> void:
 	if t == "mail":
 		open_post()
+		return
+	if t == "asset_review":
+		_open_asset_review()
 		return
 	if t == "album":
 		_open_album()
@@ -2640,6 +2643,9 @@ var _quiz_at := 0
 var _quiz_right := 0
 
 func _book_tab() -> void:
+	_card(L.t("SUB_ASSET_REVIEW"), L.t("ASSET_REVIEW_HELP"), [_btn(L.t("SUB_ASSET_REVIEW"), "gold", true, func():
+		_open_asset_review()
+		return ["", {}])], UISkin.icon("book"))
 	var AB = load("res://scripts/album.gd")
 	var an := [0, 0]
 	for l in AB.LANDS:
@@ -2888,6 +2894,20 @@ func _room_act(what: String) -> void:
 		"keeper": _leave_room("talk")
 		"crew": _leave_room("people")
 		"board": _leave_room("quest")
+
+func _open_asset_review() -> Control:
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion():
+		return sub_view if sub_view.name == "AssetReview" else null
+	var v: Control = load("res://scripts/asset_review.gd").new()
+	v.name = "AssetReview"
+	sub_view = v
+	add_child(v)
+	load("res://scripts/quiet.gd").hush(v)
+	var vp_size := get_viewport_rect().size
+	v.setup(minf(vp_size.x / 1280.0, vp_size.y / 720.0))
+	v.tree_exiting.connect(func():
+		if sub_view == v: sub_view = null)
+	return v
 
 func _open_album() -> Control:
 	var v: Control = load("res://scripts/album_ui.gd").new()

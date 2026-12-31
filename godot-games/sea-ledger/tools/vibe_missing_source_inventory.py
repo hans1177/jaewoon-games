@@ -120,9 +120,19 @@ def summarize(root, inventory, *, listed_paths=None):
     prior=doc('data/native_asset_review_proof.json')
     reviewed=prior.get('reviewed_active_fish',{}) if prior.get('schema')=='sea-ledger-native-asset-review-proof-v1' else {}
     counts={}
+    # UI classification only: exact existing card/species identities. Unknown
+    # or conflicting aliases remain uncategorized rather than guessed.
+    catalog_categories=dict(TAXON);ambiguous=set()
+    def catalog_group(key,cat):
+        if not isinstance(key,str) or not re.fullmatch(r"[a-z][a-z0-9_:]{0,100}",key) or key in ambiguous:return
+        if key in catalog_categories and catalog_categories[key]!=cat:
+            catalog_categories.pop(key,None);ambiguous.add(key)
+        else:catalog_categories[key]=cat
     for r in inventory:
         if 'species' not in r:continue
         sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else (bird_review_key(root,sp) if cat=='bird' else 'zoo_'+sp)
+        for catalog_id in [key,"hunt:"+sp]+list(r.get("card_ids",[])):
+            catalog_group(catalog_id,cat)
         c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
             'registered_catalog':0,'registered_hash_verified':0,'review_hold_registered':0,'knowledge_registered':0,
             'prior_baked_hash_verified':0,'legacy_model_present':0,'model_missing':0,'candidate_verified_minimum':0,'candidate_total':None})
@@ -160,7 +170,7 @@ def summarize(root, inventory, *, listed_paths=None):
         c['candidate_verified_minimum']+=int(verified or (prior_model and prior_source))
     total={k:(None if k=='candidate_total' else sum(v[k] for v in counts.values())) for k in next(iter(counts.values()),{})}
     return {'schema':'sea-ledger-vibe-asset-counts-v1','scope':'source-checkout-with-tree-snapshot' if listed else 'source-checkout','unit':'unique canonical species/model target; card aliases merged, groups and fossils excluded',
-            'category_counts':dict(sorted(counts.items())),'total':total,'route_counts':route_counts(root,listed_paths=listed),'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
+            'category_counts':dict(sorted(counts.items())),'catalog_categories':dict(sorted(catalog_categories.items())),'total':total,'route_counts':route_counts(root,listed_paths=listed),'candidate_total_note':'Unknown: transient remote candidate receipts are not in this checkout; verified minimum counts only exact local registered or prior model/source proofs.',
             'catalog_note':'Registered catalog may include exact registry+tree path without local GLB bytes; registered_hash_verified requires local hash match. Source_present includes unverified/mismatched source bytes and tree paths; source_verified requires local hash proof. Legacy means current model path without exact current proof, not permission to delete.',
             'not_cataloged':['goods_source_inventory','unmapped_land_species'],'route_count_note':'Non-species route totals separate. Clothing shares body GLBs and material bindings are not full-outfit bake proof. Ships use current ShipFeel routing. Buildings count distinct native landmark/lighthouse paths only. Unknown source, exact bake proof and candidate totals are null.','game_activated':False}
 
