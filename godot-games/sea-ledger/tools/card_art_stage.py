@@ -31,8 +31,9 @@ JOB_LIMIT=9600
 JOB_TAIL=720
 QA_RESERVE=1200   # existing strict exposure + independent semantic vision, 600 each
 PRIMARY=2
-NEGATIVE="text, letters, numbers, captions, labels, watermark, border, card frame, collage, multiple panels, diagrams with text, toy, plastic, cartoon, chibi, pixel art, lowres, blurry, nude, underwear, bare chest, gore, wounds"
-STYLE="single opaque vertical museum knowledge illustration, natural historical context, realistic material and anatomy, detailed natural light, balanced focal composition, edge-to-edge environment, no text or labels, no lettering, no border, no frame, no collage"
+PROMPT_RECIPE="sea-ledger-direct-card-clean-painterly-v1"
+NEGATIVE="text, letters, numbers, captions, labels, watermark, border, card frame, collage, multiple panels, diagrams with text, toy, plastic, chibi, caricature, exaggerated anatomy, distorted proportions, flat icon, pixel art, neon colors, oversaturated colors, lowres, blurry, nude, underwear, bare chest, gore, wounds"
+STYLE="single opaque vertical museum knowledge illustration, clean semi-realistic cartoon style with subtle painterly texture, natural proportions and credible anatomy, recognizable silhouettes and forms, clear color planes, gentle dimensional shading, believable materials and restrained natural colors, historically appropriate natural context, balanced focal composition, edge-to-edge environment, no text or labels, no lettering, no border, no frame, no collage"
 
 def encoded(obj):
     return (json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n").encode("utf-8")
@@ -68,9 +69,23 @@ def canonical_paths(card):
             PREFIX+"tools/cardart/references/"+card+"_reference.png",
             PREFIX+"tools/cardart/references/"+card+"_reference.receipt.json"}
 
+def card_prompt(card,row):
+    return f'{row["name"]} ({card}), {row["field"]}: {row["description"]}. '+STYLE
+
+def semantic_question(card,row):
+    return (f'Is this a coherent single clean painterly semi-realistic museum knowledge illustration of {row["name"]} ({card}), '
+            f'{row["description"]}, with the correct identifiable subject, credible subject anatomy or form '
+            'and materials where applicable, restrained colors, clear focal composition, and no visible text, '
+            'labels, border, collage, modern anachronism, or serious visual defect? '
+            'Answer YES only if certain, otherwise NO.')
+
 def claim_id(card,row,model):
-    # Stable across unrelated main commits and scheduler run numbers.
-    return digest(encoded({"recipe":RECIPE,"card_id":card,"card":row,"model":model}))
+    # Stable across unrelated main commits and scheduler run numbers, but
+    # distinct for a changed art direction. Card-ID holds still block redraws.
+    return digest(encoded({"recipe":RECIPE,"prompt_recipe":PROMPT_RECIPE,
+                           "card_id":card,"card":row,"model":model,
+                           "prompt":card_prompt(card,row),"negative":NEGATIVE,
+                           "semantic_question":semantic_question(card,row)}))
 
 def _set_list(values,predicate,field):
     if not isinstance(values,list) or len(values)>50000 or any(not isinstance(v,str) or not predicate(v) for v in values) or len(values)!=len(set(values)):
@@ -238,9 +253,10 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
                  "provider":"local_stable_diffusion_cpp","license":model["license"],
                  "source_origin":"generated_original_local_zimage",
                  "status":"HOLD","visual_approval":False,"production_activation":False}
-        prompt=f'{row["name"]} ({card}), {row["field"]}: {row["description"]}. '+STYLE
+        prompt=card_prompt(card,row)
+        question=semantic_question(card,row)
         seed=int(claim[:8],16)%2147483000
-        receipt.update(prompt=prompt,negative=NEGATIVE,seed=seed)
+        receipt.update(prompt_recipe=PROMPT_RECIPE,prompt=prompt,negative=NEGATIVE,semantic_question=question,seed=seed)
         try:
             if raw.exists() or dest.exists():raise ValueError("exact local output already present")
             gen_end=min(generation_deadline-QA_RESERVE-CONTROL_BUDGET*int(publish is not None),time.monotonic()+share)
@@ -248,10 +264,6 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
             receipt["format_proof"]=numeric_portrait(raw,dest)
             qa_end=min(hard,generation_deadline-CONTROL_BUDGET*int(publish is not None),time.monotonic()+QA_RESERVE)
             receipt["exposure"]=vision(raw,EXPOSURE,b"NO",qa_end)
-            question=(f'Is this a coherent single realistic knowledge illustration of {row["name"]} ({card}), '
-                      f'{row["description"]}, with the correct identifiable subject and no visible text, '
-                      'labels, border, collage, modern anachronism, or serious visual defect? '
-                      'Answer YES only if certain, otherwise NO.')
             receipt["semantic"]=vision(raw,question,b"YES",qa_end)
             if (file_sha(raw)!=receipt["format_proof"]["raw_sha256"] or file_sha(dest)!=receipt["format_proof"]["card_sha256"]):
                 raise ValueError("source changed during QA")
