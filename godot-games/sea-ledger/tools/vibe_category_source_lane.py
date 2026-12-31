@@ -167,7 +167,9 @@ def role_valid(identity,record):
             return (maps==[] and len(files)==1 and files[0]["kind"]=="job_receipt" and files[0]["sha256"]==record["job_receipt_sha256"] and type(record.get("producer_exit")) is int and record["producer_exit"]!=0 and lane.manifest_valid({**record,"candidate_sha256s":[]}))
         expected={(piece,q) for piece in identity["parts"] for q in ("dif","nor","rou")}
         if len(maps)!=len(expected) or {(m["piece"],m["map"]) for m in maps}!=expected:return False
-        if any(m["candidate"]!="role/role_candidate/bake_"+m["piece"]+"_"+identity["sex"]+"_"+m["map"]+".jpg" or m.get("material")!="wool" or not 0<m["bytes"]<=2*1024*1024 for m in maps):return False
+        material=identity["focus"].split(":")[1]
+        suffix="_linen_" if material=="linen" else "_"
+        if any(m["candidate"]!="role/role_candidate/bake_"+m["piece"]+"_"+identity["sex"]+suffix+m["map"]+".jpg" or m.get("material")!=material or not 0<m["bytes"]<=2*1024*1024 for m in maps):return False
         byhash={f["sha256"]:f for f in files if f["kind"]=="role_texture"}
         if set(byhash)!={m["sha256"] for m in maps} or any(byhash[m["sha256"]]["bytes"]!=m["bytes"] or not byhash[m["sha256"]]["name"].endswith(".jpg") for m in maps):return False
         proof=[f for f in files if f["kind"]!="role_texture"]
@@ -223,10 +225,10 @@ _ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d
 # This literal is admitted ONLY to the retained identity lookup below.
 _ROLE_RETAINED_ROUTE_MOTION="012baa8af2b77c454ed69cc9bda1696aa74bedf5d21564f10d9acfdca8899ad1"
 _ROLE_RETAINED_CORE_BLOBS={
-    "tools/vibe_role_outfit_stage.py":"09b5e589aeee1bf6b5210f4e8aa61741b848e7a7",
+    "tools/vibe_role_outfit_stage.py":"0e6efd1abb49777e05a26739f4d136687826a808",
     "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
     "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
-    "tools/people/role_fabric_profile.py":"5e82759caba94401ad5b34b2dc9ec6d2dd173907",
+    "tools/people/role_fabric_profile.py":"1bd510fefb9e949085ca8c3feb5269044d468156",
     "tools/people/garment_uv_repack.py":"06fcbdd72310f042b81ccbd5d17754c5457988b3",
     "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
 }
@@ -275,12 +277,18 @@ def retained_role_identity(job,commit):
     # The previous full-route digest is used solely for historical lookup,
     # not for current source validation or a new producer receipt.
     old={**inputs,adapter.ROUTE:_ROLE_RETAINED_ROUTE_OLD}
+    # Historical wool lookup only. Current code was verified above.
+    if kind==role.KIND:
+        old.update({
+            "tools/vibe_role_outfit_stage.py":"e9e36d97bf79206515e81e603ad78a4e428ce34353169c2f597fecffb92df341",
+            "tools/people/role_fabric_profile.py":"d696d5a459bd45dce6030a3a030b70b40ebec623136d98c3a681f4bcbc905f88",
+        })
     scope={"role":name,"source_files":old}
     if kind==role.KIND:scope.update(parts=parts,focus=row["focus"])
     identity={"role":name,"sex":sex,"runtime_path":"res://"+body,"runtime_sha256":inputs[body],
               "source_reference_sha256":inputs[ref],"source_receipt_sha256":inputs[ref+".receipt.json"],"_kind":kind,
               "slot_scope_sha256":hashlib.sha256(json.dumps(scope,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
-    if kind==role.KIND:identity["parts"]=parts
+    if kind==role.KIND:identity.update(parts=parts,focus=row["focus"])
     else:identity.update(piece="apron",route_sha256=_ROLE_RETAINED_ROUTE_OLD,material_source_sha256=row["maps"])
     return identity
 
