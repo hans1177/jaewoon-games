@@ -228,21 +228,46 @@ func _select(nid: String) -> void:
 func _show_start_details() -> void:
 	var n: Dictionary = GameState.data.Nations[pick]
 	var hi: Dictionary = GameState.Saga.data().history1517.get(pick, {})
-	var info_popup := AcceptDialog.new()
-	info_popup.title = GameState.port_name(GameState.start_port(pick))
-	info_popup.dialog_text = str(hi.get("title", "")) + "\n" + str(hi.get("text", "")) + "\n\n" + L.t("OP_BONUS") + " " + str(n.get("summary", "")) + "\n\n" + origin_detail.tooltip_text + "\n\n" + L.t("FO_START_INFO") + "\n\n" + _start_word("interest_hint") + ("\n" + CareerInterest.description(career_interest_id) if career_interest_id != "" else "")
-	info_popup.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_popup.get_ok_button().text = L.t("CLOSE")
-	add_child(info_popup)
-	info_popup.confirmed.connect(info_popup.queue_free)
-	info_popup.canceled.connect(info_popup.queue_free)
-	info_popup.popup_centered_ratio(0.80)
+	var overlay := ColorRect.new()
+	overlay.name = "StartDetails"
+	overlay.color = Color(0.05, 0.08, 0.12, 0.78)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.10
+	panel.anchor_right = 0.90
+	panel.anchor_top = 0.10
+	panel.anchor_bottom = 0.90
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(12)), ceili(_px(8))))
+	overlay.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", ceili(_px(4)))
+	panel.add_child(box)
+	box.add_child(_t(GameState.port_name(GameState.start_port(pick)), _fs(18 if _start_narrow else 24), UISkin.MENU_INK, true))
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(sc)
+	var body := _t(str(hi.get("title", "")) + "\n" + str(hi.get("text", "")) + "\n\n" + L.t("OP_BONUS") + " " + str(n.get("summary", "")) + "\n\n" + origin_detail.tooltip_text + "\n\n" + L.t("FO_START_INFO") + "\n\n" + _start_word("interest_hint") + ("\n" + CareerInterest.description(career_interest_id) if career_interest_id != "" else ""), _fs(13 if _start_narrow else 18))
+	body.name = "DetailsText"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(body)
+	var close := Button.new()
+	close.name = "DetailsClose"
+	close.text = L.t("CLOSE")
+	close.custom_minimum_size.y = _px(44)
+	close.add_theme_font_size_override("font_size", _fs(14 if _start_narrow else 18))
+	UISkin.menu_button_skin(close, "ink")
+	close.pressed.connect(overlay.queue_free)
+	box.add_child(close)
 
 func _interest_panel(nar: bool) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", ceili(_px(4)))
 	info.add_child(row)
 	var label := _t(_start_word("interest"), _fs(13 if nar else 20), UISkin.MENU_INK, true)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.tooltip_text = _start_word("interest_hint")
 	row.add_child(label)
 	var choice := OptionButton.new()
@@ -265,7 +290,9 @@ func _origin_panel(nar: bool) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", ceili(_px(4)))
 	info.add_child(line)
-	line.add_child(_t(L.t("FO_TITLE"), _fs(13 if nar else 20), UISkin.MENU_INK, true))
+	var label := _t(L.t("FO_TITLE"), _fs(13 if nar else 20), UISkin.MENU_INK, true)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	line.add_child(label)
 	var choice := OptionButton.new()
 	choice.name = "StartingOrigin"
 	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
