@@ -1,0 +1,287 @@
+{
+  "schema": "sea-ledger-8plus2-cephalopod-producer-v1",
+  "species": "cuttlefish",
+  "asset_key": "zoo_cuttlefish",
+  "source_sha256": "840897552cf8a1f5af7a8998924aa2c26e41015c7cfce6124fc16512e6325591",
+  "supplement_sha256": "e542c76767646f43b31cf29b6113f7965a08ee36b0bf88dd76337d1324a78254",
+  "profile_sha256": "64f22d7adcef1dcc97bb4afe7e46d391b0e5f0f3ed6096763b215f2c9555d168",
+  "lod": "pc",
+  "geometry": {
+    "body": {
+      "triangles": 7056,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.14633511006832123,
+      "uv_seam_skin_mismatch": 0
+    },
+    "ribbon_l": {
+      "triangles": 2160,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0013190010795369744
+    },
+    "ribbon_r": {
+      "triangles": 2160,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.001319767558015883
+    },
+    "head": {
+      "triangles": 1440,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.022648701444268227
+    },
+    "eye_l": {
+      "triangles": 1440,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0004918766207993031
+    },
+    "eye_r": {
+      "triangles": 1440,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0004918761551380157
+    },
+    "arm_1": {
+      "triangles": 1032,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0009481140878051519
+    },
+    "arm_2": {
+      "triangles": 1032,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008706943481229246
+    },
+    "arm_3": {
+      "triangles": 984,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0009747336735017598
+    },
+    "arm_4": {
+      "triangles": 888,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008152288501150906
+    },
+    "arm_5": {
+      "triangles": 1032,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0009774139616638422
+    },
+    "arm_6": {
+      "triangles": 1032,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008896709769032896
+    },
+    "arm_7": {
+      "triangles": 984,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008098953403532505
+    },
+    "arm_8": {
+      "triangles": 888,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.000612464442383498
+    },
+    "arm_9": {
+      "triangles": 2064,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008321854402311146
+    },
+    "arm_10": {
+      "triangles": 2040,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008611525991000235
+    }
+  },
+  "triangles": 27672,
+  "bone_count": 69,
+  "clips": [
+    "Idle",
+    "Jet_Drift",
+    "Jet_Pulse",
+    "Jet_Start",
+    "Jet_Stop",
+    "Arm_Fan",
+    "Tentacle_Reach",
+    "Feed",
+    "Turn_L",
+    "Turn_R"
+  ],
+  "parent_mantle_outline_iou": {
+    "side": 0.991838860913353,
+    "dorsal": 0.9823665372389548
+  },
+  "fin_kind": "lateral_ribbons",
+  "parent_dorsal_mantle_fin_iou": 0.893137768465165,
+  "fin_root_contact_vertices": {
+    "ribbon_l": 544,
+    "ribbon_r": 535
+  },
+  "visible_short_arms": 8,
+  "visible_feeding_clubs": 2,
+  "distinct_tip_min_distance_px": 96.89685237405806,
+  "arm_metrics": [
+    {
+      "arm": 1,
+      "kind": "short",
+      "tip_xy": [
+        238.0,
+        945.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 13,
+      "reach_m": 0.5470762059771681
+    },
+    {
+      "arm": 2,
+      "kind": "short",
+      "tip_xy": [
+        305.0,
+        1015.0
+      ],
+      "source_support_within12px": 0.9767441860465116,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 29,
+      "reach_m": 0.5414758837063172
+    },
+    {
+      "arm": 3,
+      "kind": "short",
+      "tip_xy": [
+        406.0,
+        1057.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 31,
+      "reach_m": 0.5350597347594768
+    },
+    {
+      "arm": 4,
+      "kind": "short",
+      "tip_xy": [
+        541.0,
+        1070.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 15,
+      "reach_m": 0.5357118539048435
+    },
+    {
+      "arm": 5,
+      "kind": "short",
+      "tip_xy": [
+        1005.0,
+        945.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 13,
+      "reach_m": 0.5430505460363825
+    },
+    {
+      "arm": 6,
+      "kind": "short",
+      "tip_xy": [
+        938.0,
+        1015.0
+      ],
+      "source_support_within12px": 0.9767441860465116,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 34,
+      "reach_m": 0.5380606414221898
+    },
+    {
+      "arm": 7,
+      "kind": "short",
+      "tip_xy": [
+        837.0,
+        1057.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 33,
+      "reach_m": 0.5326736122003971
+    },
+    {
+      "arm": 8,
+      "kind": "short",
+      "tip_xy": [
+        702.0,
+        1070.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 0.0,
+      "root_contact_vertices": 22,
+      "reach_m": 0.5347989737586978
+    },
+    {
+      "arm": 9,
+      "kind": "club",
+      "tip_xy": [
+        73.0,
+        1232.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 3.1622776601683795,
+      "root_contact_vertices": 36,
+      "reach_m": 0.9002697016365084
+    },
+    {
+      "arm": 10,
+      "kind": "club",
+      "tip_xy": [
+        1174.0,
+        1235.0
+      ],
+      "source_support_within12px": 1.0,
+      "tip_distance_px": 1.0,
+      "root_contact_vertices": 37,
+      "reach_m": 0.8989837997206841
+    }
+  ],
+  "appendage_projection_iou": 0.7384298463719026,
+  "club_width_to_stem_ratios": [
+    3.556544435691615,
+    3.3907934674930593
+  ],
+  "long_club_to_short_reach_ratio": 1.6432515066433042,
+  "glb": "zoo_cuttlefish_original.glb",
+  "glb_sha256": "8bf551c348199b2decdadb819d93297577d7228c939c24e3980b8b5bd31036e6",
+  "glb_bytes": 6542832,
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "source_limitations": "Creative parent-conditioned external anatomy; exact parent side/dorsal mantle and fin outlines, independent corrected supplement visibly eight short arms and two elongated club-tipped feeding tentacles. Cross-view pose/proportion normalization; hidden attachment, depth, reverse textures and organs inferred or omitted. No exact total sucker count, hidden anatomy, scientific scan, native visual approval or gameplay activation."
+}
