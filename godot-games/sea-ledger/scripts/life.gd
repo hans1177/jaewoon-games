@@ -3,6 +3,7 @@ extends RefCounted
 ## 값·조건은 원판에서 뽑은 data/life.json 그대로. 상태는 GameState.saga.life_* 에 저장. 화면(미니게임)은 결과만 보고하고, 보상 계산은 여기서만 한다.
 
 const Knowledge = preload("res://scripts/knowledge.gd")
+const CraftSpecialty = preload("res://scripts/craft_specialty.gd")
 const FishKnowledge = preload("res://scripts/fish_knowledge.gd")
 const HuntFlight = preload("res://scripts/hunt_bird_flight.gd")
 const KINDS := ["hunt", "catch", "harvest", "craft", "cook"]
@@ -823,6 +824,7 @@ static func shop_make(id: String, batch: int) -> Array:
 	var output := str(r.output)
 	var before_output := int(GameState.cargo.get(output, 0))
 	var before_count := count("craft", output)
+	var specialty_started := CraftSpecialty.enabled()
 	var cost: float = float(GameState.basis.get(p[0], GameState.data.Goods[p[0]].basePrice)) * qty + fee
 	if p[1] != "":
 		cost += float(GameState.basis.get(p[1], GameState.data.Goods[p[1]].basePrice)) * batch
@@ -833,6 +835,7 @@ static func shop_make(id: String, batch: int) -> Array:
 	record("craft", output, batch)
 	shop()["xp"] = int(shop().get("xp", 0)) + 1
 	GameState._complete_crafting_trial(id, output, batch, before_output, before_count, overflow)
+	CraftSpecialty.produced(specialty_started, id, output, batch, before_output, before_count, overflow)
 	GameState.save_game()
 	return ["WS_MADE", {"name": GameState.good_name(str(r.output)), "n": batch}]
 

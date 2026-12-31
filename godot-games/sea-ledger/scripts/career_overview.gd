@@ -3,6 +3,7 @@ extends Control
 ## main menu or XP system. Optional field research and seafaring trade trials
 ## use existing gameplay settlement, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
+const CraftSpecialty = preload("res://scripts/craft_specialty.gd")
 const TradeSpecialty = preload("res://scripts/trade_specialty.gd")
 const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
 const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
@@ -153,6 +154,21 @@ var trade_specialty_button: Button
 var trade_specialty_page: VBoxContainer
 var trade_specialty_labels: Array[Label] = []
 var _trade_specialty_active := false
+var _craft_specialty_active := false
+var craft_specialty_page: VBoxContainer
+var craft_specialty_labels: Array[Label] = []
+var craft_specialty_back: Button
+const CRAFT_SPECIALTY_TEXT := {
+	"title":["공방 전문","Workshop mastery","工房専門","工坊专业"],
+	"one":["기초 · 새 제작품 %d/1","Basic · new product %d/1","基礎・新製品 %d/1","基础·新产品 %d/1"],
+	"two":["전문 · 다른 제작 분야 %d/2","Specialist · distinct fields %d/2","専門・異なる分野 %d/2","专业·不同领域 %d/2"],
+	"three":["심화 · 별도 공방 제작 %d/1","Advanced · second workshop %d/1","応用・別工房で制作 %d/1","进阶·另一工坊制作 %d/1"],
+	"produce":["생활 → 공방: 입문 상품과 다른 제작품 연구·생산","Life → Workshop: learn and make a different product","生活 → 工房：入門品と違う製品を研究・制作","生活 → 工坊：研究并制作不同产品"],
+	"distinct":["다른 분야의 제작품을 실제 생산하세요.","Make a product from another craft field.","異なる分野の製品を制作","制作另一领域的产品。"],
+	"network":["다른 허가 공방에서 제작하세요. 공방 %d/%d","Produce at another licensed workshop. Workshops %d/%d","別の許可工房で制作。工房 %d/%d","在另一许可工坊制作。工坊 %d/%d"],
+	"slots":["공방 확장 숙련 %d/%d","Workshop expansion %d/%d","工房拡張熟練 %d/%d","工坊扩张熟练 %d/%d"],
+	"complete":["공방 전문 제작 완료","Workshop mastery complete","工房専門制作完了","工坊专业制作完成"]
+}
 const TRADE_SPECIALTY_TEXT := {
 	"title":["교역 전문","Trade mastery","交易専門","贸易专业"],
 	"one":["기초 · 순이익 항로 %d/1","Basic · profitable route %d/1","基礎・黒字航路 %d/1","基础·盈利航线 %d/1"],
@@ -222,6 +238,7 @@ func _ready() -> void:
 	marine_button.pressed.connect(func():
 		_marine_active = not _marine_active
 		_trade_specialty_active = false
+		_craft_specialty_active = false
 		refresh())
 	header.add_child(marine_button)
 	trade_specialty_button = UISkin.button("", "paper", Vector2(98, 44) * touch)
@@ -231,6 +248,7 @@ func _ready() -> void:
 	trade_specialty_button.pressed.connect(func():
 		_trade_specialty_active = not _trade_specialty_active
 		_marine_active = false
+		_craft_specialty_active = false
 		refresh())
 	header.add_child(trade_specialty_button)
 	_close = UISkin.button("", "gold", Vector2(82, 44) * touch)
@@ -252,6 +270,7 @@ func _ready() -> void:
 		_card(id)
 	_build_marine_page(v)
 	_build_trade_specialty_page(v)
+	_build_craft_specialty_page(v)
 	resized.connect(_layout)
 	L.changed.connect(refresh)
 	GameState.changed.connect(refresh)
@@ -277,8 +296,10 @@ func _layout() -> void:
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	marine_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	trade_specialty_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
-	for l in trade_specialty_labels:
+	for l in trade_specialty_labels + craft_specialty_labels:
 		l.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 20)
+	craft_specialty_back.custom_minimum_size.y = 44.0 * touch
+	craft_specialty_back.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
 	for b in [marine_action, marine_fish]:
 		b.custom_minimum_size.y = 44.0 * touch
 		b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -365,7 +386,12 @@ func _card(id: String) -> void:
 		UISkin.menu_button_skin(craft_start, "gold", 8, 4)
 		craft_start.icon = UISkin.icon("crate")
 		craft_start.pressed.connect(func():
-			GameState.start_crafting_trial()
+			if CraftSpecialty.enabled():
+				_craft_specialty_active = true
+				_marine_active = false
+				_trade_specialty_active = false
+			else:
+				GameState.start_crafting_trial()
 			refresh())
 		v.add_child(craft_start)
 	if id == "livelihood":
@@ -409,14 +435,16 @@ func _card(id: String) -> void:
 func refresh() -> void:
 	if grid == null: return
 	var path := GameState.career_path()
-	_title.text = tr_(TRADE_SPECIALTY_TEXT.title) if _trade_specialty_active else (tr_(MARINE_TXT.title) if _marine_active else button_text())
+	_title.text = tr_(CRAFT_SPECIALTY_TEXT.title) if _craft_specialty_active else (tr_(TRADE_SPECIALTY_TEXT.title) if _trade_specialty_active else (tr_(MARINE_TXT.title) if _marine_active else button_text()))
 	marine_button.text = tr_(MARINE_TXT.back if _marine_active else MARINE_TXT.title)
 	trade_specialty_button.text = tr_(MARINE_TXT.back if _trade_specialty_active else TRADE_SPECIALTY_TEXT.title)
-	grid.visible = not _marine_active and not _trade_specialty_active
+	grid.visible = not _marine_active and not _trade_specialty_active and not _craft_specialty_active
 	summary.visible = grid.visible
 	xp_line.visible = grid.visible
 	trade_specialty_page.visible = _trade_specialty_active
 	if _trade_specialty_active: _refresh_trade_specialty_page()
+	craft_specialty_page.visible = _craft_specialty_active
+	if _craft_specialty_active: _refresh_craft_specialty_page()
 	marine_page.visible = _marine_active
 	if _marine_active: _refresh_marine_page()
 	_codex.text = L.t("CX_OPEN")
@@ -512,8 +540,8 @@ func _update_craft_task() -> void:
 	var status: Label = c.status
 	var route: Label = c.route
 	status.tooltip_text = ""
-	craft_start.text = tr_(TXT.craft_start)
-	craft_start.visible = task.phase == "idle"
+	craft_start.text = tr_(CRAFT_SPECIALTY_TEXT.title if task.phase == "complete" else TXT.craft_start)
+	craft_start.visible = task.phase in ["idle", "complete"]
 	match str(task.phase):
 		"idle":
 			status.text = tr_(TXT.craft_intro)
@@ -774,3 +802,51 @@ func _refresh_trade_specialty_page() -> void:
 		elif s.lot.to == GameState.port_id: hint = "sell"
 		else: hint = "sail"
 	trade_specialty_labels[3].text = tr_(TRADE_SPECIALTY_TEXT[hint])
+
+func _build_craft_specialty_page(parent: VBoxContainer) -> void:
+	craft_specialty_page = VBoxContainer.new()
+	craft_specialty_page.name = "CraftSpecialtyPage"
+	craft_specialty_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	craft_specialty_page.add_theme_constant_override("separation", 4)
+	parent.add_child(craft_specialty_page)
+	for i in 4:
+		var p := PanelContainer.new()
+		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 8, 4))
+		craft_specialty_page.add_child(p)
+		var l := _label("", 20)
+		p.add_child(l)
+		craft_specialty_labels.append(l)
+	craft_specialty_back = UISkin.button("", "paper", Vector2(0,44))
+	craft_specialty_back.name = "CraftSpecialtyBack"
+	UISkin.menu_button_skin(craft_specialty_back,"paper",8,4)
+	craft_specialty_back.pressed.connect(func():
+		_craft_specialty_active = false
+		refresh())
+	craft_specialty_page.add_child(craft_specialty_back)
+	craft_specialty_page.hide()
+
+func _refresh_craft_specialty_page() -> void:
+	var s := CraftSpecialty.st()
+	var count: int = s.products.size()
+	var network := not (s.network as Dictionary).is_empty()
+	for i in 3:
+		var l := craft_specialty_labels[i]
+		var done := count >= i + 1 if i < 2 else network
+		l.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if done else Color(0.39, 0.27, 0.12))
+		l.text = tr_(CRAFT_SPECIALTY_TEXT.one) % mini(1,count) if i == 0 else (tr_(CRAFT_SPECIALTY_TEXT.two) % count if i == 1 else tr_(CRAFT_SPECIALTY_TEXT.three) % (1 if network else 0))
+		var r: Dictionary = s.products[i] if i < 2 and i < count else (s.network if i == 2 and network else {})
+		if not r.is_empty(): l.text += "   ·   " + GameState.good_name(r.good) + " ×%d" % r.quantity + "   ·   " + GameState.port_name(r.port)
+	var shop := GameState.Life.shop()
+	var slots := GameState.Life.shop_slots()
+	var ports: int = (shop.get("ports",[]) as Array).size()
+	var xp: int = int(shop.get("xp",0))
+	var hint := tr_(CRAFT_SPECIALTY_TEXT.produce) if count == 0 else tr_(CRAFT_SPECIALTY_TEXT.distinct) if count == 1 else tr_(CRAFT_SPECIALTY_TEXT.network) % [ports,slots]
+	if network: hint = tr_(CRAFT_SPECIALTY_TEXT.complete)
+	elif count >= 2 and ports < 2 and slots <= ports:
+		for need in [3,7,12,20]:
+			if xp < need:
+				hint += " · " + tr_(CRAFT_SPECIALTY_TEXT.slots) % [xp,need]
+				break
+	craft_specialty_labels[3].text = hint
+	craft_specialty_back.text = tr_(MARINE_TXT.back)
