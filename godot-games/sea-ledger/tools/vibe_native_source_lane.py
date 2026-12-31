@@ -2,7 +2,7 @@
 """Existing common native source lane, exact canonical folder receipts and immutable HOLD memory.
 No AI provider, no new recurring schedule, no live asset copy, no token in producers.
 """
-import argparse,hashlib,json,os,re,shutil,subprocess,sys
+import argparse,hashlib,json,os,re,shutil,subprocess,sys,time
 from pathlib import Path
 import vibe_native_batch as batch
 import vibe_native_job as native
@@ -326,22 +326,64 @@ def _repo(repo):
 def _retained_name(name):
     return any(p.fullmatch(name) for p in (TERMINAL,CATEGORY_TERMINAL,ROLE_TEXTURE_TERMINAL,COMPACT_UV_TERMINAL,INTERIOR_TERMINAL,INTERIOR_SCENE_BLOB,VISUAL_TERMINAL,BLOB,EXPERIENCE_BACKFILL,MOTION_TERMINAL,INBOX_TERMINAL))
 
-def _release_snapshot(repo):
-    """Read the legacy primary plus every exact Vibe shard. Counts include
-    unrelated assets; immutable native names remain uniquely addressable by ID."""
+def _shard_number(tag):
+    m=SHARD_TAG.fullmatch(tag)
+    return int(m.group(1)) if m else 0
+
+def _shard_tag(n):
+    if not 1<=n<=999999:raise ValueError("native release shard namespace exhausted")
+    return TAG+"-vibe-"+f"{n:06d}"
+
+def _validate_shard(item,tag):
+    if (_shard_number(tag)<=0 or not isinstance(item,dict) or item.get("tag_name")!=tag
+        or type(item.get("id")) is not int or item["id"]<=0
+        or item.get("draft") is not False or item.get("prerelease") is not True):
+        raise ValueError("invalid exact native release shard metadata")
+    return item["id"]
+
+def _direct_shard(repo,tag,*,allow_missing=False,attempts=3):
+    """Exact tag read; a bounded retry of confirmed 404 after creation is safe."""
+    _repo(repo)
+    if not SHARD_TAG.fullmatch(tag) or not 1<=attempts<=4:raise ValueError("invalid native shard tag lookup")
+    for i in range(attempts):
+        r=subprocess.run(["gh","api","repos/"+repo+"/releases/tags/"+tag],capture_output=True,timeout=45)
+        if r.returncode==0:return _validate_shard(json.loads(r.stdout),tag)
+        code=re.search(r"\(HTTP (\d{3})\)\s*$",r.stderr.decode(errors="replace").strip())
+        try:body=json.loads(r.stdout)
+        except (ValueError,TypeError):body={}
+        if not (code.group(1)=="404" if code else isinstance(body,dict) and str(body.get("status"))=="404"):
+            raise ValueError("exact native release tag lookup failed")
+        if i+1<attempts:time.sleep(i+1)
+    if allow_missing:return None
+    raise ValueError("native release shard creation not verified by exact tag")
+
+def _release_snapshot(repo,*,required_shards=None):
+    """Read complete old and new shards, including exact successor during list lag."""
     _repo(repo)
     primary=json.loads(_gh("api","repos/"+repo+"/releases/tags/"+TAG))
-    if primary.get("tag_name")!=TAG or type(primary.get("id")) is not int:raise ValueError("primary release identity mismatch")
+    if primary.get("tag_name")!=TAG or type(primary.get("id")) is not int or primary["id"]<=0:raise ValueError("primary release identity mismatch")
     releases={TAG:primary["id"]}
+    def add(tag,rid):
+        if tag in releases:
+            if releases[tag]!=rid:raise ValueError("native release shard id conflict")
+        elif rid in releases.values():raise ValueError("ambiguous native release shard")
+        else:releases[tag]=rid
     raw=_gh("api","--paginate","repos/"+repo+"/releases?per_page=100","--jq",'.[] | select(.tag_name | startswith("sea-ledger-concepts-vibe-")) | {tag_name,id,draft,prerelease}').decode()
     for line in raw.splitlines():
         item=json.loads(line);tag=item.get("tag_name","")
         if not SHARD_TAG.fullmatch(tag):continue
-        if tag in releases or item.get("id") in releases.values() or type(item.get("id")) is not int or item.get("draft") is not False or item.get("prerelease") is not True:
-            raise ValueError("ambiguous native release shard")
-        releases[tag]=item["id"]
+        if tag in releases:raise ValueError("ambiguous native release shard listing")
+        add(tag,_validate_shard(item,tag))
+    for tag,expected in (required_shards or {}).items():
+        if _direct_shard(repo,tag)!=expected:raise ValueError("required native release shard id changed")
+        add(tag,expected)
+    highest=max(_shard_number(t) for t in releases)
+    if highest-(len(releases)-1)>4:raise ValueError("native release listing gap exceeds bounded recovery")
+    for n in range(1,highest+1):
+        tag=_shard_tag(n)
+        if tag not in releases:add(tag,_direct_shard(repo,tag))
     assets={};counts={}
-    for tag,rid in sorted(releases.items()):
+    def read_assets(tag,rid):
         raw=_gh("api","--paginate","repos/"+repo+"/releases/"+str(rid)+"/assets?per_page=100","--jq",".[] | {name,id,size,digest,state,uploader}").decode()
         items=[json.loads(line) for line in raw.splitlines()]
         if len({x.get("id") for x in items})!=len(items) or len({x.get("name") for x in items})!=len(items):raise ValueError("ambiguous release asset page")
@@ -351,6 +393,17 @@ def _release_snapshot(repo):
             if _retained_name(name):
                 if name in assets:raise ValueError("ambiguous immutable receipt inventory")
                 assets[name]=item
+    for tag,rid in sorted(releases.items()):read_assets(tag,rid)
+    # A full shard's exact successor may already contain terminals before the
+    # paginated listing sees it. Recover it before planning any new bake.
+    for _ in range(4):
+        tag=max(counts,key=_shard_number)
+        if counts[tag]<RELEASE_ASSET_SOFT_CAP or _shard_number(tag)==999999:break
+        successor=_shard_tag(_shard_number(tag)+1)
+        rid=_direct_shard(repo,successor,allow_missing=True)
+        if rid is None:break
+        add(successor,rid);read_assets(successor,rid)
+    else:raise ValueError("native release successor recovery exceeds bounded limit")
     return assets,counts
 
 def release_inventory(repo):
@@ -370,12 +423,12 @@ def _release_upload(repo,paths):
         if content and content.group(1)!=native.digest(p):raise ValueError("immutable native blob filename mismatch")
         if p.name in pending:raise ValueError("duplicate local native upload name")
         pending[p.name]=p
-    result=[]
+    result=[];required_shards={}
     # Existing source/visual/category callers retain their artifact-first
     # publication and terminal validation. A failed partial upload leaves no
     # false terminal and all exact successfully uploaded blobs reusable.
     while pending:
-        assets,counts=_release_snapshot(repo)
+        assets,counts=_release_snapshot(repo,required_shards=required_shards)
         for name,p in list(pending.items()):
             if name in assets:
                 if not _upload_matches(assets[name],p):raise ValueError("immutable native release name conflict")
@@ -383,19 +436,19 @@ def _release_upload(repo,paths):
         if not pending:break
         tag=max(counts,key=lambda t:int(SHARD_TAG.fullmatch(t).group(1)) if SHARD_TAG.fullmatch(t) else 0)
         if counts[tag]>=RELEASE_ASSET_SOFT_CAP:
-            n=(int(SHARD_TAG.fullmatch(tag).group(1)) if SHARD_TAG.fullmatch(tag) else 0)+1
-            if n>999999:raise ValueError("native release shard namespace exhausted")
-            next_tag=TAG+"-vibe-"+f"{n:06d}"
+            n=_shard_number(tag)+1;next_tag=_shard_tag(n)
+            create_error=None
             try:
                 _gh("release","create",next_tag,"--repo",repo,"--target",git("rev-parse","HEAD"),"--title","Sea Ledger Vibe durable shard "+str(n),"--notes","Immutable content-addressed native Vibe review proofs and receipts; not a game release.","--prerelease","--latest=false")
-            except subprocess.CalledProcessError:
-                # A concurrent creator may have made exactly this same shard.
-                # Read back and require the exact published shard; never pick
-                # an alternate tag on an unrelated authorization error.
-                _,latest=_release_snapshot(repo)
-                if next_tag not in latest:raise
-            _,latest=_release_snapshot(repo)
-            if next_tag not in latest:raise ValueError("native release shard creation not verified")
+            except subprocess.CalledProcessError as exc:create_error=exc
+            # Verify exact published tag directly even if listing lags.
+            # One create only; never pick an alternate tag on auth failure.
+            try:rid=_direct_shard(repo,next_tag,attempts=4)
+            except (ValueError,subprocess.SubprocessError):
+                if create_error is not None:raise create_error
+                raise
+            if next_tag in required_shards and required_shards[next_tag]!=rid:raise ValueError("native release shard identity changed")
+            required_shards[next_tag]=rid
             continue
         selected=list(pending.values())[:RELEASE_ASSET_SOFT_CAP-counts[tag]]
         try:
@@ -403,10 +456,10 @@ def _release_upload(repo,paths):
         except subprocess.CalledProcessError:
             # Exact partial progress is retained, but unrelated errors stop
             # here. Capacity races alone may roll to the next shard.
-            observed,latest=_release_snapshot(repo)
+            observed,latest=_release_snapshot(repo,required_shards=required_shards)
             if any(p.name in observed and not _upload_matches(observed[p.name],p) for p in selected):raise ValueError("immutable native release name conflict")
             if not all(p.name in observed for p in selected) and latest.get(tag,0)<RELEASE_ASSET_SOFT_CAP:raise
-        checked,latest=_release_snapshot(repo)
+        checked,latest=_release_snapshot(repo,required_shards=required_shards)
         for p in selected:
             if p.name in checked:
                 if not _upload_matches(checked[p.name],p):raise ValueError("immutable native release upload not verified")
