@@ -1506,7 +1506,7 @@ func _turn(by: int) -> void:
 	refresh()
 
 func _input(e: InputEvent) -> void:
-	if is_instance_valid(_trade_codex) or (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
+	if is_instance_valid(_table_session) or is_instance_valid(_trade_codex) or (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
 		_swipe = Vector2.INF
 		return
 	if fr == null or not panel_box.is_visible_in_tree() or not fr.book.get_global_rect().has_point(e.position if e is InputEventMouse else Vector2.INF):
@@ -2879,15 +2879,6 @@ func _talk_tab() -> void:
 		_quiz_right = 0
 		return ["", {}], 230))
 	_book_tab()
-	# 주점의 놀이판: 걸린 것은 놀이 점수뿐(돈·물건과 바꿀 수 없다)
-	var tb: Dictionary = GameState.saga.get("table", {})
-	var games: Array = [["pairs", "TB_PAIRS"], ["duel", "TB_DUEL"], ["lineup", "TB_LINEUP"]]
-	for g in games:
-		var r: Dictionary = tb.get(g[0], {})
-		_card(L.t("TB_PLACE") + " · " + L.t(g[1]), L.t("TB_LOG", {"w": int(r.get("w", 0)), "l": int(r.get("l", 0)), "b": int(r.get("best", 0))}) + "\n" + L.t("TB_NOTE"),
-			[_btn(L.t("TB_PLAY"), "gold", true, func():
-				_open_table(g[0])
-				return ["", {}])], GameState.Explore.art({"pairs": "zoo_peacock", "duel": "relic_astrolabe", "lineup": "site_stonehenge"}[g[0]]))
 	# 아는 말 한눈에
 	var perks := PackedStringArray()
 	for i in range(1, 6): perks.append(("★ " if lv >= i else "· ") + L.t("TG_PERK_%d" % i))
@@ -2946,6 +2937,10 @@ func _end_walk() -> void:
 
 ## 안드로이드 뒤로 가기: 방 → 거리, 시설 → 거리, 메뉴 → 배
 func go_back() -> bool:
+	var table := _active_table()
+	if is_instance_valid(table):
+		table.emit_signal("closed")
+		return true
 	if is_instance_valid(room) and room.has_method("close_conversation") and room.close_conversation(): return true
 	if is_instance_valid(sub_view) and sub_view.is_visible_in_tree():
 		if not sub_view.is_queued_for_deletion():
@@ -3142,13 +3137,35 @@ func _open_tree() -> Control:
 		refresh())
 	return v
 
+var _table_session: Control
 func _open_table(game: String) -> Control:
+	if not game in ["pairs", "duel", "lineup"]: return null
+	if is_instance_valid(_table_session) and not _table_session.is_queued_for_deletion():
+		return _active_table()
+	# A session stays alive across TableGame.again(), which creates a fresh
+	# round under its parent and copies the existing closed/won connections.
+	var holder := Control.new()
+	holder.name = "TableSession"
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_STOP
+	(room if is_instance_valid(room) else self).add_child(holder)
+	_table_session = holder
 	var v: Control = load("res://scripts/table_%s.gd" % game).new()
-	(room if is_instance_valid(room) else self).add_child(v)
+	holder.add_child(v)
 	v.closed.connect(func():
-		v.queue_free()
+		if is_instance_valid(holder): holder.queue_free()
+		if _table_session == holder: _table_session = null
 		refresh())
+	holder.tree_exiting.connect(func():
+		if _table_session == holder: _table_session = null)
 	return v
+
+func _active_table() -> Control:
+	if not is_instance_valid(_table_session): return null
+	for i in range(_table_session.get_child_count() - 1, -1, -1):
+		var v := _table_session.get_child(i) as Control
+		if is_instance_valid(v) and not v.is_queued_for_deletion() and v.has_signal("closed"): return v
+	return null
 
 func _rng_talk() -> RandomNumberGenerator:
 	var r := RandomNumberGenerator.new()
@@ -3257,7 +3274,7 @@ func _life_tab() -> void:
 	filter_row.set_meta("pin", true)
 	filter_row.add_theme_constant_override("h_separation", 6)
 	list.add_child(filter_row)
-	for f in [["", "QF_ALL"], ["cook", "RM_COOK"], ["workshop", "LF_SHOP"]]:
+	for f in [["", "QF_ALL"], ["cook", "RM_COOK"], ["workshop", "LF_SHOP"], ["cards", "RM_CARDS"]]:
 		var focus: String = f[0]
 		var b := _btn(L.t(f[1]), "ink" if life_focus == focus else "paper", true, func():
 			life_focus = focus
@@ -3269,6 +3286,9 @@ func _life_tab() -> void:
 		filter_row.add_child(b)
 	if life_focus == "cook":
 		_life_cooking()
+		return
+	if life_focus == "cards":
+		_life_card_games()
 		return
 	if life_focus != "workshop":
 		var h: Dictionary = Life.here()
@@ -3356,6 +3376,18 @@ func _life_tab() -> void:
 			_card(str(w.name), L.t("WS_LINE", {"in": ins, "fee": int(w.fee)}) + ("\n" + note if note != "" else ""), btns, GoodIcon.texture3d(str(w.output), port_id, false))
 	if life_focus != "workshop": _life_cooking()
 
+
+## Existing tavern games are social/leisure life content; points and records unchanged.
+func _life_card_games() -> void:
+	# 주점의 놀이판: 걸린 것은 놀이 점수뿐(돈·물건과 바꿀 수 없다)
+	var tb: Dictionary = GameState.saga.get("table", {})
+	var games: Array = [["pairs", "TB_PAIRS"], ["duel", "TB_DUEL"], ["lineup", "TB_LINEUP"]]
+	for g in games:
+		var r: Dictionary = tb.get(g[0], {})
+		_card(L.t("TB_PLACE") + " · " + L.t(g[1]), L.t("TB_LOG", {"w": int(r.get("w", 0)), "l": int(r.get("l", 0)), "b": int(r.get("best", 0))}) + "\n" + L.t("TB_NOTE"),
+			[_btn(L.t("TB_PLAY"), "gold", true, func():
+				_open_table(g[0])
+				return ["", {}])], GameState.Explore.art({"pairs": "zoo_peacock", "duel": "relic_astrolabe", "lineup": "site_stonehenge"}[g[0]]))
 
 func _life_cooking() -> void:
 	var GS = GameState
