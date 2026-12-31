@@ -150,9 +150,12 @@ def marine_card_binding(species):
     stage=batch_catalog.family_stage(species)
     selector=getattr(stage,"source_asset_key",None)
     if not callable(selector):return None
-    # Explicit regional source/card identity is distinct from the existing
-    # zoo_<species> asset inventory convention. No live view activation.
-    return {"canonical_card_id":batch_catalog.marine_source_asset_key(species),"resource_id":ASSET_ROUTES[species]}
+    # Green-turtle source receipt names zoo_green_turtle while its actual existing
+    # canonical card is am_turtle_green. Preserve existing binding semantics for
+    # every other already installed family and do not activate gameplay.
+    card=(stage.canonical_card_key(species) if batch_catalog.MARINE_SPECIALISTS.get(species)==("fish","green_turtle_family_stage")
+          else batch_catalog.marine_source_asset_key(species))
+    return {"canonical_card_id":card,"resource_id":ASSET_ROUTES[species]}
 
 
 def feather_identity(reg,commit,species=FEATHER):

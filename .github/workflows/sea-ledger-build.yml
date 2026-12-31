@@ -303,9 +303,84 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
+      - name: Existing exact concept outfit repair queue (all enabled native runs)
+        if: steps.scope.outputs.enabled == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git sparse-checkout add \
+            "$PROJ/assets/people/dockhand_concept_m.glb" \
+            "$PROJ/assets/people/human_f.glb" \
+            "$PROJ/assets/people/human_m.glb" \
+            "$PROJ/assets/people/merchant_concept_m.glb" \
+            "$PROJ/assets/people/tex/bake_coat_skirt_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_coat_skirt_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_hem_skirt_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_hem_skirt_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_shirt_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_shirt_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_trousers_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_trousers_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_vest_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_dockhand_vest_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_doublet_f_linen_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_doublet_f_linen_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_doublet_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_doublet_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_f_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_m_rou.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_skirt_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_skirt_f_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_skirt_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_skirt_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_jerkin_skirt_m_rou.jpg" \
+            "$PROJ/assets/people/tex/bake_merchant_jacket_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_merchant_jacket_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_merchant_peplum_skirt_m_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_merchant_peplum_skirt_m_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_shirt_m_linen_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_shirt_m_linen_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_shirt_m_linen_rou.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_blouse_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_blouse_f_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_jacket_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_jacket_f_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_panel_skirt_f_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_voyager_panel_skirt_f_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_wide_m_linen_dif.jpg" \
+            "$PROJ/assets/people/tex/bake_wide_m_linen_nor.jpg" \
+            "$PROJ/assets/people/tex/bake_wide_m_linen_rou.jpg" \
+            "$PROJ/assets/people/voyager_concept_f.glb" \
+            "$PROJ/tools/people/dockhand_bake_receipt.json" \
+            "$PROJ/tools/people/dockhand_prior_palette.json" \
+            "$PROJ/tools/people/merchant_bake_receipt.json" \
+            "$PROJ/tools/people/merchant_baker.py" \
+            "$PROJ/tools/people/voyager_bake_receipt.json" \
+            "$PROJ/tools/vibe_concept_outfit_profiles.json" \
+            "$PROJ/tools/vibe_concept_outfit_queue.py"
+          CQ="$RUNNER_TEMP/vibe-concept-outfit-source"
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_concept_outfit_queue.py" --inventory-only --out "$CQ/candidate" > "$RUNNER_TEMP/vibe-concept-inventory.json"
+          echo "Concept outfit inventory: $(jq -c . "$RUNNER_TEMP/vibe-concept-inventory.json")" >> "$GITHUB_STEP_SUMMARY"
+          if jq -e '.profiles[] | select(.status == "MISSING_EXACT_OUTPUTS")' "$RUNNER_TEMP/vibe-concept-inventory.json" >/dev/null; then
+            while IFS= read -r prior; do
+              git cat-file -e "$prior^{commit}" 2>/dev/null || timeout 30 env -u GH_TOKEN -u GITHUB_TOKEN git fetch --no-tags --depth=1 origin "$prior" || true
+            done < <(jq -r '.profiles[] | .prior.commit // empty' "$PROJ/tools/vibe_concept_outfit_profiles.json")
+            if ! python3 -c 'from importlib.metadata import version; assert all(version(k)==v for k,v in {"numpy":"2.3.5","scipy":"1.17.0","Pillow":"13.0.0"}.items())' 2>/dev/null; then
+              env -u GH_TOKEN -u GITHUB_TOKEN python3 -m pip install --quiet --break-system-packages --no-cache-dir numpy==2.3.5 scipy==1.17.0 Pillow==13.0.0
+            fi
+            python3 "$PROJ/tools/vibe_concept_outfit_queue.py" --category-repo "$GITHUB_REPOSITORY" --out "$CQ" > "$RUNNER_TEMP/vibe-concept-queue.json"
+            echo "Concept outfit candidate-only queue: $(jq -c . "$RUNNER_TEMP/vibe-concept-queue.json")" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Existing exact Godot original category queue (goods, clothing, interiors)
         id: category_source
-        if: steps.scope.outputs.enabled == 'true' && (steps.plan.outputs.count == '0' || steps.pending.outputs.count == '0')
+        # Independent category work must not starve when new animal sources keep arriving.
+        if: steps.scope.outputs.enabled == 'true'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -457,10 +532,13 @@ jobs:
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/vibe-source-engine"
-          curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-source-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-          unzip -q "$RUNNER_TEMP/vibe-source-engine/godot.zip" -d "$RUNNER_TEMP/vibe-source-engine"
-          GD="$RUNNER_TEMP/vibe-source-engine/Godot_v4.3-stable_linux.x86_64"
+          GD="${VIBE_GODOT43_BIN:-}"
+          if [ ! -x "$GD" ]; then
+            mkdir "$RUNNER_TEMP/vibe-source-engine"
+            curl -fsSL --retry 2 --max-time 120 --max-filesize 80000000 -o "$RUNNER_TEMP/vibe-source-engine/godot.zip" https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+            unzip -q "$RUNNER_TEMP/vibe-source-engine/godot.zip" -d "$RUNNER_TEMP/vibe-source-engine"
+            GD="$RUNNER_TEMP/vibe-source-engine/Godot_v4.3-stable_linux.x86_64"
+          fi
           echo "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd  $GD" | sha256sum --check
           "$GD" --version | grep -q '^4.3.stable.official.77dcf97d8'
           echo "VIBE_GODOT43_BIN=$GD" >> "$GITHUB_ENV"

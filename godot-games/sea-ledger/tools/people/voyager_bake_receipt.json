@@ -1,7 +1,7 @@
 {
   "source_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
   "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
-  "candidate_sha256": "a547fdb193a51464348401016aec0cd2fe8873f3f19afca3fc8c1c825675e287",
+  "candidate_sha256": "f23efba67df29fb72cfc2201874d82a2f0a786706ffdb3a221ebf9647ec7bf8a",
   "joints": 69,
   "pieces": [
     {
@@ -17,8 +17,14 @@
         1.3803132772445679
       ],
       "morphs": 10,
-      "max_delta": 0.04213865473866463,
+      "max_delta": 0.0037715225480496883,
       "weights_unchanged": true,
+      "fit": {
+        "reference": "exact original fitted doublet and rig arm axes",
+        "sleeve_max_added_radius_before_mm": 38.57777255817156,
+        "sleeve_max_added_radius_after_mm": 3.0000152335726074,
+        "sleeve_vertices": 1289
+      },
       "occupied": 95271,
       "gold_pixels": 0,
       "cream_pixels": 262144
@@ -38,8 +44,17 @@
       "morphs": 7,
       "max_delta": 0.005724877119064331,
       "weights_unchanged": true,
+      "fit": {
+        "reference": "doublet_in",
+        "selected_vertices": 702,
+        "mean_gap_before_mm": 9.05639362335205,
+        "mean_gap_after_mm": 8.152647018432617,
+        "retreated_vertices": 0,
+        "new_negative_samples": 0,
+        "bounded_offset_mm": 4.154587268829346
+      },
       "occupied": 91611,
-      "gold_pixels": 735,
+      "gold_pixels": 738,
       "cream_pixels": 0
     },
     {
@@ -55,10 +70,19 @@
         0.9553123712539673
       ],
       "morphs": 6,
-      "max_delta": 0.059377606958150864,
+      "max_delta": 0.06498797237873077,
       "weights_unchanged": true,
+      "fit": {
+        "reference": "hose",
+        "selected_vertices": 843,
+        "mean_gap_before_mm": 43.68793869018555,
+        "mean_gap_after_mm": 25.547901153564453,
+        "retreated_vertices": 0,
+        "new_negative_samples": 0,
+        "bounded_offset_mm": 27.720773696899414
+      },
       "occupied": 234967,
-      "gold_pixels": 5876,
+      "gold_pixels": 5994,
       "cream_pixels": 0
     },
     {
@@ -91,7 +115,13 @@
       ],
       "morphs": 6,
       "max_delta": 0.009412390179932117,
-      "weights_unchanged": true
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "actual fitted jacket/hem waist cross section",
+        "bins": 24,
+        "median_gap_before_mm": -0.7727071642875671,
+        "radial_shift_mm": 0.0
+      }
     },
     {
       "piece": "voyager_buckle",
@@ -140,6 +170,52 @@
       "morphs": 16,
       "max_delta": 0.026888862252235413,
       "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_hose",
+      "vertices": 3042,
+      "triangles": 5413,
+      "original_y_range": [
+        0.2758393883705139,
+        0.9028525352478027
+      ],
+      "new_y_range": [
+        0.27623093128204346,
+        0.9028525352478027
+      ],
+      "morphs": 6,
+      "max_delta": 0.016620013862848282,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 2119,
+        "mean_radial_reduction_mm": 10.30253427563892,
+        "max_radial_reduction_mm": 16.620014106694683,
+        "hip_ankle_preserved": true
+      }
+    },
+    {
+      "piece": "voyager_hose_low",
+      "vertices": 1497,
+      "triangles": 2643,
+      "original_y_range": [
+        0.050021957606077194,
+        0.29704055190086365
+      ],
+      "new_y_range": [
+        0.050021957606077194,
+        0.29747873544692993
+      ],
+      "morphs": 6,
+      "max_delta": 0.009187865070998669,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 1497,
+        "mean_radial_reduction_mm": 3.7631343376576014,
+        "max_radial_reduction_mm": 9.187864863791292,
+        "hip_ankle_preserved": true
+      }
     }
   ],
   "diffuse_source_sha256": {
@@ -148,12 +224,12 @@
     "jerkin_skirt_f": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a"
   },
   "diffuse_output_sha256": {
-    "bake_voyager_blouse_f_dif.jpg": "f89e156cfadf8591b312743f3354bf25f2766c5d4553c47dc10f663bd2f9320e",
-    "bake_voyager_jacket_f_dif.jpg": "f79287e8ae10bdf75b88182b4219eb489d124188c0ba7cc8b446a687c1ab97fe",
-    "bake_voyager_panel_skirt_f_dif.jpg": "2e396ae62bf98c7e434983192f0c590b9102483e8fc93cfbc8f006a3806d2c4e"
+    "bake_voyager_blouse_f_dif.jpg": "584ea2029f4a470df141b8e6676fbaa59b63a47c168ac9a65c51b88448ceb74a",
+    "bake_voyager_jacket_f_dif.jpg": "08138e87b13f4575751a9b6320d2fbb4e481a886fb128ccbcb7978c6f3f6f6db",
+    "bake_voyager_panel_skirt_f_dif.jpg": "1c82467df30b00b7b04e6cf30c8cfc83ac5a7d85f19ea2ec7ff4d578bc42f877"
   },
   "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only",
-  "revision": "natural_tailoring_v2",
+  "revision": "clean_fitted_tailoring_v4",
   "previous_receipt_sha256": "3998da95279fde0a8c10da33c3c1cc8f74bcd718a4cd0c3539fd15adf5d9c0e7",
   "previous_candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b",
   "reference_observation": "Prior exact approved reference and source receipt preserved; raw concept image not re-opened in this revision.",
@@ -163,8 +239,8 @@
     "jerkin_skirt_f": "60818b5765fd3e131871b607fba66410a9094d9781a7990da3872d150db19f43"
   },
   "normal_output_sha256": {
-    "bake_voyager_blouse_f_nor.jpg": "3db93dfe7a4df60ce671fa8b3e28006edc46a03f6114d2f1a4426c9de045e889",
-    "bake_voyager_jacket_f_nor.jpg": "4ce7f9bf8153b30b761c01324a7ee205d1e9e2e7af8377b5290e4cc4beecd654",
-    "bake_voyager_panel_skirt_f_nor.jpg": "8f46e7b609c12a39ef133d8946ff87cdd99f0592d83859780944c8c78b0d5624"
+    "bake_voyager_blouse_f_nor.jpg": "5437c3156b6951b8fcdca0aaae754b51a42dab7c11e797b4150eee8af6408cf5",
+    "bake_voyager_jacket_f_nor.jpg": "303884435495bb20a58bbec728dddb01450d0a4c4f5ed7d12a4547bf24ef85dc",
+    "bake_voyager_panel_skirt_f_nor.jpg": "88442215248cf31f9dc1b9c28a5993af0edb219a70456ac1991d33c7f8609541"
   }
 }
