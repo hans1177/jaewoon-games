@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "zoo_giant_clam",
+  "field": "Zoology",
+  "canonical_name": "대왕조개",
+  "expected_previous_git_blob": "a7a1f171e8c299272cd8a1c74bc394ffcc9a4658",
+  "expected_previous_commit": "b214be81a15c9ee88b91a2d54c599d40618c8fed",
+  "previous_path": "godot-games/sea-ledger/assets/cards/zoo_giant_clam.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing isolated giant clam with blue mantle, small coral fragments and transparent/black cutout around the specimen, no complete habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "3e917e761bbded386a646566007996bf7ddb28b2",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_giant_clam_background_original.png",
+    "git_blob": "d561356e82bedf2da9387d03e294d3f1ca104811",
+    "sha256": "7a09b6c7272ae236242676d68641f12eab9cfb3647fa67eccf312a2582c1d1f3",
+    "bytes": 3374935,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable large living bivalve with scalloped thick pale growth-ribbed valves and mottled blue mantle, on fully illustrated tropical coral reef with fish and sunlit water. Creative natural-history illustration, not scientific measurement, technical 3D source or exact anatomy proof."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_giant_clam.webp",
+    "git_blob": "cf3a5882bb6db27aaf873197a846ef9c1a01291e",
+    "sha256": "c1f4ead4a0a1621c187a0c5a64693128901fc9b2487428528f58f0f1fb07351c",
+    "bytes": 94180,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}
