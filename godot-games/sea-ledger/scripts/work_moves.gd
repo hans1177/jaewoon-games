@@ -134,6 +134,12 @@ var out_ := {}
 var tool_x := Transform3D.IDENTITY   # 도구 자리(골격 기준)
 var tool_on := false
 var aim := Vector3.INF      # 닿을 곳을 따로 정할 때(몸 기준)
+# Remember the final real stance for a short work-to-work or work-to-walk
+# handoff. World anchor is transient and discarded on a teleport.
+const WORK_HANDOFF_SEC := 0.30
+var _work_handoff_feet := {}
+var _work_handoff_age := 0.0
+var _work_handoff_root := Vector3.INF
 var pet_gaze := Vector3.INF   # 입양 장면만: 손의 목표와 눈길을 따로 둔다
 static var _lines := {}
 signal struck(name: String)
@@ -147,6 +153,7 @@ func begin(s: String) -> bool:   # 이 일을 엔진이 맡으면 참
 	if not book().has(s):
 		if not job.is_empty(): _leave()
 		return false
+	if not job.is_empty() and jname != s: _remember_work_feet()
 	job = book()[s]
 	var same := jname == s
 	jname = s
@@ -159,11 +166,54 @@ func begin(s: String) -> bool:   # 이 일을 엔진이 맡으면 참
 	return true
 
 func _leave() -> void:
+	_remember_work_feet()
+	# Work posing writes sway directly. Seed the idle hip line from that
+	# actual value before releasing it, otherwise a crouching worker snaps
+	# straight up on the first non-work frame.
+	hip.k = []
+	hip.rest = sway
+	hip.to(clock, [[clock + 0.40, Vector3.ZERO, Vector3.ZERO]])
+	twist.to(clock, [[clock + 0.40, Vector3.ZERO, Vector3.ZERO]])
+	weigh([[clock + 0.32, 0.0, 0.0]])
 	job = {}
 	jname = ""
-	next = 0.0
+	next = clock + 0.40
 	off = {}
 	out_ = {}
+
+func _remember_work_feet() -> void:
+	_work_handoff_feet.clear()
+	if sk == null or not is_instance_valid(sk): return
+	_work_handoff_root = man.global_position
+	_work_handoff_age = 0.0
+	for side in ["l", "r"]:
+		var th := sk.get_bone_global_pose(ix["thigh_" + side])
+		var ca := sk.get_bone_global_pose(ix["calf_" + side])
+		var fo := sk.get_bone_global_pose(ix["foot_" + side])
+		_work_handoff_feet[side] = [sk.global_transform * fo, sk.global_basis * (ca.origin - (th.origin + fo.origin) * 0.5)]
+
+func _work_feet_handoff(d: float) -> void:
+	if _work_handoff_feet.is_empty() or d <= 0.0: return
+	if sk == null or not is_instance_valid(sk) or man.combat_motion or man._gone or man._state in LOOSE or man.global_position.distance_to(_work_handoff_root) > 0.65:
+		_work_handoff_feet.clear()
+		return
+	_work_handoff_age = minf(_work_handoff_age + minf(d, 0.05), WORK_HANDOFF_SEC)
+	var u := _work_handoff_age / WORK_HANDOFF_SEC
+	if u >= 1.0:
+		_work_handoff_feet.clear()
+		return
+	var e := u * u * (3.0 - 2.0 * u)
+	var inv := sk.global_transform.affine_inverse()
+	for side in ["l", "r"]:
+		var th := sk.get_bone_global_pose(ix["thigh_" + side])
+		var ca := sk.get_bone_global_pose(ix["calf_" + side])
+		var fo := sk.get_bone_global_pose(ix["foot_" + side])
+		var old: Transform3D = inv * (_work_handoff_feet[side][0] as Transform3D)
+		var old_pole: Vector3 = inv.basis * (_work_handoff_feet[side][1] as Vector3)
+		var pole := ca.origin - (th.origin + fo.origin) * 0.5
+		var goal := old.origin.lerp(fo.origin, e)
+		var q := old.basis.orthonormalized().get_rotation_quaternion().slerp(fo.basis.orthonormalized().get_rotation_quaternion(), e)
+		_leg(side, goal, old_pole.lerp(pole, e), Basis(q), 0.0)
 
 ## secs 뒤에 도구가 닿게 맞춘다(단추를 눌러 때릴 때)
 func strike_in(secs: float) -> void:
@@ -198,6 +248,7 @@ func tick(d: float) -> void:
 	if job.is_empty():
 		jw = move_toward(jw, 0.0, d * 5.0)
 		super(d)
+		_work_feet_handoff(d)
 		return
 	if sk == null or not is_instance_valid(sk) or d <= 0.0: return
 	d = minf(d, 0.05)
@@ -238,6 +289,7 @@ func tick(d: float) -> void:
 	_hands(at, d)
 	for s in ["l", "r"]: _arm(s)
 	if job.has("tool"): _place_tool()
+	_work_feet_handoff(d)
 var _rest_t := 0.0
 var _ax := Vector3.UP
 var _gr := 0.0
