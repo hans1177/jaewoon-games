@@ -217,7 +217,7 @@ func _sum() -> void:   # 얻은 것 세기
 		next.pressed.connect(_complete.bind(action))
 		buttons.add_child(next)
 		next.modulate.a = 0.0
-	tw.tween_callback(func(): Sfx.play("win" if int(out.n) > 0 else "lose", -3.0))
+	tw.tween_callback(func(): Sfx.play("win" if out.get("display_success", int(out.n) > 0) else "lose", -3.0))
 	tw.tween_property(b, "modulate:a", 1.0, 0.3)
 	if is_instance_valid(next): tw.parallel().tween_property(next, "modulate:a", 1.0, 0.3)
 
@@ -250,7 +250,7 @@ func _gui_input(e: InputEvent) -> void:
 func _draw() -> void:   # 어두운 막, 도는 빛줄기, 떠오르는 금빛
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.035, 0.03, 0.90))
 	var c := size * Vector2(0.5, 0.42)
-	var won := int(out.get("n", 0)) > 0
+	var won := bool(out.get("display_success", int(out.get("n", 0)) > 0))
 	if won:
 		var r := size.length() * 0.62
 		for i in 18:

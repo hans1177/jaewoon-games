@@ -82,7 +82,7 @@ func run():
 		fail("real native renderer unavailable");return
 	output=args[1]
 	var species=args[2]
-	var plan={"turkey":["Idle","Fly_Glide","Walk"],"stingray":["Idle","Idle","Swim_Fast"],"dolphin":["Idle","Idle","Swim_Fast"],"orca":["Idle","Idle","Swim_Fast"],"oyster":["Idle","Idle","Inspect_Open"],"lobster":["Idle","Idle","Walk"],"manta":["Idle","Idle","Swim_Fast"]}
+	var plan={"turkey":["Idle","Fly_Glide","Walk"],"wildduck":["Idle","Fly_Glide","Fly_Flap"],"stingray":["Idle","Idle","Swim_Fast"],"dolphin":["Idle","Idle","Swim_Fast"],"orca":["Idle","Idle","Swim_Fast"],"oyster":["Idle","Idle","Inspect_Open"],"lobster":["Idle","Idle","Walk"],"manta":["Idle","Idle","Swim_Fast"]}
 	if not plan.has(species):
 		fail("unsupported visual profile");return
 	var clips=plan[species]
@@ -109,6 +109,16 @@ func run():
 	camera.make_current()
 	if not setup_model(args[0]):
 		fail("exact candidate import or animation unavailable");return
+	# Wildduck flight extends beyond its folded rest silhouette. Conservative
+	# same-camera framing from actual posed rig endpoints, never cropped per frame.
+	if species=="wildduck":
+		for q in [[clips[1],0.0],[clips[2],0.35],[clips[2],0.85]]:
+			if not set_pose(q[0],q[1]):
+				fail("wildduck exact flight pose unavailable");return
+			for sk in stage.find_children("*","Skeleton3D",true,false):
+				for k in sk.get_bone_count():
+					var pos: Vector3=sk.global_transform*sk.get_bone_global_pose(k).origin
+					span=maxf(span,center.distance_to(pos)*2.3)
 	## Source-bound camera convention: +Z=head, +Y=height. For the exact
 	## dolphin/lobster horizontal dorsal sheet, image right=-Z, up=-X.
 	## Do not derive the rotation by optimizing silhouette overlap.
@@ -119,6 +129,8 @@ func run():
 		["dorsal",clips[1],0.0,Vector3(0,1,0),dorsal_up,true],
 		["iso",clips[0],0.0,Vector3(1,0.65,1),Vector3.UP,false],
 		["motion",clips[2],0.35,Vector3(1,0.25,1),Vector3.UP,false]]
+	if species=="wildduck":
+		views.append(["motion_phase_b",clips[2],0.85,Vector3(1,0.25,1),Vector3.UP,false])
 	if species=="dolphin":
 		## Creative hidden-surface diagnostic only; not an observed scan.
 		views.insert(3,["ventral",clips[0],0.0,Vector3(0,-1,0),Vector3(1,0,0),true])

@@ -164,17 +164,83 @@ class Cormorant(Seabird):
   return tr,qs
 
 
+class Albatross(Cormorant):
+ """Exact folded body and long narrow observed wings; three attached webbed
+ front toes, no fabricated fourth foot ray. Large, slow soaring cadence."""
+ def __init__(self,views,profile,lod):
+  Seabird.__init__(self,views,profile,lod)
+  f=profile["component_bounds"][1];d=profile["component_bounds"][2]
+  front_span=f[2]-f[0];front_height=f[3]-f[1];dorsal_span=d[2]-d[0]
+  self.dscale=float(self.height*front_span/front_height/dorsal_span)
+  if not np.isfinite(self.dscale) or self.dscale<=0:raise ValueError("invalid exact albatross span calibration")
+  for lab,sign in (("L",1),("R",-1)):
+   side=profile["side_leg_by_side"][lab];cx=abs(profile["front_foot_centers"][lab]-self.front_center)*self.fs
+   for k,name in enumerate(("hip","knee","hock","foot")):self.rest[name+"_"+lab]=self.side_world(side[k],sign*cx)
+   foot=self.rest["foot_"+lab];span=profile["front_toe_span_px"]*self.fs
+   forward=abs(profile["side_forward_toe_by_side"][lab][0]-side[-1][0])*self.ss
+   for i,(dx,dz) in enumerate(((-.43,.72),(0,1.),(.43,.72)),1):
+    self.rest[f"toe{i}_{lab}"]=foot+np.array([sign*span*dx*.16,-foot[1]*.25,forward*dz*.13])
+    self.rest[f"toe{i}_tip_{lab}"]=np.array([foot[0]+sign*span*dx,0.,foot[2]+forward*dz])
+   # Preserve the existing 39-joint rig without visible invented hind anatomy.
+   self.rest["toe4_"+lab]=foot+np.array([0.,-.003,-.002])
+   self.rest["toe4_tip_"+lab]=foot+np.array([0.,-.004,-.003])
+  self.flight_pitch=float(profile["flight_pitch_degrees"])
+  self.motion_calibration={"standing_height_m":self.height,"frontal_open_span_px":front_span,"frontal_standing_height_px":front_height,"dorsal_open_span_px":dorsal_span,"dorsal_scale_m_per_px":self.dscale,"flight_pitch_degrees":self.flight_pitch,"visible_webbed_front_digits":3,"visible_hind_digit":False}
+ def limbs(self):
+  p=self.profile
+  self.path("source measured tapered albatross bill",[self.side_world(x[:2]) for x in p["beak_curve"]],[x[2]*self.ss for x in p["beak_curve"]],"beak")
+  for lab in ("L","R"):
+   names=[n+"_"+lab for n in ("hip","knee","hock","foot")];r=[x*self.ss for x in p["leg_radii_px"]]
+   for k in range(3):
+    a,b=self.rest[names[k]],self.rest[names[k+1]];d=core.unit(b-a)
+    self.tube("source measured leg "+names[k],a-d*r[k]*.3,b+d*r[k+1]*.3,r[k],r[k+1],names[k])
+   for k in range(1,4):
+    bone=f"toe{k}_{lab}";root=self.rest[bone];end=self.rest[f"toe{k}_tip_{lab}"];foot=self.rest["foot_"+lab];tr=p["digit_radius_px"]*self.ss
+    d=core.unit(root-foot);self.tube("separate digit socket "+bone,foot-d*tr*.10,root+d*tr*.10,tr,tr*.80,"foot_"+lab)
+    self.path("source toe ray "+bone,[root,root+(end-root)*.55+np.array([0,tr*.12,0]),end],[tr*.70,tr*.53,max(.00035,tr*.18)],bone)
+   self.web(lab)
+ def web(self,lab):
+  Seabird.web(self,lab)
+  name,p,t,n,bone,mat,uv,_=self.parts[-1]
+  if name!="source web membrane "+lab or len(p)!=8:raise ValueError("exact three-ray membrane required")
+  ids=np.zeros((len(p),4),int);weights=np.zeros((len(p),4),float);weights[:,0]=1.
+  for i in range(len(p)):
+   ray=i%4;ids[i,0]=self.names.index("foot_"+lab if ray==0 else f"toe{ray}_{lab}")
+  self.parts[-1]=(name,p,t,n,None,mat,uv,(ids,weights))
+ def pose(self,clip,t):
+  tr,qs=Seabird.pose(self,clip,t);S=core.mathrig.smooth;P=core.mathrig.pulse
+  if clip=="Idle":
+   qs["neck"]=core.q((1,0,0),1.8*math.sin(2*math.pi*t));qs["head"]=core.q((0,1,0),5.*math.sin(2*math.pi*t))
+  elif clip=="Peck":
+   qs["neck"]=core.q((1,0,0),18.*P(t));qs["head"]=core.q((1,0,0),15.*P(t))
+  elif clip in ("Fly_Takeoff","Fly_Flap","Fly_Glide","Fly_Land","Flee_Start"):
+   deploy=1. if clip in ("Fly_Flap","Fly_Glide") else (S(t) if clip in ("Fly_Takeoff","Flee_Start") else 1.-S(t))
+   pitch=self.flight_pitch*deploy;qs["pelvis"]=core.q((1,0,0),pitch)
+   qs["neck"]=core.q((1,0,0),-.35*pitch);qs["head"]=core.q((1,0,0),-.55*pitch)
+   qs["tail"]=core.q((1,0,0),-7.*deploy)
+   phase=2*math.pi*t;flap=math.sin(phase)
+   sweep=(18.*flap-3.*flap*flap)*deploy if clip!="Fly_Glide" else 2.*deploy
+   elbow=5.*math.sin(phase-.36)*deploy if clip!="Fly_Glide" else 1.*deploy
+   wrist=4.*math.sin(phase-.62)*deploy if clip!="Fly_Glide" else .5*deploy
+   for lab,sign in (("L",1),("R",-1)):
+    qs["wing_shoulder_"+lab]=core.qmul(core.q((1,0,0),-pitch),core.qmul(core.q((0,0,1),sign*sweep),core.qblend(core.mathrig.ID,self.fold[lab],deploy)))
+    qs["wing_elbow_"+lab]=core.q((0,0,1),sign*elbow);qs["wing_wrist_"+lab]=core.q((0,0,1),sign*wrist)
+    qs["hip_"+lab]=core.q((1,0,0),32.*deploy);qs["knee_"+lab]=core.q((1,0,0),18.*deploy)
+    qs["hock_"+lab]=core.q((1,0,0),-38.*deploy);qs["foot_"+lab]=core.q((1,0,0),-12.*deploy)
+    for k in range(1,4):qs[f"toe{k}_{lab}"]=core.q((1,0,0),12.*deploy)
+  return tr,qs
+
 def produce(ref,profile,species,out,lod):
  d=json.loads(Path(profile).read_text());p=d['profiles'][species]
  if d['schema']!='sea-ledger-seabird-family-profile-v1' or species!=p['runtime_species'] or p['visual_approval'] or p['production_activation']:raise ValueError('profile invalid')
  v=common.views(ref,p)
- if species=="cormorant":
+ if species in ("cormorant","albatross"):
   side,front=folded_views(profile,p);v=[side,front,v[2]]
- out.mkdir(parents=True,exist_ok=False);b=(Cormorant if species=="cormorant" else Seabird)(v,p,lod);b.body(out);b.limbs();b.wings(out)
+ out.mkdir(parents=True,exist_ok=False);b=(Albatross if species=="albatross" else Cormorant if species=="cormorant" else Seabird)(v,p,lod);b.body(out);b.limbs();b.wings(out)
  old=core.CLIPS;f=p['flight_flap_seconds'];core.CLIPS={**old,'Idle':(2.4,True),'Walk':(1.05,True),'Run':(.75,True),'Peck':(1.,False),'Fly_Takeoff':(1.2,False),'Fly_Flap':(f,True),'Fly_Glide':(2.4,True),'Fly_Land':(1.15,False),'Flee_Start':(1.05,False)}
  try:r=b.write(out,lod)
  finally:core.CLIPS=old
- receipt={**({'folded_supplement_sha256':p['folded_supplement']['sha256'],'motion_calibration':b.motion_calibration} if isinstance(b,Cormorant) else {}),'schema':'sea-ledger-seabird-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'webbed_digits':p['webbed_digits'],'web_extent':p['web_extent'],'forked_tail_branches':len(p.get('forked_tail',[])),'source_anatomy':('Exact original open dorsal wing/tail and independent pinned folded side/front; narrow hooked bill, long neck and source webbed feet. Concealed lateral depths, fourth toe ray, underside, and folding inferred; review only.' if isinstance(b,Cormorant) else 'Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.'),'visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
+ receipt={**({'folded_supplement_sha256':p['folded_supplement']['sha256'],'motion_calibration':b.motion_calibration} if isinstance(b,Cormorant) else {}),'schema':'sea-ledger-seabird-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'webbed_digits':p['webbed_digits'],'web_extent':p['web_extent'],'forked_tail_branches':len(p.get('forked_tail',[])),'source_anatomy':('Exact original long narrow open dorsal wing/tail and pinned folded side/front; source bill and three independently articulated webbed front toes, no visible fourth toe geometry; concealed depth, underside and fold remain inferred; review only.' if isinstance(b,Albatross) else 'Exact original open dorsal wing/tail and independent pinned folded side/front; narrow hooked bill, long neck and source webbed feet. Concealed lateral depths, fourth toe ray, underside, and folding inferred; review only.' if isinstance(b,Cormorant) else 'Exact source masks, visible bill/tail/feet; species-specific web membrane topology, inferred concealed lateral dimensions, toe layout, underside and wing fold require review. No anatomy scan approval.'),'visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
  (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');return receipt
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--reference',type=Path,required=True);a.add_argument('--profiles',type=Path,required=True);a.add_argument('--species',required=True);a.add_argument('--output',type=Path,required=True);a.add_argument('--lod',choices=('pc','mobile'),required=True);x=a.parse_args();print(json.dumps(produce(x.reference,x.profiles,x.species,x.output,x.lod)))

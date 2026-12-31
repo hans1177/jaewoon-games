@@ -592,12 +592,14 @@ jobs:
           echo "Dolphin texture candidate: $(jq -c . "$RUNNER_TEMP/vibe-dolphin-texture-result.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Select exact already persisted candidates for independent real renderer
         id: visual_plan
-        if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
+        if: steps.plan.outputs.count != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$RUNNER_TEMP/vibe-source-plan/downstream_plan.json" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
+          plan="$RUNNER_TEMP/vibe-source-plan/downstream_plan.json"
+          if [ "${{ steps.plan.outputs.count }}" = "0" ]; then plan="$RUNNER_TEMP/vibe-source-plan/plan.json"; fi
+          python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$plan" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
       - name: Select exact persisted dolphin motion recheck
         id: motion_plan

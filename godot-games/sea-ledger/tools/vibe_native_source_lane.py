@@ -49,6 +49,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
  "tools/birds/supplements/cormorant_folded_side_front.png","tools/birds/supplements/cormorant_folded_side_front.receipt.json",
+ "tools/birds/supplements/albatross_folded_side_front.png","tools/birds/supplements/albatross_folded_side_front.receipt.json",
  "tools/birds/alcid_family_source.py","tools/birds/alcid_family_stage.py","tools/birds/alcid_family_profiles.json","tools/birds/alcid_family_check.py","tools/birds/alcid_motion_probe.gd","tools/birds/supplements/puffin_spread_dorsal.png","tools/birds/supplements/puffin_spread_dorsal.receipt.json",
  "tools/birds/toucan_family_stage.py","tools/birds/toucan_family_source.py","tools/birds/toucan_family_profile.json","tools/birds/supplements/toucan_dorsal_wingspread.png","tools/birds/supplements/toucan_dorsal_wingspread.receipt.json",
  "tools/birds/raptor_review_revision.py","tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
