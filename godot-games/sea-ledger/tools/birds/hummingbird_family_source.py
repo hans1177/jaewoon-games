@@ -9,9 +9,29 @@ import numpy as np
 from birds import compact_galliform_source as core
 from birds import raptor_family_source as shared
 sha=shared.sha
+def source_span_calibration(views,p):
+ """Source landmarks and mask pixels in authored units, not candidate-derived bounds."""
+ s,_,d=views
+ ss=float(p['authoring_height_m'])/(s[1].shape[0]-1)
+ scale=(p['side_tail_tip'][0]-p['side_beak_tip'][0])*ss/d[1].shape[0]
+ if not math.isfinite(scale) or scale<=0:raise ValueError('invalid source calibration')
+ mask=d[1];x0,y0,_,_=d[2];wings={}
+ for lab,sign in (('L',1),('R',-1)):
+  w=p['dorsal_wings'][lab];a=w['anchor'];box=w['box'];ax,ay=a[0]-x0,a[1]-y0
+  if not (0<=ax<mask.shape[1] and 0<=ay<mask.shape[0] and mask[ay,ax]):raise ValueError('source wing anchor missing')
+  lo=max(0,box[0]-x0);hi=min(mask.shape[1],box[2]-x0+1);top=max(0,box[1]-y0);bottom=min(mask.shape[0],box[3]-y0+1)
+  _,xs=np.nonzero(mask[top:bottom,lo:hi])
+  if not len(xs):raise ValueError('source wing outer mask missing')
+  outer=int((xs.max() if sign>0 else xs.min())+lo+x0);pixels=sign*(outer-a[0])
+  if pixels<=0:raise ValueError('invalid measured wing direction')
+  wings[lab]={'anchor_x_px':int(a[0]),'outer_x_px':outer,'lateral_pixels':pixels,'lateral_span_m':pixels*scale}
+ # Two source pixels account for raster sampling and float precision; not a percentage/absolute bird size waiver.
+ return {'source_sha256':p['source_sha256'],'scale_m_per_dorsal_pixel':scale,'tolerance_m':2*scale,'wings':wings}
+
 class Hummingbird(shared.Raptor):
  def __init__(self,views,profile,lod):
   super().__init__(views,profile,lod)
+  self.source_calibration=source_span_calibration(views,profile)
   # The tiny perching feet have three forward rays and one rear ray; no raptor talon sizing.
   for lab,sign in (('L',1),('R',-1)):
    # Side image exposes two independently offset feet; preserve measured offsets.
@@ -51,9 +71,12 @@ class Hummingbird(shared.Raptor):
    pitch=math.degrees(math.atan2(delta[1],-delta[2]))
    F=core.Rotation.from_euler('x',pitch,degrees=True).as_matrix()@np.array([[0,-sign,0],[0,0,1],[-sign,0,0]],float)
    if abs(np.linalg.det(F)-1)>1e-6:raise ValueError('fold basis')
-   span=max(abs(box[0]-anchor[0]),abs(box[2]-anchor[0]))
+   span=self.source_calibration['wings'][lab]['lateral_pixels']
    span_ratio=min(1.,max(.45,np.linalg.norm(delta[1:])/max(.001,span*self.dscale)))
-   chord_ratio=self.profile['folded_chord_ratio']
+   # The fold basis is rotated into y/z; equal local scales preserve the
+   # exact source span AND chord after inverse unfolding. Unequal y/z scale
+   # distorts a pitched plane and inflates the deployed miniature wing.
+   chord_ratio=span_ratio
    def mapxy(xy,h):return shoulder+F@np.array([(xy[0]-anchor[0])*self.dscale*span_ratio,h,(anchor[1]-xy[1])*self.dscale*chord_ratio])
    self.wing_scale[lab]=np.array([1.,1./chord_ratio,1./span_ratio])
    self.wing_repairs.append({'wing':lab,'original_shoulder_x_m':float(old_x),'measured_surface_x_m':surface,'inward_anchor_x_m':float(shoulder[0]),'span_fold_ratio':span_ratio,'chord_fold_ratio':chord_ratio,'side_measured_pitch_deg':pitch})
@@ -107,13 +130,13 @@ class Hummingbird(shared.Raptor):
   return tr,qs
 def produce(ref,profile,species,out,lod):
  d=json.loads(Path(profile).read_text());p=d['profiles'][species]
- if d['schema']!='sea-ledger-hummingbird-family-profile-v1' or species!=p['runtime_species'] or p['visual_approval'] is not False or p['production_activation'] is not False:raise ValueError('profile invalid')
+ if d['schema']!='sea-ledger-hummingbird-family-profile-v1' or species!=p['runtime_species'] or p.get('folded_scale_policy')!='uniform_source_mask_reversible' or p['visual_approval'] is not False or p['production_activation'] is not False:raise ValueError('profile invalid')
  v=shared.views(ref,p);out.mkdir(parents=True,exist_ok=False);b=Hummingbird(v,p,lod);b.body(out);b.limbs();b.wings(out)
  old=core.CLIPS
  core.CLIPS={**old,'Idle':(1.8,True),'Walk':(.85,True),'Run':(.7,True),'Peck':(.65,False),'Fly_Takeoff':(.8,False),'Fly_Flap':(.5,True),'Fly_Glide':(1.2,True),'Fly_Land':(.8,False),'Flee_Start':(.8,False)}
  try:r=b.write(out,lod)
  finally:core.CLIPS=old
- receipt={'schema':'sea-ledger-hummingbird-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'source_anatomy':'Visible exact green/red/white source and measured slender bill; representative creative miniature scale. Concealed underside, sockets and folded contact inferred. Display-visible slowed wing stroke, not biologically measured frequency; Walk/Run are compatibility perch steps, Fly_Glide is extended-wing inspection pose, no behavioral approval.','visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
+ receipt={'schema':'sea-ledger-hummingbird-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'source_wing_calibration':b.source_calibration,'source_anatomy':'Visible exact green/red/white source and measured slender bill; representative creative miniature scale. Concealed underside, sockets and folded contact inferred. Display-visible slowed wing stroke, not biologically measured frequency; Walk/Run are compatibility perch steps, Fly_Glide is extended-wing inspection pose, no behavioral approval.','visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
  (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');return receipt
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--reference',type=Path,required=True);a.add_argument('--profiles',type=Path,required=True);a.add_argument('--species',required=True);a.add_argument('--output',type=Path,required=True);a.add_argument('--lod',choices=('pc','mobile'),required=True);x=a.parse_args();print(json.dumps(produce(x.reference,x.profiles,x.species,x.output,x.lod)))

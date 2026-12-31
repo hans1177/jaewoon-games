@@ -276,6 +276,27 @@ var _fold_elapsed := 0.0
 
 func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
 	if look.sex not in ["m", "f"]: return
+	if look.sex == "m" and n in ["merchant_jacket", "merchant_peplum_skirt"]:
+		var jacket := n == "merchant_jacket"
+		var base := "bake_doublet_m_" if jacket else "bake_coat_skirt_m_"
+		var d := tex("bake_" + n + "_m_dif.jpg")
+		var no := tex(base + "nor.jpg")
+		var r := tex(base + "rou.jpg")
+		if d == null or no == null or r == null: return
+		fm.set_shader_parameter("tex", d)
+		fm.set_shader_parameter("nor", no)
+		fm.set_shader_parameter("rou", r)
+		fm.set_shader_parameter("bake_uv", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588) if jacket else Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900))
+		fm.set_shader_parameter("wear", _worn() * 0.65)
+		if jacket:
+			fm.set_shader_parameter("own_k", 0.0)
+			fm.set_shader_parameter("fold_k", 1.0)
+			fm.set_shader_parameter("fold_tension", _fold_tension)
+			_fold_materials.append(fm)
+		else:
+			fm.set_shader_parameter("flex", 0.35)
+			fm.set_shader_parameter("reach", 2.4)
+		return
 	var bakes: Dictionary = ACTIVE_GARMENT_BAKES_F if look.sex == "f" else ACTIVE_GARMENT_BAKES
 	var key := "%s:%s" % [n, kind]
 	if kind == "brocade" and n in ["caftan", "caftan_skirt"] and str(look.get("nation", "")) != "ottoman": key += ":plain"
@@ -544,6 +565,42 @@ func apply_shape() -> void:
 	scale = Vector3(lerpf(1.0, float(look.height), 0.75) * float(look.get("frame", 1.0)), float(look.height), lerpf(1.0, float(look.height), 0.75) * float(look.get("frame", 1.0)))
 	if get_child_count() > 0 and get_child(0) is Node3D: (get_child(0) as Node3D).position.y = 0.055 if str(look.shoes) == "geta" else 0.0   # 나막신 굽만큼 선다
 
+## Exact concept-backed male merchant alternative. New mesh resources are shared;
+## the skinned instances keep their original skeleton path, skin and morph names.
+const MERCHANT_BAKE_PARTS := {"merchant_jacket": "doublet", "merchant_peplum_skirt": "coat_skirt", "merchant_buttons": "buttons", "merchant_belt": "belt", "merchant_buckle": "buckle", "merchant_pouch": "pouch"}
+func _ensure_merchant_bake() -> bool:
+	if look.sex != "m" or look.outfit != "merchant": return false
+	if parts.has("merchant_jacket"): return true
+	const KEY := "merchant_concept_meshes_m"
+	if not _res.has(KEY):
+		var packed := load(DIR + "merchant_concept_m.glb") as PackedScene
+		if packed == null: return false
+		var candidate := packed.instantiate()
+		var meshes := {}
+		for k in MERCHANT_BAKE_PARTS:
+			var m := candidate.find_child(k, true, false) as MeshInstance3D
+			if m != null: meshes[k] = m.mesh
+		candidate.free()
+		if meshes.size() != MERCHANT_BAKE_PARTS.size(): return false
+		_res[KEY] = meshes
+	var meshes: Dictionary = _res[KEY]
+	# Check all source slots before creating anything; no partial wardrobe.
+	for k in MERCHANT_BAKE_PARTS:
+		var source := parts.get(MERCHANT_BAKE_PARTS[k]) as MeshInstance3D
+		var mesh := meshes.get(k) as ArrayMesh
+		if source == null or mesh == null or source.get_blend_shape_count() != mesh.get_blend_shape_count(): return false
+		for i in source.get_blend_shape_count():
+			if source.mesh.get_blend_shape_name(i) != mesh.get_blend_shape_name(i): return false
+	for k in MERCHANT_BAKE_PARTS:
+		var source: MeshInstance3D = parts[MERCHANT_BAKE_PARTS[k]]
+		var garment := source.duplicate() as MeshInstance3D
+		garment.name = k
+		garment.mesh = meshes[k]
+		source.get_parent().add_child(garment)
+		parts[k] = garment
+	return true
+
+
 ## 지금 look 을 몸에 반영
 func apply() -> void:
 	_fold_materials.clear()
@@ -553,12 +610,29 @@ func apply() -> void:
 	_gone = false
 	var sx: String = look.sex
 	var w := _weights()
+	var merchant_baked := _ensure_merchant_bake()
 	apply_shape()
 	for n in parts:
 		var mi: MeshInstance3D = parts[n]
 		mi.visible = n in ["body", "eyes", "lashes"] or n == ("brow" if int(look.get("brows", 0)) == 0 else "brow%d" % (int(look.brows) + 1)) or n == "hair_" + str(look.hair) or n == "beard_" + str(look.beard) or not SHOES.has(look.shoes) and n == ("shoes_low" if CLOTH[look.outfit].has("wide") or CLOTH[look.outfit].has("balloon") else str(look.shoes).replace("fold", "tall"))   # 통바지엔 낮은 신
 	var on := {}
 	on.merge(CLOTH[look.outfit])
+	if merchant_baked:
+		for old in ["doublet", "coat", "coat_trim", "coat_skirt", "belt", "buckle", "pouch"]: on.erase(old)
+		# Use the actual new concept albedo, not the old red/black tint.
+		var concept_tint := Color.WHITE
+		if look.dye.has("coat"):
+			var selected: Color = look.dye["coat"]
+			var hi := maxf(maxf(selected.r, selected.g), maxf(selected.b, 0.01))
+			concept_tint = Color.WHITE.lerp(Color(selected.r / hi, selected.g / hi, selected.b / hi), 0.55)
+		on["merchant_jacket"] = ["satin", concept_tint, 6.0]
+		on["merchant_peplum_skirt"] = ["velvet", concept_tint, 0.6]
+		on["doublet_in"] = ["satin", Color(0.065, 0.075, 0.11), 6.0]
+		on["merchant_buttons"] = "brass"
+		on["merchant_belt"] = CLOTH.merchant.belt
+		on["merchant_buckle"] = CLOTH.merchant.buckle
+		on["merchant_pouch"] = CLOTH.merchant.pouch
+		on["collar"] = ACC.collar
 	on.merge(HATS[look.hat])
 	for k in look.acc:
 		on[k] = ACC[k]
@@ -1580,3 +1654,4 @@ func _pose(g: Node3D, k: String, slot: int) -> void:
 		g.position = mid - hand + ax * 0.045
 	if arch:   # 시위가 몸 쪽으로 오게
 		g.basis = Basis(ax * -1.0, up, (ax * -1.0).cross(up)).orthonormalized()
+

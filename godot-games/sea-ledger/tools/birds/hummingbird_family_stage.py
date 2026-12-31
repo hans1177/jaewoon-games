@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Existing native-job wrapper for source-pinned hummingbird family, never activation."""
-import argparse,hashlib,json,shutil,subprocess,sys
+import argparse,hashlib,json,math,shutil,subprocess,sys
 from pathlib import Path
 GAME=Path(__file__).resolve().parents[2];ROOT=GAME.parents[1]
 sys.path.insert(0,str(GAME/"tools"))
@@ -8,7 +8,7 @@ import vibe_native_job as native
 from fish import flat_ray_stage as shared
 PROFILE_PATH="tools/birds/hummingbird_family_profiles.json"
 GENERATOR="tools/birds/hummingbird_family_source.py"
-PROBE="tools/birds/compact_galliform_motion_probe.gd" # shared source-independent bone/clip metric
+PROBE="tools/birds/hummingbird_motion_probe.gd" # exact miniature source-bound span; shared probe unchanged
 PROFILES=json.loads((GAME/PROFILE_PATH).read_text())["profiles"]
 SUPPORTED=frozenset(PROFILES)
 def asset_key(species):return PROFILES[species]["card"]
@@ -53,10 +53,31 @@ def identity(job,jobpath,source_commit):
   pp=GAME/rel
   if pp.exists() or shared.git("ls-tree",source_commit,"--",pp.relative_to(ROOT).as_posix()):raise ValueError("existing model preserved")
  return {"recipe_family":"hummingbird_source","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"profile_sha256":files[PROFILE_PATH]["sha256"],"implementation":files[GENERATOR]["sha256"],"recipe_sources":files,"target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}
-def native_check(exe,stage,model,lod,joints):
+def independent_source_calibration(ref,s):
+ from birds import hummingbird_family_source as producer
+ p=PROFILES[s]
+ return producer.source_span_calibration(producer.shared.views(ref,p),p)
+
+def native_measurement_ok(metrics,calibration,profile_sha,candidate_sha,joints):
+ if not isinstance(metrics,dict):return False
+ expected_l=calibration["wings"]["L"]["lateral_span_m"];expected_r=calibration["wings"]["R"]["lateral_span_m"];tol=calibration["tolerance_m"]
+ def same(a,b):return isinstance(a,(int,float)) and math.isfinite(a) and math.isclose(a,b,rel_tol=1e-9,abs_tol=1e-12)
+ rows=metrics.get("rows",[]);clips={"Idle","Walk","Run","Peck","Alert","Fly_Takeoff","Fly_Flap","Fly_Glide","Fly_Land","Flee_Start"}
+ return (metrics.get("engine")=="4.3-stable (official)" and metrics.get("engine_hash")=="77dcf97d82cbfe4e4615475fa52ca03da645dbd8"
+  and metrics.get("candidate_sha256")==candidate_sha and metrics.get("source_sha256")==calibration["source_sha256"] and metrics.get("profile_sha256")==profile_sha
+  and metrics.get("bones")==joints and metrics.get("failures")==0 and metrics.get("source_span_pass") is True
+  and isinstance(rows,list) and len(rows)==10 and {x.get("clip") for x in rows}==clips and all(x.get("pass") is True for x in rows)
+  and same(metrics.get("left_expected_m"),expected_l) and same(metrics.get("right_expected_m"),expected_r) and same(metrics.get("source_tolerance_m"),tol)
+  and isinstance(metrics.get("left_measured_m"),(int,float)) and isinstance(metrics.get("right_measured_m"),(int,float))
+  and abs(metrics["left_measured_m"]-expected_l)<=tol and abs(metrics["right_measured_m"]-expected_r)<=tol)
+
+def native_check(exe,stage,model,lod,joints,calibration,profile_sha,candidate_sha):
  if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE","native_render_verified":False}
+ if sha(model)!=candidate_sha:raise ValueError("exact miniature candidate identity changed")
  log=stage/("native_motion_"+lod+".log")
- try:r=subprocess.run([str(exe),"--headless","--path",str(stage),"--script",str(GAME/PROBE),"--",str(model)],capture_output=True,text=True,timeout=70)
+ args=[str(exe),"--headless","--path",str(stage),"--script",str(GAME/PROBE),"--",str(model),candidate_sha,calibration["source_sha256"],profile_sha,
+       format(calibration["wings"]["L"]["lateral_span_m"],".17g"),format(calibration["wings"]["R"]["lateral_span_m"],".17g"),format(calibration["tolerance_m"],".17g")]
+ try:r=subprocess.run(args,capture_output=True,text=True,timeout=70)
  except subprocess.SubprocessError as e:return {"status":"HOLD_NATIVE_MOTION_ERROR","reason":str(e)[:200],"native_render_verified":False}
  log.write_text(r.stdout+"\n"+r.stderr)
  rows=[]
@@ -64,39 +85,41 @@ def native_check(exe,stage,model,lod,joints):
   if line.startswith("{"):
    try:rows.append(json.loads(line))
    except ValueError:pass
- good=(r.returncode==0 and len(rows)==1 and rows[0].get("failures")==0 and rows[0].get("bones")==joints and len(rows[0].get("rows",[]))==10 and all(x.get("pass") is True for x in rows[0]["rows"]))
- errs=[x for x in r.stderr.splitlines() if "ERROR:" in x or "WARNING:" in x]
  metrics=rows[0] if len(rows)==1 else None
- # The shared probe assumes >=.20m deployed span. Keep the HOLD rather than
- # enlarge a source-sized miniature bird or silently waive the existing gate.
- scale_hold=(isinstance(metrics,dict) and metrics.get("failures")==1 and all(x.get("pass") is True for x in metrics.get("rows",[])) and len(metrics.get("rows",[]))==10 and isinstance(metrics.get("deployed_wing_span_m"),(int,float)) and 0<metrics["deployed_wing_span_m"]<.20)
- return {"status":"NATIVE43_TECHNICAL_MOTION_PASS" if good and not errs else "HOLD_NATIVE_MOTION","reason":"MINIATURE_SPAN_UNDER_GENERIC_PROBE_THRESHOLD; shared gate unchanged" if scale_hold else "NATIVE43_RESULT_REVIEW","artifact":log.name,"sha256":sha(log),"metrics":metrics,"native_render_verified":False}
+ errs=[x for x in r.stderr.splitlines() if "ERROR:" in x or "WARNING:" in x]
+ good=r.returncode==0 and not errs and native_measurement_ok(metrics,calibration,profile_sha,candidate_sha,joints)
+ return {"status":"NATIVE43_TECHNICAL_MOTION_PASS" if good else "HOLD_NATIVE_MOTION","artifact":log.name,"sha256":sha(log),"metrics":metrics,"native_render_verified":False}
 def produce(ref,stage,s):
  from birds import hummingbird_family_source as producer
  stage.mkdir(exist_ok=False);(stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated hummingbird source family"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
- exe=native.turkey_target43();rows=[]
+ exe=native.turkey_target43();rows=[];calibration=independent_source_calibration(ref,s);psha=sha(GAME/PROFILE_PATH)
  for lod in ("pc","mobile"):
   r=producer.produce(ref,GAME/PROFILE_PATH,s,stage/lod,lod);path=stage/lod/r["file"];m=native.check_bird_file(path,r["sha256"],lod)
-  if m["measured_issues"] or m["joints"]!=39 or len(m["clips"])!=10:raise ValueError("hummingbird candidate measured issues")
-  rows.append({"lod":lod,"candidate":lod+"/"+r["file"],"sha256":r["sha256"],"receipt":lod+"/receipt.json","receipt_sha256":sha(stage/lod/"receipt.json"),"native":native_check(exe,stage,path,lod,m["joints"])})
- manifest={"schema":"sea-ledger-hummingbird-stage-v1","species":s,"source_sha256":sha(ref),"profile_sha256":sha(GAME/PROFILE_PATH),"native_runner_sha256":native.TURKEY_TARGET43_SHA if exe else None,"rows":rows,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False,"retry_same_identity":False,"reason":"SOURCE_CREATIVE_INFERENCE; miniature span and display-slowed wing motion, concealed joints, projected underside, wing gaps and actual native visuals not approved"}
+  if m["measured_issues"] or m["joints"]!=39 or len(m["clips"])!=10 or r.get("source_wing_calibration")!=calibration or r.get("profile_sha256")!=psha:raise ValueError("hummingbird candidate measured issues or calibrated source mismatch")
+  rows.append({"lod":lod,"candidate":lod+"/"+r["file"],"sha256":r["sha256"],"receipt":lod+"/receipt.json","receipt_sha256":sha(stage/lod/"receipt.json"),"native":native_check(exe,stage,path,lod,m["joints"],calibration,psha,r["sha256"])})
+ manifest={"schema":"sea-ledger-hummingbird-stage-v1","species":s,"source_sha256":sha(ref),"profile_sha256":psha,"source_wing_calibration":calibration,"native_runner_sha256":native.TURKEY_TARGET43_SHA if exe else None,"rows":rows,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False,"retry_same_identity":False,"reason":"SOURCE_CREATIVE_INFERENCE; miniature span and display-slowed wing motion, concealed joints, projected underside, wing gaps and actual native visuals not approved"}
  (stage/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 def run(job,jobpath,out,report,key,timeout):
  ref=native.validate_reference(job,jobpath);copy=out/"original_reference.png";shutil.copyfile(ref,copy)
  if sha(copy)!=key["reference_sha256"]:raise ValueError("source changed")
  stage=out/"hummingbird_family_stage";code=native.call(Path(__file__),["--produce","--reference",copy,"--output",stage,"--species",job["species"]],out,timeout,report)
  if code:report.update(status="HOLD",reason="hummingbird source attempt refused; correction identity required",retry_same_identity=False);return
- manifest=stage/"manifest.json";m=native.read_json(manifest)
+ manifest=stage/"manifest.json";m=native.read_json(manifest);calibration=independent_source_calibration(ref,job["species"])
  if (m.get("schema")!="sea-ledger-hummingbird-stage-v1" or m.get("species")!=job["species"] or m.get("source_sha256")!=key["reference_sha256"] or m.get("profile_sha256")!=key["profile_sha256"]
-  or m.get("native_runner_sha256")!=key["target_43_sha256"] or sorted(r["lod"] for r in m["rows"])!=["mobile","pc"]
+  or m.get("source_wing_calibration")!=calibration or m.get("native_runner_sha256")!=key["target_43_sha256"] or sorted(r["lod"] for r in m["rows"])!=["mobile","pc"]
   or any(m.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):
   raise ValueError("exact hummingbird stage identity mismatch")
  outputs=[]
  for r in m["rows"]:
   path=native.within(stage,r["candidate"]);receipt=native.within(stage,r["receipt"])
-  if sha(receipt)!=r["receipt_sha256"]:raise ValueError("seabird receipt changed")
+  if sha(receipt)!=r["receipt_sha256"]:raise ValueError("hummingbird receipt changed")
   measured=native.check_bird_file(path,r["sha256"],r["lod"])
-  if measured["measured_issues"]:raise ValueError("hummingbird static measurement changed")
+  pr=native.read_json(receipt);motion=r.get("native",{})
+  if measured["measured_issues"] or pr.get("source_wing_calibration")!=calibration or pr.get("source_sha256")!=key["reference_sha256"] or pr.get("profile_sha256")!=key["profile_sha256"] or pr.get("sha256")!=r["sha256"]:raise ValueError("hummingbird calibrated identity changed")
+  if motion.get("status")=="NATIVE43_TECHNICAL_MOTION_PASS":
+   log=native.within(stage,motion["artifact"])
+   raw=log.read_text();rows=[json.loads(line) for line in raw.splitlines() if line.startswith("{")]
+   if sha(log)!=motion["sha256"] or len(rows)!=1 or rows[0]!=motion.get("metrics") or any("ERROR:" in x or "WARNING:" in x for x in raw.splitlines()) or not native_measurement_ok(rows[0],calibration,key["profile_sha256"],r["sha256"],measured["joints"]):raise ValueError("hummingbird native proof mismatch")
   outputs.append({**measured,"lod":r["lod"],"candidate":path.relative_to(out).as_posix(),"attempts":1})
  report.update(status="REVIEW_HOLD",recipe_family="hummingbird_source",reference_sha256=key["reference_sha256"],reference_views_declared=["side","front","dorsal"],reference_views_verified=[],source_semantics_verified=False,outputs=outputs,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=sha(manifest),reason=m["reason"],retry_same_identity=False,visual_approval=False,native_render_verified=False,production_activation=False)
 if __name__=="__main__":

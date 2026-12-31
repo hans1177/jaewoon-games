@@ -149,7 +149,6 @@
       ],
       "tail_thickness_m": 0.003,
       "front_wing_root_lateral_px": 70,
-      "folded_chord_ratio": 0.79,
       "dorsal_wings": {
         "L": {
           "anchor": [
@@ -261,7 +260,8 @@
             683
           ]
         }
-      }
+      },
+      "folded_scale_policy": "uniform_source_mask_reversible"
     }
   }
 }
