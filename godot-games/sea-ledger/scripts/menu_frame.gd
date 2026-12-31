@@ -17,6 +17,8 @@ var book: PanelContainer         # 고르는 목록(양피지)
 var mid: Control
 var right: PanelContainer
 var info: VBoxContainer          # 오른쪽 내용
+var info_scroll: ScrollContainer
+var info_col: VBoxContainer
 var acts: VBoxContainer          # 오른쪽 아래 단추
 var now_cat := ""
 var nar := false                 # 전화기: 같은 배치를 작게(가운데 장면은 오른쪽 판 안으로)
@@ -101,26 +103,27 @@ func _ready() -> void:
 	rs.set_corner_radius_all(8)
 	rs.set_content_margin_all(9 if nar else 16)
 	right.add_theme_stylebox_override("panel", rs)
-	if nar:
-		shade = ColorRect.new()
-		shade.color = Color(0.03, 0.018, 0.01, 0.74)
-		shade.visible = false
-		shade.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: show_pop(false))
-		add_child(shade)
-		right.visible = false
+	shade = ColorRect.new()
+	shade.color = Color(0.03, 0.018, 0.01, 0.74)
+	shade.visible = false
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: show_pop(false))
+	add_child(shade)
+	right.visible = not nar
 	add_child(right)
-	if nar:
-		x_btn = UISkin.button("", "paper", Vector2(56, 44))
-		UISkin.menu_button_skin(x_btn, "paper", 7, 4)
-		x_btn.icon = UISkin.icon("close")
-		x_btn.expand_icon = true
-		x_btn.visible = false
-		x_btn.pressed.connect(func(): show_pop(false))
-		add_child(x_btn)
+	x_btn = UISkin.button("", "paper", Vector2(56, 44))
+	UISkin.menu_button_skin(x_btn, "paper", 7, 4)
+	x_btn.icon = UISkin.icon("close")
+	x_btn.expand_icon = true
+	x_btn.visible = false
+	x_btn.pressed.connect(func(): show_pop(false))
+	add_child(x_btn)
 	var rv := VBoxContainer.new()
+	info_col = rv
 	rv.add_theme_constant_override("separation", 8)
 	right.add_child(rv)
 	var sc := ScrollContainer.new()
+	info_scroll = sc
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(sc)
@@ -169,15 +172,16 @@ func place_all() -> void:
 		subs.position = Vector2(r + 8, top_h)
 		book.position = Vector2(r + 8, top_h + sub_h)
 		book.size = Vector2(lw0, H - (top_h + 6 + sub_h))
-		var pw := minf(620.0 * touch, W - 24.0 * touch) if product_pop else minf(520.0 * touch, W * 0.78)
-		var ph := minf(340.0 * touch, H - 20.0 * touch) if product_pop else minf(330.0 * touch, H - 34.0 * touch)
+		var pw := minf(520.0 * touch, W * 0.78)
+		var ph := minf(330.0 * touch, H - 34.0 * touch)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
 		right.size = Vector2(pw, ph)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		x_btn.position = right.position + (Vector2(pw - 62 * touch, 6 * touch) if product_pop else Vector2(pw - 44 * touch, -12 * touch))
+		x_btn.position = right.position + Vector2(pw - 44 * touch, -12 * touch)
 		x_btn.size = Vector2(56, 44) * touch
 		mid.visible = false
 		mid.size = Vector2(120, 120)
+		if product_pop: _place_product_popup(W, H)
 		return
 	var rw := 106.0
 	top.position = Vector2.ZERO
@@ -189,7 +193,7 @@ func place_all() -> void:
 	rp.position = Vector2(0, 66)
 	rp.size = Vector2(rw, H - 66)
 	var x := rw + 18
-	var lw := list_w(W)
+	var lw := W - x - 12.0 if now_cat == "trade" else list_w(W)
 	var iw := clampf((W - rw) * 0.30, 362.0, 450.0)
 	subs.position = Vector2(x, 78)
 	book.position = Vector2(x, 116)
@@ -198,19 +202,53 @@ func place_all() -> void:
 	right.size = Vector2(iw, H - 82 - 16)
 	mid.position = Vector2(x + lw + 12, 82)
 	mid.size = Vector2(maxf(40.0, right.position.x - mid.position.x - 12), H - 82 - 16)
+	mid.visible = now_cat != "trade"
+	right.visible = now_cat != "trade" or product_pop
+	if product_pop: _place_product_popup(W, H)
+
+func _place_product_popup(W: float, H: float) -> void:
+	var touch := UISkin.menu_touch_ratio()
+	var pw := minf(W - 20.0 * touch, maxf(1100.0 * touch, W * 0.88))
+	var ph := H - 20.0 * touch
+	right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
+	right.size = Vector2(pw, ph)
+	x_btn.size = Vector2(56, 44) * touch
+	x_btn.position = right.position + Vector2(pw - 62.0 * touch, 6.0 * touch)
 
 func set_product_popup(on: bool) -> void:
-	if not nar or product_pop == on: return
+	if product_pop == on: return
 	product_pop = on
+	if on:
+		# Only product detail is not a scrolling page. Preserve the original
+		# shared ScrollContainer and its ordinary generic pager for other tabs.
+		for c in info_scroll.get_children(true):
+			if c.get_script() == load("res://scripts/flip.gd"):
+				c.hide()
+				c.goal = -1.0
+				if is_instance_valid(c.tail): c.tail.custom_minimum_size.y = 0.0
+		info_scroll.scroll_vertical = 0
+		info.reparent(info_col, false)
+		info_col.move_child(info, 0)
+		info_scroll.hide()
+		info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	else:
+		info.reparent(info_scroll, false)
+		info_scroll.show()
+		info.size_flags_vertical = Control.SIZE_FILL
+		for c in info_scroll.get_children(true):
+			if c.get_script() == load("res://scripts/flip.gd"): c.seen = Vector2.ZERO
 	place_all()
 
 
 func show_pop(on: bool) -> void:
-	if not nar or on == pop and right.visible == on: return
+	if not nar and not product_pop and not pop: return
+	if on == pop and shade.visible == on: return
 	pop = on
-	for c in [shade, right, x_btn]:
-		c.visible = on
-		if on: move_child(c, -1)
+	shade.visible = on
+	right.visible = on if nar or now_cat == "trade" else true
+	x_btn.visible = on
+	if on:
+		for c in [shade, right, x_btn]: move_child(c, -1)
 	if on:
 		right.pivot_offset = right.size * 0.5
 		right.scale = Vector2.ONE * 0.90
@@ -237,7 +275,7 @@ func toast(s: String) -> void:   # 팝업이 닫힌 뒤의 짧은 알림
 	tw.tween_property(p, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(p.queue_free)
 
-func list_width() -> float: return list_w(size.x) - (22.0 if nar else 40.0)
+func list_width() -> float: return (book.size.x if not nar and now_cat == "trade" else list_w(size.x)) - (22.0 if nar else 40.0)
 static func list_w(W: float) -> float: return W - UISkin.menu_rail_width() - 16.0 if UISkin.small() else clampf((W - 106.0) * 0.385, 420.0, 640.0)
 
 func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
@@ -278,8 +316,9 @@ var unread := false
 
 func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름표, 글, 새 소식 수]…]
 	var resize_sub := nar and ((now_cat in ["trade", "ship", "port"]) != (id in ["trade", "ship", "port"]))
+	var resize_trade := not nar and ((now_cat == "trade") != (id == "trade"))
 	now_cat = id
-	if resize_sub: place_all()
+	if resize_sub or resize_trade: place_all()
 	for b in cat_btn.values(): b.queue_redraw()
 	for c in CATS:
 		if c[0] == id: bg.texture = UISkin.tex(c[3])

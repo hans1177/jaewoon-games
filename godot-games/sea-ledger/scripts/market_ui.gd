@@ -172,6 +172,12 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	fr.book.get_node("Page").move_child(scroll, 0)
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	fr.turn.connect(_turn)
+	fr.popped_off.connect(func():
+		if tab == "goods" and fr.product_pop:
+			sel_gid = ""
+			fr.clear_side()
+			msg.show()
+			refresh.call_deferred())
 	msg.get_parent().remove_child(msg)
 	fr.acts.get_parent().add_child(msg)
 	fr.acts.get_parent().move_child(msg, 1)
@@ -242,6 +248,7 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	fr.place.text = GameState.nation_name(GameState.nation_id) + " · " + GameState.port_name(port_id)
 	_layout_global_header()
 	if tab == "goods": return
+	msg.show()
 	fr.clear_side()
 	if items.is_empty(): return
 	var it: Dictionary = items[0]
@@ -1781,9 +1788,12 @@ func _goods_tab() -> void:
 	list.add_child(grid)
 	for row in goods:
 		grid.add_child(_tile(str(row[0]), str(row[1])))
-	if fr:   # 넓은 화면: 고른 상품이 늘 가운데와 오른쪽에 펼쳐져 있다
-		if sel_gid == "": sel_gid = str(goods[0][0])
-		_goods_side(sel_gid, _tag_of(goods, sel_gid))
+	if fr:
+		if sel_gid != "": _goods_side(sel_gid, _tag_of(goods, sel_gid))
+		else:
+			if fr.product_pop and fr.pop: fr.show_pop(false)
+			fr.clear_side()
+			msg.show()
 	elif sel_gid != "":
 		_popup(sel_gid, _tag_of(goods, sel_gid))
 
@@ -1904,26 +1914,15 @@ func _popup(gid: String, tag: String) -> void:
 
 func _goods_side(gid: String, tag: String) -> void:
 	fr.clear_side()
-	if _narrow():
-		_quick(gid, tag)
-		return
-	var mv = load("res://scripts/model_view.gd").new()
-	var k := int(clampf(fr.mid.size.x * 0.96, 180.0, 380.0))
-	fr._glow(Rect2(Vector2.ZERO, fr.mid.size))
-	if mv.show_model(GoodIcon.model_path(gid), k):
-		mv.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
-		mv.size = Vector2(k, k)
-		fr.mid.add_child(mv)
-	else:
-		mv.free()
-		var t: TextureRect = fr._pic(GoodIcon.texture_hd(gid, port_id, false), TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
-		t.position = Vector2((fr.mid.size.x - k) * 0.5, fr.mid.size.y * 0.42 - k * 0.5)
-		t.size = Vector2(k, k)
-		fr.mid.add_child(t)
-	_detail_into(fr.info, gid, tag, false)
+	# The explicit selection uses the same full-height product surface on
+	# phone and desktop; no narrow side-panel or nested pager is needed.
+	for c in fr.info.get_children():
+		if c.is_queued_for_deletion(): fr.info.remove_child(c)
+	_quick(gid, tag)
+	fr.show_pop(true)
 
-## Trade-only phone modal: dominant actual product art, compact purchase
-## details and fixed right-hand controls. Long descriptive text alone scrolls.
+## Product detail is one screen. The art itself opens the existing exact
+## linked encyclopedia; long reading belongs there, not in trade controls.
 func _quick(gid: String, tag: String) -> void:
 	var GS = GameState
 	var touch := UISkin.menu_touch_ratio()
@@ -1937,6 +1936,7 @@ func _quick(gid: String, tag: String) -> void:
 	var max_n := maxi(1, maxi(max_buy, have))
 	qty = clampi(qty, 1, max_n)
 	fr.set_product_popup(true)
+	msg.hide()
 	var box: VBoxContainer = fr.info
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 0)
@@ -1956,16 +1956,22 @@ func _quick(gid: String, tag: String) -> void:
 	art_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	art_box.clip_contents = true
 	row.add_child(art_box)
-	var art := TextureRect.new()
+	var art := TextureButton.new()
 	art.name = "TradeProductArt"
 	var local_special: bool = (GS.port(port_id).get("produces", []) as Array).has(gid)
-	art.texture = GoodIcon.texture_hd(gid, port_id, local_special)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.texture_normal = GoodIcon.texture_hd(gid, port_id, local_special)
+	art.ignore_texture_size = true
+	art.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.focus_mode = Control.FOCUS_ALL
+	art.disabled = load("res://scripts/codex_ui.gd").trade_card_id(gid) == ""
+	art.tooltip_text = L.t("EQ_UNKNOWN") if art.disabled else L.t("CX_OPEN")
+	art.mouse_default_cursor_shape = Control.CURSOR_ARROW if art.disabled else Control.CURSOR_POINTING_HAND
+	art.pressed.connect(func(): _open_trade_codex(gid))
+	art.focus_entered.connect(func(): material.border_color = Color("a87524"))
+	art.focus_exited.connect(func(): material.border_color = UISkin.MENU_BRASS)
 	art_box.add_child(art)
 	var right := VBoxContainer.new()
 	right.name = "TradeProductActions"
@@ -2005,35 +2011,26 @@ func _quick(gid: String, tag: String) -> void:
 	held.name = "TradeProductHeld"
 	held.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(held)
-	var description := ScrollContainer.new()
+	var description := VBoxContainer.new()
 	description.name = "TradeProductDescription"
-	description.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	description.custom_minimum_size.y = 34.0 * touch
 	description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	description.add_theme_constant_override("separation", ceili(2.0 * touch))
 	right.add_child(description)
-	var copy := VBoxContainer.new()
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.add_theme_constant_override("separation", ceili(2.0 * touch))
-	description.add_child(copy)
 	if not lock.is_empty():
 		var lk := _label(L.t(lock[0], lock[1]), ceili(12.0 * touch), Color(0.55, 0.20, 0.10))
 		lk.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		copy.add_child(lk)
+		lk.max_lines_visible = 2
+		lk.tooltip_text = lk.text
+		description.add_child(lk)
 	var gi: Dictionary = GS.data.get("GoodsInfo", {}).get(gid, {})
 	if not gi.is_empty():
-		var paragraphs: Array[String] = []
-		for field in ["desc", "details", "context", "history"]:
-			var original := str(gi.get(field, ""))
-			var paragraph := _gi_text(original)
-			# The extra source paragraphs are Korean-only unless their exact
-			# translations exist; never mix unlocalized optional details into other locales.
-			if field != "desc" and L.lang != "ko" and paragraph == original: continue
-			if paragraph != "" and not paragraphs.has(paragraph): paragraphs.append(paragraph)
-		var dd := _label("\n\n".join(paragraphs), ceili(13.0 * touch), UISkin.MENU_INK)
+		var dd := _label(_gi_text(str(gi.get("desc", ""))), ceili(14.0 * touch), UISkin.MENU_INK)
+		dd.name = "TradeProductSummary"
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		copy.add_child(dd)
-	var codex_link := _trade_codex_button(gid, touch)
-	right.add_child(codex_link)
+		dd.max_lines_visible = 3
+		dd.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		dd.tooltip_text = dd.text
+		description.add_child(dd)
 	var q := HBoxContainer.new()
 	q.name = "TradeProductQuantity"
 	q.add_theme_constant_override("separation", ceili(2.0 * touch))
@@ -2089,21 +2086,22 @@ func _quick(gid: String, tag: String) -> void:
 	sell.size_flags_stretch_ratio = 1.2
 
 
-func _trade_codex_button(gid: String, touch: float) -> Button:
+func _open_trade_codex(gid: String) -> void:
+	if is_instance_valid(_trade_codex): return
 	var script = load("res://scripts/codex_ui.gd")
-	var btn := UISkin.button(L.t("CX_OPEN"), "paper", Vector2(0, 44.0 * touch))
-	btn.name = "TradeProductCodex"
-	btn.add_theme_font_size_override("font_size", ceili(13.0 * touch))
-	btn.disabled = script.trade_card_id(gid) == ""
-	if btn.disabled: btn.tooltip_text = L.t("EQ_UNKNOWN")
-	btn.pressed.connect(func():
-		if is_instance_valid(_trade_codex): return
-		var c = script.new()
-		_trade_codex = c
-		c.closed.connect(func(): _trade_codex = null)
-		add_child(c)
-		c.open_trade(gid))
-	return btn
+	if script.trade_card_id(gid) == "": return
+	var gi: Dictionary = GameState.data.get("GoodsInfo", {}).get(gid, {})
+	var sections: Array = []
+	for field in ["desc", "details", "context", "history"]:
+		var original := str(gi.get(field, ""))
+		var paragraph := _gi_text(original)
+		if field != "desc" and L.lang != "ko" and paragraph == original: continue
+		if paragraph != "" and not sections.has(paragraph): sections.append(paragraph)
+	var c = script.new()
+	_trade_codex = c
+	c.closed.connect(func(): _trade_codex = null)
+	add_child(c)
+	c.open_trade(gid, sections)
 
 func _trade_unit_price(label: String, value: String, touch: float) -> Control:
 	var panel := PanelContainer.new()
@@ -2364,7 +2362,6 @@ func _detail_into(box: VBoxContainer, gid: String, tag: String, nar: bool) -> vo
 		var dd := _label(_gi_text(str(gi.get("desc", ""))), 14 if nar else 17, INK)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dv.add_child(dd)
-		dv.add_child(_trade_codex_button(gid, UISkin.menu_touch_ratio()))
 		var np := 0
 		var nd := 0
 		for p_ in GS.data.get("Ports", {}).values():
@@ -2514,7 +2511,7 @@ func _act(err: String) -> void:
 		msg.text += "  " + L.t("PARTIAL", {"n": GameState.last_done})
 	for m in GameState.Saga.settle():
 		msg.text += ("\n" if msg.text != "" else "") + L.t(m[0], m[1])
-	if _narrow() and fr and err == "" and msg.text != "":
+	if fr and (fr.product_pop or (_narrow() and err == "")) and msg.text != "":
 		fr.toast(msg.text)
 		msg.text = ""
 	refresh()
