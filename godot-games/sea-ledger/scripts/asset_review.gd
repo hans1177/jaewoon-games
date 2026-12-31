@@ -866,6 +866,8 @@ func _select(id: String) -> void:
 		for node in view.holder.find_children("*", "AnimationPlayer", true, false):
 			var player := node as AnimationPlayer
 			player.stop()
+			# Optional private pose study for the exact registered gannet only.
+			preload("res://scripts/gannet_review_motion.gd").attach(player, str(row.path))
 			for clip in player.get_animation_list():
 				if clip == "RESET" or str(clip).ends_with("/RESET"): continue
 				var length := player.get_animation(clip).length
