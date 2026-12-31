@@ -208,6 +208,43 @@ static func _eagle_receipt_matches(evidence: Variant, revision: Dictionary) -> b
 
 
 # Exact cormorant motion-only review; never switches the live hunting or world model.
+# Exact source-backed closed mallard revision for inspection only.
+static func _wildduck_review_revision_path(doc: Dictionary, prior: Dictionary) -> String:
+	const SOURCE := "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636"
+	const OLD_MODEL := "a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc"
+	const OLD_PROOF := "7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf"
+	const MODEL := "c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8"
+	const MAKER := "f6f8728af122d17ebbc32d8e8f00bc3fb7568469"
+	const ASSET := "zoo_wildduck_review_closed_v1"
+	if prior.get("asset") != "zoo_wildduck_review" or prior.get("route") != "asset_only" or prior.get("status") != "ASSET_REGISTERED_REVIEW_HOLD": return ""
+	if prior.get("candidate_sha256") != OLD_MODEL or prior.get("registration_proof_sha256") != OLD_PROOF or prior.get("source_sha256") != SOURCE: return ""
+	if prior.get("visual_approval") != false or prior.get("production_activation") != false: return ""
+	var revisions: Variant = doc.get("review_revisions", {})
+	if not revisions is Dictionary: return ""
+	var row: Variant = revisions.get("zoo_wildduck", {})
+	if not row is Dictionary or row.get("revision") != "wildduck_closed_v1" or row.get("route") != "asset_only_wildduck_closed_revision" or row.get("asset") != ASSET or row.get("status") != "REVIEW_REVISION_REGISTERED_HOLD": return ""
+	if row.get("source_sha256") != SOURCE or row.get("maker_git_blob") != MAKER or row.get("candidate_sha256") != MODEL or row.get("prior_candidate_sha256") != OLD_MODEL or row.get("prior_registration_proof_sha256") != OLD_PROOF: return ""
+	if not valid_sha(row.get("registration_proof_sha256")) or not valid_sha(row.get("visual_bundle_sha256")) or row.get("visual_approval") != false or row.get("production_activation") != false: return ""
+	var path := "res://assets/vibe_review/" + ASSET + ".glb"
+	if not ResourceLoader.exists(path, "PackedScene"): return ""
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != MODEL: return ""
+	var receipt := "res://tools/registration_evidence/zoo_wildduck_revision_%s.json" % row.registration_proof_sha256
+	if FileAccess.file_exists(receipt):
+		if FileAccess.get_sha256(receipt) != row.registration_proof_sha256: return ""
+		var evidence: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+		if not evidence is Dictionary or evidence.get("schema") != "sea-ledger-native-knowledge-registration-v1" or evidence.get("production_activation") != false: return ""
+		var decision: Variant = evidence.get("decision", {})
+		var runtime: Variant = evidence.get("runtime_proof", {})
+		if not decision is Dictionary or not runtime is Dictionary or decision.get("id") != "zoo_wildduck" or decision.get("status") != "ASSET_TECHNICAL_IMPORT_CANDIDATE_READY": return ""
+		for k in ["revision","route","asset","source_sha256","maker_git_blob","candidate_sha256","prior_candidate_sha256","prior_registration_proof_sha256","visual_bundle_sha256","visual_approval","production_activation"]:
+			if decision.get(k) != row.get(k): return ""
+		var visual: Variant = decision.get("actual_visual", {})
+		if not visual is Dictionary or visual.get("native_renderer_capture") != true or visual.get("native_render_verified") != true or visual.get("visual_approval") != false or visual.get("production_activation") != false: return ""
+		if runtime.get("candidate_sha256") != MODEL or runtime.get("actual_godot_load") != true or runtime.get("asset_review_inactive") != true: return ""
+	elif OS.has_feature("editor") and FileAccess.file_exists(path): return ""
+	return path
+
+
 static func _cormorant_review_revision_path(doc: Dictionary, prior: Dictionary) -> String:
 	const PRIOR_MODEL := "04f194a75aa95da1e3505781523a0a12c3ed0170701a92b721c4fa18f501eb91"
 	const PRIOR_PROOF := "fdc96ee704f152963e5f7a97d42450c212a6e8b477efbdf3e124ec8f74a663a8"
@@ -333,6 +370,9 @@ static func catalog() -> Array[Dictionary]:
 				if not revision_path.is_empty(): path = revision_path
 			elif held and id == "zoo_cormorant":
 				var revision_path := _cormorant_review_revision_path(doc, row)
+				if not revision_path.is_empty(): path = revision_path
+			elif held and id == "zoo_wildduck":
+				var revision_path := _wildduck_review_revision_path(doc, row)
 				if not revision_path.is_empty(): path = revision_path
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
