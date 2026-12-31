@@ -1554,6 +1554,7 @@ func _open_captain_look() -> void:
 		GameState.saga["look"] = CL.pack(l)
 		GameState.save_game()
 		top.queue_free()
+		if is_instance_valid(market): market.refresh_home_look()
 		_snap_captain())
 	_look_room.closed.connect(top.queue_free)
 
