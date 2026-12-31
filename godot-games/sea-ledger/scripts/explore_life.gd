@@ -94,6 +94,7 @@ func _beast(id: String, at: Vector3, layers: int) -> Node3D:
 
 ## 새 구역: 앞쪽 풀밭에 그 땅의 짐승 떼를 풀어 둔다
 func stage(z: float) -> void:
+	if ex.tidal_flat: return
 	for h in herd:
 		if h.b.position.z > z + 2.0 or h.gone: h.b.queue_free()
 	herd = herd.filter(func(h): return not h.b.is_queued_for_deletion())
@@ -273,6 +274,7 @@ func _bolt(h: Dictionary) -> void:
 	b.move(3.0)
 
 func _far(d: float) -> void:   # 가끔 멀리서 큰 짐승이 숲 사이를 지나간다
+	if ex.tidal_flat: return
 	far_t -= d
 	if far_one == null:
 		if far_t > 0.0 or low: return

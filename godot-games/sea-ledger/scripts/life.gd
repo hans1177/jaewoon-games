@@ -84,6 +84,78 @@ static func schools(seed_n: int) -> Array:
 		out.append(2 + (x % 3))
 	return out
 
+# A bounded coastal observation on original, exact oyster-bearing sites.
+# Shellfish cargo is not in the existing Goods table; never substitute fish.
+const TIDAL_OYSTER_SITES := {"rouen":"dunkirk_flats", "rotterdam":"rotterdam_dike"}
+const TIDAL_CARD := "zoo_oyster"
+const TIDAL_CYCLE := 44.0
+const TIDAL_LOW := 16.0
+const TIDAL_SEARCH := 2.6
+
+const TIDAL_WORDS := {
+	"title":["갯벌 관찰", "Tidal-flat survey", "干潟の観察", "潮滩观察"],
+	"intro":["썰물에 굴의 흔적을 조사합니다.", "Observe oyster traces at low tide.", "干潮時にカキの痕跡を調べる。", "在游戏退潮阶段调查牡蛎。"],
+	"done":["기록 완료", "Recorded", "記録済み", "已记录"],
+	"low":["썰물", "Low tide", "干潮", "低潮"],
+	"rising":["밀물 시작", "Rising tide", "上げ潮", "涨潮"],
+	"high":["밀물", "High tide", "満潮", "高潮"],
+	"falling":["썰물 진행", "Falling tide", "下げ潮", "退潮"],
+	"near":["조사 지점으로 이동", "Approach shore", "観察地点へ移動", "前往观察点"],
+	"search":["굴 조사", "Observe oyster", "カキを観察", "观察牡蛎"],
+	"wait":["다음 썰물 대기", "Wait for low tide", "干潮を待つ", "等待低潮"],
+}
+static func tidal_word(key: String) -> String:
+	var at := ["ko", "en", "ja", "zh_CN"].find(L.lang)
+	return str(TIDAL_WORDS.get(key, [key,key,key,key])[at if at >= 0 else 1])
+
+static func tidal_site() -> Dictionary:
+	var id := str(TIDAL_OYSTER_SITES.get(GameState.port_id, ""))
+	if id == "": return {}
+	for site in preload("res://scripts/explore.gd").at(GameState.port_id):
+		if str(site.id) == id and (site.pool as Array).has(TIDAL_CARD): return site
+	return {}
+
+static func tidal_available() -> bool:
+	var site := tidal_site()
+	return not site.is_empty() and left_today("catch") > 0 and GameState.site_block(site).is_empty() and GameState.explore_left(site).has(TIDAL_CARD)
+
+static func tidal_start() -> Dictionary:
+	if not tidal_available(): return {}
+	var site := tidal_site()
+	var left: Array = GameState.explore_left(site)
+	var pick := (float(left.find(TIDAL_CARD)) + 0.5) / float(left.size())
+	# Keep original site, trial witness, prerequisites and selected candidate.
+	var run: Dictionary = GameState.explore_begin(site, func(): return pick)
+	if run.is_empty() or run.card != TIDAL_CARD or not _day_use("catch", int(data().fish.per_day)): return {}
+	run["tidal_oyster"] = true
+	run["tidal_depart_day"] = GameState.day
+	GameState.save_game()
+	return run
+
+static func tidal_phase(elapsed: float) -> Dictionary:
+	var t := fposmod(maxf(elapsed, 0.0), TIDAL_CYCLE)
+	var height := 0.0
+	var key := "low"
+	if t >= 36.0:
+		height = 1.0 - smoothstep(36.0, TIDAL_CYCLE, t)
+		key = "falling"
+	elif t >= 24.0:
+		height = 1.0
+		key = "high"
+	elif t >= TIDAL_LOW:
+		height = smoothstep(TIDAL_LOW, 24.0, t)
+		key = "rising"
+	return {"key":key, "height":height, "can_search":t + TIDAL_SEARCH <= TIDAL_LOW, "wait":maxf(0.0, TIDAL_LOW-t) if key == "low" else TIDAL_CYCLE-t}
+
+static func tidal_finish(run: Dictionary, started: float, elapsed: float, rng: Callable) -> Dictionary:
+	var site := tidal_site()
+	if run.get("tidal_oyster") != true or run.get("tidal_settled") == true or site.is_empty() or run.get("site") != site or run.get("card") != TIDAL_CARD or int(run.get("tidal_depart_day", -1)) != GameState.day:
+		return {}
+	if not tidal_phase(started).can_search or elapsed < started + TIDAL_SEARCH - 0.07 or elapsed > started + TIDAL_SEARCH + 1.0 or float(tidal_phase(elapsed).height) > 0.01: return {}
+	run["tidal_settled"] = true
+	return GameState.explore_finish(run, rng)
+
+
 static func fish_start(seed_n: int) -> Dictionary:
 	if not _day_use("catch", int(data().fish.per_day)):
 		return {}
