@@ -8,7 +8,8 @@ sys.path.insert(0,str(GAME/"tools"))
 import vibe_native_job as native
 try:from . import flat_ray_stage as shared
 except ImportError:import flat_ray_stage as shared
-from giant_clam_generator import produce as build,SOURCES,CLIPS
+SOURCES=("56fd2734abd2bca225f603eb31927d7165cc85b75a9b5c192b738d942914d0ba","c25ec960a48e82a3fbedadf790cce5cf7955ddd787c0cb54c6f5ec0c1eafcff9","8d60a71e6c2c9e1405ea04ba175458ee620e9aad1e3837e7fd2a8e1be4cde03b")
+CLIPS=("Idle","Open","Inspect_Open","Close","Alert_Close")
 SUPPORTED={"giant_clam"}
 FAMILY="giant_clam_three_source"
 SCHEMA="sea-ledger-giant-clam-three-source-candidate-v1"
@@ -69,6 +70,9 @@ def native_status(stage,proof):
  good=(proof["exit_code"]==0 and m.get("failures")==0 and (not errors or dummy) and m.get("bones")==3 and m.get("meshes")==4 and len(m.get("rows",[]))==5 and all(x.get("pass") is True for x in m["rows"]))
  return ("NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD" if dummy else "NATIVE43_TECHNICAL_MOTION_PASS") if good else "HOLD_NATIVE_MOTION"
 def produce(original,closed,rear,stage):
+ # Planning imports this adapter before native numeric deps are installed.
+ from giant_clam_generator import produce as build,SOURCES as actual_sources,CLIPS as actual_clips
+ if tuple(actual_sources)!=SOURCES or tuple(actual_clips)!=CLIPS:raise ValueError("clam generator/profile identity mismatch")
  stage.mkdir(exist_ok=False)
  (stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated three-source giant clam review"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  exe=shared.engine();rows=[]
