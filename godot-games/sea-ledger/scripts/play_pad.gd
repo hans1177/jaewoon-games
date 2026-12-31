@@ -1,6 +1,7 @@
 extends Control
 ## 사냥·조업 조작판(오너 2026-12-27 18:19·18:20): 휴대폰 = 왼손 조이스틱 + 오른손 단추(누른 채 끌면 미세 조준), 게임패드 = 스틱·방아쇠, 마우스·글쇠는 그대로.
 ## 마지막으로 쓴 기기에 맞춰 화면 단추와 안내 말이 바뀐다.
+const NetDial = preload("res://scripts/net_control_visual.gd")
 signal down(id: String)
 signal up(id: String)
 
@@ -178,9 +179,11 @@ func _draw() -> void:
 			_plate_key(q, c, r, f)
 			continue
 		var ip := "res://assets/ui/pad/%s.webp" % q.icon
-		var has := ResourceLoader.exists(ip)
+		var net_dial: Variant = q.get("net_dial")
+		var has := net_dial is Dictionary or ResourceLoader.exists(ip)
 		var fs := int((16 if r > 40 * k else 14) * maxf(k, 0.9))
-		if has: draw_texture_rect(_pic(ip), Rect2(c - Vector2(r, r) * 1.06, Vector2(r, r) * 2.12), false, Color(1.25, 1.2, 1.1) if held(q.id) else Color(1, 1, 1, 0.94))   # 그림에 황동 테가 함께 있다
+		if net_dial is Dictionary: NetDial.paint(self, c, r, net_dial)
+		elif has: draw_texture_rect(_pic(ip), Rect2(c - Vector2(r, r) * 1.06, Vector2(r, r) * 2.12), false, Color(1.25, 1.2, 1.1) if held(q.id) else Color(1, 1, 1, 0.94))   # 그림에 황동 테가 함께 있다
 		else:
 			draw_circle(c, r, Color(0.30, 0.20, 0.09, 0.80) if held(q.id) else Color(0.07, 0.05, 0.03, 0.52))
 			draw_arc(c, r, 0, TAU, 48, Color(brass, 0.95), 3.0, true)
