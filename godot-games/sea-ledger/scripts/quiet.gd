@@ -18,7 +18,10 @@ static func art_style() -> String:
 	return _art_style
 
 static func apply_art_style() -> void:
-	RenderingServer.global_shader_parameter_set("mare_visual_toon", 1.0 if art_style() == "cartoon" else 0.0)
+	var cartoon := art_style() == "cartoon"
+	RenderingServer.global_shader_parameter_set("mare_visual_toon", 1.0 if cartoon else 0.0)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree: tree.call_group("mare_toon_material_controller", "set_cartoon", cartoon)
 
 static func set_art_style(k: String) -> void:
 	if k not in ["cartoon", "realistic"]: return

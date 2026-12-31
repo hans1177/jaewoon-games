@@ -168,6 +168,9 @@ func _ready() -> void:
 			GameState.new_game("portugal")  # 촬영은 늘 새 게임 상태로
 	ports_data = _load_json("res://data/ports.json")
 	_read_quality()   # 도시를 짓기 전에 정해야 폰용 가벼운 도시가 된다
+	var material_style := load("res://scripts/mare_toon_materials.gd").new()
+	material_style.name = "MareToonMaterials"
+	add_child(material_style)
 	load("res://scripts/quiet.gd").apply_art_style()  # style saved independently of resolution
 	_build_environment()
 	_build_ocean()
