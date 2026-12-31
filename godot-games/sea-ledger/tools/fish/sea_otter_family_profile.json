@@ -1,0 +1,483 @@
+{
+  "schema": "sea-ledger-sea-otter-source-profile-v1",
+  "profile": {
+    "key": "pac_sea_otter",
+    "source_sha256": "08d52f25435b0d1536df12443348ff254b928edd6b7367edd1444ccd43e10460",
+    "source_git_blob": "5005c9e4e86c39acf40b19bff70cd6212d6c7247",
+    "source_bytes": 2167894,
+    "receipt_git_blob": "edc0b118d9a1b84756db0d75a3af570b2b8104e2",
+    "bounds": [
+      [
+        16,
+        42,
+        1235,
+        344
+      ],
+      [
+        19,
+        408,
+        1237,
+        777
+      ],
+      [
+        296,
+        813,
+        936,
+        1209
+      ]
+    ],
+    "component_pixels": [
+      203868,
+      238724,
+      143087
+    ],
+    "side0": 16,
+    "side_length": 1219,
+    "side_center": 160,
+    "top0": 19,
+    "top_length": 1218,
+    "top_center": 585,
+    "umax": 0.999,
+    "side_lower_occlusion": [
+      [
+        74,
+        310
+      ],
+      [
+        777,
+        1040
+      ]
+    ],
+    "top_occlusion": [
+      [
+        158,
+        324
+      ],
+      [
+        839,
+        988
+      ]
+    ],
+    "top_end": [
+      585,
+      592
+    ],
+    "fore": {
+      "root_u": 0.22,
+      "root_span": 0.065,
+      "tip_span": 0.15,
+      "root_y": -0.045,
+      "tip_y": -0.132,
+      "inset": 0.025,
+      "thickness": 0.01,
+      "left": [
+        [
+          240,
+          490
+        ],
+        [
+          218,
+          476
+        ],
+        [
+          191,
+          465
+        ],
+        [
+          173,
+          453
+        ],
+        [
+          164,
+          441
+        ],
+        [
+          164,
+          431
+        ],
+        [
+          161,
+          421
+        ],
+        [
+          165,
+          414
+        ],
+        [
+          174,
+          409
+        ],
+        [
+          189,
+          409
+        ],
+        [
+          205,
+          412
+        ],
+        [
+          220,
+          417
+        ],
+        [
+          240,
+          429
+        ],
+        [
+          261,
+          436
+        ],
+        [
+          283,
+          444
+        ],
+        [
+          300,
+          453
+        ],
+        [
+          318,
+          470
+        ],
+        [
+          325,
+          486
+        ],
+        [
+          313,
+          505
+        ],
+        [
+          290,
+          515
+        ],
+        [
+          266,
+          509
+        ]
+      ],
+      "right": [
+        [
+          242,
+          690
+        ],
+        [
+          216,
+          707
+        ],
+        [
+          191,
+          721
+        ],
+        [
+          177,
+          733
+        ],
+        [
+          169,
+          744
+        ],
+        [
+          169,
+          752
+        ],
+        [
+          167,
+          760
+        ],
+        [
+          173,
+          769
+        ],
+        [
+          184,
+          775
+        ],
+        [
+          195,
+          776
+        ],
+        [
+          211,
+          771
+        ],
+        [
+          229,
+          765
+        ],
+        [
+          249,
+          757
+        ],
+        [
+          275,
+          749
+        ],
+        [
+          294,
+          739
+        ],
+        [
+          313,
+          726
+        ],
+        [
+          323,
+          713
+        ],
+        [
+          315,
+          696
+        ],
+        [
+          293,
+          686
+        ],
+        [
+          271,
+          685
+        ]
+      ],
+      "right_root_inset_extra": 0.012
+    },
+    "hind": {
+      "root_u": 0.65,
+      "root_span": 0.07,
+      "tip_span": 0.145,
+      "root_y": -0.061,
+      "tip_y": -0.144,
+      "inset": 0.033,
+      "thickness": 0.013,
+      "left": [
+        [
+          784,
+          495
+        ],
+        [
+          809,
+          478
+        ],
+        [
+          838,
+          467
+        ],
+        [
+          861,
+          450
+        ],
+        [
+          887,
+          433
+        ],
+        [
+          908,
+          420
+        ],
+        [
+          928,
+          415
+        ],
+        [
+          941,
+          417
+        ],
+        [
+          948,
+          424
+        ],
+        [
+          951,
+          433
+        ],
+        [
+          957,
+          439
+        ],
+        [
+          962,
+          449
+        ],
+        [
+          970,
+          456
+        ],
+        [
+          976,
+          468
+        ],
+        [
+          975,
+          480
+        ],
+        [
+          973,
+          488
+        ],
+        [
+          973,
+          501
+        ],
+        [
+          964,
+          509
+        ],
+        [
+          948,
+          511
+        ],
+        [
+          928,
+          510
+        ],
+        [
+          905,
+          511
+        ],
+        [
+          883,
+          515
+        ],
+        [
+          864,
+          522
+        ],
+        [
+          839,
+          528
+        ],
+        [
+          815,
+          523
+        ],
+        [
+          791,
+          512
+        ]
+      ],
+      "right": [
+        [
+          783,
+          672
+        ],
+        [
+          809,
+          673
+        ],
+        [
+          835,
+          684
+        ],
+        [
+          858,
+          687
+        ],
+        [
+          881,
+          677
+        ],
+        [
+          906,
+          670
+        ],
+        [
+          928,
+          666
+        ],
+        [
+          949,
+          665
+        ],
+        [
+          965,
+          670
+        ],
+        [
+          974,
+          681
+        ],
+        [
+          980,
+          694
+        ],
+        [
+          978,
+          707
+        ],
+        [
+          971,
+          716
+        ],
+        [
+          977,
+          724
+        ],
+        [
+          974,
+          736
+        ],
+        [
+          966,
+          744
+        ],
+        [
+          957,
+          752
+        ],
+        [
+          943,
+          759
+        ],
+        [
+          929,
+          763
+        ],
+        [
+          911,
+          763
+        ],
+        [
+          896,
+          755
+        ],
+        [
+          875,
+          744
+        ],
+        [
+          853,
+          731
+        ],
+        [
+          831,
+          718
+        ],
+        [
+          806,
+          708
+        ],
+        [
+          785,
+          698
+        ]
+      ],
+      "right_root_inset_extra": 0.012
+    },
+    "face_projection": {
+      "center_x": 616,
+      "scale_x": 2167,
+      "side_anchor_y": 50,
+      "front_anchor_y": 866,
+      "scale_y": 1.59,
+      "bounds": [
+        470,
+        850,
+        760,
+        1120
+      ],
+      "fade_start": 0.02,
+      "fade_end": 0.13
+    },
+    "description": "Representative creative sea otter source: elongated separate axial tail, four paired paws with enlarged strongly webbed hind feet drawn in original. Fore paw and hind foot outlines separately traced; source proportions are illustrative, not verified scientific anatomy. Side/dorsal occluded contours, hidden underside and thickness inferred; front head appearance sampled from actual front panel. Supine roll/rest and hind-foot paddling are game animation interpretations, not ground locomotion or physical specimen measurements.",
+    "source_asset_key": "zoo_sea_otter"
+  }
+}
