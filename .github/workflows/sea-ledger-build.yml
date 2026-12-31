@@ -1013,6 +1013,46 @@ jobs:
           set -uo pipefail
           mkdir -p shots
           optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
+          # The two first-ever house views are an explicit owner request.
+          # The required APK is already published. Attempt only absent views,
+          # once each with a short bound, and publish each verified view now.
+          # This narrowly checks ownership, not pending successors; all other
+          # optional work still yields immediately to a verified successor.
+          house_priority_attempted=()
+          house_priority_deadline=$((SECONDS+90))
+          house_priority_call() {
+            local cap="$1"; shift
+            local remain=$((house_priority_deadline-SECONDS))
+            [ "$remain" -gt 0 ] || return 75
+            local limit=$((remain<cap?remain:cap))
+            timeout --kill-after=3s "${limit}s" "$@"
+          }
+          if grep -q '^func _shot_home(' "$PROJ/scripts/main.gd" &&
+              house_priority_call 15 python3 "$optional" --release-identity; then
+            if house_existing=$(house_priority_call 12 gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-latest" --jq '.assets[].name' 2>/dev/null); then
+              mkdir -p house_priority
+              for h in "house_exterior_ko --shot-ui=house_quest_exterior" "house_interior_ko --shot-ui=house_quest_interior"; do
+                read -r name route <<< "$h"
+                if grep -qx "${name}.png" <<< "$house_existing"; then continue; fi
+                house_priority_call 15 python3 "$optional" --release-identity || exit 0
+                house_priority_attempted+=("$name")
+                # The capture is optional: never fail/rebuild the already-published APK.
+                house_priority_call 40 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution 1280x720 -- --lang=ko --shot="$PWD/house_priority/$name.png" "$route" > "house_priority/$name.log" 2>&1 || true
+                if test -s "house_priority/$name.png" && grep -q "^HOUSE_CAPTURE_REAL ${route#--shot-ui=} " "house_priority/$name.log" && ! grep -Eq 'SCRIPT ERROR|Parse Error' "house_priority/$name.log"; then
+                  house_priority_call 15 python3 "$optional" --release-identity || exit 0
+                  # No --clobber: this exception can only add a missing image.
+                  if house_priority_call 15 gh release upload sea-ledger-latest --repo "$GITHUB_REPOSITORY" "house_priority/$name.png"; then
+                    grep '^HOUSE_CAPTURE_REAL ' "house_priority/$name.log" | tee -a "$GITHUB_STEP_SUMMARY"
+                  else
+                    echo "HOUSE_CAPTURE_UPLOAD_SKIPPED $name" >> "$GITHUB_STEP_SUMMARY"
+                  fi
+                else
+                  rm -f "house_priority/$name.png"
+                  echo "HOUSE_CAPTURE_NOT_READY $name" >> "$GITHUB_STEP_SUMMARY"
+                fi
+              done
+            fi
+          fi
           python3 "$optional" --write || exit 0
           deadline=$((SECONDS+900))
           # Existing optional renderer only: first house capture or actual
@@ -1036,6 +1076,9 @@ jobs:
             remaining=$((deadline-SECONDS)); [ "$remaining" -gt 0 ] || break
             limit=$((remaining<180?remaining:180))
             set -- $r
+            # A first-ever house image was already attempted in this exact run.
+            # Never rerender it during the ordinary optional matrix.
+            if [[ "$3" == house_* && " ${house_priority_attempted[*]} " == *" $3 "* ]]; then continue; fi
             if [[ "$3" == house_* ]]; then limit=$((limit<75?limit:75)); fi
             python3 "$optional" -- timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
             if [ "$3" = catalog_phone_ko ]; then grep -E '^ASSET_CATALOG_CAPTURE_(REAL|NOT_READY)' "shots/$3.log" || true; fi

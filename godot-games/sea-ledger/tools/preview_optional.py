@@ -39,6 +39,11 @@ def owns_release(getter,sha,number):
     return (re.findall(r'^바다의 장부\(Godot 4\) 자동 미리보기 빌드 · 소스 ([0-9a-f]{12})$',body,re.M)==[sha[:12]]
             and re.findall(r'^빌드 번호: ([0-9]+)$',body,re.M)==[str(number)])
 
+def owns_exact_release(getter,sha,number):
+    if not owns_release(getter,sha,number): return False
+    commit=getter('commits/sea-ledger-latest')
+    return isinstance(commit,dict) and commit.get('sha')==sha
+
 def successor(getter,run_id,number,sha):
     runs=getter('actions/workflows/sea-ledger-build.yml/runs?branch=main&per_page=12')
     if not isinstance(runs,dict) or not isinstance(runs.get('workflow_runs'),list):
@@ -101,10 +106,18 @@ def run_command(command):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--write',action='store_true',help='force immediate own-release and successor recheck')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--write',action='store_true',help='force immediate own-release and successor recheck')
+    mode.add_argument('--release-identity',action='store_true',help='only verify the published release belongs to this run (bounded first-missing-house capture)')
     p.add_argument('command',nargs=argparse.REMAINDER)
     a=p.parse_args()
     try:
+        if a.release_identity:
+            if a.command: p.error('--release-identity cannot run a command')
+            if not owns_exact_release(get,os.environ['GITHUB_SHA'],int(os.environ['GITHUB_RUN_NUMBER'])):
+                print('PREVIEW_OPTIONAL_RELEASE_IDENTITY_UNKNOWN_OR_CHANGED',flush=True)
+                return 75
+            return 0
         if a.command:
             return run_command(a.command[1:] if a.command[0]=='--' else a.command)
         return 0 if check(force=a.write) else 75
