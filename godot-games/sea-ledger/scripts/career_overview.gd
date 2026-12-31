@@ -50,7 +50,16 @@ const TXT := {
 	"trade_done":["완료: %s", "Done: %s", "完了: %s", "完成: %s"],
 	"trade_market":["교역소", "Market", "交易所", "交易所"],
 	"trade_route":["해도 → 항해", "Chart → voyage", "海図 → 航海", "海图 → 航海"],
-	"trade_lot_note":["새로 산 화물 수량·원가가 바뀌면 다시 구매하세요.", "If your new cargo changes, buy a fresh lot.", "新しく買った貨物が変わったら買い直してください。", "新购货物变化后，请重新购买一批。"]
+	"trade_lot_note":["새로 산 화물 수량·원가가 바뀌면 다시 구매하세요.", "If your new cargo changes, buy a fresh lot.", "新しく買った貨物が変わったら買い直してください。", "新购货物变化后，请重新购买一批。"],
+	"craft_start":["제작 체험 시작", "Start crafting", "制作体験を開始", "开始制作体验"],
+	"craft_intro":["공방 허가 → 실제 제작", "Workshop license → craft", "工房許可 → 制作", "工坊许可 → 制作"],
+	"craft_license":["공방 허가 절차 진행", "Obtain workshop license", "工房許可を取得", "取得工坊许可"],
+	"craft_visit":["허가받은 공방 방문", "Visit your workshop", "許可済み工房を訪問", "前往已许可的工坊"],
+	"craft_learn":["제작법 연구", "Learn a recipe", "制作法を研究", "研究制作方法"],
+	"craft_materials":["재료·비용 준비: %s", "Prepare inputs: %s", "材料・費用を準備: %s", "准备材料和费用: %s"],
+	"craft_make":["제작: %s", "Craft: %s", "制作: %s", "制作: %s"],
+	"craft_done":["완료: %s ×%d", "Done: %s ×%d", "完了: %s ×%d", "完成: %s ×%d"],
+	"craft_workshop":["생활 → 공방", "Life → Workshop", "生活 → 工房", "生活 → 工坊"]
 }
 signal closed
 signal codex_requested
@@ -63,6 +72,7 @@ var _codex: Button
 var _title: Label
 var research_start: Button
 var trade_start: Button
+var craft_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -155,7 +165,7 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	for b in [research_start, trade_start]:
+	for b in [research_start, trade_start, craft_start]:
 		if is_instance_valid(b):
 			b.custom_minimum_size.y = 44.0 * touch
 			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -207,6 +217,15 @@ func _card(id: String) -> void:
 			GameState.start_trade_trial()
 			refresh())
 		v.add_child(trade_start)
+	if id == "engineering_crafting":
+		craft_start = UISkin.button("", "gold", Vector2(0, 44))
+		craft_start.name = "CraftTrialStart"
+		UISkin.menu_button_skin(craft_start, "gold", 8, 4)
+		craft_start.icon = UISkin.icon("crate")
+		craft_start.pressed.connect(func():
+			GameState.start_crafting_trial()
+			refresh())
+		v.add_child(craft_start)
 	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -233,6 +252,7 @@ func refresh() -> void:
 		(c.status as Label).add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if recorded else Color(0.36, 0.30, 0.21))
 	_update_research_task()
 	_update_trade_task()
+	_update_craft_task()
 
 func _update_research_task() -> void:
 	var task := GameState.research_trial_task()
@@ -290,4 +310,30 @@ func _update_trade_task() -> void:
 			if not result.is_empty():
 				status.text = tr_(TXT.trade_done) % GameState.good_name(str(result.good))
 				route.text = GameState.port_name(str(result.buy_port)) + " → " + GameState.port_name(str(result.sell_port))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_craft_task() -> void:
+	var task := GameState.crafting_trial_task()
+	var c: Dictionary = cards["engineering_crafting"]
+	var status: Label = c.status
+	var route: Label = c.route
+	status.tooltip_text = ""
+	craft_start.text = tr_(TXT.craft_start)
+	craft_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle":
+			status.text = tr_(TXT.craft_intro)
+		"license", "visit", "learn", "materials", "make":
+			route.text = tr_(TXT.craft_workshop) + " · " + GameState.port_name(str(task.port))
+			match str(task.phase):
+				"license": status.text = tr_(TXT.craft_license)
+				"visit": status.text = tr_(TXT.craft_visit)
+				"learn": status.text = tr_(TXT.craft_learn)
+				"materials": status.text = tr_(TXT.craft_materials) % GameState.good_name(str(task.good))
+				"make": status.text = tr_(TXT.craft_make) % GameState.good_name(str(task.good))
+		"complete":
+			var result: Dictionary = task.result
+			if not result.is_empty():
+				status.text = tr_(TXT.craft_done) % [GameState.good_name(str(result.good)), int(result.quantity)]
+				route.text = GameState.port_name(str(result.port))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
