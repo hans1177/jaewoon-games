@@ -59,15 +59,62 @@ class Raptor(core.Bird):
   if clip=='Peck':qs['neck']=core.q((1,0,0),10*core.mathrig.pulse(t));qs['head']=core.q((1,0,0),20*core.mathrig.pulse(t))
   return tr,qs
 
+
+class RaptorSoaring(Raptor):
+ """Separate source-calibrated soaring profile; no changes to ground-fowl or parrot."""
+ def __init__(self,v,p,lod):
+  super().__init__(v,p,lod)
+  # Use corresponding shoulder-to-tail anchors, not standing side bounding-box width.
+  a=np.asarray(p['side_wing_root'],float);b=np.asarray(p['side_tail_base'],float)
+  roots=np.mean([p['dorsal_wings'][x]['anchor'] for x in ('L','R')],axis=0)
+  tail=np.asarray(p['dorsal_tail']['anchor'],float)
+  measured=np.linalg.norm(b-a)*self.ss/np.linalg.norm(tail-roots)
+  # Never demand expansion beyond existing measured fold geometry limits.
+  caps=[]
+  sf=self.side_world(p['side_wing_tip'])-self.side_world(p['side_wing_root'])
+  for lab in ('L','R'):
+   w=p['dorsal_wings'][lab];box=w['box'];x=w['anchor'][0]
+   span=max(abs(box[0]-x),abs(box[2]-x))
+   caps.extend([abs(sf[2])/(span*.45),abs(sf[1])/((box[3]-box[1])*.55)])
+  old=self.dscale;self.dscale=float(min(measured,*caps))
+  if not np.isfinite(self.dscale) or self.dscale<old*.95:raise ValueError('inconsistent soaring source anchors')
+  self.flight_pitch=float(np.clip(math.degrees(math.atan2(abs((b-a)[1]),abs((b-a)[0])))-10.,25.,48.))
+  self.flight_calibration={'source_shoulder_to_tail_scale_m_per_px':float(measured),'old_dorsal_scale_m_per_px':float(old),'bounded_dorsal_scale_m_per_px':self.dscale,'body_pitch_degrees':self.flight_pitch}
+ def pose(self,clip,t):
+  tr,qs=super().pose(clip,t)
+  if clip not in ('Fly_Takeoff','Fly_Flap','Fly_Glide','Fly_Land','Flee_Start'):return tr,qs
+  S=core.mathrig.smooth
+  deploy=1. if clip in ('Fly_Flap','Fly_Glide') else (S(t) if clip in ('Fly_Takeoff','Flee_Start') else 1.-S(t))
+  pitch=self.flight_pitch*deploy;qs['pelvis']=core.q((1,0,0),pitch)
+  qs['neck']=core.q((1,0,0),-.29*pitch);qs['head']=core.q((1,0,0),-.42*pitch)
+  qs['tail']=core.q((1,0,0),-9.*deploy)
+  phase=2*math.pi*t
+  # The large wing powers down with a stronger sweep, wrist following the shoulder.
+  sweep=math.sin(phase);shoulder=(40.*sweep-8.*sweep*sweep)*deploy if clip!='Fly_Glide' else 4.*deploy
+  elbow=12.*math.sin(phase-.38)*deploy if clip!='Fly_Glide' else 3.*deploy
+  wrist=17.*math.sin(phase-.65)*deploy if clip!='Fly_Glide' else 2.*deploy
+  for lab,sign in (('L',1),('R',-1)):
+   # Counter-rotate body pitch before unfolding so dorsal wing plane stays aerodynamic.
+   qs['wing_shoulder_'+lab]=core.qmul(core.q((1,0,0),-pitch),core.qmul(core.q((0,0,1),sign*shoulder),core.qblend(core.mathrig.ID,self.fold[lab],deploy)))
+   qs['wing_elbow_'+lab]=core.q((0,0,1),sign*elbow)
+   qs['wing_wrist_'+lab]=core.q((0,0,1),sign*wrist)
+   qs['wing_tip_'+lab]=core.q((0,1,0),sign*3.*deploy)
+   qs['hip_'+lab]=core.q((1,0,0),35.*deploy)
+   qs['knee_'+lab]=core.q((1,0,0),18.*deploy)
+   qs['hock_'+lab]=core.q((1,0,0),-33.*deploy)
+   qs['foot_'+lab]=core.q((1,0,0),-15.*deploy)
+   for k in range(1,5):qs['toe%d_%s'%(k,lab)]=core.q((1,0,0),(21. if k<4 else -17.)*deploy)
+  return tr,qs
+
 def produce(ref,profile,species,out,lod):
  d=json.loads(Path(profile).read_text());p=d['profiles'][species]
  if d['schema']!='sea-ledger-raptor-family-profile-v1' or species!=p['runtime_species'] or p['visual_approval'] or p['production_activation']:raise ValueError('profile invalid')
- v=views(ref,p);out.mkdir(parents=True,exist_ok=False);b=Raptor(v,p,lod);b.body(out);b.limbs();b.wings(out)
+ v=views(ref,p);out.mkdir(parents=True,exist_ok=False);b=(RaptorSoaring if species=="bald_eagle" else Raptor)(v,p,lod);b.body(out);b.limbs();b.wings(out)
  old=core.CLIPS
- core.CLIPS={**old,'Idle':(2.8,True),'Walk':(1.25,True),'Run':(.8,True),'Peck':(1.15,False),'Fly_Takeoff':(1.35,False),'Fly_Flap':(.95,True),'Fly_Glide':(2.4,True),'Fly_Land':(1.25,False),'Flee_Start':(1.1,False)}
+ core.CLIPS={**old,'Idle':(2.8,True),'Walk':(1.25,True),'Run':(.8,True),'Peck':(1.15,False),'Fly_Takeoff':(1.35,False),'Fly_Flap':(1.22 if species=='bald_eagle' else .95,True),'Fly_Glide':(2.4,True),'Fly_Land':(1.25,False),'Flee_Start':(1.1,False)}
  try:r=b.write(out,lod)
  finally:core.CLIPS=old
- receipt={'schema':'sea-ledger-raptor-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'source_anatomy':'exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending','visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
+ receipt={'flight_calibration':getattr(b,'flight_calibration',None),'schema':'sea-ledger-raptor-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'source_anatomy':'exact source masked plumage/wing/tail, source-measured hooked bill and representative curved claws; hidden underside, depth, occluded toes and feather gaps inferred, review pending','visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
  (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');return receipt
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--reference',type=Path,required=True);a.add_argument('--profiles',type=Path,required=True);a.add_argument('--species',required=True);a.add_argument('--output',type=Path,required=True);a.add_argument('--lod',choices=('pc','mobile'),required=True);x=a.parse_args();print(json.dumps(produce(x.reference,x.profiles,x.species,x.output,x.lod)))

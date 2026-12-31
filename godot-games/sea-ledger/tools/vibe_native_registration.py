@@ -355,6 +355,13 @@ def stage_verified(plan_path,out):
     if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit:raise ValueError("exact registration intake mismatch")
     policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
+    if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_revision":
+        from birds import raptor_review_revision as revision
+        try:
+            result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
+        return {"results":[result],"production_activation":False}
     if d["jobs"] and all(j.get("route")=="asset_only" for j in d["jobs"]):
         from fish import vibe_asset_only_registration as assets
         return {"results":assets.stage_batch(sys.modules[__name__],d["jobs"],plan_path,out,commit,registry),"production_activation":False}
@@ -440,6 +447,10 @@ def prepare_registration(plan_path,out,repo):
                 break
             except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError):continue
     if not jobs:
+        from birds import raptor_review_revision as revision
+        j=revision.prepare(sys.modules[__name__],d,out,repo,inventory)
+        if j:jobs.append(j)
+    if not jobs:
         from fish import vibe_asset_only_registration as assets
         jobs.extend(assets.prepare(sys.modules[__name__],d,out,repo,inventory,registry))
     lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":jobs})
@@ -465,6 +476,9 @@ def verify_publish(stage,current):
     No authorization from synthetic, external or stale manifests.
     """
     stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
+    if m.get("route")=="asset_only_revision":
+        from birds import raptor_review_revision as revision
+        return revision.verify(sys.modules[__name__],stage,current,m)
     if m.get("route") in ("asset_only","asset_only_batch"):
         from fish import vibe_asset_only_registration as assets
         return assets.verify_batch(sys.modules[__name__],stage,current,m) if m["route"]=="asset_only_batch" else assets.verify(sys.modules[__name__],stage,current,m)

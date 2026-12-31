@@ -48,7 +48,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/vibe_native_registration.py","tools/vibe_native_registration_probe.gd","tools/vibe_native_registration_policy.json","tools/fish/vibe_asset_only_registration.py",
  "data/native_knowledge_models.json","scripts/model_view.gd",
  "tools/vibe_missing_source_inventory.py","tools/vibe_pending_source_evidence.json",
- "tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
+ "tools/birds/raptor_review_revision.py","tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
  "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/equid_family_stage.py","tools/beasts/equid_family_profiles.json","tools/beasts/camelid_family_profiles.json","tools/beasts/camelid_family_stage.py","tools/beasts/llama_camelid_stage.py","tools/beasts/llama_ear_seating.py","tools/beasts/llama_source_probe.py","tools/beasts/evidence/llama_independent_source_observation.json","tools/beasts/evidence/llama_ear_seating_observation.json","tools/beasts/source_surface_sliver_repair.py","tools/beasts/camelid_source_probe.py","tools/beasts/camelid_source_hold_profiles.json","tools/beasts/evidence/camel_padded_source_observation.json","tools/beasts/evidence/camel_source_surface_sliver_observation.json","tools/beasts/evidence/equid_mule_fixture_receipt.json","tools/beasts/evidence/tiger_independent_source_observation.json","scripts/port_country.gd","scripts/port_traffic.gd","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
  "tools/birds/wading_family_stage.py","tools/birds/wading_family_profiles.json","tools/birds/wading_family_source.py","tools/birds/raptor_family_stage.py","tools/birds/raptor_family_profiles.json","tools/birds/raptor_family_source.py","tools/birds/seabird_family_stage.py","tools/birds/seabird_family_profiles.json","tools/birds/seabird_family_source.py","tools/birds/ratite_family_stage.py","tools/birds/ratite_family_profiles.json","tools/birds/ratite_family_source.py","tools/birds/ratite_motion_probe.gd","tools/birds/crane_wading_stage.py","tools/birds/crane_wading_profile.json","tools/birds/eider_family_stage.py","tools/birds/eider_family_source.py","tools/birds/eider_family_check.py","tools/birds/eider_family_profiles.json","tools/birds/penguin_family_stage.py","tools/birds/penguin_family_source.py","tools/birds/penguin_family_check.py","tools/birds/penguin_family_profiles.json","tools/birds/penguin_motion_probe.gd","tools/birds/peafowl_family_stage.py","tools/birds/peafowl_family_source.py","tools/birds/peafowl_family_check.py","tools/birds/peafowl_family_profiles.json","tools/birds/peafowl_motion_probe.gd","tools/birds/tern_seabird_stage.py","tools/birds/tern_seabird_source.py","tools/birds/tern_seabird_check.py","tools/birds/tern_seabird_profiles.json","tools/birds/psittacine_family_stage.py","tools/birds/psittacine_family_source.py","tools/birds/psittacine_family_profiles.json","tools/birds/hummingbird_family_stage.py","tools/birds/hummingbird_family_source.py","tools/birds/hummingbird_family_profiles.json","tools/birds/hummingbird_motion_probe.gd","tools/beasts/evidence/arctic_fox_independent_source_observation.json","tools/beasts/cervid_source.py","tools/beasts/evidence/moose_independent_cervid_observation.json","tools/beasts/ref/moose_side.png","tools/beasts/ref/moose_side.receipt.json","tools/beasts/ref/moose_front_rear.png","tools/beasts/ref/moose_front_rear.receipt.json",
@@ -218,6 +218,9 @@ def plan(out,external_queue=None):
         item=native.read_json(out/j["job"]);k=(item["species"],item["reference_sha256"])
         if k not in seen and len(jobs)<batch.MAX_JOBS:jobs.append(j);seen.add(k)
     scan.extend(external_scan)
+    # Exact owner-requested inactive bald-eagle revision, no generic existing-asset override.
+    from birds import raptor_review_revision
+    raptor_review_revision.queue(batch,native,commit,out,jobs,scan)
     scan.extend(discover_land_sources(commit,out,jobs))
     # First live registered viewer: preserve exact existing model and classify
     # any source/recipe/registry drift as an explicit revision hold, never
@@ -241,7 +244,8 @@ def plan(out,external_queue=None):
             if "dependencies" in identity:identity["dependencies"]=PLANNED_DEPS
             key=batch.h(batch.encoded(identity))
             rows.append({"key":key,"job":job["job"],"species":data["species"],"source_sha256":data["reference_sha256"],
-                         "terminal_name":"vibe-native-v2-"+key+".json","durable_cap_bytes":durable_cap(data["species"]),"recipe_family":identity.get("recipe_family")})
+                         "terminal_name":"vibe-native-v2-"+key+".json","durable_cap_bytes":durable_cap(data["species"]),"recipe_family":identity.get("recipe_family"),
+                         **({"review_revision":raptor_review_revision.REVISION} if data.get("species")==raptor_review_revision.SPECIES and data.get("review_revision")==raptor_review_revision.REVISION else {})})
         except (ValueError,OSError,KeyError,subprocess.SubprocessError) as e:
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan}
