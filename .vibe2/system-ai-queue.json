@@ -466057,6 +466057,44 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T11:23:05.330Z",
       "updatedAt": "2026-12-31T11:23:05.330Z"
+    },
+    {
+      "id": "sys-qa-source-sync-36849716e6be3fbb133a100e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/people/role_fabric_profile.py",
+        "godot-games/sea-ledger/tools/vibe_role_outfit_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:187556aa606d027e9643e7609b10c7bd25aa23ae",
+        "qa-auto-source-head:a6be2ee513b5e7cb7f92ce2f82089e948a898b77",
+        "qa-auto-source-blob:ae3f9d363ef99c2af6877c751016346feb5d1d18:godot-games/sea-ledger/tools/people/role_fabric_profile.py",
+        "qa-auto-source-blob:6d052bec1708210094fc35716a868b3cb9ada013:godot-games/sea-ledger/tools/vibe_role_outfit_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -468386,6 +468424,11 @@
       "createdAt": "2026-12-31T07:21:46.000Z"
     },
     {
+      "runId": "52922878509",
+      "head": "818345797ee9d444c40d9d1acb6b8a2f9dd01f46",
+      "createdAt": "2026-12-31T07:22:22.000Z"
+    },
+    {
       "runId": "52926852841",
       "head": "0c73e3d2f4d394bcf0b120389a3490c9bebdcedd",
       "createdAt": "2026-12-31T07:53:34.000Z"
@@ -468424,6 +468467,11 @@
       "runId": "52952823218",
       "head": "187556aa606d027e9643e7609b10c7bd25aa23ae",
       "createdAt": "2026-12-31T11:02:34.000Z"
+    },
+    {
+      "runId": "52992272828",
+      "head": "a6be2ee513b5e7cb7f92ce2f82089e948a898b77",
+      "createdAt": "2026-12-31T15:38:53.000Z"
     }
   ]
 }
