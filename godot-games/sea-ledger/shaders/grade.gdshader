@@ -2,11 +2,25 @@
 shader_type canvas_item;
 #include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
+// Same framebuffer; explicit linear read avoids nearest-neighbour block edges.
+uniform sampler2D outdoor_screen : hint_screen_texture, filter_linear;
+uniform bool outdoor_soft = false;
 uniform float paint = 0.38;
 uniform float contrast = 1.05;
 uniform float saturation = 1.08;
 uniform int reach = 2;           // 붓 크기: 2 보통 · 3 야외 장면(원화처럼 굵게)
 void fragment() {
+	if (outdoor_soft && mare_visual_toon > 0.0) {
+		// Materials already carry the illustrated palette. No second
+		// luminance posterization, nearest-neighbour brush or 36-tap pass.
+		vec3 raw = texture(outdoor_screen, SCREEN_UV).rgb;
+		float lum = dot(raw, vec3(0.299, 0.587, 0.114));
+		vec3 clean = mix(vec3(lum), raw, 0.95);
+		clean = (clean - 0.5) * 1.015 + 0.5;
+		clean *= mix(vec3(0.985, 1.0, 1.015), vec3(1.015, 1.0, 0.985), smoothstep(0.12, 0.85, lum));
+		vec2 e = SCREEN_UV - 0.5;
+		COLOR = vec4(mix(raw, clamp(clean, vec3(0.0), vec3(1.0)), mare_visual_toon) * (1.0 - dot(e,e) * 0.08), 1.0);
+	} else {
 	vec2 px = SCREEN_PIXEL_SIZE;
 	vec3 c = texture(screen, SCREEN_UV).rgb;
 	vec3 best = c; float bv = 1e6;
@@ -33,5 +47,6 @@ void fragment() {
 	c = mix(c, clamp(stylized, vec3(0.0), vec3(1.0)), mare_visual_toon);
 	vec2 e = SCREEN_UV - 0.5;
 	COLOR = vec4(c * (1.0 - dot(e, e) * 0.36), 1.0);
+	}
 }
 

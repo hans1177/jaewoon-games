@@ -18,19 +18,29 @@ void vertex() {
 	VERTEX.y -= 0.02 * size * k;
 	NORMAL = vec3(v.x, 0.0, v.y); wp = VERTEX; tint = COLOR.rgb;
 }
-vec2 cell(float f, vec2 uv) { f = mod(f, 8.0); return (vec2(mod(f, 4.0), floor(f / 4.0)) + clamp(uv, 0.004, 0.996)) / vec2(4.0, 2.0); }
+vec2 cell(float f, vec2 uv, vec2 pad) { f = mod(f, 8.0); return (vec2(mod(f, 4.0), floor(f / 4.0)) + clamp(uv, pad, 1.0 - pad)) / vec2(4.0, 2.0); }
 void fragment() {
+	float gentle = alive * mare_visual_toon;
 	vec2 uv = UV + vec2(sin(TIME * 2.3 + wp.x * 1.7 + UV.y * 24.0), cos(TIME * 1.9 + wp.z * 1.5 + UV.x * 22.0)) * 0.0011 * (1.0 - UV.y);   // 잎이 잘게 떤다
 	float f0 = floor(frame); float m = smoothstep(0.3, 0.7, frame - f0);
-	vec4 a = texture(tex, cell(f0, uv)); vec4 b = texture(tex, cell(f0 + 1.0, uv)); vec4 t = mix(a, b, m);
+	// One mip level shared by the two actual source views and their normals.
+	vec2 tile_size = vec2(textureSize(tex, 0)) / vec2(4.0, 2.0);
+	vec2 footprint = max(abs(dFdx(UV) * tile_size), abs(dFdy(UV) * tile_size));
+	float lod = clamp(log2(max(max(footprint.x, footprint.y), 1.0)), 0.0, 7.0);
+	vec2 pad = clamp((exp2(ceil(lod)) * 0.5 + 1.0) / tile_size, vec2(0.004), vec2(0.48));
+	vec2 at0 = cell(f0, uv, pad), at1 = cell(f0 + 1.0, uv, pad);
+	vec4 a = textureLod(tex, at0, lod); vec4 b = textureLod(tex, at1, lod); vec4 t = mix(a, b, m);
 	if (t.a < 0.30) discard;
-	vec3 n = mix(texture(nrm, cell(f0, uv)).xyz, texture(nrm, cell(f0 + 1.0, uv)).xyz, m) * 2.0 - 1.0;
+	vec3 n = mix(textureLod(nrm, at0, lod).xyz, textureLod(nrm, at1, lod).xyz, m) * 2.0 - 1.0;
 	n = normalize(vec3(n.x, n.z, -n.y) + vec3(0.0, 0.25, 0.0));
 	float c = cos(yaw), s = sin(yaw); n = vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c);
 	if (dot(n, normalize(CAMERA_POSITION_WORLD - wp)) < 0.0) n = -n * vec3(1.0, 0.2, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 al = (a.rgb * a.a * (1.0 - m) + b.rgb * b.a * m) / max(t.a, 0.01);
-	float lum = dot(al, vec3(0.3, 0.6, 0.1)); al = mix(vec3(lum), al, 1.02) * vec3(0.80, 0.94, 0.82) * mix(0.34, 0.74, smoothstep(0.02, 0.34, lum));   // 속잎은 깊게
-	ALBEDO = mare_world_color(al * tint * cloud_shade(wp.xz, TIME) * mix(0.62, 1.0, smoothstep(1.0, 0.55, UV.y)), 1.16, 0.30);
+	float lum = dot(al, vec3(0.3, 0.6, 0.1));
+	float leaf_value = smoothstep(0.02, 0.34, lum);
+	al = mix(vec3(lum), al, 1.02) * mix(vec3(0.80, 0.94, 0.82), vec3(0.93, 1.0, 0.94), gentle) * mix(mix(0.34, 0.74, leaf_value), mix(0.60, 0.88, leaf_value), gentle);
+	vec3 c0 = al * tint * mix(cloud_shade(wp.xz, TIME), 1.0, 0.52 * gentle) * mix(mix(0.62, 0.78, gentle), 1.0, smoothstep(1.0, 0.55, UV.y));
+	ALBEDO = alive > 0.5 ? mare_outdoor_color(c0, 0.92, 0.32) : mare_world_color(c0, 1.16, 0.30);
 	ROUGHNESS = 0.9; SPECULAR = 0.15; BACKLIGHT = vec3(0.03, 0.05, 0.01);
 }

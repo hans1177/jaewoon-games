@@ -101,7 +101,7 @@ func _ground(gm: ShaderMaterial) -> void:
 		for i in n + 1:
 			var x := lerpf(-HALF, HALF, float(i) / n)
 			var z := lerpf(-150.0, 30.0, float(j) / n)
-			var c := g0.lerp(g1, clampf(nz.get_noise_2d(x * 5.0, z * 5.0) + 0.5, 0, 1)).darkened(0.18)
+			var c := g0.lerp(g1, clampf(nz.get_noise_2d(x * 2.0, z * 2.0) + 0.5, 0, 1)).darkened(0.10)
 			c.a = clampf(1.15 - absf(x - path_x(z)) / 2.1 + nz.get_noise_2d(x * 14.0, z * 14.0) * 0.5, 0.0, 1.0)
 			s.set_color(c)
 			s.add_vertex(Vector3(x, ground(x, z), z))
