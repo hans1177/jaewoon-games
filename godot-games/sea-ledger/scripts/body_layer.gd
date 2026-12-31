@@ -30,6 +30,9 @@ var _prev_local_v := Vector3.ZERO
 var _motion_lean := Vector3.ZERO
 var _contact := {}   # side -> previous authored toe, planted world anchor, offset and weight
 var _last_motion_t := -1.0
+# Secondary pose attenuation follows the authored action rather than snapping
+# from its locomotion/idle value. -1 means no grounded transition history.
+var _action_overlay := -1.0
 
 
 
@@ -54,6 +57,7 @@ func tick(d: float) -> void:
 	t += d
 	var st: String = man._state
 	var loose: bool = st in LOOSE or st.begins_with("die_") or st.begins_with("dg_") or st.begins_with("ult_") or man._gone
+	if loose: _action_overlay = -1.0
 	on = move_toward(on, 0.0 if loose else 1.0, d * (9.0 if loose else 4.0))
 	jolt_v += (-jolt * 130.0 - jolt_v * 13.0) * d
 	jolt += jolt_v * d
@@ -209,6 +213,23 @@ func _turn(n: String, q: Quaternion) -> void:
 	sk.set_bone_pose_rotation(b, (par.inverse() * Basis(q) * g).get_rotation_quaternion())
 
 
+# Only secondary torso/head/breath/shoulder pose is blended. The authored
+# animation's playback, action events, hands, legs and root are not retimed.
+# Grounded actions gain attention quickly, then ease back after recovery.
+func _action_weight(d: float, st: String, act: bool) -> float:
+	var target := 1.0 if act else 0.0
+	if st in LOOSE or st == "dodge" or st.begins_with("die_") or st.begins_with("dg_") or st.begins_with("ult_") or man._gone:
+		# Deliberate loose/airborne clips retain their existing overlay.
+		_action_overlay = -1.0
+		return target
+	if _action_overlay < 0.0:
+		_action_overlay = target
+	else:
+		var rate := 15.0 if target > _action_overlay else 7.0
+		_action_overlay = lerpf(_action_overlay, target, 1.0 - exp(-d * rate))
+		if absf(_action_overlay - target) < 0.001: _action_overlay = target
+	return _action_overlay
+
 func _torso(d: float, st: String) -> void:
 	var want := Vector2.ZERO
 	if gaze != Vector3.INF:
@@ -219,10 +240,11 @@ func _torso(d: float, st: String) -> void:
 		want.y = clampf(atan2(l.y, Vector2(l.x, l.z).length()) - asin(clampf(cur.y, -1.0, 1.0)), -0.55, 0.62)
 	look = look.lerp(want, 1.0 - exp(-d * 7.0))
 	var act: bool = man.is_act(st)
-	var yaw := look.x * on * (0.45 if act else 1.0)
+	var mix := _action_weight(d, st, act)
+	var yaw := look.x * on * lerpf(1.0, 0.45, mix)
 	var pit := look.y * on
-	var br := sin(t * lerpf(1.7, 4.2, tired)) * lerpf(0.012, 0.045, tired) * (0.3 if act else 1.0)
-	var rock := sin(t * 0.63) * 0.014 * (0.0 if act else 1.0)
+	var br := sin(t * lerpf(1.7, 4.2, tired)) * lerpf(0.012, 0.045, tired) * lerpf(1.0, 0.3, mix)
+	var rock := sin(t * 0.63) * 0.014 * (1.0 - mix)
 	for q in [["spine_02", 0.14, 0.16, 0.45], ["spine_03", 0.18, 0.20, 0.55], ["neck_01", 0.26, 0.26, -0.25], ["head", 0.34, 0.34, -0.45]]:
 		var x := Vector3(cos(yaw), 0, -sin(yaw))
 		var r := Quaternion(Vector3.UP, yaw * q[1] + rock) * Quaternion(x, -pit * q[2] - br * q[3])
