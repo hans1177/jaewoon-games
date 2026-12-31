@@ -75,6 +75,137 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	Land.life(root, center, rng, low, _arch_mat(), _far_ship())
 
 
+## The approved London landmark is a five-arch river bridge with houses above it.
+## Its existing X axis spans the crossing; fit it to the actual generated river,
+## rather than standing the whole structure on the same dry quay as other landmarks.
+static func london_bridge_site(root: Node3D, center: Vector3) -> Dictionary:
+	var land = root.get_meta("land", null)
+	if land == null: return {}
+	var target := Vector2(-206.0, 12.0)
+	var best := 30.0
+	var site := {}
+	for f in land.flows:
+		if f.kind != "river": continue
+		var pts: Array = f.pts
+		for i in range(1, pts.size() - 1):
+			var p: Vector2 = pts[i]
+			var d := p.distance_to(target)
+			if d >= best: continue
+			var tangent: Vector2 = (pts[i + 1] - pts[i - 1]).normalized()
+			var axis := Vector2(tangent.y, -tangent.x)
+			if axis.x < 0.0: axis = -axis
+			var size: float = float(f.w) * 3.6
+			var half := size * 0.5
+			if not land.wet(p.x, p.y, -1.0): continue
+			var left := p - axis * half
+			var right := p + axis * half
+			if land.wet(left.x, left.y, 0.0) or land.wet(right.x, right.y, 0.0): continue
+			var base := INF
+			# Measure the six existing cutwater piers along the actual rendered bed.
+			for pier in [-30.0, -18.0, -6.0, 6.0, 18.0, 30.0]:
+				for edge in [-6.05, 0.0, 6.05]:
+					for shoulder in [-1.425, 0.0, 1.425]:
+						var q: Vector2 = p + axis * ((float(pier) + float(shoulder)) * size / 66.6) + tangent * (float(edge) * size / 66.6)
+						base = minf(base, float(land.ground(q.x, q.y)))
+			base = maxf(base - 0.16, float(f.lv[i]) - 2.0)
+			best = d
+			site = {"at": p, "axis": axis, "size": size, "position": center + Vector3(p.x, base, -58.0 - p.y), "yaw": rad_to_deg(atan2(axis.y, axis.x)), "water": float(f.lv[i])}
+	return site
+
+
+## Join the two ends of the exact imported cobbled deck to the river banks.
+## The existing bridge is a scenic landmark outside the playable port boundary.
+static func london_bridge_landings(root: Node3D, model: Node3D, site: Dictionary, center: Vector3) -> void:
+	var land = root.get_meta("land", null)
+	if land == null: return
+	var deck: MeshInstance3D
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		if "cobbled" in str(n.name).to_lower() and "deck" in str(n.name).to_lower():
+			deck = n
+			break
+	if deck == null: return
+	var box: AABB = deck.global_transform * deck.get_aabb()
+	var top := box.end.y - center.y
+	var p: Vector2 = site.at
+	var axis: Vector2 = site.axis
+	var tangent := Vector2(-axis.y, axis.x)
+	var half: float = float(site.size) * 0.5
+	var width: float = float(site.size) * 11.48 / 66.6 * 0.5
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stone := Arch.M("938879", 5)
+	var floor_col := Arch.M("b0a28d", 5)
+	# The coarse river terrain can sit well below the water surface. Seat any
+	# raised original pier on a matching extension instead of drowning the arch
+	# opening or leaving its feet floating above the bed.
+	for n in model.find_children("*", "MeshInstance3D", true, false):
+		if not "cutwater" in str(n.name).to_lower(): continue
+		var pier := n as MeshInstance3D
+		var bounds := pier.get_aabb()
+		var rim: Array[Vector3] = []
+		var bottom := INF
+		for xz in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+			var v := pier.global_transform * Vector3(lerpf(bounds.position.x, bounds.end.x, xz.x), bounds.position.y, lerpf(bounds.position.z, bounds.end.z, xz.y)) - center + Vector3(0, 0.035, 58)
+			rim.append(v)
+			bottom = minf(bottom, float(land.ground(v.x, -v.z)) - 0.16)
+		if bottom >= rim[0].y - 0.04: continue
+		for j in 4:
+			var a: Vector3 = rim[j]
+			var b: Vector3 = rim[(j + 1) % 4]
+			var A := Vector3(a.x, bottom, a.z)
+			var B := Vector3(b.x, bottom, b.z)
+			Arch.quad(s, a, b, B, A, stone)
+			Arch.quad(s, b, a, A, B, stone)
+	for side in [-1.0, 1.0]:
+		# Full-width masonry abutment under the end cantilever, followed by a
+		# short fitted approach. Sample both edges so neither end floats.
+		var end: Vector2 = p + axis * (float(side) * half)
+		var far: Vector2 = end + axis * (float(side) * 5.0)
+		var end_y: float = maxf(float(land.ground(far.x - tangent.x * width, far.y - tangent.y * width)), float(land.ground(far.x + tangent.x * width, far.y + tangent.y * width))) + 0.08
+		for i in range(4):
+			var u := float(i) / 4.0
+			var v := float(i + 1) / 4.0
+			var a := end.lerp(far, u)
+			var b := end.lerp(far, v)
+			var ya := lerpf(top, end_y, u)
+			var yb := lerpf(top, end_y, v)
+			var A := Vector3(a.x - tangent.x * width, ya, -a.y + tangent.y * width)
+			var B := Vector3(a.x + tangent.x * width, ya, -a.y - tangent.y * width)
+			var C := Vector3(b.x + tangent.x * width, yb, -b.y - tangent.y * width)
+			var D := Vector3(b.x - tangent.x * width, yb, -b.y + tangent.y * width)
+			if side > 0.0: Arch.quad(s, A, B, C, D, floor_col)
+			else: Arch.quad(s, B, A, D, C, floor_col)
+			for e in [[A, D], [C, B]]:
+				var x: Vector3 = e[0]
+				var y: Vector3 = e[1]
+				var xb := Vector3(x.x, minf(x.y - 0.05, float(land.ground(x.x, -x.z)) - 0.14), x.z)
+				var yb2 := Vector3(y.x, minf(y.y - 0.05, float(land.ground(y.x, -y.z)) - 0.14), y.z)
+				Arch.quad(s, x, y, yb2, xb, stone)
+				Arch.quad(s, y, x, xb, yb2, stone)
+		# Seat the outside edge of the deck on a stone return at each bank.
+		var inner: Vector2 = end - axis * float(side) * 0.65
+		var lo := minf(float(land.ground(inner.x, inner.y)), float(land.ground(end.x, end.y))) - 0.18
+		var a0 := end - tangent * width
+		var a1 := end + tangent * width
+		var b0 := inner - tangent * width
+		var b1 := inner + tangent * width
+		var A := Vector3(a0.x, top, -a0.y)
+		var B := Vector3(a1.x, top, -a1.y)
+		var C := Vector3(b1.x, top, -b1.y)
+		var D := Vector3(b0.x, top, -b0.y)
+		for e in [[A, B], [B, C], [C, D], [D, A]]:
+			var x: Vector3 = e[0]
+			var y: Vector3 = e[1]
+			Arch.quad(s, x, y, Vector3(y.x, lo, y.z), Vector3(x.x, lo, x.z), stone)
+			Arch.quad(s, y, x, Vector3(x.x, lo, x.z), Vector3(y.x, lo, y.z), stone)
+	var mi := MeshInstance3D.new()
+	mi.name = "LondonBridgeLandings"
+	mi.mesh = s.commit()
+	mi.material_override = _arch_mat()
+	mi.position = center + Vector3(0, 0, -58)
+	root.add_child(mi)
+
+
 ## 등고선처럼 휘는 길(앞줄은 부두라 곧다)
 static func bend(x: float) -> float:
 	return sin(x * 0.021) * 6.0 + sin(x * 0.047 + 1.3) * 3.0

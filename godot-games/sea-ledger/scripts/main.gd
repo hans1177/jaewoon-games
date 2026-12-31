@@ -1309,7 +1309,12 @@ func _build_port(pid: String) -> void:
 		if plaza==null:quay_geometry_ready=false
 		else: plaza.visible = false   # 로블록스 기둥 광장은 자리만 남기고 stall_row.gd 의 우물·분수를 보인다
 	# 항구 랜드마크(있으면 오른쪽 끝에 크게), 없으면 등대
-	if kit.get("landmark"):
+	if pid == "london" and kit.get("landmark") == "london_landmark_full":
+		var site := PortCity.london_bridge_site(port_root, port_center)
+		if not site.is_empty():
+			var landmark := _place(T % kit.landmark, site.position, site.yaw, site.size)
+			if landmark != null: PortCity.london_bridge_landings(port_root, landmark, site, port_center)
+	elif kit.get("landmark"):
 		var landmark:=_place(T % kit.landmark, port_center + Vector3(98, top, -30), 200.0, 46.0)
 		if landmark==null:quay_geometry_ready=false
 	else:

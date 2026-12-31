@@ -131,7 +131,7 @@ func _walls() -> void:
 	for g in main.PortCity.great_at(pid): walls.append([g.x, -58.0 - g.y, 13.0])
 	for x in [19.5, -19.5, 25.6, -25.6, 31.7, -31.7]: walls.append([x, -15.7, 1.9])
 	walls.append([0.0, -11.0, 2.3])
-	walls.append([98.0, -30.0, 14.0])
+	if pid != "london": walls.append([98.0, -30.0, 14.0])   # London Bridge is on the actual river, outside this walking area.
 	for s in Folk.STUFF: walls.append([float(s[1]), float(s[2]), 0.9])
 
 
