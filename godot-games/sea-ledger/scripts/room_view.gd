@@ -640,7 +640,7 @@ func _home() -> void:
 		{"k": "letters", "p": Vector3(dx + 0.85, 0, -1.45), "at": Vector3(dx + 0.85, h + 0.55, -2.7), "face": PI, "i": "quest"},
 		{"k": "album", "p": Vector3(-X + 0.95, 0, -0.65), "at": Vector3(-X + 0.3, 1.9, -0.6), "face": -PI / 2, "i": "book"},
 		{"k": "look", "p": Vector3(X - 0.95, 0, 0.4), "at": Vector3(X - 0.35, 1.9, 0.4), "face": PI / 2, "i": "crew"},
-		{"k": "save", "p": Vector3(bx - 0.35, 0, -1.7), "at": Vector3(X - 1.0, 1.15, -2.1), "face": PI / 2, "i": "day"}]
+		{"k": "home_hub", "p": Vector3(0.0, 0, 1.55), "at": Vector3(0.0, 1.25, 1.5), "face": PI, "i": "book"}]
 
 
 func _shelf_books(w: Material, d: Material) -> void:
@@ -1200,7 +1200,7 @@ func _frame() -> void:
 		ed.pressed.connect(_edit)
 		add_child(ed)
 	for s in spots:
-		var b := UISkin.button(L.t("RM_" + str(s.k).to_upper()), "gold", Vector2(132, 54))
+		var b := UISkin.button(L.t("CAT_LIFE" if s.k == "home_hub" else "RM_" + str(s.k).to_upper()), "gold", Vector2(132, maxf(54.0, 44.0 * UISkin.menu_touch_ratio()) if s.k == "home_hub" else 54.0))
 		b.icon = UISkin.icon(s.i)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 28)
@@ -1219,9 +1219,8 @@ func _arrive() -> void:
 	if k == "": return
 	for s in spots:
 		if s.k == k: man.rotation.y = s.face
-	if k == "save":
-		GameState.save_game()
-		_say(L.t("RM_SAVED"))
+	if k == "home_hub" and kind == "home":
+		_home_activity()
 		return
 	if k == "menu":
 		_menu()
@@ -1231,6 +1230,95 @@ func _arrive() -> void:
 		return
 	act.emit(k)
 
+
+## Existing home facilities, not a new reward/inventory system.
+var home_activity_overlay: ColorRect
+func _home_activity() -> void:
+	if kind != "home" or not Homes.owned(pid) or is_instance_valid(home_activity_overlay): return
+	speed = 0.0
+	walking = false
+	waypoints.clear()
+	goal = man.position
+	var shade := ColorRect.new()
+	home_activity_overlay = shade
+	shade.color = Color(0.025, 0.035, 0.055, 0.68)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UISkin.card(nar))
+	shade.add_child(p)
+	var touch := UISkin.menu_touch_ratio() if nar else 1.0
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", ceili(6.0 * touch))
+	p.add_child(col)
+	var title := _text(L.t("CAT_LIFE"), ceili((20.0 if nar else 26.0) * touch), true)
+	col.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", ceili(8.0 * touch))
+	grid.add_theme_constant_override("v_separation", ceili(6.0 * touch))
+	col.add_child(grid)
+	# Installed cooking and workshop facilities lead to existing eligible recipes.
+	# The desk, journal, companion and item routes use the real existing records.
+	var items := [
+		["research", "KN_CARD", "book", true],
+		["crew", "RM_CREW", "crew", true],
+		["cook", "RM_COOK", "food", int(home.get("facilities", {}).get("kitchen", 0)) > 0],
+		["workshop", "LF_SHOP", "crate", int(home.get("facilities", {}).get("workbench", 0)) > 0],
+		["inventory", "PI_TITLE", "personal_items", true],
+		["decorate", "HM_EDIT", "port", true],
+		["save", "RM_SAVE", "day", true],
+		["close", "HM_DONE", "close", true]]
+	for row in items:
+		var enabled := bool(row[3])
+		var button := UISkin.button(L.t(str(row[1])), "gold" if enabled else "paper", Vector2((210.0 if nar else 270.0) * touch, (44.0 if nar else 52.0) * touch))
+		button.add_theme_font_size_override("font_size", ceili((16.0 if nar else 19.0) * touch))
+		button.icon = UISkin.icon(str(row[2]))
+		button.expand_icon = false
+		button.add_theme_constant_override("icon_max_width", ceili(24.0 * touch))
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.clip_text = true
+		button.disabled = not enabled
+		button.tooltip_text = L.t(str(row[1])) if enabled else L.t("HM_T_FACILITY") + " · " + L.t("HM_NONE")
+		button.set_meta("home_activity", str(row[0]))
+		button.pressed.connect(_home_activity_choose.bind(str(row[0])))
+		grid.add_child(button)
+	_center(p)
+
+func _close_home_activity() -> bool:
+	if not is_instance_valid(home_activity_overlay): return false
+	home_activity_overlay.queue_free()
+	home_activity_overlay = null
+	return true
+
+func _home_activity_choose(key: String) -> void:
+	if kind != "home" or not Homes.owned(pid): return
+	if key == "cook" and int(home.get("facilities", {}).get("kitchen", 0)) <= 0: return
+	if key == "workshop" and int(home.get("facilities", {}).get("workbench", 0)) <= 0: return
+	_close_home_activity()
+	match key:
+		"close": return
+		"save":
+			GameState.save_game()
+			_say(L.t("RM_SAVED"))
+		"decorate": _edit()
+		"research", "crew", "cook", "workshop", "inventory": act.emit("home:" + key)
+
+## Mirror save updates only the avatar; the actual house, furniture and position stay.
+func refresh_captain_look() -> void:
+	if kind != "home" or not is_instance_valid(man): return
+	var at: Vector3 = man.position
+	var yaw: float = man.rotation.y
+	man.queue_free()
+	_captain()
+	man.position = at
+	man.rotation.y = yaw
+	goal = at
+	after = ""
+	waypoints.clear()
+	walking = false
+	speed = 0.0
 
 ## 실제 주점 주인장에게 걸어가면 방 안에서 말한다. 기존 말 배우기/상차림만 연결한다.
 func _keeper_open() -> void:
@@ -1388,6 +1476,7 @@ func _keeper_tick(d: float) -> void:
 
 
 func close_conversation() -> bool:
+	if _close_home_activity(): return true
 	if not is_instance_valid(keeper_overlay): return false
 	keeper_overlay.queue_free()
 	keeper_overlay = null
@@ -1673,7 +1762,7 @@ func _process(d: float) -> void:
 		var diary: Button
 		for s in spots:
 			if s.k == "look": mirror = s.b
-			elif s.k == "save": diary = s.b
+			elif s.k == "home_hub": diary = s.b
 		if is_instance_valid(mirror) and is_instance_valid(diary):
 			var mrect := Rect2(mirror.position, mirror.size)
 			var drect := Rect2(diary.position, diary.size)

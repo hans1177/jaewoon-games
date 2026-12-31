@@ -250,9 +250,9 @@ func _layout_global_header() -> void:
 	settings_menu.text = L.t("TITLE_SETTINGS")
 	settings_menu.tooltip_text = settings_menu.text
 	settings_menu.custom_minimum_size.x = 72.0 * touch if nar else 88.0
-	close_btn.text = "" if nar else L.t("CLOSE")
+	close_btn.text = L.t("RM_HOME") if _home_return else ("" if nar else L.t("CLOSE"))
 	close_btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
-	close_btn.tooltip_text = L.t("CLOSE")
+	close_btn.tooltip_text = L.t("RM_HOME") if _home_return else L.t("CLOSE")
 	close_btn.icon = UISkin.icon("close")
 	for pc in chips.get_children():
 		if not pc.has_meta("status_key"): continue
@@ -2994,6 +2994,7 @@ func _walk_back() -> void:
 	_story_queue.call_deferred()
 
 func _shut() -> void:   # 닫기: 걷던 중이면 거리로, 아니면 배로
+	if _return_to_home(): return
 	if is_instance_valid(walk): _walk_back()
 	else: closed.emit()
 
@@ -3015,9 +3016,11 @@ func open_village() -> Control:
 var village_node: Control
 ## 들어가는 방(내 집·주점). 방 안의 일은 이미 있는 화면을 열고, 닫으면 방으로 돌아온다
 var room: Control
+var _home_return := false
 func open_room(kind: String) -> Control:
 	if is_instance_valid(room): return room
 	if port_id != GameState.port_id or kind not in ["home", "tavern"]: return null
+	_home_return = false
 	if kind == "home" and not GameState.Homes.owned(port_id): return null
 	room = load("res://scripts/room_view.gd").new()
 	dim.visible = false
@@ -3043,7 +3046,40 @@ func _leave_room(to: String) -> void:
 	_refresh_home_exterior()
 	refresh()
 
+func _return_to_home() -> bool:
+	if not _home_return: return false
+	_home_return = false
+	if GameState.port_id != port_id or not GameState.Homes.owned(port_id): return false
+	return is_instance_valid(open_room("home"))
+
+func refresh_home_look() -> void:
+	if is_instance_valid(room) and room.kind == "home": room.refresh_captain_look()
+
 func _room_act(what: String) -> void:
+	if what.begins_with("home:"):
+		if not is_instance_valid(room) or room.kind != "home" or not GameState.Homes.owned(port_id) or GameState.port_id != port_id: return
+		var activity := what.trim_prefix("home:")
+		var facilities: Dictionary = GameState.Homes.here(port_id).get("facilities", {})
+		if activity == "cook" and int(facilities.get("kitchen", 0)) <= 0: return
+		if activity == "workshop" and int(facilities.get("workbench", 0)) <= 0: return
+		if not activity in ["cook", "workshop", "research", "crew", "inventory"]: return
+		_home_return = true
+		match activity:
+			"cook", "workshop":
+				life_focus = activity
+				page["life"] = 0
+				picked.erase("life")
+				if activity == "cook": _select_local_recipe(port_id)
+				_leave_room("life")
+			"research":
+				picked["facilities"] = L.t("KN_CARD")
+				_leave_room("facilities")
+			"crew":
+				_leave_room("people")
+			"inventory":
+				_leave_room("people")
+				_personal_items.call_deferred()
+		return
 	if what.begins_with("recipe:"):
 		var qid := what.trim_prefix("recipe:")
 		var q := Quests.by_id(qid)
