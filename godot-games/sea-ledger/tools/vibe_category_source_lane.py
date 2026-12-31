@@ -219,6 +219,9 @@ def role_prior(identity,assets,repo):
 # retained-only: no new producer attempt, no producer pin change, no activation.
 _ROLE_RETAINED_ROUTE_OLD="39415e03b451027614459e929738d8613a67de7df67e49f03a316abb4c320db8"
 _ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d23f3c962934129"
+# Exact animation-only handoff/skill revision; appearance and material logic unchanged.
+# This literal is admitted ONLY to the retained identity lookup below.
+_ROLE_RETAINED_ROUTE_MOTION="012baa8af2b77c454ed69cc9bda1696aa74bedf5d21564f10d9acfdca8899ad1"
 _ROLE_RETAINED_CORE_BLOBS={
     "tools/vibe_role_outfit_stage.py":"09b5e589aeee1bf6b5210f4e8aa61741b848e7a7",
     "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
@@ -248,7 +251,7 @@ def retained_role_identity(job,commit):
     else:return None
     # Do not parse changed or uncommitted code or use a broad route whitelist.
     initial=outfit._committed_sources(commit,core,core)
-    if initial[adapter.ROUTE]!=_ROLE_RETAINED_ROUTE_CONCEPT:return None
+    if initial[adapter.ROUTE] not in (_ROLE_RETAINED_ROUTE_CONCEPT,_ROLE_RETAINED_ROUTE_MOTION):return None
     if any(outfit._blob((native.GAME/p).read_bytes())!=_ROLE_RETAINED_CORE_BLOBS[p] for p in core if p!=adapter.ROUTE):
         return None
     if kind==role.KIND:
