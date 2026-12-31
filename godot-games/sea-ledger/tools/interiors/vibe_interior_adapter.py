@@ -10,7 +10,7 @@ import vibe_native_job as native
 from interiors import vibe_interior_stage as stage
 
 KIND = "interior_stage"
-ALLOWED = {"schema", "platform", "kind", "site", "lod", "atlas"}
+ALLOWED = {"schema", "platform", "kind", "site", "lod", "atlas", "style"}
 
 def _engine():
     # Trusted runner configuration only, not a path/command supplied by job JSON.
@@ -30,9 +30,10 @@ def identity(job, jobpath, source_commit):
     site = job.get("site")
     lod = job.get("lod", "both")
     atlas = job.get("atlas", False)
-    if site not in stage.PROFILES or lod not in ("both", "pc", "mobile") or type(atlas) is not bool:
+    style = job.get("style", "realistic")
+    if site not in stage.PROFILES or lod not in ("both", "pc", "mobile") or type(atlas) is not bool or style not in ("realistic", "cartoon"):
         raise ValueError("existing canonical interior site, LOD and boolean atlas required")
-    facts, _ = stage.source_identity(native.ROOT.resolve(), source_commit, site, lod, atlas)
+    facts, _ = stage.source_identity(native.ROOT.resolve(), source_commit, site, lod, atlas, style)
     _, adapter_sha = stage.committed(native.ROOT.resolve(), source_commit, stage.TOOL / "vibe_interior_adapter.py")
     _, version = _engine()
     facts["source_hashes"] = {name: digest for name, digest in facts["source_hashes"].items()
@@ -48,7 +49,7 @@ def run(job, jobpath, out, report, key, timeout):
     if any(key.get(k) != v for k, v in current.items()):
         raise ValueError("interior recipe or canonical slot identity changed")
     report.update(recipe_family=KIND, site=current["site"], port=current["port"],
-                  lod=current["lod"], material_mode=current["materials"], source_engine=current["engine"])
+                  lod=current["lod"], art_style=current["art_style"], material_mode=current["materials"], source_engine=current["engine"])
     if not current["target_43"]:
         report.update(status="HOLD", reason="target Godot 4.3 runner unavailable; no stage or activation")
         return
@@ -61,6 +62,8 @@ def run(job, jobpath, out, report, key, timeout):
     output = out / "interior_stage"
     args = ["--repo", native.ROOT, "--site", current["site"], "--lod", current["lod"], "--out", output,
             "--godot", executable, "--timeout", min(timeout - 5, stage.MAX_TIMEOUT)]
+    if current["art_style"] == "cartoon":
+        args += ["--style", "cartoon"]
     if current["materials"] == "exact_existing_atlas":
         args.append("--atlas")
     script = native.GAME / "tools/interiors/vibe_interior_stage.py"
@@ -94,7 +97,8 @@ def run(job, jobpath, out, report, key, timeout):
         if native.digest(p) != row["sha256"] or p.stat().st_size != row["bytes"]:
             raise ValueError("retained candidate SHA/size mismatch")
         measured = stage.checked_result(row["native"], facts, lod)
-        if not measured["engine"].startswith("4.3."):
+        # Engine.get_version_info().string formats the same pinned 4.3 binary as 4.3-stable (official); CLI --version uses dots.
+        if measured["engine"] != "4.3-stable (official)" or current["engine"] != "4.3.stable.official.77dcf97d8":
             raise ValueError("native result not from target engine")
         records.append({"candidate": p.relative_to(out).as_posix(), "sha256": row["sha256"], "bytes": row["bytes"],
                         "lod": lod, "triangles": measured["before"]["triangles"], "boxes": measured["before"]["boxes"],
