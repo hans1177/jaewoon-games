@@ -434,6 +434,7 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 	var meshes: Array = []
 	var xf: Array = []
 	var tint: Array = []
+	var growth_anchors: Array = []
 	for k in kinds:
 		meshes.append(Arch.house(arch, rng))
 		xf.append([])
@@ -461,6 +462,15 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 			xf[kk].pop_back()
 			tint[kk].pop_back()
 			_personal_house(city, hf, arch, pid, q)
+		elif int(q[4]) > 1:
+			# Presentation evidence only: this is an actual retained house
+			# instance, not a planned plot that may have been skipped.
+			var model_bounds: AABB = meshes[kk].get_aabb()
+			var actual: Transform3D = xf[kk].back()
+			var roof := model_bounds.get_center()
+			roof.y = model_bounds.end.y
+			growth_anchors.append({"stage": int(q[4]), "plot": Vector2(px, pz), "roof": actual * roof})
+	city.set_meta("growth_house_anchors", growth_anchors)
 	if lots.is_empty():
 		for r in 10:
 			var z0 := 4.0 + r * 21.0
