@@ -287,6 +287,7 @@ jobs:
           echo "count=$(jq '.rows | length' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
           echo "cormorant_motion_ready=$(jq -r '.cormorant_motion_revision_ready // false' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
           echo "wildduck_closed_ready=$(jq -r '.wildduck_closed_revision_ready // false' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          jq -c '{native_candidates:(.rows|length),cormorant_motion_revision_ready:(.cormorant_motion_revision_ready == true),wildduck_closed_revision_ready:(.wildduck_closed_revision_ready == true)}' "$RUNNER_TEMP/vibe-source-plan-summary.json" || true
           # The optional canonical missing-source inventory is an audit here,
           # not authorization to regenerate a source or an active asset.
           if [ -f "$PROJ/tools/vibe_missing_source_inventory.py" ]; then
@@ -562,7 +563,7 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
-          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews,female_merchant_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
           if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -719,6 +720,7 @@ jobs:
           if [ "${{ steps.plan.outputs.count }}" = "0" ]; then plan="$RUNNER_TEMP/vibe-source-plan/plan.json"; fi
           python3 "$PROJ/tools/vibe_native_registration.py" prepare --plan "$plan" --out "$RUNNER_TEMP/vibe-registration-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-registration-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-registration-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          jq -c '{registration_pending:(if (.pending|type) == "number" then .pending else null end)}' "$RUNNER_TEMP/vibe-registration-plan-summary.json" || true
       - name: Actual exact load and knowledge consumer readiness, dormant without calibration
         id: registration_stage
         if: steps.registration_plan.outputs.count != '' && steps.registration_plan.outputs.count != '0'
@@ -737,6 +739,24 @@ jobs:
           git sparse-checkout add "$PROJ/assets/animals/zoo_herring_original.glb"
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" stage --plan "$RUNNER_TEMP/vibe-registration-input/registration_plan.json" --out "$RUNNER_TEMP/vibe-registration-stage" > "$RUNNER_TEMP/vibe-registration-result.json"
           echo "Registration result: $(jq -c '.results' "$RUNNER_TEMP/vibe-registration-result.json")" >> "$GITHUB_STEP_SUMMARY"
+          # Public log: same existing result, bounded to known labels and safe static reasons.
+          # Never print raw exceptions, filesystem paths, engine stderr, artifact bytes or credentials.
+          jq -c '
+            def known($allowed; $fallback): . as $value | if $allowed | index($value) != null then $value else $fallback end;
+            def safe_reason:
+              if . == null then null
+              elif (type != "string") then "DETAIL_WITHHELD"
+              elif startswith("exact mallard recipe/source changed:") then "exact mallard recipe/source changed"
+              elif startswith("exact checkout input changed:") then "exact checkout input changed"
+              elif startswith("[Errno ") then "OS_OR_PATH_ERROR"
+              else known(["registry working bytes changed","invalid existing revision registry","existing revision proof bytes changed","existing revision proof scope changed","unregistered revision path already exists","native eagle motion log refused","unique native motion result missing","native eagle motion identity mismatch","native eagle motion gate refused","official target4.3 binary identity refused","exact existing eagle motion probe cleanup anchor changed","actual cleaned native eagle motion refused","fresh actual prior native motion proof refused","exact prior motion receipt changed","revision variant identities changed","revision motion bytes changed","prior native motion bytes changed","exact revision path allowlist changed","staged revision bytes changed","old review and all existing assets preserved","revision registry changes canonical species rows","registry bytes changed","exact old mallard review changed","exact old model or source bytes changed","old exact registered proof mismatch","existing mallard revision identity changed","unregistered revision path occupied","prior actual failed visual evidence changed","exact closed mallard geometry refused","actual renderer log refused","actual capture/log receipt mismatch","actual visible native renderer identity refused","source-facing camera convention changed","actual distinct flight frame evidence missing","actual rendered frame empty","invalid actual native mask","existing hosted Xvfb unavailable","exact native rendering refused","exact request changed","exact source recipe output identity changed","actual inactive candidate load refused","exact revision scope changed","exact revision proof changed","revision geometry proof changed","visual evidence bundle scope refused","mobile candidate identity changed","mobile geometry proof changed","actual renderer comparison changed","exact motion receipt changed","exact scoped paths changed","existing review or evidence overwritten","canonical review row changed","authored asset geometry is technically invalid or outside budget","exact asset intake identity mismatch","registration input identity mismatch","registration source changed","missing registry/policy source","existing registered id preserved","exact mallard revision profile required"]; "DETAIL_WITHHELD") end;
+            {registration_results: ((.results // [])[:3] | map({
+              species:(.species | known(["wildduck","manowar_jelly","bald_eagle","cormorant"]; "other")),
+              route:(.route | known(["asset_only_wildduck_closed_revision","asset_only_cormorant_motion_revision","asset_only_raptor_review_revision","asset_only"]; "other")),
+              status:(.status | known(["HOLD","STAGED_PR_ONLY","HOLD_EXISTING_RUNTIME","HOLD_NO_CALIBRATED_PROFILE"]; "other")),
+              reason:(.reason | safe_reason)
+            }))}
+          ' "$RUNNER_TEMP/vibe-registration-result.json" || true
           if [ "$(jq -r '.results | any(.status == "STAGED_PR_ONLY")' "$RUNNER_TEMP/vibe-registration-result.json")" = true ]; then
             env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_registration.py" verify --stage-dir "$RUNNER_TEMP/vibe-registration-stage/candidate_stage"
             echo ready=true >> "$GITHUB_OUTPUT"
