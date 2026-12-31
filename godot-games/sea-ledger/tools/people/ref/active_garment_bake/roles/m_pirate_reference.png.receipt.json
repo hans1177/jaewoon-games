@@ -1,0 +1,66 @@
+{
+  "schema": "sea-ledger-original-source-art-v1",
+  "platform": "godot",
+  "source_origin": "generated_original",
+  "project_original": true,
+  "target_asset_key": "m_pirate",
+  "source_path": "tools/people/ref/active_garment_bake/roles/m_pirate_reference.png",
+  "source_kind": "active_outfit_role_front_side_rear_reference",
+  "source_sha256": "5c7f249f3c34dded51b0ceff84f84f6d157e96455f130e2b9bccffad2581b908",
+  "source_git_blob": "2cd4e51ee53934db44b4df8872fc5e9f030cf23b",
+  "source_bytes": 1934655,
+  "width": 1536,
+  "height": 1024,
+  "mode": "RGB",
+  "png_integrity": {
+    "width": 1536,
+    "height": 1024,
+    "bit_depth": 8,
+    "color_type": 2,
+    "chunks": 4,
+    "idat_bytes": 1910932,
+    "crc_all": true
+  },
+  "source_review": "HOLD_SOURCE_NATIVE_VALIDATION_PENDING",
+  "source_semantics_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "geometry_produced": false,
+  "existing_source_preserved": true,
+  "role_identity": {
+    "sex": "m",
+    "outfit": "pirate",
+    "existing_runtime_path": "assets/people/human_m.glb",
+    "runtime_glb_git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "existing_selection_origins": [
+      "new_spain:m",
+      "portugal:m",
+      "venice:m"
+    ],
+    "current_declared_missing_mesh_material_bindings": [
+      "hose:linen",
+      "pirate_shirt:linen",
+      "sash:linen"
+    ],
+    "source_focus": [
+      "hose:linen",
+      "pirate_shirt:linen",
+      "sash:linen"
+    ],
+    "pinned_route_commit": "b16df95e661d51b678f4ab5095e698edb6d17c80",
+    "pinned_route_git_blobs": {
+      "scripts/port_folk.gd": "6ceb378d5a6193c45dbd5f23a268c0d854bfcbb2",
+      "tools/char_design.json": "d990b6294f66046f152002916e42ef05b27e9d0c",
+      "tools/people/active_garment_female_sailor.py": "1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+      "scripts/human.gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a"
+    }
+  },
+  "view_layout": {
+    "left": "front",
+    "center": "side",
+    "right": "rear",
+    "side_orientation": "faces_right"
+  },
+  "notes": "Original OpenAI ImageGen costume reference, 1517 inspired. Mediterranean privateer, weathered loose tan linen shirt with an open lace neck, dark wine-red textured linen waist sash with hanging fringed end, charcoal hose and brown sandals. No pirate tropes. Material reference only. Existing body, hair, equipment and footwear preserved.",
+  "source_integrity_boundary": "Verified PNG structure, CRCs and blob identity. Front, right-facing side and rear reviewed visually. UV projection and engine playback pending."
+}
