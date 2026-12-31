@@ -277,7 +277,7 @@ func _add_port_group(parent: Container, spec: Array) -> void:
 		content.add_child(word)
 		var chosen := Label.new()
 		chosen.name = "Chosen"
-		chosen.text = "✓"
+		chosen.text = "*"
 		chosen.add_theme_font_size_override("font_size", _fs(18))
 		chosen.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 		chosen.add_theme_color_override("font_outline_color", UISkin.MENU_NAVY)
@@ -789,7 +789,7 @@ func _show_origin_picker(button: Button) -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(icon)
 		var fg := UISkin.MENU_IVORY if picked else UISkin.MENU_INK
-		var word := _t(("✓ " if picked else "") + Origin.name_of(key), _fs(13 if _start_narrow else 20), fg, true)
+		var word := _t(("* " if picked else "") + Origin.name_of(key), _fs(13 if _start_narrow else 20), fg, true)
 		word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		word.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(word)

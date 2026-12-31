@@ -68,6 +68,7 @@ static func build(root: Node3D, pid: String, country: String, region: String, ce
 	_great(city, hf, arch, pid)
 	_facilities(city, hf, arch, rng, low, now, lots)
 	Land.far_land(city, sp, nz, rng, low, leaves)
+	root.set_meta("home_signature", GameState.Homes.exterior_key(pid))
 	root.set_meta("ground", out.ground if out else hf)   # 항구 걷기가 딛는 땅
 	if out: root.set_meta("land", out)
 	_boats(root, center, rng, low)
@@ -243,6 +244,60 @@ static func spot_kind(b: int) -> String:
 	return str(KIND.get(str(_plots.buildings[b]), "")) if b >= 0 else ""
 
 
+## Level-one ordinary residential lot outside every potential academy site.
+## It never follows harbor growth, facility purchases or generic door selection.
+static func home_plot(pid: String) -> Array:
+	if _plots.is_empty(): plots(pid, 1)
+	var candidates: Array = []
+	for q in _plots.get("ports", {}).get(pid, {}).get("lots", []):
+		if int(q[3]) != 10 or int(q[4]) != 1 or int(q[5]) != -1 or float(q[1]) < 3.0 or float(q[1]) > 80.0 or absf(float(q[0])) > 120.0: continue
+		if Town.GREAT.values().any(func(g): return absf(float(q[0]) - g.x) < 19.0 and absf(float(q[1]) - g.y) < 17.0): continue
+		candidates.append(q)
+	var old: Variant = GameState.Homes.here(pid).get("plot", [])
+	if old is Array and candidates.has(old): return old.duplicate()
+	candidates.sort_custom(func(a, b): return absf(float(a[0]) - 36.0) + float(a[1]) * 0.8 < absf(float(b[0]) - 36.0) + float(b[1]) * 0.8)
+	return candidates[0].duplicate() if not candidates.is_empty() else []
+
+
+static func _personal_house(city: Node3D, hf: Callable, arch: String, pid: String, q: Array) -> void:
+	var style := GameState.Homes.exterior_key(pid)
+	if q.size() != 7 or style == "": return
+	# Use the game's real regional architecture, not a replacement billboard.
+	# Choose a stable height variant for each owned grade at the same lot.
+	var rr := RandomNumberGenerator.new()
+	rr.seed = hash(pid + ":personal_home")
+	var variants: Array[ArrayMesh] = []
+	for i in 9: variants.append(Arch.house(arch, rr))
+	variants.sort_custom(func(a, b): return a.get_aabb().end.y < b.get_aabb().end.y)
+	var stage := ["father", "cottage", "stone_house", "timber_house"].find(style)
+	if stage < 0: return
+	var mi := MeshInstance3D.new()
+	mi.name = "PlayerHome_" + pid
+	mi.mesh = variants[[0, 2, 5, 8][stage]]
+	mi.material_override = _arch_mat()
+	var sc := clampf(float(q[2]) / 14.0, 0.72, 1.35)
+	mi.scale = Vector3(sc * [0.83, 0.92, 1.0, 1.0][stage], lerpf(sc, 1.0, 0.4) * [0.78, 0.92, 1.06, 1.20][stage], minf(sc, 1.05))
+	mi.rotation.y = deg_to_rad(-float(q[6]))
+	mi.position = Vector3(float(q[0]), maxf(1.5, float(hf.call(float(q[0]), float(q[1])))) + 0.2, -float(q[1]) - 5.0)
+	mi.set_meta("home_port", pid)
+	mi.set_meta("home_type", style)
+	mi.set_meta("home_plot", q.duplicate())
+	city.add_child(mi)
+	# The placard lives beside the actual owned building everywhere; street
+	# entrance uses the same lot and is not a separate assigned generic door.
+	var sign := Label3D.new()
+	sign.name = "PlayerHomeSign"
+	sign.text = L.t("RM_HOME")
+	sign.font_size = 54
+	sign.pixel_size = 0.035
+	sign.modulate = Color(1.0, 0.90, 0.62)
+	sign.outline_modulate = Color(0.14, 0.09, 0.04)
+	sign.outline_size = 12
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.position = mi.position + Vector3(0, mi.mesh.get_aabb().end.y * mi.scale.y + 1.3, 2.0)
+	city.add_child(sign)
+
+
 static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberGenerator, low: bool, pid := "", level := 3) -> void:
 	var kinds := 5 if low else 9
 	var meshes: Array = []
@@ -256,6 +311,7 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 		meshes.sort_custom(func(a, b): return a.get_aabb().end.y < b.get_aabb().end.y)
 	var tall: int = [kinds, 2, 4, 7 if not low else 4, kinds, kinds][level]
 	var lots := plots(pid, level)
+	var house_lot := home_plot(pid) if GameState.Homes.owned(pid) else []
 	for q: Array in lots:   # 필지 설계(tools/port_plots.py): [x, 깊이, 너비, 구역, 단계, 건물, 돌림]
 		if spot_kind(int(q[5])) != "" or (int(q[1]) < 3 and absf(float(q[0])) < 122.0): continue   # 창고·조선소·사원은 _facilities·_icon 이 세운다
 		if int(q[5]) < -1 and Town.no_house(str(_plots.fac[-2 - int(q[5])]), level): continue
@@ -263,12 +319,17 @@ static func _houses(city: Node3D, hf: Callable, arch: String, rng: RandomNumberG
 		var pz := float(q[1])
 		var py: float = hf.call(px, pz)
 		if int(q[1]) < 3: py = 1.7   # 물가 마을은 축대 위
-		if py < 1.5: continue
+		if py < 1.5 and q != house_lot: continue
 		var kk := rng.randi() % mini(tall, kinds)
 		var sc := clampf(float(q[2]) / 14.0, 0.72, 1.35) * (1.12 if int(q[5]) >= 0 else 1.0)
 		xf[kk].append(Transform3D(Basis(Vector3.UP, deg_to_rad(-float(q[6]) + rng.randf_range(-2, 2))) * Basis.from_scale(Vector3(sc, lerpf(sc, 1.0, 0.4) * [1.0, 0.78, 0.9, 1.0, 1.0, 1.0][level], minf(sc, 1.05))), Vector3(px, py + 0.2, -pz - 5.0)))
 		var tt := rng.randf_range(0.86, 1.0)
 		tint[kk].append(Color(tt, tt * rng.randf_range(0.97, 1.0), tt * rng.randf_range(0.93, 1.0)))
+		if q == house_lot:
+			# Keep original procedural RNG calls, replace only this one instance.
+			xf[kk].pop_back()
+			tint[kk].pop_back()
+			_personal_house(city, hf, arch, pid, q)
 	if lots.is_empty():
 		for r in 10:
 			var z0 := 4.0 + r * 21.0

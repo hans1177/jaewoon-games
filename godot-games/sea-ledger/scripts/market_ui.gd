@@ -812,7 +812,7 @@ func _visits_tab() -> void:
 			open_walk()
 			return ["", {}])], UISkin.icon("find"), Color(0.86, 0.60, 0.16))
 	_fest_card()
-	if port_id == GameState.start_port(GameState.nation_id) or not (GameState.saga.get("homes", {}) as Dictionary).get(port_id, {}).is_empty():
+	if GameState.Homes.owned(port_id):
 		_card(L.t("RM_HOME"), L.t("RM_GO_HOME"), [_btn(L.t("RM_ENTER"), "gold", true, func():
 			open_room("home")
 			return ["", {}])], UISkin.icon("port"))
@@ -1282,7 +1282,17 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 
 func _home_after_story() -> void:
 	if not is_visible_in_tree() or not GameState.quests_done.has("hm_noble_1") or port_id != GameState.start_port(GameState.nation_id): return
+	_refresh_home_exterior()
 	open_room.call_deferred("home")
+
+
+func _refresh_home_exterior() -> void:
+	if is_instance_valid(walk): return
+	var m := get_tree().current_scene
+	if not is_instance_valid(m) or not m.has_method("_build_port"): return
+	var root: Node3D = m.get("port_root")
+	if is_instance_valid(root) and root.get_meta("home_signature", "") != GameState.Homes.exterior_key(port_id):
+		m._build_port(port_id)
 
 func _puppy_after_story(qid: String) -> void:
 	# 이야기를 끝까지 진행한 경우만 이어진다. 뒤로 닫기나 이미 얻은 개는 다시 열지 않는다.
@@ -2967,6 +2977,17 @@ func _walk_visit(what: String) -> void:
 	refresh()
 
 func _walk_back() -> void:
+	var m := get_tree().current_scene
+	var root: Node3D = m.get("port_root") if is_instance_valid(m) and m.has_method("_build_port") else null
+	if is_instance_valid(walk) and is_instance_valid(root) and root.get_meta("home_signature", "") != GameState.Homes.exterior_key(port_id):
+		var old_pos: Vector3 = walk.hero.position
+		var old_yaw: float = walk.yaw
+		_end_walk()
+		await get_tree().process_frame
+		open_walk()
+		if is_instance_valid(walk):
+			walk.hero.position = old_pos
+			walk.yaw = old_yaw
 	dim.visible = false
 	panel_box.visible = false
 	walk.rest(false)
@@ -2997,6 +3018,7 @@ var room: Control
 func open_room(kind: String) -> Control:
 	if is_instance_valid(room): return room
 	if port_id != GameState.port_id or kind not in ["home", "tavern"]: return null
+	if kind == "home" and not GameState.Homes.owned(port_id): return null
 	room = load("res://scripts/room_view.gd").new()
 	dim.visible = false
 	panel_box.visible = false
@@ -3018,6 +3040,7 @@ func _leave_room(to: String) -> void:
 	dim.visible = true
 	panel_box.visible = true
 	if to != "": tab = to
+	_refresh_home_exterior()
 	refresh()
 
 func _room_act(what: String) -> void:

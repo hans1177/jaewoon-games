@@ -59,13 +59,22 @@ const TXT := {
 	"craft_materials":["재료·비용 준비: %s", "Prepare inputs: %s", "材料・費用を準備: %s", "准备材料和费用: %s"],
 	"craft_make":["제작: %s", "Craft: %s", "制作: %s", "制作: %s"],
 	"craft_done":["완료: %s ×%d", "Done: %s ×%d", "完了: %s ×%d", "完成: %s ×%d"],
-	"craft_workshop":["생활 → 공방", "Life → Workshop", "生活 → 工房", "生活 → 工坊"]
+	"craft_workshop":["생활 → 공방", "Life → Workshop", "生活 → 工房", "生活 → 工坊"],
+	"explore_start":["탐험 체험 시작", "Start expedition", "探検体験を開始", "开始探险体验"],
+	"explore_intro":["현장 탐험 → 발견", "Expedition → discovery", "現地探検 → 発見", "实地探险 → 发现"],
+	"explore_find":["새 발견을 찾아 원정", "Seek a new discovery", "新発見を求めて遠征", "远征寻找新发现"],
+	"explore_prepare":["보급·조건 준비", "Prepare supplies / requirements", "補給・条件を準備", "准备补给与条件"],
+	"explore_done":["탐험 완료: %s", "Found: %s", "探検完了: %s", "探险完成: %s"],
+	"explore_next":["후속 원정 1/2", "Next expedition 1/2", "次の遠征 1/2", "后续远征 1/2"],
+	"explore_next_prepare":["후속 원정 준비 1/2", "Prepare next trip 1/2", "次の遠征準備 1/2", "准备后续远征 1/2"],
+	"explore_chain_done":["원정 2/2: %s", "2/2: %s", "遠征 2/2: %s", "远征 2/2: %s"]
 }
 signal closed
 signal codex_requested
 var grid: GridContainer
 var summary: Label
 var xp_line: Label
+var main_stack: VBoxContainer
 var cards: Dictionary = {}
 var _close: Button
 var _codex: Button
@@ -73,6 +82,7 @@ var _title: Label
 var research_start: Button
 var trade_start: Button
 var craft_start: Button
+var explore_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -107,6 +117,7 @@ func _ready() -> void:
 	add_child(page)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
+	main_stack = v
 	page.add_child(v)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -151,6 +162,9 @@ func _layout() -> void:
 	grid.columns = 4 if size.x >= size.y else 2
 	var nar := UISkin.small()
 	var touch := UISkin.menu_touch_ratio() if nar else 1.0
+	main_stack.add_theme_constant_override("separation", 2 if nar else 5)
+	grid.add_theme_constant_override("v_separation", 4 if nar else 7)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN if nar else Control.SIZE_EXPAND_FILL
 	# Logical canvas may be twice the physical phone size. Keep text readable
 	# in actual screen pixels rather than merely passing logical bounds.
 	_title.add_theme_font_size_override("font_size", ceili(20 * touch) if nar else 28)
@@ -160,14 +174,16 @@ func _layout() -> void:
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	for id in cards:
 		var c: Dictionary = cards[id]
-		var compact_craft: bool = nar and id == "engineering_crafting" and L.lang == "en"
+		(c.stack as VBoxContainer).add_theme_constant_override("separation", 0 if nar else 2)
+		var compact_craft: bool = nar and id in ["engineering_crafting", "exploration"] and L.lang == "en"
 		(c.name_label as Label).add_theme_font_size_override("font_size", ceili((14 if compact_craft else 16) * touch) if nar else 22)
-		if id == "engineering_crafting": (c.name_label as Label).text = "Engineering / craft" if compact_craft else CareerInterest.name(id)
+		if id in ["engineering_crafting", "exploration"]:
+			(c.name_label as Label).text = ("Engineering / craft" if id == "engineering_crafting" else "Adventure / explore") if compact_craft else CareerInterest.name(id)
 		(c.activity as Label).add_theme_font_size_override("font_size", ceili(12 * touch) if nar else 18)
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	for b in [research_start, trade_start, craft_start]:
+	for b in [research_start, trade_start, craft_start, explore_start]:
 		if is_instance_valid(b):
 			b.custom_minimum_size.y = 44.0 * touch
 			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -201,6 +217,15 @@ func _card(id: String) -> void:
 	status.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	v.add_child(status)
+	if id == "exploration":
+		explore_start = UISkin.button("", "gold", Vector2(0, 44))
+		explore_start.name = "ExploreTrialStart"
+		UISkin.menu_button_skin(explore_start, "gold", 8, 4)
+		explore_start.icon = UISkin.icon("compass")
+		explore_start.pressed.connect(func():
+			GameState.start_exploration_trial()
+			refresh())
+		v.add_child(explore_start)
 	if id == "research":
 		research_start = UISkin.button("", "gold", Vector2(0, 44))
 		research_start.name = "ResearchTrialStart"
@@ -228,7 +253,7 @@ func _card(id: String) -> void:
 			GameState.start_crafting_trial()
 			refresh())
 		v.add_child(craft_start)
-	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
+	cards[id] = {"panel":panel, "stack":v, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
 	if grid == null: return
@@ -242,8 +267,8 @@ func refresh() -> void:
 	for id in CareerInterest.ORDER:
 		var c: Dictionary = cards[id]
 		var featured: bool = path.interest == id or path.chosen == id
-		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 6))
-		(c.name_label as Label).text = "Engineering / craft" if id == "engineering_crafting" and UISkin.small() and L.lang == "en" else CareerInterest.name(id)
+		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 3 if UISkin.small() else 6))
+		(c.name_label as Label).text = CareerInterest.name(id)
 		(c.activity as Label).text = tr_(ACTIVITIES[id])
 		(c.route as Label).text = tr_(MENU_PATHS[id])
 		var recorded: bool = path.experienced.get(id) == true
@@ -255,6 +280,7 @@ func refresh() -> void:
 	_update_research_task()
 	_update_trade_task()
 	_update_craft_task()
+	_update_explore_task()
 	# Language changes can also change the compact English card title.
 	_layout()
 
@@ -339,5 +365,28 @@ func _update_craft_task() -> void:
 			var result: Dictionary = task.result
 			if not result.is_empty():
 				status.text = tr_(TXT.craft_done) % [GameState.good_name(str(result.good)), int(result.quantity)]
+				route.text = GameState.port_name(str(result.port))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_explore_task() -> void:
+	var task := GameState.exploration_trial_task()
+	var c: Dictionary = cards["exploration"]
+	var status: Label = c.status
+	var route: Label = c.route
+	status.tooltip_text = ""
+	explore_start.text = tr_(TXT.explore_start)
+	explore_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle": status.text = tr_(TXT.explore_intro)
+		"explore", "followup":
+			status.text = tr_(TXT.explore_next if task.phase == "followup" else TXT.explore_find)
+			route.text = GameState.port_name(str(task.port)) + " · " + GameState.Explore.site_label(task.site)
+		"prepare", "followup_prepare":
+			status.text = tr_(TXT.explore_next_prepare if task.phase == "followup_prepare" else TXT.explore_prepare)
+		"complete":
+			var result: Dictionary = task.result
+			if not result.is_empty():
+				status.text = tr_(TXT.explore_chain_done if task.get("followup") == true else TXT.explore_done) % GameState.card_name(str(result.card))
+				status.tooltip_text = status.text
 				route.text = GameState.port_name(str(result.port))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
