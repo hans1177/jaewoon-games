@@ -120,6 +120,9 @@ static func fish_finish(run: Dictionary, hauls: Array, elapsed: float) -> Dictio
 		var loaded := maxi(0, int(GameState.cargo.get("fish", 0)) - int(before.get("fish", 0)))
 		study = FishKnowledge.register(accepted, loaded, run.kinds, here())
 	var out := _done("catch", before, n, lost)
+	# Read-only receipt for the UI: exact accepted quota and species order.
+	# Existing cargo, science, rewards and settlement arithmetic are unchanged.
+	out["fish_hauls"] = accepted
 	if not study.is_empty(): out["fish_study"] = study
 	return out
 

@@ -5,6 +5,7 @@ signal finished(result: Dictionary)
 
 const Net = preload("res://scripts/net_cloth.gd")
 const FishObservation = preload("res://scripts/fish_observation.gd")
+const NetFeedback = preload("res://scripts/net_haul_feedback.gd")
 const MODEL := {"청어": "zoo_herring_original", "정어리": "zoo_sardine_original", "대구": "zoo_cod_original", "고등어": "zoo_mackerel_original", "연어": "zoo_salmon_original", "참치": "zoo_tuna_original", "가다랑어": "zoo_skipjack_original", "만새기": "zoo_mahi_original", "도미": "zoo_seabream_original", "농어": "zoo_seabass_original", "조기": "zoo_croaker_original"}
 const HAUL := 3.3
 const Pad = preload("res://scripts/play_pad.gd")
@@ -20,6 +21,8 @@ var told_big := false
 var prog := 0.0
 var idle_t := 0.0
 var dart: Node3D           # 날아가는·꽂힌 작살
+var spear_mount: Node3D
+var spear_launch: Marker3D
 var dart_t := 0.0
 var dart_a := Vector3.ZERO
 var dart_visual_a := Vector3.ZERO
@@ -30,6 +33,10 @@ var dart_tail := Vector3.ZERO
 var hooked: Node3D
 var spear_blend := 0.0
 var spear_focus := Vector3.INF
+var chase_last_pos := Vector3.INF
+var chase_travel := 0.0
+var chase_target: Dictionary = {}
+var chase_reduced := false
 var pulled := 0.0
 
 ## 어종마다 다른 떼(오너 2026-12-27 18:28). 잡히는 수와 보상은 원판 그대로, 그림자의 크기·수·깊이·빠르기·버릇만 다르다.
@@ -73,8 +80,11 @@ var _observe_watch := 0.0
 var _observed: Array = []
 var msg := ""
 var msg_t := 0.0
+var net_result: PanelContainer
+var net_result_t := 0.0
 var shown := 0
 var missed_hauls := 0
+var spear_missed_hauls := 0
 var edge_hauls := 0
 var tension_hauls := 0
 var shake := 0.0
@@ -88,6 +98,9 @@ func open(r: Dictionary) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	main = get_tree().current_scene
 	main.cine("fish")
+	chase_last_pos = main.ship.position
+	var settings := L._load_settings()
+	chase_reduced = bool(settings.get("reduced_motion", false)) or bool(settings.get("reduce_motion", false))
 	main.cinema.director = _camera
 	load("res://scripts/quiet.gd").hush(self, get_tree().root, true)   # 휴대폰에서 끊기지 않게
 	stage = Node3D.new()
@@ -129,6 +142,7 @@ func open(r: Dictionary) -> void:
 			return
 		if id == "swap":
 			if phase == "aim":
+				_clear_net_result()
 				spear = not spear
 				if spear:
 					ptr = size * Vector2(0.5, 0.52)
@@ -136,7 +150,7 @@ func open(r: Dictionary) -> void:
 					dart.visible = false
 					line.visible = false
 				Sfx.play("wear", -4.0)
-				_say(L.t("FT_FP_AIM" if spear else "FT_NET_HINT"))
+				_say(L.t("FV_HARPOON_MODE" if spear else "FV_NET_MODE"))
 			else:
 				_say(L.t("FT_SWAP_BUSY"))
 			return
@@ -200,7 +214,69 @@ func _water(x: float, z: float) -> float:
 	return float(main._wave_height(Vector2(x, z), Time.get_ticks_msec() / 1000.0).h)
 
 func _hand() -> Vector3:
+	# Net stays at its original deck point. Harpoon originates from a
+	# stationary cosmetic game mount, never a hand-held throwing pose.
+	if spear and is_instance_valid(spear_launch): return spear_launch.global_position
 	return main.ship.to_global(Vector3(main.ship_beam * 0.42, main.ship_length * 0.13, -1.0))
+
+
+func _mount_piece(mesh: Mesh, at: Vector3, mat: Material, rot := Vector3.ZERO) -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.position = at
+	m.rotation = rot
+	spear_mount.add_child(m)
+
+
+func _ensure_spear_mount() -> void:
+	if is_instance_valid(spear_mount): return
+	spear_mount = Node3D.new()
+	spear_mount.name = "DeckHarpoonMount"
+	stage.add_child(spear_mount)
+	# Decorative low-poly game prop only. It has no collision, real device
+	# simulation or mechanical firing mechanism; existing projectile remains.
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color("765336")
+	wood.roughness = 0.86
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color("77796f")
+	metal.metallic = 0.35
+	metal.roughness = 0.6
+	var accent := StandardMaterial3D.new()
+	accent.albedo_color = Color("9c713e")
+	accent.roughness = 0.68
+	var base := BoxMesh.new()
+	base.size = Vector3(1.25, 0.24, 1.18)
+	_mount_piece(base, Vector3(0, 0.12, 0), wood)
+	var post := CylinderMesh.new()
+	post.top_radius = 0.26
+	post.bottom_radius = 0.38
+	post.height = 0.68
+	_mount_piece(post, Vector3(0, 0.55, 0), metal)
+	var cradle := BoxMesh.new()
+	cradle.size = Vector3(0.82, 0.28, 1.0)
+	_mount_piece(cradle, Vector3(0, 0.94, 0), accent)
+	for side in [-1.0, 1.0]:
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.23
+		disc.bottom_radius = 0.23
+		disc.height = 0.14
+		_mount_piece(disc, Vector3(side * 0.42, 0.86, 0.18), metal, Vector3(0, 0, PI * 0.5))
+	spear_launch = Marker3D.new()
+	spear_launch.name = "GameLaunchPoint"
+	spear_launch.position = Vector3(0, 1.12, -0.12)
+	spear_mount.add_child(spear_launch)
+
+
+func _place_spear_mount(focus: Vector3) -> void:
+	_ensure_spear_mount()
+	spear_mount.visible = spear_blend > 0.02 or spear
+	# Anchor to the actual ship deck, not camera or player's hand.
+	spear_mount.global_position = main.ship.to_global(Vector3(main.ship_beam * 0.32, main.ship_length * 0.13, -main.ship_length * 0.21))
+	var aim := Vector3(focus.x, spear_mount.global_position.y, focus.z)
+	if aim.distance_to(spear_mount.global_position) > 0.1:
+		spear_mount.look_at(aim, Vector3.UP)
 
 ## 배 오른쪽 바다를 기준으로 한 자리 → 세계 좌표
 func _sea(p: Vector2) -> Vector3:
@@ -213,6 +289,7 @@ func _sea(p: Vector2) -> Vector3:
 
 
 func _camera(d: float) -> void:
+	if phase == "deck": return
 	var cam: Camera3D = main.cam
 	var side := main.ship.to_global(Vector3(main.ship_beam * 0.36, 0, 5.5)) as Vector3
 	var eye := Vector3(side.x, main.ship.position.y + main.ship_length * 0.30, side.z)
@@ -221,27 +298,89 @@ func _camera(d: float) -> void:
 		focus = focus.lerp(net.center(), 0.55)
 	spear_blend = move_toward(spear_blend, 1.0 if spear else 0.0, d * 3.2)
 	if spear_blend > 0.0:
-		# 작살은 실제 게임 갑판의 손 높이에서 눈높이 시점으로만 전환한다.
-		var first_eye := _hand() + Vector3.UP * 0.8
+		# Shift over/beside the stationary game deck mount.
 		var first_focus := _sea(Vector2(16.0, 0.0))
+		if phase == "aim" and not chase_target.is_empty():
+			first_focus = first_focus.lerp(_sea(chase_target.p), 0.72)
 		if phase == "dart": first_focus = first_focus.lerp(dart_b, 0.62)
 		elif phase == "haul" and is_instance_valid(dart):
 			first_focus = first_focus.lerp(dart.global_position, 0.42)
+		_place_spear_mount(first_focus)
+		var origin := spear_launch.global_position
+		var ahead := Vector3(first_focus.x - origin.x, 0, first_focus.z - origin.z).normalized()
+		var first_eye := origin - ahead * 2.3 + Vector3.UP * 1.0 + ahead.cross(Vector3.UP) * 0.44
 		eye = eye.lerp(first_eye, smoothstep(0.0, 1.0, spear_blend))
 		if spear_focus == Vector3.INF: spear_focus = focus
 		spear_focus = spear_focus.lerp(first_focus, 1.0 - exp(-5.0 * d))
 		focus = focus.lerp(spear_focus, smoothstep(0.0, 1.0, spear_blend))
-	else: spear_focus = Vector3.INF
+	else:
+		spear_focus = Vector3.INF
+		if is_instance_valid(spear_mount): spear_mount.visible = false
 	eye += Vector3(sin(t * 0.7) * 0.10, sin(t * 0.9) * 0.14, 0) + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.12
 	cam.position = cam.position.lerp(eye, clampf(d * (7.0 if spear_blend > 0.0 else 4.0), 0, 1)) if cam.position.distance_to(eye) < 30.0 else eye
-	cam.fov = lerpf(cam.fov, lerpf(50.0 if phase == "haul" else 60.0, 58.0, spear_blend), clampf(d * 3.0, 0, 1))
+	var chase_fx := clampf(main.ship_speed / 4.5, 0.0, 1.0) if spear and not _reduced_chase_motion() else 0.0
+	cam.fov = lerpf(cam.fov, lerpf(50.0 if phase == "haul" else 60.0, 58.0 + 7.0 * chase_fx, spear_blend), clampf(d * 3.0, 0, 1))
 	cam.look_at(focus)
 	if spear and phase == "aim":
+		if not is_instance_valid(spear_launch): _place_spear_mount(focus)
 		_ensure_dart()
 		dart.visible = true
 		line.visible = false
-		var tip := cam.to_global(Vector3(0.31, -0.19, -2.3))
-		_place_dart_tip(tip, cam.to_global(Vector3(0.05, -0.06, -5.0)))
+		var at := ptr * Vector2(get_viewport().get_visible_rect().size) / size
+		var aim := cam.project_ray_origin(at) + cam.project_ray_normal(at) * 12.0
+		var origin := spear_launch.global_position
+		var forward := (aim - origin).normalized()
+		if forward.length_squared() > 0.0:
+			# The existing projectile sits on the visible mount before launch.
+			_place_dart_tip(origin + forward * 1.15, aim)
+
+
+## Local game cinematic chase only. The main voyage remains unchanged and
+## Cinema._stop restores the pre-fishing ship position and normal camera.
+func _reduced_chase_motion() -> bool:
+	return chase_reduced
+
+
+func _large_chase_target() -> Dictionary:
+	if not chase_target.is_empty() and chase_target.live and not chase_target.done and float(chase_target.p.y) > 2.0: return chase_target
+	var best: Dictionary = {}
+	var score := -INF
+	for s in schools:
+		if not s.live or s.done or float(way(str(s.kind))[0]) < 1.1: continue
+		# Existing live school only; prefer one ahead of the vessel.
+		var rank := float(way(str(s.kind))[0]) * 2.0 + float(s.p.y) * 0.18 + (3.0 if s.p.y > 2.0 else 0.0)
+		if rank > score:
+			score = rank
+			best = s
+	return best
+
+
+func _chase_tick(d: float) -> void:
+	if not is_instance_valid(main) or not is_instance_valid(main.ship): return
+	var p: Vector3 = main.ship.position
+	var h: float = main.ship_heading
+	var forward := Vector3(-sin(h), 0, -cos(h))
+	# Preserve world-space fish as the existing cinematic ship moves; then
+	# normal school swimming continues in the relative fishing coordinates.
+	var moved := maxf(0.0, (p - chase_last_pos).dot(forward)) if chase_last_pos != Vector3.INF else 0.0
+	chase_last_pos = p
+	if moved > 0.0 and phase == "aim":
+		chase_travel += moved
+		for school in schools:
+			if school.live and not school.done: school.p.y -= moved
+	chase_target = _large_chase_target() if spear and phase == "aim" and not _observe_mode else {}
+	# Bounded local forward movement; no movement while the actual hit/haul
+	# interaction runs, and no navigation or map/economy fields are modified.
+	var pursuing := spear and phase == "aim" and not _observe_mode and spear_blend > 0.55 and not chase_target.is_empty() and float(chase_target.p.y) > 2.0 and chase_travel < 100.0
+	main.ship_speed = move_toward(main.ship_speed, 4.5 if pursuing else 0.0, d * 3.6)
+	if is_instance_valid(main.bow_spray):
+		main.bow_spray.visible = spear and main.ship_speed > 1.8 and not _reduced_chase_motion()
+
+
+func _stop_chase() -> void:
+	if is_instance_valid(main):
+		main.ship_speed = 0.0
+		if is_instance_valid(main.bow_spray): main.bow_spray.visible = false
 
 
 # ---------- 물고기 떼 ----------
@@ -358,6 +497,8 @@ func _observe_toggle() -> void:
 		_observe_cancel()
 		return
 	if phase != "aim" or coach.active() or not FishObservation.valid_session(run, _observe_day, maxf(0.0, float(run.duration) - left)) or left <= 0.0: return
+	_clear_net_result()
+	_stop_chase()
 	_observe_mode = true
 	pulling = false
 	_observe_button.text = L.t("FO_CANCEL")
@@ -455,6 +596,8 @@ func _throw() -> void:
 	if flat.length() > 34.0:
 		p = from + flat.normalized() * 34.0
 	p.y = _water(p.x, p.z)
+	_clear_net_result()
+	_stop_chase()
 	if spear:   # 손가락은 굵고 물고기는 빠르다: 가까운 고기의 앞쪽으로 겨눔을 당겨 준다(오너 2026-12-28 01:12 "작살 안 되고")
 		var near: Node3D = null
 		var bd := 5.0
@@ -572,12 +715,17 @@ func _dart_fly(d: float) -> void:
 		if Vector2(w.x - dart_b.x, w.z - dart_b.z).length() < 8.0: s.fear = 1.0
 	var ln: float = way(str(best.get("kind", "")))[0] if not best.is_empty() else 1.0
 	if bd > 0.85 + ln * 0.60:
-		_say(L.t("FV_MISS"))
+		_say(L.t("FV_HARPOON_MISS"))
 	else:
 		cur = best
 		cur.done = true
 		quality = 1.0 if ln >= 1.1 and bd < 0.45 + ln * 0.35 else 0.5   # 작은 고기는 작살로 절반만 건진다
-		_say(L.t("FT_FP_HOOKED") + " · " + L.t("FV_PERFECT" if quality == 1.0 else "FT_GRAZE"))
+		# Real in-game impact event only: existing splash, brief camera cue,
+		# dry feedback sound; no blood or invented hit/reward.
+		_splash(dart_b, 0.95)
+		Sfx.play("stamp", -4.0)
+		if not _reduced_chase_motion(): shake = maxf(shake, 0.38)
+		_say(L.t("FV_HARPOON_HIT", {"name": NetFeedback.species(str(cur.kind))}))
 		for f in cur.fish: (f[0] as Node3D).queue_free()
 		cur.fish = []
 		for k in int(cur.n):
@@ -701,15 +849,22 @@ func _haul(d: float) -> void:
 	phase = "aim"
 	if empty:
 		missed_hauls += 1
+		if spear: spear_missed_hauls += 1
+		_show_net_result("miss", "", 0, "")
 		return
+	var partial_reason := ""
 	if quality == 1.0 and good_t / haul_t < 0.55:
 		quality = 0.5
 		tension_hauls += 1
-		_say(L.t("FV_TORN"))
+		partial_reason = "FV_NET_LOOSE"
+		if spear: _say(L.t("FV_TORN"))
 	elif quality < 1.0:
 		edge_hauls += 1
+		partial_reason = "FV_HARPOON_EDGE" if spear else "FV_NET_EDGE"
 	hauls.append({"i": int(cur.i), "q": quality})
-	shown += maxi(1, int(floor(int(cur.n) * quality + 0.5)))
+	var landed := maxi(1, int(floor(int(cur.n) * quality + 0.5)))
+	shown += landed
+	_show_net_result("full" if quality == 1.0 else "partial", str(cur.kind), landed, partial_reason)
 	# Only a genuinely recorded net haul, and let the existing final deck reveal stand alone.
 	if not spear and hauls.size() < schools.size():
 		var fx_settings := L._load_settings()
@@ -734,9 +889,13 @@ func _process(d: float) -> void:
 	d = minf(d, 0.05)
 	t += d
 	msg_t -= d
+	if is_instance_valid(net_result):
+		net_result_t -= d
+		if net_result_t <= 0.0: _clear_net_result()
 	shake = maxf(0.0, shake - d * 1.5)
 	if phase == "deck":
 		return
+	_chase_tick(d)
 	if not coach.active(): left -= d   # 배우는 동안은 시간이 멈춘다
 	spent += d
 	if phase == "haul" and (pulling if spear else absf(tension - _zone()) < 0.17): pulled += d
@@ -780,6 +939,25 @@ func _process(d: float) -> void:
 	hud.queue_redraw()
 
 
+# The actual _haul completion is the only source of this result. A
+# recovered school is pending final settlement, not yet cargo or a reward.
+func _show_net_result(status: String, kind: String, count_: int, reason: String) -> void:
+	_clear_net_result()
+	net_result = NetFeedback.new()
+	add_child(net_result)
+	net_result.present(status, kind, count_, reason, bool(run.get("lesson", false)), size, spear)
+	net_result_t = 2.6
+	msg_t = 0.0
+
+
+func _clear_net_result() -> void:
+	if is_instance_valid(net_result):
+		net_result.hide()
+		net_result.queue_free()
+	net_result = null
+	net_result_t = 0.0
+
+
 func _say(s: String) -> void:
 	msg = s
 	msg_t = 1.8
@@ -801,6 +979,8 @@ func _draw_hud() -> void:
 		hud.draw_circle(ptr, 2.0, Color(1, 0.94, 0.72, 0.95))
 		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 8, ptr + Vector2.from_angle(i * PI * 0.5) * 20, Color(1, 0.90, 0.60, 0.9), 2.0, true)
 		_text(L.t("FT_FP_AIM_MOUSE" if pad.dev == "mouse" else ("FT_FP_AIM_PAD" if pad.dev == "pad" else "FT_FP_AIM")), Vector2(s.x * 0.5, s.y * 0.15), 13 if nar else 18, Color(1, 0.94, 0.82), true)
+		var chase_line := L.t("FV_HARPOON_SEARCH") if chase_target.is_empty() else L.t("FV_HARPOON_CHASE", {"name": NetFeedback.species(str(chase_target.kind)), "speed": "%.1f" % (main.ship_speed * 1.94)})
+		if msg_t <= 0.0 and not is_instance_valid(net_result): _text(chase_line, Vector2(s.x * 0.5, s.y * 0.23), 15 if nar else 21, Color(0.94, 0.91, 0.62), true)
 	elif phase == "aim":   # 떨어질 자리
 		var pulse := 1.0 + 0.06 * sin(t * 5.0)
 		hud.draw_set_transform(ptr, 0.0, Vector2(1.0, 0.45))
@@ -856,7 +1036,7 @@ func _draw_hud() -> void:
 	_text(L.t("FT_FP_FIGHT" if spear and phase == "haul" and not cur.is_empty() else ("FO_OBSERVE" if _observe_mode else ("FT_SPEAR" if spear else "FT_NET"))), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
-	if msg_t > 0.0:
+	if msg_t > 0.0 and not is_instance_valid(net_result):
 		_text(msg, Vector2(s.x * 0.5, s.y * 0.2), ts + 10, Color(1, 0.90, 0.62, clampf(msg_t * 2.0, 0, 1)), true)
 
 
@@ -898,45 +1078,71 @@ func _gui_input(e: InputEvent) -> void:
 func _finish() -> void:
 	if phase == "deck":
 		return
+	var unfinished := phase in ["fly", "dart", "haul"]
+	_stop_chase()
+	if is_instance_valid(spear_mount): spear_mount.visible = false
 	_observe_cancel()
 	_observe_button.visible = false
 	phase = "deck"
 	pad.visible = false
 	coach.visible = false
+	var lesson := bool(run.get("lesson", false))
 	var observed := FishObservation.settle(run, _observed, _observe_day, spent) if not _observed.is_empty() else {}
-	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not run.get("lesson", false) else {"n": hauls.size(), "goods": {}, "lost": 0}   # 배우는 판은 물건이 생기지 않는다
+	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not lesson else {"n": hauls.size(), "goods": {}, "lost": 0}
 	if not observed.is_empty(): out["fish_study"] = FishObservation.combine(out.get("fish_study", {}), observed)
-	var count := 0
-	for h in hauls:
-		count += maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
+	var loaded := int(out.goods.get("fish", 0))
+	var count := loaded
+	var full := int(out.n) >= schools.size() and not out.goods.is_empty() and int(out.lost) == 0
 	hud.visible = false
-	var full: bool = hauls.size() >= schools.size()
+	# Accepted records come from the real settlement, not all visual hauls.
+	# Allocate only actual loaded fish in settlement order, as FishKnowledge does.
 	var stars: Array = []
-	for h in hauls:
-		var kd := str(schools[h.i].kind)
-		var got := maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
-		var had: Array = stars.filter(func(q): return q.name == kd)
+	var landed_kinds: Array = []
+	var remaining := loaded
+	var receipt: Array = out.get("fish_hauls", [])
+	if lesson:
+		# Keep practice deck animation, explicitly without real cargo/reward.
+		for h in hauls:
+			var got := maxi(1, int(floor(int(run.schools[h.i]) * float(h.q) + 0.5)))
+			receipt.append({"i": int(h.i), "count": got})
+			count += got
+		remaining = count
+	for h in receipt:
+		var kd := str(run.kinds[int(h.i) % run.kinds.size()])
+		var got := mini(remaining, int(h.count))
+		remaining -= got
+		if got <= 0: continue
+		for i in got: landed_kinds.append(kd)
+		var had: Array = stars.filter(func(q): return q.kind == kd)
 		if not had.is_empty(): had[0].n += got
-		else: stars.append({"name": kd, "sub": "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
-	stars.sort_custom(func(a, b): return float(way(a.name)[0]) > float(way(b.name)[0]))   # 큰 고기부터
+		else: stars.append({"kind": kd, "name": NetFeedback.species(kd), "sub": L.t("FV_NET_LESSON") if lesson else "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
+	stars.sort_custom(func(a, b): return float(way(a.kind)[0]) > float(way(b.kind)[0]))
 	var reasons: Array = []
-	if missed_hauls > 0: reasons.append(L.t("FV_END_MISS", {"n": missed_hauls}))
+	if lesson: reasons.append(L.t("FV_NET_LESSON"))
+	if missed_hauls > spear_missed_hauls: reasons.append(L.t("FV_END_MISS", {"n": missed_hauls - spear_missed_hauls}))
+	if spear_missed_hauls > 0: reasons.append(L.t("FV_HARPOON_MISSES", {"n": spear_missed_hauls}))
 	if edge_hauls > 0: reasons.append(L.t("FV_END_EDGE", {"n": edge_hauls}))
 	if tension_hauls > 0: reasons.append(L.t("FV_END_TENSION", {"n": tension_hauls}))
+	if unfinished: reasons.append(L.t("FV_NET_UNFINISHED"))
+	elif left <= 0.0 and out.n == 0: reasons.append(L.t("FV_NET_TIMEOUT"))
+	elif not lesson and int(out.n) < hauls.size(): reasons.append(L.t("FV_NET_TIME_REJECT"))
+	elif hauls.is_empty() and missed_hauls == 0: reasons.append(L.t("FV_NET_NO_HAUL"))
+	out["display_success"] = not out.goods.is_empty()
+	var result_title := L.t("FV_NET_PRACTICE_END") if lesson else (L.t("FV_NET_STORED", {"n": loaded}) if out.display_success else L.t("FV_NET_NOT_STORED"))
 	var end := func():
+		_clear_net_result()
 		stage.queue_free()
 		main.cine("")
-		load("res://scripts/catch_result.gd").show_on(self, L.t("FV_FULL") if full else (L.t("FV_RESULT", {"n": out.n}) if out.n > 0 else L.t("FV_NONE")), reasons, out, func(): finished.emit(out); queue_free(), stars)
+		load("res://scripts/catch_result.gd").show_on(self, result_title, reasons, out, func(): finished.emit(out); queue_free(), stars)
 	if count == 0:
 		end.call()
 		return
-	_deck(count, out, full)
+	_deck(count, out, full, landed_kinds)
 	await get_tree().create_timer(4.6).timeout
 	end.call()
 
-
 ## 갑판 위로 물고기가 와르르 — 쌓이고 튀고 파닥인다. 귀한 해산물은 빛나며 떠오른다.
-func _deck(n: int, out: Dictionary, full: bool) -> void:
+func _deck(n: int, out: Dictionary, full: bool, landed_kinds: Array) -> void:
 	var vp: SubViewport = load("res://scripts/explore_view.gd").world(self)
 	move_child(vp.get_parent(), 0)
 	var planks := StandardMaterial3D.new()
@@ -972,7 +1178,7 @@ func _deck(n: int, out: Dictionary, full: bool) -> void:
 	if full:
 		Sfx.play("bell")
 	var fish: Array = []
-	var kinds: Array = hauls.map(func(h): return str(run.kinds[int(h.i) % run.kinds.size()]))
+	var kinds: Array = landed_kinds
 	for i in mini(n, 24):
 		var f := _model(kinds[i % kinds.size()], randf_range(0.65, 0.85))
 		vp.add_child(f)
