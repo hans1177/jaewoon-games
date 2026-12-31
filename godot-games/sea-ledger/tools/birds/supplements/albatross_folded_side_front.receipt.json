@@ -1,0 +1,65 @@
+{
+  "schema": "sea-ledger-bird-folded-supplement-v1",
+  "platform": "godot",
+  "species": "albatross",
+  "reference": "albatross_folded_side_front.png",
+  "reference_sha256": "aaedfd8ad031e9c6021c41332f89c2af67e088b74246b93fdb3aaa8e11f93753",
+  "reference_git_blob": "9a0c18c8cd8bc63c1f340cc73e6ea678a594934c",
+  "bytes": 1492596,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "parent_reference_sha256": "bf1a907b14d6ab3182e1b56aafb5ab2775f5f697cfa77dbcc16388aa8432d2d2",
+  "parent_reference_git_blob": "07ca2a3ae0ed6f2cc19fa947beb0a3e7fd4efa2c",
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen observed original supplement conditioned on exact project albatross reference; no authenticated provider/model/version or generation ID claimed.",
+    "parent_reference_path": "tools/birds/references/albatross_reference.png",
+    "canonical_knowledge_card": "zoo_albatross",
+    "use": "Resting closed-wing side/front body calibration only; exact original open dorsal wings and tail remain the sole spread source.",
+    "provider_receipt_authenticated": false,
+    "owner_signed_original_claim": false,
+    "rights_independently_verified": false
+  },
+  "layout": {
+    "kind": "avian_folded_side_front",
+    "status": "SOURCE_NATIVE_COMPONENTS_MEASURED; independent maker validation required",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive",
+    "foreground_method": "Opaque neutral border median RGB [200,199,199], max channel difference >9, closing iterations 3, component >1.5% image.",
+    "panels": [
+      {
+        "view": "side_left_facing_folded",
+        "bbox": [
+          60,
+          144,
+          851,
+          873
+        ],
+        "foreground_pixels": 195006
+      },
+      {
+        "view": "front_folded",
+        "bbox": [
+          1061,
+          140,
+          1427,
+          871
+        ],
+        "foreground_pixels": 136290
+      }
+    ],
+    "limit": "Visible folded side/front and three forward webbed toes; hidden depth, rear anatomy, wing folding and underside inferred. No visual/live approval."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
