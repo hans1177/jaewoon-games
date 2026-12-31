@@ -465581,44 +465581,49 @@
       "learningCandidate": true,
       "createdAt": "2026-12-31T10:24:39.709Z",
       "updatedAt": "2026-12-31T10:24:39.709Z"
+    },
+    {
+      "id": "sys-qa-source-sync-6b5462f03184fababf279222",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/people/role_fabric_profile.py",
+        "godot-games/sea-ledger/tools/vibe_category_source_lane.py",
+        "godot-games/sea-ledger/tools/vibe_role_outfit_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:56aba7acd7ac987d84f0a98394a1be7a652c6884",
+        "qa-auto-source-head:0ce3bbe58e71c7d8533d268177e0a49acdd3054e",
+        "qa-auto-source-blob:1bd510fefb9e949085ca8c3feb5269044d468156:godot-games/sea-ledger/tools/people/role_fabric_profile.py",
+        "qa-auto-source-blob:fdeeecabe6d7446f848d62ddbdc482da935ad68f:godot-games/sea-ledger/tools/vibe_category_source_lane.py",
+        "qa-auto-source-blob:0e6efd1abb49777e05a26739f4d136687826a808:godot-games/sea-ledger/tools/vibe_role_outfit_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51568048373",
-      "head": "8d612401485a8faa365f66dd2992a4367a02f25e",
-      "createdAt": "2026-12-24T10:42:40.000Z"
-    },
-    {
-      "runId": "51568056972",
-      "head": "75586bddfbdb600e1efe5880f15615f9b31ed671",
-      "createdAt": "2026-12-24T10:42:44.000Z"
-    },
-    {
-      "runId": "51568068686",
-      "head": "dcc02901a850538552867688a3cbdf56af295dde",
-      "createdAt": "2026-12-24T10:42:48.000Z"
-    },
-    {
-      "runId": "51568077092",
-      "head": "b0e70a367b3ae01825df86b2d33cac1e9162a2fc",
-      "createdAt": "2026-12-24T10:42:51.000Z"
-    },
-    {
-      "runId": "51569423762",
-      "head": "6c2330b45fd2dcafa7d149d4dce5b0023e854573",
-      "createdAt": "2026-12-24T10:51:13.000Z"
-    },
-    {
-      "runId": "51570372571",
-      "head": "60ac3a99c3c34a06d5b7ed3fd0e6597ecefac6d7",
-      "createdAt": "2026-12-24T10:57:13.000Z"
-    },
-    {
-      "runId": "51570382228",
-      "head": "2ea758b852118bc7a24b61d9750dd3a5df9d0369",
-      "createdAt": "2026-12-24T10:57:17.000Z"
-    },
     {
       "runId": "51572786131",
       "head": "8f84e0d5eb2af68b7734080ee1e4bb2d70c6b3ef",
@@ -468065,6 +468070,11 @@
       "createdAt": "2026-12-31T06:53:34.000Z"
     },
     {
+      "runId": "52921560215",
+      "head": "02e4809629c11685a8aec1ad1912fbecae54821d",
+      "createdAt": "2026-12-31T07:12:19.000Z"
+    },
+    {
       "runId": "52926852841",
       "head": "0c73e3d2f4d394bcf0b120389a3490c9bebdcedd",
       "createdAt": "2026-12-31T07:53:34.000Z"
@@ -468093,6 +468103,11 @@
       "runId": "52933463178",
       "head": "6cb1b64c402be87ac92c909bd4b87a066e8255b4",
       "createdAt": "2026-12-31T08:42:55.000Z"
+    },
+    {
+      "runId": "52951537929",
+      "head": "0ce3bbe58e71c7d8533d268177e0a49acdd3054e",
+      "createdAt": "2026-12-31T10:53:10.000Z"
     }
   ]
 }
