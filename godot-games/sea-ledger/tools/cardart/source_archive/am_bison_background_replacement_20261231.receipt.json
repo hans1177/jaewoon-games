@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_bison",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "d3bf95a90981e80136b46ff98ba47678ccb923ad",
+  "prior_commit": "e0f415c7d7b5a3e40bafaf21b026224e1c277f06",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "012c372c53b9fec99f4b5121e6f3d7a560d8fa42",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/am_bison_background_reference.png",
+    "git_blob": "298da7917c7e3dfbf362484866a98e217f60809d",
+    "sha256": "9df6245aa8eb7f7c88b79b5bdaa2566253820de9b39a4774e715f3788f9a255a",
+    "bytes": 3030151,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_bison.webp",
+    "git_blob": "c79f801854fd60e9044122c6673a21856f10f3bd",
+    "sha256": "254be81a3f386884351c314db516b68294bbfbe5eccebbd7e6bb6a13cd842b12",
+    "bytes": 62092,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed naturalistic American Great Plains prairie with grass, wildflowers, distant bison herd and rolling horizon. Recognizable complete American bison with dark shaggy forequarters, hump, beard, two curved horns, four grounded hooves and visible tail. No text, border, transparency or cutout. Creative representative historical-inspired habitat, not a documented exact locality, historical photograph or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}
