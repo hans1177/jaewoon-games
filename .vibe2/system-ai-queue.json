@@ -465621,19 +465621,115 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-c58c7ef220f4f5acc82596fb",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/vibe_missing_source_inventory.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:0ce3bbe58e71c7d8533d268177e0a49acdd3054e",
+        "qa-auto-source-head:187556aa606d027e9643e7609b10c7bd25aa23ae",
+        "qa-auto-source-blob:36fca60a410a6096fcb32451a6b57936d45b2ab3:godot-games/sea-ledger/tools/vibe_missing_source_inventory.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-47ed2b51a9a8c8a398733f6d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/cinema.gd",
+        "godot-games/sea-ledger/scripts/scene_direction.gd",
+        "godot-games/sea-ledger/scripts/story_scene.gd",
+        "godot-games/sea-ledger/tools/cinema_review/native_callback_probe.gd",
+        "godot-games/sea-ledger/tools/interiors/probe.gd",
+        "godot-games/sea-ledger/tools/people/fit_pose_capture.gd",
+        "godot-games/sea-ledger/tools/people/locomotion_review/contact_probe.gd",
+        "godot-games/sea-ledger/tools/people/locomotion_review/gait_probe.gd",
+        "godot-games/sea-ledger/tools/people/locomotion_review/locomotion_contact.gd",
+        "godot-games/sea-ledger/tools/people/locomotion_review/locomotion_profile.py",
+        "godot-games/sea-ledger/tools/people/locomotion_review/measure_contact.py",
+        "godot-games/sea-ledger/tools/people/locomotion_review/prepare_review_fixture.py",
+        "godot-games/sea-ledger/tools/people/locomotion_review/visual_probe.gd",
+        "godot-games/sea-ledger/tools/port_composer_fixture.gd",
+        "godot-games/sea-ledger/tools/port_composition_inventory.py",
+        "godot-games/sea-ledger/tools/port_terrain_composer.gd",
+        "godot-games/sea-ledger/tools/vibe_active_manage.py",
+        "godot-games/sea-ledger/tools/vibe_active_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:96bf02274d2fbe712584d7893f7e34857b183323",
+        "qa-auto-source-head:a4237ab0351d8a341e6b4f9f314ae71b0b72e5b8",
+        "qa-auto-source-blob:0eeb48262c606101da99f069a9616f54f38dba4f:godot-games/sea-ledger/scripts/cinema.gd",
+        "qa-auto-source-blob:c6b91e1a4487e8f0fe5665b14aca56c4de043556:godot-games/sea-ledger/scripts/scene_direction.gd",
+        "qa-auto-source-blob:a4b72154bb2ab00cbd8f78b794e7ca225eb73a81:godot-games/sea-ledger/scripts/story_scene.gd",
+        "qa-auto-source-blob:b7bdf0ab7bf3cc9b34c3142d9a2c30d225ef7466:godot-games/sea-ledger/tools/cinema_review/native_callback_probe.gd",
+        "qa-auto-source-blob:0c2be36a9642df6e50ba6bc8f040969a58264bc0:godot-games/sea-ledger/tools/interiors/probe.gd",
+        "qa-auto-source-blob:7cad793932e39efb2ad48b47f3bbfb908ea9f6c3:godot-games/sea-ledger/tools/people/fit_pose_capture.gd",
+        "qa-auto-source-blob:8733d5ff468fbf82ad8aa516fd8c8950181a06ff:godot-games/sea-ledger/tools/people/locomotion_review/contact_probe.gd",
+        "qa-auto-source-blob:93eb34361fe931efb5d4aa4b863d886b5ced921f:godot-games/sea-ledger/tools/people/locomotion_review/gait_probe.gd",
+        "qa-auto-source-blob:586a6b28b2113271893f786d02292943eb307b6c:godot-games/sea-ledger/tools/people/locomotion_review/locomotion_contact.gd",
+        "qa-auto-source-blob:fbf4db7ea659391e15dd326c56bae082f849cff1:godot-games/sea-ledger/tools/people/locomotion_review/locomotion_profile.py",
+        "qa-auto-source-blob:78af9efa891a74150ebe21d9eb2657c30bb7c060:godot-games/sea-ledger/tools/people/locomotion_review/measure_contact.py",
+        "qa-auto-source-blob:ce2a9bfa3106c577679d96e646e72c333ae4feb5:godot-games/sea-ledger/tools/people/locomotion_review/prepare_review_fixture.py",
+        "qa-auto-source-blob:0f1bc70f4b81d3ffa9c39393b39277af091b2d84:godot-games/sea-ledger/tools/people/locomotion_review/visual_probe.gd",
+        "qa-auto-source-blob:20c7b50725edd61a452731bbd15fe5da443a952a:godot-games/sea-ledger/tools/port_composer_fixture.gd",
+        "qa-auto-source-blob:5a90f47961427a3dfa9b932e81c812f1eb321ff8:godot-games/sea-ledger/tools/port_composition_inventory.py",
+        "qa-auto-source-blob:be355e312438333f72026f46ca6295a9aeb63792:godot-games/sea-ledger/tools/port_terrain_composer.gd",
+        "qa-auto-source-blob:358b45765c644ffcb88540b4986fea9abdad5e0a:godot-games/sea-ledger/tools/vibe_active_manage.py",
+        "qa-auto-source-blob:7094ddcaf2c932b335dee02c59de09bc0575a0df:godot-games/sea-ledger/tools/vibe_active_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51572786131",
-      "head": "8f84e0d5eb2af68b7734080ee1e4bb2d70c6b3ef",
-      "createdAt": "2026-12-24T11:11:49.000Z"
-    },
-    {
-      "runId": "51572838773",
-      "head": "65509ea3777c707ffa4225eba61694a4ff6fc32d",
-      "createdAt": "2026-12-24T11:12:08.000Z"
-    },
     {
       "runId": "51574583444",
       "head": "bc67c8a63eb468772b79c1f1959434366d5f20ef",
@@ -467225,6 +467321,11 @@
       "createdAt": "2026-12-28T08:32:20.000Z"
     },
     {
+      "runId": "52259989828",
+      "head": "a4237ab0351d8a341e6b4f9f314ae71b0b72e5b8",
+      "createdAt": "2026-12-28T08:49:00.000Z"
+    },
+    {
       "runId": "52285632776",
       "head": "2f112118caf2e41174c413a2b1de7ee77db5673a",
       "createdAt": "2026-12-28T11:29:20.000Z"
@@ -468108,6 +468209,11 @@
       "runId": "52951537929",
       "head": "0ce3bbe58e71c7d8533d268177e0a49acdd3054e",
       "createdAt": "2026-12-31T10:53:10.000Z"
+    },
+    {
+      "runId": "52952823218",
+      "head": "187556aa606d027e9643e7609b10c7bd25aa23ae",
+      "createdAt": "2026-12-31T11:02:34.000Z"
     }
   ],
   "updatedAt": "2026-12-31T11:12:01.745Z"
