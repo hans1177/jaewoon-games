@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "pac_marine_iguana",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "1d086b419318eb4f5424cf1629a59138eb47788c",
+  "prior_commit": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "68d5734a5889271b949dd717bde9376b486f445b",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/pac_marine_iguana_background_reference.png",
+    "git_blob": "056f98447fde9430f753439e08437a34e02c49db",
+    "sha256": "f7d9b71e3ecadcce63f81e55a40a029c0d81f2b96f243ddeb6f342bfc94ee853",
+    "bytes": 3523229,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/pac_marine_iguana.webp",
+    "git_blob": "6aaf27f79f209cf177f332e81306e75595957d2c",
+    "sha256": "cdff5737be4a5ef33b130f9ad6c0e8eae1b90c4435655c2970b490e5e4585a93",
+    "bytes": 82786,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed representative Galapagos volcanic shore with lava-rock shelves, surf, open Pacific water and sparse coastal algae. Recognizable dark marine iguana with blunt salt-crusted face, scaly hide, dorsal spines, large claws, and long curved tapering tail. No text, border, transparency or cutout. Creative illustrative habitat, not a documented exact locality, historical photograph or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

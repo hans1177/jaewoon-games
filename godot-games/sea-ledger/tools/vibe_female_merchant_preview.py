@@ -25,6 +25,7 @@ INPUT_BLOBS={
   "scripts/body_layer.gd": "133bfe5a08a2e05f0540784986087cd1adad1e5d",
   "scripts/skill_gesture.gd": "322edd69fba339e4fab68582ecc772243f08e555",
   "scripts/easy_body.gd": "ce514cdbea1abbc332105a1e3b0c51df362bb3ae",
+  "scripts/motion_core.gd": "731561ae40254c42b7a461778cad2a4ed01e4993",
   "scripts/work_moves.gd": "475fd27a111ad7805dee6bd16c4bc053157d2099",
   "data/nation_attire_palette.json": "e46713e43994a76bd955ca87219c234bd87f524a",
   "assets/people/gait.json": "d3df4ff3ddba03fb2e268967e7ef4ab1e24c5336",
@@ -182,7 +183,7 @@ def retain(repo,out,result,files):
     p=proof/marker(i);lane.dump(p,d);require(p.name not in assets,"immutable preview terminal conflict")
     lane.gh("release","upload",lane.TAG,str(p),"--repo",repo)
     require(existing(i,lane.release_inventory(repo),repo,out),"preview terminal not retained")
-    return {"status":result["status"],"terminal":p.name,"actual_render_verified":result["actual_render_verified"],"frames":[{"file":a["source_artifact"],"sha256":a["sha256"]} for a in records if a["kind"]=="actual_preview_frame"]}
+    return {"status":result["status"],"terminal":p.name,"actual_render_verified":result["actual_render_verified"],"frames":[{"file":a["source_artifact"],"sha256":a["sha256"]} for a in records if a["kind"]=="actual_preview_frame"],**({"reason":result["reason"]} if "reason" in result else {})}
 
 def capture(repo,out):
     out=lane.external(out);prepared=native.read_json(out/"prepare.json");i=identity()
@@ -196,7 +197,11 @@ def capture(repo,out):
     result={"schema":SCHEMA,"identity":i,"source_commit":prepared["source_commit"],"candidate_sha256":prepared["candidate_sha256"],"original_body_sha256":BODY_SHA,"production_activation":False,"visual_approval":False,"actual_render_verified":False,"status":"HOLD_PREVIEW"}
     try:
         imp=subprocess.run([str(engine),"--headless","--path",str(fixture),"--editor","--import"],env=env,capture_output=True,text=True,timeout=100)
-        require(imp.returncode==0 and "SCRIPT ERROR" not in imp.stdout+imp.stderr,"preview project import refused")
+        import_output=imp.stdout+"\n"+imp.stderr
+        # Only retain the bounded parser diagnostic from exact committed fixture sources.
+        # No raw environment output, absolute paths, or additional render attempt.
+        import_error=next((x.strip() for x in import_output.splitlines() if x.startswith("SCRIPT ERROR: Parse Error:")), "")
+        require(imp.returncode==0 and "SCRIPT ERROR" not in import_output,"preview project import refused"+(": "+import_error if import_error else f" (exit={imp.returncode})"))
         render=subprocess.run([xvfb,"-a","-s","-screen 0 1024x768x24",str(engine),"--path",str(fixture),"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution","768x768","--script","res://capture.gd","--",str(out)],env=env,capture_output=True,text=True,timeout=75)
         log=out/"capture.log";log.write_text(render.stdout+"\n"+render.stderr)
         require(render.returncode==0 and not any(x in render.stdout+render.stderr for x in ("SCRIPT ERROR","Parse Error","ERROR:")),"visible actual Human capture refused")

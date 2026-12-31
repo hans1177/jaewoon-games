@@ -36,7 +36,7 @@ func _run() -> void:
 			var name: Variant = kits[pid].get(field)
 			if name is String and not name.is_empty():
 				keep["res://assets/shared/town/" + name + ".glb"] = true
-	keep["res://assets/shared/town/lighthouse.glb"] = true
+	keep["res://assets/shared/town/london_bld_lighthouse.glb"] = true
 	for name in ["dock-side", "crate", "buoy"]:
 		keep["res://assets/shared/naval/" + name + ".glb"] = true
 	for gid in goods:

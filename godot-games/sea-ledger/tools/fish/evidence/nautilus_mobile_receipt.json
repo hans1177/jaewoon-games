@@ -1,0 +1,262 @@
+{
+  "schema": "sea-ledger-coiled-shell-cephalopod-producer-v1",
+  "species": "nautilus",
+  "asset_key": "zoo_nautilus",
+  "source_sha256": "3dfc1fad0b302302bdc572a02d8eb91b9178293c803709f3f8d5f2277f2191db",
+  "profile_sha256": "861a5f29848084f447662539924b1ff6871c32abed50d1122ad9be918ace1efe",
+  "lod": "mobile",
+  "geometry": {
+    "body": {
+      "triangles": 3480,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.26385220885276794
+    },
+    "exposed_head": {
+      "triangles": 528,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.03364090248942375
+    },
+    "observed_hood": {
+      "triangles": 280,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.008973187766969204,
+      "root_intersection_vertices": 56
+    },
+    "eye_l": {
+      "triangles": 528,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008458992815576494
+    },
+    "eye_r": {
+      "triangles": 528,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0008459000964649022
+    },
+    "strand_1": {
+      "triangles": 224,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.220032421173528e-05
+    },
+    "strand_2": {
+      "triangles": 256,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.000104208302218467
+    },
+    "strand_3": {
+      "triangles": 336,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0001535801711725071
+    },
+    "strand_4": {
+      "triangles": 288,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00011804779205704108
+    },
+    "strand_5": {
+      "triangles": 336,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00014386007387656718
+    },
+    "strand_6": {
+      "triangles": 368,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.17785000638105e-05
+    },
+    "strand_7": {
+      "triangles": 304,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00012839697592426091
+    },
+    "strand_8": {
+      "triangles": 336,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00010646565351635218
+    },
+    "strand_9": {
+      "triangles": 384,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.0001129686352214776
+    },
+    "strand_10": {
+      "triangles": 256,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00013941402721684426
+    },
+    "strand_11": {
+      "triangles": 288,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.00012368954776320606
+    },
+    "strand_12": {
+      "triangles": 224,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 9.950024104909971e-05
+    },
+    "strand_13": {
+      "triangles": 224,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.881472654640675e-05
+    },
+    "strand_14": {
+      "triangles": 240,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.5695953051326796e-05
+    }
+  },
+  "triangles": 9408,
+  "bone_count": 76,
+  "clips": [
+    "Idle",
+    "Jet_Drift",
+    "Jet_Pulse",
+    "Jet_Start",
+    "Jet_Stop",
+    "Tentacle_Reach",
+    "Feed",
+    "Turn_L",
+    "Turn_R"
+  ],
+  "shell_source_outline_iou": {
+    "side": 0.874627241950587,
+    "dorsal": 0.8596928432274206
+  },
+  "shell_aperture_projected_area_m2": 0.17308290302753448,
+  "shell_rim_min_m": 0.029504599049687386,
+  "shell_cavity_ray_count": 25,
+  "shell_min_ray_recess_m": 0.400215182891106,
+  "hood_root_contact_vertices": 56,
+  "hood_front_outline_iou": 0.983215781937742,
+  "shell_texture_sha256": "bad2f74c7daa6856e10580d7f2401417f2de3760aa0c9f56c1097fd1bc4bd233",
+  "visible_trace_metrics": [
+    {
+      "strand": 1,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.21428571428571427,
+      "root_contact_vertices": 17
+    },
+    {
+      "strand": 2,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0625,
+      "root_contact_vertices": 25
+    },
+    {
+      "strand": 3,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.114962550589195,
+      "root_contact_vertices": 33
+    },
+    {
+      "strand": 4,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 41
+    },
+    {
+      "strand": 5,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 45
+    },
+    {
+      "strand": 6,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.043478260869565216,
+      "root_contact_vertices": 65
+    },
+    {
+      "strand": 7,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 49
+    },
+    {
+      "strand": 8,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.23809523809523808,
+      "root_contact_vertices": 65
+    },
+    {
+      "strand": 9,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.20833333333333334,
+      "root_contact_vertices": 49
+    },
+    {
+      "strand": 10,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.27588834764831843,
+      "root_contact_vertices": 41
+    },
+    {
+      "strand": 11,
+      "front_chromatic_support_within12px": 0.9444444444444444,
+      "mean_distance_px": 1.1523569440658923,
+      "root_contact_vertices": 40
+    },
+    {
+      "strand": 12,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 25
+    },
+    {
+      "strand": 13,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 17
+    },
+    {
+      "strand": 14,
+      "front_chromatic_support_within12px": 1.0,
+      "mean_distance_px": 0.0,
+      "root_contact_vertices": 49
+    }
+  ],
+  "glb": "zoo_nautilus_original.glb",
+  "glb_sha256": "811bb3ba1484862c1c41b769b18d88821289fc53cc920d1974b44b8f73839554",
+  "glb_bytes": 3986032,
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "source_limitations": "Creative external chambered nautilus representative. Observed shell profile, dorsal width, slanted open aperture, hood, paired eyes and selected individually visible front tentacle traces. No internal chamber/septa or hidden tentacle count inferred. Side-to-front individual tentacle identity across overlaps is not established; independent depth approximated by visible side reach envelope. No scientific morphology claim."
+}
