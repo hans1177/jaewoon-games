@@ -1,6 +1,7 @@
 extends Control
 ## Existing captain's ledger subpage: career direction overview, not another
-## main menu, XP system, profession trial, or research/technology tree.
+## main menu or XP system. The first optional research experience uses actual
+## existing exploration/fishing and scholar reporting, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
 const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
 const ACTIVITIES := {
@@ -29,7 +30,18 @@ const TXT := {
 	"chosen":["최종 진로", "Final direction", "最終進路", "最终方向"],
 	"trial":["전문 체험 기록", "Experience recorded", "専門体験記録", "专业体验已记录"],
 	"pending":["전문 체험 준비 중", "Trial pending", "専門体験は準備中", "专业体验准备中"],
-	"not_implemented":["전문 체험 미구현", "Trial unavailable", "専門体験未実装", "专业体验未实现"]
+	"not_implemented":["전문 체험 미구현", "Trial unavailable", "専門体験未実装", "专业体验未实现"],
+	"progress":["체험", "Trials", "体験", "体验"],
+	"research_start":["연구 체험 시작", "Start research", "研究体験を開始", "开始研究体验"],
+	"research_intro":["새 지식 발견 → 학자 보고", "New discovery → scholar", "新発見 → 学者へ報告", "新发现 → 学者报告"],
+	"research_search":["새 지식 0/1", "New discovery 0/1", "新発見 0/1", "新发现 0/1"],
+	"research_pending":["선행 지식 필요 · 새 발견도 가능", "Prerequisite or another discovery", "前提知識または新発見", "前置知识或新发现"],
+	"research_report":["보고 대기: %s", "Report: %s", "報告待ち: %s", "待报告: %s"],
+	"research_done":["체험 완료: %s", "Trial done: %s", "体験完了: %s", "体验完成: %s"],
+	"research_fish":["생활 → 조업·관찰", "Life → fish / observe", "生活 → 漁業・観察", "生活 → 捕鱼·观察"],
+	"research_explore":["모험 → 탐험", "Adventure → Explore", "冒険 → 探検", "冒险 → 探索"],
+	"research_library":["항구 → 서재", "Port → Scholar", "港 → 書斎", "港口 → 学者"],
+	"research_any":["새 탐험 또는 어류 관찰", "Explore or observe fish", "探検または魚を観察", "探索或观察鱼类"]
 }
 signal closed
 signal codex_requested
@@ -40,6 +52,7 @@ var cards: Dictionary = {}
 var _close: Button
 var _codex: Button
 var _title: Label
+var research_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -70,10 +83,10 @@ func _ready() -> void:
 	page.anchor_right = 0.975
 	page.anchor_top = 0.025
 	page.anchor_bottom = 0.975
-	page.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 13, 10))
+	page.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 13, 8))
 	add_child(page)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 7)
+	v.add_theme_constant_override("separation", 5)
 	page.add_child(v)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -132,6 +145,9 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
+	if is_instance_valid(research_start):
+		research_start.custom_minimum_size.y = 44.0 * touch
+		research_start.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
 
 func _card(id: String) -> void:
 	var panel := PanelContainer.new()
@@ -140,7 +156,7 @@ func _card(id: String) -> void:
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 7)
@@ -162,6 +178,15 @@ func _card(id: String) -> void:
 	status.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	v.add_child(status)
+	if id == "research":
+		research_start = UISkin.button("", "gold", Vector2(0, 44))
+		research_start.name = "ResearchTrialStart"
+		UISkin.menu_button_skin(research_start, "gold", 8, 4)
+		research_start.icon = UISkin.icon("book")
+		research_start.pressed.connect(func():
+			GameState.start_research_trial()
+			refresh())
+		v.add_child(research_start)
 	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -170,7 +195,7 @@ func refresh() -> void:
 	_title.text = button_text()
 	_codex.text = L.t("CX_OPEN")
 	_close.text = L.t("CLOSE")
-	summary.text = "%s: %s   ·   %s: %s" % [tr_(TXT.interest), CareerInterest.name(path.interest), tr_(TXT.chosen), CareerInterest.name(path.chosen)]
+	summary.text = "%s: %s   ·   %s: %s   ·   %s %d/8" % [tr_(TXT.interest), CareerInterest.name(path.interest), tr_(TXT.chosen), CareerInterest.name(path.chosen), tr_(TXT.progress), path.experienced.size()]
 	var cr: Dictionary = GameState.careers
 	xp_line.text = L.t("CAREER_LINE", {"t": int(cr.trade.level), "a": int(cr.adventure.level), "b": int(cr.battle.level), "pct": "%.1f" % (Careers.sell_bonus(int(cr.trade.level)) * 100.0)})
 	for id in CareerInterest.ORDER:
@@ -186,3 +211,33 @@ func refresh() -> void:
 		elif path.interest == id: status_text = tr_(TXT.interest) + " · " + status_text
 		(c.status as Label).text = status_text
 		(c.status as Label).add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if recorded else Color(0.36, 0.30, 0.21))
+	_update_research_task()
+
+func _update_research_task() -> void:
+	var task := GameState.research_trial_task()
+	var c: Dictionary = cards["research"]
+	var status: Label = c.status
+	var route: Label = c.route
+	status.tooltip_text = ""
+	research_start.text = tr_(TXT.research_start)
+	research_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle":
+			status.text = tr_(TXT.research_intro)
+		"find":
+			status.text = tr_(TXT.research_pending if str(task.get("pending", "")) != "" else TXT.research_search)
+			var method := str(task.get("method", ""))
+			if method == "fishery":
+				route.text = tr_(TXT.research_fish) + " · " + GameState.port_name(str(task.port))
+			elif method == "explore":
+				var site: Dictionary = task.site
+				route.text = tr_(TXT.research_explore) + " · " + GameState.port_name(str(task.port)) + " / " + GameState.Explore.site_label(site)
+			else: route.text = tr_(TXT.research_any)
+			if str(task.get("pending", "")) != "": status.tooltip_text = GameState.card_name(str(task.pending))
+		"report":
+			status.text = tr_(TXT.research_report) % GameState.card_name(str(task.card))
+			route.text = tr_(TXT.research_library)
+			if str(task.get("port", "")) != "": route.text += " · " + GameState.port_name(str(task.port))
+		"complete":
+			if str(task.get("card", "")) != "": status.text = tr_(TXT.research_done) % GameState.card_name(str(task.card))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))

@@ -153,6 +153,8 @@ func career_path() -> Dictionary:
 	return CareerInterest.restore(saga.get("career_path"))
 
 func record_career_experience(id: String) -> bool:
+	# Research is recorded only by a fresh successful scholar report below.
+	if id == "research": return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -167,6 +169,100 @@ func choose_career(id: String) -> bool:
 	saga["career_path"] = path
 	save_game()
 	return true
+
+## Optional independent field-research experience. Uses the actual card-grant
+## and scholar-report settlement; no second economy, XP or unlock reward.
+func start_research_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("research") == true or not path.research_trial.is_empty(): return false
+	path.research_trial = {"started_day": day, "observations": {}, "result": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func _research_method_valid(id: String, method: String, site: String) -> bool:
+	if not CareerInterest.RESEARCH_METHODS.has(method) or Knowledge.node(id).is_empty() or reported.get(id) == true or not card_block(id).is_empty(): return false
+	if method == "explore":
+		return Explore.at(port_id).any(func(s): return str(s.id) == site and (s.pool as Array).has(id) and s.get("farm") != true)
+	var coast: Dictionary = Life.here()
+	return (coast.get("kinds", []) as Array).any(func(k): return Life.FishKnowledge.card_for(str(k), coast) == id)
+
+## Called only after the original grant_card has created a new exact origin.
+func _record_research_observation(id: String, method: String, site: String) -> void:
+	if not CareerInterest.RESEARCH_METHODS.has(method): return
+	var path := career_path()
+	var trial: Dictionary = path.research_trial
+	if trial.is_empty() or path.experienced.get("research") == true or day < int(trial.started_day): return
+	if not _research_method_valid(id, method, site): return
+	if trial.observations.size() >= CareerInterest.MAX_RESEARCH_OBSERVATIONS:
+		trial.observations.erase(trial.observations.keys()[0])
+	trial.observations[id] = {"method": method, "port": port_id, "day": day, "site": site}
+	saga["career_path"] = path
+	# The original exploration/fishing settlement saves this together with its card.
+
+func _research_witness_matches(id: String, row: Dictionary) -> bool:
+	if discovered.get(id) != true or Knowledge.node(id).is_empty() or not data.get("Ports", {}).has(row.get("port")) or day < int(row.day): return false
+	var origin: Variant = card_origins.get(id)
+	if not origin is Dictionary or not _save_number(origin.get("day"), true): return false
+	return origin.get("method") == row.get("method") and origin.get("portId") == row.get("port") and int(origin.day) == int(row.day) and str(origin.get("siteId", "")) == str(row.get("site", ""))
+
+## Invoked only when the canonical scholar report changes this card to reported.
+## Record within that same save, without invoking any extra grant or reward.
+func _complete_research_trial(id: String) -> bool:
+	var path := career_path()
+	var trial: Dictionary = path.research_trial
+	if trial.is_empty() or path.experienced.get("research") == true or reported.get(id) != true: return false
+	if not has_scholar(port_id) or not trial.observations.has(id) or not _research_witness_matches(id, trial.observations[id]): return false
+	if not CareerInterest.record_experience(path, "research"): return false
+	trial.result = {"card": id, "report_port": port_id, "report_day": day}
+	saga["career_path"] = path
+	return true
+
+func _research_ready_to_find(id: String) -> bool:
+	var node := Knowledge.node(id)
+	if node.is_empty() or discovered.has(id) or reported.get(id) == true or not card_block(id).is_empty(): return false
+	return Knowledge.discipline_open(reported, str(node.disc)) and (node.needs as Array).all(func(n): return reported.get(str(n)) == true)
+
+func _research_scholar_port() -> String:
+	if has_scholar(port_id): return port_id
+	var best := ""
+	var distance := INF
+	var origin := port(port_id)
+	for pid in Knowledge.data().get("scholar", {}):
+		var target := port(str(pid))
+		if target.is_empty() or not Saga.is_open(str(pid), year()) or not has_scholar(str(pid)): continue
+		var km := Voyage.distance_km(float(origin.get("lat", 0)), float(origin.get("lon", 0)), float(target.get("lat", 0)), float(target.get("lon", 0)))
+		if km < distance:
+			distance = km
+			best = str(pid)
+	return best
+
+## UI guidance only: first prefer an actual locally available reportable marine
+## observation, then the same study-target route already used by the scholar.
+func research_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.research_trial
+	if path.experienced.get("research") == true:
+		return {"phase": "complete", "card": str(trial.get("result", {}).get("card", ""))}
+	if trial.is_empty(): return {"phase": "idle"}
+	var pending := ""
+	for id in trial.observations:
+		if not _research_witness_matches(str(id), trial.observations[id]): continue
+		var state := Knowledge.status(reported, discovered, str(id))
+		if state == "ready":
+			return {"phase": "report", "card": str(id), "port": _research_scholar_port()}
+		if state in ["blocked", "closed"] and pending == "": pending = str(id)
+	var coast: Dictionary = Life.here()
+	if not coast.is_empty() and Life.left_today("catch") > 0:
+		for kind in coast.get("kinds", []):
+			var card := Life.FishKnowledge.card_for(str(kind), coast)
+			if card != "" and _research_ready_to_find(card):
+				return {"phase": "find", "method": "fishery", "port": port_id, "pending": pending}
+	var choices := study_targets(1)
+	if not choices.is_empty():
+		var choice: Dictionary = choices[0]
+		return {"phase": "find", "method": "explore", "port": str(choice.site.port), "site": choice.site, "pending": pending}
+	return {"phase": "find", "pending": pending}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
@@ -875,6 +971,7 @@ func grant_card(id: String, method: String, msgs: Array, site := "", title_of :=
 		card_origins[id]["siteId"] = site
 	if title_of != "":
 		card_origins[id]["title"] = title_of
+	_record_research_observation(id, method, site)
 	var got := int(floor(float(c.coins) * (1.0 + Saga.perk("coinMult", str(c.field), "coinFields"))))
 	coins += got
 	fame += int(c.fame)
@@ -1872,6 +1969,7 @@ func report_knowledge() -> Array:
 				tc += f * 8
 				Saga.add_affinity(1, msgs)
 				msgs.append(["KN_REPORTED", {"name": card_name(id), "fx": str(n.fx) if n.get("fx") != null else ""}])
+				if _complete_research_trial(id): msgs.append(["CR_TRIAL_RESEARCH_COMPLETE", {"name": card_name(id)}])
 		if not progressed:
 			break
 	if msgs.is_empty():
