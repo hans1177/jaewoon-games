@@ -268,6 +268,8 @@ def terminal_valid(row,p):
         d=native.read_json(p)
         return (d.get("schema")==SCHEMA and d.get("key")==row["key"] and d.get("source_sha256")==row["source_sha256"]
             and d.get("species")==row["species"] and d.get("status") in ("REVIEW_HOLD","HOLD")
+            and (row.get("review_revision") is None or d.get("review_revision")==row["review_revision"])
+            and (d.get("review_revision") is None or (d.get("species")=="bald_eagle" and d.get("review_revision")=="bald_eagle_soaring_v1"))
             and d.get("production_activation") is False and d.get("visual_approval") is False
             and HEX.fullmatch(d.get("job_receipt_sha256","")) is not None
             and (d["status"]=="HOLD" or bool(d.get("candidate_sha256s")))
@@ -598,6 +600,7 @@ def finish(plan_path,batch_path,history,out):
         record={"schema":SCHEMA,"key":row["key"],"source_sha256":row["source_sha256"],"species":row["species"],
                 "source_commit":d["source_commit"],"status":status,"job_receipt_sha256":event["job_receipt_sha256"],
                 "candidate_sha256s":output_hashes,"artifacts":list(artifacts.values()),"reason":str(report.get("reason",""))[:500],"adoption":adoption_decision(report),
+                **({"review_revision":row["review_revision"]} if row.get("review_revision") else {}),
                 "production_activation":False,"visual_approval":False}
         if learning is not None:record["correction_experience"]=learning
         p=out/row["terminal_name"];dump(p,record)
