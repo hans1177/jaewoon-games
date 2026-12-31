@@ -747,5 +747,21 @@
       "visual_approval": false
     }
   },
+  "review_revisions": {
+    "am_bald_eagle": {
+      "asset": "am_bald_eagle_review_soaring_v1",
+      "candidate_sha256": "d1633b6c09177588a69012059a7c7be525110d1190dbb41b575f809cc83202b2",
+      "maker_git_blob": "7b50c6b92272f7f1e45e6772505b541be02d1ee3",
+      "prior_candidate_sha256": "b51028607c43c4eee92f7b06f730c4d210704c7ba52838b6febfbaab044f7f15",
+      "prior_registration_proof_sha256": "df346608465792063c5e0e3da19d0aa50b19db262a4ae23411eea8f61d18fade",
+      "production_activation": false,
+      "registration_proof_sha256": "4e305adfd6700116947ed173ca67104bf1ca3e6c084f6f1d3a097cc4933e109c",
+      "revision": "bald_eagle_soaring_v1",
+      "route": "asset_only_revision",
+      "source_sha256": "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612",
+      "status": "REVIEW_REVISION_REGISTERED_HOLD",
+      "visual_approval": false
+    }
+  },
   "schema": "sea-ledger-native-knowledge-model-registry-v1"
 }
