@@ -52,6 +52,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/birds/supplements/albatross_folded_side_front.png","tools/birds/supplements/albatross_folded_side_front.receipt.json",
  "tools/birds/alcid_family_source.py","tools/birds/alcid_family_stage.py","tools/birds/alcid_family_profiles.json","tools/birds/alcid_family_check.py","tools/birds/alcid_motion_probe.gd","tools/birds/supplements/puffin_spread_dorsal.png","tools/birds/supplements/puffin_spread_dorsal.receipt.json",
  "tools/birds/toucan_family_stage.py","tools/birds/toucan_family_source.py","tools/birds/toucan_family_profile.json","tools/birds/supplements/toucan_dorsal_wingspread.png","tools/birds/supplements/toucan_dorsal_wingspread.receipt.json",
+ "tools/birds/wildduck_closed_registration.py","tools/birds/wildduck_closed_revision_source.py","tools/birds/wildduck_closed_revision_profile.json","assets/vibe_review/zoo_wildduck_review.glb","assets/vibe_review/zoo_wildduck_review_closed_v1.glb",
  "tools/birds/cormorant_motion_revision.py","tools/birds/cormorant_motion_probe.gd","tools/birds/cormorant_review_registration.py","assets/vibe_review/zoo_cormorant_review.glb","assets/vibe_review/zoo_cormorant_review_swim_v1.glb","assets/vibe_review/zoo_cormorant_review_swim_v1.glb.import","tools/birds/raptor_review_revision.py","tools/birds/compact_galliform_stage.py","tools/birds/compact_galliform_source.py","tools/birds/compact_galliform_quail_profile.json","tools/birds/compact_galliform_motion_probe.gd",
  "tools/birds/compact_galliform_guineafowl_profile.json","tools/birds/compact_galliform_pheasant_profile.json",
  "tools/beasts/quadruped_family_stage.py","tools/beasts/quadruped_family_profiles.json","tools/beasts/equid_family_stage.py","tools/beasts/equid_family_profiles.json","tools/beasts/camelid_family_profiles.json","tools/beasts/camelid_family_stage.py","tools/beasts/llama_camelid_stage.py","tools/beasts/llama_ear_seating.py","tools/beasts/llama_source_probe.py","tools/beasts/evidence/llama_independent_source_observation.json","tools/beasts/evidence/llama_ear_seating_observation.json","tools/beasts/source_surface_sliver_repair.py","tools/beasts/camelid_source_probe.py","tools/beasts/camelid_source_hold_profiles.json","tools/beasts/evidence/camel_padded_source_observation.json","tools/beasts/evidence/camel_source_surface_sliver_observation.json","tools/beasts/evidence/equid_mule_fixture_receipt.json","tools/beasts/evidence/tiger_independent_source_observation.json","scripts/port_country.gd","scripts/port_traffic.gd","tools/beasts/quadruped_family_motion_probe.gd","tools/beasts/beast.py","tools/beasts/auto.py","tools/beasts/heads.py","scripts/beast.gd","shaders/beast_fur.gdshader",
@@ -258,8 +259,10 @@ def plan(out,external_queue=None):
         except (ValueError,OSError,KeyError,subprocess.SubprocessError) as e:
             scan.append({"species":data.get("species"),"status":"HOLD","reason":"SPECIALIST_IDENTITY_REFUSED: "+str(e)[:220]})
     from birds import cormorant_review_registration as cormorant
+    from birds import wildduck_closed_registration as wildduck
     doc={"schema":"sea-ledger-vibe-source-plan-v1","source_commit":commit,"rows":rows,"discovery":scan,
-         "cormorant_motion_revision_ready":cormorant.readiness(ROOT,GAME,commit)}
+         "cormorant_motion_revision_ready":cormorant.readiness(ROOT,GAME,commit),
+         "wildduck_closed_revision_ready":wildduck.readiness(ROOT,GAME,commit)}
     dump(out/"plan.json",doc)
     # Bound source-lane diagnostics in the existing job logs. No new check.
     holds=[{"species":x.get("species"),"reason":str(x.get("reason",""))[:180]} for x in scan if x.get("status")=="HOLD" and x.get("species") in batch.FAMILY_BIRDS|batch.FAMILY_FISH|batch.FAMILY_BEASTS]

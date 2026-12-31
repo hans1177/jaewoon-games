@@ -359,6 +359,12 @@ def stage_verified(plan_path,out):
     if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit:raise ValueError("exact registration intake mismatch")
     policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
+    if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_wildduck_closed_revision":
+        from birds import wildduck_closed_registration as revision
+        try: result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
+        return {"results":[result],"production_activation":False}
     if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_cormorant_motion_revision":
         from birds import cormorant_review_registration as revision
         try: result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
@@ -422,6 +428,11 @@ def prepare_registration(plan_path,out,repo):
     if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed registration policy/registry mismatch")
     from birds import cormorant_review_registration as cormorant
     j=cormorant.prepare(sys.modules[__name__],commit)
+    if j:
+        lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":[j]})
+        return {"pending":1,"production_activation":False}
+    from birds import wildduck_closed_registration as wildduck
+    j=wildduck.prepare(sys.modules[__name__],commit,out,repo)
     if j:
         lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":[j]})
         return {"pending":1,"production_activation":False}
@@ -491,6 +502,9 @@ def verify_publish(stage,current):
     No authorization from synthetic, external or stale manifests.
     """
     stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
+    if m.get("route")=="asset_only_wildduck_closed_revision":
+        from birds import wildduck_closed_registration as revision
+        return revision.verify(sys.modules[__name__],stage,current,m)
     if m.get("route")=="asset_only_cormorant_motion_revision":
         from birds import cormorant_review_registration as revision
         return revision.verify(sys.modules[__name__],stage,current,m)

@@ -554,8 +554,8 @@ func _spawn() -> void:
 		h = float(bs[1]) * randf_range(0.92, 1.08)   # 실제 몸집 그대로
 		k = h / float(bs[1])
 	else:
-		var model_path := "res://assets/animals/%s.glb" % id
-		var scene := load(model_path) as PackedScene if ResourceLoader.exists(model_path, "PackedScene") else null
+		var model_path := HuntFlight.model_path(id)
+		var scene := load(model_path) as PackedScene if not model_path.is_empty() else null
 		if scene == null:
 			holder.queue_free()
 			next_i += 1
@@ -654,8 +654,17 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
 		"alert": _anim(b, ["Alert", "Idle_Look", "Idle"])
-		"flight": _anim(b, ["Fly_Flap", "FlyFlap"], 1.0)
-		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and b.ap != null else ["Gallop", "Run", "Walk"], 1.25)
+		"flight":
+			b["takeoff_left"] = 0.0
+			HuntFlight.play_phase(b.ap, "flap")
+		"flee":
+			if b.fly and b.ap != null:
+				b["ran"] = 0.0
+				b["landing"] = false
+				b["takeoff_left"] = HuntFlight.play_phase(b.ap, "takeoff", 1.0, false) if float(b.up) < 0.25 else 0.0
+				if float(b.takeoff_left) <= 0.0: HuntFlight.play_phase(b.ap, "flap", 1.25)
+			else:
+				_anim(b, ["Gallop", "Run", "Walk"], 1.25)
 		"threat": _anim(b, ["Threat", "Roar", "Alert"])
 		"charge": _anim(b, ["Gallop", "Run", "Trot"], 1.35)
 		"dead": _anim(b, ["Death"], 1.0, false)
@@ -730,12 +739,18 @@ func _think(b: Dictionary, d: float) -> void:
 				_run(b)
 		"flight":
 			speed = float(b.cruise_speed)
+			var phase := HuntFlight.cruise_phase(str(b.id), float(b.t))
+			if HuntFlight.play_phase(b.ap, phase) <= 0.0: HuntFlight.play_phase(b.ap, "flap")
 			b.up = HuntFlight.altitude(float(b.cruise_height), t, float(b.i))
 			if b.t <= 0.0 or absf(n.position.x) > 75.0 or n.position.z < -139.0 or n.position.z > 23.0:
 				_run(b)
 		"flee":
 			speed = float(b.sp.speed) * M * 1.5
 			b["ran"] = float(b.get("ran", 0.0)) + d
+			if b.fly:
+				b["takeoff_left"] = maxf(0.0, float(b.get("takeoff_left", 0.0)) - d)
+				if float(b.takeoff_left) <= 0.0 and not bool(b.get("landing", false)):
+					HuntFlight.play_phase(b.ap, "flap", 1.25)
 			var zig := way(b.id, "zig")
 			b.dir += sin(t * (5.0 if zig else 1.7) + b.i) * d * (2.4 if zig else (2.2 if b.h < 0.6 else 0.5))
 			if way(b.id, "tire") and b.ran > 5.0:   # 빠른 짐승은 오래 못 뛴다: 숨을 고르며 걷는다
@@ -752,6 +767,8 @@ func _think(b: Dictionary, d: float) -> void:
 				b.up = move_toward(float(b.up), maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2, d * 2.6) if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
 			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
 				b.up = maxf(0.0, b.up - d * 2.6)
+				if b.up < 1.0 and not bool(b.get("landing", false)):
+					b["landing"] = HuntFlight.play_phase(b.ap, "land", 1.0, false) > 0.0
 				if b.up <= 0.0 and dist > 14.0:
 					_state(b, "graze", randf_range(3.0, 6.0))
 					return
