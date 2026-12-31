@@ -5,6 +5,7 @@ extends RefCounted
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const Explore = preload("res://scripts/explore.gd")
+const CareerInterest = preload("res://scripts/career_interest.gd")
 const PERKS := ["discoverBonus", "coinMult", "speedMult", "sellBonus", "cannonMult", "healMult"]
 
 static var _d: Dictionary = {}
@@ -38,7 +39,7 @@ static func fresh() -> Dictionary:
 	return {"captain": "", "companions": [], "stations": {}, "affinity": {}, "talked": {}, "chatted": {}, "seen": {}, "story": {}, "drama": {},
 		"choices": {}, "history": {"seen": {}, "fx": [], "pending": ""}, "people_talked": {}, "people_claimed": {}, "auto": "", "auto_port": "", "explored": 0, "face": 0, "tour": {},
 		"life": {}, "life_day": {}, "life_first": {}, "neighbors": {}, "neighbor_done": {}, "hunted": {}, "recipes": [], "workshop": {}, "farm": {"xp": 0, "permit": {}, "parcels": {}, "studies": {}},
-		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "equipment": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "origin": "", "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}}
+		"fleet": {"ships": [], "escorts": 0, "form": "wedge"}, "legends": {}, "refit": {"cannon": "basic", "plating": 0}, "look": {}, "mastery": {}, "equipment": {}, "tongues": {"xp": {}, "day": {}}, "post": {}, "origin": "", "family": "", "pet": {}, "table": {}, "village": {}, "album": {}, "wars": {}, "race": {}, "academy": {}, "diplo": {}, "world": {}, "fest": {}, "led": {}, "homes": {}, "tastes": {}, "career_path": CareerInterest.fresh()}
 
 
 ## 저장에서 되살리기: 모양이 틀린 칸만 새 값으로 바꾼다(본 저장은 살린다)
@@ -52,6 +53,7 @@ static func restore(v: Variant) -> Dictionary:
 			out[k] = v[k]
 		elif v.has(k) and out[k] is int and v[k] is float:
 			out[k] = int(v[k])
+	out.career_path = CareerInterest.restore(out.career_path)
 	out.captain = str(out.captain).substr(0, 12)
 	var ms := {}
 	for k in out.mastery:   # 무기 숙련: 무기 이름 → 0~9999
