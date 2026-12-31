@@ -655,6 +655,20 @@ jobs:
           if [ "${{ steps.plan.outputs.count }}" = "0" ]; then plan="$RUNNER_TEMP/vibe-source-plan/plan.json"; fi
           python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$plan" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          # One retained exact garment preview. No producer call or game-file replacement.
+          if git sparse-checkout add "$PROJ/tools/vibe_female_merchant_preview.py" "$PROJ/tools/people/female_merchant_review_capture.gd" &&
+             python3 "$PROJ/tools/vibe_female_merchant_preview.py" needs-preview --repo "$GITHUB_REPOSITORY"; then
+            if mapfile -t preview_inputs < <(python3 "$PROJ/tools/vibe_female_merchant_preview.py" inputs) &&
+               git sparse-checkout add "${preview_inputs[@]}" &&
+               python3 "$PROJ/tools/vibe_female_merchant_preview.py" prepare --out "$RUNNER_TEMP/female-merchant-preview" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/female-merchant-preview-summary.json"; then
+              jq -c . "$RUNNER_TEMP/female-merchant-preview-summary.json" || true
+              if jq -e '.ready == true' "$RUNNER_TEMP/female-merchant-preview-summary.json" >/dev/null; then
+                echo 'female_merchant_preview=true' >> "$GITHUB_OUTPUT"
+              fi
+            else
+              echo "FEMALE_MERCHANT_PREVIEW_PREPARE_UNAVAILABLE"
+            fi
+          fi
       - name: Select exact persisted dolphin motion recheck
         id: motion_plan
         if: steps.plan.outputs.count != '' && steps.plan.outputs.count != '0'
@@ -666,7 +680,7 @@ jobs:
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native motion recheck: $(jq -c .decision "$RUNNER_TEMP/vibe-motion-plan-summary.json")" >> "$GITHUB_STEP_SUMMARY"
       - name: Existing compatibility Xvfb renderer only when visual or motion proof pending
-        if: (steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0') || (steps.motion_plan.outputs.count != '' && steps.motion_plan.outputs.count != '0') || steps.plan.outputs.wildduck_closed_ready == 'true'
+        if: (steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0') || (steps.motion_plan.outputs.count != '' && steps.motion_plan.outputs.count != '0') || steps.plan.outputs.wildduck_closed_ready == 'true' || steps.visual_plan.outputs.female_merchant_preview == 'true'
         run: |
           set -euo pipefail
           if [ ! -x "${VIBE_GODOT43_BIN:-}" ]; then
@@ -681,6 +695,16 @@ jobs:
           fi
           sudo apt-get -qq update >/dev/null || true
           sudo apt-get -qq install -y --no-install-recommends xvfb xauth libgl1 libegl1 libxi6 libxkbcommon0 libxrandr2 libxinerama1 libxcursor1 >/dev/null
+      - name: Actual retained female merchant comparison, review only
+        if: steps.visual_plan.outputs.female_merchant_preview == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 "$PROJ/tools/vibe_female_merchant_preview.py" capture --out "$RUNNER_TEMP/female-merchant-preview" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/female-merchant-preview-result.json"
+          echo "Female merchant review: $(jq -c . "$RUNNER_TEMP/female-merchant-preview-result.json")" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '{status,terminal,actual_render_verified,frames}' "$RUNNER_TEMP/female-merchant-preview-result.json"
       - name: Actual independent native visual diagnostics without re-baking
         if: steps.visual_plan.outputs.count != '' && steps.visual_plan.outputs.count != '0'
         run: |
