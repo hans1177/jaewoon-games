@@ -24,9 +24,7 @@ var tab := "goods"
 var tab_btns := {}
 var title: Label
 var head_box: Control
-var chips: HBoxContainer   # five scrollable status counters; crew and items stay pinned
-var status_scroll: ScrollContainer
-var crew_menu: Button
+var chips: HBoxContainer   # fixed one-row status and unique global actions
 var item_menu: Button
 var settings_menu: Button
 var panel_box: PanelContainer
@@ -146,37 +144,11 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	for n in [title, close_btn]:
 		n.get_parent().remove_child(n)
 		fr.add_child(n)
-	# Global header shortcuts, not any category/submenu. Pinned even when status counters scroll.
+	# One fixed row: the selected category remains on the left rail.
 	chips.get_parent().remove_child(chips)
-	status_scroll = ScrollContainer.new()
-	status_scroll.name = "HeaderStatus"
-	status_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	status_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	status_scroll.follow_focus = true
-	status_scroll.scroll_deadzone = 6
-	fr.add_child(status_scroll)
-	# Existing brass/ink palette for the visible overflow affordance.
-	var bar := status_scroll.get_h_scroll_bar()
-	var track := StyleBoxFlat.new()
-	track.bg_color = Color(0.15, 0.09, 0.04, 0.92)
-	track.set_corner_radius_all(3)
-	var grip := StyleBoxFlat.new()
-	grip.bg_color = Color(0.59, 0.40, 0.18)
-	grip.border_color = Color(0.83, 0.64, 0.31)
-	grip.set_border_width_all(1)
-	grip.set_corner_radius_all(3)
-	bar.add_theme_stylebox_override("scroll", track)
-	for state in ["grabber", "grabber_highlight", "grabber_pressed"]: bar.add_theme_stylebox_override(state, grip)
-	bar.custom_minimum_size.y = 7.0
-	status_scroll.add_child(chips)
-	chips.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	crew_menu = UISkin.button("", "ink", Vector2(58, 44))
-	crew_menu.name = "CompanionMenu"
-	crew_menu.icon = UISkin.icon("crew")
-	crew_menu.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	crew_menu.add_theme_font_size_override("font_size", 14)
-	crew_menu.pressed.connect(func(): chip_info("crew"))
-	fr.add_child(crew_menu)
+	chips.name = "HeaderStatus"
+	fr.add_child(chips)
+	title.hide() # selected category is already identified by the highlighted rail
 	item_menu = UISkin.button("", "ink", Vector2(90, 44))
 	item_menu.name = "PersonalItemsMenu"
 	item_menu.icon = UISkin.icon("personal_items")
@@ -184,12 +156,14 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	item_menu.add_theme_font_size_override("font_size", 14)
 	item_menu.pressed.connect(func():
 		if not is_instance_valid(sub_view) or sub_view.is_queued_for_deletion(): _personal_items())
-	fr.add_child(item_menu)
+	chips.add_child(item_menu)
 	settings_menu = UISkin.button("", "gold", Vector2(68, 44))
 	settings_menu.name = "GlobalSettingsMenu"
 	settings_menu.add_theme_font_size_override("font_size", 14)
 	settings_menu.pressed.connect(get_tree().current_scene.open_graphics)
-	fr.add_child(settings_menu)
+	chips.add_child(settings_menu)
+	close_btn.get_parent().remove_child(close_btn)
+	chips.add_child(close_btn)
 	fr.resized.connect(_layout_global_header)
 	scroll.get_parent().remove_child(scroll)
 	fr.book.get_node("Page").add_child(scroll)
@@ -245,48 +219,57 @@ func _frame_fill() -> void:   # 고른 카드를 가운데와 오른쪽에 펼�
 	_side_fill(it)
 
 func _layout_global_header() -> void:
-	if not is_instance_valid(status_scroll): return
+	if not is_instance_valid(fr) or not is_instance_valid(chips): return
 	var nar := _narrow()
-	title.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	title.position = Vector2(50, 2) if nar else Vector2(80, 4)
-	title.size = Vector2(300, 38)
-	title.add_theme_font_size_override("font_size", 20 if nar else 26)
-	close_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	# 카운터와 고정 단추가 같은 줄에 있고, 스크롤 손잡이만 그 아래로 간다.
+	var touch := UISkin.menu_touch_ratio() if nar else 1.0
 	var header_h: float = fr.top.size.y
-	var h: float = UISkin.HEADER_HEIGHT
-	var y := maxf(0.0, (header_h - h - 8.0) * 0.5)
-	for bt in [close_btn, settings_menu, item_menu, crew_menu]:
-		UISkin.header_button(bt, nar, bool(bt.get_meta("warn", false)))
-	close_btn.icon = UISkin.icon("close")
-	var cb := Vector2(96 if nar else 108, h)
-	close_btn.custom_minimum_size = cb
-	close_btn.size = cb
-	close_btn.position = Vector2(fr.size.x - cb.x - (6 if nar else 16), y)
-	settings_menu.text = L.t("TITLE_SETTINGS")
-	settings_menu.custom_minimum_size = Vector2(82 if nar else 96, h)
-	settings_menu.size = settings_menu.custom_minimum_size
-	settings_menu.position = Vector2(close_btn.position.x - settings_menu.size.x - 5, y)
+	var h: float = 44.0 * touch if nar else 52.0
+	var y := maxf(0.0, (header_h - h) * 0.5)
+	var status_left := 118.0 * touch if nar else 206.0
+	fr.place.clip_text = true
+	fr.place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	fr.place.tooltip_text = fr.place.text
+	fr.place.size.x = maxf(1.0, status_left - fr.place.position.x - 6.0)
+	chips.position = Vector2(status_left, y)
+	chips.add_theme_constant_override("separation", ceili(3.0 * touch))
+	chips.size = Vector2(maxf(1.0, fr.size.x - status_left - 6.0 * touch), h)
+	for bt in [item_menu, settings_menu, close_btn]:
+		UISkin.menu_button_skin(bt, "ink", 4, 3)
+		bt.expand_icon = true
+		bt.clip_text = true
+		bt.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		bt.add_theme_font_size_override("font_size", ceili((13.0 if nar else 16.0) * touch))
+		bt.add_theme_constant_override("icon_max_width", ceili(22.0 * touch))
+		bt.custom_minimum_size = Vector2(44.0 * touch, h)
+		bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bt.size_flags_stretch_ratio = 0.90
 	item_menu.text = L.t("PI_MENU")
 	item_menu.tooltip_text = L.t("PI_TITLE")
-	item_menu.custom_minimum_size = Vector2(104 if nar else 128, h)
-	item_menu.size = item_menu.custom_minimum_size
-	item_menu.position = Vector2(settings_menu.position.x - item_menu.size.x - 5, y)
-	crew_menu.tooltip_text = L.t("CI_CREW")
-	crew_menu.custom_minimum_size = Vector2(80 if nar else 94, h)
-	crew_menu.size = crew_menu.custom_minimum_size
-	crew_menu.position = Vector2(item_menu.position.x - crew_menu.size.x - 5, y)
-	var status_left := 140.0 if nar else 210.0
-	if not nar:
-		fr.place.clip_text = true
-		fr.place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		fr.place.tooltip_text = fr.place.text
-		fr.place.size.x = status_left - fr.place.position.x - 4.0
-	title.clip_text = true
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.size.x = status_left - title.position.x - 4.0
-	status_scroll.position = Vector2(status_left, y)
-	status_scroll.size = Vector2(maxf(1.0, crew_menu.position.x - status_left - 5.0), header_h - y)
+	settings_menu.text = L.t("TITLE_SETTINGS")
+	settings_menu.tooltip_text = settings_menu.text
+	close_btn.text = L.t("CLOSE")
+	close_btn.tooltip_text = close_btn.text
+	close_btn.icon = UISkin.icon("close")
+	for pc in chips.get_children():
+		if not pc.has_meta("status_key"): continue
+		var sb := UISkin.menu_surface("navy", "normal", ceili(4.0 * touch), ceili(2.0 * touch))
+		if bool(pc.get_meta("warn", false)): sb.bg_color = Color(0.42, 0.11, 0.08)
+		pc.add_theme_stylebox_override("panel", sb)
+		pc.custom_minimum_size = Vector2(44.0 * touch, h)
+		pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var row: BoxContainer = pc.get_node("Row")
+		row.add_theme_constant_override("separation", 0 if nar else 3)
+		var icon: TextureRect = row.get_node("Icon")
+		icon.custom_minimum_size = Vector2.ONE * (18.0 * touch if nar else 26.0)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if nar else Control.SIZE_FILL
+		var val: Label = row.get_node("V")
+		val.clip_text = true
+		val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if nar else HORIZONTAL_ALIGNMENT_LEFT
+		val.add_theme_font_size_override("font_size", ceili((12.0 if nar else 16.0) * touch))
+		pc.size_flags_stretch_ratio = 1.35 if str(pc.get_meta("status_key")) == "hull" else 1.0
+	chips.reset_size()
+	chips.size = Vector2(maxf(1.0, fr.size.x - status_left - 6.0 * touch), h)
 
 
 func _side_fill(it: Dictionary) -> void:
@@ -1262,46 +1245,49 @@ func _puppy_after_story(qid: String) -> void:
 ## 아이콘 + 숫자 칩. 위험하면(돈 0·화물 가득·선체 40% 아래·선원 절반 아래·보급 20 아래) 붉게.
 func _chips(items: Array) -> void:
 	for c in chips.get_children():
+		if c in [item_menu, settings_menu, close_btn]: continue
+		chips.remove_child(c)
 		c.queue_free()
 	var nar := _narrow()
 	chips.tooltip_text = header.text
+	var crew_warn := false
+	var crew_text := ""
 	for it in items:
-		var warn: bool = it[2]
-		if it[0] == "crew" and is_instance_valid(crew_menu):
-			crew_menu.text = str(it[1])
-			crew_menu.tooltip_text = L.t("CI_CREW")
-			crew_menu.set_meta("warn", warn)
-			UISkin.header_button(crew_menu, nar, warn)
-			crew_menu.modulate = Color.WHITE
-			continue
-		var pc := UISkin.header_counter(str(it[0]), str(it[1]), nar, warn)
+		if it[0] == "crew":
+			crew_warn = bool(it[2])
+			crew_text = str(it[1])
+	for it in items:
+		if it[0] == "crew": continue # companion placement is in Story > People, crew count in ship status
+		var key: String = it[0]
+		var warn: bool = bool(it[2]) or (key == "hull" and crew_warn)
+		var value := str(it[1])
+		if key == "hull": value += " · " + crew_text
+		var pc := UISkin.header_counter(key, value, nar, warn)
+		pc.set_meta("status_key", key)
+		pc.set_meta("warn", warn)
 		var vl: Label = pc.get_node("Row/V")
-
-		if it[0] == "coin":
+		if nar:
+			var old_row: HBoxContainer = pc.get_node("Row")
+			var new_row := VBoxContainer.new()
+			new_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			for child in old_row.get_children():
+				old_row.remove_child(child)
+				new_row.add_child(child)
+			pc.remove_child(old_row)
+			old_row.queue_free()
+			new_row.name = "Row"
+			pc.add_child(new_row)
+		if key == "coin":
 			if was_coins >= 0 and was_coins != GameState.coins: load("res://scripts/coin_fx.gd").change.call_deferred(vl, was_coins, GameState.coins, _commas, self)
 			was_coins = GameState.coins
-		pc.mouse_filter = Control.MOUSE_FILTER_STOP   # 누르면 그 정보나 자리로 간다(오너 2026-12-28 01:12)
+		pc.mouse_filter = Control.MOUSE_FILTER_STOP
 		pc.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		var key: String = it[0]
-		pc.tooltip_text = L.t("CI_" + key.to_upper())
+		pc.tooltip_text = L.t("CI_" + key.to_upper()) + " · " + str(it[1])
+		if key == "hull": pc.tooltip_text += " · " + L.t("CI_CREW") + " " + crew_text
 		pc.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: chip_info(key))
 		chips.add_child(pc)
-	var n: int = GameState.Post.fresh_count()   # 우편함: 새 편지가 있으면 금빛
-	var mb := UISkin.button(L.t("PO_BTN", {"n": n}), "gold" if n > 0 else "paper", Vector2(96, 28) if nar else Vector2(150, 40))
-	mb.add_theme_font_size_override("font_size", 13 if nar else 17)
-	mb.pressed.connect(open_post)
-	chips.add_child(mb)
-	if not is_instance_valid(settings_menu):
-		var settings := UISkin.button(L.t("TITLE_SETTINGS"), "gold", Vector2(68, 44))
-		settings.add_theme_font_size_override("font_size", 14)
-		settings.pressed.connect(get_tree().current_scene.open_graphics)
-		chips.add_child(settings)
-	mb.visible = fr == null   # 틀에서는 이야기 갈래에 우편함이 있다
-	if n > 0:
-		mb.pivot_offset = Vector2(75, 20)
-		var tw := mb.create_tween().set_loops(3)
-		tw.tween_property(mb, "scale", Vector2.ONE * 1.06, 0.35).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(mb, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_SINE)
+		chips.move_child(pc, chips.get_child_count() - 4)
+	_layout_global_header()
 
 func _personal_items(character_mode := false, start_tab := "gear") -> Control:
 	var v: Control = load("res://scripts/personal_items.gd").new()
@@ -2597,10 +2583,9 @@ func _people_tab() -> void:
 	_voyager_cards()
 	# 동료
 	list.add_child(_label(L.t("CR_HEAD", {"n": GS.saga.companions.size(), "max": Saga.slots()}), 18, INK_SOFT))
-	if not GS.saga.companions.is_empty():
-		_card(L.t("CB_TITLE"), L.t("CB_DESC"), [_btn(L.t("CB_OPEN"), "gold", true, func():
-			_board()
-			return ["", {}])], UISkin.icon("crew"), Color(0.20, 0.33, 0.52))
+	_card(L.t("CB_TITLE"), L.t("CB_DESC"), [_btn(L.t("CB_OPEN"), "gold", true, func():
+		_board()
+		return ["", {}])], UISkin.icon("crew"), Color(0.20, 0.33, 0.52))
 	for id in GS.saga.companions:
 		var c: Dictionary = Saga.comp(str(id))
 		var st := Saga.seat_of(str(id))

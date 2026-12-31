@@ -1,0 +1,188 @@
+extends Control
+## Existing captain's ledger subpage: career direction overview, not another
+## main menu, XP system, profession trial, or research/technology tree.
+const CareerInterest = preload("res://scripts/career_interest.gd")
+const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
+const ACTIVITIES := {
+	"combat":["육상전·해전·호위", "Land/sea battle · escort", "陸戦・海戦・護衛", "陆战、海战与护卫"],
+	"exploration":["유적·자연 탐험", "Ruins · nature", "遺跡・自然探検", "遗迹与自然探索"],
+	"seafaring_trade":["항해·교역품 거래", "Sailing · trade", "航海・交易品の取引", "航海与商品交易"],
+	"research":["지식 발견·학자 보고", "Discover · report knowledge", "知識の発見・学者への報告", "知识发现与学者报告"],
+	"engineering_crafting":["공방 제작·선박 개조", "Craft · ship refit", "工房制作・船の改装", "工坊制作与船舶改装"],
+	"livelihood":["어업·사냥·요리·농업", "Fish · hunt · cook · farm", "漁業・狩猟・料理・農業", "渔业、狩猎、烹饪、农业"],
+	"arts":["예술 분야 발전 나무", "Arts development field", "発展の樹の芸術分野", "发展树的艺术领域"],
+	"management":["동료·함대·항만 운영", "Crew · fleet · port", "仲間・艦隊・港の運営", "同伴、舰队与港口经营"]
+}
+const MENU_PATHS := {
+	"combat":["이야기·모험", "Story · Adventure", "物語・冒険", "故事·冒险"],
+	"exploration":["모험 → 탐험", "Adventure → Explore", "冒険 → 探検", "冒险 → 探索"],
+	"seafaring_trade":["교역·항해", "Trade · Sailing", "交易・航海", "贸易·航海"],
+	"research":["서재·도감 → 발전 나무", "Scholar · Book / tree", "書斎・図鑑 → 発展の樹", "书斋·图鉴 → 发展树"],
+	"engineering_crafting":["생활·선박", "Life · Ship", "生活・船", "生活·船舶"],
+	"livelihood":["생활", "Life", "生活", "生活"],
+	"arts":["항구 도감 → 발전 나무", "Port book → tree", "港の図鑑 → 発展の樹", "港口图鉴 → 发展树"],
+	"management":["인물·선박·항구", "People · Ship · Port", "人物・船・港", "人物·船舶·港口"]
+}
+const TXT := {
+	"title":["직업 진로", "Career directions", "職業の進路", "职业方向"],
+	"interest":["관심 진로", "Initial interest", "関心のある進路", "初始意向"],
+	"chosen":["최종 진로", "Final direction", "最終進路", "最终方向"],
+	"trial":["전문 체험 기록", "Experience recorded", "専門体験記録", "专业体验已记录"],
+	"pending":["전문 체험 준비 중", "Trial pending", "専門体験は準備中", "专业体验准备中"],
+	"not_implemented":["전문 체험 미구현", "Trial unavailable", "専門体験未実装", "专业体验未实现"]
+}
+signal closed
+signal codex_requested
+var grid: GridContainer
+var summary: Label
+var xp_line: Label
+var cards: Dictionary = {}
+var _close: Button
+var _codex: Button
+var _title: Label
+
+static func tr_(row: Array) -> String:
+	var i := CareerInterest.LANGS.find(L.lang)
+	return str(row[i if i >= 0 else 0])
+
+static func button_text() -> String:
+	return tr_(TXT.title)
+
+func _label(text: String, px: int, color := UISkin.MENU_INK) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", px)
+	l.add_theme_color_override("font_color", color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.025, 0.055, 0.09, 0.94)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	var page := PanelContainer.new()
+	page.anchor_left = 0.025
+	page.anchor_right = 0.975
+	page.anchor_top = 0.025
+	page.anchor_bottom = 0.975
+	page.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 13, 10))
+	add_child(page)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	page.add_child(v)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	v.add_child(header)
+	_title = _label("", 26, UISkin.MENU_IVORY)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if L.title_font: _title.add_theme_font_override("font", L.title_font)
+	header.add_child(_title)
+	var touch := UISkin.menu_touch_ratio() if UISkin.small() else 1.0
+	_codex = UISkin.button("", "paper", Vector2(120, 44) * touch)
+	_codex.icon = UISkin.icon("book")
+	UISkin.menu_button_skin(_codex, "paper", 8, 4)
+	_codex.pressed.connect(func(): codex_requested.emit())
+	header.add_child(_codex)
+	_close = UISkin.button("", "gold", Vector2(82, 44) * touch)
+	_close.icon = UISkin.icon("close")
+	UISkin.menu_button_skin(_close, "gold", 8, 4)
+	_close.pressed.connect(func(): closed.emit())
+	header.add_child(_close)
+	summary = _label("", 19, UISkin.MENU_IVORY)
+	v.add_child(summary)
+	xp_line = _label("", 16, Color(0.84, 0.78, 0.64))
+	v.add_child(xp_line)
+	grid = GridContainer.new()
+	grid.columns = 4
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 7)
+	grid.add_theme_constant_override("v_separation", 7)
+	v.add_child(grid)
+	for id in CareerInterest.ORDER:
+		_card(id)
+	resized.connect(_layout)
+	L.changed.connect(refresh)
+	GameState.changed.connect(refresh)
+	_layout()
+	refresh()
+
+func _layout() -> void:
+	if grid == null: return
+	# Sea Ledger is landscape; a narrow portrait accessibility fallback keeps
+	# card labels intact. No nested list scrolling in the normal landscape view.
+	grid.columns = 4 if size.x >= size.y else 2
+	var nar := UISkin.small()
+	var touch := UISkin.menu_touch_ratio() if nar else 1.0
+	# Logical canvas may be twice the physical phone size. Keep text readable
+	# in actual screen pixels rather than merely passing logical bounds.
+	_title.add_theme_font_size_override("font_size", ceili(20 * touch) if nar else 28)
+	summary.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 20)
+	xp_line.add_theme_font_size_override("font_size", ceili(12 * touch) if nar else 17)
+	_codex.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	for id in cards:
+		var c: Dictionary = cards[id]
+		(c.name_label as Label).add_theme_font_size_override("font_size", ceili(16 * touch) if nar else 22)
+		(c.activity as Label).add_theme_font_size_override("font_size", ceili(12 * touch) if nar else 18)
+		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
+		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
+		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
+
+func _card(id: String) -> void:
+	var panel := PanelContainer.new()
+	panel.name = "Career_" + id
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	panel.add_child(v)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 7)
+	v.add_child(h)
+	var icon := TextureRect.new()
+	icon.texture = UISkin.icon(str(ICONS[id]))
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	h.add_child(icon)
+	var name_label := _label("", 20)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(name_label)
+	var activity := _label("", 16)
+	v.add_child(activity)
+	var route := _label("", 14, Color(0.39, 0.27, 0.12))
+	v.add_child(route)
+	var status := _label("", 14, Color(0.40, 0.36, 0.30))
+	status.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	v.add_child(status)
+	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
+
+func refresh() -> void:
+	if grid == null: return
+	var path := GameState.career_path()
+	_title.text = button_text()
+	_codex.text = L.t("CX_OPEN")
+	_close.text = L.t("CLOSE")
+	summary.text = "%s: %s   ·   %s: %s" % [tr_(TXT.interest), CareerInterest.name(path.interest), tr_(TXT.chosen), CareerInterest.name(path.chosen)]
+	var cr: Dictionary = GameState.careers
+	xp_line.text = L.t("CAREER_LINE", {"t": int(cr.trade.level), "a": int(cr.adventure.level), "b": int(cr.battle.level), "pct": "%.1f" % (Careers.sell_bonus(int(cr.trade.level)) * 100.0)})
+	for id in CareerInterest.ORDER:
+		var c: Dictionary = cards[id]
+		var featured: bool = path.interest == id or path.chosen == id
+		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 6))
+		(c.name_label as Label).text = CareerInterest.name(id)
+		(c.activity as Label).text = tr_(ACTIVITIES[id])
+		(c.route as Label).text = tr_(MENU_PATHS[id])
+		var recorded: bool = path.experienced.get(id) == true
+		var status_text := tr_(TXT.trial) if recorded else tr_(TXT.not_implemented if id == "arts" else TXT.pending)
+		if path.chosen == id: status_text = tr_(TXT.chosen) + " · " + status_text
+		elif path.interest == id: status_text = tr_(TXT.interest) + " · " + status_text
+		(c.status as Label).text = status_text
+		(c.status as Label).add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if recorded else Color(0.36, 0.30, 0.21))
