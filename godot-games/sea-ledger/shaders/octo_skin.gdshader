@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/mare_character_style.gdshaderinc"
 #include "octo.gdshaderinc"
 // 크라켄 머리통. UV.x = 눈두덩(어두운 눈가), UV.y = 물갈퀴
 uniform vec3 aura : source_color = vec3(0.0);
@@ -28,6 +29,6 @@ void fragment() {
 		c = mix(c, (a * a * 0.55 + a * 0.42) * 1.35, w);
 	}
 	float wet = 1.0 - smoothstep(0.0, 2.6, wy - sea_y);
-	ALBEDO = c * mix(1.0, 0.6, wet); ROUGHNESS = mix(mix(0.46, 0.30, on(rest * 2.2)), 0.18, wet); SPECULAR = 0.65; RIM = 0.25; RIM_TINT = 0.5;
+	ALBEDO = mare_toon_color(c * mix(1.0, 0.6, wet), 1.10, abs(dot(NORMAL, VIEW))); ROUGHNESS = mix(mix(mix(0.46, 0.30, on(rest * 2.2)), 0.18, wet), 0.64, mare_visual_toon * 0.65); SPECULAR = mix(0.65, 0.25, mare_visual_toon); RIM = 0.25; RIM_TINT = 0.5;
 	EMISSION = aura * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 }
