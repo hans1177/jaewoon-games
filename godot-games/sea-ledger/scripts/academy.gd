@@ -2,6 +2,7 @@ extends RefCounted
 ## 학회 — 연구 → 논문 공동 발표 → 기술이 되는 길. 원판 Services/Knowledge.luau JointPresent 숫자 그대로(기여 점수·명성 4+점수·지원금 20×점수·45일 쉼·기술 단계 6/16/32/60).
 ## 다른 점: 1517년에는 원판 실존 학자가 아직 없어, 서재가 있는 항구에는 이름 없는 고장 학자가 학문 셋을 맡는다. 단계가 오르면 그 나라가 관련 기술을 익힌다(nation_race).
 ## 아직 없는 것: 완료한 지식 의뢰 점수, 동료 연구 도움.
+const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
 const STEPS := [6, 16, 32, 60]
 const WAIT := 45
 const BASIC := ["astronomy", "physics", "chemistry", "botany", "zoology", "mineralogy", "geography", "medicine", "architecture", "shipbuilding", "linguistics", "history", "philosophy", "commerce", "mathematics", "art"]
@@ -67,7 +68,9 @@ static func present(disc: String) -> Array:
 		gave.append("%s %d" % [GameState.good_name(g), n])
 	if built(pid, "hall"): pts = int(floor(pts * 1.5))   # 학술원(원판 jointMult)
 	var was := level(pid, disc)
+	var before_points := points(pid, disc)
 	var s := st()
+	var before_papers := (s.papers as Array).size()
 	s.last[pid + ":" + disc] = GameState.day
 	if not s.tech.has(pid): s.tech[pid] = {}
 	s.tech[pid][disc] = points(pid, disc) + pts
@@ -81,6 +84,7 @@ static func present(disc: String) -> Array:
 	if level(pid, disc) > was:
 		_use(pid, disc, out)
 		GameState.Race.sync(out)
+	MarineSpecialty.record_paper(pid, disc, before_points, before_papers)
 	GameState.save_game()
 	return out
 

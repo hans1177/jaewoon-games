@@ -178,6 +178,34 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	fr.cat.connect(func(id): _go_tab(str(SUBS[id][0][0])))
 	fr.sub.connect(_go_tab)
 
+## Direct career guidance opens existing actions, never plays the minigame,
+## reports, publishes, or docks on the player's behalf.
+func can_open_marine_specialty(action: String) -> bool:
+	if not visible or port_id != GameState.port_id or not is_instance_valid(panel_box) or not panel_box.visible: return false
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return false
+	if is_instance_valid(room) and not room.is_queued_for_deletion(): return false
+	if is_instance_valid(_table_session) and not _table_session.is_queued_for_deletion(): return false
+	match action:
+		"fish": return not Life.here().is_empty()
+		"report": return GameState.has_scholar(port_id)
+		"academy": return GameState.Race.live and GameState.has_scholar(port_id) and GameState.Academy.scholars(port_id).any(func(s): return (s.disc as Array).has("zoology"))
+		"tree": return true
+	return false
+
+func open_marine_specialty(action: String) -> bool:
+	if not can_open_marine_specialty(action): return false
+	match action:
+		"fish":
+			life_focus = ""
+			page["life"] = 0
+			picked["life"] = L.t("LF_FISH") + " · " + str(Life.here().sea)
+			_go_tab("life")
+			if _narrow() and fr: fr.show_pop.call_deferred(true)
+		"report": _focus_facility(L.t("KN_CARD"))
+		"academy": _scholar_academy()
+		"tree": _open_tree()
+	return true
+
 func _go_tab(t: String) -> void:
 	if t == "mail":
 		open_post()
