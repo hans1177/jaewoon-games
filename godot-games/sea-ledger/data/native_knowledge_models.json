@@ -474,6 +474,20 @@
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
+    "zoo_parrot": {
+      "asset": "zoo_parrot_review",
+      "candidate_sha256": "30b397d92e4057405b983dc16e0341c9659a3ffc4a141aa104506aa6d1cf0cbc",
+      "canonical_bird_slot": {
+        "card_id": "zoo_parrot",
+        "life_species": null
+      },
+      "production_activation": false,
+      "registration_proof_sha256": "c0769b44a7bd298e1a1349df53525bb06b19fe2938a5f32c7e5dd514ef75d7be",
+      "route": "asset_only",
+      "source_sha256": "3f1c2881443424d59436607a03b9945a5e961e1d4335a74c40849c7283d5c97d",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
     "zoo_peacock": {
       "asset": "zoo_peacock_review",
       "candidate_sha256": "418bb561ca3c4ba75d6edfd10a7ac0296595cd151413181239e1d35f7bcd56f2",
@@ -563,6 +577,16 @@
       "registration_proof_sha256": "1d5428ce62a3c2cfa573b4684c611239d0c43abf1644f521ab7d9fec74a8102f",
       "route": "asset_only",
       "source_sha256": "6ef006c90149f02f57cb32aa4e4cd6f99d5fa468391418e29da14a5e4abb35eb",
+      "status": "ASSET_REGISTERED_REVIEW_HOLD",
+      "visual_approval": false
+    },
+    "zoo_sea_lion": {
+      "asset": "zoo_sea_lion_review",
+      "candidate_sha256": "c9a40d36eb3a0b039d7095a0a7b5e5eb9c0936ed6c9d1fdded472823aee996aa",
+      "production_activation": false,
+      "registration_proof_sha256": "7c2aefee1f3e174938fb9ba0f2b3c0bb849dca68a34c616f944ee002778829b2",
+      "route": "asset_only",
+      "source_sha256": "8f5fda56d4333956f63b8e8e0a4f7a8e221e16594f601f278dd108c127a43785",
       "status": "ASSET_REGISTERED_REVIEW_HOLD",
       "visual_approval": false
     },
