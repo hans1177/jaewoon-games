@@ -28,6 +28,13 @@ func build(n: String, layers := -1, tint := Color.WHITE) -> Node3D:
 	var s: Node3D = (load(DIR + n + ".glb") as PackedScene).instantiate()
 	add_child(s)
 	anim = s.find_children("*", "AnimationPlayer", true, false)[0]
+	# Godot 4.3 strips the authored _loop suffix before importing and the
+	# simultaneous "sit" transition collides with it. The export-only hold
+	# alias restores the existing canonical gameplay clip before any consumer.
+	if clips.has("sit_loop") and not anim.has_animation("sit_loop") and anim.has_animation("sit_hold"):
+		var library := anim.get_animation_library("")
+		if library != null and library.has_animation("sit_hold"):
+			library.rename_animation("sit_hold", "sit_loop")
 	skel = s.find_children("*", "Skeleton3D", true, false)[0]
 	for m in s.find_children("*", "MeshInstance3D", true, false): parts[str(m.name)] = m
 	var many: int = layers if layers >= 0 else (5 if UISkin.small() else 14)

@@ -59,6 +59,11 @@ static func apply_coat(b: Node3D, index: int) -> void:
 		material.set_shader_parameter("tint", Color(COATS[i]))
 		material.set_shader_parameter("white_coat", 1.0 if i == 4 else 0.0)
 
+## Retain the canonical sit -> seated loop transition on the existing puppy.
+func _bind_sitting_loop() -> void:
+	dog.ended.connect(func(clip: String):
+		if clip == "sit" and step_ >= 1 and dog.clips.has("sit_loop"): dog.play("sit_loop", 0.35))
+
 
 func open(_j: Dictionary) -> void:
 	small = UISkin.small()
@@ -90,8 +95,7 @@ func open(_j: Dictionary) -> void:
 	dog.position = _spot(0) + Vector3(0.9, 0, 0)
 	dog.position.y = ex.ground(dog.position.x, dog.position.z)
 	dog.body.mood = "afraid"
-	dog.ended.connect(func(clip: String):
-		if clip == "sit" and step_ >= 1 and dog.clips.has("sit_loop"): dog.play("sit_loop", 0.35))
+	_bind_sitting_loop()
 	treat = MeshInstance3D.new()
 	var s := SurfaceTool.new()
 	s.begin(Mesh.PRIMITIVE_TRIANGLES)

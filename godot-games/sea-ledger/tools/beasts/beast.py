@@ -654,7 +654,7 @@ def write(s,out):
         j['materials'].append({'name':nm,'doubleSided':nm=='ears'}); j['meshes'].append({'name':nm,'primitives':[{'attributes':at,'indices':g.acc(np.ascontiguousarray(t_).reshape(-1).astype('<u4'),'SCALAR',5125,tgt=34963),'material':len(j['materials'])-1}]}); j['nodes'].append({'name':nm,'mesh':len(j['meshes'])-1,'skin':0}); j['nodes'][0]['children'].append(len(j['nodes'])-1)
     R=Rig(J,P,N,S); R.stand=s.get('stand',(0,0)); info={}
     for nm,(fr,L,lp,sp) in clips(s).items():
-        Q,ro=R.bake(fr); ti=g.acc(np.linspace(0,L,len(ro)).astype('<f4'),'SCALAR',5126,True); an={'name':nm,'samplers':[],'channels':[]}
+        Q,ro=R.bake(fr); ti=g.acc(np.linspace(0,L,len(ro)).astype('<f4'),'SCALAR',5126,True); an={'name':'sit_hold' if nm=='sit_loop' else nm,'samplers':[],'channels':[]}
         def ch(x,pt,a,ty): an['samplers'].append({'input':ti,'output':g.acc(a.astype('<f4'),ty,5126),'interpolation':'LINEAR'}); an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':B[x]+1,'path':pt}})
         for x in Q: ch(x,'rotation',Q[x],'VEC4')
         ch('pelvis','translation',ro-J['root'],'VEC3'); j['animations'].append(an); info[nm]={'length':round(L,3),'loop':bool(lp),'speed':round(sp*S,3)}
