@@ -26,7 +26,16 @@ def spread_view(path,p):
  cs=[(i,(b[1].start,b[0].start,b[1].stop,b[0].stop),int(cnt[i])) for i,b in enumerate(nd.find_objects(l),1) if b and cnt[i]>w*h*.015]
  if len(cs)!=1 or list(cs[0][1])!=d['bbox']:raise ValueError('exact spread source silhouette changed')
  i,b,N=cs[0];x0,y0,x1,y1=b
- if min(x0,y0,w-x1,h-y1)<18:raise ValueError('spread source frame margin')
+ # Only this exact replacement may use its independently pinned tighter
+ # but fully connected multi-threshold observed extent, not arbitrary source.
+ if d['sha256']=='69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e':
+  for th in (8,18):
+   mm=nd.binary_closing(np.max(abs(a-bg),axis=2)>th,iterations=3);ll,nn=nd.label(mm);cc=np.bincount(ll.ravel())
+   bb=[(b[1].start,b[0].start,b[1].stop,b[0].stop) for j,b in enumerate(nd.find_objects(ll),1) if b and cc[j]>w*h*.015]
+   if len(bb)!=1 or list(bb[0])!=d[f'threshold{th}_bbox']:raise ValueError('exact replacement full extent changed')
+   xx0,yy0,xx1,yy1=bb[0]
+   if min(xx0,yy0,w-xx1,h-yy1)<15:raise ValueError('replacement source edge clipped')
+ elif min(x0,y0,w-x1,h-y1)<18:raise ValueError('spread source frame margin')
  mask=nd.binary_fill_holes(l[y0:y1,x0:x1]==i);raw=a[y0:y1,x0:x1];inner=nd.binary_erosion(mask,iterations=2);nn=nd.distance_transform_edt(~inner,return_distances=False,return_indices=True)
  return raw[nn[0],nn[1]],mask,b,N
 

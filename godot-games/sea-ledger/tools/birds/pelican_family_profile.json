@@ -34,26 +34,38 @@
       ]
     ],
     "spread_supplement": {
-      "path": "tools/birds/supplements/pelican_spread_dorsal.png",
-      "receipt_path": "tools/birds/supplements/pelican_spread_dorsal.receipt.json",
-      "sha256": "f6feabae2d2c31c85675b18c42fde015a27f9fa05516d2ec395f084cdce97b45",
-      "git_blob": "7f68172e8da69841b47878e427304b1cb4bb5522",
-      "receipt_git_blob": "83b1f8c4460ecc9bc75e49f234f90b8a9ec9515b",
+      "path": "tools/birds/evidence/source_archive/pelican_replacement_dorsal.png",
+      "receipt_path": "tools/birds/evidence/source_archive/pelican_replacement_dorsal.receipt.json",
+      "sha256": "69ca65e8b0141817e7658ceb4929eee1c0dc3bf58246234b0cd689b8a7ecbe8e",
+      "git_blob": "59c4abc9ce87396d5ba5010f4c23eb08664347c2",
+      "receipt_git_blob": "94156b8c2332fbd8db603b7daa77cacbdec53111",
       "threshold": 12,
       "image_size": [
         1536,
         1024
       ],
       "bbox": [
-        19,
-        31,
-        1516,
-        981
+        17,
+        23,
+        1520,
+        988
       ],
       "background_rgb": [
-        204,
-        204,
-        204
+        198,
+        197,
+        197
+      ],
+      "threshold8_bbox": [
+        16,
+        22,
+        1521,
+        988
+      ],
+      "threshold18_bbox": [
+        17,
+        23,
+        1520,
+        988
       ]
     },
     "authoring_height_m": 1.2,
@@ -198,51 +210,51 @@
     "dorsal_wings": {
       "L": {
         "anchor": [
-          870,
-          485
+          866,
+          518
         ],
         "box": [
-          850,
-          388,
-          1515,
-          742
+          849,
+          426,
+          1519,
+          760
         ],
         "center": [
-          1172,
-          555
+          1170,
+          598
         ]
       },
       "R": {
         "anchor": [
           668,
-          485
+          518
         ],
         "box": [
-          19,
-          388,
-          688,
-          742
+          17,
+          426,
+          686,
+          760
         ],
         "center": [
-          361,
-          555
+          365,
+          598
         ]
       }
     },
     "dorsal_tail": {
       "anchor": [
         768,
-        840
+        848
       ],
       "box": [
-        683,
-        821,
-        854,
-        980
+        668,
+        829,
+        865,
+        987
       ],
       "center": [
         768,
-        900
+        914
       ]
     },
     "forked_tail": [],
