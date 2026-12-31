@@ -78,6 +78,67 @@ def native_poses(engine,source,folder):
     require(data["meshes"]["hose"]["binds"]==binds,"incompatible exact garment skin binding")
     return data,report
 
+def covered_hose_faces(vertices,faces):
+    """Source-specific support proof for collapsed hose faces, not a general
+    tolerance relaxation. The exact global oriented triangle solver remains
+    unchanged. Only a face with exactly zero computed area and an entire
+    point/segment hull lying on an original valid face edge may be omitted.
+    Tiny nonzero slivers, uncovered points/segments and missing normals HOLD.
+    Original mesh, face order, weights and topology are never rewritten.
+    """
+    vertices=np.asarray(vertices,dtype=np.float64)
+    faces=np.asarray(faces)
+    require(vertices.ndim==2 and vertices.shape[1]==3 and faces.ndim==2 and faces.shape[1]==3 and len(faces)>0
+            and np.issubdtype(faces.dtype,np.integer) and faces.min()>=0 and faces.max()<len(vertices)
+            and np.isfinite(vertices).all(),"unsupported exact hose triangle layout")
+    tri=vertices[faces]
+    cross=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+    area2=np.linalg.norm(cross,axis=1)
+    bad=area2<=1e-12
+    if not bad.any():
+        return faces,{"covered_points":0,"covered_segments":0,"valid_faces":int(len(faces))}
+    require(np.all(cross[bad]==0.0),"tiny nonzero hose target sliver; exact support cannot be discarded")
+    from fractions import Fraction
+    def rational(v):return tuple(Fraction(float(x)) for x in v)
+    def sub(a,b):return tuple(x-y for x,y in zip(a,b))
+    def cross_exact(a,b):return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+    def dot(a,b):return sum(x*y for x,y in zip(a,b))
+    def rational_edge_covers(t,edge):
+        a,b=map(rational,edge);d=sub(b,a);l=dot(d,d)
+        if l<=0:return False
+        for v in t:
+            q=sub(rational(v),a)
+            if any(cross_exact(q,d)) or not 0<=dot(q,d)<=l:return False
+        return True
+    require((~bad).any(),"hose contains no valid oriented target faces")
+    valid=tri[~bad]
+    # Every valid original edge remains part of that oriented triangle surface.
+    edges=valid[:,[[0,1],[1,2],[2,0]],:].reshape(-1,2,3)
+    start=edges[:,0];direction=edges[:,1]-start
+    length2=np.einsum("ij,ij->i",direction,direction)
+    require(np.all(length2>0),"valid hose face has collapsed edge")
+    valid_points={tuple(x) for x in valid.reshape(-1,3)}
+    points=segments=0
+    for t in tri[bad]:
+        if np.array_equal(t[0],t[1]) and np.array_equal(t[1],t[2]):
+            require(tuple(t[0]) in valid_points,"uncovered collapsed hose point; exact support cannot be discarded")
+            points+=1
+            continue
+        # Exact rational arithmetic on binary source coordinates prevents a
+        # floating cross-product cancellation from erasing a nonzero sliver.
+        a,b,c=map(rational,t)
+        require(not any(cross_exact(sub(b,a),sub(c,a))),"nonzero exact hose sliver; exact support cannot be discarded")
+        # All three points must be exactly collinear on the SAME original
+        # valid edge and inside the closed edge interval. This proves coverage
+        # of the complete convex hull, not only its endpoint proximity.
+        rel=t[None,:,:]-start[:,None,:]
+        collinear=np.all(np.cross(rel,direction[:,None,:])==0.0,axis=(1,2))
+        along=np.einsum("eki,ei->ek",rel,direction)
+        in_edge=np.all((along>=0.0)&(along<=length2[:,None]),axis=1)
+        require(any(rational_edge_covers(t,edges[k]) for k in np.flatnonzero(collinear&in_edge)),"uncovered collapsed hose segment; exact support cannot be discarded")
+        segments+=1
+    return faces[~bad],{"covered_points":points,"covered_segments":segments,"valid_faces":int((~bad).sum())}
+
 def fit_positions(body,native_data,folder):
     poses=native_data["poses"]
     get=read_model(body);outer=get("coat_skirt");under=get("hose")
@@ -91,12 +152,15 @@ def fit_positions(body,native_data,folder):
     groups=np.unique(inv[ids]);whole=np.bincount(inv);selected=np.bincount(inv[ids],minlength=len(whole))
     ids=ids[selected[inv[ids]]==whole[inv[ids]]]
     require(len(ids)>=32,"no complete welded waist region")
-    rows=[]
+    rows=[];support=[]
     for p in poses:
         op,J=skin(outer,p);up,B=skin(under,p)
         n=np.einsum("vij,vj->vi",B,under["n"])
-        d,g,_=closest_surface(op[ids],up,under["f"],n)
-        rows.append((d,np.einsum("vij,vi->vj",J[ids],g),op[ids],J[ids],up,n))
+        try:supported,topology=covered_hose_faces(up,under["f"])
+        except ValueError as exc:raise ValueError(f"{p['kind']}/{p['clip']}/{p['phase']}: {exc}") from exc
+        d,g,_=closest_surface(op[ids],up,supported,n)
+        support.append({"body":p["kind"],"clip":p["clip"],"phase":p["phase"],**topology})
+        rows.append((d,np.einsum("vij,vi->vj",J[ids],g),op[ids],J[ids],up,n,supported))
     D=np.stack([r[0] for r in rows]);G=np.stack([r[1] for r in rows])
     require(np.isfinite(D).all() and np.isfinite(G).all(),"invalid actual posed fit")
     neighbors=cKDTree(v[ids]).query(v[ids],k=min(8,len(ids)))[1]
@@ -112,7 +176,7 @@ def fit_positions(body,native_data,folder):
     for group in np.unique(inv[ids]):
         mask=inv[ids]==group;delta[mask]=delta[mask].mean(0)
     def exact_dist(changes):
-        return np.stack([closest_surface(points+np.einsum("vij,vj->vi",J,changes),up,under["f"],n)[0] for _,_,points,J,up,n in rows])
+        return np.stack([closest_surface(points+np.einsum("vij,vj->vi",J,changes),up,supported,n)[0] for _,_,points,J,up,n,supported in rows])
     A=exact_dist(delta)
     bad=np.any(((A<-.002)&(D>=-.002))|((A>HIGH)&(D<=HIGH)),axis=0)
     delta[np.isin(inv[ids],inv[ids[bad]])]=0
@@ -128,7 +192,7 @@ def fit_positions(body,native_data,folder):
     require(len(b0)==len(b1) and b0[:off]==b1[:off] and b0[off+size:]==b1[off+size:],"non-position bytes changed")
     patch={"schema":"sea-ledger-female-merchant-position-patch-v1","source_sha256":BODY_SHA,"candidate_sha256":digest(path),"mesh":"coat_skirt","position_accessor":info["position_accessor"],"byte_offset_bin":off,"position_bytes":size,"before_sha256":hashlib.sha256(b0[off:off+size]).hexdigest(),"after_position_base64":base64.b64encode(b1[off:off+size]).decode(),"min":proposed.min(0).tolist(),"max":proposed.max(0).tolist(),"all_other_bin_bytes_preserved":True}
     patch_path=folder/"female_merchant_position_patch.json";patch_path.write_bytes(enc(patch))
-    metrics={"pose_count":len(poses),"vertices":len(ids),"changed_vertices":int((np.linalg.norm(actual,axis=1)>1e-6).sum()),"samples":int(D.size),"old_excess_sum_m":old_excess,"new_excess_sum_m":new_excess,"old_negative2mm":int((D<-.002).sum()),"new_negative2mm":int((A<-.002).sum()),"new_negative_samples":new_neg,"new_excess_samples":new_high,"max_offset_m":float(np.linalg.norm(actual,axis=1).max()),"only_upper_waistband":True,"hem_unchanged":True}
+    metrics={"pose_count":len(poses),"vertices":len(ids),"changed_vertices":int((np.linalg.norm(actual,axis=1)>1e-6).sum()),"samples":int(D.size),"old_excess_sum_m":old_excess,"new_excess_sum_m":new_excess,"old_negative2mm":int((D<-.002).sum()),"new_negative2mm":int((A<-.002).sum()),"new_negative_samples":new_neg,"new_excess_samples":new_high,"max_offset_m":float(np.linalg.norm(actual,axis=1).max()),"only_upper_waistband":True,"hem_unchanged":True,"exact_target_support_preserved":True,"covered_zero_area_points":sum(x["covered_points"] for x in support),"covered_zero_area_segments":sum(x["covered_segments"] for x in support),"target_support_by_pose":support}
     return path,patch_path,metrics
 
 def material_maps(folder):
