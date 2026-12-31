@@ -15,6 +15,7 @@ RECEIPT="tools/birds/references/bald_eagle_reference.receipt.json"
 MAKER="tools/birds/raptor_family_source.py"
 HELPER="tools/birds/raptor_review_revision.py"
 PROFILE="tools/birds/raptor_family_profiles.json"
+PROBE="tools/birds/compact_galliform_motion_probe.gd"
 REGISTRY="data/native_knowledge_models.json"
 SOURCE_SHA="93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612"
 SOURCE_BLOB="354e357166b588fa13a3ae703ad1edd9bb465186"
@@ -179,7 +180,7 @@ def motion_metrics(log):
     values=[json.loads(line) for line in log.splitlines() if line.startswith("{")]
     if len(values)!=1:raise ValueError("unique native motion result missing")
     v=values[0];rows=v.get("rows",[])
-    if (v.get("engine")!="4.3.stable.official.77dcf97d8" or v.get("bones")!=39 or v.get("failures")!=0
+    if (v.get("engine")!="4.3-stable (official)" or v.get("bones")!=39 or v.get("failures")!=0
         or len(rows)!=10 or {x["clip"] for x in rows}!=CLIPS or not math.isfinite(float(v["deployed_wing_span_m"]))):
         raise ValueError("native eagle motion identity mismatch")
     for x in rows:
@@ -221,13 +222,28 @@ def evidence(reg,row,folder):
 def scope(reg,commit):
     from fish import vibe_asset_only_registration as assets
     values=assets.scope(reg,SPECIES,commit)
-    for rel in (MAKER,HELPER,PROFILE,OLD_ASSET,OLD_EVIDENCE):
+    for rel in (MAKER,HELPER,PROFILE,PROBE,OLD_ASSET,OLD_EVIDENCE):
         values[rel]=blob(reg.ROOT,commit,rel)
     return values
 
+def cleanup_native_check(exe,folder,model,lod,probe_raw):
+    """Same exact measured probe plus explicit post-result renderer cleanup."""
+    if not exe or hashlib.sha256(Path(exe).read_bytes()).hexdigest()!=TARGET43:
+        raise ValueError("official target4.3 binary identity refused")
+    script=probe_raw.decode("utf-8")
+    end="\tquit(0 if failed==0 else 1)"
+    if script.count(end)!=1:raise ValueError("exact existing eagle motion probe cleanup anchor changed")
+    cleanup='\tfor child in scene.find_children("*","MeshInstance3D",true,false):\n\t\tchild.mesh=null\n\troot.remove_child(scene)\n\tscene.free()\n\tawait process_frame\n'
+    probe=folder/("motion_cleanup_"+lod+".gd");probe.write_text(script.replace(end,cleanup+end))
+    log=folder/("native_motion_"+lod+".log")
+    p=subprocess.run([str(exe),"--headless","--path",str(folder),"--script",str(probe),"--",str(model)],capture_output=True,text=True,timeout=70)
+    log.write_text(p.stdout+"\n"+p.stderr)
+    if p.returncode!=0:raise ValueError("actual cleaned native eagle motion refused")
+    raw=log.read_text(encoding="utf-8");metrics=motion_metrics(raw)
+    return {"status":"NATIVE43_TECHNICAL_MOTION_PASS","artifact":log.name,"sha256":digest(raw.encode("utf-8")),"metrics":metrics,"native_render_verified":False}
+
 def stage(reg,j,plan_path,out,commit,registry):
     from fish import vibe_asset_only_registration as assets
-    from birds import raptor_family_stage as raptor
     row=j["row"];folder=plan_path.parent/SPECIES
     before,done=baseline(reg.ROOT,reg.GAME,commit)
     if done or before!=registry or reg.sha(folder/"terminal.json")!=j["terminal_sha256"]:raise ValueError("exact prior eagle revision already exists or changed")
@@ -241,7 +257,7 @@ def stage(reg,j,plan_path,out,commit,registry):
     probe=out/"prior_motion";probe.mkdir()
     (probe/"project.godot").write_text("config_version=5\n[application]\nconfig/name=\"Review revision baseline\"\n[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\n")
     prior=probe/"prior.glb";prior.write_bytes(obj(reg.ROOT,commit,OLD_ASSET))
-    old=raptor.native_check(reg.native.turkey_target43(),probe,prior,"prior",39)
+    old=cleanup_native_check(reg.native.turkey_target43(),probe,prior,"prior",obj(reg.ROOT,commit,PROBE))
     if old.get("status")!="NATIVE43_TECHNICAL_MOTION_PASS" or not old.get("artifact"):raise ValueError("fresh actual prior native motion proof refused")
     oldlog=(probe/old["artifact"]).read_text(encoding="utf-8")
     oldmetrics=motion_metrics(oldlog)
