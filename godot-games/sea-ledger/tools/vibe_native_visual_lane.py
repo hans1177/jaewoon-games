@@ -2,10 +2,11 @@
 """Independent visual diagnostics of already persisted native candidates.
 Same source lane and Concepts release, no re-bake, no visual approval or runtime write.
 """
-import argparse,hashlib,json,os,re,shutil,subprocess
+import argparse,hashlib,json,os,re,shutil,subprocess,sys
 from pathlib import Path
 import vibe_native_source_lane as lane
 import vibe_native_job as native
+from birds import wildduck_pose_reset_recapture as pose_reset
 GAME=native.GAME
 SCHEMA="sea-ledger-vibe-native-visual-terminal-v1"
 PLAN="sea-ledger-vibe-native-visual-plan-v1"
@@ -56,6 +57,10 @@ def exact_dolphin_supplement(row):
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError) as e:
         return {"status":"HOLD_INVALID_SUPPLEMENT","reason":str(e)[:160]}
 def key(row):
+    # Preserve the original exact wildduck's already retained failed diagnosis.
+    # The corrected registered revision uses a separate explicit recipe below.
+    if row.get("species")=="wildduck" and row.get("key")==WILDDUCK_NATIVE_KEY and row.get("source_sha256")==WILDDUCK_SOURCE:
+        return "5470772b3c22486de556234d07a4672b707fe1262cf2045049599f4974eb5d2c"
     recipe={p:sha(GAME/p) for p in ("tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd")}
     # Preserve already persisted visual keys for exact reviewed unchanged species.
     if row["species"]!="wildduck":
@@ -187,7 +192,8 @@ def prepare_registered_wildduck(out,repo,assets,jobs,decisions):
 def prepare(plan_path,out,repo):
     doc=lane.plan_read(plan_path);out=lane.external(out);out.mkdir(exist_ok=False)
     assets=lane.release_inventory(repo);jobs=[];decisions=[]
-    prepare_registered_wildduck(out,repo,assets,jobs,decisions)
+    if not pose_reset.prepare(sys.modules[__name__],out,repo,assets,jobs,decisions):
+        prepare_registered_wildduck(out,repo,assets,jobs,decisions)
     for row in doc["rows"]:
         if row["species"] not in SUPPORTED or row["species"]=="wildduck":continue
         visual="vibe-native-visual-"+key(row)+".json"
@@ -235,6 +241,9 @@ def read_plan(path):
     d=native.read_json(path)
     if d.get("schema")!=PLAN or d.get("source_commit")!=lane.git("rev-parse","HEAD") or len(d.get("jobs",[]))>MAX_VISUAL:raise ValueError("visual source plan mismatch")
     for j in d["jobs"]:
+        if j.get("recipe_family")==pose_reset.RECIPE:
+            if not pose_reset.validate_job(sys.modules[__name__],j):raise ValueError("exact recapture recipe identity mismatch")
+            continue
         r=j["row"]
         if r["species"] not in SUPPORTED or j["folder"]!=r["species"] or j["visual_key"]!=key(r) or j["visual_name"]!="vibe-native-visual-"+key(r)+".json" or j.get("ventral_supplement")!=exact_dolphin_supplement(r):
             raise ValueError("visual recipe identity mismatch")
@@ -387,14 +396,16 @@ def render(plan_path,out):
     if not exe:raise RuntimeError("exact Godot 4.3 renderer unavailable")
     results=[]
     for j in d["jobs"]:
-        try:results.append(render_one(j,plan_path.parent,out,exe))
+        try:
+            results.append(pose_reset.render(sys.modules[__name__],j,plan_path.parent,out,exe) if j.get("recipe_family")==pose_reset.RECIPE else render_one(j,plan_path.parent,out,exe))
         except (ValueError,OSError,RuntimeError,KeyError,subprocess.SubprocessError) as e:results.append({"species":j["row"]["species"],"status":"HOLD_VISUAL_RETRY","reason":str(e)[:220]})
     return {"results":results}
 def upload(plan_path,out,repo):
-    d=read_plan(plan_path);by={j["visual_name"]:j["row"] for j in d["jobs"]};assets=lane.release_inventory(repo);uploaded=[]
+    d=read_plan(plan_path);by={j["visual_name"]:j for j in d["jobs"]};assets=lane.release_inventory(repo);uploaded=[]
     for p in sorted(out.glob("vibe-native-visual-*.json")):
-        row=by.get(p.name);doc=native.read_json(p)
-        if row is None or not valid(row,doc):raise ValueError("invalid visual upload")
+        j=by.get(p.name);doc=native.read_json(p)
+        exact_reset=bool(j and j.get("recipe_family")==pose_reset.RECIPE)
+        if j is None or not (pose_reset.valid(sys.modules[__name__],j,doc) if exact_reset else valid(j["row"],doc)):raise ValueError("invalid visual upload")
         pending=[]
         for f in doc["artifacts"]:
             blob=out/f["name"]
@@ -403,10 +414,14 @@ def upload(plan_path,out,repo):
                 if not lane.matches_remote(assets[f["name"]],f):raise ValueError("immutable visual artifact conflict")
             else:pending.append(blob)
         if pending:
-            lane.gh("release","upload",lane.TAG,*map(str,pending),"--repo",repo);assets=lane.release_inventory(repo)
+            if exact_reset:lane._release_upload(repo,pending)
+            else:lane.gh("release","upload",lane.TAG,*map(str,pending),"--repo",repo)
+            assets=lane.release_inventory(repo)
             if any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in doc["artifacts"]):raise ValueError("visual candidate upload not verified")
         if p.name not in assets:
-            lane.gh("release","upload",lane.TAG,str(p),"--repo",repo);assets=lane.release_inventory(repo)
+            if exact_reset:lane._release_upload(repo,[p])
+            else:lane.gh("release","upload",lane.TAG,str(p),"--repo",repo)
+            assets=lane.release_inventory(repo)
         if not lane.matches_remote(assets.get(p.name,{}),{"bytes":p.stat().st_size,"sha256":sha(p)}):raise ValueError("visual terminal not verified")
         uploaded.append(p.name)
     return {"uploaded":uploaded}
