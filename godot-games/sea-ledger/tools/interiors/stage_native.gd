@@ -29,7 +29,7 @@ func _measure_visit(node: Node, hashes: HashingContext, stats: Dictionary) -> vo
 			var mat: Material = node.get_active_material(i)
 			if mat is StandardMaterial3D:
 				stats.standard_materials += 1
-				hashes.update(var_to_bytes([mat.albedo_color, mat.roughness, mat.metallic, mat.normal_enabled, mat.normal_scale, mat.emission_enabled, mat.emission, mat.emission_energy_multiplier, mat.vertex_color_use_as_albedo]))
+				hashes.update(var_to_bytes([mat.albedo_color, mat.roughness, mat.metallic, mat.normal_enabled, mat.normal_scale, mat.emission_enabled, mat.emission, mat.emission_energy_multiplier, mat.vertex_color_use_as_albedo, mat.diffuse_mode, mat.specular_mode]))
 				for tex: Texture2D in [mat.albedo_texture, mat.normal_texture, mat.roughness_texture, mat.emission_texture]:
 					if tex == null:
 						hashes.update(var_to_bytes(false))
@@ -66,11 +66,16 @@ func _physics(scene: Node3D, width: float) -> Dictionary:
 
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
+	var style := "cartoon" if args.size()>0 and args[-1]=="--cartoon" else "realistic"
+	if style=="cartoon": args.resize(args.size()-1)
 	if args.size() not in [4, 6] or args[2] not in ["pc", "mobile"]:
 		_fail("bad isolated arguments")
 		return
 	var r := Interior.new()
 	root.add_child(r)
+	if not r.configure_art_style(style):
+		_fail("bad art style")
+		return
 	if args.size() == 6 and not r.configure_existing_atlas(args[4], args[5]):
 		_fail("exact existing atlas not available")
 		return
