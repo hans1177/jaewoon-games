@@ -4,6 +4,18 @@ extends Node
 ## Custom shaders (skin, cloth, sea, terrain), sky and effects stay unchanged.
 const GROUP := "mare_toon_material_controller"
 const CACHE_CAP := 256
+# Shared clean cartoon material profile for all existing imported assets.
+# Exact textures and geometry remain authoritative. Custom shader families
+# (cloth, skin, water, terrain) retain their own existing art-style controls.
+const STYLE_PROFILE := {
+	"default": [0.46, 1.16, 0.59, 0.25],
+	"animal": [0.32, 1.17, 0.63, 0.32],
+	"people": [0.34, 1.12, 0.61, 0.25],
+	"goods": [0.40, 1.20, 0.52, 0.20],
+	"ship": [0.37, 1.12, 0.62, 0.26],
+	"architecture": [0.28, 1.13, 0.66, 0.32],
+	"environment": [0.25, 1.14, 0.66, 0.32],
+}
 var enabled := false
 var records := {}
 var variants := {}
@@ -49,17 +61,28 @@ func _removed(node: Node) -> void:
 static func _asset_path(path: String) -> bool:
 	return path.begins_with("res://assets/")
 
-static func _imported(node: MeshInstance3D) -> bool:
-	if node.mesh == null: return false
-	if _asset_path(node.mesh.resource_path): return true
-	# Imported scenes can duplicate their mesh at runtime; their instance root
-	# still retains the exact project asset path. No arbitrary primitive scan.
+static func _source_path(node: MeshInstance3D) -> String:
+	if node.mesh == null: return ""
+	if _asset_path(node.mesh.resource_path): return node.mesh.resource_path
 	var p: Node = node
 	for i in 12:
 		if p == null: break
-		if _asset_path(p.scene_file_path): return true
+		if _asset_path(p.scene_file_path): return p.scene_file_path
 		p = p.get_parent()
-	return false
+	return ""
+
+static func style_profile(path: String) -> String:
+	if path.begins_with("res://assets/people/"): return "people"
+	if path.begins_with("res://assets/animals/"): return "animal"
+	if path.begins_with("res://assets/vibe_review/"):
+		var file := path.get_file()
+		if file.begins_with("good_"): return "goods"
+		if file.begins_with("zoo_") or file.begins_with("am_") or file.begins_with("cr_"): return "animal"
+	if path.begins_with("res://assets/goods3d") or path.begins_with("res://assets/goods/"): return "goods"
+	if path.begins_with("res://assets/ships/") or path.begins_with("res://assets/ship/"): return "ship"
+	if path.begins_with("res://assets/city/") or path.begins_with("res://assets/ports/") or path.begins_with("res://assets/buildings/") or path.begins_with("res://assets/interiors/"): return "architecture"
+	if path.begins_with("res://assets/env/") or path.begins_with("res://assets/terrain/"): return "environment"
+	return "default"
 
 static func _eligible(material: Material) -> bool:
 	if not material is BaseMaterial3D: return false
@@ -69,8 +92,9 @@ static func _eligible(material: Material) -> bool:
 		and m.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH]
 		and not m.emission_enabled and not m.refraction_enabled)
 
-func _variant(source: BaseMaterial3D) -> BaseMaterial3D:
-	var id := source.get_instance_id()
+func _variant(source: BaseMaterial3D, profile: String) -> BaseMaterial3D:
+	var id := str(source.get_instance_id()) + ":" + profile
+	var params: Array = STYLE_PROFILE.get(profile, STYLE_PROFILE.default)
 	if variants.has(id):
 		var entry: Dictionary = variants[id]
 		if entry.source.get_ref() == source: return entry.style
@@ -79,14 +103,14 @@ func _variant(source: BaseMaterial3D) -> BaseMaterial3D:
 	# settings; only the material's light response changes.
 	var styled := source.duplicate(false) as BaseMaterial3D
 	styled.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	styled.specular_mode = BaseMaterial3D.SPECULAR_TOON if source.metallic >= 0.25 else BaseMaterial3D.SPECULAR_DISABLED
-	styled.roughness = clampf(lerpf(source.roughness, 0.57, 0.60), 0.34, 0.86)
-	styled.normal_scale = source.normal_scale * 0.38
+	styled.specular_mode = BaseMaterial3D.SPECULAR_TOON if source.metallic >= float(params[3]) else BaseMaterial3D.SPECULAR_DISABLED
+	styled.roughness = clampf(lerpf(source.roughness, float(params[2]), 0.60), 0.34, 0.86)
+	styled.normal_scale = source.normal_scale * float(params[0])
 	var c := source.albedo_color
 	var lum := c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
-	styled.albedo_color = Color(clampf(lum + (c.r - lum) * 1.22, 0.0, 1.0),
-		clampf(lum + (c.g - lum) * 1.22, 0.0, 1.0),
-		clampf(lum + (c.b - lum) * 1.22, 0.0, 1.0), c.a)
+	styled.albedo_color = Color(clampf(lum + (c.r - lum) * float(params[1]), 0.0, 1.0),
+		clampf(lum + (c.g - lum) * float(params[1]), 0.0, 1.0),
+		clampf(lum + (c.b - lum) * float(params[1]), 0.0, 1.0), c.a)
 	# Bound retained variants across repeated port/scene changes. Existing
 	# applied instances keep their own resource reference if cache is evicted.
 	if variants.size() >= CACHE_CAP:
@@ -97,12 +121,14 @@ func _variant(source: BaseMaterial3D) -> BaseMaterial3D:
 func _apply(node: MeshInstance3D) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree(): return
 	var id := node.get_instance_id()
-	if records.has(id) or not _imported(node) or node.material_overlay != null: return
+	var source_path := _source_path(node)
+	if records.has(id) or source_path.is_empty() or node.material_overlay != null: return
+	var profile := style_profile(source_path)
 	var row := {"node": weakref(node), "mesh": weakref(node.mesh), "surfaces": []}
 	if node.material_override != null:
 		var original := node.material_override
 		if not _eligible(original): return
-		var styled := _variant(original as BaseMaterial3D)
+		var styled := _variant(original as BaseMaterial3D, profile)
 		row["override_original"] = original
 		row["override_style"] = styled
 		node.material_override = styled
@@ -111,7 +137,7 @@ func _apply(node: MeshInstance3D) -> void:
 			var old := node.get_surface_override_material(idx)
 			var original := old if old != null else node.mesh.surface_get_material(idx)
 			if not _eligible(original): continue
-			var styled := _variant(original as BaseMaterial3D)
+			var styled := _variant(original as BaseMaterial3D, profile)
 			row["surfaces"].append({"index": idx, "original": old, "style": styled})
 			node.set_surface_override_material(idx, styled)
 		if row["surfaces"].is_empty(): return
@@ -134,3 +160,4 @@ func _restore_all() -> void:
 	for row in records.values(): _restore(row)
 	records.clear()
 	variants.clear()
+

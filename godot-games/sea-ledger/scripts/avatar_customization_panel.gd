@@ -71,9 +71,9 @@ func _option_label(item:Dictionary)->String:
 		if CULTURE_LABELS.has(origin):names.append(String(CULTURE_LABELS[origin][i]))
 	return label if names.is_empty() else "/".join(names)+" · "+label
 
-const INK:=Color(0.24,0.15,0.075)
-const PAPER:=Color(0.93,0.87,0.73)
-const GOLD:=Color(0.68,0.47,0.16)
+const INK:=KitSkin.MENU_INK
+const PAPER:=KitSkin.MENU_PARCHMENT
+const GOLD:=KitSkin.MENU_BRASS
 var _registry:Access
 var _fallback:Texture2D
 var _lang:="ko"
@@ -172,43 +172,27 @@ func _theme()->Theme:
 	var t:=Theme.new()
 	t.default_font_size=18
 	for typ:String in ["Button","OptionButton"]:
-		t.set_color("font_color",typ,INK)
-		t.set_color("font_hover_color",typ,INK)
-		t.set_stylebox("normal",typ,_style(Color(0.88,0.79,0.57),GOLD))
-		t.set_stylebox("hover",typ,_style(Color(0.99,0.90,0.64),GOLD))
-		t.set_stylebox("pressed",typ,_style(Color(0.83,0.66,0.33),GOLD))
-		t.set_stylebox("disabled",typ,_style(Color(0.79,0.75,0.65),Color(0.65,0.60,0.49)))
-		t.set_stylebox("focus",typ,_style(Color(0.99,0.91,0.67,0.0),Color(0.52,0.34,0.08)))
-		t.set_color("font_pressed_color",typ,INK)
-	var selected:=_style(Color(0.90,0.73,0.38),Color(0.54,0.33,0.09))
-	selected.set_border_width_all(2)
-	t.set_stylebox("tab_selected","TabBar",selected)
-	t.set_stylebox("tab_unselected","TabBar",_style(Color(0.86,0.80,0.64),Color(0.66,0.53,0.29)))
-	t.set_stylebox("tab_hovered","TabBar",_style(Color(0.98,0.89,0.63),GOLD))
-	t.set_color("font_selected_color","TabBar",INK)
+		for state:String in ["normal","hover","pressed","focus","disabled"]:
+			t.set_stylebox(state,typ,KitSkin.menu_surface("paper",state,10,6))
+		for key:String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+			t.set_color(key,typ,INK)
+		t.set_color("font_disabled_color",typ,Color(0.34,0.30,0.23))
+	t.set_stylebox("tab_selected","TabBar",KitSkin.menu_surface("ink","pressed"))
+	t.set_stylebox("tab_unselected","TabBar",KitSkin.menu_surface("paper"))
+	t.set_stylebox("tab_hovered","TabBar",KitSkin.menu_surface("paper","hover"))
+	t.set_color("font_selected_color","TabBar",KitSkin.MENU_IVORY)
 	t.set_color("font_unselected_color","TabBar",INK)
 	t.set_color("font_hovered_color","TabBar",INK)
 	return t
 
-# Reuse the repository-authored Sea Ledger parchment/ink/gold UI kit only.
-# Missing optional art keeps a readable flat fallback, never guessed thumbnails.
+# Use the existing shared menu skin; keep the old art kit available to other screens.
 func _kit_or_flat(kind:String, fallback:StyleBox, cx:=10, cy:=4)->StyleBox:
-	if not ResourceLoader.exists("res://assets/ui/kit/"+kind+"_s.png"):return fallback
-	return KitSkin.kit(kind,true,cx,cy)
+	var key:=kind.trim_suffix("_down")
+	if key not in ["plate","card","paper","gold","ink","grey"]:return fallback
+	return KitSkin.menu_surface(key,"pressed" if kind.ends_with("_down") else "normal",cx,cy)
 
 func _tint_button(b:Button,kind:String)->void:
-	var normal:=_kit_or_flat(kind,_style(Color(0.88,0.79,0.57),GOLD))
-	b.add_theme_stylebox_override("normal",normal)
-	var hover:=_kit_or_flat(kind,_style(Color(0.99,0.90,0.64),GOLD))
-	if hover is StyleBoxTexture:hover.modulate_color=Color(1.12,1.10,1.06)
-	b.add_theme_stylebox_override("hover",hover)
-	b.add_theme_stylebox_override("pressed",_kit_or_flat("gold_down" if kind=="ink" else kind+"_down",_style(Color(0.83,0.66,0.33),GOLD)))
-	b.add_theme_stylebox_override("disabled",_kit_or_flat("grey",_style(Color(0.79,0.75,0.65),Color(0.65,0.60,0.49))))
-	var fg:=Color(1.0,0.94,0.78) if kind in ["gold","ink"] else INK
-	# Flat fallback is bright, so use dark readable text when kit is absent.
-	if not normal is StyleBoxTexture:fg=INK
-	for key:String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:b.add_theme_color_override(key,fg)
-	b.add_theme_color_override("font_disabled_color",Color(0.32,0.27,0.20) if not normal is StyleBoxTexture else Color(0.90,0.88,0.84))
+	KitSkin.menu_button_skin(b,kind,8,5)
 
 func _select_section(section:String)->void:
 	if section!="presets" and section not in TABS_ORDER:return
@@ -237,7 +221,7 @@ func _ready()->void:
 	theme=_theme()
 	var bg:=Panel.new()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.add_theme_stylebox_override("panel",_style(Color(0.12,0.085,0.055),Color(0.48,0.30,0.12)))
+	bg.add_theme_stylebox_override("panel",KitSkin.menu_surface("navy","normal",0,0))
 	bg.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var margin:=MarginContainer.new()
@@ -256,11 +240,11 @@ func _ready()->void:
 	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_header.add_child(heading)
 	_title=_label("",24);heading.add_child(_title)
-	_title.add_theme_color_override("font_color",Color(1.0,0.91,0.70))
+	_title.add_theme_color_override("font_color",KitSkin.MENU_IVORY)
 	_title.autowrap_mode=TextServer.AUTOWRAP_OFF
 	_title.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	var thumb_frame:=PanelContainer.new()
-	thumb_frame.add_theme_stylebox_override("panel",_style(Color(0.29,0.20,0.10),GOLD))
+	thumb_frame.add_theme_stylebox_override("panel",KitSkin.menu_surface("plate","normal",3,3))
 	_header.add_child(thumb_frame)
 	_portrait_thumb=TextureRect.new()
 	_portrait_thumb.name="ExistingPortraitThumb"
@@ -291,7 +275,7 @@ func _ready()->void:
 		category.custom_minimum_size=Vector2(100,44)
 		category.expand_icon=true
 		category.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
-		var icon_name:String={"presets":"star","face":"mask","body":"crew"}.get(key,"")
+		var icon_name:String={"presets":"star","face":"mask","body":"crew","outfit":"personal_items"}.get(key,"")
 		if not icon_name.is_empty():category.icon=KitSkin.icon(icon_name)
 		category.add_theme_constant_override("icon_max_width",26)
 		_tint_button(category,"ink")
@@ -629,6 +613,12 @@ func _layout_for_ratio(ratio:float)->void:
 	_compact_layout=compact
 	_body.vertical=portrait_layout
 	var compact_landscape:=compact and not portrait_layout
+	var show_icons:=not compact or (compact_landscape and physical_size.x>=760)
+	var margin:MarginContainer=_root.get_parent()
+	for side:String in ["left","right","top","bottom"]:
+		margin.add_theme_constant_override("margin_"+side,8 if compact else 12)
+	_body.add_theme_constant_override("separation",8 if compact else 12)
+	_header.add_theme_constant_override("separation",6 if compact else 10)
 	var nav_parent:Control=_header if compact_landscape else _body
 	if _category_nav.get_parent()!=nav_parent:
 		_category_nav.reparent(nav_parent,false)
@@ -637,13 +627,13 @@ func _layout_for_ratio(ratio:float)->void:
 	_category_nav.size_flags_horizontal=Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
 	for key:String in _category_buttons:
 		var category:Button=_category_buttons[key]
-		category.set_meta("wardrobe_touch_base",Vector2(44 if compact else 120,44))
+		category.set_meta("wardrobe_touch_base",Vector2(64 if show_icons and compact else (44 if compact else 120),44))
 		category.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		category.add_theme_constant_override("icon_max_width",ceili((18 if compact else 26)*_touch_ratio))
 		category.add_theme_font_size_override("font_size",ceili((14 if compact else 16)*_touch_ratio))
-		if compact:category.icon=null
+		if not show_icons:category.icon=null
 		else:
-			var icon_name:String={"presets":"star","face":"mask","body":"crew"}.get(key,"")
+			var icon_name:String={"presets":"star","face":"mask","body":"crew","outfit":"personal_items"}.get(key,"")
 			category.icon=KitSkin.icon(icon_name) if not icon_name.is_empty() else null
 		category.text=_word("presets_short" if compact and key=="presets" else key)
 	var narrow_landscape:=physical_size.y<460 and not portrait_layout

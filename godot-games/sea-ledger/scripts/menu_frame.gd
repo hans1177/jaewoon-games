@@ -35,7 +35,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.modulate = Color(0.40, 0.36, 0.33)
+	bg.modulate = Color(0.72, 0.72, 0.70)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
 	var vg := ColorRect.new()
@@ -43,12 +43,14 @@ func _ready() -> void:
 	vg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vm := ShaderMaterial.new()
 	vm.shader = Shader.new()
-	vm.shader.code = "shader_type canvas_item; void fragment(){ float d = distance(UV, vec2(0.60, 0.5)); COLOR = vec4(0.035, 0.018, 0.008, 0.10 + 0.72 * smoothstep(0.10, 0.62, d)); }"
+	vm.shader.code = "shader_type canvas_item; void fragment(){ float d = distance(UV, vec2(0.60, 0.5)); COLOR = vec4(0.035, 0.018, 0.008, 0.08 + 0.36 * smoothstep(0.10, 0.68, d)); }"
 	vg.material = vm
 	add_child(vg)
 	rail = VBoxContainer.new()
 	rail.add_theme_constant_override("separation", 1 if nar else 2)
-	var rb := _plate(Color(0.095, 0.050, 0.026, 0.95), EDGE, [0, 0, 2, 0])
+	var rb := UISkin.menu_surface("navy", "normal", 0, 0)
+	rb.set_corner_radius_all(0)
+	rb.shadow_size = 0
 	var rp := PanelContainer.new()
 	rp.name = "Rail"
 	rp.add_theme_stylebox_override("panel", rb)
@@ -56,7 +58,10 @@ func _ready() -> void:
 	rp.add_child(rail)
 	for c in CATS: _cat(c)
 	top = PanelContainer.new()
-	top.add_theme_stylebox_override("panel", _plate(Color(0.12, 0.066, 0.036, 0.97), EDGE, [0, 0, 0, 2]))
+	var top_skin := UISkin.menu_surface("navy", "normal", 6, 4)
+	top_skin.set_corner_radius_all(0)
+	top_skin.shadow_size = 0
+	top.add_theme_stylebox_override("panel", top_skin)
 	add_child(top)
 	# The background underlays the left rail; modal shade still stays above both.
 	move_child(top, 2)
@@ -70,19 +75,13 @@ func _ready() -> void:
 	add_child(crest)
 	place = Label.new()
 	place.add_theme_font_size_override("font_size", 14)
-	place.add_theme_color_override("font_color", Color(0.82, 0.72, 0.55))
+	place.add_theme_color_override("font_color", UISkin.MENU_IVORY)
 	add_child(place)
 	subs = HBoxContainer.new()
 	subs.add_theme_constant_override("separation", 6)
 	add_child(subs)
 	book = PanelContainer.new()
-	var bs := _plate(Color(0.925, 0.850, 0.685, 0.97), Color(0.72, 0.54, 0.28), [2, 2, 2, 2])
-	bs.corner_radius_top_right = 8
-	bs.corner_radius_bottom_left = 8
-	bs.corner_radius_bottom_right = 8
-	bs.set_content_margin_all(7 if nar else 12)
-	bs.shadow_color = Color(0, 0, 0, 0.5)
-	bs.shadow_size = 10
+	var bs := UISkin.menu_surface("card", "normal", 7 if nar else 12, 7 if nar else 12)
 	book.add_theme_stylebox_override("panel", bs)
 	add_child(book)
 	var bv := VBoxContainer.new()
@@ -111,6 +110,7 @@ func _ready() -> void:
 	add_child(right)
 	if nar:
 		x_btn = UISkin.button("", "paper", Vector2(56, 44))
+		UISkin.menu_button_skin(x_btn, "paper", 7, 4)
 		x_btn.icon = UISkin.icon("close")
 		x_btn.expand_icon = true
 		x_btn.visible = false
@@ -148,7 +148,8 @@ func place_all() -> void:
 	var W := size.x
 	var H := size.y
 	if nar:
-		var r := 62.0
+		var touch := UISkin.menu_touch_ratio()
+		var r := UISkin.menu_rail_width()
 		top.position = Vector2.ZERO
 		var top_h := 60.0   # 52px status row + visible horizontal scroll grip
 		top.size = Vector2(W, top_h)
@@ -162,17 +163,17 @@ func place_all() -> void:
 		rp0.size = Vector2(r, H - rail_top)
 
 		var lw0 := list_w(W)
-		var sub_h := 52.0 if now_cat in ["trade", "ship", "port"] else 44.0
+		var sub_h := (52.0 if now_cat in ["trade", "ship", "port"] else 44.0) * touch
 		subs.position = Vector2(r + 8, top_h)
 		book.position = Vector2(r + 8, top_h + sub_h)
 		book.size = Vector2(lw0, H - (top_h + 6 + sub_h))
-		var pw := minf(520.0, W * 0.66)
-		var ph := minf(330.0, H - 34.0)
+		var pw := minf(520.0 * touch, W * 0.78)
+		var ph := minf(330.0 * touch, H - 34.0 * touch)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
 		right.size = Vector2(pw, ph)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		x_btn.position = right.position + Vector2(pw - 44, -12)
-		x_btn.size = Vector2(56, 44)
+		x_btn.position = right.position + Vector2(pw - 44 * touch, -12 * touch)
+		x_btn.size = Vector2(56, 44) * touch
 		mid.visible = false
 		mid.size = Vector2(120, 120)
 		return
@@ -211,7 +212,7 @@ func show_pop(on: bool) -> void:
 func toast(s: String) -> void:   # 팝업이 닫힌 뒤의 짧은 알림
 	if s.strip_edges() == "": return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UISkin.plate(true))
+	p.add_theme_stylebox_override("panel", UISkin.menu_surface("plate", "normal", 12, 8))
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.text = s
@@ -229,7 +230,7 @@ func toast(s: String) -> void:   # 팝업이 닫힌 뒤의 짧은 알림
 	tw.tween_callback(p.queue_free)
 
 func list_width() -> float: return list_w(size.x) - (22.0 if nar else 40.0)
-static func list_w(W: float) -> float: return W - 78.0 if UISkin.small() else clampf((W - 106.0) * 0.385, 420.0, 640.0)
+static func list_w(W: float) -> float: return W - UISkin.menu_rail_width() - 16.0 if UISkin.small() else clampf((W - 106.0) * 0.385, 420.0, 640.0)
 
 func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 	var b := Button.new()
@@ -241,21 +242,18 @@ func _cat(c: Array) -> void:   # 둥근 황동 단추 + 이름
 	b.draw.connect(func():
 		var on: bool = now_cat == c[0]
 		var hot: bool = on or b.is_hovered()
-		var o := Vector2(b.size.x * 0.5, b.size.y * 0.5 - (6.0 if nar else 11.0))
-		var r := 15.0 if nar else 25.0
-		if on:
-			b.draw_rect(Rect2(0, 0, b.size.x, b.size.y), Color(0.80, 0.52, 0.20, 0.20))
-			b.draw_rect(Rect2(0, 0, 4, b.size.y), Color(1.0, 0.82, 0.46))
-			for i in 3: b.draw_circle(o, r + 4 + i * 4, Color(1.0, 0.74, 0.30, 0.10))
-		b.draw_circle(o + Vector2(0, 2.5), r + 1, Color(0, 0, 0, 0.5))
-		b.draw_circle(o, r, Color(0.36, 0.22, 0.09))
-		b.draw_circle(o + Vector2(-0.7, -0.9), r - 1, Color(0.95, 0.76, 0.42) if hot else Color(0.66, 0.49, 0.25))
-		b.draw_circle(o + Vector2(0.6, 0.8), r - 2.4, Color(0.48, 0.30, 0.13))
-		b.draw_circle(o, r - 4.2, Color(0.055, 0.095, 0.165))
-		b.draw_circle(o + Vector2(-3, -5) * r / 25.0, r * 0.56, Color(0.14, 0.22, 0.36, 0.55))
-		if ic: b.draw_texture_rect(ic, Rect2(o - Vector2.ONE * r * 0.6, Vector2.ONE * r * 1.2), false)
+		var tile := Rect2(Vector2(3, 2), b.size - Vector2(6, 4))
+		b.draw_rect(tile, UISkin.MENU_NAVY_LIGHT if hot else UISkin.MENU_NAVY)
+		if hot:
+			b.draw_rect(tile, UISkin.MENU_BRASS, false, 1.0)
+		if on: b.draw_rect(Rect2(4, 5, 3, maxf(0.0, b.size.y - 10.0)), Color(0.92, 0.73, 0.39))
+		var touch := UISkin.menu_touch_ratio() if nar else 1.0
+		var r := 14.0 * touch if nar else 24.0
+		var o := Vector2(b.size.x * 0.5, b.size.y * 0.5 - (8.0 * touch if nar else 11.0))
+		if ic: b.draw_texture_rect(ic, Rect2(o - Vector2.ONE * r, Vector2.ONE * r * 2.0), false)
 		var f: Font = L.title_font if L.title_font else b.get_theme_font("font")
-		b.draw_string(f, Vector2(0, b.size.y * 0.5 + (20.0 if nar else 34.0)), L.t(c[2]), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 11 if nar else 16, GOLD if hot else Color(0.79, 0.69, 0.52)))
+		b.draw_string(f, Vector2(0, b.size.y * 0.5 + (15.0 * touch if nar else 31.0)), L.t(c[2]), HORIZONTAL_ALIGNMENT_CENTER, b.size.x, ceili(11 * touch) if nar else 15, UISkin.MENU_IVORY))
+
 	if c[0] == "story":
 		b.draw.connect(func():
 			if unread:
@@ -283,22 +281,14 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 		c.queue_free()
 	for q in tabs:
 		var b := Button.new()
-		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["trade", "ship", "port"] else 44)
+		var touch := UISkin.menu_touch_ratio() if nar else 1.0
+		if nar: b.custom_minimum_size = Vector2(44, 52 if id in ["trade", "ship", "port"] else 44) * touch
 		var hot: bool = q[0] == on
 		b.text = q[1] + ("  %d" % int(q[2]) if int(q[2]) > 0 else "")
 		b.focus_mode = Control.FOCUS_NONE
 		if L.title_font: b.add_theme_font_override("font", L.title_font)
-		b.add_theme_font_size_override("font_size", 13 if nar else 17)
-		for st in ["normal", "hover", "pressed", "focus"]:
-			var f := _plate(Color(0.925, 0.850, 0.685) if hot else (Color(0.26, 0.16, 0.085, 0.95) if st == "hover" else Color(0.12, 0.068, 0.038, 0.92)), Color(0.88, 0.70, 0.40) if hot else Color(0.46, 0.33, 0.17), [1, 1, 1, 0])
-			f.corner_radius_top_left = 7
-			f.corner_radius_top_right = 7
-			f.content_margin_left = 10 if nar else 18
-			f.content_margin_right = 10 if nar else 18
-			f.content_margin_top = 3 if nar else 6
-			f.content_margin_bottom = 3 if nar else 7
-			b.add_theme_stylebox_override(st, f)
-		for k in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(k, Color(0.30, 0.15, 0.04) if hot else (Color(1.0, 0.72, 0.40) if int(q[2]) > 0 else Color(0.80, 0.70, 0.53)))
+		b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 17)
+		UISkin.menu_button_skin(b, "paper" if hot else "ink", 10 if nar else 16, 3 if nar else 6)
 		b.pressed.connect(func(): sub.emit(q[0]))
 		subs.add_child(b)
 
@@ -315,11 +305,11 @@ func stage(art: Texture2D) -> void:
 	var r := Rect2(Vector2.ZERO, mid.size)
 	if face:
 		var fr := PanelContainer.new()
-		var f := _plate(Color(0.08, 0.045, 0.025), Color(0.76, 0.58, 0.30), [3, 3, 3, 3])
+		var f := UISkin.menu_surface("plate", "normal", 3, 3)
 		f.set_corner_radius_all(8)
 		f.set_content_margin_all(3)
 		f.shadow_color = Color(0, 0, 0, 0.6)
-		f.shadow_size = 12
+		f.shadow_size = 4
 		fr.add_theme_stylebox_override("panel", f)
 		fr.position = r.position
 		fr.size = r.size

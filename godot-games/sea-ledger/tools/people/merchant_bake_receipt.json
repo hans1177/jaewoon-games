@@ -1,7 +1,7 @@
 {
   "source_sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
   "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
-  "candidate_sha256": "1a618cb55bfdaae0084717663800a1954377c8c4bb77fcff58024967011a5ca9",
+  "candidate_sha256": "c7a1143e6afa056c29efe642048a91942b6025f5f0df11bc14811a9ebdcc39e5",
   "joints": 69,
   "pieces": [
     {
@@ -17,11 +17,17 @@
         1.5136051177978516
       ],
       "morphs": 10,
-      "max_delta": 0.029601559042930603,
+      "max_delta": 0.0029054104816168547,
       "weights_unchanged": true,
+      "fit": {
+        "reference": "exact original fitted doublet and rig arm axes",
+        "sleeve_max_added_radius_before_mm": 27.192679756905466,
+        "sleeve_max_added_radius_after_mm": 2.6954804131290313,
+        "sleeve_vertices": 1172
+      },
       "occupied": 91249,
-      "gold_pixels": 3511,
-      "cream_pixels": 3182
+      "gold_pixels": 2414,
+      "cream_pixels": 2568
     },
     {
       "piece": "merchant_peplum_skirt",
@@ -36,10 +42,19 @@
         1.0608203411102295
       ],
       "morphs": 6,
-      "max_delta": 0.3163950741291046,
+      "max_delta": 0.32517528533935547,
       "weights_unchanged": true,
+      "fit": {
+        "reference": "hose",
+        "selected_vertices": 1061,
+        "mean_gap_before_mm": 45.06156921386719,
+        "mean_gap_after_mm": 24.326833724975586,
+        "retreated_vertices": 0,
+        "new_negative_samples": 0,
+        "bounded_offset_mm": 27.592300415039062
+      },
       "occupied": 231757,
-      "gold_pixels": 19317,
+      "gold_pixels": 10478,
       "cream_pixels": 0
     },
     {
@@ -72,7 +87,13 @@
       ],
       "morphs": 6,
       "max_delta": 0.016925379633903503,
-      "weights_unchanged": true
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "actual fitted jacket/hem waist cross section",
+        "bins": 24,
+        "median_gap_before_mm": -13.514511108398438,
+        "radial_shift_mm": 0.0
+      }
     },
     {
       "piece": "merchant_buckle",
@@ -105,6 +126,68 @@
       "morphs": 6,
       "max_delta": 0.021388834342360497,
       "weights_unchanged": true
+    },
+    {
+      "piece": "merchant_collar",
+      "vertices": 511,
+      "triangles": 864,
+      "original_y_range": [
+        1.453105092048645,
+        1.5346051454544067
+      ],
+      "new_y_range": [
+        1.453105092048645,
+        1.5085251331329346
+      ],
+      "morphs": 19,
+      "max_delta": 0.02748311124742031,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "merchant_hose",
+      "vertices": 3053,
+      "triangles": 5429,
+      "original_y_range": [
+        0.3106590211391449,
+        1.0025814771652222
+      ],
+      "new_y_range": [
+        0.30998334288597107,
+        1.0025814771652222
+      ],
+      "morphs": 6,
+      "max_delta": 0.017798805609345436,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 2156,
+        "mean_radial_reduction_mm": 10.908290044048584,
+        "max_radial_reduction_mm": 17.7988052816883,
+        "hip_ankle_preserved": true
+      }
+    },
+    {
+      "piece": "merchant_hose_low",
+      "vertices": 1493,
+      "triangles": 2627,
+      "original_y_range": [
+        0.055254533886909485,
+        0.33714398741722107
+      ],
+      "new_y_range": [
+        0.055254533886909485,
+        0.33735382556915283
+      ],
+      "morphs": 5,
+      "max_delta": 0.00945689994841814,
+      "weights_unchanged": true,
+      "fit": {
+        "reference": "exact thigh knee ankle rig axes and authored hose coverage",
+        "vertices": 1493,
+        "mean_radial_reduction_mm": 3.806681203979263,
+        "max_radial_reduction_mm": 9.45689975650256,
+        "hip_ankle_preserved": true
+      }
     }
   ],
   "diffuse_source_sha256": {
@@ -112,8 +195,20 @@
     "coat_skirt": "24c4b98b3960a07bff6e2413f6cc86c6242d45766cfae94b34b845dc8d22fc2a"
   },
   "diffuse_output_sha256": {
-    "bake_merchant_jacket_m_dif.jpg": "6a99090d3e4cd00740d90112770dff78bc2bec06a2880b910ceeab6bddcc93b7",
-    "bake_merchant_peplum_skirt_m_dif.jpg": "3c7fd438877cc509c886294794bc9d8e638cffa2d29676bfd02acbc4c6c2ccb1"
+    "bake_merchant_jacket_m_dif.jpg": "3710bffd1d329b76cd523d085c814901f9f7fe0fd73aa768d692c2a9663c8939",
+    "bake_merchant_peplum_skirt_m_dif.jpg": "414350e6c8432303a80d38a0eee6d0890b4aa26755df99fa3e8ee4be1647fd04"
   },
-  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only"
+  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only",
+  "revision": "clean_fitted_tailoring_v4",
+  "previous_receipt_sha256": "cf9d695718a1801926462c0f0bd19756ef4ba3138833bbfd63558855a3d36374",
+  "previous_candidate_sha256": "1a618cb55bfdaae0084717663800a1954377c8c4bb77fcff58024967011a5ca9",
+  "reference_observation": "Prior exact approved reference and source receipt preserved; raw concept image not re-opened in this revision.",
+  "normal_source_sha256": {
+    "doublet": "a0e60a81d68c3f2027fae215b7091e7db77bdba261573780818e52980e5a1a08",
+    "coat_skirt": "e88ce2a7e8c26bc93df275eb031ba29087e41714db24f57573e5591c532abcf8"
+  },
+  "normal_output_sha256": {
+    "bake_merchant_jacket_m_nor.jpg": "ce96db334b239f7a9c9473e60c815c4caec24e3aa23d17ebf43253f91627f50d",
+    "bake_merchant_peplum_skirt_m_nor.jpg": "596f4ff157f2637995025d31c543ff292a2491a9bf46cfe972db5de89a239f66"
+  }
 }

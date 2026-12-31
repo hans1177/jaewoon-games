@@ -274,28 +274,43 @@ var _fold_bones: Array[int] = []
 var _fold_tension := Vector2.ZERO
 var _fold_elapsed := 0.0
 
+const CONCEPT_BAKE_TEXTURES := {
+	"dockhand_shirt": ["m", "bake_shirt_m_linen_", Vector4(-0.0202600006, -0.0172350202, 0.9734066129, 0.9664917588), true],
+	"dockhand_vest": ["m", "bake_jerkin_m_", Vector4(-0.0579400063, -7.0774002075, 0.1232759953, 0.1241372600), false],
+	"dockhand_hem_skirt": ["m", "bake_jerkin_skirt_m_", Vector4(-0.1659180820, -0.8535983562, 0.1435016990, 0.5266461968), false],
+	"dockhand_trousers": ["m", "bake_wide_m_linen_", Vector4(-0.0247900020, 0.3482075036, 0.9527620673, 1.4981611967), false],
+	"merchant_jacket": ["m", "bake_doublet_m_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588), true],
+	"merchant_peplum_skirt": ["m", "bake_coat_skirt_m_", Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900), false],
+	"voyager_blouse": ["f", "bake_doublet_f_linen_", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588), true],
+	"voyager_jacket": ["f", "bake_jerkin_f_", Vector4(-0.0579400063, -7.0372200012, 0.1232759953, 0.1247747913), false],
+	"voyager_panel_skirt": ["f", "bake_jerkin_skirt_f_", Vector4(-0.1623675525, -0.7354998589, 0.1466396749, 0.5624837875), false],
+}
+
 func _active_garment_bake(n: String, kind: String, fm: ShaderMaterial) -> void:
 	if look.sex not in ["m", "f"]: return
-	if look.sex == "m" and n in ["merchant_jacket", "merchant_peplum_skirt"]:
-		var jacket := n == "merchant_jacket"
-		var base := "bake_doublet_m_" if jacket else "bake_coat_skirt_m_"
-		var d := tex("bake_" + n + "_m_dif.jpg")
-		var no := tex(base + "nor.jpg")
+	var concept: Array = CONCEPT_BAKE_TEXTURES.get(n, [])
+	if not concept.is_empty() and look.sex == concept[0]:
+		var base: String = concept[1]
+		var d := tex("bake_" + n + "_" + str(look.sex) + "_dif.jpg")
+		var no := tex("bake_" + n + "_" + str(look.sex) + "_nor.jpg")
+		if no == null: no = tex(base + "nor.jpg")
 		var r := tex(base + "rou.jpg")
 		if d == null or no == null or r == null: return
 		fm.set_shader_parameter("tex", d)
 		fm.set_shader_parameter("nor", no)
 		fm.set_shader_parameter("rou", r)
-		fm.set_shader_parameter("bake_uv", Vector4(-0.0202600006, -0.0172349997, 0.9734066129, 0.9664917588) if jacket else Vector4(-0.1893840879, -2.0553846359, 0.1257208288, 0.3194983900))
+		fm.set_shader_parameter("bake_uv", concept[2])
 		fm.set_shader_parameter("wear", _worn() * 0.65)
-		if jacket:
-			fm.set_shader_parameter("own_k", 0.0)
-			fm.set_shader_parameter("fold_k", 1.0)
-			fm.set_shader_parameter("fold_tension", _fold_tension)
-			_fold_materials.append(fm)
+		if n.ends_with("_skirt"):
+			fm.set_shader_parameter("flex", 0.35 if look.sex == "m" else 0.42)
+			fm.set_shader_parameter("reach", 2.4 if look.sex == "m" else 1.5)
 		else:
-			fm.set_shader_parameter("flex", 0.35)
-			fm.set_shader_parameter("reach", 2.4)
+			fm.set_shader_parameter("own_k", 0.0)
+			fm.set_shader_parameter("gain", 0.96)
+			if concept[3]:
+				fm.set_shader_parameter("fold_k", 1.0)
+				fm.set_shader_parameter("fold_tension", _fold_tension)
+				_fold_materials.append(fm)
 		return
 	var bakes: Dictionary = ACTIVE_GARMENT_BAKES_F if look.sex == "f" else ACTIVE_GARMENT_BAKES
 	var key := "%s:%s" % [n, kind]
@@ -567,32 +582,31 @@ func apply_shape() -> void:
 
 ## Exact concept-backed male merchant alternative. New mesh resources are shared;
 ## the skinned instances keep their original skeleton path, skin and morph names.
-const MERCHANT_BAKE_PARTS := {"merchant_jacket": "doublet", "merchant_peplum_skirt": "coat_skirt", "merchant_buttons": "buttons", "merchant_belt": "belt", "merchant_buckle": "buckle", "merchant_pouch": "pouch"}
-func _ensure_merchant_bake() -> bool:
-	if look.sex != "m" or look.outfit != "merchant": return false
-	if parts.has("merchant_jacket"): return true
-	const KEY := "merchant_concept_meshes_m"
-	if not _res.has(KEY):
-		var packed := load(DIR + "merchant_concept_m.glb") as PackedScene
+const DOCKHAND_BAKE_PARTS := {"dockhand_shirt": "shirt", "dockhand_vest": "jerkin", "dockhand_hem_skirt": "jerkin_skirt", "dockhand_trousers": "wide", "dockhand_sash": "sash", "dockhand_toggles": "buttons", "dockhand_pouch": "pouch"}
+const MERCHANT_BAKE_PARTS := {"merchant_jacket": "doublet", "merchant_peplum_skirt": "coat_skirt", "merchant_buttons": "buttons", "merchant_belt": "belt", "merchant_buckle": "buckle", "merchant_pouch": "pouch", "merchant_collar": "collar", "merchant_hose": "hose", "merchant_hose_low": "hose_low"}
+const VOYAGER_BAKE_PARTS := {"voyager_blouse": "doublet", "voyager_jacket": "jerkin", "voyager_panel_skirt": "jerkin_skirt", "voyager_buttons": "buttons", "voyager_belt": "belt", "voyager_buckle": "buckle", "voyager_pouch": "pouch", "voyager_collar": "collar", "voyager_hose": "hose", "voyager_hose_low": "hose_low"}
+func _ensure_concept_bake(mapping: Dictionary, file: String, key: String, first: String) -> bool:
+	if parts.has(first): return true
+	if not _res.has(key):
+		var packed := load(DIR + file) as PackedScene
 		if packed == null: return false
 		var candidate := packed.instantiate()
 		var meshes := {}
-		for k in MERCHANT_BAKE_PARTS:
+		for k in mapping:
 			var m := candidate.find_child(k, true, false) as MeshInstance3D
 			if m != null: meshes[k] = m.mesh
 		candidate.free()
-		if meshes.size() != MERCHANT_BAKE_PARTS.size(): return false
-		_res[KEY] = meshes
-	var meshes: Dictionary = _res[KEY]
-	# Check all source slots before creating anything; no partial wardrobe.
-	for k in MERCHANT_BAKE_PARTS:
-		var source := parts.get(MERCHANT_BAKE_PARTS[k]) as MeshInstance3D
+		if meshes.size() != mapping.size(): return false
+		_res[key] = meshes
+	var meshes: Dictionary = _res[key]
+	for k in mapping:
+		var source := parts.get(mapping[k]) as MeshInstance3D
 		var mesh := meshes.get(k) as ArrayMesh
 		if source == null or mesh == null or source.get_blend_shape_count() != mesh.get_blend_shape_count(): return false
 		for i in source.get_blend_shape_count():
 			if source.mesh.get_blend_shape_name(i) != mesh.get_blend_shape_name(i): return false
-	for k in MERCHANT_BAKE_PARTS:
-		var source: MeshInstance3D = parts[MERCHANT_BAKE_PARTS[k]]
+	for k in mapping:
+		var source: MeshInstance3D = parts[mapping[k]]
 		var garment := source.duplicate() as MeshInstance3D
 		garment.name = k
 		garment.mesh = meshes[k]
@@ -600,6 +614,15 @@ func _ensure_merchant_bake() -> bool:
 		parts[k] = garment
 	return true
 
+
+func _ensure_dockhand_bake() -> bool:
+	return look.sex == "m" and look.outfit == "dockhand" and _ensure_concept_bake(DOCKHAND_BAKE_PARTS, "dockhand_concept_m.glb", "dockhand_concept_meshes_m", "dockhand_shirt")
+
+func _ensure_merchant_bake() -> bool:
+	return look.sex == "m" and look.outfit == "merchant" and _ensure_concept_bake(MERCHANT_BAKE_PARTS, "merchant_concept_m.glb", "merchant_concept_meshes_m", "merchant_jacket")
+
+func _ensure_voyager_bake() -> bool:
+	return look.sex == "f" and look.outfit == "voyager" and _ensure_concept_bake(VOYAGER_BAKE_PARTS, "voyager_concept_f.glb", "voyager_concept_meshes_f", "voyager_blouse")
 
 ## 지금 look 을 몸에 반영
 func apply() -> void:
@@ -611,6 +634,8 @@ func apply() -> void:
 	var sx: String = look.sex
 	var w := _weights()
 	var merchant_baked := _ensure_merchant_bake()
+	var voyager_baked := _ensure_voyager_bake()
+	var dockhand_baked := _ensure_dockhand_bake()
 	apply_shape()
 	for n in parts:
 		var mi: MeshInstance3D = parts[n]
@@ -618,7 +643,7 @@ func apply() -> void:
 	var on := {}
 	on.merge(CLOTH[look.outfit])
 	if merchant_baked:
-		for old in ["doublet", "coat", "coat_trim", "coat_skirt", "belt", "buckle", "pouch"]: on.erase(old)
+		for old in ["doublet", "coat", "coat_trim", "coat_skirt", "belt", "buckle", "pouch", "hose", "hose_low"]: on.erase(old)
 		# Use the actual new concept albedo, not the old red/black tint.
 		var concept_tint := Color.WHITE
 		if look.dye.has("coat"):
@@ -626,15 +651,47 @@ func apply() -> void:
 			var hi := maxf(maxf(selected.r, selected.g), maxf(selected.b, 0.01))
 			concept_tint = Color.WHITE.lerp(Color(selected.r / hi, selected.g / hi, selected.b / hi), 0.55)
 		on["merchant_jacket"] = ["satin", concept_tint, 6.0]
-		on["merchant_peplum_skirt"] = ["velvet", concept_tint, 0.6]
-		on["doublet_in"] = ["satin", Color(0.065, 0.075, 0.11), 6.0]
+		on["merchant_peplum_skirt"] = ["velvet", concept_tint * 0.82, 0.6]
+		on["doublet_in"] = ["linen", Color(0.26, 0.31, 0.48), 9.0]
 		on["merchant_buttons"] = "brass"
 		on["merchant_belt"] = CLOTH.merchant.belt
 		on["merchant_buckle"] = CLOTH.merchant.buckle
 		on["merchant_pouch"] = CLOTH.merchant.pouch
-		on["collar"] = ACC.collar
+		on["merchant_collar"] = ["linen", Color(0.48, 0.40, 0.31), 2.0]
+		on["merchant_hose"] = ["linen", Color(0.15, 0.12, 0.10), 9.0]
+	if voyager_baked:
+		for old in ["doublet", "jerkin", "jerkin_skirt", "jerkin_trim", "buttons", "belt", "buckle", "pouch", "hose", "hose_low"]: on.erase(old)
+		var concept_tint := Color.WHITE
+		if look.dye.has("jerkin"):
+			var selected: Color = look.dye["jerkin"]
+			var hi := maxf(maxf(selected.r, selected.g), maxf(selected.b, 0.01))
+			concept_tint = Color.WHITE.lerp(Color(selected.r / hi, selected.g / hi, selected.b / hi), 0.55)
+		on["voyager_blouse"] = ["linen", Color.WHITE, 9.0]
+		on["voyager_jacket"] = ["wool", concept_tint, 0.6]
+		on["voyager_panel_skirt"] = ["wool", concept_tint * 0.82, 0.6]
+		on["voyager_buttons"] = "brass"
+		on["voyager_belt"] = CLOTH.voyager.belt
+		on["voyager_buckle"] = CLOTH.voyager.buckle
+		on["voyager_pouch"] = CLOTH.voyager.pouch
+		on["voyager_collar"] = ["linen", Color(0.48, 0.40, 0.31), 2.0]
+		on["voyager_hose"] = CLOTH.voyager.hose
+	if dockhand_baked:
+		for old in ["doublet", "shirt", "jerkin", "jerkin_skirt", "jerkin_trim", "buttons", "hose", "wide", "sash", "pouch"]: on.erase(old)
+		var work_tint := Color.WHITE
+		if look.dye.has("jerkin"):
+			var selected: Color = look.dye["jerkin"]
+			var hi := maxf(maxf(selected.r, selected.g), maxf(selected.b, 0.01))
+			work_tint = Color.WHITE.lerp(Color(selected.r / hi, selected.g / hi, selected.b / hi), 0.55)
+		on["dockhand_shirt"] = ["linen", Color.WHITE, 9.0]
+		on["dockhand_vest"] = ["wool", work_tint, 0.8]
+		on["dockhand_hem_skirt"] = ["wool", work_tint, 0.8]
+		on["dockhand_trousers"] = ["linen", Color.WHITE, 9.0]
+		on["dockhand_sash"] = ["linen", Color(0.36, 0.23, 0.12), 1.0]
+		on["dockhand_toggles"] = ["leather", Color(0.19, 0.105, 0.055), 0.8]
+		on["dockhand_pouch"] = ["leather", Color(0.14, 0.069, 0.037), 1.0]
 	on.merge(HATS[look.hat])
 	for k in look.acc:
+		if k == "collar" and (merchant_baked or voyager_baked): continue
 		on[k] = ACC[k]
 	if SHOES.has(look.shoes) and parts.has("feet"):
 		on.merge(SHOES[look.shoes])
@@ -650,6 +707,8 @@ func apply() -> void:
 		on["tie_" + str(look.hair)] = [TIES[look.hair][0], TIES[look.hair][1], 1.0]
 	var booted: bool = look.shoes != "shoes_low" and not SHOES.has(look.shoes) and not CLOTH[look.outfit].has("wide")
 	if on.has("hose") and not booted: on["hose_low"] = on["hose"]
+	if merchant_baked and not booted: on["merchant_hose_low"] = on["merchant_hose"]
+	if voyager_baked and not booted: on["voyager_hose_low"] = on["voyager_hose"]
 	for q in ["pirate_shirt", "gambeson"]:   # 아직 굽지 않은 성별이면 기본 윗옷으로
 		if on.has(q) and not parts.has(q):
 			on["doublet"] = on[q]
@@ -674,6 +733,7 @@ func apply() -> void:
 			_mat(n, metal(on[n]))
 		else:
 			var dc: Color = look.dye.get(str(n).trim_suffix("_low").trim_suffix("_in"), look.dye.get("doublet", on[n][1]) if n in ["shirt", "pirate_shirt", "gambeson", "loose_top"] else (look.dye.get("hose", on[n][1]) if n == "breeches" else on[n][1]))
+			if n in ["merchant_hose", "merchant_hose_low", "voyager_hose", "voyager_hose_low"]: dc = look.dye.get("hose", on[n][1])
 			var fm: Material
 			if n.ends_with("_skirt") or str(on[n][0]).contains(":"):
 				fm = _sway_mat(n, on[n][0], dc, on[n][2])
