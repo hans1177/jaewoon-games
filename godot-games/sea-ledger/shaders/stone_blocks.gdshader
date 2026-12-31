@@ -19,13 +19,15 @@ void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MOD
 void fragment() {
 	if (abs(wn.y) <= 0.6) {   // 옆면 석축
 		vec2 q = vec2(abs(wn.z) > 0.6 ? wp.x : wp.z, -wp.y) * 0.17;
-		vec3 c = stone.rgb * T(q, 11.0) * mix(0.72, 1.15, smoothstep(0.5, 1.5, T(q * 0.13, 8.0).g));
+		float broad_stone = T(q * 0.13, 8.0).g;
+		vec3 c = stone.rgb * T(q, 11.0) * mix(0.72, 1.15, smoothstep(0.5, 1.5, broad_stone));
 		float wet = 1.0 - smoothstep(0.2, 1.6, wp.y);
+		c = mix(c, stone.rgb * mix(0.84, 1.04, broad_stone), 0.26 * mare_visual_toon);
 		c = mix(c, c * vec3(0.32, 0.40, 0.24), wet);
 		vec3 n = texture(nrm, vec3(q, 11.0)).rgb;
 		vec3 t = abs(wn.z) > 0.6 ? vec3(n.r - 0.5, n.g - 0.5, 0.0) : vec3(0.0, n.g - 0.5, n.r - 0.5);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * 2.0, 0.0)).xyz * mix(1.0, 0.40, mare_visual_toon));
-		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(n.b, 0.25, wet); SPECULAR = 0.35;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * 2.0, 0.0)).xyz * mix(1.0, 0.26, mare_visual_toon));
+		ALBEDO = mare_outdoor_color(c, 1.02, 0.40); ROUGHNESS = mix(n.b, 0.25, wet); SPECULAR = 0.35;
 	} else {
 		vec2 p = wp.xz - mid.xz;
 		float far = length(p * vec2(0.55, 1.0) - vec2(0.0, -10.0));
@@ -37,7 +39,7 @@ void fragment() {
 		vec3 dirt = earth.rgb * mix(0.70, 1.12, ns(p * 0.8) * 0.5 + ns(p * 3.1) * 0.3 + ns(p * 11.0) * 0.2) * (1.0 - 0.28 * rut);
 		// 걸어서 가까이 볼 때: 모래알과 드문드문 박힌 잔돌(멀면 사라진다)
 		float px = max(length(fwidth(p)), 0.0005), near = clamp(0.030 / px, 0.0, 1.0);
-		dirt *= mix(1.0, 0.66 + 0.40 * ns(p * 37.0) + 0.34 * ns(p * 96.0), near);
+		dirt *= mix(1.0, 0.66 + 0.40 * ns(p * 37.0) + 0.34 * ns(p * 96.0), near * mix(1.0, 0.42, mare_visual_toon));
 		vec2 si = floor(p * 3.3), sf = fract(p * 3.3) - 0.5 - (vec2(h1(si + 2.0), h1(si + 6.0)) - 0.5) * 0.5;
 		float sr = 0.06 + 0.13 * h1(si + 4.0), sd = length(sf * vec2(1.0, 1.0 + 0.6 * h1(si))), rock = step(0.62, h1(si + 12.0));
 		float stn = rock * smoothstep(sr, sr * 0.7, sd) * near, shd = rock * smoothstep(sr * 1.7, sr * 0.8, length(sf - vec2(0.03, 0.05))) * near;
@@ -45,10 +47,12 @@ void fragment() {
 		float pud = smoothstep(0.71, 0.76, ns(p * 0.16 + 7.3) * 0.75 + ns(p * 0.6) * 0.25 + rut * 0.05);
 		float grass = smoothstep(0.62, 0.80, ns(p * 0.22 + 31.0)) * smoothstep(20.0, 42.0, far);
 		dirt = mix(dirt, vec3(0.16, 0.20, 0.07) * (0.7 + ns(p * 9.0) * 0.7), grass * 0.8);
+		dirt = mix(dirt, earth.rgb * mix(0.84, 1.06, big) * (1.0 - 0.18 * rut), 0.32 * mare_visual_toon);
 		// 자갈
 		vec2 gi = floor(p * 5.0), gf = fract(p * 5.0) - 0.5;
 		float peb = smoothstep(0.42, 0.20, length(gf + (vec2(h1(gi), h1(gi + 3.7)) - 0.5) * 0.35));
 		vec3 grav = mix(dirt * 0.85, stone.rgb * mix(0.45, 0.95, h1(gi + 9.1)), peb * 0.85);
+		grav = mix(grav, mix(dirt * 0.94, stone.rgb * mix(0.72, 0.96, big), peb * 0.55), 0.28 * mare_visual_toon);
 		// 막돌(사진)
 		vec2 q = wp.xz * 0.30;
 		vec3 cob = stone.rgb * T(q, 7.0) * mix(0.72, 1.15, smoothstep(0.5, 1.5, T(q * 0.07, 8.0).g));
@@ -93,8 +97,8 @@ void fragment() {
 		vec3 n = texture(nrm, vec3(q, 7.0)).rgb;
 		vec3 t = vec3(n.r - 0.5, 0.0, n.g - 0.5) * cobn * 2.0;
 		t += vec3(ns(p * 4.0 + 1.0) - 0.5, 0.0, ns(p * 4.0 + 9.0) - 0.5) * 0.5 * (1.0 - smoothstep(2.0, 2.7, at)) * (1.0 - mud);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t, 0.0)).xyz * mix(1.0, 0.40, mare_visual_toon));
-		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(mix(0.92, n.b, cobn), 0.06, mud); ROUGHNESS = mix(ROUGHNESS, 0.72, smoothstep(3.4, 3.6, at)); SPECULAR = mix(0.35, 0.7, mud);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t, 0.0)).xyz * mix(1.0, 0.26, mare_visual_toon));
+		ALBEDO = mare_outdoor_color(c, 1.02, 0.40); ROUGHNESS = mix(mix(0.92, n.b, cobn), 0.06, mud); ROUGHNESS = mix(ROUGHNESS, 0.72, smoothstep(3.4, 3.6, at)); SPECULAR = mix(0.35, 0.7, mud);
 	}
 }
 

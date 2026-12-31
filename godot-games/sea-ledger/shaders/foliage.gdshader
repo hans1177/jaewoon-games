@@ -13,12 +13,12 @@ void vertex() {
 	VERTEX = wind_bend(VERTEX, MODEL_MATRIX, wp, TIME);
 }
 void fragment() {
-	float gentle = alive * mare_visual_toon;
+	float gentle = mix(0.62, 1.0, alive) * mare_visual_toon;
 	if (UV.x > 1.5) {   // 나무껍질: 세로로 갈라진 골 + 아래쪽 이끼
 		float a = atan(NORMAL.x, NORMAL.z) * 3.0 + wp.x * 6.0 + wp.z * 6.0;
 		float r = vn(vec2(a * 2.2, wp.y * 1.6)) * 0.6 + vn(vec2(a * 6.0, wp.y * 5.0)) * 0.4;
 		vec3 bark = mix(tint * mix(0.45, 1.15, smoothstep(0.25, 0.65, r)), vec3(0.09, 0.13, 0.04), smoothstep(0.55, 0.85, vn(wp.xz * 2.0 + wp.y)) * 0.35);
-		ALBEDO = alive > 0.5 ? mare_outdoor_color(bark, 0.91, 0.30) : mare_world_color(bark, 1.16, 0.30);
+		ALBEDO = alive > 0.5 ? mare_outdoor_color(bark, 0.91, 0.30) : mare_outdoor_color(bark, 0.96, 0.30);
 	}
 	else {
 		// Mip footprints stay inside the original 4×3 tile, including distance.
@@ -37,7 +37,7 @@ void fragment() {
 		c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.84);
 		c *= mix(cloud_shade(wp.xz, TIME), 1.0, 0.52 * gentle);   // 구름 그림자
 		c *= mix(1.12 * occ * occ, 0.92 * (0.42 + 0.58 * occ), gentle);
-		ALBEDO = alive > 0.5 ? mare_outdoor_color(c, 0.86, 0.35) : mare_world_color(c, 1.10, 0.52);
+		ALBEDO = alive > 0.5 ? mare_outdoor_color(c, 0.86, 0.35) : mare_outdoor_color(c, 0.93, 0.40);
 	}
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;   // 카드 앞뒤가 같은 명암
 	ROUGHNESS = 0.9; SPECULAR = 0.15; BACKLIGHT = UV.x > 1.5 ? vec3(0.0) : mix(vec3(0.10, 0.15, 0.04), vec3(0.045, 0.058, 0.034), gentle);
