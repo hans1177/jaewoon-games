@@ -21,146 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_2abfb88022e085f696213b92",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-9613",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "aaea4ab839d671d748e982bef70e1eb5dc382c57",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9613,
-        "baseBranch": "main",
-        "headBranch": "vibe2/connected-nomodel-pressure-20261024",
-        "baseSha": "aaea4ab839d671d748e982bef70e1eb5dc382c57",
-        "headSha": "c86ee0477bbd0227055134fdd316b5447ff9f3b8",
-        "mergeCommitSha": "e903f975d6b526eeddc97223c119c486102e3f0b",
-        "mergedAt": "2026-10-24T01:36:20Z",
-        "authorLogin": "hans1177",
-        "titleHash": "09ad1d4613477f44928fc188a58f3cac61c69be5d776652588f432e5c1c2eac4",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "vibe2/connected-nomodel-pressure-20261024",
-        "candidateSha": "c86ee0477bbd0227055134fdd316b5447ff9f3b8"
-      },
-      "changeStats": {
-        "changedFileCount": 13,
-        "codingRelevantFileCount": 13,
-        "addedLineCount": 446,
-        "deletedLineCount": 313,
-        "changedFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          ".github/workflows/vibe2-core-qa.yml",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/vibe2-auto-planner.test.mjs",
-          "qa/vibe2-autonomous-admission.test.mjs",
-          "qa/vibe2-controller-contract.test.mjs",
-          "qa/vibe2-source-worker.test.mjs",
-          "qa/web-vibe-worker.test.mjs",
-          "tools/vibe2-source-worker.mjs",
-          "tools/web-vibe-worker.mjs",
-          "web-games/exorcist-office/index.html"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/vibe2-continuous-core.yml",
-          ".github/workflows/vibe2-core-qa.yml",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/vibe2-auto-planner.test.mjs",
-          "qa/vibe2-autonomous-admission.test.mjs",
-          "qa/vibe2-controller-contract.test.mjs",
-          "qa/vibe2-source-worker.test.mjs",
-          "qa/web-vibe-worker.test.mjs",
-          "tools/vibe2-source-worker.mjs",
-          "tools/web-vibe-worker.mjs",
-          "web-games/exorcist-office/index.html"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9613",
-        "merge-commit:e903f975d6b526eeddc97223c119c486102e3f0b",
-        "base-main:aaea4ab839d671d748e982bef70e1eb5dc382c57"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_9de416005a3be1f78702e7b0",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709689,6 +709549,120 @@
         "pull-request:23309",
         "merge-commit:6e9c401da31e919126bbbb1f5704d642ed4b1555",
         "base-main:65f75bf5b848dc91fc6f554267fa7d897756ebf3"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e657285d6bfdb82375deeef5",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23312",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "6e9c401da31e919126bbbb1f5704d642ed4b1555",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23312,
+        "baseBranch": "main",
+        "headBranch": "dot/eider-review-water-paddle-20261231",
+        "baseSha": "6e9c401da31e919126bbbb1f5704d642ed4b1555",
+        "headSha": "9c26449c0bc2a5bfad89dccb37d71b9964a5c47e",
+        "mergeCommitSha": "2fa2d3b3e8e8c16ada46e746f108ff4f5f09812d",
+        "mergedAt": "2026-12-31T07:03:03Z",
+        "authorLogin": "hans1177",
+        "titleHash": "44401508bc23a054c1a0024d68a27e9688fc62e83636ef69b3a8d570dc67d58c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/eider-review-water-paddle-20261231",
+        "candidateSha": "9c26449c0bc2a5bfad89dccb37d71b9964a5c47e"
+      },
+      "changeStats": {
+        "changedFileCount": 1,
+        "codingRelevantFileCount": 0,
+        "addedLineCount": 111,
+        "deletedLineCount": 16,
+        "changedFiles": [
+          "godot-games/sea-ledger/scripts/gannet_review_motion.gd"
+        ],
+        "codingRelevantFiles": [],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23312",
+        "merge-commit:2fa2d3b3e8e8c16ada46e746f108ff4f5f09812d",
+        "base-main:6e9c401da31e919126bbbb1f5704d642ed4b1555"
       ],
       "capabilityDomains": [],
       "safety": {
