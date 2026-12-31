@@ -15,7 +15,7 @@ const SPECIES := {"청어":"HERRING","정어리":"SARDINE","대구":"COD","고�
 static func species(kind: String) -> String:
 	return L.t("FV_NET_KIND_" + str(SPECIES[kind])) if SPECIES.has(kind) else kind
 
-func present(status: String, kind: String, count_: int, reason: String, lesson: bool, area: Vector2, harpoon := false, final := false) -> void:
+func present(status: String, kind: String, count_: int, reason: String, lesson: bool, area: Vector2, harpoon := false, final := false, method := "") -> void:
 	name = "NetHaulFeedback"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var ratio := maxf(1.0, UISkin.menu_touch_ratio())
@@ -42,6 +42,11 @@ func present(status: String, kind: String, count_: int, reason: String, lesson: 
 	var title := L.t(("FV_HARPOON_SUCCESS" if status == "full" else ("FV_NET_PARTIAL" if status == "partial" else "FV_HARPOON_MISS")) if harpoon else ("FV_NET_SUCCESS" if status == "full" else ("FV_NET_PARTIAL" if status == "partial" else "FV_NET_FAIL")))
 	var body := L.t("FV_NET_RECOVERED", {"name":species(kind), "n":count_}) if status != "miss" else L.t("FV_HARPOON_EMPTY" if harpoon else "FV_NET_EMPTY")
 	var detail := L.t("FV_NET_LESSON" if lesson else "FV_NET_PENDING") if status != "miss" else L.t("FV_HARPOON_AIM_HINT" if harpoon else "FV_NET_AIM_HINT")
+	if method == "trap":
+		title = L.t("FV_TRAP_SUCCESS" if status == "full" else ("FV_NET_PARTIAL" if status == "partial" else "FV_TRAP_MISS"))
+		if status == "miss":
+			body = L.t("FV_TRAP_EMPTY")
+			detail = L.t("FV_TRAP_HINT")
 	if reason != "": detail = L.t(reason) + " · " + detail
 	for row in [[title,20,tone],[body,17,Color("fff5d8")],[detail,13,Color("e5dcc5")]]:
 		var lab := Label.new()
@@ -98,3 +103,21 @@ func _resize_for(area: Vector2) -> void:
 
 func _place() -> void:
 	position = (_area - size) * 0.5
+
+## Final species receipt is capped by actual cargo, not visible haul totals.
+static func settled_species(run: Dictionary, receipt: Array, loaded: int) -> String:
+	var kinds: Array = run.get("kinds", [])
+	if kinds.is_empty() or loaded <= 0: return ""
+	var names := {}
+	var remaining := loaded
+	for h in receipt:
+		var i := int(h.get("i", -1))
+		if i < 0 or i >= (run.get("schools", []) as Array).size(): continue
+		var got := mini(remaining, maxi(0, int(h.get("count", 0))))
+		remaining -= got
+		if got <= 0: continue
+		var kind := str(kinds[i % kinds.size()])
+		names[kind] = int(names.get(kind, 0)) + got
+	var lines: Array = []
+	for kind in names: lines.append(species(kind) + " ×%d" % int(names[kind]))
+	return " · ".join(lines)
