@@ -1,7 +1,7 @@
 extends Control
 ## Existing captain's ledger subpage: career direction overview, not another
-## main menu or XP system. The first optional research experience uses actual
-## existing exploration/fishing and scholar reporting, never a new reward lane.
+## main menu or XP system. Optional field research and seafaring trade trials
+## use existing gameplay settlement, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
 const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
 const ACTIVITIES := {
@@ -41,7 +41,16 @@ const TXT := {
 	"research_fish":["생활 → 조업·관찰", "Life → fish / observe", "生活 → 漁業・観察", "生活 → 捕鱼·观察"],
 	"research_explore":["모험 → 탐험", "Adventure → Explore", "冒険 → 探検", "冒险 → 探索"],
 	"research_library":["항구 → 서재", "Port → Scholar", "港 → 書斎", "港口 → 学者"],
-	"research_any":["새 탐험 또는 어류 관찰", "Explore or observe fish", "探検または魚を観察", "探索或观察鱼类"]
+	"research_any":["새 탐험 또는 어류 관찰", "Explore or observe fish", "探検または魚を観察", "探索或观察鱼类"],
+	"trade_start":["교역 체험 시작", "Start trade", "交易体験を開始", "开始交易体验"],
+	"trade_intro":["구매 → 항해 → 판매", "Buy → sail → sell", "購入 → 航海 → 売却", "购买 → 航海 → 出售"],
+	"trade_buy":["미보유 상품 새로 구매", "Buy a good not yet owned", "未所持の商品を購入", "购买未持有的商品"],
+	"trade_sail":["%s · 다른 항구로", "%s · sail to another port", "%s · 別の港へ", "%s · 航向另一港口"],
+	"trade_sell":["%s · 판매", "%s · sell", "%s · 売却", "%s · 出售"],
+	"trade_done":["완료: %s", "Done: %s", "完了: %s", "完成: %s"],
+	"trade_market":["교역소", "Market", "交易所", "交易所"],
+	"trade_route":["해도 → 항해", "Chart → voyage", "海図 → 航海", "海图 → 航海"],
+	"trade_lot_note":["새로 산 화물 수량·원가가 바뀌면 다시 구매하세요.", "If your new cargo changes, buy a fresh lot.", "新しく買った貨物が変わったら買い直してください。", "新购货物变化后，请重新购买一批。"]
 }
 signal closed
 signal codex_requested
@@ -53,6 +62,7 @@ var _close: Button
 var _codex: Button
 var _title: Label
 var research_start: Button
+var trade_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -145,9 +155,10 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	if is_instance_valid(research_start):
-		research_start.custom_minimum_size.y = 44.0 * touch
-		research_start.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
+	for b in [research_start, trade_start]:
+		if is_instance_valid(b):
+			b.custom_minimum_size.y = 44.0 * touch
+			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
 
 func _card(id: String) -> void:
 	var panel := PanelContainer.new()
@@ -187,6 +198,15 @@ func _card(id: String) -> void:
 			GameState.start_research_trial()
 			refresh())
 		v.add_child(research_start)
+	if id == "seafaring_trade":
+		trade_start = UISkin.button("", "gold", Vector2(0, 44))
+		trade_start.name = "TradeTrialStart"
+		UISkin.menu_button_skin(trade_start, "gold", 8, 4)
+		trade_start.icon = UISkin.icon("ship")
+		trade_start.pressed.connect(func():
+			GameState.start_trade_trial()
+			refresh())
+		v.add_child(trade_start)
 	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -212,6 +232,7 @@ func refresh() -> void:
 		(c.status as Label).text = status_text
 		(c.status as Label).add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if recorded else Color(0.36, 0.30, 0.21))
 	_update_research_task()
+	_update_trade_task()
 
 func _update_research_task() -> void:
 	var task := GameState.research_trial_task()
@@ -240,4 +261,33 @@ func _update_research_task() -> void:
 			if str(task.get("port", "")) != "": route.text += " · " + GameState.port_name(str(task.port))
 		"complete":
 			if str(task.get("card", "")) != "": status.text = tr_(TXT.research_done) % GameState.card_name(str(task.card))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_trade_task() -> void:
+	var task := GameState.trade_trial_task()
+	var c: Dictionary = cards["seafaring_trade"]
+	var status: Label = c.status
+	var route: Label = c.route
+	status.tooltip_text = ""
+	trade_start.text = tr_(TXT.trade_start)
+	trade_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle":
+			status.text = tr_(TXT.trade_intro)
+		"buy":
+			route.text = tr_(TXT.trade_market) + " · " + GameState.port_name(str(task.port))
+			status.text = tr_(TXT.trade_buy)
+			status.tooltip_text = tr_(TXT.trade_lot_note)
+		"sail":
+			route.text = tr_(TXT.trade_route)
+			status.text = tr_(TXT.trade_sail) % GameState.good_name(str(task.good))
+			status.tooltip_text = tr_(TXT.trade_lot_note)
+		"sell":
+			route.text = tr_(TXT.trade_market) + " · " + GameState.port_name(str(task.port))
+			status.text = tr_(TXT.trade_sell) % GameState.good_name(str(task.good))
+		"complete":
+			var result: Dictionary = task.result
+			if not result.is_empty():
+				status.text = tr_(TXT.trade_done) % GameState.good_name(str(result.good))
+				route.text = GameState.port_name(str(result.buy_port)) + " → " + GameState.port_name(str(result.sell_port))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
