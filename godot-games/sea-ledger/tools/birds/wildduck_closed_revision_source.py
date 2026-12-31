@@ -13,6 +13,16 @@ class Mallard(Eider):
   # This exact source already has folded wings in both standing panels;
   # unlike eider's open side/front no inferred wing silhouette clipping.
   core.Bird.body(self,out)
+ def pose(self,clip,t):
+  tr,qs=super().pose(clip,t)
+  # Exact spread dorsal source shows the extended mallard neck ahead of
+  # the torso, unlike the upright standing side/front. Keep the observed
+  # standing rig and use a bounded in-flight articulation, never a stretch.
+  if clip in ("Fly_Flap","Fly_Glide","Fly_Takeoff","Flee_Start","Fly_Land"):
+   deploy=1.0 if clip in ("Fly_Flap","Fly_Glide") else (core.mathrig.smooth(t) if clip in ("Fly_Takeoff","Flee_Start") else 1.0-core.mathrig.smooth(t))
+   qs["neck"]=core.q((1,0,0),62.0*deploy)
+   qs["head"]=core.q((1,0,0),-62.0*deploy)
+  return tr,qs
  def limbs(self):
   super().limbs()
   self.parts=[("observed broad tapered mallard bill",*p[1:]) if p[0]=="observed broad tapered eider bill" else p for p in self.parts]
