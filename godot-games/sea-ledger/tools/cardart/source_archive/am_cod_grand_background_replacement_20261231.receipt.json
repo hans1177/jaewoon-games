@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_cod_grand",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "fa9b8cee6659426434db27750192520072a1f492",
+  "prior_commit": "f0660e1f4054c0153974de9d28c51df30e7e4eef",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "26a4f6c68ff68bbffd4a3bb5d133f1e2514b51e9",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/am_cod_grand_background_reference.png",
+    "git_blob": "5a7f6f6c5857a1c85d9eb3d463be53fe8ec2769b",
+    "sha256": "8149140792557b1f8ce719b24dd03d9ea4fa9eaa9f77a5f8b8113bb422b3e7ad",
+    "bytes": 2846565,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_cod_grand.webp",
+    "git_blob": "812159abd35bdc8409c82705ce1edc86225b7896",
+    "sha256": "c3bf417a1f606c7e0877389ae28b8ae365bcc132ac882e2bb7747320f22913ec",
+    "bytes": 49768,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "full-bleed cold North Atlantic underwater scene with rocky/sandy seabed, kelp and shoal; recognizable foreground Atlantic cod with mottled brown body, chin barbel, three dorsal fins; no text/border/transparent background. Artistic habitat interpretation, not authenticated historical photograph or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}
