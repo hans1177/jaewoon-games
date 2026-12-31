@@ -804,10 +804,20 @@ var _py := 0.0
 var _fl := 0.0
 var lite := false        # 전화기 싸움터의 여럿: 치지 않을 때는 두 틀에 한 번만 움직인다(빠르게 돌 때만)
 var _skip := 0.0
+var _clip_handoff_left := 0.0
+# A deferred low-detail idle/walk frame belongs to the old clip, never
+# advance a newly requested attack by that old elapsed time.
+func _clip_handoff(blend: float) -> void:
+	if lite:
+		_skip = 0.0
+		_clip_handoff_left = maxf(_clip_handoff_left, clampf(blend, 0.10, 0.35))
+
 func _process(d: float) -> void:
 	if skel == null or d <= 0.0:
 		return
-	if lite and _skip == 0.0 and d < 0.026 and _state in ["idle", "walk", "run", "guard", "die_back", "die_front", "die_spin", "die_launch"]:
+	var in_handoff := _clip_handoff_left > 0.0
+	_clip_handoff_left = maxf(0.0, _clip_handoff_left - d)
+	if lite and not in_handoff and _skip == 0.0 and d < 0.026 and _state in ["idle", "walk", "run", "guard", "die_back", "die_front", "die_spin", "die_launch"]:
 		_skip = d
 		return
 	d += _skip
@@ -1027,6 +1037,7 @@ func play(s: String, blend := 0.35) -> void:
 	_wind_at = -1.0
 	_go = 0.0
 	if body and body.has_method("begin") and body.begin(s):   # 일하는 동작은 움직임 엔진이 푼다
+		_clip_handoff(blend)
 		_state = s
 		pace = 1.0
 		anim.speed_scale = 1.0
@@ -1038,6 +1049,7 @@ func play(s: String, blend := 0.35) -> void:
 	var h: String = str(ARMS[look.arms][3])
 	if h != "" and anim.has_animation(s + "_" + h): clip = s + "_" + h
 	if anim.has_animation(clip) and (clip != anim.current_animation or is_act(s)):
+		_clip_handoff(blend)
 		_state = s
 		pace = 1.0
 		anim.speed_scale = 1.0
