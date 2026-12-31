@@ -38,7 +38,7 @@ const EXISTING_ROUTES := {
 	"research": ["knowledge", "academy"],
 	"engineering_crafting": ["workshop", "refit"],
 	"livelihood": ["life", "farm"],
-	"arts": [],
+	"arts": ["growth_tree", "nation_race"],
 	"management": ["fleet", "homes", "harbor"]
 }
 static func sanitize(id: Variant) -> String:
@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}, "management_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}, "management_trial": {}, "arts_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -80,6 +80,7 @@ static func restore(value: Variant) -> Dictionary:
 	out.exploration_trial = _exploration_restore(value.get("exploration_trial"), out.experienced.get("exploration") == true)
 	out.livelihood_trial = _livelihood_restore(value.get("livelihood_trial"), out.experienced.get("livelihood") == true)
 	out.management_trial = _management_restore(value.get("management_trial"), out.experienced.get("management") == true)
+	out.arts_trial = _arts_restore(value.get("arts_trial"), out.experienced.get("arts") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -251,6 +252,28 @@ static func _management_restore(value: Variant, experienced: bool) -> Dictionary
 	var after := _day(f.get("to_level"))
 	if port != "" and day >= d and amount > 0 and before >= 1 and after > before and after <= 5:
 		out.followup = {"port": port, "day": day, "amount": amount, "from_level": before, "to_level": after}
+	return out
+
+static func _arts_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}, "followup": {}}
+	var r: Variant = value.get("result")
+	if not experienced or not r is Dictionary: return out
+	var tech := _key(r.get("tech"))
+	var nation := _key(r.get("nation"))
+	var port := _key(r.get("port"))
+	var d := _day(r.get("day"))
+	if tech == "" or nation == "" or port == "" or d < start: return out
+	out.result = {"tech": tech, "nation": nation, "port": port, "day": d}
+	var f: Variant = value.get("followup")
+	if not f is Dictionary: return out
+	var dest := _key(f.get("nation"))
+	var p := _key(f.get("port"))
+	var day := _day(f.get("day"))
+	if dest != "" and dest != nation and p != "" and day >= d and f.get("tech") == tech and f.get("kind") in ["known", "seed"]:
+		out.followup = {"tech": tech, "nation": dest, "port": p, "day": day, "kind": f.kind}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

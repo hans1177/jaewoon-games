@@ -263,7 +263,9 @@ static func learn_block(tid: String) -> Array:
 static func learn(tid: String) -> Array:
 	var b := learn_block(tid)
 	if not b.is_empty(): return [b]
+	var prior_book := str(st().book)
 	st().book = tid
+	GameState._complete_arts_learning(tid, prior_book)
 	GameState.save_game()
 	return [["RACE_LEARNED", {"tech": tech_name(tid)}]]
 
@@ -280,6 +282,9 @@ static func give() -> Array:
 	var nid := nation_of(GameState.port_id)
 	var tid: String = st().book
 	var out: Array = [["RACE_GAVE", {"nation": GameState.nation_name(nid), "tech": tech_name(tid)}]]
+	var before_gave := int(st().gave)
+	var before_known := knows(nid, tid)
+	var before_seed := (st().seed.get(nid, {}) as Dictionary).has(tid)
 	st().book = ""
 	st().gave = int(st().gave) + 1
 	if not st().has("bond"): st()["bond"] = {}
@@ -292,6 +297,7 @@ static func give() -> Array:
 		if not st().seed.has(nid): st().seed[nid] = {}
 		st().seed[nid][tid] = true
 		out.append(["RACE_SEED", {}])
+	GameState._complete_arts_transfer(tid, before_gave, before_known, before_seed)
 	GameState.save_game()
 	return out
 

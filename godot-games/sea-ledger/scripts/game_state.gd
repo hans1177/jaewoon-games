@@ -155,7 +155,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# These experiences are recorded only by their real transactions below.
-	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood", "management"]: return false
+	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood", "management", "arts"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -595,6 +595,52 @@ func management_trial_task() -> Dictionary:
 		return {"phase": "invest", "port": port_id, "need": maxi(0, threshold - int(harbor.get(port_id, 0)))}
 	if trial.is_empty(): return {"phase": "idle"}
 	return {"phase": "crew"}
+
+func start_arts_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("arts") == true or not path.arts_trial.is_empty(): return false
+	path.arts_trial = {"started_day": day, "result": {}, "followup": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func _complete_arts_learning(tid: String, prior_book: String) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.arts_trial
+	var nid := Race.nation_of(port_id)
+	if trial.is_empty() or path.experienced.get("arts") == true or day < int(trial.started_day): return
+	if not Race.live or str(Race.tech(tid).get("field", "")) != "art" or nid == "" or nid == nation_id: return
+	if prior_book == tid or str(Race.st().book) != tid or not Race.knows(nid, tid): return
+	if not Race.data().nations.keys().any(func(other): return other != nid and not Race.knows(str(other), tid) and not (Race.st().seed.get(other, {}) as Dictionary).has(tid)): return
+	if not CareerInterest.record_experience(path, "arts"): return
+	trial.result = {"tech": tid, "nation": nid, "port": port_id, "day": day}
+	saga["career_path"] = path
+	# Saved by the existing technology learning action; no duplicate reward.
+
+func _complete_arts_transfer(tid: String, before_gave: int, before_known: bool, before_seed: bool) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.arts_trial
+	var first: Dictionary = trial.get("result", {})
+	var nid := Race.nation_of(port_id)
+	if path.experienced.get("arts") != true or first.is_empty() or not trial.followup.is_empty(): return
+	if not Race.live or day < int(first.day) or nid == "" or nid == str(first.nation) or tid != str(first.tech): return
+	if str(Race.tech(tid).get("field", "")) != "art" or before_known or before_seed: return
+	if str(Race.st().book) != "" or int(Race.st().gave) != before_gave + 1: return
+	var kind := "known" if Race.knows(nid, tid) else ("seed" if (Race.st().seed.get(nid, {}) as Dictionary).has(tid) else "")
+	if kind == "": return
+	trial.followup = {"tech": tid, "nation": nid, "port": port_id, "day": day, "kind": kind}
+	saga["career_path"] = path
+
+func arts_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.arts_trial
+	var first: Dictionary = trial.get("result", {})
+	var second: Dictionary = trial.get("followup", {})
+	if path.experienced.get("arts") == true:
+		if first.is_empty() or not second.is_empty(): return {"phase": "complete", "result": first, "followup": second}
+		return {"phase": "transfer" if str(Race.st().book) == str(first.tech) else "relearn", "tech": first.tech}
+	if trial.is_empty(): return {"phase": "idle"}
+	return {"phase": "learn" if Race.live else "wait"}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
