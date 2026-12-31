@@ -1,0 +1,224 @@
+{
+  "schema": "sea-ledger-psittacine-family-profile-v1",
+  "profiles": {
+    "parrot": {
+      "runtime_species": "parrot",
+      "label": "회색앵무",
+      "card": "zoo_parrot",
+      "source_sha256": "3f1c2881443424d59436607a03b9945a5e961e1d4335a74c40849c7283d5c97d",
+      "source_git_blob": "32e87ebab63ce1bef2e1ba3febd4fcc1798f3554",
+      "receipt_git_blob": "addef2644ef2a0e5e601fbcf900db8bce8a022b3",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          27,
+          126,
+          751,
+          861
+        ],
+        [
+          1027,
+          51,
+          1252,
+          493
+        ],
+        [
+          768,
+          531,
+          1518,
+          969
+        ]
+      ],
+      "authoring_height_m": 0.33,
+      "side_origin_x": 245,
+      "front_center_x": 1140,
+      "side_core_bottom_y": 728,
+      "side_pelvis": [
+        450,
+        655
+      ],
+      "side_chest": [
+        262,
+        420
+      ],
+      "side_neck": [
+        177,
+        304
+      ],
+      "side_head": [
+        135,
+        205
+      ],
+      "side_beak_base": [
+        78,
+        233
+      ],
+      "side_beak_tip": [
+        57,
+        316
+      ],
+      "side_tail_base": [
+        530,
+        697
+      ],
+      "side_tail_tip": [
+        746,
+        821
+      ],
+      "side_wing_root": [
+        270,
+        395
+      ],
+      "side_wing_tip": [
+        715,
+        744
+      ],
+      "side_leg": [
+        [
+          331,
+          665
+        ],
+        [
+          334,
+          742
+        ],
+        [
+          346,
+          782
+        ],
+        [
+          299,
+          817
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1191,
+        "R": 1090
+      },
+      "front_toe_span_px": 74,
+      "side_forward_toe": [
+        187,
+        832
+      ],
+      "side_rear_toe": [
+        418,
+        845
+      ],
+      "leg_radii_px": [
+        30,
+        24,
+        18,
+        14
+      ],
+      "beak_curve": [
+        [
+          78,
+          228,
+          26
+        ],
+        [
+          53,
+          236,
+          24
+        ],
+        [
+          35,
+          261,
+          20
+        ],
+        [
+          40,
+          288,
+          13
+        ],
+        [
+          58,
+          317,
+          2
+        ]
+      ],
+      "lower_bill_curve": [
+        [
+          104,
+          259,
+          20
+        ],
+        [
+          85,
+          273,
+          20
+        ],
+        [
+          59,
+          284,
+          9
+        ]
+      ],
+      "digit_radius_px": 11,
+      "claw_curve_px": 18,
+      "side_beak_cut_y": [
+        193,
+        326
+      ],
+      "tail_thickness_m": 0.018,
+      "front_wing_root_lateral_px": 88,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1180,
+            687
+          ],
+          "box": [
+            1174,
+            632,
+            1518,
+            815
+          ],
+          "center": [
+            1330,
+            718
+          ]
+        },
+        "R": {
+          "anchor": [
+            1099,
+            687
+          ],
+          "box": [
+            768,
+            632,
+            1104,
+            815
+          ],
+          "center": [
+            940,
+            718
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1140,
+          849
+        ],
+        "box": [
+          1093,
+          849,
+          1187,
+          969
+        ],
+        "center": [
+          1138,
+          912
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false,
+      "folded_chord_ratio": 0.75
+    }
+  }
+}
