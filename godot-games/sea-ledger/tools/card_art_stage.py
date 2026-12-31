@@ -26,6 +26,7 @@ RAW_WH=(512,736)
 CARD_WH=(358,512)
 MAX_SOURCE=32*1024*1024
 GEN_BUDGET=5400
+CONTROL_BUDGET=480  # Complete exact roster refresh before claim/publish.
 JOB_LIMIT=9600
 JOB_TAIL=720
 QA_RESERVE=1200   # existing strict exposure + independent semantic vision, 600 each
@@ -213,11 +214,12 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
     ids=model_identity(cli,mdir,generation_deadline)
     results=[]
     selected=planned["pending"][:PRIMARY]
-    control_reserve=240 if reserve or publish else 0
+    control_reserve=CONTROL_BUDGET*(int(reserve is not None)+int(publish is not None))
     for i,row in enumerate(selected):
-        # Reserve both independent QA deadlines for each remaining subject.
+        # Complete one card before spending the remainder on a second. The
+        # larger exact inventory allowance must not starve both draws.
         remaining=min(generation_deadline,hard)-time.monotonic()
-        share=(remaining-(QA_RESERVE+control_reserve)*(len(selected)-i))/(len(selected)-i)
+        share=min(1800,remaining-QA_RESERVE-control_reserve)
         if share<300:break
         card=row["id"];claim=row["claim_sha256"]
         claimfile=out/(card+".claim.json")
@@ -226,7 +228,7 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
                                 "source_commit":planned["source_commit"],"status":"CLAIMED_SOURCE_ONLY"})
         except FileExistsError:
             continue
-        if reserve is not None and not reserve(row,planned["source_commit"],min(generation_deadline,hard,time.monotonic()+120)):
+        if reserve is not None and not reserve(row,planned["source_commit"],min(generation_deadline,hard,time.monotonic()+CONTROL_BUDGET)):
             print("VIBE_DIRECT_CARD",card,"CLAIM_NOT_ACQUIRED_HOLD",flush=True)
             continue
         prefix="card_"+card+"__"+claim+"__"
@@ -241,10 +243,10 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
         receipt.update(prompt=prompt,negative=NEGATIVE,seed=seed)
         try:
             if raw.exists() or dest.exists():raise ValueError("exact local output already present")
-            gen_end=min(generation_deadline-(QA_RESERVE+control_reserve)*(len(selected)-i),time.monotonic()+share)
+            gen_end=min(generation_deadline-QA_RESERVE-CONTROL_BUDGET*int(publish is not None),time.monotonic()+share)
             command(draw_command(str(cli),str(mdir),prompt,NEGATIVE,seed,*RAW_WH,str(raw)),gen_end,share)
             receipt["format_proof"]=numeric_portrait(raw,dest)
-            qa_end=min(hard,generation_deadline-control_reserve,time.monotonic()+QA_RESERVE)
+            qa_end=min(hard,generation_deadline-CONTROL_BUDGET*int(publish is not None),time.monotonic()+QA_RESERVE)
             receipt["exposure"]=vision(raw,EXPOSURE,b"NO",qa_end)
             question=(f'Is this a coherent single realistic knowledge illustration of {row["name"]} ({card}), '
                       f'{row["description"]}, with the correct identifiable subject and no visible text, '
@@ -262,7 +264,7 @@ def stage(planned,model,cli,mdir,out,draw_command,*,reserve=None,publish=None):
         receipt_path=out/(prefix+"receipt_"+rsha+".json")
         write_new(receipt_path,receipt)
         if publish is not None and receipt["status"]=="TECHNICAL_AND_VISION_PASSED_REVIEW_HOLD":
-            publish(receipt,raw,dest,receipt_path,min(hard,generation_deadline,time.monotonic()+120))
+            publish(receipt,raw,dest,receipt_path,min(hard,generation_deadline,time.monotonic()+CONTROL_BUDGET))
         print("VIBE_DIRECT_CARD",card,receipt["status"],rsha,flush=True)
         results.append(receipt)
     return results
@@ -280,3 +282,4 @@ def cli_entry(argv,draw_command):
     if mode!="--card-stage" or not a.cli or not a.models:
         p.error("stage requires existing --cli and --models")
     stage(planned,model,a.cli,a.models,a.out,draw_command)
+
