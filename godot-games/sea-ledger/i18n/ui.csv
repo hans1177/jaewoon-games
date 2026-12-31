@@ -599,7 +599,7 @@ GD_PAY_HERE,사람들 탭의 {who}에게 가서 [빚 갚기]를 눌러.,"Open Pe
 GD_PAY_GO,해도에서 {port}(으)로 돌아가. 도착하면 사람들 탭의 {who}에게 빚을 갚자.,Return to {port} on the chart. Then open People and pay {who}.,海図で{port}へ戻り、人物タブで{who}に返済しよう。,从海图返回{port}。到港后在人物页向{who}还债。
 GD_DEBT_STATUS,빚 {n} · 보유 {have} · 부족 {left} · 남은 기한 {days}일,Debt {n} · Funds {have} · Short {left} · {days} days left,借金{n}・所持金{have}・不足{left}・残り{days}日,债务{n} · 持有{have} · 尚缺{left} · 剩{days}天
 GD_DEBT_OVERDUE,기한 지남 · 빚 {n} · 보유 {have} · 부족 {left} · 지금도 상환 가능,Past due · Debt {n} · Funds {have} · Short {left} · Payment still possible,期限超過・借金{n}・所持金{have}・不足{left}・今からでも返済可,已逾期 · 债务{n} · 持有{have} · 尚缺{left} · 仍可还债
-GD_HOME_READY,고향 집 의뢰가 준비됐어. 의뢰에서 보상을 받고 집으로 들어가자.,"Your home quest is ready. Claim it in Quests, then enter your house.",故郷の家の依頼が準備できた。依頼の報酬を受け取り、家へ入ろう。,故乡家宅任务已就绪。领取任务奖励，然后回家。
+GD_HOME_READY,집 열쇠를 받아 가족의 집에 들어가자.,"Your home quest is ready. Claim it in Quests, then enter your house.",故郷の家の依頼が準備できた。依頼の報酬を受け取り、家へ入ろう。,故乡家宅任务已就绪。领取任务奖励，然后回家。
 GD_HOME_RETURN,해도에서 고향 {port}(으)로 돌아가 집 의뢰를 마치자.,"Return to your home port, {port}, to finish the home quest.",海図で故郷の港{port}へ戻り、家の依頼を終えよう。,从海图返回故乡港口{port}，完成家宅任务。
 GD_EARN,빚까지 {n} 남았어. 기한은 {days}일.,{n} left to earn. {days} days remain.,借金まであと{n}。期限は{days}日。,还差{n}，期限剩{days}天。
 GD_BUY,{good}을(를) 사서 {port}에 팔면 이익이 남아.,Buy {good} and sell it in {port} for a profit.,{good}を買って{port}で売ると利益が出る。,买{good}到{port}卖出可获利。
@@ -2700,3 +2700,4 @@ Q_HOME_UPGRADE,집 꾸미기에서 집을 확장한 뒤 시설을 설치하거�
 Q_HOME_SECOND,집이 없는 다른 항구에 입항하면 작은 집을 살 수 있어.,Dock at another port where you own no home to buy a cottage.,家を持たない別の港で小屋を買おう。,在尚未置业的其他港口购买小屋。
 Q_HOME_COTTAGE,작은 집 구입 · {cost},Buy cottage · {cost},小屋を買う · {cost},购买小屋 · {cost}
 Q_ROUTE_STEP,서막 {step}/4 · {name},Prologue {step}/4 · {name},序幕 {step}/4 · {name},序幕 {step}/4 · {name}
+Q_FOCUS_HEAD,지금 할 일 · 완료 {done},Current goals · {done} done,今やること · 完了 {done},当前目标 · 已完成 {done}

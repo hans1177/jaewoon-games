@@ -1099,7 +1099,7 @@ func _quest_tab() -> void:
 	var shown := 0
 	var focus := board.filter(func(e): return priority.call(e) <= 4 or e.active or rank.call(e) == 0 or str(e.q.id) in [recipe_jump, scholar_jump]).slice(0, 6)
 	if focus.is_empty(): focus = board.slice(0, 6)
-	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
+	var head := _label(L.t("Q_FOCUS_HEAD" if q_only == "focus" else "Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(head)
 	var row := HFlowContainer.new()   # 하는 일로 골라 보기: 해전 의뢰만, 탐험 의뢰만…
@@ -1160,7 +1160,7 @@ func _quest_tab() -> void:
 			var next_id := "hm_noble_%d" % (step + 1) if home_line else ("hm_noble_1" if step == 4 else "pr_%s_%d" % [GS.nation_id, step + 1])
 			var following := Quests.by_id(next_id)
 			if k == "starter_home":
-				goal = L.t("DR_PAY_PORT", {"port": GS.port_name(str(GS.saga.drama.port))}) if unpaid else L.t("GD_HOME_READY" if e.ready else "Q_HOME_TOWN", {"port": GS.port_name(hometown)})
+				goal = load("res://scripts/narrative_context.gd").goal(q)
 			elif k == "home_facility" and not e.ready and GS.Homes.here(hometown).get("type") == "father":
 				goal += "\n" + L.t("Q_HOME_UPGRADE")
 			elif k == "home" and not e.ready:
