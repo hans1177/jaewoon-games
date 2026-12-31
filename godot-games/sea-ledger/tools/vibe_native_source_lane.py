@@ -79,6 +79,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/fish/marine_iguana_family_stage.py","tools/fish/marine_iguana_family.py","tools/fish/marine_iguana_profile.json","tools/fish/marine_iguana_motion_probe.gd",
  "tools/fish/float_tentacle_family_stage.py","tools/fish/float_tentacle_family.py","tools/fish/float_tentacle_profile.json","tools/fish/float_tentacle_motion_probe.gd",
  "tools/fish/aperture_carrier_family_stage.py","tools/fish/aperture_carrier_family.py","tools/fish/aperture_carrier_profile.json","tools/fish/aperture_carrier_motion_probe.gd",
+ "tools/fish/coiled_shell_cephalopod_family_stage.py","tools/fish/coiled_shell_cephalopod_family.py","tools/fish/coiled_shell_cephalopod_profile.json","tools/fish/coiled_shell_cephalopod_motion_probe.gd",
  "tools/fish/giant_clam_stage.py","tools/fish/giant_clam_generator.py","tools/fish/giant_clam_motion_probe.gd",
  "tools/fish/evidence/source_archive/giant_clam_closed_lip.png","tools/fish/evidence/source_archive/giant_clam_closed_lip_observation.json","tools/fish/evidence/source_archive/giant_clam_rear_hinge.png","tools/fish/evidence/source_archive/giant_clam_rear_hinge_observation.json",
  "data/life.json","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json")}
