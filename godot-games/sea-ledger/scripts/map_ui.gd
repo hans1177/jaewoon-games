@@ -585,6 +585,7 @@ func _start_voyage() -> void:
 	Sfx.play("bell")
 	next_port.visible = false
 	GameState.voyage_depart(int(p.days), int(p.supplies), dep)
+	GameState._trade_trial_depart(str(voyage.from), str(voyage.to), int(p.days))
 	for m in dep:
 		log_label.text += L.t(m[0], m[1]) + "\n"
 	sail_btn.visible = false
@@ -710,6 +711,7 @@ func _arrive() -> void:
 	for k in GameState.stock.keys():
 		GameState.stock[k] = TradeMath.recover(float(GameState.stock[k]), float(voyage.days))
 	GameState.port_id = to
+	GameState._trade_trial_arrive(str(voyage.from), to, int(voyage.days), bool(voyage.get("applied", false)) and not voyage.has("paused") and float(voyage.day_f) >= float(voyage.days))
 	# 원판 Core: 행동 뒤 Harbor.grow — 고도판은 입항 순간 한 번(같은 항구에선 다시 안 돎)
 	for m in GameState.harbor_grow():
 		log_label.text += "\n" + L.t(m[0], m[1])
