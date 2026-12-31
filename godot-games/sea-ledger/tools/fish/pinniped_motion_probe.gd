@@ -3,7 +3,8 @@ func _initialize():
 	var args=OS.get_cmdline_user_args()
 	var doc=GLTFDocument.new()
 	var state=GLTFState.new()
-	if args.size()!=1 or doc.append_from_file(args[0],state)!=OK:
+	var otariid=args.size()==2 and args[1]=="otariid"
+	if (args.size()!=1 and not otariid) or doc.append_from_file(args[0],state)!=OK:
 		quit(2);return
 	var scene=doc.generate_scene(state)
 	root.add_child(scene)
@@ -23,7 +24,9 @@ func _initialize():
 	if sk.get_bone_count()!=12:failures+=1
 	var rows=[]
 	var ends={}
-	for name in ["Idle","Idle_Look","Swim_Slow","Swim_Fast","Swim_Start","Swim_Stop","Turn_L","Turn_R","Feed","Alert","Flee_Start","Surface","Dive","Haul_Out","Prone_Scoot"]:
+	var names=["Idle","Idle_Look","Swim_Slow","Swim_Fast","Swim_Start","Swim_Stop","Turn_L","Turn_R","Feed","Alert","Flee_Start","Surface","Dive"]
+	if not otariid:names.append_array(["Haul_Out","Prone_Scoot"])
+	for name in names:
 		if not ap.has_animation(name):failures+=1;continue
 		var anim=ap.get_animation(name)
 		var loop=name in ["Idle","Idle_Look","Swim_Slow","Swim_Fast","Feed","Prone_Scoot"]
@@ -61,6 +64,8 @@ func _initialize():
 			endpoint=maxf(endpoint,prev[i].distance_to(start[i]))
 			rot_endpoint=maxf(rot_endpoint,prev_rot[i].angle_to(begin_rot[i]))
 		var swim_ok=name not in ["Swim_Slow","Swim_Fast"] or (xhi-xlo>3.*maxf(.001,yhi-ylo) and minf(motion[1],motion[2])>.08)
+		if otariid and name in ["Swim_Slow","Swim_Fast"]:
+			swim_ok=minf(motion[3],motion[4])>.2 and minf(motion[3],motion[4])>3.*maxf(motion[1],motion[2])
 		var haul_ok=name not in ["Haul_Out","Prone_Scoot"] or (minf(motion[3],motion[4])>.08 and maxf(motion[1],motion[2])<.08 and motion[5]>.02)
 		var ok=swim_ok and haul_ok and minf(motion[3],motion[4])>.005 and max_step<.04 and max_angle<.15 and (not loop or endpoint<.001 and rot_endpoint<.002)
 		if not ok:failures+=1
