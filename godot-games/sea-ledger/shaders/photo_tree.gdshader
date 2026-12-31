@@ -1,5 +1,6 @@
 // 실물 스캔 나무(CC0)를 여덟 방향에서 찍은 판. 보는 방향에 맞는 두 칸을 섞어 보여 주고, 찍어 둔 법선으로 게임 빛을 그대로 받는다.
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled, world_vertex_coords, shadows_disabled;   // 판 자신의 그림자가 판에 직선으로 지는 것을 막는다(땅에는 그림자가 진다)
 #include "res://shaders/wind.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
@@ -30,6 +31,6 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 al = (a.rgb * a.a * (1.0 - m) + b.rgb * b.a * m) / max(t.a, 0.01);
 	float lum = dot(al, vec3(0.3, 0.6, 0.1)); al = mix(vec3(lum), al, 1.02) * vec3(0.80, 0.94, 0.82) * mix(0.34, 0.74, smoothstep(0.02, 0.34, lum));   // 속잎은 깊게
-	ALBEDO = al * tint * cloud_shade(wp.xz, TIME) * mix(0.62, 1.0, smoothstep(1.0, 0.55, UV.y));
+	ALBEDO = mare_world_color(al * tint * cloud_shade(wp.xz, TIME) * mix(0.62, 1.0, smoothstep(1.0, 0.55, UV.y)), 1.16, 0.30);
 	ROUGHNESS = 0.9; SPECULAR = 0.15; BACKLIGHT = vec3(0.03, 0.05, 0.01);
 }

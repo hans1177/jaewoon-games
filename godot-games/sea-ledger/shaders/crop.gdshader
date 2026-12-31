@@ -1,5 +1,6 @@
 // 작물 잎: 잎맥 · 바람 · 뒤에서 비치는 빛
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
 uniform float sway = 1.0;
 uniform vec3 mul : source_color = vec3(1.0);
@@ -16,8 +17,8 @@ void fragment() {
 	float vein = smoothstep(0.10, 0.0, abs(UV.x - 0.5)) * 0.35 + 0.10 * sin(UV.x * 44.0);
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * mul;
 	c *= mix(1.0, 1.0 + vein, leaf) * mix(0.55, 1.08, smoothstep(0.0, 0.35, up));   // 밑동은 그늘
-	ALBEDO = c;
-	ROUGHNESS = 0.62; SPECULAR = 0.25;
+	ALBEDO = mare_world_color(c, 1.16, 0.38);
+	ROUGHNESS = mix(0.62, 0.78, mare_visual_toon); SPECULAR = mix(0.25, 0.14, mare_visual_toon);
 	BACKLIGHT = leaf * c * 0.7;
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 }

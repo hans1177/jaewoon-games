@@ -1,5 +1,6 @@
 // 강·개울·운하·폭포: 흐르는 결. COLOR.a = 가파른 정도(1 이면 폭포 물보라), COLOR.r = 흐림(흙탕)
 shader_type spatial;
+#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
 uniform vec4 deep : source_color = vec4(0.10, 0.40, 0.45, 1.0);
 uniform vec4 shallow : source_color = vec4(0.30, 0.60, 0.58, 1.0);
@@ -17,6 +18,6 @@ void fragment() {
 	c = mix(c, vec3(0.80, 0.86, 0.86), clamp(fall + edge, 0.0, 0.92));
 	float gz = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.0) * (1.0 - fall);   // 멀리서 비스듬히 보면 하늘빛만 비친다(형광처럼 뜨던 것)
 	c = mix(c, vec3(0.36, 0.43, 0.46), gz * 0.8);
-	EMISSION = c * mix(0.45, 0.12, gz); ALBEDO = c; ROUGHNESS = mix(0.32, 0.8, fall); SPECULAR = 0.3;
+	ALBEDO = mare_world_color(c, 1.20, 0.0); EMISSION = ALBEDO * mix(0.45, 0.12, gz); ROUGHNESS = mix(mix(0.32, 0.8, fall), 0.68, mare_visual_toon * 0.55); SPECULAR = mix(0.3, 0.16, mare_visual_toon);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4((n(q * 1.7) - 0.5) * 0.35, 0.0, (n(q * 1.7 + 9.0) - 0.5) * 0.35, 0.0)).xyz);
 }

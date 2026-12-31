@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/mare_character_style.gdshaderinc"
 render_mode cull_disabled;
 // 바다 괴물의 갈기·지느러미·턱수염: 그림을 오려 낸 얇은 판
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic;
@@ -19,9 +20,9 @@ void fragment() {
 	if (t.a < 0.45) discard;
 	vec3 c = t.rgb * tint * (0.80 + 0.40 * n3(rest * 1.6));
 	float wet = 1.0 - smoothstep(0.0, 2.6, wy - sea_y);
-	ALBEDO = (c * c * 0.25 + c * 0.45) * mix(1.0, 0.62, wet);
+	ALBEDO = mare_toon_color((c * c * 0.25 + c * 0.45) * mix(1.0, 0.62, wet), 1.10, abs(dot(NORMAL, VIEW)));
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	NORMAL = normalize(NORMAL + VIEW * 0.35);
-	ROUGHNESS = 0.55; SPECULAR = 0.35; BACKLIGHT = c * 0.25;
+	ROUGHNESS = mix(0.55, 0.72, mare_visual_toon); SPECULAR = mix(0.35, 0.22, mare_visual_toon); BACKLIGHT = c * 0.25;
 	EMISSION = aura * 0.3;
 }
