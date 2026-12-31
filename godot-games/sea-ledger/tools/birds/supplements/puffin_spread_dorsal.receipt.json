@@ -1,0 +1,59 @@
+{
+  "schema": "sea-ledger-bird-source-supplement-v1",
+  "platform": "godot",
+  "species": "puffin",
+  "source_path": "tools/birds/supplements/puffin_spread_dorsal.png",
+  "source_sha256": "b8a9bca1cc42da74014f0d33bce50bfa80933b80031874da48066971ca0d6806",
+  "source_git_blob": "2d56e52236a9e6a877c43a68edb17ffcaf74e73c",
+  "source_bytes": 1687416,
+  "source_origin": "generated_original",
+  "project_original": true,
+  "original_reference_path": "tools/birds/references/puffin_reference.png",
+  "original_reference_sha256": "0fda12e8587a32ce29fed6b4de4ff9f1138dad021ad0c748d8874d059f3aac73",
+  "original_reference_git_blob": "0188da587a6185c29da83f31ffd0f4b4005c7348",
+  "original_reference_receipt_git_blob": "608980f5c10edb2edb407afa9ace99e5c97edce7",
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "view": "spread_dorsal",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, exact original reference-conditioned source supplement",
+    "model_version": null,
+    "authenticated_provider_receipt": null,
+    "taxon": "Fratercula arctica breeding adult representative",
+    "limit": "Observed newly generated source; not a biological scan or authenticated generation manifest."
+  },
+  "layout": {
+    "bbox": [
+      54,
+      52,
+      1481,
+      948
+    ],
+    "pixels": 414429,
+    "background_rgb": [
+      125,
+      124,
+      124
+    ],
+    "threshold": 12,
+    "closing_iterations": 3,
+    "margin_pixels": {
+      "left": 54,
+      "top": 52,
+      "right": 55,
+      "bottom": 76
+    },
+    "visual_observation": "Single centered complete head-up dorsal, extended laterally symmetric wings, complete tips, short tail. Existing side/front/folded dorsal preserved. Hidden underside and depth inferred."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "visual_approval": false,
+  "production_activation": false
+}

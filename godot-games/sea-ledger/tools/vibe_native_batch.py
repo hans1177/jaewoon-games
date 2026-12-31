@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage","tern_seabird_stage","psittacine_family_stage","hummingbird_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage","tern_seabird_stage","psittacine_family_stage","hummingbird_family_stage","toucan_family_stage","alcid_family_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -87,7 +87,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","walrus_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -270,6 +270,8 @@ def reviewed_shared_dispatch_alias(key,species,source_commit):
         if git("hash-object","--no-filters",str(p))!=git("rev-parse",source_commit+":"+rel):return
         doc=native.read_json(p);rule=doc["batch"];target=rule["to"];family=rule["families"][species]
         if doc.get("schema")!="sea-ledger-vibe-dispatch-compat-v2":return
+        active=rule.get("active_families")
+        if active is not None and (not isinstance(active,list) or any(not isinstance(s,str) or s not in rule["families"] for s in active) or len(set(active))!=len(active) or species not in active):return
         if target["sha256"]!=native.digest(Path(__file__)) or git("hash-object","--no-filters",str(Path(__file__)))!=target["blob"]:return
         if key["batch_version"]!=target["sha256"] or not re.fullmatch(r"[0-9a-f]{64}",family["batch_version"]):return
         recipe=key.get("recipe_sources",{})
@@ -422,9 +424,9 @@ def candidate_records(stage,receipt):
             if (m.get("schema")!="sea-ledger-"+profile+"-source-stage-v1" or proof.get("schema")!="sea-ledger-"+profile+"-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
                 or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact static goods stage proof mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source","tern_seabird_source","psittacine_source","hummingbird_source"):
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source","tern_seabird_source","psittacine_source","hummingbird_source","toucan_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1","tern_seabird_source":"sea-ledger-tern-seabird-stage-v1","psittacine_source":"sea-ledger-psittacine-stage-v1","hummingbird_source":"sea-ledger-hummingbird-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1","tern_seabird_source":"sea-ledger-tern-seabird-stage-v1","psittacine_source":"sea-ledger-psittacine-stage-v1","hummingbird_source":"sea-ledger-hummingbird-stage-v1","toucan_source":"sea-ledger-toucan-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
             if receipt["recipe_family"]=="waterfowl_source":
                 source=data["producer_input"]
@@ -443,9 +445,9 @@ def candidate_records(stage,receipt):
                 proof=row.get("native_motion_proof") or row.get("native")
                 if isinstance(proof,dict) and proof.get("artifact") and proof.get("sha256"):
                     out.append(((p.parent/proof["artifact"]).relative_to(stage).as_posix(),proof["sha256"]))
-        if receipt.get("recipe_family") in ("eider_source","penguin_source","peafowl_closed_train"):
+        if receipt.get("recipe_family") in ("eider_source","penguin_source","peafowl_closed_train","alcid_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"eider_source":"sea-ledger-eider-stage-v1","penguin_source":"sea-ledger-penguin-stage-v1","peafowl_closed_train":"sea-ledger-peafowl-stage-v1"}[receipt["recipe_family"]] or data.get("species")!={"eider_source":"eider","penguin_source":"penguin","peafowl_closed_train":"peafowl"}[receipt["recipe_family"]]
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"eider_source":"sea-ledger-eider-stage-v1","penguin_source":"sea-ledger-penguin-stage-v1","peafowl_closed_train":"sea-ledger-peafowl-stage-v1","alcid_source":"sea-ledger-alcid-stage-v1"}[receipt["recipe_family"]] or data.get("species")!={"eider_source":"eider","penguin_source":"penguin","peafowl_closed_train":"peafowl","alcid_source":"puffin"}[receipt["recipe_family"]]
                 or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(r["lod"] for r in data["rows"])!=["mobile","pc"]
                 or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"] if r.get("lod") in ("mobile","pc") and not r.get("artifact_kind"))):
@@ -456,9 +458,9 @@ def candidate_records(stage,receipt):
                 if proof.get("artifact"):required.append((proof["artifact"],proof["sha256"]))
                 if any(((p.parent/rel).relative_to(stage).as_posix(),sha) not in out for rel,sha in required):raise ValueError("exact source-specific bird retained proof absent")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","pinniped_otariid_source","green_turtle_rigid_shell_source","upright_marine_family"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","pinniped_odobenid_source","pinniped_otariid_source","green_turtle_rigid_shell_source","upright_marine_family"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1","pinniped_otariid_source":"sea-ledger-otariid-family-stage-v1","green_turtle_rigid_shell_source":"sea-ledger-green-turtle-family-stage-v1","upright_marine_family":"sea-ledger-upright-marine-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1","pinniped_odobenid_source":"sea-ledger-walrus-family-stage-v1","pinniped_otariid_source":"sea-ledger-otariid-family-stage-v1","green_turtle_rigid_shell_source":"sea-ledger-green-turtle-family-stage-v1","upright_marine_family":"sea-ledger-upright-marine-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -796,7 +798,11 @@ def bird_composite_bindings(species,receipt,commit):
     wader=(species=="flamingo" and receipt.get("reference_sha256")=="a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678"
         and assembly=={"canvas":[2400,2150],"background_rgb":[200,200,200],"side_mirror":"horizontal flip, full 1024×1024 paste at [0,500]",
                        "front_crop":[0,0,355,1024],"front_paste":[1320,0],"dorsal_crop":[355,0,1536,1024],"dorsal_paste":[1200,1100],"interpolation":"none, no resize or recolor"})
-    if receipt.get("reference_origin")!="generated_original_composite" or not (normal or wader):
+    macaw=(species=="macaw" and receipt.get("reference_sha256")=="dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb"
+        and receipt.get("reference_git_blob")=="67816b292002327c14de689bc99aeca11db3152d"
+        and assembly=={"canvas":[2400,2150],"background_rgb":[200,200,200],"side_mirror":"horizontal flip, full 1024×1024 paste at [0,500]",
+                      "front_crop":[0,0,380,1024],"front_paste":[1320,0],"dorsal_crop":[380,0,1536,1024],"dorsal_paste":[1200,1100],"interpolation":"none, no resize or recolor"})
+    if receipt.get("reference_origin")!="generated_original_composite" or not (normal or wader or macaw):
         raise ValueError("exact lossless composite provenance required")
     for key,rel in (("side_source","tools/beasts/ref/"+species+"_side.png"),("supplement_source","tools/birds/references/"+species+"_front_dorsal_reference.png")):
         a=proof.get(key) or {};full="godot-games/sea-ledger/"+rel

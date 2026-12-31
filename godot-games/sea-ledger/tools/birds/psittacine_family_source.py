@@ -77,15 +77,72 @@ class Psittacine(shared.Raptor):
     qs['hip_'+lab]=core.q((1,0,0),-18*deploy)
    qs['tail']=core.q((1,0,0),-5*deploy+2*flap)
   return tr,qs
+
+class Macaw(Psittacine):
+ """Exact horizontal stance/long tail; existing opposite-digit rig, no parrot alias."""
+ def __init__(self,v,p,lod):
+  super().__init__(v,p,lod)
+  # Existing dorsal scale is body length normalized with actual spread source.
+  self.dscale=(p['side_tail_tip'][0]-p['side_beak_tip'][0])*self.ss/(self.d[2][3]-self.d[2][1])
+ def body(self,out):
+  # Pose registration: front width sampling along exact visible head/neck/chest/pelvis/leg landmarks.
+  # Resampling only the in-memory derived projection; original source bytes remain stable.
+  original_front=self.f;image,mask,bounds,n=original_front
+  hf=mask.shape[0];hs=self.s[1].shape[0];y0=self.s[2][1];rows=np.asarray(self.profile['front_landmark_rows'],float)
+  y_side=y0+np.arange(hf)*(hs-1)/max(1,hf-1)
+  src_y=np.rint(np.interp(y_side,rows[:,0],rows[:,1])-bounds[1]).astype(int).clip(0,hf-1)
+  self.f=(image[src_y],mask[src_y],bounds,n)
+  # Remove only independently observed bill polygons from the side body silhouette.
+  original_side=self.s;im,sm,bb,count=original_side;from PIL import Image,ImageDraw
+  cut=Image.new('1',(sm.shape[1],sm.shape[0]),0);draw=ImageDraw.Draw(cut)
+  for bill in self.profile['bill_silhouettes']:
+   draw.polygon([(x-bb[0],y-bb[1]) for x,y in bill['boundary']],fill=1)
+  keep=sm & ~np.asarray(cut,dtype=bool)
+  limits=np.asarray(self.profile['side_face_boundary'],float)
+  for row in range(sm.shape[0]):
+   y=bb[1]+row
+   if limits[0,0]<=y<=limits[-1,0]:
+    x=int(np.interp(y,limits[:,0],limits[:,1]))-bb[0];keep[row,:max(0,x)]=False
+  self.s=(im,keep,bb,count)
+  try:super().body(out)
+  finally:self.s=original_side;self.f=original_front
+ def limbs(self):
+  super().limbs()
+  # Replace the two generic curved tubes with the actual distinct closed-jaw source silhouettes.
+  self.parts=[x for x in self.parts if x[0] not in ('source measured decurved bill','source measured lower bill')]
+  for bill in self.profile['bill_silhouettes']:
+   contour=np.asarray(bill['boundary'],float);center=np.asarray(bill['center'],float)
+   # Interpolate each observed polygon edge proportional to its real length.
+   count=48 if not self.mobile else 24;arc=np.linalg.norm(np.roll(contour,-1,axis=0)-contour,axis=1);ends=np.r_[0,np.cumsum(arc)]
+   t=np.linspace(0,ends[-1],count,endpoint=False);i=np.clip(np.searchsorted(ends,t,side='right')-1,0,len(contour)-1);w=(t-ends[i])/arc[i]
+   edge=contour[i]+(np.roll(contour,-1,axis=0)[i]-contour[i])*w[:,None]
+   pts=[];faces=[];rim=[];R=5 if not self.mobile else 3;depth=bill['half_width_px']*self.ss
+   for sign in (1,-1):
+    ci=len(pts);pts.append(self.side_world(center,sign*depth));rs=[]
+    for k in range(1,R+1):
+     f=k/R;ids=[]
+     for xy in edge:
+      ids.append(len(pts));pts.append(self.side_world(center+(xy-center)*f,sign*depth*(.04+.96*math.sqrt(max(0,1-f*f)))))
+     rs.append(ids)
+    for j in range(count):
+     k=(j+1)%count;faces.append([ci,rs[0][j],rs[0][k]] if sign>0 else [ci,rs[0][k],rs[0][j]])
+     for m in range(R-1):
+      a,b,c,d=rs[m][j],rs[m][k],rs[m+1][j],rs[m+1][k]
+      faces.extend([[a,c,d],[a,d,b]] if sign>0 else [[a,d,c],[a,b,d]])
+    rim.append(rs[-1])
+   for j in range(count):
+    k=(j+1)%count;a,b=rim[0][j],rim[0][k];c,d=rim[1][j],rim[1][k];faces.extend([[a,c,d],[a,d,b]])
+   pts,tri,n=core.closed_mesh(pts,faces);self.add('observed macaw '+bill['name']+' closed bill',pts,tri,n,'beak',2)
+
 def produce(ref,profile,species,out,lod):
  d=json.loads(Path(profile).read_text());p=d['profiles'][species]
  if d['schema']!='sea-ledger-psittacine-family-profile-v1' or species!=p['runtime_species'] or p['visual_approval'] is not False or p['production_activation'] is not False:raise ValueError('profile invalid')
- v=shared.views(ref,p);out.mkdir(parents=True,exist_ok=False);b=Psittacine(v,p,lod);b.body(out);b.limbs();b.wings(out)
+ v=shared.views(ref,p);out.mkdir(parents=True,exist_ok=False);b=(Macaw if species=='macaw' else Psittacine)(v,p,lod);b.body(out);b.limbs();b.wings(out)
  old=core.CLIPS
  core.CLIPS={**old,'Idle':(2.2,True),'Walk':(1.05,True),'Run':(.69,True),'Peck':(.85,False),'Fly_Takeoff':(1.1,False),'Fly_Flap':(.58,True),'Fly_Glide':(1.8,True),'Fly_Land':(1.05,False),'Flee_Start':(.95,False)}
  try:r=b.write(out,lod)
  finally:core.CLIPS=old
- receipt={'schema':'sea-ledger-psittacine-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'digit_layout':'two-forward-two-backward per foot; hidden socket depths inferred','source_anatomy':'Exact visible side/front/dorsal plumage and red tail, independently shaped upper hook and lower mandible. Hidden underside, wing folding, socket contact and biological scale are inferred.','visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
+ receipt={'schema':'sea-ledger-psittacine-family-candidate-v1','species':species,'source_sha256':sha(ref),'profile_sha256':sha(profile),'source_panels':p['component_bounds'],'foreground_threshold':p['threshold'],'lod':lod,**r,'digit_layout':'two-forward-two-backward per foot; hidden socket depths inferred','source_anatomy':('Exact horizontal side, upright front landmark registration, red-yellow-blue spread dorsal wings and elongated tapered red tail; independently source-shaped upper/lower closed bill, two forward/two rear toes. Hidden underside and depth inferred.' if species=='macaw' else 'Exact visible side/front/dorsal plumage and red tail, independently shaped upper hook and lower mandible. Hidden underside, wing folding, socket contact and biological scale are inferred.'),'visual_approval':False,'native_render_verified':False,'production_activation':False,'status':'REVIEW_HOLD'}
  (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');return receipt
 if __name__=='__main__':
  a=argparse.ArgumentParser();a.add_argument('--reference',type=Path,required=True);a.add_argument('--profiles',type=Path,required=True);a.add_argument('--species',required=True);a.add_argument('--output',type=Path,required=True);a.add_argument('--lod',choices=('pc','mobile'),required=True);x=a.parse_args();print(json.dumps(produce(x.reference,x.profiles,x.species,x.output,x.lod)))
