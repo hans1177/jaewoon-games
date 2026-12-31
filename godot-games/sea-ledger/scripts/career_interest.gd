@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}, "management_trial": {}, "arts_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}, "management_trial": {}, "arts_trial": {}, "combat_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -81,6 +81,7 @@ static func restore(value: Variant) -> Dictionary:
 	out.livelihood_trial = _livelihood_restore(value.get("livelihood_trial"), out.experienced.get("livelihood") == true)
 	out.management_trial = _management_restore(value.get("management_trial"), out.experienced.get("management") == true)
 	out.arts_trial = _arts_restore(value.get("arts_trial"), out.experienced.get("arts") == true)
+	out.combat_trial = _combat_restore(value.get("combat_trial"), out.experienced.get("combat") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -274,6 +275,27 @@ static func _arts_restore(value: Variant, experienced: bool) -> Dictionary:
 	var day := _day(f.get("day"))
 	if dest != "" and dest != nation and p != "" and day >= d and f.get("tech") == tech and f.get("kind") in ["known", "seed"]:
 		out.followup = {"tech": tech, "nation": dest, "port": p, "day": day, "kind": f.kind}
+	return out
+
+static func _combat_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}, "followup": {}}
+	var r: Variant = value.get("result")
+	if not experienced or not r is Dictionary: return out
+	var wins := _day(r.get("wins"))
+	var port := _key(r.get("port"))
+	var d := _day(r.get("day"))
+	if wins < 1 or port == "" or d < start or r.get("kind") != "naval": return out
+	out.result = {"wins": wins, "port": port, "day": d, "kind": "naval"}
+	var f: Variant = value.get("followup")
+	if not f is Dictionary: return out
+	var later := _day(f.get("wins"))
+	var p := _key(f.get("port"))
+	var day := _day(f.get("day"))
+	if later > wins and p != "" and day >= d and f.get("kind") == "naval":
+		out.followup = {"wins": later, "port": p, "day": day, "kind": "naval"}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

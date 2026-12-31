@@ -19,6 +19,7 @@ var me: Dictionary
 var foe: Dictionary
 var result: Dictionary
 var level := 1
+var career_round := 0
 var st := {}
 
 
@@ -155,6 +156,7 @@ func _bar_style(b: ProgressBar, c: Color) -> void:
 
 ## 조우 시작: 판정은 여기서 한 번. rng 는 RandomNumberGenerator 를 감싼 Callable.
 func start(rng: Callable) -> void:
+	career_round = GameState.begin_combat_trial_round()
 	level = GameState.enemy_level(rng)
 	foe = Combat.pirate(level, rng)
 	me = GameState.player_fighter()
@@ -220,7 +222,7 @@ func _process(delta: float) -> void:
 		st = {"mh": float(result.a.hull), "mc": float(result.a.crew), "fh": float(result.b.hull), "fc": float(result.b.crew)}
 		_refresh_bars()
 		var out: Array = []
-		for msg in GameState.battle_settle(result, level):
+		for msg in GameState.battle_settle(result, level, career_round):
 			out.append(L.t(msg[0], msg[1]))
 		out.append(L.t("BATTLE_REASON_" + str(result.reason).to_upper()))
 		result_label.text = "\n".join(out)

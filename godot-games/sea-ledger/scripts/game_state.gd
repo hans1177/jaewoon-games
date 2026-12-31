@@ -83,6 +83,7 @@ func _ready() -> void:
 		new_game(nation_id)
 
 func new_game(nid: String, origin_id := "", starting_port := "", career_interest_id := "") -> void:
+	_combat_round_pending = {}
 	_trade_trial_pending = {}
 	appearance_hint = {}
 	nation_id = nid
@@ -155,7 +156,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# These experiences are recorded only by their real transactions below.
-	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood", "management", "arts"]: return false
+	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood", "management", "arts", "combat"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -642,6 +643,57 @@ func arts_trial_task() -> Dictionary:
 	if trial.is_empty(): return {"phase": "idle"}
 	return {"phase": "learn" if Race.live else "wait"}
 
+## Only a new actual, non-drill naval round opened after the player
+## starts this career can furnish a witness. The transient token is never saved.
+var _combat_round_pending := {}
+var _combat_round_serial := 0
+
+func start_combat_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("combat") == true or not path.combat_trial.is_empty(): return false
+	path.combat_trial = {"started_day": day, "result": {}, "followup": {}}
+	_combat_round_pending = {}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func begin_combat_trial_round() -> int:
+	var path := career_path()
+	var trial: Dictionary = path.combat_trial
+	if trial.is_empty() or not trial.followup.is_empty(): return 0
+	if path.experienced.get("combat") == true and trial.result.is_empty(): return 0
+	_combat_round_serial += 1
+	_combat_round_pending = {"token": _combat_round_serial, "started_day": int(trial.started_day), "wins": battles_won, "port": port_id, "day": day}
+	return _combat_round_serial
+
+func _complete_combat_trial_round(witness: Dictionary) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.combat_trial
+	var first: Dictionary = trial.get("result", {})
+	if witness.is_empty() or trial.is_empty() or not trial.followup.is_empty(): return
+	if int(witness.started_day) != int(trial.started_day) or int(witness.day) < int(trial.started_day): return
+	if str(witness.port) != port_id or day < int(witness.day) or battles_won != int(witness.wins) + 1: return
+	if not data.get("Ports", {}).has(port_id): return
+	var record := {"wins": battles_won, "port": port_id, "day": day, "kind": "naval"}
+	if path.experienced.get("combat") == true:
+		if first.is_empty() or battles_won <= int(first.wins) or day < int(first.day): return
+		trial.followup = record
+	else:
+		if not CareerInterest.record_experience(path, "combat"): return
+		trial.result = record
+	saga["career_path"] = path
+	# Only the existing naval victory settlement grants its original reward.
+
+func combat_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.combat_trial
+	var first: Dictionary = trial.get("result", {})
+	var second: Dictionary = trial.get("followup", {})
+	if path.experienced.get("combat") == true:
+		if first.is_empty() or not second.is_empty(): return {"phase": "complete", "result": first, "followup": second}
+		return {"phase": "another"}
+	return {"phase": "idle" if trial.is_empty() else "win"}
+
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
 	var tr: Variant = ship_def().get("trait")
@@ -1003,6 +1055,7 @@ func load_game() -> bool:
 			reported[str(kid)] = true
 	era = clampi(int(staged.get("era", 1)) if _save_number(staged.get("era", 1), true) else 1, 1, 5)
 	saga = Saga.restore(d.get("saga"))
+	_combat_round_pending = {}
 	quests_done = {}
 	for qid in staged.quests_done:
 		if not Quests.by_id(str(qid)).is_empty() and staged.quests_done[qid] == true:
@@ -1110,7 +1163,13 @@ func fight_block() -> Array:
 	return ["WR_HULL", {}] if hull < int(ship_def().get("hull", 100)) * 0.6 else []
 
 # 결과 반영. 돌려주는 값: 화면에 띄울 문장들
-func battle_settle(result: Dictionary, level: int) -> Array:
+func battle_settle(result: Dictionary, level: int, career_round := 0) -> Array:
+	var witness := {}
+	if career_round > 0:
+		# A consumed or stale round cannot be settled a second time.
+		if int(_combat_round_pending.get("token", 0)) != career_round: return []
+		witness = _combat_round_pending
+		_combat_round_pending = {}
 	var msgs: Array = []
 	hull = Fleet.share_damage(hull, float(result.a.hull))
 	crew = maxi(1, int(floor(result.a.crew)))
@@ -1120,6 +1179,7 @@ func battle_settle(result: Dictionary, level: int) -> Array:
 		coins += got
 		fame += int(reward.fame)
 		battles_won += 1
+		_complete_combat_trial_round(witness)
 		msgs.append(["BATTLE_WIN", {"coins": got, "fame": reward.fame}])
 		_xp_msgs(msgs, "battle", int(reward.xp))
 		Saga.add_affinity(2, msgs)

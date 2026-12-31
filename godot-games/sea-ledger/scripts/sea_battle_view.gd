@@ -126,6 +126,7 @@ func start_legend(id: String, at_sea: bool, rng: Callable) -> bool:
 
 ## 모의 해전: 언제든 연습(오너 2026-12-27 22:29 "해전 어디서 진입?"). 보상도 손해도 없다
 var drill := false
+var career_round := 0
 func start_drill(rng: Callable) -> void:
 	drill = true
 	start(rng)
@@ -148,6 +149,7 @@ func start_war(id: String, rng: Callable) -> bool:
 	return true
 
 func start(rng: Callable) -> void:
+	career_round = GameState.begin_combat_trial_round() if not drill and legend == "" else 0
 	main = get_tree().current_scene
 	level = maxi(1, GameState.enemy_level(rng) + int(war.get("lvOffset", 0))) if legend == "" else 10
 	foe_f = Combat.pirate(level, rng) if legend == "" else Legends.fighter(legend)
@@ -1562,7 +1564,7 @@ func _result() -> void:
 	v.add_theme_constant_override("separation", 6 if nar else 10)
 	p.add_child(v)
 	var lines: Array = [[L.t("NB_WIN" if win else ("NB_LOSE" if outcome[0] == "b" else "NB_DRAW")), 24 if nar else 38, Color(0.45, 0.22, 0.06)], [(L.t("BATTLE_REASON_" + str(outcome[1]).to_upper()) if beast == null else Legends.tx(legend, "title")), 14 if nar else 18, Color(0.35, 0.24, 0.13)]]
-	var said: Array = [["NB_DRILL_END", {}]] if drill else GameState.battle_settle(rules.result(outcome), level) if legend == "" else Legends.settle(legend, rules.result(outcome))
+	var said: Array = [["NB_DRILL_END", {}]] if drill else GameState.battle_settle(rules.result(outcome), level, career_round) if legend == "" else Legends.settle(legend, rules.result(outcome))
 	var more := false
 	if not war.is_empty():
 		var wr: Array = GameState.Wars.settle(rules.result(outcome))
