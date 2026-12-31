@@ -655,6 +655,18 @@ jobs:
           if [ "${{ steps.plan.outputs.count }}" = "0" ]; then plan="$RUNNER_TEMP/vibe-source-plan/plan.json"; fi
           python3 "$PROJ/tools/vibe_native_visual_lane.py" prepare --plan "$plan" --out "$RUNNER_TEMP/vibe-visual-input" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-visual-plan-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-visual-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          # Existing read-only exact mallard recapture receipt; log only bounded
+          # measured values and known HOLD reason labels. Never re-render it.
+          recapture="$RUNNER_TEMP/vibe-visual-input/vibe-native-visual-222d6e0f2024876a6b96db8b875c1aac175ffe0117fa6fc81eb5c254aeaa3c41.json"
+          if [ -f "$recapture" ] && [ "$(sha256sum "$recapture" | cut -d ' ' -f 1)" = "08e54ca6189feb4677282e52c2134111ff64dbe28e35c491d02936810e2d4ac1" ]; then
+            jq -c '
+              def metric: {iou:(.iou | if type=="number" then . else null end),aspect_difference:(.aspect_difference | if type=="number" then . else null end),major_components:(.render_major_components | if type=="number" then . else null end)};
+              def known_reason:
+                . as $r | if ["SOURCE_RENDER_SILHOUETTE_MISMATCH_SIDE","SOURCE_RENDER_SILHOUETTE_MISMATCH_FRONT","SOURCE_RENDER_SILHOUETTE_MISMATCH_DORSAL","RENDER_CLIPPED_SIDE","RENDER_CLIPPED_FRONT","RENDER_CLIPPED_DORSAL","RENDER_FRAGMENTED_OUTLINE_SIDE","RENDER_FRAGMENTED_OUTLINE_FRONT","RENDER_FRAGMENTED_OUTLINE_DORSAL","INDEPENDENT_VISUAL_THRESHOLDS_NOT_CALIBRATED","TRUE_VENTRAL_OR_HIDDEN_SURFACE_UNVERIFIED","MONO_VIEW_MASKS_DO_NOT_PROVE_SEAM_SELF_INTERSECTION_OR_GROUND_CONTACT"] | index($r)!=null then $r else "DETAIL_WITHHELD" end;
+              select(.visual_key=="222d6e0f2024876a6b96db8b875c1aac175ffe0117fa6fc81eb5c254aeaa3c41" and .candidate_sha256=="c1af733d12141ce6067baef296514c333f89c3667ed3bacdbfac8e179e3f24f8" and .status=="RENDER_DIAGNOSTICS_HOLD" and .visual_approval==false and .production_activation==false) |
+              {wildduck_exact_retained_recapture:{status:"RENDER_DIAGNOSTICS_HOLD",pose_reset:(.pose_reset_each_capture==true),side:(.source_projection_diagnostics.side|metric),front:(.source_projection_diagnostics.front|metric),dorsal:(.source_projection_diagnostics.dorsal|metric),repair_reasons:(.repair_reasons[:16]|map(known_reason)),visual_approval:false,production_activation:false}}
+            ' "$recapture" || true
+          fi
           # One retained exact garment preview. No producer call or game-file replacement.
           if git sparse-checkout add "$PROJ/tools/vibe_female_merchant_preview.py" "$PROJ/tools/people/female_merchant_review_capture.gd" &&
              python3 "$PROJ/tools/vibe_female_merchant_preview.py" needs-preview --repo "$GITHUB_REPOSITORY"; then
