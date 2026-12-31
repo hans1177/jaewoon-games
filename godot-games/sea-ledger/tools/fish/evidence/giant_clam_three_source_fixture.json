@@ -1,0 +1,69 @@
+{
+  "schema": "sea-ledger-giant-clam-three-source-local-fixture-v1",
+  "species": "giant_clam",
+  "source_sha256s": [
+    "56fd2734abd2bca225f603eb31927d7165cc85b75a9b5c192b738d942914d0ba",
+    "c25ec960a48e82a3fbedadf790cce5cf7955ddd787c0cb54c6f5ec0c1eafcff9",
+    "8d60a71e6c2c9e1405ea04ba175458ee620e9aad1e3837e7fd2a8e1be4cde03b"
+  ],
+  "native_engine": "Godot 4.3 stable official",
+  "native_engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "scope": "LOCAL_ISOLATED_FIXTURE_ONLY. Existing exact native stage identity/run, full source/receipt Git bindings, canonical knowledge fields. No hosted native registration or visual render. Metrics observed not a terminal or pre-approval.",
+  "meshes": 4,
+  "bones": 3,
+  "primitives": 5,
+  "motion_clips": 5,
+  "clip_passes_per_lod": 5,
+  "hinge_drift_m": 0,
+  "lower_rotation_rad": 0,
+  "max_step_120hz_deg": 0.453353806159596,
+  "native_diagnostic": "NATIVE43_MOTION_METRICS_PASS_DUMMY_RENDER_HOLD",
+  "topology": "Global and each primitive zero boundary/nonmanifold/degenerate/invalid normals; not intersection/print/volume claim. Analytic stage samples 121 opening angles and separating plane clearance.",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate_sha256": "b33c1fb93b4e6d46fdc9af50a12280fad32a923b507538b2ce49f33a16f8ca4c",
+      "bytes": 2218736,
+      "triangles": 31552,
+      "projection": {
+        "rear_projected_outline_iou": 0.9930188094644328,
+        "closed_lip_projected_outline_iou": 0.9373959628814694
+      },
+      "seam": {
+        "angle_samples": 121,
+        "moving_min_y_m": 0.0034625315104246162,
+        "fixed_max_y_m": -0.0025
+      },
+      "attachments": [
+        1849,
+        1849
+      ],
+      "native_log_sha256": "ed3e9c99a88ee1f9b7d5e6cf1e211c9ae488497f141847ba4930bbcfba79d5d3",
+      "receipt_sha256": "75b8e566f8e7a3e352d10766668aad283f2f302e14b1fc7b301c3886410eed35"
+    },
+    {
+      "lod": "mobile",
+      "candidate_sha256": "40d984c65eebf62a7b47ce6706991a9dbb1a58a6159d32ac1908861964716e8f",
+      "bytes": 1488596,
+      "triangles": 8736,
+      "projection": {
+        "rear_projected_outline_iou": 0.9859458529933508,
+        "closed_lip_projected_outline_iou": 0.9417927913266532
+      },
+      "seam": {
+        "angle_samples": 121,
+        "moving_min_y_m": 0.0033638484094168494,
+        "fixed_max_y_m": -0.0025
+      },
+      "attachments": [
+        481,
+        481
+      ],
+      "native_log_sha256": "ed3e9c99a88ee1f9b7d5e6cf1e211c9ae488497f141847ba4930bbcfba79d5d3",
+      "receipt_sha256": "41e89f9a49b0ba15ae27e5c5fa4080096c2c411954db6032014e8fc0d862fe01"
+    }
+  ],
+  "visual_approval": false,
+  "production_activation": false,
+  "native_render_verified": false
+}

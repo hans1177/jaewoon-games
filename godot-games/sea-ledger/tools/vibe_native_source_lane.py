@@ -62,7 +62,7 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/fish/sirenian_family_stage.py","tools/fish/sirenian_family.py","tools/fish/sirenian_family_profiles.json","tools/fish/sirenian_motion_probe.gd",
  "tools/fish/cephalopod_family_stage.py","tools/fish/cephalopod_family_generator.py","tools/fish/cephalopod_motion_probe.gd",
  "tools/fish/narwhal_stage.py","tools/fish/narwhal_source.py","tools/fish/narwhal_profile.json",
- "tools/fish/elongate_family_profiles.json","tools/fish/elongate_family_stage.py","tools/fish/elongate_family_generator.py","tools/fish/elongate_family_check.py","tools/fish/sperm_whale_profile.json","tools/fish/sperm_whale_motion_probe.gd","tools/fish/sperm_whale_stage.py","tools/fish/sperm_whale_source.py","tools/fish/benthic_soft_family_profiles.json","tools/fish/benthic_soft_family_generator.py","tools/fish/benthic_soft_family_stage.py","tools/fish/benthic_soft_family_check.py","tools/fish/benthic_soft_motion_probe.gd","tools/fish/pinniped_family_profiles.json","tools/fish/pinniped_motion_probe.gd","tools/fish/upright_marine_family_check.py","tools/fish/upright_marine_family_stage.py","tools/fish/upright_marine_family_profiles.json","tools/fish/upright_marine_motion_probe.gd","tools/fish/upright_marine_family_generator.py","tools/fish/pinniped_family_stage.py","tools/fish/pinniped_family.py","tools/fish/walrus_family_stage.py","tools/fish/walrus_family.py","tools/fish/walrus_family_profile.json","tools/fish/otariid_family_stage.py","tools/fish/otariid_family.py","tools/fish/otariid_family_profile.json","tools/fish/green_turtle_family_stage.py","tools/fish/green_turtle_family.py","tools/fish/green_turtle_profile.json","tools/fish/green_turtle_motion_probe.gd","tools/fish/references/green_turtle_reference.png","tools/fish/references/green_turtle_reference_receipt.json","tools/fish/references/green_turtle_ventral_reference.png","tools/fish/references/green_turtle_ventral_reference_receipt.json","tools/fish/references/sea_lion_aligned_swim_side_dorsal.png","tools/fish/references/sea_lion_aligned_swim_side_dorsal_receipt.json","tools/fish/references/sea_lion_reference.png","tools/fish/references/sea_lion_reference_receipt.json","tools/fish/references/sea_snake_neutral_straight_side_dorsal.png","tools/fish/references/sea_snake_neutral_straight_side_dorsal_receipt.json",
+ "tools/fish/elongate_family_profiles.json","tools/fish/elongate_family_stage.py","tools/fish/elongate_family_generator.py","tools/fish/elongate_family_check.py","tools/fish/sperm_whale_profile.json","tools/fish/sperm_whale_motion_probe.gd","tools/fish/sperm_whale_stage.py","tools/fish/sperm_whale_source.py","tools/fish/benthic_soft_family_profiles.json","tools/fish/benthic_soft_family_generator.py","tools/fish/benthic_soft_family_stage.py","tools/fish/benthic_soft_family_check.py","tools/fish/benthic_soft_motion_probe.gd","tools/fish/pinniped_family_profiles.json","tools/fish/pinniped_motion_probe.gd","tools/fish/upright_marine_family_check.py","tools/fish/upright_marine_family_stage.py","tools/fish/upright_marine_family_profiles.json","tools/fish/upright_marine_motion_probe.gd","tools/fish/upright_marine_family_generator.py","tools/fish/pinniped_family_stage.py","tools/fish/pinniped_family.py","tools/fish/walrus_family_stage.py","tools/fish/walrus_family.py","tools/fish/walrus_family_profile.json","tools/fish/sea_otter_family_stage.py","tools/fish/sea_otter_family.py","tools/fish/sea_otter_family_profile.json","tools/fish/sea_otter_motion_probe.gd","tools/fish/otariid_family_stage.py","tools/fish/otariid_family.py","tools/fish/otariid_family_profile.json","tools/fish/green_turtle_family_stage.py","tools/fish/green_turtle_family.py","tools/fish/green_turtle_profile.json","tools/fish/green_turtle_motion_probe.gd","tools/fish/references/green_turtle_reference.png","tools/fish/references/green_turtle_reference_receipt.json","tools/fish/references/green_turtle_ventral_reference.png","tools/fish/references/green_turtle_ventral_reference_receipt.json","tools/fish/references/sea_lion_aligned_swim_side_dorsal.png","tools/fish/references/sea_lion_aligned_swim_side_dorsal_receipt.json","tools/fish/references/sea_lion_reference.png","tools/fish/references/sea_lion_reference_receipt.json","tools/fish/references/sea_snake_neutral_straight_side_dorsal.png","tools/fish/references/sea_snake_neutral_straight_side_dorsal_receipt.json",
  "tools/fish/whale_shark_stage.py","tools/fish/whale_shark_profile.py","tools/fish/baleen_family_stage.py","tools/fish/baleen_family.py","tools/fish/baleen_family_profiles.json",
  "tools/fish/flat_ray_family.py","tools/fish/flat_ray_family_profiles.json","tools/fish/bivalve_family_stage.py","tools/fish/bivalve_family_generator.py","tools/fish/bivalve_family_profiles.json","tools/fish/fusiform_stage.py","tools/fish/fusiform_generator.py","tools/fish/freshwater_family_stage.py","tools/fish/freshwater_family_profiles.py",
  "tools/birds/galliform_turkey.py","tools/birds/turkey_native_mesh.py","tools/birds/turkey_motion_observation.json",
@@ -70,6 +70,8 @@ RECIPE_CHANGES={"godot-games/sea-ledger/"+p for p in (
  "tools/fish/flat_ray_motion_probe.gd","tools/fish/fish_gltf.py","tools/fish/swim_motion.py",
  "tools/fish/marine_native_stage.py","tools/fish/cetacean_generator.py","tools/fish/cetacean_motion_probe.gd",
  "tools/fish/bivalve_generator.py","tools/fish/bivalve_motion_probe.gd","tools/fish/orca_profile.py",
+ "tools/fish/giant_clam_stage.py","tools/fish/giant_clam_generator.py","tools/fish/giant_clam_motion_probe.gd",
+ "tools/fish/evidence/source_archive/giant_clam_closed_lip.png","tools/fish/evidence/source_archive/giant_clam_closed_lip_observation.json","tools/fish/evidence/source_archive/giant_clam_rear_hinge.png","tools/fish/evidence/source_archive/giant_clam_rear_hinge_observation.json",
  "data/life.json","data/knowledge.json","data/sea_cards.json","data/explore.json","data/story.json")}
 def git(*args):
     return subprocess.check_output(["git","-C",str(ROOT),*args],text=True,timeout=30).strip()
@@ -309,22 +311,118 @@ def collect_blob(out,path,expected,kind,rel):
     if native.digest(dest)!=expected:raise ValueError("artifact digest mismatch")
     return {"name":name,"sha256":expected,"bytes":dest.stat().st_size,"kind":kind,"source_artifact":rel}
 
-def gh(*args):
+def _gh(*args):
     # OAuth token provided by the workflow step only; never serialize it.
-    out=subprocess.check_output(["gh",*args],timeout=45)
-    return out
-def release_inventory(repo):
+    return subprocess.check_output(["gh",*args],timeout=45)
+
+INBOX_TERMINAL=re.compile(r"^vibe-native-inbox-[0-9a-f]{64}-([0-9a-f]{64})\.json$")
+SHARD_TAG=re.compile(r"^sea-ledger-concepts-vibe-([0-9]{6})$")
+RELEASE_ASSET_SOFT_CAP=900  # GitHub hard limit 1000, reserve concurrent/non-native headroom
+
+def _repo(repo):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo) or repo!=os.environ.get("GITHUB_REPOSITORY"):
         raise ValueError("expected current repository only")
-    rel=json.loads(gh("api","repos/"+repo+"/releases/tags/"+TAG))
-    raw=gh("api","--paginate","repos/"+repo+"/releases/"+str(rel["id"])+"/assets?per_page=100","--jq",".[] | {name,id,size,digest,state}").decode()
-    assets={}
+
+def _retained_name(name):
+    return any(p.fullmatch(name) for p in (TERMINAL,CATEGORY_TERMINAL,ROLE_TEXTURE_TERMINAL,COMPACT_UV_TERMINAL,INTERIOR_TERMINAL,INTERIOR_SCENE_BLOB,VISUAL_TERMINAL,BLOB,EXPERIENCE_BACKFILL,MOTION_TERMINAL,INBOX_TERMINAL))
+
+def _release_snapshot(repo):
+    """Read the legacy primary plus every exact Vibe shard. Counts include
+    unrelated assets; immutable native names remain uniquely addressable by ID."""
+    _repo(repo)
+    primary=json.loads(_gh("api","repos/"+repo+"/releases/tags/"+TAG))
+    if primary.get("tag_name")!=TAG or type(primary.get("id")) is not int:raise ValueError("primary release identity mismatch")
+    releases={TAG:primary["id"]}
+    raw=_gh("api","--paginate","repos/"+repo+"/releases?per_page=100","--jq",'.[] | select(.tag_name | startswith("sea-ledger-concepts-vibe-")) | {tag_name,id,draft,prerelease}').decode()
     for line in raw.splitlines():
-        item=json.loads(line)
-        if TERMINAL.fullmatch(item.get("name","")) or CATEGORY_TERMINAL.fullmatch(item.get("name","")) or ROLE_TEXTURE_TERMINAL.fullmatch(item.get("name","")) or COMPACT_UV_TERMINAL.fullmatch(item.get("name","")) or INTERIOR_TERMINAL.fullmatch(item.get("name","")) or INTERIOR_SCENE_BLOB.fullmatch(item.get("name","")) or VISUAL_TERMINAL.fullmatch(item.get("name","")) or BLOB.fullmatch(item.get("name","")) or EXPERIENCE_BACKFILL.fullmatch(item.get("name","")) or MOTION_TERMINAL.fullmatch(item.get("name","")):
-            if item["name"] in assets:raise ValueError("ambiguous immutable receipt inventory")
-            assets[item["name"]]=item
-    return assets
+        item=json.loads(line);tag=item.get("tag_name","")
+        if not SHARD_TAG.fullmatch(tag):continue
+        if tag in releases or item.get("id") in releases.values() or type(item.get("id")) is not int or item.get("draft") is not False or item.get("prerelease") is not True:
+            raise ValueError("ambiguous native release shard")
+        releases[tag]=item["id"]
+    assets={};counts={}
+    for tag,rid in sorted(releases.items()):
+        raw=_gh("api","--paginate","repos/"+repo+"/releases/"+str(rid)+"/assets?per_page=100","--jq",".[] | {name,id,size,digest,state,uploader}").decode()
+        items=[json.loads(line) for line in raw.splitlines()]
+        if len({x.get("id") for x in items})!=len(items) or len({x.get("name") for x in items})!=len(items):raise ValueError("ambiguous release asset page")
+        counts[tag]=len(items)
+        for item in items:
+            name=item.get("name","")
+            if _retained_name(name):
+                if name in assets:raise ValueError("ambiguous immutable receipt inventory")
+                assets[name]=item
+    return assets,counts
+
+def release_inventory(repo):
+    return _release_snapshot(repo)[0]
+
+def _upload_matches(item,path):
+    return item.get("state")=="uploaded" and item.get("size")==path.stat().st_size and item.get("digest")=="sha256:"+native.digest(path)
+
+def _release_upload(repo,paths):
+    """Rollover only the existing native durable upload transport. Never
+    clobber, delete, move or rewrite a primary/shard receipt or proof."""
+    _repo(repo);pending={}
+    for raw in paths:
+        p=Path(raw)
+        if not _retained_name(p.name) or p.is_symlink() or not p.is_file():raise ValueError("unsupported native release asset")
+        content=BLOB.fullmatch(p.name) or INTERIOR_SCENE_BLOB.fullmatch(p.name) or INBOX_TERMINAL.fullmatch(p.name)
+        if content and content.group(1)!=native.digest(p):raise ValueError("immutable native blob filename mismatch")
+        if p.name in pending:raise ValueError("duplicate local native upload name")
+        pending[p.name]=p
+    result=[]
+    # Existing source/visual/category callers retain their artifact-first
+    # publication and terminal validation. A failed partial upload leaves no
+    # false terminal and all exact successfully uploaded blobs reusable.
+    while pending:
+        assets,counts=_release_snapshot(repo)
+        for name,p in list(pending.items()):
+            if name in assets:
+                if not _upload_matches(assets[name],p):raise ValueError("immutable native release name conflict")
+                del pending[name]
+        if not pending:break
+        tag=max(counts,key=lambda t:int(SHARD_TAG.fullmatch(t).group(1)) if SHARD_TAG.fullmatch(t) else 0)
+        if counts[tag]>=RELEASE_ASSET_SOFT_CAP:
+            n=(int(SHARD_TAG.fullmatch(tag).group(1)) if SHARD_TAG.fullmatch(tag) else 0)+1
+            if n>999999:raise ValueError("native release shard namespace exhausted")
+            next_tag=TAG+"-vibe-"+f"{n:06d}"
+            try:
+                _gh("release","create",next_tag,"--repo",repo,"--target",git("rev-parse","HEAD"),"--title","Sea Ledger Vibe durable shard "+str(n),"--notes","Immutable content-addressed native Vibe review proofs and receipts; not a game release.","--prerelease","--latest=false")
+            except subprocess.CalledProcessError:
+                # A concurrent creator may have made exactly this same shard.
+                # Read back and require the exact published shard; never pick
+                # an alternate tag on an unrelated authorization error.
+                _,latest=_release_snapshot(repo)
+                if next_tag not in latest:raise
+            _,latest=_release_snapshot(repo)
+            if next_tag not in latest:raise ValueError("native release shard creation not verified")
+            continue
+        selected=list(pending.values())[:RELEASE_ASSET_SOFT_CAP-counts[tag]]
+        try:
+            result.append(_gh("release","upload",tag,*map(str,selected),"--repo",repo))
+        except subprocess.CalledProcessError:
+            # Exact partial progress is retained, but unrelated errors stop
+            # here. Capacity races alone may roll to the next shard.
+            observed,latest=_release_snapshot(repo)
+            if any(p.name in observed and not _upload_matches(observed[p.name],p) for p in selected):raise ValueError("immutable native release name conflict")
+            if not all(p.name in observed for p in selected) and latest.get(tag,0)<RELEASE_ASSET_SOFT_CAP:raise
+        checked,latest=_release_snapshot(repo)
+        for p in selected:
+            if p.name in checked:
+                if not _upload_matches(checked[p.name],p):raise ValueError("immutable native release upload not verified")
+                del pending[p.name]
+        # If GitHub said success but returned no assets, this is not progress.
+        if all(p.name in pending for p in selected):
+            if latest.get(tag,0)>=RELEASE_ASSET_SOFT_CAP:continue
+            raise ValueError("native release upload made no verified progress")
+    return b"".join(result)
+
+def gh(*args):
+    # Narrow compatibility transport for every existing native/category/
+    # visual publisher; all other gh calls retain the exact previous behavior.
+    if len(args)>=6 and args[:3]==("release","upload",TAG) and args[-2]=="--repo":
+        return _release_upload(args[-1],args[3:-2])
+    return _gh(*args)
 def lobster_teacher_bundle(stage,report):
     """Exact existing stage outcome only; no user-provided measurements."""
     from fish import vibe_correction_memory_live as memory
