@@ -28,6 +28,7 @@ HEAD_ALIAS_BATCH=32  # immutable commit objects, not nested moving PR pages
 HEAD_ALIAS_WORKERS=2
 HEAD_REST_FALLBACK_MAX=32
 ROSTER_STABILITY_RETRIES=1  # One complete-roster change only, within the original deadline.
+ROSTER_PAGE_RESTARTS=1  # One partial total-drift restart per refresh, same deadline.
 CAP=900   # below official GitHub 1,000 asset/release hard cap.
 CLAIM_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__claim\.json\Z")
 TURN_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__creature_turn_([1-9][0-9]{0,19})\.json\Z")
@@ -168,6 +169,8 @@ INVENTORY_REASONS={
     "invalid open PR pagination":"PR_PAGINATION_INVALID",
     "unstable open PR inventory":"PR_ROSTER_UNSTABLE",
     "unstable open PR roster":"PR_ROSTER_UNSTABLE",
+    "open PR total changed during pagination":"PR_ROSTER_TOTAL_CHANGED",
+    "repeated open PR cursor":"PR_PAGINATION_INVALID",
     "invalid open PR identity":"PR_IDENTITY_INVALID",
     "incomplete open PR roster":"PR_ROSTER_INCOMPLETE",
     "absent PR path connection":"PR_FILES_CONNECTION_ABSENT",
@@ -222,7 +225,7 @@ INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
                   "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards",
                   "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique",
-                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits","pr_roster_retries")
+                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits","pr_roster_retries","pr_roster_page_restarts","pr_roster_prior_total")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -427,12 +430,28 @@ class Controller:
         return {child for sha in shas if (child:=child_tree(self.tree_cache[sha],name)) is not None}
 
     def open_roster(self,deadline,with_files):
+        # A count change in the middle of pagination invalidates *every*
+        # identity from that partial snapshot. Retry from the first page only
+        # once per refresh. Cursor loops, identity faults and API failures
+        # still fail closed immediately; never reuse partial paths or counts.
+        while True:
+            try:
+                roster=self.read_open_roster(deadline,with_files)
+                break
+            except ValueError as exc:
+                used=self.inventory_counts.get("pr_roster_page_restarts",0)
+                if str(exc)!="open PR total changed during pagination" or used>=ROSTER_PAGE_RESTARTS:
+                    raise
+                self.inventory_counts["pr_roster_page_restarts"]=used+1
+        return roster
+
+    def read_open_roster(self,deadline,with_files):
         fields="number headRefOid baseRefName"
         def query(fields):
             return ("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
-                    "pullRequests(states:OPEN,baseRefName:\"main\",first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
+                    "pullRequests(states:OPEN,baseRefName:\"main\",orderBy:{field:CREATED_AT,direction:ASC},first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
         q=query(fields)
-        seen={};paths=set();cursor=None;expected=None
+        seen={};paths=set();cursor=None;expected=None;cursors=set()
         prefix="file_roster" if with_files else "stable_roster"
         self.inventory_counts[prefix+"_pages"]=0
         self.inventory_counts[prefix+"_seen"]=0
@@ -450,7 +469,12 @@ class Controller:
             self.inventory_counts[prefix+"_pages"]+=1
             self.inventory_counts[prefix+"_expected"]=total
             if expected is None:expected=total
-            if total!=expected or next_cursor is not None and next_cursor==cursor:raise ValueError("unstable open PR roster")
+            if total!=expected:
+                self.inventory_counts["pr_roster_prior_total"]=expected
+                raise ValueError("open PR total changed during pagination")
+            if next_cursor is not None:
+                if next_cursor in cursors:raise ValueError("repeated open PR cursor")
+                cursors.add(next_cursor)
             identities=page_ids(nodes)
             for n,head in identities:
                 if n in seen:raise ValueError("invalid open PR identity")
@@ -525,8 +549,11 @@ class Controller:
         roster=None
         if self.validated_roster is not None:
             current,_=self.open_roster(deadline,False)
+            roster=current
             if current==self.validated_roster:
-                roster,paths=current,set(self.validated_paths)
+                paths=set(self.validated_paths)
+            else:
+                paths=self.paths_for_roster(current,deadline)
         if roster is None:roster,paths=self.open_roster(deadline,True)
         for retry in range(ROSTER_STABILITY_RETRIES+1):
             self.inventory_phase="open_pr_stable_roster"
