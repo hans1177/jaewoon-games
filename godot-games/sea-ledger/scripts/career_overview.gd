@@ -11,7 +11,7 @@ const ACTIVITIES := {
 	"research":["지식 발견·학자 보고", "Discover · report knowledge", "知識の発見・学者への報告", "知识发现与学者报告"],
 	"engineering_crafting":["공방 제작·선박 개조", "Craft · ship refit", "工房制作・船の改装", "工坊制作与船舶改装"],
 	"livelihood":["어업·사냥·요리·농업", "Fish · hunt · cook · farm", "漁業・狩猟・料理・農業", "渔业、狩猎、烹饪、农业"],
-	"arts":["예술 분야 발전 나무", "Arts development field", "発展の樹の芸術分野", "发展树的艺术领域"],
+	"arts":["예술 기술 학습·전수", "Learn & share art", "芸術技術の学習・伝達", "艺术技术学习与传授"],
 	"management":["동료·함대·항만 운영", "Crew · fleet · port", "仲間・艦隊・港の運営", "同伴、舰队与港口经营"]
 }
 const MENU_PATHS := {
@@ -80,7 +80,14 @@ const TXT := {
 	"manage_crew":["영입 또는 적성 배치 0/2", "Recruit or fit a role 0/2", "加入・適性配置 0/2", "招募或适任配置 0/2"],
 	"manage_invest":["항구 발전까지 %d 1/2", "%d to port growth 1/2", "港の発展まで %d 1/2", "港口升级尚需 %d 1/2"],
 	"manage_other":["다른 항구 발전 1/2", "Grow another port 1/2", "別の港の発展 1/2", "发展另一港口 1/2"],
-	"manage_done":["동료·항구 발전 2/2", "Crew & port growth 2/2", "仲間・港の発展 2/2", "同伴·港口发展 2/2"]
+	"manage_done":["동료·항구 발전 2/2", "Crew & port growth 2/2", "仲間・港の発展 2/2", "同伴·港口发展 2/2"],
+	"arts_start":["예술 체험 시작", "Start arts", "芸術体験を開始", "开始艺术体验"],
+	"arts_intro":["예술 기술 학습 → 전수", "Learn art → share", "芸術学習 → 伝達", "艺术学习 → 传授"],
+	"arts_wait":["서막 이후 기술 학습", "Learn after prologue", "序章後に技術学習", "序章后学习技术"],
+	"arts_learn":["외국 예술 기술 학습 0/2", "Learn foreign art 0/2", "外国の芸術学習 0/2", "学习外国艺术 0/2"],
+	"arts_share":["다른 나라에 전수 1/2", "Share in another nation 1/2", "別の国へ伝達 1/2", "传授给其他国家 1/2"],
+	"arts_relearn":["같은 기술 다시 학습 1/2", "Relearn same art 1/2", "同じ技術を再学習 1/2", "重新学习同一技术 1/2"],
+	"arts_done":["예술 학습·전수 2/2", "Learn & share art 2/2", "芸術学習・伝達 2/2", "艺术学习与传授 2/2"]
 }
 signal closed
 signal codex_requested
@@ -98,6 +105,7 @@ var craft_start: Button
 var explore_start: Button
 var life_start: Button
 var manage_start: Button
+var arts_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -198,7 +206,7 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	for b in [research_start, trade_start, craft_start, explore_start, life_start, manage_start]:
+	for b in [research_start, trade_start, craft_start, explore_start, life_start, manage_start, arts_start]:
 		if is_instance_valid(b):
 			b.custom_minimum_size.y = 44.0 * touch
 			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -286,6 +294,15 @@ func _card(id: String) -> void:
 			GameState.start_management_trial()
 			refresh())
 		v.add_child(manage_start)
+	if id == "arts":
+		arts_start = UISkin.button("", "gold", Vector2(0, 44))
+		arts_start.name = "ArtsTrialStart"
+		UISkin.menu_button_skin(arts_start, "gold", 8, 4)
+		arts_start.icon = UISkin.icon("book")
+		arts_start.pressed.connect(func():
+			GameState.start_arts_trial()
+			refresh())
+		v.add_child(arts_start)
 	cards[id] = {"panel":panel, "stack":v, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -316,6 +333,7 @@ func refresh() -> void:
 	_update_explore_task()
 	_update_life_task()
 	_update_management_task()
+	_update_arts_task()
 	# Language changes can also change the compact English card title.
 	_layout()
 
@@ -467,4 +485,24 @@ func _update_management_task() -> void:
 			if not task.followup.is_empty():
 				status.text = tr_(TXT.manage_done)
 				route.text = GameState.port_name(str(task.followup.port)) + " · " + L.t("HARBOR_LV_%d" % int(task.followup.to_level))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_arts_task() -> void:
+	var task := GameState.arts_trial_task()
+	var c: Dictionary = cards["arts"]
+	var status: Label = c.status
+	var route: Label = c.route
+	arts_start.text = tr_(TXT.arts_start)
+	arts_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle": status.text = tr_(TXT.arts_intro)
+		"wait": status.text = tr_(TXT.arts_wait)
+		"learn": status.text = tr_(TXT.arts_learn)
+		"transfer", "relearn":
+			status.text = tr_(TXT.arts_share if task.phase == "transfer" else TXT.arts_relearn)
+			route.text = GameState.Race.tech_name(str(task.tech))
+		"complete":
+			if not task.followup.is_empty():
+				status.text = tr_(TXT.arts_done)
+				route.text = GameState.Race.tech_name(str(task.followup.tech)) + " · " + GameState.nation_name(str(task.followup.nation))
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
