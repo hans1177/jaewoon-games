@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import time
 import sys
 
 import vibe_goods_queue as goods_queue
@@ -225,10 +226,10 @@ _ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d
 # This literal is admitted ONLY to the retained identity lookup below.
 _ROLE_RETAINED_ROUTE_MOTION="012baa8af2b77c454ed69cc9bda1696aa74bedf5d21564f10d9acfdca8899ad1"
 _ROLE_RETAINED_CORE_BLOBS={
-    "tools/vibe_role_outfit_stage.py":"0e6efd1abb49777e05a26739f4d136687826a808",
+    "tools/vibe_role_outfit_stage.py":"6d052bec1708210094fc35716a868b3cb9ada013",
     "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
     "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
-    "tools/people/role_fabric_profile.py":"1bd510fefb9e949085ca8c3feb5269044d468156",
+    "tools/people/role_fabric_profile.py":"ae3f9d363ef99c2af6877c751016346feb5d1d18",
     "tools/people/garment_uv_repack.py":"06fcbdd72310f042b81ccbd5d17754c5457988b3",
     "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
 }
@@ -321,9 +322,14 @@ def retain_roles(out,repo,commit,goods_result):
             decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
         identity={**item["identity"],"_kind":kind};prior=role_prior(identity,assets,repo)
         if prior:decisions.append({**row,**prior});continue
-        if len(pending)>=2:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
+        if len(pending)>=9:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
         pending.append({**item,"identity":identity})
+    # Stop starting new candidates when this review window expires.
+    deadline=time.monotonic()+210
     for item in pending:
+        if time.monotonic()>=deadline:
+            decisions.append({"role":item["job"]["role"],"kind":item["job"]["kind"],"status":"DEFERRED_BOUNDED_ROLE_CAP"})
+            continue
         job=item["job"];identity=item["identity"];name=job["role"];kind=job["kind"];adapter=adapters[kind];compact=(kind==uv.KIND);review_fields=UV_FIELDS if compact else ROLE_FIELDS
         folder=out/(("uv_" if compact else "role_")+name);folder.mkdir()
         jobpath=folder/"job.json";lane.dump(jobpath,job)
@@ -368,7 +374,7 @@ def retain_roles(out,repo,commit,goods_result):
             lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
             assets=lane.release_inventory(repo)
             if (role_prior(identity,assets,repo) or {}).get("status")!=("SKIP_PERSISTED_EXACT_ROLE_HOLD" if hold else "SKIP_PERSISTED_EXACT_ROLE"):raise ValueError("role terminal upload not verified")
-            decisions.append({"role":name,"kind":kind,"status":"ROLE_PRODUCER_HOLD_PERSISTED" if hold else "ROLE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"maps":len(maps)})
+            decisions.append({"role":name,"kind":kind,"status":"ROLE_PRODUCER_HOLD_PERSISTED" if hold else "ROLE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"maps":len(maps),"part_review":report.get("part_review",[])})
         except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
             decisions.append({"role":name,"kind":kind,"status":"HOLD_ROLE_CANDIDATE","reason":str(e)[:200]})
     return {**goods_result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":decisions}

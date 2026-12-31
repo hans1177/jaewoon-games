@@ -140,6 +140,8 @@ def _outputs(stage,report,data):
             or row.get("material_source_sha256")!=derived or type(row.get("occupied_pixels")) is not int
             or row["occupied_pixels"]<=0 or type(row.get("triangles")) is not int or row["triangles"]<=0):
             raise ValueError("unverified garment atlas")
+        if material in ("satin","linen","leather") and row.get("original_reference_sha256")!=derived["dif"]:
+            raise ValueError("role weave identity mismatch")
         expected={"bake_"+part+"_"+report["sex"]+("_linen_" if material=="linen" else "_")+q+".jpg" for q in MAPS}
         files=row["files"]
         if len(files)!=3 or {f["file"] for f in files}!=expected:raise ValueError("invalid role triplet")
@@ -178,7 +180,20 @@ def run(job,out,report,key,timeout):
     args=["--people",GAME/"assets/people","--reference",GAME/key["source_reference"],
         "--receipt",GAME/(key["source_reference"]+".receipt.json"),"--human-script",GAME/ROUTE,
         "--baker",GAME/BAKER,"--out",out/"role","--role",key["role"]]
-    if native.call(GAME/PROFILE,args,out,timeout,report)!=0:raise ValueError("role candidate producer failed; retain original")
+    if native.call(GAME/PROFILE,args,out,timeout,report)!=0:
+        # Keep the existing terminal contract. Expose only bounded part diagnostics.
+        report["part_review"]=[]
+        receipt=out/"role/existing_baker_stage/receipt.json"
+        if receipt.is_file():
+            for row in native.read_json(receipt).get("pieces",[]):
+                if row.get("piece") not in key["parts"]:continue
+                state=row.get("status","")
+                if re.fullmatch("[A-Z_]{1,64}",state):
+                    report["part_review"].append({"piece":row["piece"],"status":state,
+                        "overlap_conflict_pixels":row.get("overlap_conflict_pixels")})
+        else:
+            report["part_review"].append({"status":"NO_BAKER_RECEIPT"})
+        raise ValueError("role candidate producer failed; retain original")
     p=native.within(out,"role/role_receipt.json");outputs=_outputs(out,report,native.read_json(p))
     report.update(status="REVIEW_HOLD",outputs=outputs,stage_manifest="role/role_receipt.json",
         stage_manifest_sha256=native.digest(p),reason="partial source-role fabric maps only; original fit and shared material route unchanged")
