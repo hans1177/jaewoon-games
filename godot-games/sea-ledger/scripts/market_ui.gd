@@ -716,10 +716,33 @@ func _refit_tab() -> void:
 		var next := _facility_route(_has_yard)
 		_card(L.t("SUB_REFIT"), body + "\n" + L.t("SHIP_NO_YARD") + "\n" + str(next.body), next.buttons, UISkin.icon("ship"))
 		return
-	_card(L.t("SUB_REFIT"), body + "\n" + L.t("FAC_REFIT_HELP"), [], UISkin.icon("ship"))
+	var workshop := UISkin.button("3D " + L.t("SUB_REFIT"), "gold", Vector2(110, 58))
+	workshop.pressed.connect(func(): _open_refit_workshop())
+	_card(L.t("SUB_REFIT"), body + "\n" + L.t("FAC_REFIT_HELP"), [workshop], UISkin.icon("ship"))
 	_refit_cards()
 	if int(cur.plating) >= Combat.load_data().get("Plating", []).size():
 		_card(L.t("FAC_PLATING"), L.t("RF_MAX"), [], UISkin.icon("ship"))
+	# First entry opens the full visual workshop automatically; closing leaves
+	# the exact existing refit cards and explicit reopen button available.
+	if last_tab != "refit" and port_id == GameState.port_id:
+		_open_refit_workshop.call_deferred()
+
+
+func _open_refit_workshop() -> Control:
+	if tab != "refit" or not is_visible_in_tree() or port_id != GameState.port_id or not _has_yard(port_id):
+		return null
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion():
+		return sub_view if sub_view.name == "ShipRefitWorkshop" else null
+	var v: Control = load("res://scripts/ship_refit_panel.gd").new()
+	v.name = "ShipRefitWorkshop"
+	v.port_id = port_id
+	sub_view = v
+	add_child(v)
+	v.closed.connect(func():
+		if sub_view == v: sub_view = null
+		v.queue_free()
+		refresh.call_deferred())
+	return v
 
 
 func _fleet_tab() -> void:
