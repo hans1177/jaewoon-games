@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Existing scheduled char_design controller: alternate direct cards and creatures.
+"""Existing automatic char_design controller: alternate direct cards and creatures.
 No new job/schedule/provider, permission or production activation. Card-only
 review storage shards preserve the existing Concepts/native release capacity.
 """
@@ -240,12 +240,41 @@ def inventory_diagnostic(exc,controller):
     bounded={k:v for k,v in counts.items() if k in INVENTORY_COUNTS and type(v) is int and 0<=v<=50000}
     return {"phase":phase,"reason":reason,"exception":kind,"counts":bounded}
 
+def authorized_auto_event(env):
+    """Permit only the existing main workflow's explicitly requested immediate run."""
+    event=env.get("GITHUB_EVENT_NAME")
+    if event=="schedule":
+        return True  # existing scheduled path unchanged
+    if event not in ("workflow_dispatch","push"):
+        return False
+    if env.get("GITHUB_WORKFLOW_REF")!="hans1177/jaewoon-games/.github/workflows/sea-ledger-build.yml@refs/heads/main":
+        return False
+    try:
+        path=Path(env["GITHUB_EVENT_PATH"])
+        if not path.is_file() or path.stat().st_size>2*1024*1024:
+            return False
+        doc=json.loads(path.read_text(encoding="utf-8"))
+        repo=doc.get("repository",{})
+        if repo.get("full_name")!="hans1177/jaewoon-games" or repo.get("private") is not False:
+            return False
+        if event=="workflow_dispatch":
+            inputs=doc.get("inputs",{})
+            return inputs.get("auto_artwork") in (True,"true") and inputs.get("char_design") in (False,"false",None)
+        commit=doc.get("head_commit",{})
+        message=commit.get("message","")
+        return (doc.get("ref")=="refs/heads/main" and commit.get("id")==env.get("GITHUB_SHA")
+                and bool(re.fullmatch(r"[0-9a-f]{40}",env.get("GITHUB_SHA","")))
+                and "[vibe-artwork-now]" in message)
+    except (OSError,KeyError,TypeError,ValueError,AttributeError):
+        return False
+
+
 class Controller:
     def __init__(self,out):
         self.out=out
         self.inventory_phase="runner_context"
         self.inventory_counts={}
-        if (os.environ.get("VIBE_AUTO")!="1" or os.environ.get("GITHUB_EVENT_NAME")!="schedule"
+        if (os.environ.get("VIBE_AUTO")!="1" or not authorized_auto_event(os.environ)
             or os.environ.get("GITHUB_REF")!="refs/heads/main" or os.environ.get("ART_CFG")!="creature_art.json"
             or os.environ.get("CHAR_SHARDS")!="1" or os.environ.get("CHAR_SHARD")!="0"):
             raise ValueError("existing single scheduled creator only")
