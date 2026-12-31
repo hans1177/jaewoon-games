@@ -81,11 +81,6 @@ var _observe_watch := 0.0
 var _observed: Array = []
 var msg := ""
 var msg_t := 0.0
-var net_result: PanelContainer
-var net_result_shield: ColorRect
-var _net_result_final := false
-var _net_pad_was_visible := false
-var _net_coach_was_processing := false
 var shown := 0
 var missed_hauls := 0
 var spear_missed_hauls := 0
@@ -143,14 +138,12 @@ func open(r: Dictionary, start_spear := false) -> void:
 	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
 	_net_dial_update()
 	pad.down.connect(func(id):
-		if is_instance_valid(net_result): return
 		if _observe_mode:
 			if id == "act": _observe_select(ptr)
 			elif id == "swap": _observe_cancel()
 			return
 		if id == "swap":
 			if phase == "aim":
-				_clear_net_result()
 				spear = not spear
 				if spear:
 					ptr = size * Vector2(0.5, 0.52)
@@ -193,7 +186,7 @@ func open(r: Dictionary, start_spear := false) -> void:
 
 ## 한 수 배우기: 떼 위에 던지기 → 가라앉기 기다리기 → 눈금 맞춰 당기기
 func _teach() -> void:
-	if phase == "deck" or is_instance_valid(net_result) or coach.active(): return
+	if phase == "deck" or coach.active(): return
 	if spear:
 		_say(L.t("FT_SPEAR_HINT"))
 		return
@@ -504,12 +497,10 @@ func _splash(at: Vector3, big: float) -> void:
 ## Player watches a projected live school. A temporary exact GLB visualization follows
 ## its existing marker; it is never a new catchable creature, school or spawn.
 func _observe_toggle() -> void:
-	if is_instance_valid(net_result): return
 	if _observe_mode:
 		_observe_cancel()
 		return
 	if phase != "aim" or coach.active() or not FishObservation.valid_session(run, _observe_day, maxf(0.0, float(run.duration) - left)) or left <= 0.0: return
-	_clear_net_result()
 	_stop_chase()
 	_observe_mode = true
 	pulling = false
@@ -591,7 +582,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _throw() -> void:
-	if _observe_mode or is_instance_valid(net_result): return
+	if _observe_mode: return
 	if spear and spear_blend < 0.75:
 		_say(L.t("FT_FP_AIM"))
 		return
@@ -608,7 +599,6 @@ func _throw() -> void:
 	if flat.length() > 34.0:
 		p = from + flat.normalized() * 34.0
 	p.y = _water(p.x, p.z)
-	_clear_net_result()
 	_stop_chase()
 	if spear:   # 손가락은 굵고 물고기는 빠르다: 가까운 고기의 앞쪽으로 겨눔을 당겨 준다(오너 2026-12-28 01:12 "작살 안 되고")
 		var near: Node3D = null
@@ -772,14 +762,12 @@ func _land() -> void:
 			if d < 11.0:
 				s.fear = 1.0
 	if bd > 5.6:
-		_say(L.t("FV_MISS"))
 		cur = {}
 	else:
 		cur = best
 		cur.done = true
 		cur.fear = 0.0
 		quality = 1.0 if bd < 2.5 else 0.5
-		_say(L.t("FV_PERFECT" if quality == 1.0 else "FV_EDGE"))
 		for f in cur.fish:
 			(f[0] as Node3D).queue_free()
 		cur.fish = []
@@ -858,25 +846,26 @@ func _haul(d: float) -> void:
 	if dart:
 		dart.visible = false
 		line.visible = false
+	# 회수 결과는 짧게 알리고 다음 투망을 바로 받는다.
 	phase = "aim"
+	pulling = false
+	pad.let_go()
+	pad.glow = ""
+	_stop_chase()
+	_say(L.t("FV_NET_FAIL" if empty else "FV_NET_SUCCESS"))
+	msg_t = 1.1
 	if empty:
 		missed_hauls += 1
 		if spear: spear_missed_hauls += 1
-		_show_net_result("miss", "", 0, "")
 		return
-	var partial_reason := ""
 	if quality == 1.0 and good_t / haul_t < 0.55:
 		quality = 0.5
 		tension_hauls += 1
-		partial_reason = "FV_NET_LOOSE"
-		if spear: _say(L.t("FV_TORN"))
 	elif quality < 1.0:
 		edge_hauls += 1
-		partial_reason = "FV_HARPOON_EDGE" if spear else "FV_NET_EDGE"
 	hauls.append({"i": int(cur.i), "q": quality})
 	var landed := maxi(1, int(floor(int(cur.n) * quality + 0.5)))
 	shown += landed
-	_show_net_result("full" if quality == 1.0 else "partial", str(cur.kind), landed, partial_reason)
 	# Only a genuinely recorded net haul, and let the existing final deck reveal stand alone.
 	if not spear and hauls.size() < schools.size():
 		var fx_settings := L._load_settings()
@@ -889,8 +878,6 @@ func _haul(d: float) -> void:
 		if not s.live:
 			_enter(s)
 			break
-	# The last real haul must be acknowledged just like every earlier haul.
-	# The existing single settlement is invoked only from the result action.
 
 func _zone() -> float:
 	return 0.5 + 0.16 * sin(t * 1.1)
@@ -905,9 +892,6 @@ func _net_dial_update() -> void:
 
 
 func _process(d: float) -> void:
-	# This is a reading pause, not gameplay time. No timer, catch, or progress
-	# advances while the result is waiting for an explicit decision.
-	if is_instance_valid(net_result): return
 	d = minf(d, 0.05)
 	t += d
 	msg_t -= d
@@ -925,7 +909,7 @@ func _process(d: float) -> void:
 	pad.keys[1].icon = "throw" if spear else "harpoon"
 	if phase == "aim" and not coach.active() and not _observe_mode:   # 큰 물고기가 오면 작살 단추가 빛난다(오너 22:35 "작살은?")
 		var big: bool = schools.any(func(q): return q.live and not q.done and float(way(str(q.kind))[0]) >= 1.1)
-		if big and not spear and not told_big:
+		if big and not spear and not told_big and msg_t <= 0.0:
 			told_big = true
 			_say(L.t("FT_BIG"))
 		pad.glow = "swap" if big and not spear else ""
@@ -953,65 +937,15 @@ func _process(d: float) -> void:
 	elif phase == "haul":
 		if not spear: net.phase = "haul"
 		_haul(d)
-	if is_instance_valid(net_result): return
-	if left <= 0.0 and phase == "aim":
+	if phase == "aim" and (left <= 0.0 or hauls.size() >= schools.size()):
 		_finish()
+		return
 	_net_dial_update()
 	hud.queue_redraw()
 
 
-# The actual _haul completion is the only source of this result. A
-# recovered school is pending final settlement, not yet cargo or a reward.
-func _show_net_result(status: String, kind: String, count_: int, reason: String) -> void:
-	_clear_net_result()
-	_net_result_final = left <= 0.0 or hauls.size() >= schools.size()
-	pulling = false
-	_stop_chase()
-	_net_pad_was_visible = is_instance_valid(pad) and pad.visible
-	if is_instance_valid(pad):
-		pad.let_go()
-		pad.hide()
-	_net_coach_was_processing = is_instance_valid(coach) and coach.is_processing()
-	if is_instance_valid(coach): coach.set_process(false)
-	net_result_shield = ColorRect.new()
-	net_result_shield.name = "NetHaulResultShield"
-	net_result_shield.color = Color(0.02, 0.035, 0.05, 0.55)
-	net_result_shield.mouse_filter = Control.MOUSE_FILTER_STOP
-	net_result_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(net_result_shield)
-	net_result = NetFeedback.new()
-	add_child(net_result)
-	net_result.present(status, kind, count_, reason, bool(run.get("lesson", false)), size, spear, _net_result_final)
-	net_result.continued.connect(func(): _ack_net_result(false))
-	net_result.finish_requested.connect(func(): _ack_net_result(true))
-	msg_t = 0.0
-
-func _ack_net_result(end_fishing: bool) -> void:
-	if not is_instance_valid(net_result): return
-	var finish_now := end_fishing or _net_result_final
-	_clear_net_result()
-	if finish_now: _finish()
-
-func _clear_net_result() -> void:
-	if not is_instance_valid(net_result): return
-	net_result.hide()
-	net_result.queue_free()
-	net_result = null
-	if is_instance_valid(net_result_shield):
-		net_result_shield.hide()
-		net_result_shield.queue_free()
-	net_result_shield = null
-	_net_result_final = false
-	pulling = false
-	if is_instance_valid(pad):
-		pad.let_go()
-		if phase != "deck": pad.visible = _net_pad_was_visible
-	if is_instance_valid(coach): coach.set_process(_net_coach_was_processing and phase != "deck")
-
 func go_back() -> void:
-	if is_instance_valid(net_result):
-		_ack_net_result(false)
-	elif phase != "deck":
+	if phase != "deck":
 		_finish()
 
 
@@ -1037,7 +971,7 @@ func _draw_hud() -> void:
 		for i in 4: hud.draw_line(ptr + Vector2.from_angle(i * PI * 0.5) * 8, ptr + Vector2.from_angle(i * PI * 0.5) * 20, Color(1, 0.90, 0.60, 0.9), 2.0, true)
 		_text(L.t("FT_FP_AIM_MOUSE" if pad.dev == "mouse" else ("FT_FP_AIM_PAD" if pad.dev == "pad" else "FT_FP_AIM")), Vector2(s.x * 0.5, s.y * 0.15), 13 if nar else 18, Color(1, 0.94, 0.82), true)
 		var chase_line := L.t("FV_HARPOON_SEARCH") if chase_target.is_empty() else L.t("FV_HARPOON_CHASE", {"name": NetFeedback.species(str(chase_target.kind)), "speed": "%.1f" % (main.ship_speed * 1.94)})
-		if msg_t <= 0.0 and not is_instance_valid(net_result): _text(chase_line, Vector2(s.x * 0.5, s.y * 0.23), 15 if nar else 21, Color(0.94, 0.91, 0.62), true)
+		if msg_t <= 0.0: _text(chase_line, Vector2(s.x * 0.5, s.y * 0.23), 15 if nar else 21, Color(0.94, 0.91, 0.62), true)
 	elif phase == "aim":   # 떨어질 자리
 		var pulse := 1.0 + 0.06 * sin(t * 5.0)
 		hud.draw_set_transform(ptr, 0.0, Vector2(1.0, 0.45))
@@ -1095,7 +1029,7 @@ func _draw_hud() -> void:
 	_text(L.t("FT_FP_FIGHT" if spear and phase == "haul" and not cur.is_empty() else ("FO_OBSERVE" if _observe_mode else ("FT_SPEAR" if spear else "FT_NET"))), Vector2(s.x * 0.5, s.y * 0.10), ts + 2, Color(1, 0.86, 0.5), true)
 	_text("%d" % ceili(maxf(0, left)), Vector2(16, 34), ts + 8, Color(1, 0.86, 0.5) if left > 10 else Color(1, 0.45, 0.35))
 	_text(L.t("FV_COUNT", {"n": shown, "h": hauls.size(), "all": schools.size()}), Vector2(16, 34 + ts + 8), ts - 4, Color(1, 0.95, 0.85))
-	if msg_t > 0.0 and not is_instance_valid(net_result):
+	if msg_t > 0.0:
 		_text(msg, Vector2(s.x * 0.5, s.y * 0.2), ts + 10, Color(1, 0.90, 0.62, clampf(msg_t * 2.0, 0, 1)), true)
 
 
@@ -1108,9 +1042,6 @@ func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
-	if is_instance_valid(net_result):
-		accept_event()
-		return
 	if _observe_mode:
 		if e is InputEventMouseMotion or e is InputEventScreenDrag: ptr = e.position
 		elif e is InputEventScreenTouch and e.pressed:
@@ -1138,7 +1069,7 @@ func _gui_input(e: InputEvent) -> void:
 
 # ---------- 끝: 갑판에 쏟아붓기 ----------
 func _finish() -> void:
-	if phase == "deck" or is_instance_valid(net_result):
+	if phase == "deck":
 		return
 	var unfinished := phase in ["fly", "dart", "haul"]
 	_stop_chase()
@@ -1198,7 +1129,6 @@ func _finish() -> void:
 	out["display_success"] = not out.goods.is_empty()
 	var result_title := L.t("FV_NET_PRACTICE_END") if lesson else (L.t("FV_NET_STORED", {"n": loaded}) if out.display_success else L.t("FV_NET_NOT_STORED"))
 	var end := func():
-		_clear_net_result()
 		stage.queue_free()
 		main.cine("")
 		load("res://scripts/catch_result.gd").show_on(self, result_title, reasons, out, func(): finished.emit(out); queue_free(), stars)
