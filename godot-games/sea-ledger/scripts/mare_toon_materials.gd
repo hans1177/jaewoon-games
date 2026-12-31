@@ -152,14 +152,19 @@ func _paint_variant(source: BaseMaterial3D, profile: String, params: Array) -> S
 	styled.set_shader_parameter("paint_strength", 0.78 if profile == "animal" else 0.72)
 	return styled
 
-func _variant(source: BaseMaterial3D, profile: String) -> Material:
-	var id := str(source.get_instance_id()) + ":" + profile
+func _variant(source: BaseMaterial3D, profile: String, allow_paint := true) -> Material:
+	# ShipPaint and Human can subsequently reskin those asset families and
+	# still need a BaseMaterial3D. The original custom ship/character shaders
+	# already implement the corresponding cartoon style. An existing override
+	# may also belong to a game system that mutates BaseMaterial properties.
+	var paint := allow_paint and profile not in ["ship", "people"] and _paintable(source)
+	var id := str(source.get_instance_id()) + ":" + profile + (":paint" if paint else ":base")
 	var params: Array = STYLE_PROFILE.get(profile, STYLE_PROFILE.default)
 	if variants.has(id):
 		var entry: Dictionary = variants[id]
 		if entry.source.get_ref() == source: return entry.style
 		variants.erase(id)
-	if _paintable(source):
+	if paint:
 		var painted := _paint_variant(source, profile, params)
 		_remember(id, source, painted)
 		return painted
@@ -195,7 +200,7 @@ func _apply(node: MeshInstance3D) -> void:
 	if node.material_override != null:
 		var original := node.material_override
 		if not _eligible(original): return
-		var styled := _variant(original as BaseMaterial3D, profile)
+		var styled := _variant(original as BaseMaterial3D, profile, false)
 		row["override_original"] = original
 		row["override_style"] = styled
 		node.material_override = styled
@@ -204,7 +209,7 @@ func _apply(node: MeshInstance3D) -> void:
 			var old := node.get_surface_override_material(idx)
 			var original := old if old != null else node.mesh.surface_get_material(idx)
 			if not _eligible(original): continue
-			var styled := _variant(original as BaseMaterial3D, profile)
+			var styled := _variant(original as BaseMaterial3D, profile, old == null)
 			row["surfaces"].append({"index": idx, "original": old, "style": styled})
 			node.set_surface_override_material(idx, styled)
 		if row["surfaces"].is_empty(): return
