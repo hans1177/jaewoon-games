@@ -223,7 +223,7 @@ func _process(d: float) -> void:
 				_refresh()
 
 func _refresh() -> void:
-	summary.text = "%s %s · %s %s · %s %s" % [word("observe"),"✓" if observed else "—",word("collect"),"✓" if collected else "—",word("catch"),"✓" if caught else "—"]
+	summary.text = "%s %s · %s %s · %s %s" % [word("observe"),"1/1" if observed else "0/1",word("collect"),"1/1" if collected else "0/1",word("catch"),"1/1" if caught else "0/1"]
 
 func _action(id: String) -> void:
 	if not open_session or GameState.day != started_day or GameState.port_id != PORT or elapsed >= LIMIT: return
