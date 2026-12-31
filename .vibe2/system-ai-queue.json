@@ -315586,7 +315586,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -315615,7 +315615,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -315634,7 +315634,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -319069,7 +319069,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-31T00:12:07.713Z"
+      "updatedAt": "2026-12-31T00:22:09.989Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -461889,44 +461902,47 @@
       "impactComponents": null,
       "createdAt": "2026-12-30T23:49:31.557Z",
       "updatedAt": "2026-12-30T23:49:31.557Z"
+    },
+    {
+      "id": "sys-qa-source-sync-983d9a645f96e3aca9797d71",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/card_art_stage.py",
+        "godot-games/sea-ledger/tools/char_design.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9e6b9bf31d253dcbdfba06fc2236ac380d6ac766",
+        "qa-auto-source-head:07c700eb3d40f5cf173b74eddd0bff6df903b1dc",
+        "qa-auto-source-blob:f0d76f37c726fee6b126e2f3c929f0bdf8bad761:godot-games/sea-ledger/tools/card_art_stage.py",
+        "qa-auto-source-blob:a51d31ff20f501bc52e12d67a64b4cf18425b200:godot-games/sea-ledger/tools/char_design.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51471032675",
-      "head": "10b09439b353aaaf44a311b8038fb99f1bb99778",
-      "createdAt": "2026-12-24T00:14:16.000Z"
-    },
-    {
-      "runId": "51471136066",
-      "head": "9fe994424f7c8f93d3820cf5f0406c94897afe42",
-      "createdAt": "2026-12-24T00:14:55.000Z"
-    },
-    {
-      "runId": "51471179696",
-      "head": "7a21c700e1695422370efc0ce5b3aafab6a1ebfe",
-      "createdAt": "2026-12-24T00:15:11.000Z"
-    },
-    {
-      "runId": "51471216282",
-      "head": "597449b18d5621f9b3126217dc51a4038b146d81",
-      "createdAt": "2026-12-24T00:15:23.000Z"
-    },
-    {
-      "runId": "51471768506",
-      "head": "92e0512a4810d03706f5cd1c9f19700593e256f7",
-      "createdAt": "2026-12-24T00:18:52.000Z"
-    },
-    {
-      "runId": "51471938562",
-      "head": "81922739176f60a150d91bb682deed407fe05458",
-      "createdAt": "2026-12-24T00:19:59.000Z"
-    },
-    {
-      "runId": "51471971546",
-      "head": "a6e0b6460260c146cd435dc756f4678d54bf7c1e",
-      "createdAt": "2026-12-24T00:20:10.000Z"
-    },
     {
       "runId": "51472536011",
       "head": "f02477d5ba1d3da682aae5227e54680b38f348bf",
@@ -464933,6 +464949,11 @@
       "createdAt": "2026-12-30T05:03:06.000Z"
     },
     {
+      "runId": "52684420887",
+      "head": "39c6d68ae7627336246c088c45af5f804a6e6d2b",
+      "createdAt": "2026-12-30T05:09:14.000Z"
+    },
+    {
       "runId": "52684607752",
       "head": "d9b9d01c4cf86cb56c346c9d4ff38384befea576",
       "createdAt": "2026-12-30T05:10:36.000Z"
@@ -464966,6 +464987,11 @@
       "runId": "52686749120",
       "head": "9e6b9bf31d253dcbdfba06fc2236ac380d6ac766",
       "createdAt": "2026-12-30T05:26:38.000Z"
+    },
+    {
+      "runId": "52686789770",
+      "head": "07c700eb3d40f5cf173b74eddd0bff6df903b1dc",
+      "createdAt": "2026-12-30T05:26:57.000Z"
     },
     {
       "runId": "52686948030",
