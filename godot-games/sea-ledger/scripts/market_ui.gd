@@ -8,6 +8,7 @@ const Knowledge = preload("res://scripts/knowledge.gd")
 
 signal closed
 signal captain_look
+signal harbor_growth(pid: String, before: int, after: int)
 var wardrobe_router: Control
 var wardrobe_docked: Callable
 var quay_offer:Callable
@@ -766,6 +767,17 @@ func _wardrobe_port_state() -> Dictionary:
 	return {"known_port": not GameState.port(port_id).is_empty(), "current_port": GameState.port_id,
 		"harbor_level": GameState.harbor_level(port_id), "starter_port": GameState.start_port(GameState.nation_id)}
 
+# The normal investment remains the only transaction. Notify the world only
+# after the authoritative level has actually crossed a threshold.
+func _invest_harbor(amount: int) -> Array:
+	var pid := GameState.port_id
+	var before := GameState.harbor_level(pid)
+	var result := GameState.invest(amount)
+	var after := GameState.harbor_level(pid)
+	if pid == port_id and after > before:
+		harbor_growth.emit(pid, before, after)
+	return result
+
 func _port_tab() -> void:
 	var GS = GameState
 	_card(L.t("SUB_FACILITIES"), L.t("FAC_ADMIN_HELP"), [_nav_btn("facilities", "SUB_FACILITIES")], UISkin.icon("port"))
@@ -777,7 +789,7 @@ func _port_tab() -> void:
 	var inv_btns: Array = []
 	for amt in hi.get("OPTIONS", []):
 		var a := int(amt)
-		inv_btns.append(_btn(_commas(a), "gold", GS.coins >= a, func(): return GS.invest(a), 96))
+		inv_btns.append(_btn(_commas(a), "gold", GS.coins >= a, func(): return _invest_harbor(a), 96))
 	_card(L.t("CARD_INVEST") + " · " + L.t("HARBOR_LV_%d" % lv), L.t("INV_STATUS", {"name": L.t("HARBOR_LV_%d" % lv), "inv": _commas(int(GS.harbor.get(port_id, 0))), "next": L.t("INV_MAXED") if nx < 0 else _commas(nx), "sell": "%.0f" % (float(hi.SELL_BONUS[lv - 1]) * 100.0), "disc": "%.0f" % (float(hi.COST_DISCOUNT[lv - 1]) * 100.0)}), inv_btns)
 	# 치안
 	var ov: float = GS.order_current(port_id)
