@@ -2188,6 +2188,9 @@ func _hud_info(k: String) -> void:
 
 
 func _shot_ui(what: String) -> void:
+	if what == "asset_catalog":
+		await _shot_asset_catalog()
+		return
 	if what=="wardrobe":
 		_shot_wardrobe()
 		return
@@ -3058,6 +3061,78 @@ func _shot_ui(what: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(shot_path)
 	get_tree().quit()
+
+# Existing optional CI screenshot only. Never grant a discovery or activate
+# a review model. The panel resolves the exact registered source as usual.
+func _shot_asset_catalog() -> void:
+	if not GameState.no_save or DisplayServer.get_name() == "headless" or shot_path.is_empty():
+		print("ASSET_CATALOG_CAPTURE_NOT_READY test_mode_or_display")
+		get_tree().quit(3)
+		return
+	set_physics_process(false)
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var catalog = load("res://scripts/asset_review.gd").new()
+	layer.add_child(catalog)
+	catalog.setup(1.0)
+	await get_tree().process_frame
+	catalog._filter("zoo_parrot")
+	var at := -1
+	for i in catalog.matches.size():
+		if catalog.matches[i].id == "zoo_parrot": at = i
+	if at < 0:
+		print("ASSET_CATALOG_CAPTURE_NOT_READY registered_model_missing")
+		get_tree().quit(3)
+		return
+	catalog._open_match(at)
+	await get_tree().process_frame
+	if catalog.selected_id != "zoo_parrot" or not is_instance_valid(catalog.view) or catalog.sequence.is_empty():
+		print("ASSET_CATALOG_CAPTURE_NOT_READY actual_model_or_motion_missing")
+		get_tree().quit(3)
+		return
+	# Inspect only actual imported motion. Keep the catalog's real clip
+	# sequence; stop at the verified flight clip and hold its sampled pose.
+	catalog.set_process(false)
+	catalog.view.set_process(false)
+	var target := -1
+	for i in catalog.sequence.size():
+		if str(catalog.sequence[i].clip).get_file() == "Fly_Flap": target = i
+	if target < 0:
+		print("ASSET_CATALOG_CAPTURE_NOT_READY flight_clip_missing")
+		get_tree().quit(3)
+		return
+	for i in catalog.sequence.size():
+		if catalog.clip_index == target: break
+		catalog._next_clip()
+	var entry: Dictionary = catalog.sequence[catalog.clip_index]
+	var player: AnimationPlayer = entry.player
+	var length := float(entry.length)
+	if length <= 0.0 or not is_instance_valid(player):
+		print("ASSET_CATALOG_CAPTURE_NOT_READY invalid_motion")
+		get_tree().quit(3)
+		return
+	# First the normal catalog, then the enlarged view in a different
+	# authored flight pose, both in this same optional capture invocation.
+	for i in 2:
+		if i == 1:
+			catalog._toggle_enlarged()
+			await get_tree().process_frame
+		player.play(entry.clip)
+		var t := length * (0.22 if i == 0 else 0.69)
+		player.seek(t, true)
+		player.pause()
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var p := shot_path if i == 0 else shot_path.get_basename() + "_enlarged.png"
+		var im := get_viewport().get_texture().get_image()
+		if im == null or im.is_empty() or im.save_png(p) != OK:
+			print("ASSET_CATALOG_CAPTURE_NOT_READY image_write")
+			get_tree().quit(3)
+			return
+		print("ASSET_CATALOG_CAPTURE_REAL id=zoo_parrot clip=", entry.clip, " time=", t, " enlarged=", i == 1, " size=", im.get_size())
+	get_tree().quit()
+
 
 func _wardrobe_capture_refused(reason:String)->void:
 	print("WARDROBE_CAPTURE_NOT_READY ",reason)
