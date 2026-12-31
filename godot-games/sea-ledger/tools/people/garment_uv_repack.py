@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exact existing apron UV-only repair, candidate-local. No body replacement.
+"""Exact garment UV-only repair, candidate-local. No body replacement.
 
 Repack existing index-disconnected charts with positive uniform scale per chart
-and translation only. Transfer the existing tiled leather maps by inverse UV
+and translation only. Transfer the verified fabric maps by inverse UV
 mapping. No topology/skin/morph/animation changes, commercial approval, or
 runtime material adoption. Existing procedural wear uses UV: its appearance can
 change and must remain HOLD. No xatlas seam split or new generic maker.
@@ -36,6 +36,20 @@ PROFILES={
                 "rou":"2399bc169e0262f353a25582554958d74caf0b052ee9bb2b26921da13b2da59d"},
         "sex":"f","piece":"apron","material":"linen","scale":2.0}
 }
+# Shared role profiles supply exact body, source and material digests.
+# Repack only these reviewed mesh routes and only on measured overlap.
+if __package__:
+    from . import role_fabric_profile as fabric
+else:
+    import role_fabric_profile as fabric
+REPAIR_SCALE={"f_wife":2.0,"f_caftan":1.0,"m_caftan":1.0,"m_hunter":1.0,"m_merchant":1.6,
+              "m_pirate":1.0,"m_sailor":1.0,"m_voyager":1.0}
+for name,scale in REPAIR_SCALE.items():
+    row=fabric.ROLE_PROFILES[name]
+    part,material=row["focus"].split(":")
+    PROFILES[name]={"body":row["body_sha"],"route":row["route_sha"],"ref":row["role_sha"],
+        "receipt":row["receipt_sha"],"maps":fabric.MATERIAL_SHA[material],
+        "sex":row["sex"],"piece":part,"material":material,"scale":scale}
 PATCH_SCHEMA="sea-ledger-compact-uv-patch-v1"
 
 def sha(b):return hashlib.sha256(b).hexdigest()
@@ -177,7 +191,7 @@ def run(body,route,ref,receipt,tex,out,role="m_cooper",compact=False):
     pos,_=accessor(attrs["POSITION"]);uv,start=accessor(ai);tr=accessor(p["indices"])[0].reshape(-1,3).astype(int)
     e=np.concatenate([tr[:,[0,1]],tr[:,[1,2]],tr[:,[2,0]]])
     k,label=connected_components(csr_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(pos),len(pos))),directed=False)
-    if not 2<=k<=8 or np.any(label[tr]!=label[tr[:,0]][:,None]):raise ValueError("unsupported chart connectivity")
+    if not 2<=k<=32 or np.any(label[tr]!=label[tr[:,0]][:,None]):raise ValueError("unsupported chart connectivity")
     baseline=raster(pos,norm_uv(uv),tr)
     if baseline["conflict"]<=0:raise ValueError("no measured repair needed")
     charts=[]
@@ -222,9 +236,20 @@ def run(body,route,ref,receipt,tex,out,role="m_cooper",compact=False):
         (out/"uv_patch.json").write_text(json.dumps(patch_doc,sort_keys=True,separators=(",",":"))+"\n")
     else:
         (out/("human_"+role+"_uv_candidate.glb")).write_bytes(candidate)
+    metrics=None
+    if role in REPAIR_SCALE:
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
+            row=fabric.ROLE_PROFILES[role]
+            inputs=Path(tmp)/"tex"
+            metrics=fabric.role_inputs(ref,tex.parent,inputs,row["patches"],row["holdout"],mat)
+            images={q:(inputs/("fab_"+mat+"_"+q+".jpg")).read_bytes() for q in maps}
+    else:
+        images={q:(tex/("fab_"+mat+"_"+q+".jpg")).read_bytes() for q in maps}
+    import io
     files=[]
     for q in maps:
-        im=np.asarray(Image.open(tex/("fab_"+mat+"_"+q+".jpg")).convert("RGB"),dtype=np.float32)/255
+        im=np.asarray(Image.open(io.BytesIO(images[q])).convert("RGB"),dtype=np.float32)/255
         height,width=im.shape[:2];u=(transfer[:,:,0]*scale%1)*(width-1);v0=(transfer[:,:,1]*scale%1)*(height-1)
         output=np.stack([map_coordinates(im[:,:,i],[v0,u],order=1,mode="wrap") for i in range(3)],-1)
         output[~filled]=[.5,.5,1] if q=="nor" else [.5,.5,.5]
@@ -240,6 +265,9 @@ def run(body,route,ref,receipt,tex,out,role="m_cooper",compact=False):
         "baseline":baseline,"candidate":after,"charts":chart_rows,"atlas_transform":[0,0,1,1],
         "files":files,"native_render_verified":False,"visual_approval":False,"production_activation":False,
         "limitations":"Transferred existing tiled "+mat+" textures; not a new role-source material or full garment. Existing procedural wear depends on UV, resolution and appearance may differ."}
+    if metrics:
+        data.update(role_material_metrics=metrics,source_role_context_only=False,
+                    limitations="Role fabric on repacked charts only. Native appearance review pending.")
     if compact:
         pp=out/"uv_patch.json"
         data["compact_patch"]={"file":pp.name,"sha256":sha(pp.read_bytes()),"bytes":pp.stat().st_size,"raw_uv_bytes":end-start}

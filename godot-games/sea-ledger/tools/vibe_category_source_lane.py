@@ -181,15 +181,18 @@ def role_valid(identity,record):
     except (ValueError,TypeError,KeyError):return False
 
 def compact_uv_valid(identity,record):
+    from vibe_uv_repack_stage import PIECES
+    name=identity.get("role")
+    if name not in PIECES:return False
     try:
         if (record.get("schema")!=UV_SCHEMA or record.get("kind")!="compact_role_uv" or record.get("status") not in ("REVIEW_HOLD","HOLD")
-            or record.get("stage_only") is not True or identity.get("role")!="f_fishwife" or identity.get("piece")!="apron"
+            or record.get("stage_only") is not True or identity.get("piece")!=PIECES[name]
             or any(record.get(k)!=identity.get(k) for k in UV_FIELDS) or any(record.get(k) is not False for k in ("native_render_verified","visual_approval","production_activation"))):return False
         maps=record["maps"];files=record["artifacts"]
         if record["status"]=="HOLD":
             return (maps==[] and len(files)==1 and files[0]["kind"]=="job_receipt" and files[0]["sha256"]==record["job_receipt_sha256"]
                 and type(record.get("producer_exit")) is int and record["producer_exit"]!=0 and lane.manifest_valid({**record,"candidate_sha256s":[]}))
-        expected={"role_uv/uv_patch.json":"uv_patch",**{"role_uv/bake_apron_f_"+q+".jpg":"material_map" for q in ("dif","nor","rou")}}
+        expected={"role_uv/uv_patch.json":"uv_patch",**{"role_uv/bake_"+PIECES[name]+"_"+name[0]+"_"+q+".jpg":"material_map" for q in ("dif","nor","rou")}}
         if len(maps)!=4 or {m["candidate"]:m["artifact_kind"] for m in maps}!=expected:return False
         if any(type(m["bytes"]) is not int or not 0<m["bytes"]<=(65536 if m["artifact_kind"]=="uv_patch" else 2*1024*1024) for m in maps):return False
         if sum(m["bytes"] for m in maps)>2*1024*1024:return False
@@ -227,10 +230,10 @@ _ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d
 _ROLE_RETAINED_ROUTE_MOTION="012baa8af2b77c454ed69cc9bda1696aa74bedf5d21564f10d9acfdca8899ad1"
 _ROLE_RETAINED_CORE_BLOBS={
     "tools/vibe_role_outfit_stage.py":"6d052bec1708210094fc35716a868b3cb9ada013",
-    "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
+    "tools/vibe_uv_repack_stage.py":"85a9bd394e788577f1b83f6bda0e0e5c054ee2cc",
     "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
     "tools/people/role_fabric_profile.py":"ae3f9d363ef99c2af6877c751016346feb5d1d18",
-    "tools/people/garment_uv_repack.py":"06fcbdd72310f042b81ccbd5d17754c5457988b3",
+    "tools/people/garment_uv_repack.py":"850e833f8739557d7c0d2196012270aa55d1b3c0",
     "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
 }
 
@@ -284,6 +287,9 @@ def retained_role_identity(job,commit):
             "tools/vibe_role_outfit_stage.py":"e9e36d97bf79206515e81e603ad78a4e428ce34353169c2f597fecffb92df341",
             "tools/people/role_fabric_profile.py":"d696d5a459bd45dce6030a3a030b70b40ebec623136d98c3a681f4bcbc905f88",
         })
+    else:
+        old.update({"tools/vibe_uv_repack_stage.py":"d87582d2aaa0187eefea529d763e49769a07dc067ee1f18d7ca97c51ebb14a49",
+                    "tools/people/garment_uv_repack.py":"cc1c68f609f43aae6a8ef6f81e5756d2dc2e3272c9b7f8a7720a79894bb8779a"})
     scope={"role":name,"source_files":old}
     if kind==role.KIND:scope.update(parts=parts,focus=row["focus"])
     identity={"role":name,"sex":sex,"runtime_path":"res://"+body,"runtime_sha256":inputs[body],
