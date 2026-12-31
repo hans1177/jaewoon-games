@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone exact compact female apron repair adapter. Review-only, no GLB
+"""Standalone exact compact garment repair adapter. Review-only, no GLB
 stored in the category bundle, no change to generic/role outfit material paths.
 """
 import ast
@@ -12,6 +12,8 @@ import vibe_outfit_stage as outfit
 GAME=native.GAME
 KIND="compact_role_uv"
 ROLE="f_fishwife"
+PIECES={"f_fishwife":"apron","f_wife":"apron","f_caftan":"sash","m_caftan":"sash",
+        "m_hunter":"jerkin_trim","m_merchant":"coat_trim","m_pirate":"sash","m_sailor":"sash","m_voyager":"jerkin_trim"}
 ME="tools/vibe_uv_repack_stage.py"
 PRODUCER="tools/people/garment_uv_repack.py"
 ROUTE=outfit.ROUTE
@@ -40,12 +42,26 @@ def _profile():
 
 
 def discover(source_commit):
-    job={"schema":native.SCHEMA,"platform":"godot","kind":KIND,"species":"human","role":ROLE}
-    try:return [{"job":job,"identity":identity(job,source_commit),"status":"QUEUED_ATTEMPT_ONLY"}]
-    except (ValueError,KeyError,TypeError,OSError) as e:return [{"job":job,"status":"HOLD_ROLE_SOURCE","reason":str(e)[:240]}]
+    rows=[]
+    for name in PIECES:
+        job={"schema":native.SCHEMA,"platform":"godot","kind":KIND,"species":"human","role":name}
+        try:rows.append({"job":job,"identity":identity(job,source_commit),"status":"QUEUED_ATTEMPT_ONLY"})
+        except (ValueError,KeyError,TypeError,OSError) as e:rows.append({"job":job,"status":"HOLD_ROLE_SOURCE","reason":str(e)[:240]})
+    return rows
 
 
 def identity(job,source_commit):
+    name=job.get("role")
+    if name in PIECES and name!=ROLE:
+        import vibe_role_outfit_stage as role
+        if job.get("kind")!=KIND:raise ValueError("unexpected UV job")
+        key=role.identity({**job,"kind":role.KIND},source_commit)
+        if key["parts"]!=[PIECES[name]]:raise ValueError("role part changed")
+        core={ME,PRODUCER}
+        inputs={**key["source_files"],**outfit._committed_sources(source_commit,core,core)}
+        scope={"role":name,"source_files":inputs}
+        return {**key,"source_files":inputs,"piece":PIECES[name],"material_source_sha256":key["generic_map_hashes"],
+                "slot_scope_sha256":hashlib.sha256(json.dumps(scope,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
     if job!={"schema":native.SCHEMA,"platform":"godot","kind":KIND,"species":"human","role":ROLE}:
         raise ValueError("exact compact role job required")
     core={ME,PRODUCER,ROUTE,"tools/vibe_outfit_stage.py"}
@@ -75,11 +91,20 @@ def identity(job,source_commit):
 def _outputs(stage,report,d):
     from PIL import Image
     from people import garment_uv_repack as uv
+    name=report["role"];piece=PIECES[name];profile=uv.PROFILES[name]
+    if name!=ROLE:
+        m=d["role_material_metrics"];mat=profile["material"]
+        old,new,target=(m[k] for k in (f"generic_{mat}_highpass_contrast",f"derived_{mat}_highpass_contrast","heldout_rear_highpass_contrast"))
+        if (m["generic_input_sha256"]!=report["material_source_sha256"] or not abs(new-target)<abs(old-target)
+            or set(m["derived_input_sha256"])!={"dif","nor","rou"}
+            or not all(HEX.fullmatch(v) for v in m["derived_input_sha256"].values())):
+            raise ValueError("unverified role weave")
+
     if (d.get("schema")!="sea-ledger-uv-chart-repair-v1" or d.get("status")!="REVIEW_HOLD"
-        or d.get("role")!=ROLE or d.get("piece")!="apron" or d.get("body_sha256")!=report["runtime_sha256"]
+        or d.get("role")!=name or d.get("piece")!=piece or d.get("body_sha256")!=report["runtime_sha256"]
         or d.get("source_sha256")!=report["source_reference_sha256"] or d.get("source_receipt_sha256")!=report["source_receipt_sha256"]
         or d.get("route_sha256")!=report["route_sha256"] or d.get("material_source_sha256")!=report["material_source_sha256"]
-        or any(d.get(k) is not True for k in ("all_non_uv_glb_bytes_unchanged","indices_positions_normals_skin_morph_animation_unchanged","source_role_context_only"))
+        or any(d.get(k) is not True for k in ("all_non_uv_glb_bytes_unchanged","indices_positions_normals_skin_morph_animation_unchanged")) or d.get("source_role_context_only") is not (name==ROLE)
         or any(d.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))):
         raise ValueError("compact role receipt mismatch")
     if (d["baseline"]["conflict"]<=0 or d["candidate"]["conflict"]!=0 or d["candidate"]["occupied"]<d["baseline"]["occupied"]
@@ -91,12 +116,13 @@ def _outputs(stage,report,d):
     p=native.within(stage,"role_uv/uv_patch.json")
     if native.digest(p)!=item["sha256"] or p.stat().st_size!=item["bytes"] or p.stat().st_size>65536:
         raise ValueError("compact patch bytes mismatch")
-    patch=native.read_json(p);raw=(GAME/BODY).read_bytes()
+    patch=native.read_json(p);raw=(GAME/("assets/people/human_"+name[0]+".glb")).read_bytes()
+    if patch.get("role")!=name:raise ValueError("wrong patch role")
     actual=uv.reconstruct(raw,patch)
     if uv.sha(actual)!=d["candidate_sha256"] or patch["uv_byte_range"]!=d["uv_byte_range"]:
         raise ValueError("reconstructed compact role mismatch")
     outputs=[{"candidate":"role_uv/uv_patch.json","sha256":item["sha256"],"bytes":item["bytes"],"artifact_kind":"uv_patch"}]
-    expected={"bake_apron_f_"+q+".jpg" for q in ("dif","nor","rou")}
+    expected={"bake_"+piece+"_"+name[0]+"_"+q+".jpg" for q in ("dif","nor","rou")}
     if len(d["files"])!=3 or {x["file"] for x in d["files"]}!=expected:raise ValueError("partial map triplet")
     for row in d["files"]:
         rel="role_uv/"+row["file"];f=native.within(stage,rel)
@@ -127,11 +153,20 @@ def run(job,out,report,key,timeout):
     fields=("role","piece","runtime_path","runtime_sha256","source_reference_sha256","source_receipt_sha256",
         "route_sha256","material_source_sha256","slot_scope_sha256")
     report.update({k:key[k] for k in fields},recipe_family=KIND,stage_only=True)
-    args=["--body",GAME/BODY,"--route",GAME/ROUTE,"--reference",GAME/REF,"--receipt",GAME/(REF+".receipt.json"),
-        "--tex",GAME/"assets/people/tex","--out",out/"role_uv","--role",ROLE,"--compact"]
-    if native.call(GAME/PRODUCER,args,out,timeout,report)!=0:raise ValueError("compact UV producer failed; preserve original")
+    name=key["role"];ref=key.get("source_reference",REF)
+    args=["--body",GAME/("assets/people/human_"+name[0]+".glb"),"--route",GAME/ROUTE,"--reference",GAME/ref,"--receipt",GAME/(ref+".receipt.json"),
+        "--tex",GAME/"assets/people/tex","--out",out/"role_uv","--role",name,"--compact"]
+    if native.call(GAME/PRODUCER,args,out,timeout,report)!=0:
+        reason="REPACK_HOLD"
+        log=(out/"producer.log").read_text(errors="replace")[-512:]
+        for message in ("unsupported chart connectivity","intra-chart overlap; no safe repack","UV repair insufficient",
+                        "no safe unrotated chart layout","no measured repair needed","degenerate original chart",
+                        "UV view not independently replaceable","invalid physical chart"):
+            if message in log:reason=message
+        report["part_review"]=[{"piece":key["piece"],"status":reason}]
+        raise ValueError("compact UV producer failed; preserve original")
     p=native.within(out,"role_uv/uv_repair_receipt.json")
     report.update(status="REVIEW_HOLD",outputs=_outputs(out,report,native.read_json(p)),
         stage_manifest="role_uv/uv_repair_receipt.json",stage_manifest_sha256=native.digest(p),
-        reason="compact separate UV chart repair and existing linen map transfer only")
+        reason="compact separate UV chart repair and fabric map transfer only")
     manifest_records(out,report)
