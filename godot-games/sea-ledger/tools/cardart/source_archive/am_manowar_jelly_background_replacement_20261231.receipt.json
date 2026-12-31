@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_manowar_jelly",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "fee880ef015830f821ceeaa3ac56aaa964d8c544",
+  "prior_commit": "84141df5278abe6cf6fef589f7346d6eee02b124",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "b7f3f8d0dd89f09691ea9c651a073e2a6435adb2",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/am_manowar_jelly_background_reference.png",
+    "git_blob": "105a073f48a3fc2a90eb5b62db22859348ea46a7",
+    "sha256": "5fce114b96d86d989eea213da6070186efbba452bd5659bd1b2b1a8a6715ceb2",
+    "bytes": 2229624,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_manowar_jelly.webp",
+    "git_blob": "81bb3166493ffaccc1b82bd249fc61eba6b72973",
+    "sha256": "af3cfb18faea8ff0cb58ea499f4597da54625aff51fdd90005ae4dd5d13cc78d",
+    "bytes": 38704,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed representative ocean surface and underwater habitat. Recognizable colonial Portuguese man o’ war with elongated translucent blue-purple surface float, raised violet-magenta sail and delicate trailing tentacles beneath the waterline. No text, border, transparency, cutout, human or interaction. Creative naturalistic habitat illustration, not an authenticated historical photograph, exact species scan or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}
