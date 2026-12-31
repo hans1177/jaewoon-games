@@ -214,6 +214,73 @@ def role_prior(identity,assets,repo):
     except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
         return {"status":"HOLD_INVALID_ROLE_TERMINAL","reason":str(e)[:180]}
 
+# The exact reviewed concept-only Human revision changes dockhand, merchant and
+# voyager, not these farmer/fishwife source routes. This bridge is deliberately
+# retained-only: no new producer attempt, no producer pin change, no activation.
+_ROLE_RETAINED_ROUTE_OLD="39415e03b451027614459e929738d8613a67de7df67e49f03a316abb4c320db8"
+_ROLE_RETAINED_ROUTE_CONCEPT="a0dae22c9bdd12cb648299eb0b98115692715be10d98245d0d23f3c962934129"
+_ROLE_RETAINED_CORE_BLOBS={
+    "tools/vibe_role_outfit_stage.py":"09b5e589aeee1bf6b5210f4e8aa61741b848e7a7",
+    "tools/vibe_uv_repack_stage.py":"296ac4ae1bc1f4fd53e8098444c2371377e1f704",
+    "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
+    "tools/people/role_fabric_profile.py":"5e82759caba94401ad5b34b2dc9ec6d2dd173907",
+    "tools/people/garment_uv_repack.py":"06fcbdd72310f042b81ccbd5d17754c5457988b3",
+    "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
+}
+
+def retained_role_identity(job,commit):
+    """Recover the immutable historical key for exactly three retained rows.
+    Verify every scoped file against current committed bytes, all prior pins
+    and the specifically reviewed concept-only route. Never enroll a job.
+    """
+    import vibe_outfit_stage as outfit
+    import vibe_role_outfit_stage as role
+    import vibe_uv_repack_stage as uv
+    kind=job.get("kind"); name=job.get("role")
+    if job!={"schema":native.SCHEMA,"platform":"godot","kind":kind,"species":"human","role":name}:
+        return None
+    if kind==role.KIND and name in ("m_farmer","f_fishwife"):
+        core={role.ME,role.PROFILE,role.BAKER,role.ROUTE,"tools/vibe_outfit_stage.py"}
+        adapter=role
+    elif kind==uv.KIND and name=="f_fishwife":
+        core={uv.ME,uv.PRODUCER,uv.ROUTE,"tools/vibe_outfit_stage.py"}
+        adapter=uv
+    else:return None
+    # Do not parse changed or uncommitted code or use a broad route whitelist.
+    initial=outfit._committed_sources(commit,core,core)
+    if initial[adapter.ROUTE]!=_ROLE_RETAINED_ROUTE_CONCEPT:return None
+    if any(outfit._blob((native.GAME/p).read_bytes())!=_ROLE_RETAINED_CORE_BLOBS[p] for p in core if p!=adapter.ROUTE):
+        return None
+    if kind==role.KIND:
+        rows,pins=role._profiles(); row=rows[name]; sex=row["sex"]
+        body="assets/people/human_"+sex+".glb"
+        ref=role.ROLE_DIR+"/"+name+"_reference.png"
+        maps={q:"assets/people/tex/fab_wool_"+q+".jpg" for q in role.MAPS}
+        if pins["HUMAN_SHA"]!=_ROLE_RETAINED_ROUTE_OLD:return None
+        expected={body:row["body_sha"],ref:row["role_sha"],ref+".receipt.json":row["receipt_sha"],
+                  **{p:pins["GENERIC_WOOL_SHA"][q] for q,p in maps.items()}}
+        parts=sorted(row["parts"])
+    else:
+        row=uv._profile(); sex="f"; body=uv.BODY; ref=uv.REF
+        maps={q:"assets/people/tex/fab_linen_"+q+".jpg" for q in ("dif","nor","rou")}
+        if row["route"]!=_ROLE_RETAINED_ROUTE_OLD:return None
+        expected={body:row["body"],ref:row["ref"],ref+".receipt.json":row["receipt"],
+                  **{p:row["maps"][q] for q,p in maps.items()}}
+    paths=core|set(expected)
+    inputs=outfit._committed_sources(commit,paths,paths)
+    if any(inputs[p]!=v for p,v in initial.items()) or any(inputs[p]!=v for p,v in expected.items()):return None
+    # The previous full-route digest is used solely for historical lookup,
+    # not for current source validation or a new producer receipt.
+    old={**inputs,adapter.ROUTE:_ROLE_RETAINED_ROUTE_OLD}
+    scope={"role":name,"source_files":old}
+    if kind==role.KIND:scope.update(parts=parts,focus=row["focus"])
+    identity={"role":name,"sex":sex,"runtime_path":"res://"+body,"runtime_sha256":inputs[body],
+              "source_reference_sha256":inputs[ref],"source_receipt_sha256":inputs[ref+".receipt.json"],"_kind":kind,
+              "slot_scope_sha256":hashlib.sha256(json.dumps(scope,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
+    if kind==role.KIND:identity["parts"]=parts
+    else:identity.update(piece="apron",route_sha256=_ROLE_RETAINED_ROUTE_OLD,material_source_sha256=row["maps"])
+    return identity
+
 def retain_roles(out,repo,commit,goods_result):
     # The existing category lane only reaches this when trade goods have
     # no pending attempt. No GLB candidate or game registrar route here.
@@ -227,7 +294,20 @@ def retain_roles(out,repo,commit,goods_result):
     assets=lane.release_inventory(repo)
     for item in rows:
         name=item["job"]["role"];kind=item["job"]["kind"];row={"role":name,"kind":kind}
-        if item["status"]!="QUEUED_ATTEMPT_ONLY":decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
+        if item["status"]!="QUEUED_ATTEMPT_ONLY":
+            if item["status"]=="HOLD_ROLE_SOURCE" and item.get("reason") in ("unreviewed role input revision","compact role source changed"):
+                try:
+                    # Source verification only, as in the discovery step.
+                    key_secrets={k:os.environ.pop(k) for k in ("GH_TOKEN","GITHUB_TOKEN") if k in os.environ}
+                    try: retained=retained_role_identity(item["job"],commit)
+                    finally:os.environ.update(key_secrets)
+                    prior=role_prior(retained,assets,repo) if retained else None
+                    if prior:
+                        decisions.append({**row,**prior,"retained_route_revision":_ROLE_RETAINED_ROUTE_CONCEPT,"retained_only":True})
+                        continue
+                except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError):
+                    pass
+            decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
         identity={**item["identity"],"_kind":kind};prior=role_prior(identity,assets,repo)
         if prior:decisions.append({**row,**prior});continue
         if len(pending)>=2:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
