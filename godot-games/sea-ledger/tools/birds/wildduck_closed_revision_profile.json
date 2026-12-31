@@ -1,0 +1,220 @@
+{
+  "schema": "sea-ledger-wildduck-closed-revision-profile-v1",
+  "profiles": {
+    "wildduck": {
+      "runtime_species": "wildduck",
+      "label": "청둥오리",
+      "card": null,
+      "source_sha256": "49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636",
+      "source_git_blob": "d30b3964c7915865320c3aff3423130c9582640d",
+      "receipt_git_blob": "9f0cbdb1bec785e8834e72c9df48d049330ebf73",
+      "prior_candidate_sha256": "a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc",
+      "prior_registration_proof_sha256": "7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf",
+      "prior_visual_receipt_sha256": "4805368b3e1884d67978964b46fb244eebb229f6c0339a45c4559361eb994e3c",
+      "threshold": 12,
+      "image_size": [
+        1536,
+        1024
+      ],
+      "component_bounds": [
+        [
+          29,
+          169,
+          833,
+          829
+        ],
+        [
+          1046,
+          21,
+          1284,
+          462
+        ],
+        [
+          785,
+          485,
+          1521,
+          1000
+        ]
+      ],
+      "authoring_height_m": 0.55,
+      "side_origin_x": 420,
+      "front_center_x": 1164,
+      "side_core_bottom_y": 687,
+      "side_pelvis": [
+        485,
+        567
+      ],
+      "side_chest": [
+        230,
+        468
+      ],
+      "side_neck": [
+        244,
+        342
+      ],
+      "side_head": [
+        219,
+        233
+      ],
+      "side_beak_base": [
+        139,
+        264
+      ],
+      "side_beak_tip": [
+        30,
+        308
+      ],
+      "side_tail_base": [
+        632,
+        580
+      ],
+      "side_tail_tip": [
+        831,
+        535
+      ],
+      "side_wing_root": [
+        329,
+        409
+      ],
+      "side_wing_tip": [
+        751,
+        525
+      ],
+      "side_leg": [
+        [
+          446,
+          632
+        ],
+        [
+          420,
+          660
+        ],
+        [
+          470,
+          748
+        ],
+        [
+          458,
+          794
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1227,
+        "R": 1099
+      },
+      "front_toe_span_px": 94,
+      "side_forward_toe": [
+        355,
+        803
+      ],
+      "side_rear_toe": [
+        486,
+        794
+      ],
+      "leg_radii_px": [
+        15,
+        12,
+        10,
+        8
+      ],
+      "beak_curve": [
+        [
+          139,
+          264,
+          19
+        ],
+        [
+          115,
+          281,
+          14
+        ],
+        [
+          88,
+          293,
+          11
+        ],
+        [
+          58,
+          303,
+          6
+        ],
+        [
+          30,
+          308,
+          2
+        ]
+      ],
+      "beak_lateral_radii_px": [
+        19,
+        18,
+        15,
+        8,
+        2
+      ],
+      "digit_radius_px": 4,
+      "webbed_digits": 3,
+      "web_extent": 0.93,
+      "flight_flap_seconds": 0.55,
+      "side_beak_cut_y": [
+        231,
+        318
+      ],
+      "tail_thickness_m": 0.003,
+      "front_wing_root_lateral_px": 90,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1231,
+            707
+          ],
+          "box": [
+            1228,
+            683,
+            1521,
+            858
+          ],
+          "center": [
+            1367,
+            750
+          ]
+        },
+        "R": {
+          "anchor": [
+            1087,
+            707
+          ],
+          "box": [
+            785,
+            683,
+            1093,
+            858
+          ],
+          "center": [
+            943,
+            750
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1160,
+          907
+        ],
+        "box": [
+          1108,
+          903,
+          1217,
+          1000
+        ],
+        "center": [
+          1160,
+          955
+        ]
+      },
+      "forked_tail": [],
+      "source_limit": "Exact original mallard side/front closed wings, standing orange legs observed; dorsal spread and speculum observed. Shared closed source silhouette loft, source-profile broad bill and three webbed forward toes; hidden knee, projected underside and authoring scale remain game-creative inference. No physical scan/taxonomy/visual/gameplay approval. Existing failed review remains untouched. Visible lower leg remains at x470 and foot x458; concealed knee is conservatively seated forward within observed belly feathers at x420,y660 for bounded existing IK reach. No geometry outside observed standing outline inferred except hidden joints.",
+      "visual_approval": false,
+      "production_activation": false
+    }
+  }
+}

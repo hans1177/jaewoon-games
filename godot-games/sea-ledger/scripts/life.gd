@@ -187,7 +187,7 @@ static func hunt_first_wave(rolled: Array, rare: Array, port_id: String, flying_
 
 ## 모델이 있는 짐승만 나온다(assets/beasts = 원화로 만든 네발짐승, assets/animals = 그 밖). 하나도 없으면 사냥은 닫힌다.
 static func has_beast(id: String) -> bool:
-	return ResourceLoader.exists("res://assets/animals/%s.glb" % id) or ResourceLoader.exists("res://assets/beasts/%s.glb" % id)
+	return not HuntFlight.model_path(id).is_empty() or ResourceLoader.exists("res://assets/beasts/%s.glb" % id)
 
 static func hunt_open() -> bool:
 	return here().common.any(has_beast)
