@@ -3208,6 +3208,7 @@ func _open_view(v: Control) -> void:
 		var add: Array = Saga.settle().map(func(m): return L.t(m[0], m[1]))
 		refresh()
 		msg.text = "\n".join(add)
+		if _out.has("dive_summary"): msg.text = str(_out.dive_summary) + "\n" + msg.text
 		# Optional result shortcut, never reports or advances research for the player.
 		if GameState.port_id == port_id and _out.get("fish_study_action", "") == "report" and GameState.has_scholar(port_id):
 			_focus_facility.call_deferred(L.t("KN_CARD"))
@@ -3250,6 +3251,13 @@ func _life_tab() -> void:
 					_open_view(v)
 					v.open(run)
 				return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+		if GS.port_id == "muscat":
+			var Dive = preload("res://scripts/dive_view.gd")
+			_card(Dive.word("title"), Dive.word("locked"), [_btn(Dive.word("title"), "gold", Dive.available(), func():
+				var v: Control = Dive.new()
+				_open_view(v)
+				v.open()
+				return ["", {}])], GoodIcon.texture3d("pearls",port_id,false), Color(0.2,0.57,0.64))
 		var beasts: Array = (h.common + h.rare).map(func(id): return str(Life.data().species[id].name))
 		_card(L.t("LF_HUNT") + " · " + str(h.ground), ", ".join(beasts) + ((" · " + L.t("LF_LEFT", {"n": Life.left_today("hunt")}) + "\n" + _rank_text("hunt")) if Life.hunt_open() else "\n" + L.t("LF_HUNT_SHUT")),
 			[] if not Life.hunt_open() else [_btn(L.t("LF_HUNT_GO"), "gold", Life.left_today("hunt") > 0, func():

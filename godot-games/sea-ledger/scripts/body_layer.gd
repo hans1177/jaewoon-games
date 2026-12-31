@@ -38,6 +38,33 @@ var _action_overlay := -1.0
 const POSE_FOCUS := {"blade": 0.74, "dagger": 0.82, "katana": 0.44, "heavy": 0.40, "shield": 0.62, "pole": 0.46}
 var _pose_focus := 1.0
 
+# Combat visuals use the *actual* authored sample and world displacement.
+# LandBattle can intentionally shorten/extend a root stride against a target.
+# Keep stance contact and the last displayed pose without retiming or moving
+# the gameplay root. Allocate only for active grounded combatants.
+const BATTLE_JOINTS := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "clavicle_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "hand_l", "hand_r", "thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "ball_l", "ball_r", "upperarm_tw_l", "upperarm_tw_r", "lowerarm_tw_l", "lowerarm_tw_r", "elbow_h_l", "elbow_h_r"]
+var _battle_ids: Array[int] = []
+var _battle_limits := {}
+var _battle_world := Vector3.INF
+var _battle_last := {}
+var _battle_offsets := {}
+var _battle_clip := ""
+var _battle_pos := -1.0
+var _battle_pending := false
+var _battle_age := 1.0
+var _battle_duration := 0.12
+var _battle_hip_offset := Vector3.ZERO
+var _battle_last_pelvis := Vector3.ZERO
+var _action_feet := {}
+var _action_gait := ""
+var _action_root := Vector3.INF
+var _action_turn := 0.0
+var _action_hip := Vector3.ZERO
+var _battle_feet := {}
+var _battle_raw_yaw := 0.0
+var _action_poles := {}
+
+
 
 
 func _init(m: Node3D) -> void:
@@ -68,8 +95,18 @@ func tick(d: float) -> void:
 	if on < 0.01:
 		_reset_contact()
 		return
+	if man.combat_motion:
+		_battle_capture_feet(st)
+		_battle_pose_start(d, st)
+		_battle_singularities(d, st, false)
+	elif not _battle_feet.is_empty():
+		_battle_feet.clear()
+		_battle_reset()
 	_legs(d)
 	_torso(d, st)
+	if man.combat_motion:
+		_battle_singularities(d, st, true)
+		_battle_pose_end(st)
 
 
 # Only an observed root displacement can plant a foot; in-place previews,
@@ -149,8 +186,193 @@ func _contact_shift(s: String, d: float, moving: bool) -> Vector3:
 	_contact[s] = c
 	return (c.offset as Vector3).limit_length(cap) * float(c.w) * on
 
+
+func _battle_family_action(st: String) -> bool:
+	var fam := st.get_slice("_", 0)
+	return POSE_FOCUS.has(fam) and (st.ends_with("_chain") or st.ends_with("_guard") or st.ends_with("_stab") or st.get_slice("_", 1) in ["1", "2", "3"])
+
+func _battle_grounded(st: String) -> bool:
+	return man.combat_motion and not man._gone and (_battle_family_action(st) or st in ["idle", "walk", "run", "sprint", "guard", "pfire", "fire", "aim", "block", "block_shield", "parry", "riposte", "hit", "hit_head", "stagger"])
+
+func _battle_reset() -> void:
+	_battle_last.clear()
+	_battle_offsets.clear()
+	_battle_world = Vector3.INF
+	_battle_clip = ""
+	_battle_pos = -1.0
+	_battle_pending = false
+	_battle_age = 1.0
+	_action_feet.clear()
+	_action_poles.clear()
+	_action_gait = ""
+	_action_root = Vector3.INF
+	_action_hip = Vector3.ZERO
+
+# Save the real animated feet before visual pelvis/upper-body carry.
+# A body turn must not drag the original ground contact with it.
+func _battle_capture_feet(st: String) -> void:
+	_battle_feet.clear()
+	if not _battle_grounded(st) or st in ["walk", "run", "sprint"]: return
+	for side in ["l", "r"]:
+		var th := sk.get_bone_global_pose(ix["thigh_" + side])
+		var ca := sk.get_bone_global_pose(ix["calf_" + side])
+		var fo := sk.get_bone_global_pose(ix["foot_" + side])
+		var toe := sk.get_bone_global_pose(ix["ball_" + side]).origin
+		_battle_feet[side] = [fo, ca.origin - (th.origin + fo.origin) * 0.5, toe]
+	var f := sk.get_bone_global_pose(ix.pelvis).basis.z
+	_battle_raw_yaw = atan2(f.x, f.z)
+
+func _battle_pose_start(d: float, st: String) -> void:
+	if not _battle_grounded(st) or man.anim == null or not man.anim.is_playing():
+		_battle_reset()
+		return
+	if _battle_ids.is_empty():
+		for n in BATTLE_JOINTS:
+			var b := sk.find_bone(n)
+			if b < 0: continue
+			_battle_ids.append(b)
+			# Angular limits are deliberately generous; only singular samples
+			# (arm/hip flips) outside the recorded motion's normal range catch.
+			var upper: bool = n.begins_with("upperarm") or n.begins_with("lowerarm") or n.begins_with("hand") or n.begins_with("elbow")
+			_battle_limits[b] = deg_to_rad(1200.0 if upper else (900.0 if n.begins_with("pelvis") or n.begins_with("spine") else 1050.0))
+			# Human._step_anim restores the base pose when playback pauses.
+			ix[n] = b
+	var here := man.global_position
+	if _battle_world != Vector3.INF and here.distance_to(_battle_world) > maxf(0.55, 14.0 * d): _battle_reset()
+	_battle_world = here
+	var pos: float = man.anim.current_animation_position
+	var clip: String = str(man.anim.current_animation)
+	var changed: bool = clip != _battle_clip or (man.is_act(st) and pos < _battle_pos - 0.005)
+	_battle_clip = clip
+	_battle_pos = pos
+	if changed:
+		_battle_offsets.clear()
+		_battle_pending = not _battle_last.is_empty()
+		_battle_age = 1.0
+		# _beats can change clip after _step_anim has sampled the old pose.
+		# Wait for the *new* actual sample instead of freezing the old one.
+	if _battle_pending and pos > 0.0005:
+		_battle_pending = false
+		_battle_duration = 0.11 if man.is_act(st) else 0.15
+		_battle_age = 0.0
+		for b in _battle_ids:
+			if not _battle_last.has(b): continue
+			var before: Quaternion = _battle_last[b]
+			var now := sk.get_bone_pose_rotation(b)
+			var offset := before * now.inverse()
+			var angle := Quaternion.IDENTITY.angle_to(offset)
+			if angle > 0.008:
+				# Bound carry; opposed poses must still articulate immediately.
+				_battle_offsets[b] = Quaternion.IDENTITY.slerp(offset, minf(1.0, 0.90 / angle))
+		_battle_hip_offset = (_battle_last_pelvis - sk.get_bone_pose_position(ix.pelvis)).limit_length(0.075)
+	if _battle_offsets.is_empty() or _battle_age >= _battle_duration: return
+	_battle_age += d
+	# Preserve instantaneous anticipation and all authored hit keyframes.
+	var u := clampf(_battle_age / _battle_duration, 0.0, 1.0)
+	var w := 0.90 * (1.0 - u * u * (3.0 - 2.0 * u))
+	for b in _battle_offsets:
+		var q: Quaternion = _battle_offsets[b]
+		sk.set_bone_pose_rotation(b, Quaternion.IDENTITY.slerp(q, w) * sk.get_bone_pose_rotation(b))
+	sk.set_bone_pose_position(ix.pelvis, sk.get_bone_pose_position(ix.pelvis) + _battle_hip_offset * w)
+
+
+# Clip transitions alone cannot fix a discontinuous native sample inside an
+# attack. Catch only exceptional frame-to-frame local rotations (a knee,
+# wrist or pelvis can flip as the authored IK branch changes). Ordinary
+# arcs are untouched. Bound both the correction and its per-second rate;
+# no animation seek, speed, event or damage clock is changed.
+func _battle_singularities(d: float, st: String, upper_only: bool) -> void:
+	if not _battle_grounded(st) or man.anim == null or not man.anim.is_playing() or _battle_last.is_empty(): return
+	if not man.is_act(st) and _battle_age >= _battle_duration: return
+	# Do not damp the authored airborne pose or spin apex.
+	var high := minf(sk.get_bone_global_pose(ix.ball_l).origin.y, sk.get_bone_global_pose(ix.ball_r).origin.y)
+	if high > 0.13 * float(sk.motion_scale): return
+	var contact_weight := 1.0
+	var t_now: float = man.anim.current_animation_position
+	var g: Dictionary = man.gait.get(st, {})
+	if st.ends_with("_chain"):
+		for beat in g.get("beats", []):
+			var mid := (float(beat[1]) + float(beat[2])) * 0.5
+			contact_weight = minf(contact_weight, smoothstep(0.012, 0.07, absf(t_now - mid)))
+	else:
+		var swing: Array = g.get("swing", [])
+		if swing.size() == 2:
+			contact_weight = smoothstep(0.012, 0.07, absf(t_now - (float(swing[0]) + float(swing[1])) * 0.5))
+	for b in _battle_ids:
+		if not _battle_last.has(b): continue
+		var name := sk.get_bone_name(b)
+		var upper: bool = name.begins_with("upperarm") or name.begins_with("lowerarm") or name.begins_with("hand") or name.begins_with("elbow")
+		if upper != upper_only: continue
+		if not upper and (name.begins_with("thigh") or name.begins_with("calf") or name.begins_with("foot") or name.begins_with("ball")): continue
+		var prev: Quaternion = _battle_last[b]
+		var q := sk.get_bone_pose_rotation(b)
+		var angle := prev.angle_to(q)
+		var limit: float = float(_battle_limits[b]) * d
+		if angle <= limit: continue
+		var excess := angle - limit
+		# One singular frame may carry a very large turn. Limit the
+		# visual correction so fast authored accents still read as such.
+		var carry := minf(excess, 0.85) * contact_weight
+		sk.set_bone_pose_rotation(b, prev.slerp(q, 1.0 - carry / angle))
+
+func _battle_pose_end(st: String) -> void:
+	if not _battle_grounded(st) or man.anim == null or not man.anim.is_playing(): return
+	_battle_last.clear()
+	for b in _battle_ids: _battle_last[b] = sk.get_bone_pose_rotation(b)
+	_battle_last_pelvis = sk.get_bone_pose_position(ix.pelvis)
+
+# The source's root displacement is nominal; actual battle stride can be
+# scaled by collision/target distance. Classify support against the nominal
+# toe trajectory, then use the visible world toe as the anchor.
+func _action_sample(d: float) -> bool:
+	var st: String = man._state
+	if not _battle_grounded(st) or not (_battle_family_action(st) and not st.ends_with("_guard")) or man.anim == null:
+		_action_feet.clear()
+		_action_gait = ""
+		_action_root = Vector3.INF
+		_action_hip = Vector3.ZERO
+		return false
+	var now := man.global_position
+	var yaw := _battle_raw_yaw if not _battle_feet.is_empty() else atan2(sk.get_bone_global_pose(ix.pelvis).basis.z.x, sk.get_bone_global_pose(ix.pelvis).basis.z.z)
+	var valid := _action_gait == st and _action_root != Vector3.INF and now.distance_to(_action_root) <= maxf(0.45, 12.0 * d) and absf(wrapf(yaw - _action_turn, -PI, PI)) < d * 4.5
+	if not valid:
+		_action_feet.clear()
+		_action_poles.clear()
+	_action_gait = st
+	_action_root = now
+	_action_turn = yaw
+	return valid
+
+func _action_shift(s: String, d: float, valid: bool) -> Vector3:
+	if _action_gait == "": return Vector3.ZERO
+	var toe: Vector3 = _battle_feet[s][2] if _battle_feet.has(s) else sk.get_bone_global_pose(ix["ball_" + s]).origin
+	var world_toe := sk.global_transform * toe
+	var nominal := toe + Vector3(0, 0, man._go)
+	var c: Dictionary = _action_feet.get(s, {"prev": nominal, "anchor": world_toe, "offset": Vector3.ZERO, "w": 0.0, "planted": false})
+	var delta: Vector3 = nominal - c.prev
+	var speed := Vector2(delta.x, delta.z).length() / d
+	var planted: bool = c.planted
+	var support := valid and toe.y < float(sk.motion_scale) * (0.092 if planted else 0.075) and speed < (0.85 if planted else 0.55)
+	if support and not planted: c.anchor = world_toe
+	var drift := sk.global_basis.inverse() * ((c.anchor as Vector3) - world_toe) if support else Vector3.ZERO
+	drift.y = 0.0
+	if drift.length() < 0.008: drift = Vector3.ZERO
+	# Shoulder/torso articulation comes from the recorded clip; do not
+	# wrench a planted leg past a short, recoverable stance correction.
+	var cap := 0.105
+	if drift.length() > cap:
+		drift = drift.limit_length(cap)
+		c.anchor = world_toe + sk.global_basis * drift
+	c.w = move_toward(float(c.w), 1.0 if support else 0.0, d * (14.0 if support else 10.0))
+	c.offset = (c.offset as Vector3).move_toward(drift, d * 0.75)
+	c.prev = nominal
+	c.planted = support
+	_action_feet[s] = c
+	return (c.offset as Vector3).limit_length(cap) * float(c.w) * on
+
 func _legs(d: float) -> void:
 	var moving := _motion_sample(d)
+	var action_valid := _action_sample(d) if man.combat_motion else false
 	var pb: int = ix.pelvis
 	var pp := sk.get_bone_pose_position(pb)
 	var hold := {}
@@ -158,7 +380,22 @@ func _legs(d: float) -> void:
 		var th := sk.get_bone_global_pose(ix["thigh_" + s])
 		var ca := sk.get_bone_global_pose(ix["calf_" + s])
 		var fo := sk.get_bone_global_pose(ix["foot_" + s])
-		hold[s] = [fo, (ca.origin - (th.origin + fo.origin) * 0.5), _contact_shift(s, d, moving)]
+		var pole := ca.origin - (th.origin + fo.origin) * 0.5
+		if _battle_feet.has(s):
+			fo = _battle_feet[s][0]
+			pole = _battle_feet[s][1]
+		var shift := _contact_shift(s, d, moving) + _action_shift(s, d, action_valid)
+		if _action_feet.has(s) and bool(_action_feet[s].planted) and pole.length_squared() > 0.00001:
+			var prev: Vector3 = _action_poles.get(s, pole)
+			# A nearly extended support knee can flip its solver plane.
+			# Keep the previous direction for that singular sample only.
+			if prev.normalized().dot(pole.normalized()) < -0.25 and pole.length() < 0.07:
+				pole = prev.normalized() * maxf(0.025, pole.length())
+			else:
+				pole = prev.lerp(pole, 1.0 - exp(-d * 22.0))
+			_action_poles[s] = pole
+		else: _action_poles.erase(s)
+		hold[s] = [fo, pole, shift]
 	var inv := sk.global_transform
 	var g := Vector2.ZERO
 	if ground.is_valid():
@@ -170,11 +407,20 @@ func _legs(d: float) -> void:
 	sink = lerpf(sink, drop * rise + minf(0.0, minf(lift.x, lift.y)) * 0.85, 1.0 - exp(-d * 14.0))
 	pp.y += sink * on
 	pp += sway * on
+	if _action_gait != "":
+		var shift: Vector3 = ((hold.l[2] as Vector3) + (hold.r[2] as Vector3)) * 0.30
+		_action_hip = _action_hip.lerp(shift.limit_length(0.045), 1.0 - exp(-d * 16.0))
+		pp += _action_hip
 	sk.set_bone_pose_position(pb, pp)
 	for i in 2:
 		var s: String = "lr"[i]
 		var fo: Transform3D = hold[s][0]
 		var goal: Vector3 = fo.origin + Vector3(0, lift[i] * on, 0) + hold[s][2]
+		# On level terrain leave the intended baked knee and twist helpers
+		# intact when there is no visual contact/hip correction to solve.
+		if _battle_feet.has(s):
+			var current := sk.get_bone_global_pose(ix["foot_" + s])
+			if goal.distance_squared_to(current.origin) < 0.000001 and current.basis.get_rotation_quaternion().angle_to(fo.basis.get_rotation_quaternion()) < 0.008: continue
 		_leg(s, goal, hold[s][1], fo.basis, lift[1 - i] - lift[i])
 
 

@@ -8,6 +8,7 @@ const View = preload("res://scripts/explore_view.gd")
 const Scene = preload("res://scripts/explore_scene.gd")
 const Land = preload("res://scripts/port_land.gd")
 const Beast = preload("res://scripts/beast.gd")
+const HuntFlight = preload("res://scripts/hunt_bird_flight.gd")
 const M := 0.36            # 원판 스터드 → 미터
 # 사냥터 이름 → 땅 모양(항구 풍경보다 사냥터가 먼저)
 const GROUND := [["습지", {"veg": "temperate", "form": "flat"}], ["사구", {"veg": "heath", "form": "dune"}], ["관목", {"veg": "med", "form": "hills"}], ["툰드라", {"veg": "boreal", "form": "flat"}], ["침엽수", {"veg": "boreal", "form": "hills"}],
@@ -553,7 +554,13 @@ func _spawn() -> void:
 		h = float(bs[1]) * randf_range(0.92, 1.08)   # 실제 몸집 그대로
 		k = h / float(bs[1])
 	else:
-		n = (load("res://assets/animals/%s.glb" % id) as PackedScene).instantiate()
+		var model_path := "res://assets/animals/%s.glb" % id
+		var scene := load(model_path) as PackedScene if ResourceLoader.exists(model_path, "PackedScene") else null
+		if scene == null:
+			holder.queue_free()
+			next_i += 1
+			return
+		n = scene.instantiate()
 		var list := n.find_children("*", "AnimationPlayer", true, false)
 		ap = list[0] if not list.is_empty() else null
 		holder.add_child(n)
@@ -561,19 +568,33 @@ func _spawn() -> void:
 		k = h / maxf(0.01, bb.size.y)
 	n.scale = Vector3.ONE * k
 	n.position.y = -bb.position.y * k
+	var fly := HuntFlight.IDS.has(id) and ap != null and not HuntFlight.clip_name(ap.get_animation_list()).is_empty()
 	var p := Vector3.ZERO
 	for k2 in 12:   # 앞쪽 부채꼴 안, 땅 끝에서 떨어진 곳
 		var aa := yaw + randf_range(-0.75, 0.75)
 		var far := randf_range(20.0, 46.0)
 		p = Vector3(px - sin(aa) * far, 0, z - cos(aa) * far)
 		if absf(p.x) < 76.0 and p.z > -140.0 and p.z < 24.0: break
+	var crossing := HuntFlight.cruise(id, Vector2(px, z), yaw, next_i, randf_range(13.0, 21.0)) if fly and not run.get("lesson", false) else {}
+	if not crossing.is_empty():
+		p.x = crossing.point.x
+		p.z = crossing.point.y
 	p.x = clampf(p.x, -76.0, 76.0)
 	p.z = clampf(p.z, -140.0, 24.0)
 	p.y = ex.ground(p.x, p.z)
 	holder.position = p
-	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": sp.get("flap") != null or id in ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey"], "up": 0.0, "near": false, "beast": beast, "v": 0.0}
+	var b := {"i": next_i, "id": id, "sp": sp, "n": holder, "ap": ap, "h": h, "len": maxf(bb.size.x, bb.size.z) * k, "hp": int(sp.hp), "st": "graze", "t": randf_range(1.0, 4.0), "dir": randf() * TAU, "goal": p, "fly": fly, "up": 0.0, "near": false, "beast": beast, "v": 0.0}
 	beasts.append(b)
-	_anim(b, ["Graze", "Peck", "Idle"])
+	if not crossing.is_empty():
+		b.dir = crossing.direction
+		b.up = crossing.height
+		b["cruise_height"] = crossing.height
+		b["cruise_speed"] = crossing.speed
+		holder.position.y += b.up
+		holder.rotation.y = b.dir
+		_state(b, "flight", crossing.duration)
+	else:
+		_anim(b, ["Graze", "Peck", "Idle"])
 	next_i += 1
 
 
@@ -633,6 +654,7 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
 		"alert": _anim(b, ["Alert", "Idle_Look", "Idle"])
+		"flight": _anim(b, ["Fly_Flap", "FlyFlap"], 1.0)
 		"flee": _anim(b, ["Fly_Flap", "FlyFlap"] if b.fly and b.ap != null else ["Gallop", "Run", "Walk"], 1.25)
 		"threat": _anim(b, ["Threat", "Roar", "Alert"])
 		"charge": _anim(b, ["Gallop", "Run", "Trot"], 1.35)
@@ -706,6 +728,11 @@ func _think(b: Dictionary, d: float) -> void:
 				_say(L.t("HV_HIT", {"name": str(b.sp.name)}))
 				Sfx.play("reel_miss")
 				_run(b)
+		"flight":
+			speed = float(b.cruise_speed)
+			b.up = HuntFlight.altitude(float(b.cruise_height), t, float(b.i))
+			if b.t <= 0.0 or absf(n.position.x) > 75.0 or n.position.z < -139.0 or n.position.z > 23.0:
+				_run(b)
 		"flee":
 			speed = float(b.sp.speed) * M * 1.5
 			b["ran"] = float(b.get("ran", 0.0)) + d
@@ -722,7 +749,7 @@ func _think(b: Dictionary, d: float) -> void:
 				_state(b, "alert", 1.3)
 				return
 			if b.fly and way(b.id, "foot"):   # 달리다가 급하면 낮게 푸드덕
-				b.up = maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2 if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
+				b.up = move_toward(float(b.up), maxf(0.0, sin(b.ran * 2.2) - 0.55) * 2.2, d * 2.6) if dist < 22.0 else maxf(0.0, b.up - d * 2.0)
 			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
 				b.up = maxf(0.0, b.up - d * 2.6)
 				if b.up <= 0.0 and dist > 14.0:
@@ -888,7 +915,7 @@ func _process(d: float) -> void:
 	if ex and ex.wild:   # 나와 짐승이 풀을 헤친다
 		ex.wild.part(0, cam.global_position, 1.4, 0.9)
 		for i in mini(6, beasts.size()):
-			if is_instance_valid(beasts[i].n):
+			if is_instance_valid(beasts[i].n) and float(beasts[i].get("up", 0.0)) < 0.9:
 				ex.wild.part(i + 1, beasts[i].n.global_position, maxf(0.8, float(beasts[i].len) * 0.8), 0.9)
 
 

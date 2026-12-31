@@ -42,9 +42,9 @@ def identity(job,jobpath,source_commit):
  cardrel="data/explore.json";card=native.read_json(GAME/cardrel).get("cards",{}).get(p["card"])
  files[cardrel]=shared.committed(cardrel,source_commit)
  if not isinstance(card,dict) or card.get("field")!="Zoology" or card.get("name")!=p["label"]:raise ValueError("exact seabird card label mismatch")
- if s=="cormorant":
-  if r.get("provenance",{}).get("canonical_knowledge_card")!=p["card"]:raise ValueError("exact original cormorant card binding mismatch")
-  d=p["folded_supplement"];spath="tools/birds/supplements/cormorant_folded_side_front.png";rpath=spath.replace(".png",".receipt.json")
+ if s in ("cormorant","albatross"):
+  if r.get("provenance",{}).get("canonical_knowledge_card")!=p["card"]:raise ValueError("exact original folded seabird card binding mismatch")
+  d=p["folded_supplement"];spath="tools/birds/supplements/"+s+"_folded_side_front.png";rpath=spath.replace(".png",".receipt.json")
   if d["path"]!=spath or d["receipt_path"]!=rpath:raise ValueError("exact folded supplement path required")
   ss=shared.committed(spath,source_commit);sr=shared.committed(rpath,source_commit);review=native.read_json(GAME/rpath)
   if (ss["sha256"]!=d["sha256"] or ss["blob"]!=d["git_blob"] or sr["blob"]!=d["receipt_git_blob"]
@@ -58,6 +58,7 @@ def identity(job,jobpath,source_commit):
    or not 0<(GAME/spath).stat().st_size<=32*1024*1024 or not 0<(GAME/rpath).stat().st_size<=64*1024
    or any(review.get(k) is not False for k in ("source_semantics_verified","geometry_produced","visual_approval","production_activation"))):
    raise ValueError("exact folded supplement lineage refused")
+  if s=="albatross" and (review.get("status")!="SOURCE_ONLY_HOLD" or review.get("reference_review")!="SOURCE_AVAILABLE_HOLD" or review.get("provenance",{}).get("parent_reference_path")!=source or review.get("provenance",{}).get("canonical_knowledge_card")!=p["card"] or any(review.get("provenance",{}).get(k) is not False for k in ("provider_receipt_authenticated","owner_signed_original_claim","rights_independently_verified")) or [x.get("bbox") for x in review.get("layout",{}).get("panels",[])]!=d["component_bounds"]):raise ValueError("exact albatross folded supplement scope refused")
   files[spath]=ss;files[rpath]=sr
  elif r.get("canonical_mapping",{}).get("canonical_card_key")!=p["card"]:raise ValueError("canonical source-card binding mismatch")
  # The canonical readiness file is an exact JSON array, not a JSON-object
@@ -68,7 +69,7 @@ def identity(job,jobpath,source_commit):
  for rel in ("assets/animals/"+s+".glb","assets/beasts/"+s+".glb","assets/birds/"+s+".glb","assets/animals/"+p["card"]+"_original.glb"):
   pp=GAME/rel
   if pp.exists() or shared.git("ls-tree",source_commit,"--",pp.relative_to(ROOT).as_posix()):raise ValueError("existing model preserved")
- return {**({"folded_supplement_sha256":p["folded_supplement"]["sha256"]} if s=="cormorant" else {}),"recipe_family":"seabird_source","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"profile_sha256":files[PROFILE_PATH]["sha256"],"implementation":files[GENERATOR]["sha256"],"recipe_sources":files,"target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}
+ return {**({"folded_supplement_sha256":p["folded_supplement"]["sha256"]} if s in ("cormorant","albatross") else {}),"recipe_family":"seabird_source","reference_sha256":src["sha256"],"source_receipt_sha256":rc["sha256"],"profile_sha256":files[PROFILE_PATH]["sha256"],"implementation":files[GENERATOR]["sha256"],"recipe_sources":files,"target_43_sha256":native.TURKEY_TARGET43_SHA if native.turkey_target43() else None}
 def native_check(exe,stage,model,lod,joints,cleanup=False):
  if not exe:return {"status":"HOLD_TARGET43_UNAVAILABLE","native_render_verified":False}
  log=stage/("native_motion_"+lod+".log")
@@ -98,10 +99,14 @@ def produce(ref,stage,s):
  for lod in ("pc","mobile"):
   r=producer.produce(ref,GAME/PROFILE_PATH,s,stage/lod,lod);path=stage/lod/r["file"];m=native.check_bird_file(path,r["sha256"],lod)
   if m["measured_issues"] or m["joints"]!=39 or len(m["clips"])!=10:raise ValueError("seabird candidate measured issues")
-  proof=native_check(exe,stage,path,lod,m["joints"],cleanup=s=="cormorant")
-  if s=="cormorant" and proof["status"]!="NATIVE43_TECHNICAL_MOTION_PASS":raise ValueError("cormorant exact Godot4.3 motion proof required")
+  proof=native_check(exe,stage,path,lod,m["joints"],cleanup=s in ("cormorant","albatross"))
+  if s in ("cormorant","albatross") and proof["status"]!="NATIVE43_TECHNICAL_MOTION_PASS":raise ValueError("folded seabird exact Godot4.3 motion proof required")
+  if s=="albatross":
+   p=PROFILES[s];f=p["component_bounds"][1];expected=p["authoring_height_m"]*(f[2]-f[0])/(f[3]-f[1]);span=proof["metrics"]["deployed_wing_span_m"]
+   if not .90*expected<=span<=1.10*expected or any(m["topology"][k] for k in ("welded_boundary_edges","welded_nonmanifold_edges","degenerate_faces","invalid_or_missing_normals")):raise ValueError("exact albatross measured span/topology refused")
   rows.append({"lod":lod,"candidate":lod+"/"+r["file"],"sha256":r["sha256"],"receipt":lod+"/receipt.json","receipt_sha256":sha(stage/lod/"receipt.json"),"native":proof})
- manifest={**({"folded_supplement_sha256":PROFILES[s]["folded_supplement"]["sha256"]} if s=="cormorant" else {}),"schema":"sea-ledger-seabird-stage-v1","species":s,"source_sha256":sha(ref),"profile_sha256":sha(GAME/PROFILE_PATH),"native_runner_sha256":native.TURKEY_TARGET43_SHA if exe else None,"rows":rows,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False,"retry_same_identity":False,"reason":"SOURCE_CREATIVE_INFERENCE; concealed joints, projected underside, wing gaps and actual native visuals not approved"}
+ if s=="albatross" and abs(rows[0]["native"]["metrics"]["deployed_wing_span_m"]-rows[1]["native"]["metrics"]["deployed_wing_span_m"])>.025:raise ValueError("albatross cross-LOD spread mismatch")
+ manifest={**({"folded_supplement_sha256":PROFILES[s]["folded_supplement"]["sha256"]} if s in ("cormorant","albatross") else {}),"schema":"sea-ledger-seabird-stage-v1","species":s,"source_sha256":sha(ref),"profile_sha256":sha(GAME/PROFILE_PATH),"native_runner_sha256":native.TURKEY_TARGET43_SHA if exe else None,"rows":rows,"status":"REVIEW_HOLD","visual_approval":False,"native_render_verified":False,"production_activation":False,"retry_same_identity":False,"reason":"SOURCE_CREATIVE_INFERENCE; concealed joints, projected underside, wing gaps and actual native visuals not approved"}
  (stage/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 def run(job,jobpath,out,report,key,timeout):
  ref=native.validate_reference(job,jobpath);copy=out/"original_reference.png";shutil.copyfile(ref,copy)
@@ -117,10 +122,10 @@ def run(job,jobpath,out,report,key,timeout):
  for r in m["rows"]:
   path=native.within(stage,r["candidate"]);receipt=native.within(stage,r["receipt"])
   if sha(receipt)!=r["receipt_sha256"]:raise ValueError("seabird receipt changed")
-  if job["species"]=="cormorant" and native.read_json(receipt).get("folded_supplement_sha256")!=key["folded_supplement_sha256"]:raise ValueError("cormorant supplement candidate identity changed")
+  if job["species"] in ("cormorant","albatross") and native.read_json(receipt).get("folded_supplement_sha256")!=key["folded_supplement_sha256"]:raise ValueError("folded seabird supplement candidate identity changed")
   measured=native.check_bird_file(path,r["sha256"],r["lod"])
   if measured["measured_issues"]:raise ValueError("seabird static measurement changed")
   outputs.append({**measured,"lod":r["lod"],"candidate":path.relative_to(out).as_posix(),"attempts":1})
- report.update(**({"folded_supplement_sha256":key["folded_supplement_sha256"]} if job["species"]=="cormorant" else {}),status="REVIEW_HOLD",recipe_family="seabird_source",reference_sha256=key["reference_sha256"],reference_views_declared=["side","front","dorsal"],reference_views_verified=[],source_semantics_verified=False,outputs=outputs,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=sha(manifest),reason=m["reason"],retry_same_identity=False,visual_approval=False,native_render_verified=False,production_activation=False)
+ report.update(**({"folded_supplement_sha256":key["folded_supplement_sha256"]} if job["species"] in ("cormorant","albatross") else {}),status="REVIEW_HOLD",recipe_family="seabird_source",reference_sha256=key["reference_sha256"],reference_views_declared=["side","front","dorsal"],reference_views_verified=[],source_semantics_verified=False,outputs=outputs,stage_manifest=manifest.relative_to(out).as_posix(),stage_manifest_sha256=sha(manifest),reason=m["reason"],retry_same_identity=False,visual_approval=False,native_render_verified=False,production_activation=False)
 if __name__=="__main__":
  p=argparse.ArgumentParser();p.add_argument("--produce",action="store_true",required=True);p.add_argument("--reference",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--species",choices=sorted(SUPPORTED),required=True);a=p.parse_args();produce(a.reference,a.output,a.species)
