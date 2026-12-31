@@ -466281,14 +466281,47 @@
       "learningCandidate": true,
       "createdAt": "2026-12-31T16:30:05.481Z",
       "updatedAt": "2026-12-31T16:30:05.481Z"
+    },
+    {
+      "id": "sys-qa-source-sync-5139a58331b8eb9feef6455f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/beasts/equid_family_stage.py",
+        "godot-games/sea-ledger/tools/vibe_native_registration_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:263ea9b1d5314bbac9430ee5a9a190fcc7c59e56",
+        "qa-auto-source-head:2f931f3f43f488a0624214d78d3dc8054ee8ea05",
+        "qa-auto-source-blob:8aa15d70d701e4a55d379846a6539faba4d8d258:godot-games/sea-ledger/tools/beasts/equid_family_stage.py",
+        "qa-auto-source-blob:eaba3018bdea5cda8a2780a9420a8771e97ca6e7:godot-games/sea-ledger/tools/vibe_native_registration_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51628873286",
-      "head": "3a21dce043d3499befdf909f325c8454a6431b23",
-      "createdAt": "2026-12-24T16:52:57.000Z"
-    },
     {
       "runId": "51632482946",
       "head": "d1c9d5407013cc1ff377b31dfd681d372981ee73",
@@ -468105,6 +468138,11 @@
       "createdAt": "2026-12-29T12:59:40.000Z"
     },
     {
+      "runId": "52527604381",
+      "head": "2f931f3f43f488a0624214d78d3dc8054ee8ea05",
+      "createdAt": "2026-12-29T13:10:01.000Z"
+    },
+    {
       "runId": "52527680543",
       "head": "b60936de6474b5d4d7f3ce90ce8513547d22a921",
       "createdAt": "2026-12-29T13:10:25.000Z"
@@ -468113,6 +468151,11 @@
       "runId": "52528090089",
       "head": "20f15174205743eb47dde634ccfc8a59e49254d7",
       "createdAt": "2026-12-29T13:12:49.000Z"
+    },
+    {
+      "runId": "52528926785",
+      "head": "87de1ef54cf88cc648cedb72e5020f0fe210e1c0",
+      "createdAt": "2026-12-29T13:17:37.000Z"
     },
     {
       "runId": "52529262701",
