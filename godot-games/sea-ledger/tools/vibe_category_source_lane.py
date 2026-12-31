@@ -282,6 +282,180 @@ def retain_roles(out,repo,commit,goods_result):
             decisions.append({"role":name,"kind":kind,"status":"HOLD_ROLE_CANDIDATE","reason":str(e)[:200]})
     return {**goods_result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":decisions}
 
+# Reuse the existing approved canonical interior producer and target engine.
+# Mobile scenes fit the existing 8 MiB blob cap; do not route PackedScenes
+# through the GLB registrar or claim gameplay/visual approval.
+INTERIOR_SCHEMA="sea-ledger-vibe-interior-terminal-v1"
+
+def interior_scope(spec,commit):
+    from interiors import vibe_interior_stage as recipe
+    row=dict(spec,lod="mobile",style="cartoon")
+    facts,_=recipe.source_identity(native.ROOT.resolve(),commit,row["site"],"mobile",False,"cartoon")
+    facts["source_hashes"]={k:v for k,v in facts["source_hashes"].items() if k!=(recipe.GAME/"data/explore.json").as_posix()}
+    _,adapter=recipe.committed(native.ROOT.resolve(),commit,recipe.TOOL/"vibe_interior_adapter.py")
+    identity={"site":row["site"],"port":facts["port"],"lod":"mobile","art_style":"cartoon","material_mode":"procedural",
+              "recipe_scope":facts,"adapter_sha256":adapter,"target_43_sha256":lane.TARGET43}
+    return row,identity,recipe.sha(recipe.canonical(identity))
+
+def interior_marker(key):return "vibe-native-interior-"+key+".json"
+
+def interior_valid(identity,key,d):
+    try:
+        if (d.get("schema")!=INTERIOR_SCHEMA or d.get("key")!=key or d.get("identity")!=identity
+            or d.get("status") not in ("REVIEW_HOLD","HOLD") or d.get("stage_only") is not True
+            or any(d.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
+            or not re.fullmatch(r"[0-9a-f]{40}",d.get("source_commit",""))):return False
+        files=d["artifacts"];roles={f["kind"]:f for f in files}
+        if d["status"]=="HOLD":
+            if len(files)!=1 or set(roles)!={"job_receipt"} or d.get("reason_code")!="EXACT_INTERIOR_PRODUCER_HOLD" or d.get("candidate_sha256") is not None:return False
+            f=files[0];m=lane.BLOB.fullmatch(f["name"])
+            return (bool(m) and m.group(1)==f["sha256"]==d.get("job_receipt_sha256") and f["name"].endswith(".json")
+                    and type(f["bytes"]) is int and 0<f["bytes"]<=65536)
+        if len(files)!=3 or set(roles)!={"mobile_scene","job_receipt","profile_receipt"}:return False
+        if len({f["name"] for f in files})!=3 or sum(f["bytes"] for f in files)>CAP:return False
+        for f in files:
+            if type(f["bytes"]) is not int or not 0<f["bytes"]<=lane.MAX_BLOB or not re.fullmatch(r"[0-9a-f]{64}",f["sha256"]):return False
+            pat=lane.INTERIOR_SCENE_BLOB if f["kind"]=="mobile_scene" else lane.BLOB
+            m=pat.fullmatch(f["name"])
+            if not m or m.group(1)!=f["sha256"] or (f["kind"]!="mobile_scene" and not f["name"].endswith(".json")):return False
+        return (roles["mobile_scene"]["sha256"]==d.get("candidate_sha256")
+                and roles["job_receipt"]["sha256"]==d.get("job_receipt_sha256")
+                and roles["profile_receipt"]["sha256"]==d.get("profile_receipt_sha256"))
+    except (ValueError,KeyError,TypeError):return False
+
+def interior_prior(identity,key,assets,repo):
+    marker=interior_marker(key);item=assets.get(marker)
+    if not item:return None
+    try:
+        if item.get("state")!="uploaded" or not 0<item["size"]<=16384:raise ValueError("invalid interior marker")
+        raw=lane.gh("api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(item["id"]))
+        if len(raw)!=item["size"] or "sha256:"+hashlib.sha256(raw).hexdigest()!=item["digest"]:raise ValueError("interior marker digest changed")
+        d=json.loads(raw)
+        if not interior_valid(identity,key,d) or any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in d["artifacts"]):
+            raise ValueError("interior stored evidence incomplete")
+        return {"status":"SKIP_PERSISTED_EXACT_INTERIOR_HOLD" if d["status"]=="HOLD" else "SKIP_PERSISTED_EXACT_INTERIOR","terminal":marker}
+    except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+        return {"status":"HOLD_INVALID_INTERIOR_TERMINAL","reason":str(e)[:160]}
+
+def target43_for_interior(out,env):
+    # Same pinned executable as the existing native_source workflow. Download
+    # only when an exact unprocessed mobile site exists, never once per site.
+    import shutil,zipfile
+    wanted=lane.TARGET43
+    def valid(p):
+        return p.is_file() and not p.is_symlink() and native.digest(p)==wanted and subprocess.check_output([str(p),"--version"],env=env,text=True,timeout=15).strip()=="4.3.stable.official.77dcf97d8"
+    name=env.get("VIBE_GODOT43_BIN")
+    if name and valid(Path(name)):return Path(name)
+    folder=out/"interior_target43";folder.mkdir()
+    arc=folder/"godot.zip";exe=folder/"Godot_v4.3-stable_linux.x86_64"
+    subprocess.run(["curl","-fsSL","--retry","2","--max-time","120","--max-filesize","80000000","-o",str(arc),
+        "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"],env=env,check=True,timeout=130)
+    with zipfile.ZipFile(arc) as z:
+        entry=z.getinfo(exe.name)
+        if not 0<entry.file_size<=140*1024*1024:raise ValueError("target engine archive member size refused")
+        with z.open(entry) as src,exe.open("xb") as dst:shutil.copyfileobj(src,dst)
+    exe.chmod(0o755)
+    if not valid(exe):raise ValueError("exact target interior executable refused")
+    return exe
+
+def retain_interiors(out,repo,commit,result):
+    from interiors import vibe_interior_queue as interiors
+    # The existing native job creates a single exact mobile candidate per
+    # category recovery. Existing PC stage remains separate; no new placement.
+    secrets={k:os.environ.pop(k) for k in ("GH_TOKEN","GITHUB_TOKEN") if k in os.environ}
+    try:jobs,_=interiors.plan(native.ROOT.resolve(),commit)
+    finally:os.environ.update(secrets)
+    assets=lane.release_inventory(repo);decisions=[];pending=[]
+    for item in jobs:
+        try:
+            spec,identity,key=interior_scope(item["spec"],commit)
+            prior=interior_prior(identity,key,assets,repo)
+            if prior:decisions.append({"site":spec["site"],**prior})
+            else:pending.append((spec,identity,key))
+        except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
+            decisions.append({"site":item["spec"]["site"],"status":"HOLD_INTERIOR_SOURCE","reason":str(e)[:160]})
+    if not pending:return {**result,"interior_reviews":decisions}
+    spec,identity,key=pending[0]
+    for other,_,_ in pending[1:]:decisions.append({"site":other["site"],"status":"DEFERRED_BOUNDED_INTERIOR_CAP"})
+    env={k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN")}
+    folder=out/("interior_"+spec["site"]);folder.mkdir()
+    try:
+        exe=target43_for_interior(out,env)
+        env["SEA_LEDGER_GODOT"]=str(exe);env["VIBE_GODOT43_BIN"]=str(exe)
+        jobpath=folder/"job.json";lane.dump(jobpath,spec);queue=folder/"queue.json"
+        lane.dump(queue,{"schema":batch.QUEUE_SCHEMA,"jobs":[{"job":jobpath.name}]})
+        raw=subprocess.check_output([sys.executable,str(native.GAME/"tools/vibe_native_batch.py"),"--queue",str(queue),"--history-dir",str(folder/"history"),"--workers","1","--timeout","150"],env=env,timeout=180)
+        events=[x for x in json.loads(raw).get("results",[]) if x.get("event")=="completed"]
+        if len(events)!=1:raise ValueError("no exact interior completion")
+        event=events[0];stage,report=batch.event_receipt(folder/"history",event)
+        if (report.get("source_commit")!=commit or report.get("recipe_family")!="interior_stage"
+            or report.get("site")!=spec["site"] or report.get("port")!=identity["port"] or report.get("lod")!="mobile"
+            or report.get("art_style")!=identity["art_style"] or report.get("source_engine")!="4.3.stable.official.77dcf97d8"
+            or any(report.get(k) is not False for k in ("production_activation","visual_approval","native_render_verified"))):raise ValueError("exact interior native result refused")
+        if report.get("status")=="HOLD" and report.get("reason")=="existing canonical interior producer held; see local receipt":
+            proof=folder/"publish";proof.mkdir()
+            f=lane.collect_blob(proof,batch.resolved_file(stage,Path(event["job_receipt"]).name),event["job_receipt_sha256"],"job_receipt",Path(event["job_receipt"]).name)
+            record={"schema":INTERIOR_SCHEMA,"key":key,"identity":identity,"source_commit":commit,"status":"HOLD","stage_only":True,"reason_code":"EXACT_INTERIOR_PRODUCER_HOLD",
+                    "job_receipt_sha256":event["job_receipt_sha256"],"artifacts":[f],"visual_approval":False,"native_render_verified":False,"production_activation":False}
+            if not interior_valid(identity,key,record):raise ValueError("interior HOLD identity refused")
+            if f["name"] not in assets:lane.gh("release","upload",lane.TAG,str(proof/f["name"]),"--repo",repo)
+            assets=lane.release_inventory(repo)
+            if not lane.matches_remote(assets.get(f["name"],{}),f):raise ValueError("interior HOLD artifact upload not verified")
+            marker=proof/interior_marker(key)
+            if marker.name in assets:raise ValueError("unexpected existing interior HOLD terminal")
+            lane.dump(marker,record);lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
+            if (interior_prior(identity,key,lane.release_inventory(repo),repo) or {}).get("status")!="SKIP_PERSISTED_EXACT_INTERIOR_HOLD":raise ValueError("interior HOLD upload not verified")
+            decisions.append({"site":spec["site"],"status":"INTERIOR_EXACT_HOLD_PERSISTED","terminal":marker.name})
+            return {**result,"interior_reviews":decisions}
+        if report.get("status")!="REVIEW_HOLD" or not batch.reusable_artifacts(stage,report):raise ValueError("exact interior candidate verification refused")
+        outputs=report["outputs"]
+        if len(outputs)!=1 or outputs[0].get("lod")!="mobile" or outputs[0].get("candidate")!="interior_stage/mobile_HOLD.scn":
+            raise ValueError("unexpected interior candidate scope")
+        candidate=outputs[0];source=batch.resolved_file(stage,candidate["candidate"])
+        if not 0<source.stat().st_size<=lane.MAX_BLOB or native.digest(source)!=candidate["sha256"]:raise ValueError("interior scene cap or digest")
+        proof=folder/"publish";proof.mkdir()
+        import shutil
+        name="vibe-native-interior-scene-"+candidate["sha256"]+".scn";dest=proof/name
+        shutil.copyfile(source,dest)
+        if native.digest(dest)!=candidate["sha256"]:raise ValueError("interior staged scene digest changed")
+        fields=[(Path(event["job_receipt"]).name,event["job_receipt_sha256"],"job_receipt"),(report["stage_manifest"],report["stage_manifest_sha256"],"profile_receipt")]
+        artifacts=[{"name":name,"sha256":candidate["sha256"],"bytes":dest.stat().st_size,"kind":"mobile_scene","source_artifact":candidate["candidate"]}]
+        artifacts.extend(lane.collect_blob(proof,batch.resolved_file(stage,rel),sha,kind,rel) for rel,sha,kind in fields)
+        record={"schema":INTERIOR_SCHEMA,"key":key,"identity":identity,"source_commit":commit,"status":"REVIEW_HOLD","stage_only":True,
+                "candidate_sha256":candidate["sha256"],"job_receipt_sha256":event["job_receipt_sha256"],"profile_receipt_sha256":report["stage_manifest_sha256"],"artifacts":artifacts,
+                "visual_approval":False,"native_render_verified":False,"production_activation":False}
+        if not interior_valid(identity,key,record):raise ValueError("exact interior terminal invalid")
+        new=[]
+        for f in artifacts:
+            prior=assets.get(f["name"])
+            if prior:
+                if not lane.matches_remote(prior,f):raise ValueError("immutable interior artifact conflict")
+            else:new.append(proof/f["name"])
+        if new:lane.gh("release","upload",lane.TAG,*map(str,new),"--repo",repo)
+        assets=lane.release_inventory(repo)
+        if any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in artifacts):raise ValueError("interior artifact upload not verified")
+        marker=proof/interior_marker(key)
+        if marker.name in assets:raise ValueError("unexpected existing interior terminal")
+        lane.dump(marker,record);lane.gh("release","upload",lane.TAG,str(marker),"--repo",repo)
+        if (interior_prior(identity,key,lane.release_inventory(repo),repo) or {}).get("status")!="SKIP_PERSISTED_EXACT_INTERIOR":raise ValueError("interior terminal upload not verified")
+        decisions.append({"site":spec["site"],"status":"INTERIOR_MOBILE_REVIEW_HOLD_PERSISTED","terminal":marker.name,"bytes":source.stat().st_size,"triangles":candidate["triangles"]})
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        decisions.append({"site":spec["site"],"status":"HOLD_INTERIOR_STAGE","reason":str(e)[:200]})
+    return {**result,"interior_reviews":decisions}
+
+def retain_remaining(out,repo,commit,result):
+    # Preserve the goods terminal used by the existing registrar while allowing
+    # independent clothing/architecture work after exact goods are exhausted.
+    try:roles=retain_roles(out,repo,commit,result)
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        roles={**result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":[{"status":"HOLD_ROLE_SOURCE","reason":str(e)[:160]}]}
+    if "status" in result:
+        roles["status"]=result["status"]
+    try:return retain_interiors(out,repo,commit,roles)
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        return {**roles,"interior_reviews":[{"status":"HOLD_INTERIOR_SOURCE","reason":str(e)[:160]}]}
+
+
 def run(out, repo):
     out = lane.external(out)
     if repo != os.environ.get("GITHUB_REPOSITORY") or not os.environ.get("GH_TOKEN"):
@@ -295,7 +469,7 @@ def run(out, repo):
     queued = [r for r in plan["rows"] if r["status"] == "QUEUED_ATTEMPT_ONLY"]
     result = {"discovery": plan["rows"], "production_activation": False}
     if len(queued)!=1 or (queued[0]["kind"],queued[0]["good"]) not in (("goods_profile","gum_arabic"),("goods_container_profile","whale_oil"),*((k,v[0]) for k,v in STATIC_GOODS.items())):
-        return retain_roles(out,repo,commit,result)
+        return retain_remaining(out,repo,commit,result)
     row = queued[0]
     assets = lane.release_inventory(repo)
     prior = check_prior(row, assets, repo)
@@ -306,7 +480,7 @@ def run(out, repo):
     last_prior=None;last_hold=None
     while prior and prior["status"] in ("SKIP_PERSISTED_EXACT_CATEGORY","SKIP_PERSISTED_EXACT_CATEGORY_HOLD") and row["kind"] in STATIC_GOODS:
         if row["slot_scope_sha256"] in retained_scopes or len(retained_scopes)>=len(STATIC_GOODS):
-            return {**result,**prior}
+            return retain_remaining(out,repo,commit,{**result,**prior})
         retained_scopes.add(row["slot_scope_sha256"])
         if prior["status"]=="SKIP_PERSISTED_EXACT_CATEGORY":last_prior=prior
         else:last_hold=prior
@@ -316,12 +490,12 @@ def run(out, repo):
         finally:os.environ.update(secrets)
         result={"discovery":plan["rows"],"production_activation":False}
         queued=[r for r in plan["rows"] if r["status"]=="QUEUED_ATTEMPT_ONLY"]
-        if not queued:return {**result,**(last_prior or last_hold)}
+        if not queued:return retain_remaining(out,repo,commit,{**result,**(last_prior or last_hold)})
         if len(queued)!=1 or queued[0]["kind"] not in STATIC_GOODS or queued[0]["good"]!=STATIC_GOODS[queued[0]["kind"]][0]:
-            return {**result,**(last_prior or last_hold)}
+            return retain_remaining(out,repo,commit,{**result,**(last_prior or last_hold)})
         row=queued[0];prior=check_prior(row,assets,repo)
     if prior:
-        return {**result,**last_prior,"next_category_status":prior["status"]} if last_prior else {**result, **prior}
+        return retain_remaining(out,repo,commit,{**result,**last_prior,"next_category_status":prior["status"]} if last_prior else {**result, **prior})
     # Never disclose the workflow token to local producer or its subprocesses.
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
     raw = subprocess.check_output([sys.executable, str(native.GAME / "tools/vibe_native_batch.py"),

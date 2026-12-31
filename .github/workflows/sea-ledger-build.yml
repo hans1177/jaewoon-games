@@ -12,6 +12,10 @@ on:
         description: '무료 AI 디자인 의견을 협업 보드에 남기기'
         type: boolean
         default: true
+      auto_artwork:
+        description: '기존 무료 AI 자동 원화 제작·입고 대기열 즉시 실행 (중복 방지, 빌드 없음)'
+        type: boolean
+        default: false
       char_design:
         description: '캐릭터 디자인부(무료 공개 모델 CPU)로 컨셉 시트 뽑기'
         type: boolean
@@ -90,8 +94,8 @@ permissions:
 concurrency:
   # 정기 실행(캐릭터 디자인부 포함, 오래 걸림)은 main 변경 빌드가 취소하지 않게 따로 줄 세운다
   # 번역부·3D 제작부처럼 오래 걸리는 수동 작업은 서로 취소하지 않게 종류별로 따로 줄 세운다
-  group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}
-  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' }}
+  group: sea-ledger-build-${{ github.event.schedule == '7,22,37,52 * * * *' && 'bake' || 'regular' }}-${{ github.event_name }}-${{ inputs.auto_artwork && 'auto-artwork' || inputs.translate && 'translate' || inputs.goods3d && 'goods3d' || inputs.pc_gallery && 'pcgallery' || inputs.char_design && inputs.art_cfg || 'main' }}${{ github.event_name == 'push' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' && github.event_name != 'push' && !inputs.auto_artwork }}
 jobs:
   # Existing source queue, same 15-minute recovery schedule. On main
   # pushes, an exact reference/recipe diff must match before loading anything.
@@ -299,7 +303,7 @@ jobs:
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" select --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --receipts "$RUNNER_TEMP/vibe-source-remote" --out "$RUNNER_TEMP/vibe-source-pending.json" > "$RUNNER_TEMP/vibe-source-pending-summary.json"
           echo "count=$(jq -r .pending "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_OUTPUT"
           echo "Native queue durable reservation: $(jq -c '{reserved_bytes,decisions}' "$RUNNER_TEMP/vibe-source-pending-summary.json")" >> "$GITHUB_STEP_SUMMARY"
-      - name: Existing exact Godot original category queue (trade goods)
+      - name: Existing exact Godot original category queue (goods, clothing, interiors)
         id: category_source
         if: steps.scope.outputs.enabled == 'true' && (steps.plan.outputs.count == '0' || steps.pending.outputs.count == '0')
         env:
@@ -309,6 +313,13 @@ jobs:
           # No broad asset tree, no Roblox original and no second scheduler.
           git sparse-checkout add \
             "$PROJ/tools/vibe_category_source_lane.py" \
+            "$PROJ/tools/interiors/vibe_interior_queue.py" \
+            "$PROJ/tools/interiors/vibe_interior_adapter.py" \
+            "$PROJ/tools/interiors/vibe_interior_stage.py" \
+            "$PROJ/tools/interiors/interior_producer.gd" \
+            "$PROJ/tools/interiors/stage_native.gd" \
+            "$PROJ/tools/interiors/project.godot" \
+            "$PROJ/data/explore.json" \
             "$PROJ/tools/vibe_goods_queue.py" \
             "$PROJ/tools/vibe_goods_adapter.py" \
             "$PROJ/tools/vibe_goods_container_adapter.py" \
@@ -425,7 +436,7 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
-          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
           if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -648,7 +659,7 @@ jobs:
     concurrency:
       group: sea-ledger-preview-publisher-main
       cancel-in-progress: false
-    if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
+    if: ${{ github.event.schedule != '7,22,37,52 * * * *' && !inputs.pc_gallery && !inputs.char_design && !inputs.auto_artwork && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]')) }}   # 노트북 화보·그림만 돌릴 땐 새로 빌드하지 않는다
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     env:
@@ -1264,7 +1275,11 @@ jobs:
           retention-days: 14
   # 무료 원화와 게임 빈자리는 15분마다 확인. 같은 자동 작업은 한 번에 하나만 실행한다.
   char_design:
-    if: ${{ (github.event.schedule == '7,22,37,52 * * * *' && github.event.repository.private == false) || inputs.char_design }}
+    if: ${{ (github.ref == 'refs/heads/main' && github.event.repository.private == false && (github.event.schedule == '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.auto_artwork && !inputs.char_design) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]')))) || (inputs.char_design && !inputs.auto_artwork) }}
+    concurrency:
+      # All automatic invocations share the same producer lock and durable claim ledger.
+      group: ${{ (github.event.schedule == '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.auto_artwork && !inputs.char_design) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]'))) && 'sea-ledger-vibe-auto-artwork-main' || format('sea-ledger-manual-artwork-{0}-{1}', github.run_id, matrix.shard) }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 160
     strategy:   # 수동 실행은 6대로 나눠 서로 다른 것을 그린다(공개 저장소라 무료), 정기 실행은 1대
@@ -1273,8 +1288,8 @@ jobs:
         shard: ${{ fromJSON(inputs.char_design && '[0,1,2,3,4,5]' || '[0]') }}
     env:
       PROJ: godot-games/sea-ledger
-      ART_CFG: ${{ inputs.art_cfg || 'creature_art.json' }}
-      VIBE_AUTO: ${{ github.event.schedule == '7,22,37,52 * * * *' && '1' || '0' }}
+      ART_CFG: ${{ (github.event.schedule == '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.auto_artwork && !inputs.char_design) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]'))) && 'creature_art.json' || inputs.art_cfg || 'creature_art.json' }}
+      VIBE_AUTO: ${{ (github.event.schedule == '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.auto_artwork && !inputs.char_design) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]'))) && '1' || '0' }}
       CHAR_SHARD: ${{ matrix.shard }}
       CHAR_SHARDS: ${{ inputs.char_design && 6 || 1 }}
       SDCPP_COMMIT: 0a45f1ec4c4dde81ac8fe1b231bed42756498649
@@ -1282,7 +1297,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ${{ github.event_name == 'schedule' && 'main' || github.sha }}
+          ref: ${{ (github.event.schedule == '7,22,37,52 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.auto_artwork && !inputs.char_design) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[vibe-artwork-now]'))) && 'main' || github.sha }}
           sparse-checkout: |
             godot-games/sea-ledger/tools
             godot-games/sea-ledger/data/life.json
