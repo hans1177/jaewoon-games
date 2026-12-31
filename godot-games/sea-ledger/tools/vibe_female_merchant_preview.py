@@ -183,7 +183,24 @@ def retain(repo,out,result,files):
     p=proof/marker(i);lane.dump(p,d);require(p.name not in assets,"immutable preview terminal conflict")
     lane.gh("release","upload",lane.TAG,str(p),"--repo",repo)
     require(existing(i,lane.release_inventory(repo),repo,out),"preview terminal not retained")
-    return {"status":result["status"],"terminal":p.name,"actual_render_verified":result["actual_render_verified"],"frames":[{"file":a["source_artifact"],"sha256":a["sha256"]} for a in records if a["kind"]=="actual_preview_frame"],**({"reason":result["reason"]} if "reason" in result else {})}
+    return {"status":result["status"],"terminal":p.name,"actual_render_verified":result["actual_render_verified"],"frames":[{"file":a["source_artifact"],"sha256":a["sha256"]} for a in records if a["kind"]=="actual_preview_frame"],**({k:result[k] for k in ("reason","render_diagnostics") if k in result})}
+
+# Finite source-defined stage and error classes only. Never retain raw stderr,
+# absolute paths, environment values, untrusted shader source, or partial frames.
+PREVIEW_STOP=re.compile(r"^VIBE_PREVIEW_STOP (candidate_scene_missing|candidate_mesh_missing|candidate_mesh_layout_changed|candidate_morph_name_changed|candidate_surface_array_changed_(?:0|[1-9]|1[0-2])|source_material_maps_missing|retained_color_map_unavailable|visible_renderer_or_arguments_missing|native_skeleton_mismatch|required_visible_coat_part_hidden|frame_dimensions_mismatch|frame_save_failed|capture_receipt_open_failed)$")
+PREVIEW_STAGE=re.compile(r"^VIBE_PREVIEW_STAGE (original_build|candidate_build|exact_candidate|exact_pose_capture|capture_complete)$")
+ERROR_CLASSES=(("missing_resource",r"(?:Cannot open|can't open|Could not load|Failed loading|Failed to load|Resource file not found)"),("script_parse",r"(?:Parse Error|Failed to load script)"),("shader_error",r"(?:SHADER ERROR|Shader compilation failed|Shader error)"),("invalid_property",r"(?:Invalid access to property|Invalid get index|Invalid set index|Invalid assignment)"),("invalid_call",r"(?:Invalid call|Nonexistent function|Method not found)"),("invalid_argument",r"(?:Invalid argument|Invalid type)"),("null_parameter",r"Parameter .{1,30} is null"),("out_of_bounds",r"(?:out of bounds|Index .+ out of size)"),("assertion",r"(?:Assertion failed|Assertion failure)"),("duplicate_animation",r"(?:already has animation|animation .+ already exists)"),("engine_condition",r"Condition .+ is true"))
+def render_diagnostics(code,stdout,stderr):
+    stop=None;stage=None;classes=set()
+    for line in (stdout+"\n"+stderr).splitlines():
+        m=PREVIEW_STOP.fullmatch(line.strip())
+        if m:stop=m.group(1)
+        m=PREVIEW_STAGE.fullmatch(line.strip())
+        if m:stage=m.group(1)
+        if any(k in line for k in ("SCRIPT ERROR","Parse Error","ERROR:")):
+            found={name for name,pattern in ERROR_CLASSES if re.search(pattern,line,re.I)}
+            classes.update(found or {"unclassified_error"})
+    return {"exit_code":code,"stop":stop,"last_stage":stage,"error_classes":sorted(classes)}
 
 def capture(repo,out):
     out=lane.external(out);prepared=native.read_json(out/"prepare.json");i=identity()
@@ -200,11 +217,15 @@ def capture(repo,out):
         import_output=imp.stdout+"\n"+imp.stderr
         # Only retain the bounded parser diagnostic from exact committed fixture sources.
         # No raw environment output, absolute paths, or additional render attempt.
-        import_error=next((x.strip() for x in import_output.splitlines() if x.startswith("SCRIPT ERROR: Parse Error:")), "")
-        require(imp.returncode==0 and "SCRIPT ERROR" not in import_output,"preview project import refused"+(": "+import_error if import_error else f" (exit={imp.returncode})"))
+        if imp.returncode!=0 or "SCRIPT ERROR" in import_output:
+            result["render_diagnostics"]=render_diagnostics(imp.returncode,imp.stdout,imp.stderr)
+            raise ValueError(f"preview project import refused (exit={imp.returncode})")
         render=subprocess.run([xvfb,"-a","-s","-screen 0 1024x768x24",str(engine),"--path",str(fixture),"--rendering-method","gl_compatibility","--audio-driver","Dummy","--resolution","768x768","--script","res://capture.gd","--",str(out)],env=env,capture_output=True,text=True,timeout=75)
         log=out/"capture.log";log.write_text(render.stdout+"\n"+render.stderr)
-        require(render.returncode==0 and not any(x in render.stdout+render.stderr for x in ("SCRIPT ERROR","Parse Error","ERROR:")),"visible actual Human capture refused")
+        if render.returncode!=0 or any(x in render.stdout+render.stderr for x in ("SCRIPT ERROR","Parse Error","ERROR:")):
+            result["render_diagnostics"]=render_diagnostics(render.returncode,render.stdout,render.stderr)
+            detail=result["render_diagnostics"]
+            raise ValueError("visible actual Human capture refused (exit=%d; stop=%s; stage=%s)"%(detail["exit_code"],detail["stop"],detail["last_stage"]))
         c=native.read_json(out/"capture.json");frames=[out/n for n in sorted(FRAMES)]
         require(c["schema"]=="sea-ledger-female-merchant-actual-preview-v1" and c["display"]!="headless" and bool(c["adapter"]) and c["engine"]["major"]==4 and c["engine"]["minor"]==3 and c["bones"]==69 and c["same_camera"] is True and c["actual_human_route"] is True and c["visible_trim_unchanged"] is True and {x["file"] for x in c["rows"]}==FRAMES,"actual preview capture identity refused")
         for p in frames:
