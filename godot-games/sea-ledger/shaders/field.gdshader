@@ -1,7 +1,7 @@
 // 들: COLOR.rgb = 작물 빛, COLOR.a = 종류(0 이랑 · 0.33 물 댄 논 · 0.66 풀밭 · 1 흙길)
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void fragment() {

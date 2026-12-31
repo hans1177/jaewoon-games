@@ -1,6 +1,6 @@
 shader_type spatial;
-#include "res://shaders/mare_character_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 바다 괴물 머리: 옆모습 그림을 좌우에 입힌다. 옆을 안 보는 면(정수리·코끝)은 번진 색 + 잔무늬
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(1.0);

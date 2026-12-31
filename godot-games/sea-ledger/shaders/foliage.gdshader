@@ -1,7 +1,7 @@
 // 잎 무더기 카드: 법선은 나무 가운데에서 바깥쪽 → 한 덩어리처럼 부드러운 명암. 뒤에서 비치는 빛 조금.
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic;
 varying vec3 tint;

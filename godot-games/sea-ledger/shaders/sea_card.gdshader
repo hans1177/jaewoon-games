@@ -1,6 +1,6 @@
 shader_type spatial;
-#include "res://shaders/mare_character_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 바다 괴물의 갈기·지느러미·턱수염: 그림을 오려 낸 얇은 판
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 tint : source_color = vec3(1.0);

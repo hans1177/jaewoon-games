@@ -1,7 +1,7 @@
 // 작물 잎: 잎맥 · 바람 · 뒤에서 비치는 빛
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform float sway = 1.0;
 uniform vec3 mul : source_color = vec3(1.0);
 varying float up;

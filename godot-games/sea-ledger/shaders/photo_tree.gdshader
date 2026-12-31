@@ -1,7 +1,7 @@
 // 실물 스캔 나무(CC0)를 여덟 방향에서 찍은 판. 보는 방향에 맞는 두 칸을 섞어 보여 주고, 찍어 둔 법선으로 게임 빛을 그대로 받는다.
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled, world_vertex_coords, shadows_disabled;   // 판 자신의 그림자가 판에 직선으로 지는 것을 막는다(땅에는 그림자가 진다)
+#include "res://shaders/mare_world_style.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm : filter_linear_mipmap;

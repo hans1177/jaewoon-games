@@ -1,7 +1,7 @@
 // 강·개울·운하·폭포: 흐르는 결. COLOR.a = 가파른 정도(1 이면 폭포 물보라), COLOR.r = 흐림(흙탕)
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform vec4 deep : source_color = vec4(0.10, 0.40, 0.45, 1.0);
 uniform vec4 shallow : source_color = vec4(0.30, 0.60, 0.58, 1.0);
 uniform float speed = 0.5;

@@ -1,7 +1,7 @@
 // 실물 스캔 풀·고사리·덤불(CC0): 사진 색·요철 그대로, 바람·헤침은 다른 풀과 같은 식. 유화풍 마감은 화면 전체(grade)가 맡는다.
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap;

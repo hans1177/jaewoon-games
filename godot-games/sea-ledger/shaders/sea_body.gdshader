@@ -1,7 +1,7 @@
 shader_type spatial;
-#include "res://shaders/mare_character_style.gdshaderinc"
 #include "octo.gdshaderinc"
 render_mode cull_back;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 바다 괴물의 긴 몸·촉수: 등뼈 점(path)을 따라 관을 휜다. VERTEX.x = 머리 0 → 꼬리 1, VERTEX.y = 둘레 각(0 = 등), 겉무늬는 옆모습 그림의 목 부분을 등→배로 입힌다.
 uniform vec3 path[24];
 uniform float radius = 2.0;

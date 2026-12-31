@@ -1,7 +1,7 @@
 // 갈매기: 원을 그리며 활공하다 가끔 날개짓. 자리마다 박자·반지름이 다르다.
 shader_type spatial;
-#include "res://shaders/mare_character_style.gdshaderinc"
 render_mode cull_disabled;
+#include "res://shaders/mare_character_style.gdshaderinc"
 void vertex() {
 	float id = MODEL_MATRIX[3].x * 0.37 + MODEL_MATRIX[3].z * 0.61;
 	float w = 0.28 + 0.12 * fract(id); float a = TIME * w + id;

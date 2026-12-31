@@ -1,7 +1,7 @@
 // 개울·못: 바닥이 비치는 얕은 물, 흐르는 잔물결, 가장자리 거품
 shader_type spatial;
-#include "res://shaders/mare_world_style.gdshaderinc"
 render_mode depth_draw_never;
+#include "res://shaders/mare_world_style.gdshaderinc"
 uniform sampler2D ripple : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(0.10, 0.22, 0.20, 1.0);
 varying vec3 wp;

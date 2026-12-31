@@ -1,6 +1,6 @@
 shader_type spatial;
-#include "res://shaders/mare_character_style.gdshaderinc"
 render_mode cull_back;
+#include "res://shaders/mare_character_style.gdshaderinc"
 // 짐승 털: 같은 몸을 조금씩 부풀려 여러 겹 그린다. 털 한 올의 자리는 쉬는 자세의 위치(UV·UV2.x)로 정해 움직여도 미끄러지지 않는다.
 // UV2.y = 털 길이(m), TANGENT = 결 방향, COLOR = 털색
 uniform float shell = 0.0;      // 0 살갗 … 1 털끝
