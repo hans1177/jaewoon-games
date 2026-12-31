@@ -151,14 +151,15 @@ func place_all() -> void:
 		var touch := UISkin.menu_touch_ratio()
 		var r := UISkin.menu_rail_width()
 		top.position = Vector2.ZERO
-		var top_h := 60.0   # 52px status row + visible horizontal scroll grip
+		var top_h := 48.0 * touch # fixed header; no horizontal scrollbar
 		top.size = Vector2(W, top_h)
-		crest.position = Vector2(12, 5)
-		crest.size = Vector2(32, 32)
-		place.visible = false
+		crest.position = Vector2(6, 7) * touch
+		crest.size = Vector2(30, 30) * touch
+		place.visible = true
+		place.position = Vector2(40, 10) * touch
+		place.add_theme_font_size_override("font_size", ceili(13.0 * touch))
 		var rp0: Control = rail.get_parent()
-		# Left categories keep their original vertical budget; only x>=140 needs the status grip.
-		var rail_top := 52.0 if H >= 367.0 else 46.0
+		var rail_top := top_h
 		rp0.position = Vector2(0, rail_top)
 		rp0.size = Vector2(r, H - rail_top)
 
@@ -182,7 +183,7 @@ func place_all() -> void:
 	top.size = Vector2(W, 66)
 	crest.position = Vector2(20, 10)
 	crest.size = Vector2(46, 46)
-	place.position = Vector2(80, 41)
+	place.position = Vector2(76, 22)
 	var rp: Control = rail.get_parent()
 	rp.position = Vector2(0, 66)
 	rp.size = Vector2(rw, H - 66)
