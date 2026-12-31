@@ -87,7 +87,7 @@ def bird_asset_key(species):
 BALEEN_SUPPORTED={"blue_whale","humpback"}
 FAMILY_SPECIALISTS={**BIRD_SPECIALISTS,"skate":("fish","flat_ray_family"),"pearl_oyster":("fish","bivalve_family_stage"),"whale_shark":("fish","whale_shark_stage"),**{s:("fish","fusiform_stage") for s in FUSIFORM_SUPPORTED},**{s:("fish","baleen_family_stage") for s in BALEEN_SUPPORTED}}
 # Only reviewed committed modules can add profiles; a receipt never chooses code.
-TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","walrus_family_stage","sea_otter_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage","giant_clam_stage","marine_iguana_family_stage")
+TRUSTED_MARINE_MAKERS=("crustacean_family_stage","sirenian_family_stage","cephalopod_family_stage","freshwater_family_stage","narwhal_stage","elongate_family_stage","sperm_whale_stage","benthic_soft_family_stage","pinniped_family_stage","walrus_family_stage","sea_otter_family_stage","otariid_family_stage","green_turtle_family_stage","upright_marine_family_stage","giant_clam_stage","marine_iguana_family_stage","float_tentacle_family_stage")
 def installed_marine_profiles():
     routes={}
     for module in TRUSTED_MARINE_MAKERS:
@@ -176,6 +176,10 @@ def marine_asset_key(species):
     if MARINE_SPECIALISTS.get(species)==("fish","marine_iguana_family_stage"):
         key=family_stage(species).asset_key(species)
         if key!="pac_marine_iguana":raise ValueError("exact regional iguana resource changed")
+        return key
+    if MARINE_SPECIALISTS.get(species)==("fish","float_tentacle_family_stage"):
+        key=family_stage(species).asset_key(species)
+        if key!="am_manowar_jelly":raise ValueError("exact canonical Physalia resource changed")
         return key
     return "zoo_"+species
 def marine_source_asset_key(species):
@@ -469,9 +473,9 @@ def candidate_records(stage,receipt):
                 if proof.get("artifact"):required.append((proof["artifact"],proof["sha256"]))
                 if any(((p.parent/rel).relative_to(stage).as_posix(),sha) not in out for rel,sha in required):raise ValueError("exact source-specific bird retained proof absent")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","pinniped_odobenid_source","otter_mustelid_source","pinniped_otariid_source","green_turtle_rigid_shell_source","upright_marine_family","giant_clam_three_source","marine_iguana_source"):
+        if receipt.get("recipe_family") in ("clawless_crustacean","sirenian_family","cephalopod","freshwater_fusiform","narwhal_single_tusk","elongate_marine_family","sperm_whale_articulated_jaw","benthic_soft_family","pinniped_phocid_source","pinniped_odobenid_source","otter_mustelid_source","pinniped_otariid_source","green_turtle_rigid_shell_source","upright_marine_family","giant_clam_three_source","marine_iguana_source","float_tentacle_source"):
             data=native.read_json(p)
-            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1","pinniped_odobenid_source":"sea-ledger-walrus-family-stage-v1","otter_mustelid_source":"sea-ledger-sea-otter-family-stage-v1","pinniped_otariid_source":"sea-ledger-otariid-family-stage-v1","green_turtle_rigid_shell_source":"sea-ledger-green-turtle-family-stage-v1","upright_marine_family":"sea-ledger-upright-marine-stage-v1","giant_clam_three_source":"sea-ledger-marine-specialist-stage-v1","marine_iguana_source":"sea-ledger-marine-iguana-stage-v1"}[receipt["recipe_family"]]
+            schema={"clawless_crustacean":"sea-ledger-marine-specialist-stage-v1","sirenian_family":"sea-ledger-sirenian-stage-v1","cephalopod":"sea-ledger-cephalopod-stage-v1","freshwater_fusiform":"sea-ledger-freshwater-stage-v1","narwhal_single_tusk":"sea-ledger-narwhal-stage-v1","elongate_marine_family":"sea-ledger-elongate-marine-stage-v1","sperm_whale_articulated_jaw":"sea-ledger-sperm-whale-stage-v1","benthic_soft_family":"sea-ledger-benthic-soft-stage-v1","pinniped_phocid_source":"sea-ledger-pinniped-family-stage-v1","pinniped_odobenid_source":"sea-ledger-walrus-family-stage-v1","otter_mustelid_source":"sea-ledger-sea-otter-family-stage-v1","pinniped_otariid_source":"sea-ledger-otariid-family-stage-v1","green_turtle_rigid_shell_source":"sea-ledger-green-turtle-family-stage-v1","upright_marine_family":"sea-ledger-upright-marine-stage-v1","giant_clam_three_source":"sea-ledger-marine-specialist-stage-v1","marine_iguana_source":"sea-ledger-marine-iguana-stage-v1","float_tentacle_source":"sea-ledger-float-tentacle-stage-v1"}[receipt["recipe_family"]]
             if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!=schema or data.get("source_sha256")!=receipt.get("reference_sha256")
                 or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation"))
                 or sorted(row["lod"] for row in data["rows"])!=["mobile","pc"]):
@@ -855,6 +859,13 @@ def registered_review_state(species,source_sha,commit):
         path="godot-games/sea-ledger/assets/vibe_review/"+resource+"_review.glb"
         if resource not in models and subprocess.check_output(["git","-C",str(ROOT),"ls-tree",commit,"--",path],text=True,timeout=10).strip():
             return {"status":"HOLD_REGISTERED_REVISION_REQUIRED","reason":"EXISTING_ORPHAN_IGUANA_REVIEW_RESOURCE_PRESERVED"}
+    if MARINE_SPECIALISTS.get(species)==("fish","float_tentacle_family_stage"):
+        alternative="zoo_manowar_jelly";path="godot-games/sea-ledger/assets/vibe_review/"+alternative+"_review.glb"
+        if alternative in models or subprocess.check_output(["git","-C",str(ROOT),"ls-tree",commit,"--",path],text=True,timeout=10).strip():
+            return {"status":"HOLD_REGISTERED_REVISION_REQUIRED","reason":"EXISTING_ALTERNATE_PHYSALIA_REVIEW_RESOURCE_PRESERVED"}
+        path="godot-games/sea-ledger/assets/vibe_review/"+resource+"_review.glb"
+        if resource not in models and subprocess.check_output(["git","-C",str(ROOT),"ls-tree",commit,"--",path],text=True,timeout=10).strip():
+            return {"status":"HOLD_REGISTERED_REVISION_REQUIRED","reason":"EXISTING_ORPHAN_PHYSALIA_REVIEW_RESOURCE_PRESERVED"}
     found=[(i,models[i]) for i in ids if i in models and models[i].get("route")=="asset_only"]
     if not found:return None
     try:
