@@ -40,7 +40,7 @@ func open(p: String) -> void:
 	main = get_tree().current_scene
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	if main.rendered_port_id != pid: main._build_port(pid)
+	if main.rendered_port_id != pid or not is_instance_valid(main.port_root) or main.port_root.get_meta("home_signature", "") != GameState.Homes.exterior_key(pid): main._build_port(pid)
 	folk = main.port_root.get_node("PortFolk")
 	folk.stroll(true)
 	hf = main.port_root.get_meta("ground", Callable())
@@ -152,10 +152,15 @@ func _door(x: float) -> Vector3:
 
 func _spots() -> void:
 	var F = load("res://scripts/festival.gd")
+	var home_lot: Array = main.PortCity.home_plot(pid) if GameState.Homes.owned(pid) else []
+	if home_lot.size() == 7: doors.append(Vector2(home_lot[0], home_lot[1]))
 	var l: Array = [["trade", Vector3(16.4, 0, -12.6), "trade", "TAB_GOODS", "tab:goods"], ["quest", Vector3(-9.5, 0, -14.5), "quest", "TAB_QUEST", "tab:quest"], ["people", Vector3(-15.0, 0, 0.5), "crew", "TAB_PEOPLE", "tab:people"],
 		["yard", Vector3(46, 0, 6.5), "ship", "TAB_YARD", "tab:yard"], ["life", Vector3(-46, 0, 9.5), "food", "TAB_LIFE", "tab:life"], ["explore", Vector3(-78, 0, -44), "find", "TAB_EXPLORE", "tab:explore"],
 		["port", _door(6.0), "port", "TAB_PORT", "tab:port"], ["tavern", _door(-34.0), "food", "PW_TAVERN", "room:tavern"], ["sail", Vector3(3.0, 0, 13.2), "map", "PW_SAIL", "sail"]]
-	if pid == GameState.start_port(GameState.nation_id): l.append(["home", _door(36.0), "port", "RM_HOME", "room:home"])
+	if home_lot.size() == 7:
+		var at := Vector3(float(home_lot[0]), 0, -58.0 - float(home_lot[1]) + float(home_lot[2]) * 0.46 + 2.2)
+		at.y = ground(at.x, at.z)
+		l.append(["home", at, "port", "RM_HOME", "room:home"])
 	if not F.today(pid).is_empty(): l.append(["fest", Vector3(0, 0, 4.0), "star", "FS_HEAD", "fest"])
 	for q in l:
 		var s := {"id": q[0], "at": q[1], "icon": q[2], "name": L.t(q[3]), "go": q[4]}

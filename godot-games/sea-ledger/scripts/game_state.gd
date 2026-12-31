@@ -2046,7 +2046,7 @@ func quest_claim(qid: String) -> Array:
 		return ["Q_NOT_YET", {}]
 	quests_active.erase(qid)
 	quests_done[qid] = true
-	if str(q.kind) == "starter_home": Homes.here(start_port(nation_id))
+	if str(q.kind) == "starter_home": Homes.reclaim_family(start_port(nation_id))
 	coins += int(q.rewardCoins)
 	fame += int(q.rewardFame)
 	var msgs: Array = [["Q_DONE_MSG", {"name": str(q.name), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]]
