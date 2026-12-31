@@ -4,6 +4,8 @@ No new job/schedule/provider, permission or production activation. Card-only
 review storage shards preserve the existing Concepts/native release capacity.
 """
 import argparse
+import base64
+import binascii
 import hashlib
 import json
 import os
@@ -90,6 +92,56 @@ def validate_pr_connection(conn,seen,field):
     if len(seen)>total:raise ValueError("unstable "+field+" inventory")
     return total,nodes,info["endCursor"] if info["hasNextPage"] else None
 
+# Direct-card planning needs only the exact canonical source paths in open
+# PR heads. A head snapshot is a conservative superset of source additions:
+# an inherited artwork also blocks a missing main card. A path deleted from
+# the head cannot introduce a competing original; existing main paths remain
+# blocked separately by inventory(). No partial changed-file list is trusted.
+TREE_MODES={0o40000,0o100644,0o100755,0o120000,0o160000}
+CARD_DIRS=(("assets","cards"),("tools","cardart","references"))
+
+def exact_tree(sha,entries,*,graphql):
+    """Prove completeness by rebuilding the Git tree object, not a page count."""
+    if not isinstance(sha,str) or not COMMIT.fullmatch(sha) or not isinstance(entries,list) or len(entries)>50000:
+        raise ValueError("exact PR tree unavailable")
+    seen={}
+    for row in entries:
+        if not isinstance(row,dict):raise ValueError("invalid PR tree entry")
+        try:
+            name=base64.b64decode(row["nameRaw"],validate=True) if graphql else row["path"].encode("utf-8")
+            mode=row["mode"] if graphql else int(row["mode"],8)
+            oid=row["oid"] if graphql else row["sha"]
+        except (KeyError,TypeError,ValueError,AttributeError,binascii.Error,UnicodeError):
+            raise ValueError("invalid PR tree entry") from None
+        if (not name or b"/" in name or b"\x00" in name or name in (b".",b"..") or name in seen
+            or type(mode) is not int or mode not in TREE_MODES or not isinstance(oid,str) or not COMMIT.fullmatch(oid)):
+            raise ValueError("invalid PR tree entry")
+        seen[name]=(mode,oid)
+    body=b"".join(format(mode,"o").encode()+b" "+name+b"\x00"+bytes.fromhex(oid)
+                  for name,(mode,oid) in sorted(seen.items(),key=lambda x:x[0]+(b"/" if x[1][0]==0o40000 else b"")))
+    if hashlib.sha1(b"tree "+str(len(body)).encode()+b"\x00"+body).hexdigest()!=sha:
+        raise ValueError("PR tree object hash mismatch")
+    return seen
+
+def child_tree(entries,name):
+    item=entries.get(name.encode())
+    if item is None:return None
+    if item[0]!=0o40000:raise ValueError("canonical PR folder is not a tree")
+    return item[1]
+
+def source_names(entries,folder):
+    paths=set()
+    for name in entries:
+        try:n=name.decode("ascii")
+        except UnicodeDecodeError:continue
+        if folder==CARD_DIRS[0]:
+            if not n.endswith(".webp") or not ID.fullmatch(n[:-5]):continue
+        else:
+            suffix=next((v for v in ("_reference.png","_reference.receipt.json") if n.endswith(v)),None)
+            if suffix is None or not ID.fullmatch(n[:-len(suffix)]):continue
+        paths.add(PREFIX+"/".join(folder)+"/"+n)
+    return paths
+
 # Emit only closed diagnostic codes and bounded counts. Never print raw CLI
 # stderr, exception messages, paths, PR numbers, release IDs or tokens.
 INVENTORY_PHASES=("runner_context","fetch_main","source_pin","open_pr_files_roster",
@@ -123,6 +175,11 @@ INVENTORY_REASONS={
     "REST PR detail refused":"PR_REST_DETAIL_REFUSED",
     "REST PR file inventory incomplete":"PR_REST_FILES_INCOMPLETE",
     "REST PR file cap exceeded":"PR_REST_FILE_CAP_EXCEEDED",
+    "exact PR tree unavailable":"PR_TREE_UNAVAILABLE",
+    "invalid PR tree entry":"PR_TREE_ENTRY_INVALID",
+    "PR tree object hash mismatch":"PR_TREE_HASH_MISMATCH",
+    "canonical PR folder is not a tree":"PR_TREE_FOLDER_INVALID",
+    "exact PR head unavailable":"PR_HEAD_UNAVAILABLE",
     "open PR roster changed during inventory":"PR_ROSTER_CHANGED",
     "main changed during inventory":"MAIN_CHANGED",
     "incomplete API inventory":"STORAGE_INVENTORY_INCOMPLETE",
@@ -154,7 +211,8 @@ INVENTORY_REASONS={
 }
 INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
-                  "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards")
+                  "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards",
+                  "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -199,6 +257,9 @@ class Controller:
             raise ValueError("invalid existing run identity")
         if not self.out.is_dir() or self.out.is_symlink():raise ValueError("dedicated runner stage unavailable")
         self.owned={}
+        self.tree_cache={}  # immutable, cryptographically verified content only
+        self.validated_roster=None
+        self.validated_paths=None
 
     def gh(self,args,deadline,limit=30):
         return command(["gh",*args],deadline,limit,token=True)[1]
@@ -223,13 +284,65 @@ class Controller:
             raise ValueError("open PR GraphQL inventory unavailable")
         return response["data"]["repository"]
 
+    def rest_tree(self,sha,deadline):
+        if sha in self.tree_cache:return self.tree_cache[sha]
+        if not isinstance(sha,str) or not COMMIT.fullmatch(sha):raise ValueError("exact PR tree unavailable")
+        row=json.loads(self.gh(["api","repos/"+self.repo+"/git/trees/"+sha],deadline,25))
+        if not isinstance(row,dict) or row.get("sha")!=sha or row.get("truncated") is not False:
+            raise ValueError("exact PR tree unavailable")
+        proven=exact_tree(sha,row.get("tree"),graphql=False)
+        self.tree_cache[sha]=proven
+        self.inventory_counts["pr_tree_rest_fallbacks"]=self.inventory_counts.get("pr_tree_rest_fallbacks",0)+1
+        return proven
+
+    def head_root(self,pr,head,deadline):
+        # Last listed commit must equal the exact roster head, not a moving ref.
+        # If GitHub omits nested tree data, recover the immutable head via REST.
+        conn=pr.get("commits")
+        nodes=conn.get("nodes") if isinstance(conn,dict) else None
+        node=nodes[0].get("commit") if isinstance(nodes,list) and len(nodes)==1 and isinstance(nodes[0],dict) else None
+        if isinstance(node,dict) and node.get("oid")==head:
+            root=node.get("tree")
+            if isinstance(root,dict) and isinstance(root.get("oid"),str) and COMMIT.fullmatch(root["oid"]):
+                sha=root["oid"]
+                if sha not in self.tree_cache:
+                    try:self.tree_cache[sha]=exact_tree(sha,root.get("entries"),graphql=True)
+                    except ValueError:self.rest_tree(sha,deadline)
+                return self.tree_cache[sha]
+        row=json.loads(self.gh(["api","repos/"+self.repo+"/git/commits/"+head,"--jq","{sha,tree:.tree.sha}"],deadline,25))
+        if not isinstance(row,dict) or row.get("sha")!=head or not isinstance(row.get("tree"),str) or not COMMIT.fullmatch(row["tree"]):
+            raise ValueError("exact PR head unavailable")
+        return self.rest_tree(row["tree"],deadline)
+
+    def load_trees(self,shas,deadline):
+        # Query only the small set of unique, immutable directory IDs; reuse
+        # exact proofs across branches and the pre-claim/pre-publish rechecks.
+        todo=sorted(set(shas)-set(self.tree_cache))
+        if any(not isinstance(sha,str) or not COMMIT.fullmatch(sha) for sha in todo):raise ValueError("exact PR tree unavailable")
+        for i in range(0,len(todo),30):
+            group=todo[i:i+30]
+            fields=" ".join('t'+str(j)+':object(oid:"'+sha+'"){... on Tree{oid entries{nameRaw mode oid}}}' for j,sha in enumerate(group))
+            q=("query($owner:String!,$name:String!){repository(owner:$owner,name:$name){"+fields+"}}")
+            rows=self.graphql(q,{"owner":self.owner,"name":self.name},deadline)
+            self.inventory_counts["pr_tree_batches"]=self.inventory_counts.get("pr_tree_batches",0)+1
+            for j,sha in enumerate(group):
+                row=rows.get("t"+str(j)) if isinstance(rows,dict) else None
+                if isinstance(row,dict) and row.get("oid")==sha:
+                    try:self.tree_cache[sha]=exact_tree(sha,row.get("entries"),graphql=True)
+                    except ValueError:self.rest_tree(sha,deadline)
+                else:self.rest_tree(sha,deadline)
+            self.inventory_counts["pr_tree_unique"]=len(self.tree_cache)
+
+    def descend_trees(self,shas,name,deadline):
+        self.load_trees(shas,deadline)
+        return {child for sha in shas if (child:=child_tree(self.tree_cache[sha],name)) is not None}
+
     def open_roster(self,deadline,with_files):
         fields="number headRefOid baseRefName"
-        if with_files:fields+=" files(first:100){totalCount nodes{path} pageInfo{hasNextPage endCursor}}"
-        page_size=50 if with_files else 100
+        if with_files:fields+=" commits(last:1){nodes{commit{oid tree{oid entries{nameRaw mode oid}}}}}"
         q=("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
-           "pullRequests(states:OPEN,baseRefName:\"main\",first:"+str(page_size)+",after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
-        seen={};paths=set();cursor=None;expected=None
+           "pullRequests(states:OPEN,baseRefName:\"main\",first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
+        seen={};paths=set();roots=set();cursor=None;expected=None
         prefix="file_roster" if with_files else "stable_roster"
         self.inventory_counts[prefix+"_pages"]=0
         self.inventory_counts[prefix+"_seen"]=0
@@ -248,66 +361,23 @@ class Controller:
                 self.inventory_counts[prefix+"_seen"]=len(seen)
                 if with_files:
                     self.inventory_phase="open_pr_files"
-                    paths.update(self.pr_paths(n,head,pr["files"],deadline))
+                    root=self.head_root(pr,head,deadline)
+                    godot=child_tree(root,"godot-games")
+                    if godot is not None:roots.add(godot)
                     self.inventory_phase="open_pr_files_roster"
             if next_cursor is None:break
             cursor=next_cursor
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
+        if with_files:
+            self.inventory_phase="open_pr_files"
+            self.inventory_counts["pr_tree_roots"]=len(roots)
+            games=self.descend_trees(roots,"sea-ledger",deadline)
+            for folder in CARD_DIRS:
+                shas=games
+                for part in folder:shas=self.descend_trees(shas,part,deadline)
+                self.load_trees(shas,deadline)
+                for sha in shas:paths.update(source_names(self.tree_cache[sha],folder))
         return seen,paths
-
-    def rest_pr_paths(self,number,head,deadline):
-        # GraphQL can return files:null without an error for a real open PR.
-        # Recover only through the same authenticated read-only REST endpoints;
-        # never treat absence as an empty change list. Verify identity and exact
-        # complete file count before and after retrieval (REST caps at 3,000).
-        root="repos/"+self.repo+"/pulls/"+str(number)
-        def detail():
-            row=json.loads(self.gh(["api",root,"--jq",
-                 "{number,state,head:.head.sha,base_ref:.base.ref,base_sha:.base.sha,changed_files,updated_at}"],deadline,25))
-            if (not isinstance(row,dict) or row.get("number")!=number or row.get("state")!="open"
-                or row.get("head")!=head or row.get("base_ref")!="main"
-                or not isinstance(row.get("base_sha"),str) or not COMMIT.fullmatch(row["base_sha"])
-                or type(row.get("changed_files")) is not int or row["changed_files"]<0
-                or not isinstance(row.get("updated_at"),str) or not row["updated_at"]):
-                raise ValueError("REST PR detail refused")
-            if row["changed_files"]>3000:raise ValueError("REST PR file cap exceeded")
-            return row
-        before=detail()
-        rows=checked_rows(self.gh(["api","--paginate",root+"/files?per_page=100",
-                                  "--jq",".[] | {filename,previous_filename}"],deadline,45))
-        if len(rows)!=before["changed_files"]:raise ValueError("REST PR file inventory incomplete")
-        seen=set();paths=set()
-        for row in rows:
-            path=row.get("filename");previous=row.get("previous_filename")
-            if not isinstance(path,str) or not path or path in seen or previous is not None and (not isinstance(previous,str) or not previous):
-                raise ValueError("duplicate/invalid PR path")
-            seen.add(path);paths.add(path)
-            if previous is not None:paths.add(previous)
-        if detail()!=before:raise ValueError("PR changed during inventory")
-        self.inventory_counts["rest_pr_file_fallbacks"]=self.inventory_counts.get("rest_pr_file_fallbacks",0)+1
-        return {p for p in paths if p.startswith(PREFIX+"assets/cards/") or p.startswith(PREFIX+"tools/cardart/references/")}
-
-    def pr_paths(self,number,head,conn,deadline):
-        q=("query($owner:String!,$name:String!,$number:Int!,$cursor:String){repository(owner:$owner,name:$name){"
-           "pullRequest(number:$number){headRefOid state files(first:100,after:$cursor){totalCount nodes{path} pageInfo{hasNextPage endCursor}}}}}")
-        seen=set();expected=None;cursor=None
-        while True:
-            if conn is None:return self.rest_pr_paths(number,head,deadline)
-            total,nodes,next_cursor=validate_pr_connection(conn,seen,"PR path")
-            if expected is None:expected=total
-            if total!=expected or next_cursor is not None and next_cursor==cursor:raise ValueError("unstable PR paths")
-            for row in nodes:
-                path=row.get("path")
-                if not isinstance(path,str) or path in seen:raise ValueError("duplicate/invalid PR path")
-                seen.add(path)
-            if next_cursor is None:break
-            cursor=next_cursor
-            pr=self.graphql(q,{"owner":self.owner,"name":self.name,"number":number,"cursor":cursor},deadline)["pullRequest"]
-            if pr.get("headRefOid")!=head or pr.get("state")!="OPEN":raise ValueError("PR changed during inventory")
-            conn=pr["files"]
-            self.inventory_counts["extra_pr_file_pages"]=self.inventory_counts.get("extra_pr_file_pages",0)+1
-        if len(seen)!=expected:raise ValueError("partial PR path inventory")
-        return {p for p in seen if p.startswith(PREFIX+"assets/cards/") or p.startswith(PREFIX+"tools/cardart/references/")}
 
     def releases(self,deadline):
         rows=checked_rows(self.gh(["api","--paginate","repos/"+self.repo+"/releases?per_page=100",
@@ -350,10 +420,19 @@ class Controller:
         self.inventory_phase="source_pin"
         command(["git","diff","--quiet","HEAD",commit,"--",*RECIPE_PATHS],deadline,20,cwd=ROOT)
         self.inventory_phase="open_pr_files_roster"
-        roster,paths=self.open_roster(deadline,True)
+        # A complete fresh roster with the same exact head IDs can reuse the
+        # immutable tree proof within this run. Changed rosters are rescanned,
+        # and the existing second roster read still catches concurrent changes.
+        roster=None
+        if self.validated_roster is not None:
+            current,_=self.open_roster(deadline,False)
+            if current==self.validated_roster:
+                roster,paths=current,set(self.validated_paths)
+        if roster is None:roster,paths=self.open_roster(deadline,True)
         self.inventory_phase="open_pr_stable_roster"
         stable,_=self.open_roster(deadline,False)
         if roster!=stable:raise ValueError("open PR roster changed during inventory")
+        self.validated_roster=dict(roster);self.validated_paths=set(paths)
         releases,by_tag,storage=self.storage(deadline)
         self.inventory_phase="main_recheck"
         current=self.gh(["api","repos/"+self.repo+"/git/ref/heads/main","--jq",".object.sha"],deadline,20).decode().strip()
