@@ -153,6 +153,33 @@ if CREATURE:
     if score is None: raise SystemExit('원화 검사 도구 설치 필요')
     print('VIBE_MISSING',len(subs),'of',len(d['subjects']),flush=True)
 
+# The plan runs before weights exist, so it cannot safely infer an identical
+# model from mutable URLs. At actual draw entry use the exact local bytes.
+failure_keys = {}
+if AUTO and os.getenv('VIBE_IMMEDIATE_HANDOFF') == '1' and not CANARY:
+    from char_handoff import failure_scope, ordinary_failure_subject, failure_inventory, failure_inputs, failure_key, failure_state
+    if failure_scope() and any(ordinary_failure_subject(row) for row in subs):
+        try:
+            inventory = failure_inventory(Path(out))
+            inputs = failure_inputs(d, Path(cli), Path(mdir))
+            remaining = []
+            for row in subs:
+                if ordinary_failure_subject(row):
+                    key = failure_key(inputs,row)
+                    state = failure_state(inventory,row['id'],key)
+                    if state != "NEW":
+                        print("VIBE_ORDINARY_NUMERIC_SKIP",row['id'],key,state,flush=True)
+                        continue
+                    failure_keys[row['id']] = (inputs,key)
+                remaining.append(row)
+            subs = remaining
+        except (ValueError,KeyError,TypeError,OSError,ImportError):
+            # Invalid local evidence is not a reason to regenerate an unknown
+            # existing terminal; preserve special routes but hold this lane.
+            failure_keys = {}
+            subs = [row for row in subs if not ordinary_failure_subject(row)]
+            print("VIBE_ORDINARY_NUMERIC_INVENTORY_HOLD",flush=True)
+
 shard, shards = int(os.environ.get('CHAR_SHARD', '0')), int(os.environ.get('CHAR_SHARDS', '1'))   # 여러 대로 나눠 돌릴 때 서로 다른 것을 맡는다
 if CREATURE:
     # One global rotation, then disjoint slices even when fewer slots than workers remain.
@@ -398,7 +425,7 @@ for k, s in enumerate(pick + ([optional] if optional is not None else [])):
         allowance = max(0.,min(hard_left()-reserve,MAX_HANDOFF.get(s['id'],DEFAULT_HANDOFF)))
         started_handoff=time.monotonic()
         try:
-            result=finish_subject(meta[-1],Path(png).resolve(),Path(out).resolve(),allowance)
+            result=finish_subject(meta[-1],Path(png).resolve(),Path(out).resolve(),allowance,failure_identity=failure_keys.get(s['id']))
             if result.get('status')=='HOLD': handoff_failed=True
         except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
             handoff_failed=True
