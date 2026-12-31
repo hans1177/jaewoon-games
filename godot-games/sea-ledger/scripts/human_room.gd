@@ -17,6 +17,20 @@ const OUTFIT_GROUPS := {
 	"regional": ["caftan", "lungi", "kurta", "sari"],
 	"east": ["joseon", "ming", "edo", "joseon_work", "ming_work", "edo_work"]
 }
+const NATION_GROUPS := {
+	"west_europe": ["portugal", "spain", "england", "netherlands", "france", "venice"],
+	"nordic": ["denmark", "sweden"],
+	"other": ["ottoman", "swahili", "malabar"],
+	"east_asia": ["china", "korea", "japan"],
+	"americas": ["new_spain"]
+}
+const NATION_GROUP_LABELS := {
+	"west_europe": ["서·남유럽", "West & South Europe", "西・南ヨーロッパ", "西南欧"],
+	"nordic": ["북유럽", "Nordic", "北欧", "北欧"],
+	"other": ["중동·아프리카·남아시아", "Middle East, Africa & South Asia", "中東・アフリカ・南アジア", "中东·非洲·南亚"],
+	"east_asia": ["동아시아", "East Asia", "東アジア", "东亚"],
+	"americas": ["아메리카", "Americas", "アメリカ", "美洲"]
+}
 const OUTFIT_GROUP_LABELS := {
 	"sea": ["항해·모험", "Sea & adventure", "航海・冒険", "航海·冒险"],
 	"work": ["생활·일꾼", "Daily & work", "生活・職人", "生活·劳作"],
@@ -49,6 +63,7 @@ var list: VBoxContainer
 var scroll: ScrollContainer
 var _outfit_host: VBoxContainer
 var _outfit_group := ""
+var _nation_group := ""
 var _options_pane: PanelContainer
 var drag_from := {}
 var swing := 0
@@ -414,6 +429,7 @@ func _show() -> void:
 func undo() -> void:
 	if past.is_empty(): return
 	_outfit_group = ""
+	_nation_group = ""
 	later.append(look.duplicate(true))
 	look = past.pop_back()
 	_show()
@@ -421,12 +437,14 @@ func undo() -> void:
 func redo() -> void:
 	if later.is_empty(): return
 	_outfit_group = ""
+	_nation_group = ""
 	past.append(look.duplicate(true))
 	look = later.pop_back()
 	_show()
 
 func random() -> void:
 	_outfit_group = ""
+	_nation_group = ""
 	past.append(look.duplicate(true))
 	later.clear()
 	var sx: String = look.sex
@@ -452,11 +470,13 @@ func _refresh() -> void:
 	_clear_controls(_outfit_host)
 	_refresh_parts()
 	var grouped := tab == "cloth" and _part_active("HR_OUTFIT") and _outfit_groups_complete()
-	scroll.visible = not grouped
-	_outfit_host.visible = grouped
+	var nation_grouped := tab == "nation" and _part_active("HR_NATION") and _nation_groups_complete()
+	var direct := grouped or nation_grouped
+	scroll.visible = not direct
+	_outfit_host.visible = direct
 	# Keep prior preview width on every unrelated subcategory.
 	var margin := _px(5 if nar else 12)
-	var width := _px((352 if nar else 500) if grouped else (320 if nar else 370))
+	var width := _px((352 if nar else 500) if direct else (320 if nar else 370))
 	_options_pane.offset_left = -width - margin
 	_view_host.offset_right = -width - margin * 2
 	if not nar: side.add_child(_lab(L.t("HR_TITLE"), 20, GOLD))
@@ -465,6 +485,7 @@ func _refresh() -> void:
 		var b := _btn(_short_menu(tag) if nar else L.t(tag), t == tab, func():
 			tab = t
 			_outfit_group = ""
+			_nation_group = ""
 			zoom_to = 1.0 if t in ["face", "detail", "hair"] else 0.0
 			scroll.scroll_vertical = 0
 			_refresh())
@@ -479,24 +500,12 @@ func _refresh() -> void:
 	match tab:
 		"nation":
 			if _part_active("HR_NATION"):
-				var f := _flow("HR_NATION")
-				for n in Human.NATION:
-					var b := _btn(L.t("HR_N_" + str(n).to_upper()), str(look.get("nation", "")) == n, func():
-						past.append(look.duplicate(true))
-						later.clear()
-						look = Human.nation_look(n, look)
-						look["nation"] = n
-						_show(), (118 if nar else 168))
-					var flag_path := "res://assets/ui/flags/%s.png" % n
-					if ResourceLoader.exists(flag_path): b.icon = load(flag_path)
-					b.expand_icon = true
-					b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					b.add_theme_constant_override("icon_max_width", ceili(_px(24 if nar else 36)))
-					f.add_child(b)
-				var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
-				tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				if _part_active("HR_NATION"): list.add_child(tip)
-				else: tip.free()
+				if nation_grouped: _nation_choices()
+				else:
+					var f := _flow("HR_NATION")
+					for n: String in Human.NATION:
+						f.add_child(_nation_button(n, 118 if nar else 168))
+					list.add_child(_nation_tip())
 			_chips("HR_SEX", "sex", ["m", "f"], "HR_SEX_")
 			if str(look.nation) != "" and _part_active("HR_FACES"):   # 나라 사람 여섯 얼굴을 바로 고른다
 				var nf := _flow("HR_FACES")
@@ -614,6 +623,94 @@ func _origin_preview() -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(tip)
 	list.add_child(HSeparator.new())
+
+# Flag selection keeps the original look replacement and undo path intact.
+# The grouping is customization presentation only; starting-region eligibility
+# and every existing country preset remain unchanged.
+func _nation_groups_complete() -> bool:
+	var seen := {}
+	for group: String in NATION_GROUPS:
+		for id: String in NATION_GROUPS[group]:
+			if seen.has(id) or not Human.NATION.has(id): return false
+			seen[id] = true
+	return seen.size() == Human.NATION.size()
+
+func _nation_group_label(group: String) -> String:
+	return String(NATION_GROUP_LABELS[group][maxi(0, ["ko","en","ja","zh_CN"].find(L.lang))])
+
+func _nation_button(n: String, width := 0.0) -> Button:
+	var b := _btn(L.t("HR_N_" + n.to_upper()), str(look.get("nation", "")) == n, func():
+		past.append(look.duplicate(true))
+		later.clear()
+		look = Human.nation_look(n, look)
+		look["nation"] = n
+		_show(), width)
+	b.name = "Nation_" + n
+	var flag_path := "res://assets/ui/flags/%s.png" % n
+	if ResourceLoader.exists(flag_path): b.icon = load(flag_path)
+	b.expand_icon = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_constant_override("icon_max_width", ceili(_px(24 if nar else 36)))
+	return b
+
+func _nation_tip() -> Label:
+	var tip := _lab(L.t("HR_NATION_TIP"), 11 if nar else 15, Color(0.70, 0.65, 0.57))
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return tip
+
+func _nation_grid(parent: Container, group: String, columns: int) -> void:
+	var grid := GridContainer.new()
+	grid.name = "NationGroup_" + group
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", ceili(_px(4)))
+	grid.add_theme_constant_override("v_separation", ceili(_px(3)))
+	parent.add_child(grid)
+	for n: String in NATION_GROUPS[group]:
+		var b := _nation_button(n)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+
+func _nation_choices() -> void:
+	if nar:
+		if not NATION_GROUPS.has(_nation_group):
+			for group: String in NATION_GROUPS:
+				if String(look.get("nation","")) in NATION_GROUPS[group]: _nation_group = group
+			if _nation_group.is_empty(): _nation_group = "west_europe"
+		var regions := HBoxContainer.new()
+		regions.name = "NationRegionTabs"
+		regions.add_theme_constant_override("separation", ceili(_px(3)))
+		_outfit_host.add_child(regions)
+		var short := {"west_europe":["서유럽","West","西欧","西欧"],"nordic":["북유럽","Nordic","北欧","北欧"],
+			"other":["기타","Other","他地域","其他"],"east_asia":["동아시아","E. Asia","東アジア","东亚"],"americas":["신대륙","America","米州","美洲"]}
+		for group: String in NATION_GROUPS:
+			var label := String(short[group][maxi(0, ["ko","en","ja","zh_CN"].find(L.lang))])
+			var b := _btn(label, group == _nation_group, func():
+				_nation_group = group
+				_refresh())
+			b.name = "NationTab_" + group
+			b.tooltip_text = _nation_group_label(group)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			regions.add_child(b)
+		_nation_grid(_outfit_host, _nation_group, 3)
+	else:
+		var board := GridContainer.new()
+		board.name = "AllNationRegions"
+		board.columns = 2
+		board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		board.add_theme_constant_override("h_separation", ceili(_px(12)))
+		board.add_theme_constant_override("v_separation", ceili(_px(8)))
+		_outfit_host.add_child(board)
+		for group: String in NATION_GROUPS:
+			var box := VBoxContainer.new()
+			box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			box.add_theme_constant_override("separation", ceili(_px(3)))
+			board.add_child(box)
+			var title := _lab(_nation_group_label(group), 16, GOLD)
+			title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			box.add_child(title)
+			_nation_grid(box, group, 2)
+	_outfit_host.add_child(_nation_tip())
 
 # Compact screens show meaningful group tabs, not numbered scroll pages.
 # Larger screens show all four groups simultaneously. Every button calls the
