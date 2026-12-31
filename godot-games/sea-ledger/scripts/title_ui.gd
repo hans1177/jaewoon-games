@@ -16,11 +16,14 @@ var settings: PanelContainer
 var gf_btn: Button
 var vol_lbls := {}
 var col: VBoxContainer
-var menu_scroll: ScrollContainer
-var menu_center: CenterContainer
+var menu_center: Control
+var _layout_stamp := 0
+var menu_actions: GridContainer
 var rule: Control
 var menu_gap: Control
-var settings_scroll: ScrollContainer
+var settings_shell: VBoxContainer
+var settings_body: VBoxContainer
+var audio_sliders := {}
 var lang_grid: GridContainer
 var quality_grid: GridContainer
 var btn_set_close: Button
@@ -28,7 +31,7 @@ var save_modal: Control
 var save_panel: PanelContainer
 var save_heading: Label
 var save_message: Label
-var save_scroll: ScrollContainer
+var save_body: VBoxContainer
 var save_actions: GridContainer
 var save_cancel: Button
 var save_confirm: Button
@@ -91,17 +94,11 @@ void fragment(){
 	shade.material = sm
 	add_child(shade)
 
-	# Safe-area menu: center the actual content, not a fixed 460px rectangle.
-	# In extremely short windows the whole menu can scroll; no clipped action.
-	menu_scroll = ScrollContainer.new()
-	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	menu_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	menu_scroll.follow_focus = true
-	add_child(menu_scroll)
-	menu_center = CenterContainer.new()
-	menu_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	menu_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	menu_scroll.add_child(menu_center)
+	# Fixed safe-area title card. No ScrollContainer: main's global Flip
+	# pagination must never cover any of these start or settings actions.
+	menu_center = Control.new()
+	menu_center.name = "TitleFixedMenu"
+	add_child(menu_center)
 	menu_panel = PanelContainer.new()
 	menu_panel.name = "TitleMaterialCard"
 	menu_center.add_child(menu_panel)
@@ -126,6 +123,10 @@ void fragment(){
 	menu_gap = Control.new()
 	menu_gap.custom_minimum_size = Vector2(0, 6)
 	col.add_child(menu_gap)
+	menu_actions = GridContainer.new()
+	menu_actions.name = "TitleActions"
+	menu_actions.columns = 1
+	col.add_child(menu_actions)
 	btn_new = Button.new()
 	btn_cont = Button.new()
 	btn_set = Button.new()
@@ -133,12 +134,12 @@ void fragment(){
 		var button := q[0] as Button
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_title_button(button, q[1], q[2])
-		col.add_child(button)
+		menu_actions.add_child(button)
 	wardrobe_btn = Button.new()
 	wardrobe_btn.name = "OptionalWardrobe"
 	wardrobe_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_button(wardrobe_btn, "paper", "mask")
-	col.add_child(wardrobe_btn)
+	menu_actions.add_child(wardrobe_btn)
 	wardrobe_btn.hide()
 	wardrobe_btn.pressed.connect(_open_optional_wardrobe)
 	wardrobe_preview = HBoxContainer.new()
@@ -158,9 +159,9 @@ void fragment(){
 	wardrobe_preview.add_child(wardrobe_portrait_label)
 	note_cont = _label(14, Color(0.76, 0.65, 0.45), 0)
 	note_cont.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	note_cont.clip_text = true
-	note_cont.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	btn_cont.add_child(note_cont)
+	note_cont.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note_cont.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	col.add_child(note_cont)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
 	btn_set.pressed.connect(_toggle_settings)
@@ -220,48 +221,135 @@ func _safe_rect() -> Rect2:
 	return safe
 
 
+# Convert physical tap-size to the actual logical viewport. In particular,
+# phone content_scale_factor=1.7 may make logical height much smaller than
+# the physical display; a fixed 64 logical pixels causes needless pages.
+func _physical_ratio() -> float:
+	var px := UISkin.window_pixels()
+	if px.x <= 0.0 or px.y <= 0.0: return 1.0
+	return maxf(0.25, maxf(size.x / px.x, size.y / px.y))
+
+func _compact_title() -> bool:
+	return UISkin.small() or UISkin.window_pixels().y < 500 or size.y < 520.0
+
 func _layout() -> void:
-	if menu_scroll == null or settings == null or size.x <= 0.0 or size.y <= 0.0:
+	if menu_center == null or settings == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var safe := _safe_rect()
-	var compact := UISkin.small() or UISkin.window_pixels().y < 500 or size.y < 500.0
-	menu_scroll.visible = not (compact and settings.visible)
-	var menu_left := maxf(safe.position.x, 20.0 if compact else 56.0)
-	var touch := maxf(64.0, 44.0 * UISkin.menu_touch_ratio())
-	var menu_width := maxf(1.0, minf(570.0 if compact else 520.0, safe.end.x - menu_left))
-	menu_scroll.position = Vector2(menu_left, safe.position.y)
-	menu_scroll.size = Vector2(menu_width, safe.size.y)
-	var inset := 15 if compact else 22
-	var mat := UISkin.menu_surface("navy", "normal", inset, 12 if compact else 16)
+	var compact := _compact_title()
+	var ratio := _physical_ratio()
+	var touch := maxf(26.0, 44.0 * ratio) if compact else maxf(48.0, 44.0 * ratio)
+	var small_font := maxi(11, roundi(15.0 * ratio)) if compact else 16
+	var action_font := maxi(12, roundi(19.0 * ratio)) if compact else 21
+	menu_center.visible = not settings.visible
+	var menu_left := maxf(safe.position.x, 16.0 if compact else 42.0)
+	var menu_width := minf(safe.end.x - menu_left, maxf(300.0, safe.size.x * 0.62) if compact else 438.0)
+	menu_width = minf(menu_width, 570.0 if compact else 438.0)
+	menu_center.position = Vector2(menu_left, safe.position.y)
+	menu_center.size = Vector2(menu_width, safe.size.y)
+	menu_panel.size.x = menu_width
+	var inset := 8 if compact else 16
+	var mat := UISkin.menu_surface("navy", "normal", inset, 7 if compact else 12)
 	mat.bg_color = Color(0.10, 0.18, 0.28, 0.94)
 	menu_panel.add_theme_stylebox_override("panel", mat)
-	col.custom_minimum_size.x = maxf(1.0, menu_width - 2.0 * inset - 16.0)
-	col.add_theme_constant_override("separation", 5 if compact else 8)
+	col.custom_minimum_size.x = maxf(1.0, menu_width - 2.0 * inset - 6.0)
+	col.add_theme_constant_override("separation", 3 if compact else 7)
 	tag.visible = true
-	tag.add_theme_font_size_override("font_size", 15 if compact else 18)
-	title.add_theme_font_size_override("font_size", 52 if compact else 72)
-	var sub_size := 19 if compact else 21
+	tag.add_theme_font_size_override("font_size", small_font)
+	var title_font_size := maxi(22, roundi(37.0 * ratio)) if compact else 48
+	var tf := title.get_theme_font("font")
+	while title_font_size > 18 and tf.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, title_font_size).x + 4.0 > col.custom_minimum_size.x:
+		title_font_size -= 1
+	title.add_theme_font_size_override("font_size", title_font_size)
+	var sub_size := small_font if compact else 18
 	sub.add_theme_font_size_override("font_size", sub_size)
 	sub.text = _tagline_for_width(col.custom_minimum_size.x, sub_size)
-	rule.custom_minimum_size.y = 10.0 if compact else 16.0
-	menu_gap.custom_minimum_size.y = 2.0 if compact else 8.0
+	rule.custom_minimum_size.y = 4.0 if compact else 10.0
+	menu_gap.custom_minimum_size.y = 0.0 if compact else 4.0
+	menu_actions.columns = 2 if compact else 1
+	menu_actions.add_theme_constant_override("h_separation", 5)
+	menu_actions.add_theme_constant_override("v_separation", 4 if compact else 7)
 	for b in [btn_new, btn_cont, btn_set, wardrobe_btn]:
 		b.custom_minimum_size = Vector2(0, touch)
-		b.add_theme_font_size_override("font_size", 24 if compact else 25)
-		b.add_theme_constant_override("icon_max_width", int(touch * 0.45))
-	wardrobe_portrait.custom_minimum_size = Vector2.ONE * (touch * 0.8)
-	note_cont.add_theme_font_size_override("font_size", 15 if compact else 16)
-	_layout_continue_note.call_deferred()
-	var panel_width := minf(530.0, safe.size.x)
-	var panel_height := minf(440.0, safe.size.y)
-	var panel_left := safe.get_center().x - panel_width * 0.5 if compact else size.x * 0.5 - 60.0
-	panel_left = clampf(panel_left, safe.position.x, safe.end.x - panel_width)
-	settings.position = Vector2(panel_left, safe.get_center().y - panel_height * 0.5)
-	settings.size = Vector2(panel_width, panel_height)
-	lang_grid.columns = 1 if panel_width < 420.0 else 2
-	quality_grid.columns = lang_grid.columns
+		b.add_theme_font_size_override("font_size", action_font)
+		b.add_theme_constant_override("icon_max_width", maxi(12, roundi(touch * 0.32)))
+		b.add_theme_constant_override("h_separation", 5)
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var box := b.get_theme_stylebox(state) as StyleBoxFlat
+			if box:
+				box.content_margin_left = 8 if compact else 14
+				box.content_margin_right = box.content_margin_left
+				box.content_margin_top = 3
+				box.content_margin_bottom = 3
+	wardrobe_portrait.custom_minimum_size = Vector2.ONE * minf(touch, 44.0)
+	wardrobe_portrait_label.add_theme_font_size_override("font_size", small_font)
+	note_cont.add_theme_font_size_override("font_size", small_font)
+	_layout_continue_note()
+	_layout_settings(safe, compact, touch, small_font, action_font)
 	if save_modal != null:
 		_layout_save_dialog(safe)
+	# Wrapped text reports its true minimum only after its width has been
+	# assigned. Reflow once and explicitly shrink/center fixed panels; a
+	# transient initial one-pixel wrap must not expand the final menu.
+	_layout_stamp += 1
+	_settle_fixed_layout.call_deferred(_layout_stamp, action_font)
+
+func _settle_fixed_layout(stamp: int, action_font: int) -> void:
+	await get_tree().process_frame
+	if stamp != _layout_stamp or not is_inside_tree(): return
+	_fit_title_buttons(action_font)
+	await get_tree().process_frame
+	if stamp != _layout_stamp or not is_inside_tree(): return
+	var safe := _safe_rect()
+	# Reapply final min after wrapping and button text sizing, not the huge
+	# first-frame provisional minimum height from a narrow unlaid label.
+	menu_panel.size = Vector2(menu_center.size.x, menu_panel.get_combined_minimum_size().y)
+	menu_panel.position = Vector2(0.0, maxf(0.0, (safe.size.y - menu_panel.size.y) * 0.5))
+	if settings.visible:
+		settings.size = Vector2(settings.size.x, settings.get_combined_minimum_size().y)
+		settings.position = safe.get_center() - settings.size * 0.5
+	if save_modal.visible:
+		save_panel.size = Vector2(save_panel.size.x, maxf(save_panel.get_combined_minimum_size().y, minf(260.0, safe.size.y)))
+		save_panel.position = safe.get_center() - save_panel.size * 0.5
+
+func _fit_title_buttons(font_size: int) -> void:
+	for b in [btn_new, btn_cont, btn_set, wardrobe_btn]:
+		if is_instance_valid(b) and b.visible:
+			_fit_button(b, font_size)
+
+func _fit_button(b: Button, preferred: int) -> void:
+	var f := b.get_theme_font("font")
+	var reserve := 2.0 * b.get_theme_stylebox("normal").get_content_margin(SIDE_LEFT) + 4.0
+	if b.icon != null: reserve += b.get_theme_constant("icon_max_width") + b.get_theme_constant("h_separation")
+	var n := preferred
+	while n > 10 and f.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x + reserve > b.size.x:
+		n -= 1
+	b.add_theme_font_size_override("font_size", n)
+	b.clip_text = false
+	b.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+
+func _layout_settings(safe: Rect2, compact: bool, touch: float, small_font: int, action_font: int) -> void:
+	var panel_width := minf(safe.size.x, maxf(420.0, safe.size.x * 0.90) if compact else 650.0)
+	var panel_height := minf(safe.size.y, maxf(180.0, 5.0 * touch + 45.0) if compact else 390.0)
+	settings.position = safe.get_center() - Vector2(panel_width, panel_height) * 0.5
+	settings.size = Vector2(panel_width, panel_height)
+	settings.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 9 if compact else 16, 7 if compact else 14))
+	settings_shell.add_theme_constant_override("separation", 4 if compact else 8)
+	settings_body.add_theme_constant_override("separation", 3 if compact else 7)
+	lang_grid.columns = 4
+	quality_grid.columns = 3
+	set_title.add_theme_font_size_override("font_size", action_font + 3)
+	for l in [lang_lbl, q_lbl, vol_lbls.vol_music, vol_lbls.vol_sfx]:
+		l.add_theme_font_size_override("font_size", small_font)
+	btn_set_close.custom_minimum_size = Vector2(maxf(75.0, touch * 1.4), touch)
+	for b in lang_btns.values() + q_btns.values() + [gf_btn, btn_set_close]:
+		b.custom_minimum_size.y = touch
+		b.add_theme_font_size_override("font_size", action_font)
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_fit_button.call_deferred(b, action_font)
+	for sl in audio_sliders.values():
+		sl.custom_minimum_size.y = touch
 
 
 # Korean UI copy uses spaces between words. The default CJK line breaker may
@@ -303,11 +391,6 @@ func _layout_continue_note() -> void:
 	if note_cont == null or not is_inside_tree(): return
 	note_cont.text = _last_note()
 	note_cont.visible = not note_cont.text.is_empty()
-	note_cont.position = Vector2(16, btn_cont.size.y - note_cont.get_minimum_size().y - 5)
-	note_cont.size.x = maxf(1.0, btn_cont.size.x - 32.0)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var box := btn_cont.get_theme_stylebox(state) as StyleBoxFlat
-		if box: box.content_margin_bottom = 21 if note_cont.visible else 5
 
 
 func set_cartoon(enabled: bool) -> void:
@@ -319,7 +402,6 @@ func _toggle_settings() -> void:
 	settings.visible = not settings.visible
 	_layout()
 	if settings.visible:
-		settings_scroll.scroll_vertical = 0
 		btn_set_close.grab_focus()
 
 
@@ -388,21 +470,19 @@ func _build_save_dialog() -> void:
 	save_panel = PanelContainer.new()
 	save_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 20, 14))
 	save_modal.add_child(save_panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	save_body = VBoxContainer.new()
+	var v := save_body
+	v.add_theme_constant_override("separation", 8)
 	save_panel.add_child(v)
 	save_heading = _label(26, Color(0.3, 0.15, 0.05), 0)
 	save_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(save_heading)
-	save_scroll = ScrollContainer.new()
-	save_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	save_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	save_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(save_scroll)
 	save_message = _label(20, Color(0.25, 0.14, 0.06), 0)
 	save_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	save_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	save_scroll.add_child(save_message)
+	save_message.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	save_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_child(save_message)
 	save_actions = GridContainer.new()
 	v.add_child(save_actions)
 	save_cancel = UISkin.button("", "paper", Vector2(0, 64))
@@ -417,12 +497,20 @@ func _build_save_dialog() -> void:
 
 
 func _layout_save_dialog(safe: Rect2) -> void:
+	var compact := _compact_title()
+	var ratio := _physical_ratio()
+	var touch := maxf(26.0, 44.0 * ratio) if compact else maxf(48.0, 44.0 * ratio)
 	var width := minf(530.0, safe.size.x)
-	var compact := width < 430.0
-	save_actions.columns = 1 if compact else 2
-	if not save_confirm.visible:
-		save_actions.columns = 1
-	var height := minf(360.0 if compact else 300.0, safe.size.y)
+	var height := minf(260.0, safe.size.y)
+	save_actions.columns = 2 if save_confirm.visible else 1
+	save_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 9 if compact else 16, 7 if compact else 14))
+	save_body.add_theme_constant_override("separation", 5 if compact else 9)
+	save_heading.add_theme_font_size_override("font_size", maxi(18, roundi(24.0 * ratio)) if compact else 24)
+	save_message.add_theme_font_size_override("font_size", maxi(12, roundi(18.0 * ratio)) if compact else 18)
+	for b in [save_cancel, save_confirm]:
+		b.custom_minimum_size.y = touch
+		b.clip_text = true
+		_fit_button.call_deferred(b, maxi(12, roundi(19.0 * ratio)) if compact else 20)
 	save_panel.position = safe.get_center() - Vector2(width, height) * 0.5
 	save_panel.size = Vector2(width, height)
 
@@ -445,7 +533,6 @@ func _show_save_dialog(kind: String) -> void:
 	_relabel_save_dialog()
 	_refresh_start_buttons()
 	_layout()
-	save_scroll.scroll_vertical = 0
 	# Enter starts on the safe, non-destructive action.
 	save_cancel.grab_focus()
 
@@ -550,10 +637,11 @@ var q_lbl: Label
 
 func _build_settings() -> void:
 	settings = PanelContainer.new()
-	settings.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
+	settings.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 16, 14))
 	settings.visible = false
 	add_child(settings)
-	var shell := VBoxContainer.new()
+	settings_shell = VBoxContainer.new()
+	var shell := settings_shell
 	shell.add_theme_constant_override("separation", 8)
 	settings.add_child(shell)
 	var header := HBoxContainer.new()
@@ -568,17 +656,13 @@ func _build_settings() -> void:
 		_layout()
 		btn_set.grab_focus())
 	header.add_child(btn_set_close)
-	# Keep the close button separately reachable even when settings content scrolls.
-	settings_scroll = ScrollContainer.new()
-	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	settings_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	settings_scroll.follow_focus = true
-	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	shell.add_child(settings_scroll)
-	var v := VBoxContainer.new()
+	# All settings are visible at once; no global Flip/pagination wrapper.
+	settings_body = VBoxContainer.new()
+	var v := settings_body
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_theme_constant_override("separation", 8)
-	settings_scroll.add_child(v)
+	shell.add_child(v)
 	lang_lbl = _label(18, Color(0.25, 0.14, 0.06), 0)
 	v.add_child(lang_lbl)
 	lang_grid = GridContainer.new()
@@ -611,10 +695,17 @@ func _build_settings() -> void:
 	UISkin.menu_button_skin(gf_btn, "gold")
 	gf_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gf_btn.pressed.connect(func(): add_child(load("res://scripts/gfx_panel.gd").new()))
-	v.add_child(gf_btn)
+	quality_grid.add_child(gf_btn)
+	var audio_row := HBoxContainer.new()
+	audio_row.add_theme_constant_override("separation", 8)
+	v.add_child(audio_row)
 	for k in ["vol_music", "vol_sfx"]:   # 음악·효과음 크기
+		var lane := VBoxContainer.new()
+		lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lane.add_theme_constant_override("separation", 2)
+		audio_row.add_child(lane)
 		var l := _label(18, Color(0.25, 0.14, 0.06), 0)
-		v.add_child(l)
+		lane.add_child(l)
 		vol_lbls[k] = l
 		var sl := HSlider.new()
 		sl.max_value = 1.0
@@ -625,7 +716,8 @@ func _build_settings() -> void:
 			Sfx.set(k, x)
 			L._save_settings({k: x})
 			if k == "vol_sfx": Sfx.play("coin"))
-		v.add_child(sl)
+		lane.add_child(sl)
+		audio_sliders[k] = sl
 
 
 func _refresh_settings() -> void:
