@@ -464184,49 +464184,85 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-c9460f4ae75a4879dd730bd7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/galliform_turkey.py",
+        "godot-games/sea-ledger/tools/people/active_garment_female_sailor.py",
+        "godot-games/sea-ledger/tools/vibe_outfit_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2275b277ef710fa4ffbc2d757fb837308c7304d7",
+        "qa-auto-source-head:595db7a37e10a15ff19d46565be75f4e67e45f68",
+        "qa-auto-source-blob:a14644a3a503358718b5537e14daa03a59991f52:godot-games/sea-ledger/tools/birds/galliform_turkey.py",
+        "qa-auto-source-blob:1e2ca9903adaef09aa10d9c87adde5945d14b7b0:godot-games/sea-ledger/tools/people/active_garment_female_sailor.py",
+        "qa-auto-source-blob:0e5171a551fa28424af3b2e4160a57a757abc4aa:godot-games/sea-ledger/tools/vibe_outfit_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-5950f7fe017dd8dc3440c538",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/fish/dolphin_source_semantics.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8b08154f0863b0cb5c1e03d452ae4c74c9c418b6",
+        "qa-auto-source-head:dcc98caab141db312f2aa451e6d27e58780730e4",
+        "qa-auto-source-blob:5281b2039b5f58e9c3da0dc861f686c9b8ce794b:godot-games/sea-ledger/tools/fish/dolphin_source_semantics.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51532633406",
-      "head": "3a00d8892f6e8fa2c6f0a0efcb4f7827a5357fc5",
-      "createdAt": "2026-12-24T07:06:09.000Z"
-    },
-    {
-      "runId": "51532783473",
-      "head": "1cecfb1b7b311901d8364c2da1f119af5600cd3b",
-      "createdAt": "2026-12-24T07:07:07.000Z"
-    },
-    {
-      "runId": "51534271510",
-      "head": "2a5104365259a875b4688ccd3c008012932cf8bb",
-      "createdAt": "2026-12-24T07:16:33.000Z"
-    },
-    {
-      "runId": "51534965806",
-      "head": "f1c6226f14cec3a72108ae9af26edd4ac27af249",
-      "createdAt": "2026-12-24T07:20:54.000Z"
-    },
-    {
-      "runId": "51535082001",
-      "head": "89c26bd926ead2f629741566661a9acb68565d8d",
-      "createdAt": "2026-12-24T07:21:38.000Z"
-    },
-    {
-      "runId": "51535106157",
-      "head": "4e7bc5e53210ccde849e18035415c37e17654a1d",
-      "createdAt": "2026-12-24T07:21:48.000Z"
-    },
-    {
-      "runId": "51535112852",
-      "head": "cb835bede09d19a025f7d9e072a13731859d2983",
-      "createdAt": "2026-12-24T07:21:50.000Z"
-    },
-    {
-      "runId": "51535119793",
-      "head": "90e8bd876cfa83c34a3aa477e821831c08e7fcc6",
-      "createdAt": "2026-12-24T07:21:53.000Z"
-    },
     {
       "runId": "51536156755",
       "head": "8dc0109aabc76e8a7213c1b12a2f03c68900717b",
@@ -466243,6 +466279,11 @@
       "createdAt": "2026-12-29T03:00:55.000Z"
     },
     {
+      "runId": "52443963508",
+      "head": "595db7a37e10a15ff19d46565be75f4e67e45f68",
+      "createdAt": "2026-12-29T03:49:47.000Z"
+    },
+    {
       "runId": "52444296682",
       "head": "3c6cd64c432c3918a1abdf600b30a118b1994003",
       "createdAt": "2026-12-29T03:52:22.000Z"
@@ -466306,6 +466347,11 @@
       "runId": "52481381876",
       "head": "36a9cdf5136f3994fc85486342b5a589aa6dc455",
       "createdAt": "2026-12-29T08:25:29.000Z"
+    },
+    {
+      "runId": "52483060104",
+      "head": "dcc98caab141db312f2aa451e6d27e58780730e4",
+      "createdAt": "2026-12-29T08:36:23.000Z"
     },
     {
       "runId": "52484912454",
