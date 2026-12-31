@@ -1092,7 +1092,7 @@ func _finish() -> void:
 	if not observed.is_empty(): out["fish_study"] = FishObservation.combine(out.get("fish_study", {}), observed)
 	var loaded := int(out.goods.get("fish", 0))
 	var count := loaded
-	var full := int(out.n) >= schools.size() and not out.goods.is_empty() and int(out.lost) == 0
+	var full: bool = int(out.n) >= schools.size() and not out.goods.is_empty() and int(out.lost) == 0
 	hud.visible = false
 	# Accepted records come from the real settlement, not all visual hauls.
 	# Allocate only actual loaded fish in settlement order, as FishKnowledge does.
