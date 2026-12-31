@@ -83,6 +83,7 @@ func _ready() -> void:
 		new_game(nation_id)
 
 func new_game(nid: String, origin_id := "", starting_port := "", career_interest_id := "") -> void:
+	_trade_trial_pending = {}
 	appearance_hint = {}
 	nation_id = nid
 	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
@@ -154,7 +155,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# Research is recorded only by a fresh successful scholar report below.
-	if id == "research": return false
+	if id in ["research", "seafaring_trade"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -264,6 +265,112 @@ func research_trial_task() -> Dictionary:
 		return {"phase": "find", "method": "explore", "port": str(choice.site.port), "site": choice.site, "pending": pending}
 	return {"phase": "find", "pending": pending}
 
+## Optional seafaring/trade trial: one actual purchase, completed voyage and
+## successful sale. The original game remains the only economy/reward source.
+var _trade_trial_pending: Dictionary = {} # transient voyage proof; never saved
+
+func start_trade_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("seafaring_trade") == true or not path.trade_trial.is_empty(): return false
+	path.trade_trial = {"started_day": day, "lot": {}, "result": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func _trade_trial_lot_valid(lot: Dictionary) -> bool:
+	if lot.is_empty() or not data.get("Ports", {}).has(lot.buy_port) or not data.get("Goods", {}).has(lot.good): return false
+	var price: Variant = basis.get(lot.good)
+	return day >= int(lot.buy_day) and int(cargo.get(lot.good, 0)) == int(lot.qty) and _save_number(price) and absf(float(price) - float(lot.basis)) <= 0.000001
+
+## Every existing save settles cargo changes. A mixed, sold, used, or lost lot
+## is deliberately no longer eligible; the player can buy another pure lot.
+func _trade_trial_sync() -> void:
+	var raw: Variant = saga.get("career_path")
+	if not raw is Dictionary or not raw.get("trade_trial") is Dictionary or raw.trade_trial.is_empty(): return
+	var path := career_path()
+	var trial: Dictionary = path.trade_trial
+	if trial.is_empty() or path.experienced.get("seafaring_trade") == true or trial.lot.is_empty(): return
+	if not _trade_trial_lot_valid(trial.lot):
+		trial.lot = {}
+		_trade_trial_pending = {}
+		saga["career_path"] = path
+
+func _trade_trial_purchase(pid: String, gid: String, before: int, got: int, spent: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.trade_trial
+	if trial.is_empty() or path.experienced.get("seafaring_trade") == true or not trial.lot.is_empty(): return
+	if not _trade_trial_pending.is_empty() or pid != port_id or before != 0 or got <= 0 or spent <= 0 or int(cargo.get(gid, 0)) != got or day < int(trial.started_day): return
+	var p := port(pid)
+	if p.is_empty() or not data.get("Goods", {}).has(gid) or not ((p.get("produces", []) as Array) + (p.get("demands", []) as Array)).has(gid): return
+	var price: Variant = basis.get(gid)
+	if not _save_number(price) or float(price) <= 0: return
+	trial.lot = {"good": gid, "buy_port": pid, "buy_day": day, "qty": got, "basis": float(price), "arrival_port": "", "arrival_day": -1}
+	saga["career_path"] = path
+
+## Called after the real map departure succeeds. Until arrival there is no
+## recorded route; reload/reset loses the transient witness, not the bought lot.
+func _trade_trial_depart(from: String, to: String, days: int) -> void:
+	_trade_trial_pending = {}
+	_trade_trial_sync()
+	var path := career_path()
+	var lot: Dictionary = path.trade_trial.get("lot", {})
+	if path.experienced.get("seafaring_trade") == true or not _trade_trial_lot_valid(lot): return
+	if from != port_id or to == from or days <= 0 or not data.get("Ports", {}).has(to) or not Saga.is_open(to, year()): return
+	if from != str(lot.buy_port) and from != str(lot.arrival_port): return
+	_trade_trial_pending = {"from": from, "to": to, "depart_day": day, "lot": lot.duplicate(true)}
+
+## Called only at the actual map settlement after its port change, before its
+## existing mark_visit save. A repeated/stale or incomplete voyage cannot count.
+func _trade_trial_arrive(from: String, to: String, days: int, completed: bool) -> void:
+	var pending := _trade_trial_pending
+	_trade_trial_pending = {}
+	_trade_trial_sync()
+	var path := career_path()
+	var trial: Dictionary = path.trade_trial
+	var lot: Dictionary = trial.get("lot", {})
+	if not completed or pending.is_empty() or path.experienced.get("seafaring_trade") == true or not _trade_trial_lot_valid(lot): return
+	if pending.get("from") != from or pending.get("to") != to or pending.get("lot") != lot or to != port_id or from == to or days <= 0 or day < int(pending.depart_day) + days: return
+	if to == str(lot.buy_port):
+		lot.arrival_port = ""
+		lot.arrival_day = -1
+	else:
+		lot.arrival_port = to
+		lot.arrival_day = day
+	saga["career_path"] = path
+
+## Capture before the original sale consumes the lot. It has to be at the
+## completed destination of that very purchased lot, never merely old cargo.
+func _trade_trial_sale_witness(pid: String, gid: String) -> Dictionary:
+	var path := career_path()
+	var lot: Dictionary = path.trade_trial.get("lot", {})
+	if not _trade_trial_pending.is_empty() or path.experienced.get("seafaring_trade") == true or not _trade_trial_lot_valid(lot): return {}
+	if pid != port_id or gid != str(lot.good) or pid == str(lot.buy_port) or pid != str(lot.arrival_port) or int(lot.arrival_day) <= int(lot.buy_day) or day < int(lot.arrival_day): return {}
+	return lot.duplicate(true)
+
+func _complete_trade_trial(witness: Dictionary, pid: String, gid: String, sold: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.trade_trial
+	var lot: Dictionary = trial.get("lot", {})
+	if lot != witness or sold <= 0 or sold > int(lot.qty) or int(cargo.get(gid, 0)) != int(lot.qty) - sold: return
+	if pid != port_id or gid != str(lot.good) or pid != str(lot.arrival_port) or pid == str(lot.buy_port): return
+	if not CareerInterest.record_experience(path, "seafaring_trade"): return
+	trial.result = {"good": gid, "buy_port": str(lot.buy_port), "sell_port": pid, "sold_day": day, "quantity": sold}
+	saga["career_path"] = path
+	_trade_trial_pending = {}
+
+func trade_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.trade_trial
+	if path.experienced.get("seafaring_trade") == true:
+		return {"phase": "complete", "result": trial.get("result", {})}
+	if trial.is_empty(): return {"phase": "idle"}
+	var lot: Dictionary = trial.lot
+	if not _trade_trial_lot_valid(lot):
+		return {"phase": "buy", "port": port_id}
+	if str(lot.arrival_port) == port_id and port_id != str(lot.buy_port) and int(lot.arrival_day) > int(lot.buy_day):
+		return {"phase": "sell", "good": str(lot.good), "port": port_id}
+	return {"phase": "sail", "good": str(lot.good), "port": str(lot.buy_port)}
+
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
 	var tr: Variant = ship_def().get("trait")
@@ -306,6 +413,8 @@ func sell_price(pid: String, gid: String) -> int:
 var last_done := 0  # 직전 거래에서 실제 처리된 개수
 
 func buy(pid: String, gid: String, n: int) -> String:
+	_trade_trial_sync()
+	var cargo_before := int(cargo.get(gid, 0))
 	last_done = 0
 	last_tariff = 0
 	last_rep_up = false
@@ -318,10 +427,12 @@ func buy(pid: String, gid: String, n: int) -> String:
 		var p := buy_price(pid, gid)
 		if coins < p:
 			_apply_haggle_deal(pid, gid, spent, got)
+			_trade_trial_purchase(pid, gid, cargo_before, got, spent)
 			save_game()
 			return "돈이 모자라요"
 		if cargo_used() >= cargo_cap():
 			_apply_haggle_deal(pid, gid, spent, got)
+			_trade_trial_purchase(pid, gid, cargo_before, got, spent)
 			save_game()
 			return "화물칸이 가득 찼어요"
 		var have := int(cargo.get(gid, 0))
@@ -335,10 +446,13 @@ func buy(pid: String, gid: String, n: int) -> String:
 		spent += p
 		got += 1
 	_apply_haggle_deal(pid, gid, spent, got)
+	_trade_trial_purchase(pid, gid, cargo_before, got, spent)
 	save_game()
 	return ""
 
 func sell(pid: String, gid: String, n: int) -> String:
+	_trade_trial_sync()
+	var trial_sale := _trade_trial_sale_witness(pid, gid)
 	last_done = 0
 	last_tariff = 0
 	last_rep_up = false
@@ -390,6 +504,7 @@ func sell(pid: String, gid: String, n: int) -> String:
 		for k in range(start, ledger.size()):
 			sum += int(ledger[k].get("pl", 0))
 		first_profit = maxi(0, sum)
+	if last_done > 0 and not trial_sale.is_empty(): _complete_trade_trial(trial_sale, pid, gid, last_done)
 	save_game()
 	return ""
 
@@ -436,6 +551,7 @@ func mark_visit(pid: String) -> void:
 	save_game()
 
 func save_game() -> void:
+	_trade_trial_sync()
 	if no_save:
 		return
 	if _smoke_events_only:
@@ -487,6 +603,7 @@ func _save_ledger_valid(rows: Array) -> bool:
 
 
 func load_game() -> bool:
+	_trade_trial_pending = {}
 	if no_save:
 		return false
 	if not FileAccess.file_exists(SAVE_PATH):
