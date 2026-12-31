@@ -3,6 +3,7 @@ extends Control
 ## main menu or XP system. Optional field research and seafaring trade trials
 ## use existing gameplay settlement, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
+const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
 const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
 const ACTIVITIES := {
 	"combat":["육상전·해전·호위", "Land/sea battle · escort", "陸戦・海戦・護衛", "陆战、海战与护卫"],
@@ -94,6 +95,30 @@ const TXT := {
 	"combat_another":["새로운 실전 승리 1/2", "Win another battle 1/2", "別の実戦勝利 1/2", "再次实战胜利 1/2"],
 	"combat_done":["실전 해전 승리 2/2", "Naval victories 2/2", "実戦海戦勝利 2/2", "实战海战胜利 2/2"]
 }
+const MARINE_TXT := {
+	"title": ["해양 전문", "Marine study", "海洋専門", "海洋专业"],
+	"back": ["진로", "Careers", "進路", "职业"],
+	"scholar": ["해양 연구", "Marine research", "海洋研究", "海洋研究"],
+	"fishing": ["어업 숙련", "Fishing mastery", "漁業熟練", "渔业熟练"],
+	"basic": ["기초 · 어종 보고 %d/1", "Basic · species %d/1", "基礎・魚種報告 %d/1", "基础·鱼类报告 %d/1"],
+	"specialist": ["전문 · 어종 보고 %d/3", "Specialist · species %d/3", "専門・魚種報告 %d/3", "专业·鱼类报告 %d/3"],
+	"advanced": ["심화 · 공동 논문 %d/1", "Advanced · joint paper %d/1", "応用・共同論文 %d/1", "进阶·共同论文 %d/1"],
+	"find": ["조업·관찰로 새 어종 찾기", "Find fish by catch or observation", "漁業・観察で新種を発見", "捕鱼或观察新鱼类"],
+	"report": ["서재에서 발견 보고", "Report at the scholar", "書斎で発見を報告", "向学者报告发现"],
+	"other_report": ["서재가 있는 항구: %s", "Scholar port: %s", "書斎のある港: %s", "学者港口: %s"],
+	"prerequisite": ["선행 지식 필요", "Prerequisite knowledge needed", "前提知識が必要", "需要前置知识"],
+	"prologue": ["서막 이후 학회", "Academy after prologue", "序章後に学会", "序章后开放学会"],
+	"academy": ["동물학 공동 논문 발표", "Present a zoology paper", "動物学共同論文を発表", "发表动物学共同论文"],
+	"wait": ["학회 발표 조건 확인", "Check academy requirements", "学会発表条件を確認", "查看学会发表条件"],
+	"other_academy": ["동물학 학회 항구: %s", "Zoology academy: %s", "動物学の学会: %s", "动物学学会: %s"],
+	"complete": ["공동 논문 실제 발표 완료", "Joint paper presented", "共同論文発表完了", "共同论文已发表"],
+	"fish": ["조업·관찰", "Fish / observe", "漁業・観察", "捕鱼·观察"],
+	"tree": ["발전 나무", "Growth tree", "発展の樹", "发展树"],
+	"locked": ["입항 후 이동 가능", "Available at port", "入港後に移動可能", "入港后可前往"],
+	"rank_progress": ["실제 어획 %d / %d", "Caught %d / %d", "実際の漁獲 %d / %d", "实际捕获 %d / %d"],
+	"rank_max": ["실제 어획 %d", "Caught %d", "実際の漁獲 %d", "实际捕获 %d"],
+	"no_port": ["미확인", "Not found", "未確認", "未确认"]
+}
 signal closed
 signal codex_requested
 var grid: GridContainer
@@ -112,6 +137,17 @@ var life_start: Button
 var manage_start: Button
 var arts_start: Button
 var combat_start: Button
+var marine_can_open: Callable
+var marine_open: Callable
+var marine_button: Button
+var marine_page: HBoxContainer
+var marine_stage_labels: Array[Label] = []
+var marine_labels := {}
+var marine_bar: ProgressBar
+var marine_action: Button
+var marine_fish: Button
+var _marine_active := false
+var _marine_route := ""
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -161,6 +197,14 @@ func _ready() -> void:
 	UISkin.menu_button_skin(_codex, "paper", 8, 4)
 	_codex.pressed.connect(func(): codex_requested.emit())
 	header.add_child(_codex)
+	marine_button = UISkin.button("", "paper", Vector2(104, 44) * touch)
+	marine_button.name = "MarineSpecialtyOpen"
+	marine_button.icon = UISkin.icon("food")
+	UISkin.menu_button_skin(marine_button, "paper", 7, 4)
+	marine_button.pressed.connect(func():
+		_marine_active = not _marine_active
+		refresh())
+	header.add_child(marine_button)
 	_close = UISkin.button("", "gold", Vector2(82, 44) * touch)
 	_close.icon = UISkin.icon("close")
 	UISkin.menu_button_skin(_close, "gold", 8, 4)
@@ -178,6 +222,7 @@ func _ready() -> void:
 	v.add_child(grid)
 	for id in CareerInterest.ORDER:
 		_card(id)
+	_build_marine_page(v)
 	resized.connect(_layout)
 	L.changed.connect(refresh)
 	GameState.changed.connect(refresh)
@@ -201,6 +246,15 @@ func _layout() -> void:
 	xp_line.add_theme_font_size_override("font_size", ceili(12 * touch) if nar else 17)
 	_codex.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	marine_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	for b in [marine_action, marine_fish]:
+		b.custom_minimum_size.y = 44.0 * touch
+		b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
+	for l in marine_labels.values():
+		(l as Label).add_theme_font_size_override("font_size", ceili(14 * touch) if nar else 20)
+	for l in marine_stage_labels:
+		l.add_theme_font_size_override("font_size", ceili(15 * touch) if nar else 23)
+	marine_bar.custom_minimum_size.y = 16.0 * touch
 	for id in cards:
 		var c: Dictionary = cards[id]
 		(c.stack as VBoxContainer).add_theme_constant_override("separation", 0 if nar else 2)
@@ -323,7 +377,13 @@ func _card(id: String) -> void:
 func refresh() -> void:
 	if grid == null: return
 	var path := GameState.career_path()
-	_title.text = button_text()
+	_title.text = tr_(MARINE_TXT.title) if _marine_active else button_text()
+	marine_button.text = tr_(MARINE_TXT.back if _marine_active else MARINE_TXT.title)
+	grid.visible = not _marine_active
+	summary.visible = not _marine_active
+	xp_line.visible = not _marine_active
+	marine_page.visible = _marine_active
+	if _marine_active: _refresh_marine_page()
 	_codex.text = L.t("CX_OPEN")
 	_close.text = L.t("CLOSE")
 	summary.text = "%s: %s   ·   %s: %s   ·   %s %d/8" % [tr_(TXT.interest), CareerInterest.name(path.interest), tr_(TXT.chosen), CareerInterest.name(path.chosen), tr_(TXT.progress), path.experienced.size()]
@@ -536,3 +596,107 @@ func _update_combat_task() -> void:
 		"complete":
 			if not task.followup.is_empty(): status.text = tr_(TXT.combat_done)
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _marine_column() -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	p.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 10, 8))
+	marine_page.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 5)
+	p.add_child(v)
+	return v
+
+func _marine_label(v: VBoxContainer, key: String, ink := UISkin.MENU_INK) -> Label:
+	var l := _label("", 20, ink)
+	v.add_child(l)
+	marine_labels[key] = l
+	return l
+
+func _build_marine_page(parent: VBoxContainer) -> void:
+	marine_page = HBoxContainer.new()
+	marine_page.name = "MarineSpecialtyPage"
+	marine_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	marine_page.add_theme_constant_override("separation", 8)
+	parent.add_child(marine_page)
+	var scholar := _marine_column()
+	_marine_label(scholar, "scholar")
+	for i in 3:
+		var l := _label("", 22)
+		scholar.add_child(l)
+		marine_stage_labels.append(l)
+	var card_names := _marine_label(scholar, "cards")
+	card_names.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var guide := _marine_label(scholar, "hint")
+	guide.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	marine_action = UISkin.button("", "gold", Vector2(0, 44))
+	marine_action.name = "MarineResearchAction"
+	UISkin.menu_button_skin(marine_action, "gold", 8, 4)
+	marine_action.pressed.connect(func():
+		if marine_open.is_valid() and _marine_route != "": marine_open.call(_marine_route))
+	scholar.add_child(marine_action)
+	var fishing := _marine_column()
+	_marine_label(fishing, "fishing")
+	_marine_label(fishing, "rank")
+	_marine_label(fishing, "count")
+	marine_bar = ProgressBar.new()
+	marine_bar.name = "MarineCatchProgress"
+	marine_bar.show_percentage = false
+	marine_bar.max_value = 150
+	fishing.add_child(marine_bar)
+	_marine_label(fishing, "thresholds")
+	var today := _marine_label(fishing, "today")
+	today.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_marine_label(fishing, "local")
+	marine_fish = UISkin.button("", "gold", Vector2(0, 44))
+	marine_fish.name = "MarineFishingAction"
+	UISkin.menu_button_skin(marine_fish, "gold", 8, 4)
+	marine_fish.pressed.connect(func():
+		if marine_open.is_valid(): marine_open.call("fish"))
+	fishing.add_child(marine_fish)
+	marine_page.hide()
+
+func _refresh_marine_page() -> void:
+	var task := MarineSpecialty.task()
+	var count: int = task.cards.size()
+	var paper := not (task.paper as Dictionary).is_empty()
+	marine_labels.scholar.text = tr_(MARINE_TXT.scholar)
+	marine_stage_labels[0].text = tr_(MARINE_TXT.basic) % mini(1, count)
+	marine_stage_labels[1].text = tr_(MARINE_TXT.specialist) % mini(MarineSpecialty.REQUIRED, count)
+	marine_stage_labels[2].text = tr_(MARINE_TXT.advanced) % (1 if paper else 0)
+	for i in 3:
+		var done: bool = [count >= 1, count >= MarineSpecialty.REQUIRED, paper][i]
+		marine_stage_labels[i].add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if done else Color(0.39, 0.27, 0.12))
+	marine_labels.cards.text = "%d/%d" % [count, MarineSpecialty.Fish.FISH_CARD.size()] + (" · " + ", ".join((task.cards as Array).map(func(id): return GameState.card_name(str(id)))) if count > 0 else "")
+	var hint := tr_(MARINE_TXT[task.hint])
+	if task.hint in ["other_report", "other_academy"]: hint = hint % (GameState.port_name(str(task.port)) if str(task.port) != "" else tr_(MARINE_TXT.no_port))
+	if paper:
+		var pid := str(task.paper.port)
+		var points: int = GameState.Academy.points(pid, "zoology")
+		var lv: int = GameState.Academy.level(pid, "zoology")
+		var next: int = int(GameState.Academy.STEPS[lv]) if lv < GameState.Academy.STEPS.size() else points
+		hint += "\n" + GameState.port_name(pid) + " · " + GameState.Academy.disc_name("zoology") + " %d/%d" % [points, next]
+		var tech := MarineSpecialty.paper_technology(task.paper)
+		if not tech.is_empty(): hint += " · " + GameState.Race.tech_name(str(tech.id)) + " (" + L.t("GT_KNOWN" if tech.kind == "known" else "MARINE_TECH_SEED") + ")"
+	_marine_route = str(task.action)
+	var available: bool = _marine_route != "" and marine_can_open.is_valid() and bool(marine_can_open.call(_marine_route))
+	marine_labels.hint.text = hint + ("\n" + tr_(MARINE_TXT.locked) if _marine_route != "" and not available else "")
+	marine_action.visible = _marine_route != ""
+	marine_action.disabled = not available
+	marine_action.text = tr_(MARINE_TXT.fish) if _marine_route == "fish" else (L.t("KN_BTN") if _marine_route == "report" else (L.t("AC_HEAD") if _marine_route == "academy" else tr_(MARINE_TXT.tree)))
+	var r: Dictionary = GameState.Life.rank("catch")
+	marine_labels.fishing.text = tr_(MARINE_TXT.fishing)
+	marine_labels.rank.text = L.t("LF_RANK_%d" % int(r.i))
+	marine_labels.count.text = tr_(MARINE_TXT.rank_progress) % [int(r.n), int(r.next)] if int(r.next) > 0 else tr_(MARINE_TXT.rank_max) % int(r.n)
+	var ranks: Array = GameState.Life.data().ranks
+	marine_bar.max_value = int(ranks.back().need)
+	marine_bar.value = mini(int(r.n), int(ranks.back().need))
+	var milestones := PackedStringArray()
+	for i in ranks.size(): milestones.append(L.t("LF_RANK_%d" % i) + " %d" % int(ranks[i].need))
+	marine_labels.thresholds.text = "  /  ".join(milestones)
+	marine_labels.today.text = L.t("LF_LEFT", {"n": GameState.Life.left_today("catch")})
+	marine_labels.local.text = GameState.port_name(GameState.port_id)
+	marine_fish.text = tr_(MARINE_TXT.fish)
+	marine_fish.disabled = not marine_can_open.is_valid() or not bool(marine_can_open.call("fish"))
+	if marine_fish.disabled: marine_labels.local.text += " · " + tr_(MARINE_TXT.locked)

@@ -242,7 +242,25 @@ func _open_career_overview() -> void:
 		career_overview.queue_free()
 		career_overview = null)
 	career_overview.codex_requested.connect(_open_codex)
+	career_overview.marine_can_open = _marine_can_open
+	career_overview.marine_open = _marine_open
 	add_child(career_overview)
+
+func _marine_market() -> Control:
+	var scene := get_tree().current_scene
+	if not is_instance_valid(scene) or scene.get("docked") != true: return null
+	var market: Variant = scene.get("market")
+	return market if is_instance_valid(market) and market is Control and market.has_method("open_marine_specialty") else null
+
+func _marine_can_open(action: String) -> bool:
+	var market := _marine_market()
+	return is_instance_valid(market) and market.can_open_marine_specialty(action)
+
+func _marine_open(action: String) -> bool:
+	var market := _marine_market()
+	if not is_instance_valid(market) or not market.open_marine_specialty(action): return false
+	set_open(false)
+	return true
 
 func _flash(text: String) -> void:
 	flash.text = text
