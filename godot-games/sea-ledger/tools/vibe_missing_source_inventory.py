@@ -420,6 +420,22 @@ def build(root, pending=None, *, listed_paths=None):
         if dual:path=f'tools/fish/references/{sp}_dorsal_front_corrected_v1.png'
         legacy_sheet=f'tools/beasts/ref/{sp}.png' if land else ''
         side=f'tools/{folder}/ref/{sp}_side.png' if land else f'tools/{folder}/ref/{sp}.png'
+        canonical_path=path
+        supplements=[]
+        # Earlier beast sheets use the animal name, with the exact card ID
+        # recorded in their receipt. Keep the canonical file first.
+        short=sp.partition('_')[2]
+        named=f'tools/beasts/references/{short}_reference.png'
+        if (land and ids==[sp] and sp.startswith(('am_','pac_','zoo_'))
+                and re.fullmatch('[a-z0-9_]+',short) and not exists(path) and exists(named)):
+            proof=root/named.replace('.png','.receipt.json')
+            if proof.is_file():
+                try: meta=load(proof)
+                except (ValueError,OSError): meta=None
+                if (isinstance(meta,dict) and meta.get('canonical_knowledge_card')==sp
+                        and meta.get('species')==short and meta.get('reference')==Path(named).name
+                        and meta.get('schema')=='sea-ledger-beast-reference-intake-v1'):
+                    path=named
         actual_source=path
         receipts=[path.replace('.png','.receipt.json'), path.replace('.png','_receipt.json')]
         if land: receipts.append(path+'.receipt.json')
@@ -461,6 +477,8 @@ def build(root, pending=None, *, listed_paths=None):
                         r=load(root/receipt)
                         raw=(root/path).read_bytes()
                         exact_id=r.get('species')==sp or r.get('runtime_species')==sp or r.get('target_asset_key') in ids or r.get('target_asset_key')==f'zoo_{sp}' or r.get('target_asset_key')==sp
+                        if path!=canonical_path:
+                            exact_id=r.get('canonical_knowledge_card')==sp and r.get('species')==short
                         exact_hash=r.get('reference_sha256',r.get('source_sha256'))
                         source_valid=r.get('platform')=='godot' and exact_id and hashlib.sha256(raw).hexdigest()==exact_hash
                         if land:
@@ -498,9 +516,45 @@ def build(root, pending=None, *, listed_paths=None):
         else:
             state='MISSING'
             add('production_reference',sp,cat,ids,path,expected_views)
+        if path!=canonical_path and state=='SOURCE_RECEIPT_VERIFIED_HOLD':
+            # Supplement only the missing angles. Presence never approves a bake.
+            try: views={panel['view'] for panel in r['layout']['panels']}
+            except (KeyError,TypeError):
+                state='HOLD_RECEIPT_MISMATCH'
+                views=set()
+            missing=[]
+            for view in expected_views:
+                if view in views:continue
+                extra=path.replace('_reference.png',f'_{view}_reference.png')
+                proof=extra.replace('.png','.receipt.json')
+                if not exists(extra):
+                    missing.append(view)
+                    continue
+                if not (root/extra).is_file() or not (root/proof).is_file():
+                    state='SOURCE_RECEIPT_PRESENT_UNVERIFIED'
+                    continue
+                try:
+                    doc=load(root/proof)
+                    raw=(root/extra).read_bytes()
+                    blob=hashlib.sha1(b'blob '+str(len(raw)).encode('ascii')+bytes([0])+raw).hexdigest()
+                    if (doc['schema']!=r['schema'] or doc['platform']!='godot'
+                            or doc['reference_origin']!='generated_original'
+                            or doc['canonical_knowledge_card']!=sp or doc['species']!=short
+                            or doc['provenance']['conditioned_on_sha256']!=exact_hash
+                            or doc['reference']!=Path(extra).name or doc['bytes']!=len(raw)
+                            or doc['reference_git_blob']!=blob or doc['reference_sha256']!=hashlib.sha256(raw).hexdigest()
+                            or doc['layout']['panels']!=[{'view':view,'region':'full'}]):
+                        raise ValueError('supplement mismatch')
+                    supplements.append(extra)
+                except (KeyError,ValueError,OSError,TypeError):
+                    state='HOLD_RECEIPT_MISMATCH'
+            if missing and state=='SOURCE_RECEIPT_VERIFIED_HOLD':
+                state='PARTIAL_SOURCE'
+                target=path.replace('_reference.png',f'_{missing[0]}_reference.png') if len(missing)==1 else canonical_path
+                add('production_reference_supplement',sp,cat,ids,target,missing)
         active=sp in fishmap.values() and model or sp in hunts and sp in ready and model
         inv.append({'species':sp,'category':cat,'card_ids':sorted(ids),'source_state':state,
-                    'source_path':actual_source,'canonical_source_path':path,'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
+                    'source_path':actual_source,'canonical_source_path':canonical_path,**({'supplement_paths':supplements} if supplements else {}),'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
                     'model_path':glb,'native_model_present':model,
                     'registered_bird_model_path':bird_binding[1] if bird_binding else None,
                     'activation':'RUNTIME_LINKED_IN_SOURCE_SNAPSHOT' if active else 'NOT_VERIFIED_ACTIVE',
