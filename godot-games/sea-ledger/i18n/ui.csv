@@ -2551,6 +2551,16 @@ CI_SUPPLY_BUY,보급 +{n} (-{cost}),Supplies +{n} (-{cost}),補給+{n} (-{cost})
 "EQ_WEAPONS","전투 무기","Combat weapons","戦闘武器","战斗武器"
 "EQ_SHOP","개인 물품 상점","Personal shop","個人用品店","个人用品商店"
 "EQ_SLOT_PRIMARY","주 무기","Main weapon","主武器","主武器"
+"EQ_SLOT_OFFHAND","왼손","Off hand","左手","左手"
+"EQ_SHIELD","방패","Shield","盾","盾牌"
+"EQ_OFFHAND_LEGACY","기존 외형","Legacy look","従来の外見","原有外观"
+"EQ_OFFHAND_STOWED","미사용","Stowed","未使用","未使用"
+"EQ_OFFHAND_NOTE","한손 무기와 함께 장착. 예비 무기는 교체용입니다.","Equip with a one-hand weapon. Reserve remains a swap slot.","片手武器と装備。予備武器は切替用です。","与单手武器装备。备用武器用于切换。"
+"EQ_OFFHAND_EMPTY","왼손 비우기","Clear off hand","左手を空にする","清空左手"
+"EQ_OFFHAND_CLEARED","왼손을 비웠습니다.","Off hand cleared.","左手を空にしました。","已清空左手。"
+"EQ_EQUIP_OFFHAND","왼손 장착","Equip off hand","左手に装備","装备左手"
+"EQ_OFFHAND_INCOMPATIBLE","함께 쓸 수 있는 한손 무기가 필요합니다.","Requires a compatible one-hand weapon.","対応する片手武器が必要です。","需要可搭配的单手武器。"
+"EQ_SHIELD_LEFT_ONLY","방패는 왼손에만 장착합니다.","Shield is off-hand only.","盾は左手専用です。","盾牌仅能装备左手。"
 "EQ_SLOT_RESERVE","보조 무기","Reserve weapon","予備武器","备用武器"
 "EQ_SLOT_CREW","동료 무기","Companion weapon","仲間の武器","伙伴武器"
 "EQ_GEAR_SLOTS","장착 {n}/{max}","Equipped {n}/{max}","装備 {n}/{max}","装备 {n}/{max}"
@@ -2630,3 +2640,4 @@ CI_SUPPLY_BUY,보급 +{n} (-{cost}),Supplies +{n} (-{cost}),補給+{n} (-{cost})
 GF_ART_STYLE,게임 그림체,Game art style,ゲーム画風,游戏画风
 GF_ART_CARTOON,반실사 카툰,Stylized,セミリアル,半写实卡通
 GF_ART_REALISTIC,기존 실사,Original realistic,従来のリアル,原版写实
+CR_TRIAL_RESEARCH_COMPLETE,"연구 체험 완료: {name}을(를) 학자에게 보고했습니다.","Research trial complete: {name} reported to a scholar.","研究体験完了：{name}を学者に報告しました。","研究体验完成：已向学者报告{name}。"

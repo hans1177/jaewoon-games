@@ -4,6 +4,8 @@ extends RefCounted
 ## No equipment, coin, perk, skill or gameplay access is granted by this state.
 const ORDER := ["combat", "exploration", "seafaring_trade", "research", "engineering_crafting", "livelihood", "arts", "management"]
 const LANGS := ["ko", "en", "ja", "zh_CN"]
+const RESEARCH_METHODS := ["explore", "fishery", "fish_observation"]
+const MAX_RESEARCH_OBSERVATIONS := 128
 const LABELS := {
 	"": ["선택 안 함", "Undecided", "未選択", "尚未选择"],
 	"combat": ["전투", "Combat", "戦闘", "战斗"],
@@ -56,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": ""}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -72,6 +74,78 @@ static func restore(value: Variant) -> Dictionary:
 				out.experienced[id] = true
 	if all_experienced(out):
 		out.chosen = sanitize(value.get("chosen"))
+	out.research_trial = _research_restore(value.get("research_trial"), out.experienced.get("research") == true)
+	out.trade_trial = _trade_restore(value.get("trade_trial"), out.experienced.get("seafaring_trade") == true)
+	return out
+
+## Optional research trial is saved inside the existing career path. Legacy saves
+## simply have no trial, and malformed records never reset the broader save.
+static func _day(value: Variant) -> int:
+	if not (value is int or value is float): return -1
+	var d := float(value)
+	return int(d) if is_finite(d) and d >= 0 and d <= 2147483647 and floor(d) == d else -1
+
+static func _key(value: Variant) -> String:
+	if not value is String or value.is_empty() or value.length() > 128: return ""
+	for i in value.length():
+		var code: int = value.unicode_at(i)
+		if not (code >= 97 and code <= 122 or code >= 65 and code <= 90 or code >= 48 and code <= 57 or code in [45, 95]): return ""
+	return value
+
+static func _research_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "observations": {}, "result": {}}
+	var observations: Variant = value.get("observations")
+	if observations is Dictionary:
+		for key in observations:
+			if out.observations.size() >= MAX_RESEARCH_OBSERVATIONS: break
+			var id := _key(key)
+			var row: Variant = observations[key]
+			if id == "" or not row is Dictionary: continue
+			var method: Variant = row.get("method")
+			var port := _key(row.get("port"))
+			var day := _day(row.get("day"))
+			var site := _key(row.get("site"))
+			if not RESEARCH_METHODS.has(method) or port == "" or day < start or (method == "explore" and site == ""): continue
+			out.observations[id] = {"method": method, "port": port, "day": day, "site": site}
+	var result: Variant = value.get("result")
+	if experienced and result is Dictionary:
+		var id := _key(result.get("card"))
+		var port := _key(result.get("report_port"))
+		var day := _day(result.get("report_day"))
+		if out.observations.has(id) and port != "" and day >= int(out.observations[id].day):
+			out.result = {"card": id, "report_port": port, "report_day": day}
+	return out
+
+## Seafaring trial remembers one freshly purchased, unmixed cargo lot. Existing
+## cargo is fungible, so any subsequent quantity/basis change invalidates the lot.
+static func _trade_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "lot": {}, "result": {}}
+	var lot: Variant = value.get("lot")
+	if not lot is Dictionary: return out
+	var good := _key(lot.get("good"))
+	var from := _key(lot.get("buy_port"))
+	var buy_day := _day(lot.get("buy_day"))
+	var qty := _day(lot.get("qty"))
+	var cost: Variant = lot.get("basis")
+	if good == "" or from == "" or buy_day < start or qty <= 0 or not (cost is int or cost is float) or not is_finite(float(cost)) or float(cost) <= 0: return out
+	var arrived := _key(lot.get("arrival_port"))
+	var arrive_day := _day(lot.get("arrival_day"))
+	if arrived == from or arrive_day <= buy_day:
+		arrived = ""
+		arrive_day = -1
+	out.lot = {"good": good, "buy_port": from, "buy_day": buy_day, "qty": qty, "basis": float(cost), "arrival_port": arrived, "arrival_day": arrive_day}
+	var result: Variant = value.get("result")
+	if experienced and result is Dictionary:
+		var sold := _day(result.get("quantity"))
+		var sold_day := _day(result.get("sold_day"))
+		if arrived != "" and result.get("sell_port") == arrived and sold > 0 and sold <= qty and sold_day >= arrive_day:
+			out.result = {"good": good, "buy_port": from, "sell_port": arrived, "sold_day": sold_day, "quantity": sold}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

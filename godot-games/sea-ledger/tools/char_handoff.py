@@ -156,6 +156,106 @@ def ordinary_stage(sheet,rec,repo,path,deadline,receipt):
     upload(repo,companion,deadline);upload(repo,art,deadline)
     receipt.update(status="SOURCE_EXPOSURE_PASSED_PUBLISHED",source_name=name,source_receipt_name=companion.name,source_receipt_sha256=rh)
 
+# Ordinary numeric failures are recipe-specific evidence, not approved art.
+# The deterministic body is reconstructed from exact metadata, so a partial,
+# malformed or conflicting upload cannot impersonate a successful terminal.
+FAILURE_SCHEMA="sea-ledger-char-numeric-no-output-v1"
+FAILURE_SUFFIX="__numeric_no_output_"
+FAILURE_CAP=900  # Leave existing concept release capacity for PNG/receipt pairs.
+def failure_scope():
+    return (os.environ.get("VIBE_AUTO")=="1" and os.environ.get("ART_CFG")=="creature_art.json"
+            and os.environ.get("GITHUB_REF")=="refs/heads/main"
+            and os.environ.get("CHAR_SHARDS")=="1" and os.environ.get("CHAR_SHARD")=="0"
+            and not os.environ.get("VIBE_AUTO_CANARY"))
+
+def ordinary_failure_subject(row):
+    return (isinstance(row,dict) and isinstance(row.get("id"),str)
+            and re.fullmatch(r"cr_[a-z0-9_]{1,80}",row["id"])
+            and row["id"] not in ("cr_an_leopard","cr_an_turkey")
+            and not any(row.get(k) for k in ("bake","reference_layout","reference_priority")))
+
+def failure_inputs(cfg,cli,mdir):
+    if not failure_scope():raise ValueError("not existing ordinary producer")
+    # Weight URLs are mutable. Use actual bytes, not a URL, run ID, or seed.
+    paths={name:mdir/name for name in ("dit.gguf","llm.gguf","vae.safetensors")}
+    if any(not p.is_file() or p.is_symlink() or not p.stat().st_size for p in [cli,*paths.values()]):
+        raise ValueError("existing producer weights unavailable")
+    models={name:sha(path) for name,path in paths.items()}
+    return {"recipe":{k:cfg[k] for k in ("kind","layout","model","always","negative")},
+            "producer_sha256":sha(GAME/"tools/char_design.py"),
+            "numeric_score_sha256":sha(GAME/"tools/char_sheet_score.py"),
+            "cli_sha256":sha(cli),"model_sha256":models,
+            "numeric_dependencies":{n:importlib.metadata.version(n) for n in ("numpy","Pillow")}}
+
+def failure_key(inputs,row):
+    if not ordinary_failure_subject(row):raise ValueError("not ordinary subject")
+    return hashlib.sha256(encoded({"inputs":inputs,"subject":row}).encode()).hexdigest()
+
+def failure_terminal(subject,key):
+    if not re.fullmatch(r"cr_[a-z0-9_]{1,80}",subject) or not re.fullmatch(r"[0-9a-f]{64}",key):
+        raise ValueError("invalid ordinary failure identity")
+    body={"schema":FAILURE_SCHEMA,"subject":subject,"input_sha256":key,
+          "status":"HOLD_NUMERIC_REJECTED_NO_OUTPUT","source_sha256":None,
+          "visual_approval":False,"production_activation":False}
+    raw=(encoded(body)+"\n").encode()
+    digest=hashlib.sha256(raw).hexdigest()
+    return subject+FAILURE_SUFFIX+key+"_"+digest+".json",raw,digest
+
+def failure_inventory(source_dir):
+    p=source_dir/"release-assets.jsonl"
+    if not p.is_file():
+        if (source_dir/"tag").read_text().strip():raise ValueError("existing concept inventory absent")
+        return []
+    if p.is_symlink() or p.stat().st_size>2*1024*1024:raise ValueError("invalid concept inventory")
+    rows=[json.loads(line) for line in p.read_text().splitlines() if line.strip()]
+    if any(not isinstance(r,dict) or not isinstance(r.get("name"),str) for r in rows):
+        raise ValueError("invalid concept inventory row")
+    return rows
+
+def failure_state(rows,subject,key):
+    name,raw,digest=failure_terminal(subject,key)
+    prefix=subject+FAILURE_SUFFIX+key+"_"
+    matched=[r for r in rows if r.get("name","").startswith(prefix)]
+    if not matched:return "NEW"
+    if len(matched)==1 and matched[0].get("name")==name and matched[0].get("digest")=="sha256:"+digest and matched[0].get("size")==len(raw) and matched[0].get("state")=="uploaded":
+        return "EXACT_HOLD"
+    # Never interpret an invalid or partially uploaded exact terminal as free
+    # permission to draw or as a proven prior failure.
+    return "CONFLICT_HOLD"
+
+def completed_numeric_failure(rec):
+    row=rec["generation"];subject=rec["subject"]
+    if rec["status"]!="HOLD_NO_OUTPUT" or row.get("ok") is not False:
+        return False
+    events=row.get("draw_events");drafts=row.get("drafts")
+    if not isinstance(events,list) or not isinstance(drafts,list) or len(events)!=3 or len(drafts)!=3:
+        return False
+    seeds=[e.get("seed") for e in events]
+    return (all(type(seed) is int for seed in seeds) and len(set(seeds))==3
+            and all(e.get("status")=="drawn" and e.get("provider")==row["provider"]
+                    and e.get("model")==row["model"] and e.get("resolution")==[512,512]
+                    and e.get("refined") is False for e in events)
+            and [d.get("seed") for d in drafts]==seeds
+            and all(isinstance(d.get("reject"),list) and d["reject"]
+                    and all(isinstance(v,str) and re.fullmatch(r"(?:background|scale|duplicate|(?:side|front|rear)_(?:coverage|clipped|size|blur))",v) for v in d["reject"]) for d in drafts))
+
+def publish_failure(rec,inputs,key,source_dir,path,repo,allowance):
+    if not failure_scope() or not completed_numeric_failure(rec) or allowance<120:
+        return False
+    cfg=read(GAME/"tools/creature_art.json")
+    subjects=[r for r in cfg["subjects"] if r["id"]==rec["subject"]]
+    if len(subjects)!=1 or not ordinary_failure_subject(subjects[0]) or failure_key(inputs,subjects[0])!=key:return False
+    rows=failure_inventory(source_dir)
+    if len(rows)>=FAILURE_CAP or failure_state(rows,rec["subject"],key)!="NEW":return False
+    name,raw,digest=failure_terminal(rec["subject"],key)
+    target=path.parent/name
+    with target.open("xb") as f:f.write(raw)
+    deadline=time.monotonic()+min(allowance,120)
+    release_exists(repo,deadline)
+    upload(repo,target,deadline)
+    print("VIBE_ORDINARY_NUMERIC_TERMINAL",rec["subject"],key,digest,flush=True)
+    return True
+
 def ordinary_ready(assets):
     rows=[json.loads(line) for line in assets.read_text().splitlines() if line.strip()]
     indexed={r["name"]:r for r in rows};ready=set();hold=set()
@@ -235,7 +335,7 @@ def turkey_stage(passed,rec,repo,temp,deadline,receipt):
     receipt.update(status="TURKEY_RIG_HOLD_PUBLISHED",rig_sha256=sha(rig),stage_receipt_sha256=sha(r),source_name=art.name)
     print(encoded(data),flush=True)
 
-def finish_subject(row,png,source_dir,allowance):
+def finish_subject(row,png,source_dir,allowance,*,failure_identity=None):
     # Completion is written even for no-output or no-handoff headroom.
     path,rec=subject_record(row,png,source_dir,time.monotonic()+30)
     number,run,attempt,repo,temp=exact_runner()
@@ -243,7 +343,10 @@ def finish_subject(row,png,source_dir,allowance):
              "status":"HOLD","production_activation":False,"visual_approval":False,"source_sha256":rec.get("source_sha256")}
     out=path.with_name(path.stem+"_handoff.json")
     try:
-        if rec["status"]!="GENERATED_NUMERIC_ONLY":raise ValueError("numeric source not produced")
+        if rec["status"]!="GENERATED_NUMERIC_ONLY":
+            if failure_identity is not None and publish_failure(rec,*failure_identity,source_dir,path,repo,allowance):
+                receipt["numeric_failure_terminal_retained"]=True
+            raise ValueError("numeric source not produced")
         if allowance<600:raise ValueError("insufficient job-tail headroom for full existing exposure deadline; no review attempted")
         deadline=time.monotonic()+min(allowance,MAX_HANDOFF.get(rec["subject"],DEFAULT_HANDOFF))
         receipt["exposure"]=vision(png,EXPOSURE,b"NO",deadline)

@@ -4,6 +4,7 @@ extends Control
 signal ended(win: bool)
 const R = preload("res://scripts/land_rules.gd")
 const Human = preload("res://scripts/human.gd")
+const OffhandVisual = preload("res://scripts/battle_offhand_visual.gd")
 const Beast = preload("res://scripts/beast.gd")
 const Ogre = preload("res://scripts/ogre.gd")
 const Look = preload("res://scripts/captain_look.gd")
@@ -28,6 +29,7 @@ var world: Node
 var cam: Camera3D
 var mid := Vector3.ZERO
 var hero: Node3D
+var offhand_visual: Node
 var pl := {}
 var arms := "rapier"
 var wpn: Array = []
@@ -93,6 +95,7 @@ func open(scene: Node3D, camera: Camera3D, center: Vector3, dgr: int, port: Stri
 	rank = Human.rank_of(int((GameState.saga.get("mastery", {}) as Dictionary).get(arms, 0)))
 	pl = R.new_player()
 	hero = _man(l, mid + Vector3(0, 0, 4.5))
+	_sync_offhand()
 	hero.rotation.y = PI
 	hero.struck.connect(_on_beat)
 	hero.glide.connect(func(z): _glide(hero, z, target))
@@ -627,6 +630,22 @@ static func _origin_arm_ok(a: String, year_: int) -> bool:
 static func _far(a: String) -> bool:
 	return a != "" and bool(R.weapon(a)[1]) and Human.ARMS.has(a)
 
+# The equipment store owns authorization, era and compatibility. Older
+# default/unconfigured saves deliberately retain Human's original left slot.
+func _sync_offhand() -> void:
+	var equipment = load("res://scripts/personal_equipment.gd")
+	if offhand_visual == null:
+		offhand_visual = OffhandVisual.new()
+		hero.add_child(offhand_visual)
+	var item: String = equipment.battle_offhand(arms)
+	offhand_visual.sync(hero, arms, item, bool(equipment.ONE_HAND.has(arms)))
+
+
+# Both tap and held input use the same authored mastery chain limit.
+static func next_chain_hit(current: int, mastery_rank: int) -> int:
+	return clampi(current + 1, 1, clampi(mastery_rank, 1, 10))
+
+
 func _swap() -> void:
 	if reserve == "" or reserve == arms or over or _busy() or now < swap_at: return
 	swap_at = now + 0.7
@@ -642,6 +661,7 @@ func _swap() -> void:
 	hero.look.arms = arms
 	hero.play("idle", 0.08)
 	hero._arm()
+	_sync_offhand()
 	hero.guard()
 	next_shot = now + 0.45
 	hud.cool("swap", 0.7)
@@ -762,7 +782,7 @@ func _swing() -> void:
 			hero.play(skill, 0.06)
 			return
 	if hero._state.ends_with("_chain"):
-		hero.chain_to = mini(rank if rank > 1 else 3, hero.chain_to + 1)   # 다시 누르면 다음 타로 이어진다
+		hero.chain_to = next_chain_hit(hero.chain_to, rank)   # 다시 누르면 다음 타로 이어진다
 		return
 	hero.combo(maxi(rank, 1), 1)
 
@@ -1143,7 +1163,7 @@ func _hero(d: float) -> void:
 			_loose(b)
 	if held and wpn[1]: _swing()
 	elif held and not _busy() and not hero._state.ends_with("_chain"): _swing()
-	elif held and hero._state.ends_with("_chain") and hero.beat_i >= hero.chain_to: hero.chain_to = mini(maxi(rank, 3), hero.chain_to + 1)
+	elif held and hero._state.ends_with("_chain") and hero.beat_i >= hero.chain_to: hero.chain_to = next_chain_hit(hero.chain_to, rank)
 	var w := _wish()
 	var acting: bool = hero.is_act(hero._state) and hero.anim.is_playing()
 	var speed := 18.0 * STUD * (0.65 if now < slowed else 1.0) * (0.45 if pl.guard else 1.0)

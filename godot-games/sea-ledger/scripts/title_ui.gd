@@ -40,7 +40,10 @@ var wardrobe_portrait_label: Label
 var _starting := false
 var t0 := 0.0
 var gulls: Control
-var page: Control            # 장부 한 쪽(메뉴가 적힌 종이)
+var menu_panel: PanelContainer
+var wardrobe_preview: HBoxContainer
+var title_material: ShaderMaterial
+var reduce_motion := false
 var note_cont: Label        # 이어 하기 옆의 지난 기록
 
 
@@ -59,6 +62,12 @@ func _ready() -> void:
 	var hr := float(clock.hour) + float(clock.minute) / 60.0
 	if OS.has_environment("HOUR"): hr = float(OS.get_environment("HOUR"))
 	am.set_shader_parameter("hour", hr)
+	title_material = am
+	var options: Dictionary = L._load_settings()
+	reduce_motion = bool(options.get("reduce_motion", false)) or bool(options.get("reduced_motion", false))
+	am.set_shader_parameter("calm", 0.0 if reduce_motion else 1.0)
+	add_to_group("mare_toon_material_controller")
+	set_cartoon(load("res://scripts/quiet.gd").art_style() == "cartoon")
 	bg.material = am
 	add_child(bg)
 	gulls = Control.new()
@@ -75,9 +84,9 @@ func _ready() -> void:
 	sm.shader = Shader.new()
 	sm.shader.code = """shader_type canvas_item;
 void fragment(){
-	float l = (1.0 - smoothstep(0.0, 0.50, UV.x)) * 0.52;
-	float v = smoothstep(0.55, 1.0, distance(UV, vec2(0.5)) * 1.25) * 0.55;
-	COLOR = vec4(0.03, 0.02, 0.015, clamp(l + v, 0.0, 0.9));
+	float l = (1.0 - smoothstep(0.0, 0.57, UV.x)) * 0.28;
+	float v = smoothstep(0.57, 1.0, distance(UV, vec2(0.5)) * 1.25) * 0.36;
+	COLOR = vec4(0.04, 0.08, 0.14, clamp(l + v, 0.0, 0.72));
 }"""
 	shade.material = sm
 	add_child(shade)
@@ -93,12 +102,17 @@ void fragment(){
 	menu_center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu_center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	menu_scroll.add_child(menu_center)
+	menu_panel = PanelContainer.new()
+	menu_panel.name = "TitleMaterialCard"
+	menu_center.add_child(menu_panel)
 	col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	menu_center.add_child(col)
-	tag = _label(16, Color(0.93, 0.78, 0.45), 2)
+	menu_panel.add_child(col)
+	tag = _label(16, Color(0.91, 0.75, 0.43), 0)
 	col.add_child(tag)
-	title = _label(76, Color(1.0, 0.86, 0.5), 10)
+	title = _label(76, UISkin.MENU_IVORY, 2)
+	title.add_theme_color_override("font_outline_color", UISkin.MENU_NAVY)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 	title.add_theme_constant_override("shadow_offset_x", 3)
 	title.add_theme_constant_override("shadow_offset_y", 4)
@@ -106,51 +120,46 @@ void fragment(){
 	rule = _Ornament.new()
 	rule.custom_minimum_size = Vector2(0, 18)
 	col.add_child(rule)
-	sub = _label(19, Color(0.95, 0.9, 0.8), 4)
+	sub = _label(19, UISkin.MENU_IVORY, 0)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(sub)
 	menu_gap = Control.new()
 	menu_gap.custom_minimum_size = Vector2(0, 6)
 	col.add_child(menu_gap)
-	btn_new = UISkin.button("", "gold", Vector2(300, 64))
-	btn_cont = UISkin.button("", "ink", Vector2(300, 64))
-	btn_set = UISkin.button("", "paper", Vector2(300, 64))
-	page = ColorRect.new()   # 펼친 장부의 한 쪽: 메뉴는 손으로 적은 항목처럼 보인다
-	var pm := ShaderMaterial.new()
-	pm.shader = load("res://shaders/title_page.gdshader")
-	page.material = pm
-	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	page.show_behind_parent = true
-	btn_new.add_child(page)
-	for b in [btn_new, btn_cont, btn_set]:
-		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		b.add_theme_font_size_override("font_size", 22)
-		col.add_child(b)
-	wardrobe_btn = UISkin.button("", "paper", Vector2(300, 64))
+	btn_new = Button.new()
+	btn_cont = Button.new()
+	btn_set = Button.new()
+	for q in [[btn_new, "gold", "ship"], [btn_cont, "ink", "compass"], [btn_set, "paper", ""]]:
+		var button := q[0] as Button
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_title_button(button, q[1], q[2])
+		col.add_child(button)
+	wardrobe_btn = Button.new()
 	wardrobe_btn.name = "OptionalWardrobe"
-	wardrobe_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	wardrobe_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_button(wardrobe_btn, "paper", "mask")
 	col.add_child(wardrobe_btn)
-	col.move_child(wardrobe_btn, btn_new.get_index() + 1)
 	wardrobe_btn.hide()
 	wardrobe_btn.pressed.connect(_open_optional_wardrobe)
+	wardrobe_preview = HBoxContainer.new()
+	wardrobe_preview.add_theme_constant_override("separation", 8)
+	col.add_child(wardrobe_preview)
+	wardrobe_preview.hide()
 	wardrobe_portrait=TextureRect.new()
 	wardrobe_portrait.name="VerifiedNewCaptainPortrait"
 	wardrobe_portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	wardrobe_portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	wardrobe_portrait.custom_minimum_size=Vector2(84,84)
-	wardrobe_portrait.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	wardrobe_portrait.custom_minimum_size=Vector2(68,68)
 	wardrobe_portrait.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	wardrobe_portrait.hide()
-	col.add_child(wardrobe_portrait)
-	col.move_child(wardrobe_portrait,wardrobe_btn.get_index()+1)
-	wardrobe_portrait_label=_label(16,Color(0.95,0.9,0.8),2)
+	wardrobe_preview.add_child(wardrobe_portrait)
+	wardrobe_portrait_label=_label(16,UISkin.MENU_IVORY,0)
 	wardrobe_portrait_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	wardrobe_portrait_label.hide()
-	col.add_child(wardrobe_portrait_label)
-	col.move_child(wardrobe_portrait_label,wardrobe_portrait.get_index()+1)
-	for q in [[btn_new, true], [btn_cont, false], [btn_set, false], [wardrobe_btn, false]]: _entry(q[0], q[1])
-	note_cont = _label(14, Color(0.42, 0.28, 0.14), 0)
+	wardrobe_portrait_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	wardrobe_preview.add_child(wardrobe_portrait_label)
+	note_cont = _label(14, Color(0.76, 0.65, 0.45), 0)
 	note_cont.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	note_cont.clip_text = true
+	note_cont.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn_cont.add_child(note_cont)
 	btn_new.pressed.connect(_on_new)
 	btn_cont.pressed.connect(_on_continue)
@@ -196,7 +205,7 @@ func _relabel() -> void:
 # The root already scales phone UI to 1.7. Work in that logical viewport,
 # retain the project’s 64px-at-1280 touch targets, and reduce only decoration.
 func _safe_rect() -> Rect2:
-	var margin := 10.0 if OS.has_feature("mobile") or DisplayServer.window_get_size().y < 500 or size.y < 500.0 else 40.0
+	var margin := 10.0 if UISkin.small() or UISkin.window_pixels().y < 500 or size.y < 500.0 else 32.0
 	var safe := Rect2(Vector2(margin, margin), (size - Vector2.ONE * margin * 2.0).max(Vector2.ZERO))
 	if OS.has_feature("mobile"):
 		var window_size := Vector2(DisplayServer.window_get_size())
@@ -215,26 +224,34 @@ func _layout() -> void:
 	if menu_scroll == null or settings == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var safe := _safe_rect()
-	var compact := OS.has_feature("mobile") or DisplayServer.window_get_size().y < 500 or size.y < 500.0
+	var compact := UISkin.small() or UISkin.window_pixels().y < 500 or size.y < 500.0
 	menu_scroll.visible = not (compact and settings.visible)
 	var menu_left := maxf(safe.position.x, 20.0 if compact else 56.0)
-	var menu_width := maxf(1.0, minf(508.0 if compact else 472.0, safe.end.x - menu_left))
+	var touch := maxf(64.0, 44.0 * UISkin.menu_touch_ratio())
+	var menu_width := maxf(1.0, minf(570.0 if compact else 520.0, safe.end.x - menu_left))
 	menu_scroll.position = Vector2(menu_left, safe.position.y)
 	menu_scroll.size = Vector2(menu_width, safe.size.y)
-	col.custom_minimum_size.x = maxf(1.0, menu_width - 16.0)
-	col.add_theme_constant_override("separation", 4 if compact else 10)
-	tag.visible = not compact
-	title.add_theme_font_size_override("font_size", 54 if compact else 76)
-	var sub_size := 17 if compact else 19
+	var inset := 15 if compact else 22
+	var mat := UISkin.menu_surface("navy", "normal", inset, 12 if compact else 16)
+	mat.bg_color = Color(0.10, 0.18, 0.28, 0.94)
+	menu_panel.add_theme_stylebox_override("panel", mat)
+	col.custom_minimum_size.x = maxf(1.0, menu_width - 2.0 * inset - 16.0)
+	col.add_theme_constant_override("separation", 5 if compact else 8)
+	tag.visible = true
+	tag.add_theme_font_size_override("font_size", 15 if compact else 18)
+	title.add_theme_font_size_override("font_size", 52 if compact else 72)
+	var sub_size := 19 if compact else 21
 	sub.add_theme_font_size_override("font_size", sub_size)
 	sub.text = _tagline_for_width(col.custom_minimum_size.x, sub_size)
-	rule.custom_minimum_size.y = 18.0
-	menu_gap.custom_minimum_size.y = 12.0 if compact else 26.0
+	rule.custom_minimum_size.y = 10.0 if compact else 16.0
+	menu_gap.custom_minimum_size.y = 2.0 if compact else 8.0
 	for b in [btn_new, btn_cont, btn_set, wardrobe_btn]:
-		b.custom_minimum_size = Vector2(minf(270.0 if compact else 300.0, col.custom_minimum_size.x), 64.0)
-		b.add_theme_font_size_override("font_size", 20 if compact else 22)
-
-	_page_fit.call_deferred(compact)
+		b.custom_minimum_size = Vector2(0, touch)
+		b.add_theme_font_size_override("font_size", 24 if compact else 25)
+		b.add_theme_constant_override("icon_max_width", int(touch * 0.45))
+	wardrobe_portrait.custom_minimum_size = Vector2.ONE * (touch * 0.8)
+	note_cont.add_theme_font_size_override("font_size", 15 if compact else 16)
+	_layout_continue_note.call_deferred()
 	var panel_width := minf(530.0, safe.size.x)
 	var panel_height := minf(440.0, safe.size.y)
 	var panel_left := safe.get_center().x - panel_width * 0.5 if compact else size.x * 0.5 - 60.0
@@ -282,15 +299,21 @@ func _tagline_for_width(width: float, font_size: int) -> String:
 	return "\n".join(lines)
 
 
-func _page_fit(compact: bool) -> void:   # 종이는 메뉴 항목 전체를 감싼다
-	if page == null or not is_inside_tree(): return
-	var last: Control = btn_set
-	var m := Vector2(18, 14) if compact else Vector2(30, 24)
-	page.position = -m
-	page.size = Vector2(btn_new.size.x, last.global_position.y + last.size.y - btn_new.global_position.y) + m * 2.0
-	(page.material as ShaderMaterial).set_shader_parameter("px", page.size)
+func _layout_continue_note() -> void:
+	if note_cont == null or not is_inside_tree(): return
 	note_cont.text = _last_note()
-	note_cont.position = Vector2(44, btn_cont.size.y - 21)
+	note_cont.visible = not note_cont.text.is_empty()
+	note_cont.position = Vector2(16, btn_cont.size.y - note_cont.get_minimum_size().y - 5)
+	note_cont.size.x = maxf(1.0, btn_cont.size.x - 32.0)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var box := btn_cont.get_theme_stylebox(state) as StyleBoxFlat
+		if box: box.content_margin_bottom = 21 if note_cont.visible else 5
+
+
+func set_cartoon(enabled: bool) -> void:
+	if title_material:
+		title_material.set_shader_parameter("cartoon", 1.0 if enabled else 0.0)
+
 
 func _toggle_settings() -> void:
 	settings.visible = not settings.visible
@@ -300,33 +323,17 @@ func _toggle_settings() -> void:
 		btn_set_close.grab_focus()
 
 
-## 장부에 적힌 항목: 줄친 종이 위 손글씨, 올리면 붉은 갈피가 나오고 글이 진해진다
-func _entry(b: Button, first: bool) -> void:
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var f := StyleBoxFlat.new()
-		f.bg_color = Color(0.62, 0.36, 0.10, {"hover": 0.16, "pressed": 0.28, "focus": 0.10}.get(st, 0.0))
-		f.border_color = Color(0.45, 0.28, 0.12, 0.45)
-		f.border_width_bottom = 1
-		f.content_margin_left = 44
-		f.content_margin_right = 12
-		b.add_theme_stylebox_override(st, f)
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if L.title_font: b.add_theme_font_override("font", L.title_font)
-	for q in [["font_color", Color(0.24, 0.12, 0.04)], ["font_hover_color", Color(0.52, 0.10, 0.06)], ["font_pressed_color", Color(0.40, 0.06, 0.04)], ["font_focus_color", Color(0.24, 0.12, 0.04)], ["font_disabled_color", Color(0.36, 0.26, 0.16, 0.55)]]: b.add_theme_color_override(q[0], q[1])
-	b.add_theme_constant_override("outline_size", 0)
-	var mark := Control.new()
-	mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mark.draw.connect(func():   # 붉은 갈피(고른 항목) 또는 금빛 점
-		var y := b.size.y * 0.5
-		if (b.is_hovered() or b.has_focus() or first) and not b.disabled:
-			var w := 30.0 if b.is_hovered() else 24.0
-			mark.draw_colored_polygon(PackedVector2Array([Vector2(-6, y - 11), Vector2(w, y - 11), Vector2(w - 8, y), Vector2(w, y + 11), Vector2(-6, y + 11)]), Color(0.58, 0.10, 0.07))
-			mark.draw_line(Vector2(-6, y - 7), Vector2(w - 6, y - 7), Color(0.92, 0.70, 0.34, 0.8), 1.0)
-			mark.draw_line(Vector2(-6, y + 7), Vector2(w - 6, y + 7), Color(0.92, 0.70, 0.34, 0.8), 1.0)
-		else: mark.draw_circle(Vector2(18, y), 3.2, Color(0.55, 0.36, 0.14, 0.7)))
-	b.add_child(mark)
-	for sg in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited]: sg.connect(mark.queue_redraw)
+## Shared modern menu materials: gold primary, navy secondary, cream utility.
+func _title_button(button: Button, kind: String, icon_name: String) -> void:
+	UISkin.menu_button_skin(button, kind, 16, 5)
+	if L.title_font: button.add_theme_font_override("font", L.title_font)
+	if not icon_name.is_empty(): button.icon = UISkin.icon(icon_name)
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
 
 ## 이어 하기에 적을 지난 기록(나라 · 항구 · 날수). 저장을 읽기만 한다
 func _last_note() -> String:
@@ -349,6 +356,7 @@ func _draw_gulls() -> void:   # 먼 갈매기 몇 마리
 
 func _process(d: float) -> void:
 	# 아주 느린 밀어 넣기(켄 번스) — 정지 화면이 살아 보이게
+	if reduce_motion or not is_visible_in_tree(): return
 	t0 += d
 	var s := 1.0 + 0.04 * (0.5 - 0.5 * cos(t0 * 0.08))
 	if gulls and gulls.visible: gulls.queue_redraw()
@@ -378,7 +386,7 @@ func _build_save_dialog() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_STOP
 	save_modal.add_child(shade)
 	save_panel = PanelContainer.new()
-	save_panel.add_theme_stylebox_override("panel", UISkin.box("ui_parchment.png", 40, 34))
+	save_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 20, 14))
 	save_modal.add_child(save_panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -398,7 +406,9 @@ func _build_save_dialog() -> void:
 	save_actions = GridContainer.new()
 	v.add_child(save_actions)
 	save_cancel = UISkin.button("", "paper", Vector2(0, 64))
+	UISkin.menu_button_skin(save_cancel, "paper")
 	save_confirm = UISkin.button("", "gold", Vector2(0, 64))
+	UISkin.menu_button_skin(save_confirm, "gold")
 	for b in [save_cancel, save_confirm]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		save_actions.add_child(b)
@@ -460,8 +470,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _set_pending_portrait(texture:Texture2D)->void:
 	wardrobe_portrait.texture=texture
-	wardrobe_portrait.visible=texture!=null
-	wardrobe_portrait_label.visible=texture!=null
+	wardrobe_preview.visible=texture!=null
+	_layout()
 
 func _open_optional_wardrobe() -> void:
 	if _starting or not _save_dialog_kind.is_empty() or not is_instance_valid(wardrobe_router): return
@@ -552,6 +562,7 @@ func _build_settings() -> void:
 	set_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(set_title)
 	btn_set_close = UISkin.button("", "paper", Vector2(120, 64))
+	UISkin.menu_button_skin(btn_set_close, "paper")
 	btn_set_close.pressed.connect(func():
 		settings.hide()
 		_layout()
@@ -576,6 +587,7 @@ func _build_settings() -> void:
 	var names := {"ko": "한국어", "en": "English", "ja": "日本語", "zh_CN": "简体中文"}
 	for code in ["ko", "en", "ja", "zh_CN"]:
 		var b := UISkin.button(names[code], "paper", Vector2(0, 64))
+		UISkin.menu_button_skin(b, "paper")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): L.set_lang(code))
 		lang_grid.add_child(b)
@@ -588,6 +600,7 @@ func _build_settings() -> void:
 	v.add_child(quality_grid)
 	for q in ["high", "low"]:
 		var b := UISkin.button("", "paper", Vector2(0, 64))
+		UISkin.menu_button_skin(b, "paper")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func():
 			L._save_settings({"quality": q})
@@ -595,6 +608,7 @@ func _build_settings() -> void:
 		quality_grid.add_child(b)
 		q_btns[q] = b
 	gf_btn = UISkin.button("", "gold", Vector2(0, 60))
+	UISkin.menu_button_skin(gf_btn, "gold")
 	gf_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gf_btn.pressed.connect(func(): add_child(load("res://scripts/gfx_panel.gd").new()))
 	v.add_child(gf_btn)

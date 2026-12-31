@@ -73,16 +73,20 @@ func _ready() -> void:
 	_start_scale = UISkin.menu_touch_ratio() if _start_narrow else 1.0
 	root = PanelContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(8)), ceili(_px(6))))
+	root.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", ceili(_px(6)), ceili(_px(5))))
 	add_child(root)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", ceili(_px(8)))
 	root.add_child(h)
+	var region_panel := PanelContainer.new()
+	region_panel.name = "StartingRegionCard"
+	region_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	region_panel.size_flags_stretch_ratio = 1.15
+	region_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(4))))
+	h.add_child(region_panel)
 	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.15
 	left.add_theme_constant_override("separation", ceili(_px(3)))
-	h.add_child(left)
+	region_panel.add_child(left)
 	left.add_child(_t(_start_word("heading"), _fs(19 if _start_narrow else 26), UISkin.MENU_INK, true))
 	_add_port_group(left, START_GROUPS[0], 4)
 	var central := HBoxContainer.new()
@@ -90,11 +94,15 @@ func _ready() -> void:
 	left.add_child(central)
 	for i in range(1, 4): _add_port_group(central, START_GROUPS[i], 1)
 	_add_port_group(left, START_GROUPS[4], 3)
+	var captain_panel := PanelContainer.new()
+	captain_panel.name = "StartingCaptainCard"
+	captain_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	captain_panel.size_flags_stretch_ratio = 1.0
+	captain_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(4))))
+	h.add_child(captain_panel)
 	info = VBoxContainer.new()
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.size_flags_stretch_ratio = 1.0
 	info.add_theme_constant_override("separation", ceili(_px(4)))
-	h.add_child(info)
+	captain_panel.add_child(info)
 	if not port_buttons.has(pick): pick = "portugal"
 	_select(pick)
 
@@ -117,6 +125,13 @@ func _add_port_group(parent: Container, spec: Array, columns: int) -> void:
 		var port := GameState.port_name(GameState.start_port(nid))
 		var button := Button.new()
 		button.text = port
+		var flag_path := "res://assets/ui/flags/%s.png" % nid
+		if ResourceLoader.exists(flag_path, "Texture2D"):
+			button.icon = load(flag_path)
+			button.expand_icon = true
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("icon_max_width", ceili(_px(17 if _start_narrow else 24)))
+			button.add_theme_constant_override("h_separation", ceili(_px(3)))
 		button.name = "StartPort_" + nid
 		button.tooltip_text = _start_word(str(spec[0])) + " · " + port + " · " + L.name_of("nation", nid, str(n.name))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -187,11 +202,15 @@ func _select(nid: String) -> void:
 		fb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		fb.custom_minimum_size = Vector2(_px(44), _px(55 if nar else 108))
-		fb.modulate = Color.WHITE if i == face_i else Color(0.62, 0.58, 0.52)
+		var frame := Panel.new()
+		frame.name = "PortraitSelectionFrame"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fb.add_child(frame)
+		_portrait_skin(fb, i == face_i)
 		fb.pressed.connect(func():
 			face_i = i
-			for j in row.get_child_count():
-				(row.get_child(j) as Control).modulate = Color.WHITE if j == face_i else Color(0.62, 0.58, 0.52))
+			for j in row.get_child_count(): _portrait_skin(row.get_child(j), j == face_i))
 		row.add_child(fb)
 	_interest_panel(nar)
 	_origin_panel(nar)
@@ -205,6 +224,11 @@ func _select(nid: String) -> void:
 	name_in.custom_minimum_size = Vector2(_px(80), _px(44))
 	name_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_in.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
+	for state in ["normal", "focus", "read_only"]:
+		name_in.add_theme_stylebox_override(state, UISkin.menu_surface("paper", "focus" if state == "focus" else "normal", ceili(_px(6)), ceili(_px(3))))
+	name_in.add_theme_color_override("font_color", UISkin.MENU_INK)
+	name_in.add_theme_color_override("font_placeholder_color", Color(0.42, 0.34, 0.25))
+	name_in.add_theme_color_override("caret_color", UISkin.MENU_INK)
 	edit_row.add_child(name_in)
 	var deco := Button.new()
 	deco.text = L.t("HR_TITLE")
@@ -222,6 +246,18 @@ func _select(nid: String) -> void:
 	UISkin.menu_button_skin(go, "gold", ceili(_px(4)), ceili(_px(3)))
 	go.pressed.connect(_start)
 	info.add_child(go)
+
+# A readable brass/ink portrait border instead of only darkening the face.
+func _portrait_skin(button: TextureButton, selected: bool) -> void:
+	button.modulate = Color.WHITE if selected else Color(0.79, 0.77, 0.72)
+	var frame := button.get_node("PortraitSelectionFrame") as Panel
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color.TRANSPARENT
+	style.border_color = Color(0.96, 0.78, 0.43) if selected else UISkin.MENU_NAVY
+	style.set_border_width_all(ceili(_px(3 if selected else 1)))
+	style.set_corner_radius_all(ceili(_px(4)))
+	frame.add_theme_stylebox_override("panel", style)
+
 
 ## Full original history and family details remain available without taking room
 ## away from the fourteen port choices and the mandatory name/family/start inputs.
@@ -394,6 +430,12 @@ func _origin_panel(nar: bool) -> void:
 	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choice.add_theme_font_size_override("font_size", _fs(14 if nar else 20))
+	UISkin.menu_button_skin(choice, "paper", ceili(_px(5)), ceili(_px(3)))
+	var popup := choice.get_popup()
+	popup.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(5)), ceili(_px(3))))
+	popup.add_theme_stylebox_override("hover", UISkin.menu_surface("gold", "hover", 0, 0))
+	popup.add_theme_color_override("font_color", UISkin.MENU_INK)
+	popup.add_theme_color_override("font_hover_color", UISkin.MENU_INK)
 	for id in Origin.ORDER: choice.add_item(Origin.name_of(id))
 	choice.select(Origin.ORDER.find(origin_pick))
 	line.add_child(choice)
@@ -441,7 +483,7 @@ func _show_appearance_step()->void:
 	_appearance_step=PanelContainer.new()
 	_appearance_step.name="OptionalInitialAppearance"
 	_appearance_step.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_appearance_step.add_theme_stylebox_override("panel",UISkin.page())
+	_appearance_step.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", ceili(_px(6)), ceili(_px(5))))
 	add_child(_appearance_step)
 	var scroll:=ScrollContainer.new()
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
@@ -451,32 +493,48 @@ func _show_appearance_step()->void:
 	center.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.add_child(center)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(10)), ceili(_px(7))))
+	center.add_child(card)
 	var box:=VBoxContainer.new()
-	box.add_theme_constant_override("separation",8)
-	box.custom_minimum_size.x=minf(440.0,maxf(200.0,get_viewport_rect().size.x-80.0))
-	center.add_child(box)
-	box.add_child(_t(_appearance_word("title"),24,Color(0.35,0.18,0.06),true))
-	box.add_child(_t(_appearance_word("detail"),16))
+	box.add_theme_constant_override("separation", ceili(_px(4)))
+	box.custom_minimum_size.x=minf(_px(460),maxf(_px(200),get_viewport_rect().size.x-_px(40)))
+	card.add_child(box)
+	box.add_child(_t(_appearance_word("title"),_fs(22),UISkin.MENU_INK,true))
+	box.add_child(_t(_appearance_word("detail"),_fs(13)))
+	var portrait_row := HBoxContainer.new()
+	portrait_row.add_theme_constant_override("separation", ceili(_px(6)))
+	box.add_child(portrait_row)
 	_appearance_face=TextureRect.new()
 	_appearance_face.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	_appearance_face.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_appearance_face.custom_minimum_size=Vector2(100,100)
-	box.add_child(_appearance_face)
-	_appearance_status=_t("",16)
-	box.add_child(_appearance_status)
-	var quick:=UISkin.button(_appearance_word("quick"),"paper",Vector2(0,44))
+	_appearance_face.custom_minimum_size=Vector2.ONE * _px(64)
+	portrait_row.add_child(_appearance_face)
+	_appearance_status=_t("",_fs(13))
+	_appearance_status.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	_appearance_status.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	portrait_row.add_child(_appearance_status)
+	var quick:=UISkin.button(_appearance_word("quick"),"paper",Vector2(0,_px(44)))
+	UISkin.menu_button_skin(quick, "paper")
+	quick.add_theme_font_size_override("font_size", _fs(14))
 	quick.name="InitialQuickPreview"
 	quick.pressed.connect(func():_open_initial_appearance(true))
 	box.add_child(quick)
-	var custom:=UISkin.button(_appearance_word("custom"),"gold",Vector2(0,44))
+	var custom:=UISkin.button(_appearance_word("custom"),"gold",Vector2(0,_px(44)))
+	UISkin.menu_button_skin(custom, "gold")
+	custom.add_theme_font_size_override("font_size", _fs(14))
 	custom.name="InitialCustomize"
 	custom.pressed.connect(func():_open_initial_appearance(false))
 	box.add_child(custom)
-	_appearance_continue=UISkin.button(_appearance_word("continue"),"gold",Vector2(0,44))
+	_appearance_continue=UISkin.button(_appearance_word("continue"),"gold",Vector2(0,_px(44)))
+	UISkin.menu_button_skin(_appearance_continue, "gold")
+	_appearance_continue.add_theme_font_size_override("font_size", _fs(14))
 	_appearance_continue.name="InitialContinue"
 	_appearance_continue.pressed.connect(func():_finish_appearance_step(false))
 	box.add_child(_appearance_continue)
-	var skip:=UISkin.button(_appearance_word("skip"),"paper",Vector2(0,44))
+	var skip:=UISkin.button(_appearance_word("skip"),"paper",Vector2(0,_px(44)))
+	UISkin.menu_button_skin(skip, "paper")
+	skip.add_theme_font_size_override("font_size", _fs(14))
 	skip.name="InitialSkip"
 	skip.pressed.connect(func():_finish_appearance_step(true))
 	box.add_child(skip)
