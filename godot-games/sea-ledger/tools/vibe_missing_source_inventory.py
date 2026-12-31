@@ -104,6 +104,61 @@ def bird_review_key(root, species):
     if species=='peafowl' and (Path(root)/'tools/birds/peafowl_family_stage.py').is_file():return 'zoo_peacock'
     return 'zoo_'+species
 
+def corrected_bird_reference(root,species,card_ids,*,listed_paths=None):
+    """Mirror only the dispatcher's existing named corrected source selectors.
+    A missing archived correction requests recovery, never a generic redraw.
+    """
+    listed=set(listed_paths or ())
+    for maker,profile,schema,suffix in (
+        ('crane_wading_stage','crane_wading_profile.json','sea-ledger-wading-family-profiles-v1','_pose_corrected_reference.png'),
+        ('tern_seabird_stage','tern_seabird_profiles.json','sea-ledger-tern-seabird-profile-v1','_complete_views_reference.png')):
+        directory='tools/birds/'
+        stage=directory+maker+'.py';p=Path(root)/(directory+profile)
+        if not ((Path(root)/stage).is_file() or stage in listed) or not p.is_file() or p.is_symlink():continue
+        try:
+            d=load(p);row=d.get('profiles',{}).get(species,{})
+            if d.get('schema')!=schema or row.get('card') not in card_ids or row.get('runtime_species',species)!=species:continue
+            if not isinstance(row.get('source_sha256'),str) or not re.fullmatch(r'[0-9a-f]{64}',row['source_sha256']):continue
+            if not all(isinstance(row.get(k),str) and SHA.fullmatch(row[k]) for k in ('source_git_blob','receipt_git_blob')):continue
+            return directory+'references/'+species+suffix
+        except (ValueError,OSError,TypeError,AttributeError):continue
+    return None
+
+def registered_bird_binding(root, species, card_ids, models, *, listed_paths=None):
+    """Existing canonical registration is stronger than a guessed review key.
+    Read-only inventory classification; never authorize a producer or spawn.
+    Require an exact existing model path and a unique compatible bird slot.
+    """
+    if not isinstance(models,dict):return None
+    listed=set(listed_paths or ())
+    matches=[]
+    for key,row in models.items():
+        if (not isinstance(key,str) or not re.fullmatch(r'[a-z][a-z0-9_]{1,100}',key) or not isinstance(row,dict)
+            or any(not isinstance(row.get(k),str) or not re.fullmatch(r'[0-9a-f]{64}',row[k])
+                   for k in ('candidate_sha256','source_sha256','registration_proof_sha256'))):continue
+        slot=row.get('canonical_bird_slot')
+        if not isinstance(slot,dict):continue
+        card=slot.get('card_id');life=slot.get('life_species')
+        if (card is None and life is None or card is not None and card not in card_ids
+            or life is not None and life!=species):continue
+        held=row.get('route')=='asset_only'
+        asset=key+('_review' if held else '_original')
+        if row.get('asset')!=asset:continue
+        if held:
+            if row.get('status')!='ASSET_REGISTERED_REVIEW_HOLD' or row.get('production_activation') is not False or row.get('visual_approval') is not False:continue
+        elif row.get('route')!='knowledge_only' or row.get('status')!='REGISTERED_EXACT':continue
+        path=('assets/vibe_review/' if held else 'assets/animals/')+asset+'.glb'
+        p=Path(root)/path
+        if p.is_symlink():continue
+        # A declared but missing or locally corrupt GLB is not registration.
+        if p.is_file():
+            try:
+                if hashlib.sha256(p.read_bytes()).hexdigest()!=row['candidate_sha256']:continue
+            except OSError:continue
+        elif path not in listed:continue
+        matches.append((key,path))
+    return matches[0] if len(matches)==1 else None
+
 def marine_review_key(root,species):
     if species=="sea_otter":
         p=Path(root)/"tools/fish/sea_otter_family_profile.json"
@@ -152,7 +207,9 @@ def summarize(root, inventory, *, listed_paths=None):
         else:catalog_categories[key]=cat
     for r in inventory:
         if 'species' not in r:continue
-        sp=r['species'];cat=r['category'];key=land_review_key(root,sp) if cat in LAND_CATEGORIES else (bird_review_key(root,sp) if cat=='bird' else marine_review_key(root,sp))
+        sp=r['species'];cat=r['category']
+        bird_binding=registered_bird_binding(root,sp,r.get('card_ids',[]),models,listed_paths=listed) if cat=='bird' else None
+        key=land_review_key(root,sp) if cat in LAND_CATEGORIES else ((bird_binding[0] if bird_binding else bird_review_key(root,sp)) if cat=='bird' else marine_review_key(root,sp))
         for catalog_id in [key,"hunt:"+sp]+list(r.get("card_ids",[])):
             catalog_group(catalog_id,cat)
         c=counts.setdefault(cat,{'target_total':0,'source_present':0,'source_verified':0,'source_missing':0,'source_partial_or_recovery':0,'source_alias_unconfirmed':0,
@@ -309,6 +366,12 @@ def build(root, pending=None, *, listed_paths=None):
         d['views'].update(views)
         d['evidence'].append({'path':path,'git_blob':sha})
     inv,req=[],[]
+    # Registry may be absent during a reduced checkout. Do not infer a model
+    # from filename or use an unauthenticated receipt as a binding.
+    registry_path=root/'data/native_knowledge_models.json'
+    registry=load(registry_path) if registry_path.is_file() and not registry_path.is_symlink() else {}
+    models=registry.get('models',{}) if registry.get('schema')=='sea-ledger-native-knowledge-model-registry-v1' else {}
+    if not isinstance(models,dict):models={}
     def add(kind,species,category,card_ids,path,missing_views=None):
         req.append({'request_key':f'{kind}:{species}', 'kind':kind,'species':species,
                    'category':category,'card_ids':sorted(card_ids),'expected_path':path,
@@ -344,6 +407,8 @@ def build(root, pending=None, *, listed_paths=None):
         folder='beasts' if land else ('birds' if bird else 'fish')
         expected_views=LAND_VIEWS if cat in ('land_mammal','land_domestic') else VIEWS
         path=f'tools/{folder}/references/{sp}_reference.png'
+        corrected=corrected_bird_reference(root,sp,ids,listed_paths=listed) if bird else None
+        if corrected:path=corrected
         dual=cat=='fish' and sp in FUSIFORM_DUAL_SOURCE
         if dual:path=f'tools/fish/references/{sp}_dorsal_front_corrected_v1.png'
         legacy_sheet=f'tools/beasts/ref/{sp}.png' if land else ''
@@ -369,6 +434,7 @@ def build(root, pending=None, *, listed_paths=None):
             if not exists(glb) and exists(registered_path):glb=registered_path
         else: glb=f'assets/animals/zoo_{sp}_original.glb'
         model=exists(glb)
+        bird_binding=registered_bird_binding(root,sp,ids,models,listed_paths=listed) if bird else None
         if dual:
             # The adapter pins all three exact blobs (side, correction and
             # correction receipt). Presence is not semantic or source proof.
@@ -403,6 +469,11 @@ def build(root, pending=None, *, listed_paths=None):
             # new source/geometry quality. Recover/reuse, never redraw solely
             # because the newer canonical intake filename is absent.
             state='LEGACY_GODOT_SOURCE_PRESENT_HOLD';actual_source=legacy_sheet
+        elif bird_binding or corrected:
+            # A registered exact bird can use a corrected/archived source
+            # instead of the older guessed sheet path. Recover those bytes;
+            # do not request a replacement or mark the review asset active.
+            state='HOLD_RECOVER_EXISTING_REFERENCE'
         elif old_source:
             # Committed producer receipt proves a source was already used, but the
             # reference bytes might be outside this checkout. Recover exact source
@@ -424,6 +495,7 @@ def build(root, pending=None, *, listed_paths=None):
         inv.append({'species':sp,'category':cat,'card_ids':sorted(ids),'source_state':state,
                     'source_path':actual_source,'canonical_source_path':path,'side_path':side,'pending':pend.get(sp,{}).get('evidence',[]),'prior_source_receipt':old_receipt if old_source else None,
                     'model_path':glb,'native_model_present':model,
+                    'registered_bird_model_path':bird_binding[1] if bird_binding else None,
                     'activation':'RUNTIME_LINKED_IN_SOURCE_SNAPSHOT' if active else 'NOT_VERIFIED_ACTIVE',
                     'hunt_ports':sorted(hunts.get(sp,set())),'hunt_defined':sp in life['species'],'domestic_role':DOMESTIC_ROLES.get(sp),'possible_shared_taxon_hold':LAND_ALIAS_UNCONFIRMED.get(sp),'fishing_runtime':sp in fishmap.values()})
     if len({r['request_key'] for r in req})!=len(req): raise ValueError('Duplicate request')
