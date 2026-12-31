@@ -7,10 +7,12 @@ from scipy.spatial import cKDTree
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 import argparse
-ap=argparse.ArgumentParser();ap.add_argument('--people',type=Path,required=True);ap.add_argument('--poses',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--outer',default='caftan');ap.add_argument('--trim',default='caftan_trim');ap.add_argument('--under',default='doublet');ap.add_argument('--component-center-m',type=float,default=.10,help='minimum absolute lateral center of intended welded seam loop');ap.add_argument('--clearance-mm',type=float,default=2);ap.add_argument('--cap-mm',type=float,default=25);arg=ap.parse_args()
-if not (0<arg.clearance_mm<=5 and 0<arg.cap_mm<=35 and arg.component_center_m>=0):raise SystemExit('bounded local fitting only')
-arg.output.mkdir(parents=True,exist_ok=True)
-poses=json.loads(arg.poses.read_text())
+def parse_args():
+ ap=argparse.ArgumentParser();ap.add_argument('--people',type=Path,required=True);ap.add_argument('--poses',type=Path,required=True);ap.add_argument('--output',type=Path,required=True);ap.add_argument('--outer',default='caftan');ap.add_argument('--trim',default='caftan_trim');ap.add_argument('--under',default='doublet');ap.add_argument('--component-center-m',type=float,default=.10,help='minimum absolute lateral center of intended welded seam loop');ap.add_argument('--clearance-mm',type=float,default=2);ap.add_argument('--cap-mm',type=float,default=25);arg=ap.parse_args()
+ if not (0<arg.clearance_mm<=5 and 0<arg.cap_mm<=35 and arg.component_center_m>=0):raise SystemExit('bounded local fitting only')
+ arg.output.mkdir(parents=True,exist_ok=True)
+ return arg
+
 def read_model(path):
  b=path.read_bytes();n=struct.unpack_from('<I',b,12)[0];j=json.loads(b[20:20+n]);b=b[n+28:]
  def rd(i):
@@ -40,7 +42,7 @@ def closest(points,tri,normals):
  k=np.argmin(d2,axis=1);row=np.arange(len(points));near=Q[row,k];normal=normals[i[row,k]];signed=np.sum((points-near)*normal,axis=-1);return signed,normal
 def posed_surface(m,pose):
  p,B=skin(m,pose);tri=p[m['f']];N=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]);N/=np.maximum(np.linalg.norm(N,axis=-1,keepdims=True),1e-10);nv=np.einsum('vij,vj->vi',B,m['n'])[m['f']].mean(1);N*=np.sign(np.sum(N*nv,axis=-1,keepdims=True));return tri,N
-def solve(sx):
+def solve(sx,arg,poses):
  model=arg.people/f'human_{sx}.glb';get=read_model(model);trim=get(arg.trim);outer=get(arg.outer);under=get(arg.under);u,inv,l=comp(trim);arm_labels=[q for q in np.unique(l) if abs(u[l==q,0].mean())>arg.component_center_m];sel=np.isin(l[inv],arm_labels);ids=np.where(sel)[0];pp=[p for p in poses if p['sex']==sx];rows=[]
  if not len(ids) or not pp:raise ValueError('No matching native pose/seam samples; review selection before fitting')
  for pose in pp:
@@ -64,4 +66,6 @@ def solve(sx):
   if m is trim:d[ids]=delta
   use=np.linalg.norm(d,axis=1)>1e-6;result['parts'][m['name']]=[list(map(float,(*v,*o))) for v,o in zip(m['v'][use],d[use])];print('offsets',m['name'],int(use.sum()))
  (arg.output/f'{arg.outer}_{sx}_fit.json').write_text(json.dumps(result,indent=1)+'\n')
-for sx in 'mf':solve(sx)
+if __name__ == '__main__':
+ arg=parse_args(); poses=json.loads(arg.poses.read_text())
+ for sx in 'mf':solve(sx,arg,poses)
