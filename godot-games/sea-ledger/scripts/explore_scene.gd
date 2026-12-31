@@ -7,6 +7,9 @@ const Arch = preload("res://scripts/port_arch.gd")
 const HALF := 90.0
 const STREAM_HALF := 4.2
 const STREAM_LEVEL := 6.15
+var tidal_flat := false
+var tidal_water: MeshInstance3D
+var tidal_marker: MeshInstance3D
 var hunt_wading := false   # 사냥터만 얕은 자갈 바닥. 탐험·전투 지형은 그대로.
 var nz := FastNoiseLite.new()
 var rng := RandomNumberGenerator.new()
@@ -39,7 +42,14 @@ func ground(x: float, z: float) -> float:
 			# 물 안쪽만 최대 38cm 깊이로 완만하게 잇는다. 모형·충돌체 없이 실제 지면을 함께 바꾼다.
 			var bed := STREAM_LEVEL - 4.0 - (0.30 + 0.08 * (0.5 + 0.5 * sin(z * 0.1)))
 			h = lerpf(h, maxf(h, bed), 1.0 - smoothstep(STREAM_HALF, 7.5, s))
-	return h + 4.0
+	var y := h + 4.0
+	if tidal_flat:
+		var shore := path_x(z) - x
+		# Only the seaward side of the existing path slopes into mudflat.
+		var mud := 6.35 - clampf(shore - 3.0, 0.0, 40.0) * 0.065
+		mud += 0.10 * nz.get_noise_2d(x * 1.8, z * 1.8)
+		y = lerpf(y, mud, smoothstep(1.8, 4.2, shore))
+	return y
 
 
 func stream_depth(x: float, z: float) -> float:
@@ -48,12 +58,13 @@ func stream_depth(x: float, z: float) -> float:
 
 
 func has_stream() -> bool:
-	return sp.veg not in ["desert"] and sp.form != "dune"
+	return not tidal_flat and sp.veg not in ["desert"] and sp.form != "dune"
 
 
 ## find = 이번에 마주칠 카드(증거 소품을 여기에 맞춤)
 func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") -> void:
 	sp = port_spec
+	tidal_flat = site.get("tidal_visual", false) == true
 	if site.has("land"):   # 사냥터처럼 항구 풍경과 다른 땅
 		sp = sp.duplicate()
 		sp.merge(site.land, true)
@@ -81,8 +92,9 @@ func build(site: Dictionary, port_spec: Dictionary, is_low: bool, find := "") ->
 	_rocks(gm)
 	_litter()
 	if glade != Vector3.INF: _glade(gm)
-	_theme_props()
+	if not tidal_flat: _theme_props()
 	_life()
+	if tidal_flat: _build_tidal_shore()
 	if has_stream():
 		_stream()
 	wild = load("res://scripts/wild_life.gd").new()
@@ -102,6 +114,9 @@ func _ground(gm: ShaderMaterial) -> void:
 			var x := lerpf(-HALF, HALF, float(i) / n)
 			var z := lerpf(-150.0, 30.0, float(j) / n)
 			var c := g0.lerp(g1, clampf(nz.get_noise_2d(x * 2.0, z * 2.0) + 0.5, 0, 1)).darkened(0.10)
+			if tidal_flat:
+				var shore := smoothstep(2.0, 6.0, path_x(z) - x)
+				c = c.lerp(Color("9a8366").lerp(Color("6c5d4b"), clampf(nz.get_noise_2d(x * 3.0, z * 3.0) + 0.5, 0, 1)), shore)
 			c.a = clampf(1.15 - absf(x - path_x(z)) / 2.1 + nz.get_noise_2d(x * 14.0, z * 14.0) * 0.5, 0.0, 1.0)
 			s.set_color(c)
 			s.add_vertex(Vector3(x, ground(x, z), z))
@@ -123,6 +138,7 @@ func _scatter(n: int, dmin: float, dmax: float, zfar: float, pw := 1.0) -> Array
 		var z := 22.0 - (22.0 - zfar) * rng.randf()
 		var d := dmin + (dmax - dmin) * pow(rng.randf(), pw)
 		var x := path_x(z) + d * (1.0 if rng.randf() < 0.5 else -1.0)
+		if tidal_flat and x < path_x(z) - 2.0: continue
 		if absf(x) > HALF - 2.0 or (has_stream() and absf(x - stream_x(z)) < 2.6):
 			continue
 		if glade != Vector3.INF:
@@ -356,6 +372,7 @@ func _glade(gm: ShaderMaterial) -> void:
 			var r := a + (b - a) * sqrt(rng.randf())
 			var x := glade.x + cos(an) * r
 			var z := glade.z + sin(an) * r
+			if tidal_flat and x < path_x(z) - 2.0: continue
 			if patch > 0.0 and nz.get_noise_2d(x * 16.0 + 40.0, z * 16.0) < patch - 0.25: continue
 			if has_stream() and absf(x - stream_x(z)) < 3.0: continue
 			out.append(Vector3(x, ground(x, z), z))
@@ -491,6 +508,67 @@ func _theme_props() -> void:
 	mi.material_override = am
 	mi.position = c
 	add_child(mi)
+
+
+## Actual rising/ebbing water on the existing generated landscape. Pure visual;
+## the original walking path/war collision stays on the dry corridor.
+func _build_tidal_shore() -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 80:
+		var z0 := 30.0 - i * 2.25
+		var z1 := z0 - 2.25
+		for q in [[z0,0], [z1,0], [z1,1], [z0,0], [z1,1], [z0,1]]:
+			var x := lerpf(-90.0, path_x(float(q[0])) - 1.8, float(q[1]))
+			surface.set_normal(Vector3.UP)
+			surface.set_uv(Vector2(x*0.1, float(q[0])*0.1))
+			surface.add_vertex(Vector3(x, 0, float(q[0])))
+	surface.generate_tangents()
+	tidal_water = MeshInstance3D.new()
+	tidal_water.name = "TidalWater"
+	tidal_water.mesh = surface.commit()
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/stream.gdshader")
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.02
+	var ripple := NoiseTexture2D.new()
+	ripple.noise = noise
+	ripple.seamless = true
+	ripple.as_normal_map = true
+	ripple.bump_strength = 6.0
+	m.set_shader_parameter("ripple", ripple)
+	m.set_shader_parameter("tint", Color("41777c"))
+	tidal_water.material_override = m
+	tidal_water.position.y = 4.7
+	add_child(tidal_water)
+	# Existing registered review-only oyster mesh is not activated here.
+	# The golden observation marker identifies the actual exposed specimen location.
+	tidal_marker = MeshInstance3D.new()
+	tidal_marker.name = "TidalObservationMarker"
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.26
+	ring.outer_radius = 0.34
+	ring.rings = 20
+	ring.ring_segments = 8
+	tidal_marker.mesh = ring
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color("e6c575")
+	gold.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tidal_marker.material_override = gold
+	add_child(tidal_marker)
+	move_tidal_marker(8.0 - 4.6 - 1.0)
+	set_tidal(0.0, false)
+
+func move_tidal_marker(z: float) -> void:
+	if not is_instance_valid(tidal_marker): return
+	var x := path_x(z) - 5.2
+	tidal_marker.position = Vector3(x, ground(x, z) + 0.06, z)
+
+func set_tidal(level: float, reachable: bool) -> void:
+	if not is_instance_valid(tidal_water): return
+	tidal_water.position.y = lerpf(4.7, 6.48, clampf(level, 0.0, 1.0))
+	if is_instance_valid(tidal_marker):
+		tidal_marker.visible = reachable and tidal_marker.position.y > tidal_water.position.y
 
 
 func _stream() -> void:

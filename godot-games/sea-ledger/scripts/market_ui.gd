@@ -1294,8 +1294,10 @@ func _legend_go(id: String) -> void:
 
 func _explore_go(site: Dictionary) -> void:
 	var run: Dictionary = GameState.explore_begin(site, func(): return randf())
-	if run.is_empty():
-		return
+	_show_explore_run(run)
+
+func _show_explore_run(run: Dictionary) -> void:
+	if run.is_empty(): return
 	var v = load("res://scripts/explore_view.gd").new()
 	add_child(v)
 	v.open(run)
@@ -3338,6 +3340,16 @@ func _life_tab() -> void:
 					_open_view(v)
 					v.open(run)
 				return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+		var tidal_site: Dictionary = Life.tidal_site()
+		if not tidal_site.is_empty():
+			var known: bool = GS.discovered.has(Life.TIDAL_CARD)
+			var why: Array = GS.site_block(tidal_site)
+			var tidal_body := Life.tidal_word("done") if known else Life.tidal_word("intro") + " · " + L.t("LF_LEFT", {"n": Life.left_today("catch")})
+			if not known and not why.is_empty(): tidal_body += "\n" + L.t(why[0], why[1])
+			_card(Life.tidal_word("title"), tidal_body, [_btn(Life.tidal_word("done" if known else "title"), "gold", Life.tidal_available(), func():
+				var run: Dictionary = Life.tidal_start()
+				_show_explore_run(run)
+				return ["", {}])], Explore.art(Life.TIDAL_CARD), Color(0.35, 0.45, 0.38))
 		var Trap = preload("res://scripts/trap_fishing_view.gd")
 		_card(Trap.word("title"), Trap.word("shared"), [_btn(Trap.word("title"), "gold", Life.left_today("catch") > 0, func():
 			var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
