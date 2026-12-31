@@ -463951,49 +463951,63 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T04:37:23.183Z",
       "updatedAt": "2026-12-31T04:37:23.183Z"
+    },
+    {
+      "id": "sys-qa-source-sync-4b43d37e7f50bed65311c190",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/asset_review.gd",
+        "godot-games/sea-ledger/scripts/mare_toon_materials.gd",
+        "godot-games/sea-ledger/scripts/market_ui.gd",
+        "godot-games/sea-ledger/tools/birds/raptor_family_source.py",
+        "godot-games/sea-ledger/tools/birds/raptor_family_stage.py",
+        "godot-games/sea-ledger/tools/birds/raptor_review_revision.py",
+        "godot-games/sea-ledger/tools/card_art_controller.py",
+        "godot-games/sea-ledger/tools/people/merchant_baker_exact_surface.py",
+        "godot-games/sea-ledger/tools/vibe_native_registration.py",
+        "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:85c0ee9c763ac668712396a3aea5765be441e8ca",
+        "qa-auto-source-head:85dc6420356facfaaa25b8ade9a4c3a61c71d3d1",
+        "qa-auto-source-blob:58f1e0cb2c3ff6e66795219d12edea6402ceeb45:godot-games/sea-ledger/scripts/asset_review.gd",
+        "qa-auto-source-blob:dd566c6729bed0f9e923ae4a32f25cfc833e157c:godot-games/sea-ledger/scripts/mare_toon_materials.gd",
+        "qa-auto-source-blob:54266b509ce3fd6d001f0aa901716359a2301050:godot-games/sea-ledger/scripts/market_ui.gd",
+        "qa-auto-source-blob:7b50c6b92272f7f1e45e6772505b541be02d1ee3:godot-games/sea-ledger/tools/birds/raptor_family_source.py",
+        "qa-auto-source-blob:af20c610b7239e3fa63e093ee5206f73b6f990eb:godot-games/sea-ledger/tools/birds/raptor_family_stage.py",
+        "qa-auto-source-blob:4ae8c7b5442f238edd789d5370443f2c7e1ac0a8:godot-games/sea-ledger/tools/birds/raptor_review_revision.py",
+        "qa-auto-source-blob:b28664a0484feefb57788aff9f01456148389901:godot-games/sea-ledger/tools/card_art_controller.py",
+        "qa-auto-source-blob:1d993ea71a7b0d171567ab3bf7460aba3d3b88fb:godot-games/sea-ledger/tools/people/merchant_baker_exact_surface.py",
+        "qa-auto-source-blob:21a77b155d06b0c65083f1e544ba0d4aa761bce0:godot-games/sea-ledger/tools/vibe_native_registration.py",
+        "qa-auto-source-blob:19659c3d32ebcbc762d91207f85761a570c9e422:godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51514025760",
-      "head": "f1ae6a6ce04a56e80db64234a3be189e266d006c",
-      "createdAt": "2026-12-24T05:01:36.000Z"
-    },
-    {
-      "runId": "51514407940",
-      "head": "4f5b091b3c8770e9e6772add6c0bffb8526ac65e",
-      "createdAt": "2026-12-24T05:04:17.000Z"
-    },
-    {
-      "runId": "51514473501",
-      "head": "78e84c83f26d6ac7e26d40176135ac2a44973044",
-      "createdAt": "2026-12-24T05:04:44.000Z"
-    },
-    {
-      "runId": "51514477282",
-      "head": "886b21bd94fe7e09883b282fe1cc802a924ccdb9",
-      "createdAt": "2026-12-24T05:04:46.000Z"
-    },
-    {
-      "runId": "51515588485",
-      "head": "6667eb00f036c694f7c6f480c020d9c05c612696",
-      "createdAt": "2026-12-24T05:12:16.000Z"
-    },
-    {
-      "runId": "51516935613",
-      "head": "0342e2bf47cb09001148181d51ff3c1efca7b16f",
-      "createdAt": "2026-12-24T05:21:23.000Z"
-    },
-    {
-      "runId": "51517675838",
-      "head": "d638f35808be8585dced661b127f9ebb8778c81b",
-      "createdAt": "2026-12-24T05:26:27.000Z"
-    },
-    {
-      "runId": "51518211150",
-      "head": "b3b2c9861be3b411e27ea0647e928e491de63379",
-      "createdAt": "2026-12-24T05:30:18.000Z"
-    },
     {
       "runId": "51518396288",
       "head": "a103158cea0b7f7e3a0014e0579ad9acf196bad1",
@@ -466440,6 +466454,11 @@
       "createdAt": "2026-12-29T11:55:19.000Z"
     },
     {
+      "runId": "52515815966",
+      "head": "8b2780876ada3378d28136bca62bf4dce101fd7d",
+      "createdAt": "2026-12-29T11:59:27.000Z"
+    },
+    {
       "runId": "52516469412",
       "head": "346c5502f67bfba03e9fb1a4da84c5eb06e9d04c",
       "createdAt": "2026-12-29T12:03:23.000Z"
@@ -466913,6 +466932,11 @@
       "runId": "52899924097",
       "head": "85c0ee9c763ac668712396a3aea5765be441e8ca",
       "createdAt": "2026-12-31T04:15:51.000Z"
+    },
+    {
+      "runId": "52907348675",
+      "head": "85dc6420356facfaaa25b8ade9a4c3a61c71d3d1",
+      "createdAt": "2026-12-31T05:16:50.000Z"
     }
   ]
 }
