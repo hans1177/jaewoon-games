@@ -74,6 +74,7 @@ signal codex_requested
 var grid: GridContainer
 var summary: Label
 var xp_line: Label
+var main_stack: VBoxContainer
 var cards: Dictionary = {}
 var _close: Button
 var _codex: Button
@@ -116,6 +117,7 @@ func _ready() -> void:
 	add_child(page)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
+	main_stack = v
 	page.add_child(v)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -160,6 +162,8 @@ func _layout() -> void:
 	grid.columns = 4 if size.x >= size.y else 2
 	var nar := UISkin.small()
 	var touch := UISkin.menu_touch_ratio() if nar else 1.0
+	main_stack.add_theme_constant_override("separation", 2 if nar else 5)
+	grid.add_theme_constant_override("v_separation", 4 if nar else 7)
 	# Logical canvas may be twice the physical phone size. Keep text readable
 	# in actual screen pixels rather than merely passing logical bounds.
 	_title.add_theme_font_size_override("font_size", ceili(20 * touch) if nar else 28)
@@ -169,6 +173,7 @@ func _layout() -> void:
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	for id in cards:
 		var c: Dictionary = cards[id]
+		(c.stack as VBoxContainer).add_theme_constant_override("separation", 0 if nar else 2)
 		var compact_craft: bool = nar and id in ["engineering_crafting", "exploration"] and L.lang == "en"
 		(c.name_label as Label).add_theme_font_size_override("font_size", ceili((14 if compact_craft else 16) * touch) if nar else 22)
 		if id in ["engineering_crafting", "exploration"]:
@@ -247,7 +252,7 @@ func _card(id: String) -> void:
 			GameState.start_crafting_trial()
 			refresh())
 		v.add_child(craft_start)
-	cards[id] = {"panel":panel, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
+	cards[id] = {"panel":panel, "stack":v, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
 	if grid == null: return
@@ -261,7 +266,7 @@ func refresh() -> void:
 	for id in CareerInterest.ORDER:
 		var c: Dictionary = cards[id]
 		var featured: bool = path.interest == id or path.chosen == id
-		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 6))
+		(c.panel as PanelContainer).add_theme_stylebox_override("panel", UISkin.menu_surface("gold" if featured else "card", "normal", 8, 3 if UISkin.small() else 6))
 		(c.name_label as Label).text = CareerInterest.name(id)
 		(c.activity as Label).text = tr_(ACTIVITIES[id])
 		(c.route as Label).text = tr_(MENU_PATHS[id])
