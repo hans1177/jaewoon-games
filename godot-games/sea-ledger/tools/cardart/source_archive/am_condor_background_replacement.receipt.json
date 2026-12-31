@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "am_condor",
+  "field": "Zoology",
+  "canonical_name": "콘도르",
+  "expected_previous_git_blob": "8703dfd2a0307ec73b140b89efc7c76bab8e6ad1",
+  "expected_previous_commit": "f0660e1f4054c0153974de9d28c51df30e7e4eef",
+  "previous_path": "godot-games/sea-ledger/assets/cards/am_condor.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing Andean condor with alpha cutout and isolated rocky perch, no habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "4cf0ba481136f035e53cf6d53766c571bafbc362",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/am_condor_background_original.png",
+    "sha256": "b17281a8c4805410af342c3c8e3ebad29e3409830d1228da19ce4017b34aacdf",
+    "git_blob": "b4afa48f6ea40b0527205f25274f5e3aadd794f5",
+    "bytes": 3031402,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable adult Andean condor with broad splayed black and white wings, white neck ruff and bare head soaring over a full-bleed Andean cliff, puna grass and layered mountain sky. Creative natural-history illustration, no claim of precise historical observation or technical 3D source."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/am_condor.webp",
+    "sha256": "47168731ad6df4d46c26164bc7e97192aa650803683ad4bdbfa2867674af9ee7",
+    "git_blob": "fe880bd13f82f25b0899827e64ae4131e19b7453",
+    "bytes": 68648,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}
