@@ -1,6 +1,7 @@
 // 실물 스캔 풀·고사리·덤불(CC0): 사진 색·요철 그대로, 바람·헤침은 다른 풀과 같은 식. 유화풍 마감은 화면 전체(grade)가 맡는다.
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/mare_world_style.gdshaderinc"
 #include "res://shaders/wind.gdshaderinc"
 uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap;
@@ -13,9 +14,9 @@ void vertex() {
 void fragment() {
 	vec4 t = texture(tex, UV);
 	if (leaf > 0.5) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.35; BACKLIGHT = vec3(0.10, 0.14, 0.04); }
-	ALBEDO = t.rgb * tint * cloud_shade(wp.xz, TIME) * mix(leaf > 0.5 ? 0.45 : 0.70, 1.0, smoothstep(0.0, 0.28, up));
+	ALBEDO = mare_world_color(t.rgb * tint * cloud_shade(wp.xz, TIME) * mix(leaf > 0.5 ? 0.45 : 0.70, 1.0, smoothstep(0.0, 0.28, up)), 1.16, 0.30);
 	if (leaf > 0.5) {   // 잎은 하늘 쪽을 보게 눕혀 역광에서 새까맣게 죽지 않게
 		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.65)); EMISSION = ALBEDO * 0.05;
-	} else NORMAL_MAP = texture(nrm, UV).xyz;
+	} else { NORMAL_MAP = texture(nrm, UV).xyz; NORMAL_MAP_DEPTH = mix(1.0, 0.48, mare_visual_toon); }
 	 ROUGHNESS = 0.88; SPECULAR = 0.2;
 }

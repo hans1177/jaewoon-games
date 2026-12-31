@@ -27,6 +27,7 @@ INVENTORY_BUDGET=900  # Full 4,800+ PR roster; existing job limit unchanged.
 HEAD_ALIAS_BATCH=32  # immutable commit objects, not nested moving PR pages
 HEAD_ALIAS_WORKERS=2
 HEAD_REST_FALLBACK_MAX=32
+ROSTER_STABILITY_RETRIES=1  # One complete-roster change only, within the original deadline.
 CAP=900   # below official GitHub 1,000 asset/release hard cap.
 CLAIM_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__claim\.json\Z")
 TURN_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__creature_turn_([1-9][0-9]{0,19})\.json\Z")
@@ -221,7 +222,7 @@ INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
                   "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards",
                   "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique",
-                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits")
+                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits","pr_roster_retries")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -378,7 +379,8 @@ class Controller:
         self.inventory_counts["pr_head_cache_hits"]=len(heads)-len(todo)
         self.inventory_counts["pr_head_seen"]=len(heads)-len(todo)
         self.inventory_counts["pr_head_batches"]=0
-        self.inventory_counts["pr_head_rest_fallbacks"]=0
+        # Keep the same per-refresh fallback cap across the bounded retry.
+        self.inventory_counts.setdefault("pr_head_rest_fallbacks",0)
         groups=[todo[i:i+HEAD_ALIAS_BATCH] for i in range(0,len(todo),HEAD_ALIAS_BATCH)]
         def read_group(group):
             fields=" ".join('h'+str(j)+':object(oid:"'+head+'"){... on Commit{oid tree{oid entries{nameRaw mode oid}}}}' for j,head in enumerate(group))
@@ -457,18 +459,24 @@ class Controller:
             if next_cursor is None:break
             cursor=next_cursor
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
-        if with_files:
-            self.inventory_phase="open_pr_heads"
-            roots=self.load_head_roots(set(seen.values()),deadline)
-            self.inventory_phase="open_pr_files"
-            self.inventory_counts["pr_tree_roots"]=len(roots)
-            games=self.descend_trees(roots,"sea-ledger",deadline)
-            for folder in CARD_DIRS:
-                shas=games
-                for part in folder:shas=self.descend_trees(shas,part,deadline)
-                self.load_trees(shas,deadline)
-                for sha in shas:paths.update(source_names(self.tree_cache[sha],folder))
+        if with_files:paths=self.paths_for_roster(seen,deadline)
         return seen,paths
+
+    def paths_for_roster(self,seen,deadline):
+        # Only called for a complete, freshly validated roster. The head
+        # identities and each immutable tree must still be proven exactly.
+        self.inventory_phase="open_pr_heads"
+        roots=self.load_head_roots(set(seen.values()),deadline)
+        self.inventory_phase="open_pr_files"
+        self.inventory_counts["pr_tree_roots"]=len(roots)
+        games=self.descend_trees(roots,"sea-ledger",deadline)
+        paths=set()
+        for folder in CARD_DIRS:
+            shas=games
+            for part in folder:shas=self.descend_trees(shas,part,deadline)
+            self.load_trees(shas,deadline)
+            for sha in shas:paths.update(source_names(self.tree_cache[sha],folder))
+        return paths
 
     def releases(self,deadline):
         rows=checked_rows(self.gh(["api","--paginate","repos/"+self.repo+"/releases?per_page=100",
@@ -520,9 +528,19 @@ class Controller:
             if current==self.validated_roster:
                 roster,paths=current,set(self.validated_paths)
         if roster is None:roster,paths=self.open_roster(deadline,True)
-        self.inventory_phase="open_pr_stable_roster"
-        stable,_=self.open_roster(deadline,False)
-        if roster!=stable:raise ValueError("open PR roster changed during inventory")
+        for retry in range(ROSTER_STABILITY_RETRIES+1):
+            self.inventory_phase="open_pr_stable_roster"
+            stable,_=self.open_roster(deadline,False)
+            if roster==stable:break
+            if retry==ROSTER_STABILITY_RETRIES:raise ValueError("open PR roster changed during inventory")
+            # Both reads were complete and valid; use the newer roster as
+            # the candidate snapshot. Rebuild paths (never union old paths)
+            # from its exact head IDs. Verified immutable caches avoid
+            # refetching all 4,800+ unchanged heads and trees. A further
+            # fresh complete read must match before storage/main/claim checks.
+            self.inventory_counts["pr_roster_retries"]=retry+1
+            roster=stable
+            paths=self.paths_for_roster(roster,deadline)
         self.validated_roster=dict(roster);self.validated_paths=set(paths)
         releases,by_tag,storage=self.storage(deadline)
         self.inventory_phase="main_recheck"
