@@ -152,7 +152,13 @@ def run(people,ref,receipt,human,baker,out,role='m_farmer'):
     metrics=role_inputs(ref,people,isolated/'tex',profile['patches'],profile['holdout'],material)
     # Existing maker is invoked unchanged. Only role-specific material inputs
     # are available here; unrelated parts are not new source claims.
-    refs=out/'empty_generic_reference';refs.mkdir()
+    # The active baker samples these fabrics from an untinted weave image.
+    # Supply the measured role detail, never the full figure or generic cloth.
+    refs=out/'role_reference';refs.mkdir()
+    weave=material in ('linen','satin','leather')
+    if weave:
+        source=isolated/'tex'/('fab_'+material+'_dif.jpg')
+        shutil.copyfile(source,refs/(material+'_original_ref.jpg'))
     stage=out/'existing_baker_stage'
     subprocess.run([sys.executable,str(baker.resolve()),'--sex',sex,'--outfit',outfit,
                     '--people',str(isolated.resolve()),'--refs',str(refs.resolve()),
@@ -167,6 +173,8 @@ def run(people,ref,receipt,human,baker,out,role='m_farmer'):
             raise ValueError('role garment not eligible; retain original')
         if row.get('material_source_sha256')!=metrics['derived_input_sha256']:
             raise ValueError('existing baker used wrong role input')
+        if weave and row.get('original_reference_sha256')!=metrics['derived_input_sha256']['dif']:
+            raise ValueError('active baker did not sample the measured role weave')
         for f in row['files']:
             p=stage/row['stage_path']/f['file']
             if sha(p)!=f['sha256']:raise ValueError('atlas digest mismatch')
