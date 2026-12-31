@@ -796,7 +796,11 @@ def bird_composite_bindings(species,receipt,commit):
     wader=(species=="flamingo" and receipt.get("reference_sha256")=="a2ebf54bdf6e2a98f83463f34111f63df25d64ee3492f4596e90c60411933678"
         and assembly=={"canvas":[2400,2150],"background_rgb":[200,200,200],"side_mirror":"horizontal flip, full 1024×1024 paste at [0,500]",
                        "front_crop":[0,0,355,1024],"front_paste":[1320,0],"dorsal_crop":[355,0,1536,1024],"dorsal_paste":[1200,1100],"interpolation":"none, no resize or recolor"})
-    if receipt.get("reference_origin")!="generated_original_composite" or not (normal or wader):
+    macaw=(species=="macaw" and receipt.get("reference_sha256")=="dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb"
+        and receipt.get("reference_git_blob")=="67816b292002327c14de689bc99aeca11db3152d"
+        and assembly=={"canvas":[2400,2150],"background_rgb":[200,200,200],"side_mirror":"horizontal flip, full 1024×1024 paste at [0,500]",
+                      "front_crop":[0,0,380,1024],"front_paste":[1320,0],"dorsal_crop":[380,0,1536,1024],"dorsal_paste":[1200,1100],"interpolation":"none, no resize or recolor"})
+    if receipt.get("reference_origin")!="generated_original_composite" or not (normal or wader or macaw):
         raise ValueError("exact lossless composite provenance required")
     for key,rel in (("side_source","tools/beasts/ref/"+species+"_side.png"),("supplement_source","tools/birds/references/"+species+"_front_dorsal_reference.png")):
         a=proof.get(key) or {};full="godot-games/sea-ledger/"+rel

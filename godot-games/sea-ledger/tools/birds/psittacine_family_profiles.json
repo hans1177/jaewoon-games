@@ -219,6 +219,418 @@
       "visual_approval": false,
       "production_activation": false,
       "folded_chord_ratio": 0.75
+    },
+    "macaw": {
+      "runtime_species": "macaw",
+      "label": "금강앵무",
+      "card": "am_macaw",
+      "source_sha256": "dabba0ec20e7d2ff91bf37e9713ac5337791fcb75b8b42c07582f91e2db254fb",
+      "source_git_blob": "67816b292002327c14de689bc99aeca11db3152d",
+      "receipt_git_blob": "e0e1433f42e1b4a4d25ed5f19f80a41a600e3f4d",
+      "threshold": 18,
+      "image_size": [
+        2400,
+        2150
+      ],
+      "component_bounds": [
+        [
+          55,
+          865,
+          970,
+          1158
+        ],
+        [
+          1362,
+          192,
+          1670,
+          898
+        ],
+        [
+          1228,
+          1137,
+          2324,
+          2093
+        ]
+      ],
+      "authoring_height_m": 0.275,
+      "side_origin_x": 270,
+      "front_center_x": 1516,
+      "side_core_bottom_y": 1093,
+      "side_pelvis": [
+        344,
+        1058
+      ],
+      "side_chest": [
+        204,
+        981
+      ],
+      "side_neck": [
+        150,
+        938
+      ],
+      "side_head": [
+        116,
+        904
+      ],
+      "side_beak_base": [
+        99,
+        918
+      ],
+      "side_beak_tip": [
+        82,
+        968
+      ],
+      "side_tail_base": [
+        456,
+        1058
+      ],
+      "side_tail_tip": [
+        968,
+        1111
+      ],
+      "side_wing_root": [
+        225,
+        963
+      ],
+      "side_wing_tip": [
+        613,
+        1035
+      ],
+      "side_leg": [
+        [
+          285,
+          1064
+        ],
+        [
+          267,
+          1096
+        ],
+        [
+          270,
+          1124
+        ],
+        [
+          248,
+          1149
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1587,
+        "R": 1444
+      },
+      "front_toe_span_px": 111,
+      "side_forward_toe": [
+        197,
+        1150
+      ],
+      "side_rear_toe": [
+        294,
+        1153
+      ],
+      "leg_radii_px": [
+        12,
+        10,
+        8,
+        5
+      ],
+      "beak_curve": [
+        [
+          83,
+          906,
+          13
+        ],
+        [
+          69,
+          914,
+          13
+        ],
+        [
+          61,
+          930,
+          10
+        ],
+        [
+          67,
+          948,
+          7
+        ],
+        [
+          82,
+          968,
+          1.5
+        ]
+      ],
+      "lower_bill_curve": [
+        [
+          111,
+          928,
+          12
+        ],
+        [
+          99,
+          939,
+          13
+        ],
+        [
+          83,
+          942,
+          6
+        ]
+      ],
+      "digit_radius_px": 6,
+      "claw_curve_px": 11,
+      "side_beak_cut_y": [
+        -1,
+        -1
+      ],
+      "tail_thickness_m": 0.0085,
+      "front_wing_root_lateral_px": 100,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            1831,
+            1311
+          ],
+          "box": [
+            1829,
+            1281,
+            2323,
+            1540
+          ],
+          "center": [
+            2010,
+            1411
+          ]
+        },
+        "R": {
+          "anchor": [
+            1726,
+            1311
+          ],
+          "box": [
+            1229,
+            1282,
+            1728,
+            1544
+          ],
+          "center": [
+            1555,
+            1410
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          1778,
+          1510
+        ],
+        "box": [
+          1718,
+          1508,
+          1838,
+          2093
+        ],
+        "center": [
+          1778,
+          1763
+        ]
+      },
+      "visual_approval": false,
+      "production_activation": false,
+      "folded_chord_ratio": 0.42,
+      "source_pose_note": "Exact horizontal side pose source torso; upright front width mapped by visible anatomical landmarks; full spread top from existing composite raw. This is a source-derived candidate with concealed underside and attachment depth inferred.",
+      "card_label": "마코앵무",
+      "bill_silhouettes": [
+        {
+          "name": "upper",
+          "center": [
+            70,
+            922
+          ],
+          "boundary": [
+            [
+              67,
+              890
+            ],
+            [
+              61,
+              899
+            ],
+            [
+              57,
+              910
+            ],
+            [
+              55,
+              922
+            ],
+            [
+              57,
+              935
+            ],
+            [
+              65,
+              950
+            ],
+            [
+              73,
+              960
+            ],
+            [
+              84,
+              969
+            ],
+            [
+              79,
+              958
+            ],
+            [
+              79,
+              949
+            ],
+            [
+              81,
+              938
+            ],
+            [
+              88,
+              925
+            ],
+            [
+              94,
+              916
+            ],
+            [
+              90,
+              904
+            ],
+            [
+              80,
+              897
+            ]
+          ],
+          "half_width_px": 17
+        },
+        {
+          "name": "lower",
+          "center": [
+            100,
+            936
+          ],
+          "boundary": [
+            [
+              93,
+              916
+            ],
+            [
+              102,
+              920
+            ],
+            [
+              112,
+              928
+            ],
+            [
+              121,
+              940
+            ],
+            [
+              122,
+              945
+            ],
+            [
+              113,
+              949
+            ],
+            [
+              102,
+              950
+            ],
+            [
+              92,
+              949
+            ],
+            [
+              81,
+              943
+            ],
+            [
+              85,
+              932
+            ],
+            [
+              90,
+              925
+            ]
+          ],
+          "half_width_px": 16
+        }
+      ],
+      "front_landmark_rows": [
+        [
+          865,
+          194
+        ],
+        [
+          904,
+          278
+        ],
+        [
+          938,
+          360
+        ],
+        [
+          981,
+          505
+        ],
+        [
+          1058,
+          770
+        ],
+        [
+          1093,
+          802
+        ],
+        [
+          1157,
+          897
+        ]
+      ],
+      "side_face_boundary": [
+        [
+          890,
+          79
+        ],
+        [
+          900,
+          91
+        ],
+        [
+          916,
+          104
+        ],
+        [
+          930,
+          114
+        ],
+        [
+          944,
+          123
+        ],
+        [
+          957,
+          131
+        ],
+        [
+          970,
+          141
+        ],
+        [
+          983,
+          150
+        ]
+      ],
+      "source_measurement_note": "Side tail feather thickness observed 18-23px near outer shaft; approximate lateral plate half-thickness 8.5mm at authoring scale; beak base seated into visible forehead edge (3px) without moving the source shape. Review-only."
     }
   }
 }
