@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_blue_whale",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card isolated transparent cutout, no habitat",
+  "prior_git_blob": "dc140540d9da24d38f22a27c10699721f8e22ea9",
+  "prior_commit": "28733b8b455ccaec8dc7f20451e48fa3e9d3a672",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "f75430ae3b20e355ad07af6fd2f0f827e841df6c",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_blue_whale_background_replacement_20261231.png",
+    "git_blob": "79e9ab10c72146a7daaa2bdb6c242ea9c7c38306",
+    "sha256": "da8ed75bf78eef2b83ec6ef05872d66626635d993f27bf2276f009b3f79c6e12",
+    "bytes": 2163788,
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_blue_whale.webp",
+    "git_blob": "1f2b46db81d138eefb464dd461eb79080ef1a663",
+    "sha256": "885829da690456f2d0508e20d0cc3aa1adcb8442f97ed4ce5ffb171e414d99d9",
+    "bytes": 21580,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed blue pelagic ocean with surface light and depth haze; recognizable single blue whale, mottled slender body, throat pleats, fins and tail visible; no text/border/transparency. Creative natural history art, not scientific scan.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}
