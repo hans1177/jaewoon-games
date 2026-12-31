@@ -4,6 +4,7 @@ extends RefCounted
 
 const Knowledge = preload("res://scripts/knowledge.gd")
 const FishKnowledge = preload("res://scripts/fish_knowledge.gd")
+const HuntFlight = preload("res://scripts/hunt_bird_flight.gd")
 const KINDS := ["hunt", "catch", "harvest", "craft", "cook"]
 static var _d: Dictionary = {}
 
@@ -157,7 +158,7 @@ const HUNT_RARE_EARLY := {
 	"wolf": ["lisbon", "porto", "seville", "cadiz", "rouen", "bordeaux", "marseille", "la_rochelle", "bergen", "stockholm", "helsinki", "oslo", "gothenburg", "gdansk", "tallinn", "riga", "koenigsberg", "st_petersburg", "quebec", "boston", "philadelphia", "new_york", "vancouver"],
 	"bear": ["gothenburg", "quebec", "boston", "philadelphia", "new_york", "vancouver", "incheon", "ningbo"]
 }
-static func hunt_first_wave(rolled: Array, rare: Array, port_id: String) -> Array:
+static func hunt_first_wave(rolled: Array, rare: Array, port_id: String, flying_common: Array = [], seed_n := 0) -> Array:
 	var out := rolled.duplicate()
 	var rare_slot := out.size() - 1 if not out.is_empty() and rare.has(out[-1]) else -1
 	if rare_slot >= 3 and HUNT_RARE_EARLY.get(str(out[-1]), []).has(port_id):
@@ -175,7 +176,7 @@ static func hunt_first_wave(rolled: Array, rare: Array, port_id: String) -> Arra
 				out[j] = q
 				break
 		seen[out[i]] = true
-	return out
+	return HuntFlight.first_wave(out, flying_common, rare_slot, seed_n)
 
 ## 모델이 있는 짐승만 나온다(assets/beasts = 원화로 만든 네발짐승, assets/animals = 그 밖). 하나도 없으면 사냥은 닫힌다.
 static func has_beast(id: String) -> bool:
@@ -191,7 +192,9 @@ static func hunt_start(seed_n: int) -> Dictionary:
 		return {}
 	GameState.save_game()
 	var rare: Array = here().rare.filter(has_beast)
-	return {"ground": here().ground, "spawns": hunt_first_wave(spawns(seed_n, here().common.filter(has_beast), rare), rare, GameState.port_id), "duration": float(data().hunt.duration)}
+	var common: Array = here().common.filter(has_beast)
+	var flying_common := common.filter(HuntFlight.has_live_flight)
+	return {"ground": here().ground, "spawns": hunt_first_wave(spawns(seed_n, common, rare), rare, GameState.port_id, flying_common, seed_n), "duration": float(data().hunt.duration)}
 
 ## kills = [{i, head}]
 static func hunt_finish(run: Dictionary, kills: Array, elapsed: float) -> Dictionary:

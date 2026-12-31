@@ -10,7 +10,14 @@ GAME=native.GAME
 SCHEMA="sea-ledger-vibe-native-visual-terminal-v1"
 PLAN="sea-ledger-vibe-native-visual-plan-v1"
 VISUAL=re.compile(r"^vibe-native-visual-[0-9a-f]{64}\.json$")
-SUPPORTED={"turkey","stingray","dolphin","orca","oyster","lobster","manta"}
+SUPPORTED={"turkey","stingray","dolphin","orca","oyster","lobster","manta","wildduck"}
+# Exact already-registered review candidate only; not a new production route.
+WILDDUCK_SOURCE="49959b1b8e0401770e2bb0f19b1becae59e10c3f505939044397e5cd15e4b636"
+WILDDUCK_CANDIDATE="a5486e649a0cb98742e346297b3e3236419c612e3a3de88d54d6e4579ef331cc"
+WILDDUCK_PROOF="7000df2a697fe90b01b87309932ffd1e0480f78eb9b90985034c1c7618157ebf"
+WILDDUCK_NATIVE_KEY="22d0dcc2395e29df9d0cd07008ec70a48a4d3c6643fba343a071c5f9b97534be"
+WILDDUCK_JOB="69e004c7884cae5c5f9c91a631ea13e89fcbca8a6fcc1aef9a306741a7799076"
+WILDDUCK_TERMINAL="f2c41873e8ee36803b68c7fb5b7de23cfba1b5b986b7a02aeba4aeb1f7b3c3a6"
 MAX_VISUAL=2
 MAX_VISUAL_BYTES=12*1024*1024
 def sha(p):return native.digest(p)
@@ -51,13 +58,15 @@ def exact_dolphin_supplement(row):
 def key(row):
     recipe={p:sha(GAME/p) for p in ("tools/vibe_native_visual_lane.py","tools/vibe_native_render.gd")}
     # Preserve already persisted visual keys for exact reviewed unchanged species.
-    if row["species"]!="dolphin":
+    if row["species"]!="wildduck":
         try:
             path=GAME/"tools/fish/vibe_visual_recipe_compat.json"
             commit=lane.git("rev-parse","HEAD")
             if path.is_symlink() or lane.git("hash-object","--no-filters",str(path))!=lane.git("rev-parse",commit+":"+path.relative_to(lane.ROOT).as_posix()):raise ValueError("visual compatibility not committed")
             d=native.read_json(path)
-            if d.get("schema")=="sea-ledger-vibe-visual-compat-v1" and row["species"] in d["unchanged_species"] and recipe==d["to"]:recipe=d["from"]
+            if d.get("schema")=="sea-ledger-vibe-visual-compat-v1" and recipe==d["to"]:
+                if row["species"] in d["unchanged_species"]:recipe=d["from"]
+                elif row["species"]=="dolphin":recipe=d["dolphin_from"]
         except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError):pass
     identity={"native_key":row["key"],"source_sha256":row["source_sha256"],"engine_sha256":lane.TARGET43,"recipe":recipe}
     if row["species"]=="dolphin":identity["ventral_supplement"]=exact_dolphin_supplement(row)
@@ -80,6 +89,7 @@ def valid(row,doc):
         or doc.get("production_activation") is not False or doc.get("visual_approval") is not False
         or doc.get("status") not in ("RENDER_DIAGNOSTICS_HOLD","HOLD_RENDER_EXECUTION")):return False
     if not lane.HEX.fullmatch(doc.get("candidate_sha256","")):return False
+    if row["species"]=="wildduck" and (row["key"]!=WILDDUCK_NATIVE_KEY or row["source_sha256"]!=WILDDUCK_SOURCE or doc.get("candidate_sha256")!=WILDDUCK_CANDIDATE or doc.get("native_job_receipt_sha256")!=WILDDUCK_JOB):return False
     rows=doc.get("artifacts",[])
     if not isinstance(rows,list) or not 0<len(rows)<=(12 if row["species"]=="dolphin" else 11):return False
     names=set();total=0
@@ -120,11 +130,66 @@ def source_panels(species,job,producer):
             # Existing bivalve producer measured these bounds in exact crops.
             return {"dorsal":[d[0],d[1],d[2]+1,d[3]+1],"side":[s[0]+465,s[1]+198,s[2]+466,s[3]+199]}
     return {}
+def prepare_registered_wildduck(out,repo,assets,jobs,decisions):
+    """Recover exact retained bytes from existing native terminal, not a rebuild.
+    Registered candidates are excluded from the native source plan by design.
+    """
+    try:
+        commit=lane.git("rev-parse","HEAD")
+        def committed(rel,expected=None,blob=None):
+            p=GAME/rel
+            actual=lane.git("hash-object","--no-filters",str(p))
+            if p.is_symlink() or not p.is_file() or actual!=lane.git("rev-parse",commit+":"+p.relative_to(lane.ROOT).as_posix()) or (blob and actual!=blob) or (expected and sha(p)!=expected):
+                raise ValueError("wildduck exact committed input mismatch")
+            return p
+        registry=native.read_json(committed("data/native_knowledge_models.json"))
+        r=registry.get("models",{}).get("zoo_wildduck",{})
+        if registry.get("schema")!="sea-ledger-native-knowledge-model-registry-v1" or any(r.get(k)!=v for k,v in {"asset":"zoo_wildduck_review","route":"asset_only","status":"ASSET_REGISTERED_REVIEW_HOLD","candidate_sha256":WILDDUCK_CANDIDATE,"source_sha256":WILDDUCK_SOURCE,"registration_proof_sha256":WILDDUCK_PROOF,"canonical_bird_slot":{"card_id":None,"life_species":"wildduck"}}.items()) or any(r.get(k) is not False for k in ("production_activation","visual_approval")):
+            raise ValueError("wildduck exact inactive registered identity unavailable")
+        proof=native.read_json(committed("tools/registration_evidence/zoo_wildduck_"+WILDDUCK_PROOF+".json",WILDDUCK_PROOF,"d5235c73b71fc2c501b1836c744360451605795f"))
+        d=proof.get("decision",{})
+        native_proof=proof.get("runtime_proof",{})
+        if proof.get("schema")!="sea-ledger-native-knowledge-registration-v1" or native_proof.get("candidate_sha256")!=WILDDUCK_CANDIDATE or native_proof.get("engine_sha256")!=lane.TARGET43 or native_proof.get("actual_godot_load") is not True or native_proof.get("asset_review_inactive") is not True or native_proof.get("actual_consumer_route") is not False:raise ValueError("wildduck prior exact native load/inactive proof mismatch")
+        if proof.get("production_activation") is not False or any(d.get(k)!=v for k,v in {"route":"asset_only","status":"ASSET_TECHNICAL_IMPORT_CANDIDATE_READY","id":"zoo_wildduck","candidate_sha256":WILDDUCK_CANDIDATE,"source_sha256":WILDDUCK_SOURCE,"native_key":WILDDUCK_NATIVE_KEY,"native_job_receipt_sha256":WILDDUCK_JOB,"native_terminal_sha256":WILDDUCK_TERMINAL}.items()) or any(d.get(k) is not False for k in ("visual_approval","production_activation")):
+            raise ValueError("wildduck exact registration proof mismatch")
+        row={"species":"wildduck","key":WILDDUCK_NATIVE_KEY,"source_sha256":WILDDUCK_SOURCE,"terminal_name":"vibe-native-v2-"+WILDDUCK_NATIVE_KEY+".json"}
+        visual="vibe-native-visual-"+key(row)+".json"
+        if visual in assets:
+            v=remote_json(repo,assets[visual],out/visual)
+            if not valid(row,v) or any(not lane.matches_remote(assets.get(f["name"],{}),f) for f in v["artifacts"]):raise ValueError("wildduck immutable visual receipt mismatch")
+            decisions.append({"species":"wildduck","status":"SKIP_PERSISTED_EXACT_VISUAL"})
+            return
+        source=committed("tools/birds/references/wildduck_reference.png",WILDDUCK_SOURCE,"d30b3964c7915865320c3aff3423130c9582640d")
+        receipt=native.read_json(committed("tools/birds/references/wildduck_reference.receipt.json",blob="9f0cbdb1bec785e8834e72c9df48d049330ebf73"))
+        if receipt.get("reference_sha256")!=WILDDUCK_SOURCE or receipt.get("species")!="wildduck" or receipt.get("reference_git_blob")!="d30b3964c7915865320c3aff3423130c9582640d" or receipt.get("canonical_mapping",{}).get("runtime_key")!="wildduck" or receipt.get("canonical_mapping",{}).get("source_subject")!="Anas platyrhynchos adult male" or any(receipt.get(k) is not False for k in ("visual_approval","production_activation")):
+            raise ValueError("wildduck exact source receipt mismatch")
+        panels={x["view"]:x["bbox"] for x in receipt["layout"]["panels"]}
+        if panels!={"side":[30,170,832,829],"front":[1047,22,1283,462],"dorsal":[785,485,1521,999]}:raise ValueError("wildduck source bounds changed")
+        folder=out/"wildduck";folder.mkdir()
+        terminal=remote_json(repo,assets[row["terminal_name"]],folder/"terminal.json")
+        if sha(folder/"terminal.json")!=WILDDUCK_TERMINAL or not lane.terminal_valid(row,folder/"terminal.json") or terminal.get("status")!="REVIEW_HOLD" or terminal.get("job_receipt_sha256")!=WILDDUCK_JOB:
+            raise ValueError("wildduck exact native terminal missing")
+        jasset=next(x for x in terminal["artifacts"] if x["sha256"]==WILDDUCK_JOB and x["name"].endswith(".json"))
+        download(repo,jasset,assets[jasset["name"]],folder/"job_receipt.json")
+        report=native.read_json(folder/"job_receipt.json")
+        if report.get("reference_sha256")!=WILDDUCK_SOURCE or any(report.get(k) is not False for k in ("visual_approval","production_activation")):raise ValueError("wildduck exact job receipt mismatch")
+        model=pick_candidate(report,terminal)
+        if model["sha256"]!=WILDDUCK_CANDIDATE:raise ValueError("wildduck exact registered PC candidate changed")
+        download(repo,model,assets[model["name"]],folder/"candidate.glb")
+        shutil.copyfile(source,folder/"source.png")
+        if sha(folder/"source.png")!=WILDDUCK_SOURCE:raise ValueError("wildduck source copy changed")
+        jobs.append({"row":row,"visual_key":key(row),"visual_name":visual,"folder":"wildduck","candidate_sha256":WILDDUCK_CANDIDATE,
+            "native_job_receipt_sha256":WILDDUCK_JOB,"source_panels":panels,"ventral_supplement":None})
+        decisions.append({"species":"wildduck","status":"REGISTERED_EXACT_CAPTURE_PENDING"})
+    except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+        decisions.append({"species":"wildduck","status":"HOLD_REGISTERED_VISUAL_INTAKE","reason":str(e)[:220]})
+
 def prepare(plan_path,out,repo):
     doc=lane.plan_read(plan_path);out=lane.external(out);out.mkdir(exist_ok=False)
     assets=lane.release_inventory(repo);jobs=[];decisions=[]
+    prepare_registered_wildduck(out,repo,assets,jobs,decisions)
     for row in doc["rows"]:
-        if row["species"] not in SUPPORTED:continue
+        if row["species"] not in SUPPORTED or row["species"]=="wildduck":continue
         visual="vibe-native-visual-"+key(row)+".json"
         if visual in assets:
             try:
@@ -232,6 +297,7 @@ def render_one(j,root,out,exe):
         else:unexpected.append(line)
     try:
         names=["side","front","dorsal","ventral","iso","motion"] if row["species"]=="dolphin" else ["side","front","dorsal","iso","motion"]
+        if row["species"]=="wildduck":names.append("motion_phase_b")
         if r.returncode==0 and (work/"capture.json").is_file() and not unexpected:
             rec=native.read_json(work/"capture.json")
             if (rec.get("schema")!="sea-ledger-native-render-v1" or rec.get("engine")!="4.3-stable (official)" or rec.get("engine_hash")!="77dcf97d82cbfe4e4615475fa52ca03da645dbd8" or rec.get("display")=="headless"
@@ -291,6 +357,12 @@ def render_one(j,root,out,exe):
                         elif metrics[name]["iou"]<.65:reasons.append("SOURCE_RENDER_SILHOUETTE_MISMATCH_"+name.upper())
                         if metrics[name]["render_major_components"]!=1:reasons.append("RENDER_FRAGMENTED_OUTLINE_"+name.upper())
                     except ValueError:reasons.append("SOURCE_MASK_UNRESOLVED_"+name.upper())
+            if row["species"]=="wildduck":
+                # Same camera and two distinct authored flap phases; a still
+                # or substituted clip is not evidence of movement.
+                a,b=rec["rows"][-2:]
+                if a.get("clip")!="Fly_Flap" or b.get("clip")!="Fly_Flap" or a.get("phase")!=0.35 or b.get("phase")!=0.85 or a.get("direction")!=b.get("direction") or a.get("up")!=b.get("up") or a.get("camera_size")!=b.get("camera_size") or sha(work/"motion.png")==sha(work/"motion_phase_b.png"):
+                    raise ValueError("wildduck actual distinct flight phase evidence missing")
             captured=True
             artifacts.append(lane.collect_blob(out,work/"capture.json",sha(work/"capture.json"),"native_render_receipt","capture"))
         else:reasons.append("NATIVE_RENDER_EXECUTION_ERROR")
