@@ -230,7 +230,7 @@ def _stage_candidate(decision,candidate,registry,out,source_commit,runtime_proof
               "direct_main_write":False,"production_activation":False,"scope":scope or {}}
     lane.dump(out/"registration_manifest.json",manifest)
     return manifest
-def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_proof=None):
+def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_proof=None,cormorant_motion_profile=False):
     """Actual Godot4.3 import/load of exact candidates and model_view consumer.
     Isolated GameState/L and catalog adapters, not a full game/device render.
     """
@@ -249,6 +249,10 @@ def runtime_probe(candidate,id,registry,out,commit,asset_only=False,material_pro
     shutil.copyfile(view,out/"scripts/model_view.gd");shutil.copyfile(probe,out/"probe.gd")
     target=(out/"assets/vibe_review"/(id+"_review.glb")) if asset_only else (out/"assets/animals"/(id+"_original.glb"))
     shutil.copyfile(candidate,target);shutil.copyfile(herring,out/"assets/animals/zoo_herring_original.glb")
+    if cormorant_motion_profile:
+        from birds import cormorant_review_registration as revision
+        if not asset_only or id!=revision.ID or sha(candidate)!=revision.EXACT:raise ValueError("exact motion-only import profile refused")
+        target.with_suffix(".glb.import").write_bytes(revision.import_bytes(target.relative_to(out).as_posix()))
     m=re.search(r"^const MODEL := (\{[^\n]+\})$",fish.read_text(),re.M)
     if not m or "zoo_herring_original" not in json.loads(m.group(1)).values():raise ValueError("exact fishing MODEL contract changed")
     (out/"scripts/fishing_view.gd").write_text("extends Node\nconst MODEL := "+m.group(1)+"\n")
@@ -355,6 +359,12 @@ def stage_verified(plan_path,out):
     if d.get("schema")!="sea-ledger-registration-intake-v1" or d.get("source_commit")!=commit:raise ValueError("exact registration intake mismatch")
     policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);results=[]
+    if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_cormorant_motion_revision":
+        from birds import cormorant_review_registration as revision
+        try: result=revision.stage(sys.modules[__name__],d["jobs"][0],plan_path,out,commit,registry)
+        except (ValueError,OSError,KeyError,TypeError,StopIteration,subprocess.SubprocessError) as e:
+            result={"species":revision.SPECIES,"route":revision.ROUTE,"status":"HOLD","reason":str(e)[:220]}
+        return {"results":[result],"production_activation":False}
     if len(d["jobs"])==1 and d["jobs"][0].get("route")=="asset_only_revision":
         from birds import raptor_review_revision as revision
         try:
@@ -410,6 +420,11 @@ def prepare_registration(plan_path,out,repo):
     d=lane.plan_read(plan_path);commit=d["source_commit"];policy=native.read_json(committed(POLICY,commit));registry=native.read_json(committed(REGISTRY,commit))
     out=lane.external(out);out.mkdir(exist_ok=False);jobs=[]
     if policy.get("schema")!=POLICY_SCHEMA or policy.get("routes")!=ROUTES or registry.get("schema")!=REGISTRY_SCHEMA:raise ValueError("committed registration policy/registry mismatch")
+    from birds import cormorant_review_registration as cormorant
+    j=cormorant.prepare(sys.modules[__name__],commit)
+    if j:
+        lane.dump(out/"registration_plan.json",{"schema":"sea-ledger-registration-intake-v1","source_commit":commit,"jobs":[j]})
+        return {"pending":1,"production_activation":False}
     profiles=policy.get("calibrated_profiles",{})
     inventory=lane.release_inventory(repo)
     if any(p.get("status")=="CALIBRATED" for p in profiles.values()):
@@ -476,6 +491,9 @@ def verify_publish(stage,current):
     No authorization from synthetic, external or stale manifests.
     """
     stage=lane.external(stage);m=native.read_json(stage/"registration_manifest.json")
+    if m.get("route")=="asset_only_cormorant_motion_revision":
+        from birds import cormorant_review_registration as revision
+        return revision.verify(sys.modules[__name__],stage,current,m)
     if m.get("route")=="asset_only_revision":
         from birds import raptor_review_revision as revision
         return revision.verify(sys.modules[__name__],stage,current,m)

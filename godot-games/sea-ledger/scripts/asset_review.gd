@@ -207,6 +207,67 @@ static func _eagle_receipt_matches(evidence: Variant, revision: Dictionary) -> b
 	return true
 
 
+# Exact cormorant motion-only review; never switches the live hunting or world model.
+static func _cormorant_review_revision_path(doc: Dictionary, prior: Dictionary) -> String:
+	const PRIOR_MODEL := "04f194a75aa95da1e3505781523a0a12c3ed0170701a92b721c4fa18f501eb91"
+	const PRIOR_PROOF := "fdc96ee704f152963e5f7a97d42450c212a6e8b477efbdf3e124ec8f74a663a8"
+	const SOURCE := "1140416be42a9ae7566e943ae7df1f753bb3eb6df7199d2065c9c50987d72d25"
+	const MAKER := "d6220d3975d915f3e5c4b40c92fbd1be88610eec"
+	const ASSET := "zoo_cormorant_review_swim_v1"
+	if prior.get("asset") != "zoo_cormorant_review" or prior.get("route") != "asset_only" or prior.get("status") != "ASSET_REGISTERED_REVIEW_HOLD": return ""
+	if prior.get("candidate_sha256") != PRIOR_MODEL or prior.get("source_sha256") != SOURCE or prior.get("registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not prior.get("visual_approval") is bool or prior.visual_approval or not prior.get("production_activation") is bool or prior.production_activation: return ""
+	var revisions: Variant = doc.get("review_revisions", {})
+	if not revisions is Dictionary: return ""
+	var revision: Variant = revisions.get("zoo_cormorant", {})
+	if not revision is Dictionary: return ""
+	if revision.get("revision") != "cormorant_swim_v1" or revision.get("asset") != ASSET: return ""
+	if revision.get("route") != "asset_only_cormorant_motion_revision" or revision.get("status") != "REVIEW_REVISION_REGISTERED_HOLD": return ""
+	if revision.get("source_sha256") != SOURCE or revision.get("maker_git_blob") != MAKER: return ""
+	if revision.get("prior_candidate_sha256") != PRIOR_MODEL or revision.get("prior_registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not revision.get("visual_approval") is bool or revision.visual_approval or not revision.get("production_activation") is bool or revision.production_activation: return ""
+	if not valid_sha(revision.get("candidate_sha256")) or not valid_sha(revision.get("registration_proof_sha256")): return ""
+	if revision.candidate_sha256 != "ed9e55a42a874fe70cd0aa38efd9c4945168a0e3ffdd3333191c392ff59615f1" or revision.registration_proof_sha256 == PRIOR_PROOF: return ""
+	if revision.get("import_sha256") != "db84328f2b449eefea5a185838051ed99e558984b0e8d635df4cf277efe04648": return ""
+	var path := "res://assets/vibe_review/" + ASSET + ".glb"
+	if not ResourceLoader.exists(path, "PackedScene"): return ""
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != revision.candidate_sha256: return ""
+	if FileAccess.file_exists(path + ".import"):
+		var cfg := ConfigFile.new()
+		if cfg.load(path + ".import") != OK or cfg.get_value("params", "animation/remove_immutable_tracks", true) != false or cfg.get_value("params", "animation/fps", 0) != 30 or cfg.get_value("params", "meshes/generate_lods", true) != false: return ""
+	var receipt := "res://tools/registration_evidence/zoo_cormorant_revision_%s.json" % revision.registration_proof_sha256
+	if FileAccess.file_exists(receipt):
+		if FileAccess.get_sha256(receipt) != revision.registration_proof_sha256: return ""
+		var evidence: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+		if not _cormorant_receipt_matches(evidence, revision): return ""
+	elif OS.has_feature("editor") and FileAccess.file_exists(path):
+		# A source checkout with the original file must also retain its proof.
+		# The export preset intentionally excludes tools/*.
+		return ""
+	return path
+
+
+static func _cormorant_receipt_matches(evidence: Variant, revision: Dictionary) -> bool:
+	if not evidence is Dictionary or evidence.get("schema") != "sea-ledger-native-knowledge-registration-v1": return false
+	var commit := str(evidence.get("source_commit", ""))
+	if commit.length() != 40 or not commit.is_valid_hex_number(): return false
+	if not evidence.get("production_activation") is bool or evidence.production_activation: return false
+	var decision: Variant = evidence.get("decision", {})
+	var runtime: Variant = evidence.get("runtime_proof", {})
+	if not decision is Dictionary or not runtime is Dictionary: return false
+	if decision.get("status") != "ASSET_TECHNICAL_IMPORT_CANDIDATE_READY" or decision.get("id") != "zoo_cormorant": return false
+	for key in ["revision", "route", "source_sha256", "maker_git_blob", "prior_candidate_sha256", "prior_registration_proof_sha256", "candidate_sha256", "import_sha256", "visual_approval", "production_activation"]:
+		if decision.get(key) != revision.get(key): return false
+	if runtime.get("candidate_sha256") != revision.candidate_sha256: return false
+	if runtime.get("engine_sha256") != "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd": return false
+	if runtime.get("actual_godot_load") != true or runtime.get("actual_consumer_route") != false or runtime.get("asset_review_inactive") != true: return false
+	var editor: Variant = decision.get("editor_proof", {})
+	if not editor is Dictionary or editor.get("editor_imported_packed_scene") != true or editor.get("import_sha256") != revision.import_sha256 or editor.get("engine_sha256") != runtime.get("engine_sha256"): return false
+	var metrics: Variant = editor.get("metrics", {})
+	if not metrics is Dictionary or metrics.get("errors") != [] or metrics.get("new_total_clips") != 15: return false
+	return true
+
+
 static func catalog() -> Array[Dictionary]:
 	# Counts are canonical route entries, not unique biological species.
 	# A review model can exist without the separate hunting slot being active.
@@ -269,6 +330,9 @@ static func catalog() -> Array[Dictionary]:
 			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
 			if held and id == "am_bald_eagle":
 				var revision_path := _eagle_review_revision_path(doc, row)
+				if not revision_path.is_empty(): path = revision_path
+			elif held and id == "zoo_cormorant":
+				var revision_path := _cormorant_review_revision_path(doc, row)
 				if not revision_path.is_empty(): path = revision_path
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
