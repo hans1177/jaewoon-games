@@ -3307,6 +3307,14 @@ func _life_tab() -> void:
 					_open_view(v)
 					v.open(run)
 				return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.20, 0.33, 0.52))
+		var Trap = preload("res://scripts/trap_fishing_view.gd")
+		_card(Trap.word("title"), Trap.word("shared"), [_btn(Trap.word("title"), "gold", Life.left_today("catch") > 0, func():
+			var run: Dictionary = Life.fish_start(randi() % 1000000 + GS.day * 7919)
+			if not run.is_empty():
+				var v: Control = Trap.new()
+				_open_view(v)
+				v.open(run)
+			return ["", {}])], GoodIcon.texture3d("fish", port_id, false), Color(0.26,0.43,0.48))
 		if GS.port_id == "muscat":
 			var Dive = preload("res://scripts/dive_view.gd")
 			_card(Dive.word("title"), Dive.word("locked"), [_btn(Dive.word("title"), "gold", Dive.available(), func():
