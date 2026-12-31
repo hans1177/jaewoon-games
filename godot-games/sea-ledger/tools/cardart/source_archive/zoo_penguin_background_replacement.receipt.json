@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "zoo_penguin",
+  "field": "Zoology",
+  "canonical_name": "아프리카펭귄",
+  "expected_previous_git_blob": "86df941936c81979d62fa38f6cbd64e5fb3ed8ad",
+  "expected_previous_commit": "28733b8b455ccaec8dc7f20451e48fa3e9d3a672",
+  "previous_path": "godot-games/sea-ledger/assets/cards/zoo_penguin.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing African penguin with alpha cutout and no habitat.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "b1364aae158a1ffa8723c7908b49d80bad5df19c",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/zoo_penguin_background_original.png",
+    "sha256": "ae23d853e6ab7e9308f499151caca009c5ac2a3fc0cbdd47e4550efa83720c5f",
+    "git_blob": "41ce37bb13eabf36678898997147ad25ca5bf38e",
+    "bytes": 3167817,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "Recognizable adult African penguin on a full-bleed temperate southern African granite coast, with black horseshoe breast stripe, spotted white belly, dark flippers and bill, pink supraorbital skin, webbed feet, rocky sea and coastal scrub. Creative historical natural-history illustration, not a literal historical record or a 3D source."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_penguin.webp",
+    "sha256": "875fd12cdfe8e3149ec352831033db64a6fd421d0fbed25c58657942268093b5",
+    "git_blob": "7d2b3e0809039007996eb889a1a20778ade07358",
+    "bytes": 71102,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}
