@@ -33,6 +33,10 @@ var _last_motion_t := -1.0
 # Secondary pose attenuation follows the authored action rather than snapping
 # from its locomotion/idle value. -1 means no grounded transition history.
 var _action_overlay := -1.0
+# Per authored pose family, preserve the intentional shoulder/chest silhouette.
+# These are purely visual overlay strengths; clip and game timing are unchanged.
+const POSE_FOCUS := {"blade": 0.74, "dagger": 0.82, "katana": 0.44, "heavy": 0.40, "shield": 0.62, "pole": 0.46}
+var _pose_focus := 1.0
 
 
 
@@ -230,6 +234,24 @@ func _action_weight(d: float, st: String, act: bool) -> float:
 		if absf(_action_overlay - target) < 0.001: _action_overlay = target
 	return _action_overlay
 
+# Pure temporal weighting: this never reads or advances the AnimationPlayer.
+static func pose_focus_value(previous: float, d: float, st: String, battle: bool, gone: bool) -> float:
+	# Civilian/work/ordinary preview poses retain the earlier overlay.
+	if not battle or gone or st in LOOSE or st in ["dodge", "hit", "hit_head", "stagger"] or st.begins_with("die_") or st.begins_with("dg_") or st.begins_with("ult_"):
+		return 1.0
+	var target := 1.0
+	var family := st.get_slice("_", 0)
+	if POSE_FOCUS.has(family) and (st.ends_with("_guard") or st.ends_with("_chain") or st.ends_with("_stab") or st.get_slice("_", 1) in ["1", "2", "3"]):
+		target = float(POSE_FOCUS[family])
+	elif st in ["aim", "fire", "pfire"]:
+		target = 0.55 if st == "pfire" else 0.42
+	var weight := lerpf(previous, target, 1.0 - exp(-d * (14.0 if target < previous else 8.0)))
+	return target if absf(weight - target) < 0.001 else weight
+
+func _pose_focus_weight(d: float, st: String) -> float:
+	_pose_focus = pose_focus_value(_pose_focus, d, st, man.combat_motion, man._gone)
+	return _pose_focus
+
 func _torso(d: float, st: String) -> void:
 	var want := Vector2.ZERO
 	if gaze != Vector3.INF:
@@ -241,17 +263,19 @@ func _torso(d: float, st: String) -> void:
 	look = look.lerp(want, 1.0 - exp(-d * 7.0))
 	var act: bool = man.is_act(st)
 	var mix := _action_weight(d, st, act)
+	var focus := _pose_focus_weight(d, st)
 	var yaw := look.x * on * lerpf(1.0, 0.45, mix)
 	var pit := look.y * on
 	var br := sin(t * lerpf(1.7, 4.2, tired)) * lerpf(0.012, 0.045, tired) * lerpf(1.0, 0.3, mix)
 	var rock := sin(t * 0.63) * 0.014 * (1.0 - mix)
 	for q in [["spine_02", 0.14, 0.16, 0.45], ["spine_03", 0.18, 0.20, 0.55], ["neck_01", 0.26, 0.26, -0.25], ["head", 0.34, 0.34, -0.45]]:
 		var x := Vector3(cos(yaw), 0, -sin(yaw))
-		var r := Quaternion(Vector3.UP, yaw * q[1] + rock) * Quaternion(x, -pit * q[2] - br * q[3])
+		var f := focus if q[0] in ["spine_02", "spine_03"] else 1.0
+		var r := Quaternion(Vector3.UP, (yaw * q[1] + rock) * f) * Quaternion(x, (-pit * q[2] - br * q[3]) * f)
 		if CONTACT_HEIGHT.has(st):
 			r = Quaternion.from_euler(_motion_lean * float(q[1]) * on) * r
 		var j: Vector3 = jolt * float(q[3]) * on
 		if j.length() > 0.0005: r = Quaternion(j.normalized(), minf(j.length(), 0.6)) * r
 		_turn(q[0], r)
 	for s in ["l", "r"]:   # 숨 쉴 때 어깨가 함께 오르내린다
-		_turn("clavicle_" + s, Quaternion(Vector3(0, 0, 1), (1.0 if s == "l" else -1.0) * maxf(0.0, br) * 1.2))
+		_turn("clavicle_" + s, Quaternion(Vector3(0, 0, 1), (1.0 if s == "l" else -1.0) * maxf(0.0, br) * 1.2 * focus))
