@@ -23,6 +23,7 @@ var nar := false                 # 전화기: 같은 배치를 작게(가운데 
 var pager: HBoxContainer         # 쪽 넘기기: ◀ ● ○ ▶
 signal turn(by: int)
 var pop := false                 # 전화기: 고른 것의 설명 팝업이 떠 있나(오너 2026-12-27 23:01)
+var product_pop := false          # only the trade-art modal uses a wider canvas
 var shade: ColorRect
 var x_btn: Button
 signal popped_off
@@ -168,12 +169,12 @@ func place_all() -> void:
 		subs.position = Vector2(r + 8, top_h)
 		book.position = Vector2(r + 8, top_h + sub_h)
 		book.size = Vector2(lw0, H - (top_h + 6 + sub_h))
-		var pw := minf(520.0 * touch, W * 0.78)
-		var ph := minf(330.0 * touch, H - 34.0 * touch)
+		var pw := minf(620.0 * touch, W - 24.0 * touch) if product_pop else minf(520.0 * touch, W * 0.78)
+		var ph := minf(340.0 * touch, H - 20.0 * touch) if product_pop else minf(330.0 * touch, H - 34.0 * touch)
 		right.position = Vector2((W - pw) * 0.5, (H - ph) * 0.5)
 		right.size = Vector2(pw, ph)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		x_btn.position = right.position + Vector2(pw - 44 * touch, -12 * touch)
+		x_btn.position = right.position + (Vector2(pw - 62 * touch, 6 * touch) if product_pop else Vector2(pw - 44 * touch, -12 * touch))
 		x_btn.size = Vector2(56, 44) * touch
 		mid.visible = false
 		mid.size = Vector2(120, 120)
@@ -197,6 +198,12 @@ func place_all() -> void:
 	right.size = Vector2(iw, H - 82 - 16)
 	mid.position = Vector2(x + lw + 12, 82)
 	mid.size = Vector2(maxf(40.0, right.position.x - mid.position.x - 12), H - 82 - 16)
+
+func set_product_popup(on: bool) -> void:
+	if not nar or product_pop == on: return
+	product_pop = on
+	place_all()
+
 
 func show_pop(on: bool) -> void:
 	if not nar or on == pop and right.visible == on: return
@@ -294,6 +301,15 @@ func set_cat(id: String, tabs: Array, on: String) -> void:   # tabs = [[이름�
 		subs.add_child(b)
 
 func clear_side() -> void:
+	# Detach the full-height product layout before returning to a smaller
+	# generic popup; its queued minimum size must not enlarge other panels.
+	if product_pop:
+		for c in info.get_children():
+			info.remove_child(c)
+			c.queue_free()
+		set_product_popup(false)
+	info.size_flags_vertical = Control.SIZE_FILL
+	info.add_theme_constant_override("separation", 8)
 	for c in info.get_children(): c.queue_free()
 	for c in acts.get_children(): c.queue_free()
 	for c in mid.get_children(): c.queue_free()
