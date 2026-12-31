@@ -121,7 +121,7 @@ func _add_port_group(parent: Container, spec: Array, columns: int) -> void:
 		button.tooltip_text = _start_word(str(spec[0])) + " · " + port + " · " + L.name_of("nation", nid, str(n.name))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(_px(44), _px(44 if _start_narrow else 68))
-		button.add_theme_font_size_override("font_size", _fs(14 if _start_narrow else 20))
+		button.add_theme_font_size_override("font_size", _fs((12 if port.length() > 6 else 14) if _start_narrow else 20))
 		button.clip_text = true
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		UISkin.menu_button_skin(button, "paper", ceili(_px(3)), ceili(_px(3)))
@@ -262,6 +262,12 @@ func _show_start_details() -> void:
 	close.pressed.connect(overlay.queue_free)
 	box.add_child(close)
 
+const CAREER_ICONS := {
+	"combat": "swords", "exploration": "compass", "seafaring_trade": "ship",
+	"research": "flask", "engineering_crafting": "column", "livelihood": "food",
+	"arts": "mask", "management": "coin",
+}
+
 func _interest_panel(nar: bool) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", ceili(_px(4)))
@@ -270,21 +276,111 @@ func _interest_panel(nar: bool) -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.tooltip_text = _start_word("interest_hint")
 	row.add_child(label)
-	var choice := OptionButton.new()
+	var choice := Button.new()
 	choice.name = "StartingCareerInterest"
 	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
 	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	choice.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
-	choice.add_item(_start_word("interest_none"))
-	for id in CareerInterest.ORDER: choice.add_item(CareerInterest.name(id))
-	var ix := CareerInterest.ORDER.find(career_interest_id)
-	choice.select(ix + 1)
-	choice.tooltip_text = _start_word("interest_hint")
+	choice.clip_text = true
+	choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(choice)
-	choice.item_selected.connect(func(i):
-		career_interest_id = str(CareerInterest.ORDER[i - 1]) if i > 0 and i <= CareerInterest.ORDER.size() else ""
-		choice.tooltip_text = _start_word("interest_hint") + ("\n" + CareerInterest.description(career_interest_id) if career_interest_id != "" else ""))
-	
+	_update_interest_button(choice)
+	choice.pressed.connect(func(): _show_interest_picker(choice))
+
+func _update_interest_button(button: Button) -> void:
+	button.text = _start_word("interest_none") if career_interest_id == "" else CareerInterest.name(career_interest_id)
+	button.tooltip_text = _start_word("interest_hint") + "\n" + CareerInterest.description(career_interest_id)
+	button.icon = UISkin.icon(str(CAREER_ICONS.get(career_interest_id, "quest")))
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", ceili(_px(22)))
+	UISkin.menu_button_skin(button, "paper" if career_interest_id == "" else "ink", ceili(_px(5)), ceili(_px(3)))
+
+func _show_interest_picker(button: Button) -> void:
+	if is_instance_valid(get_node_or_null("StartCareerPicker")): return
+	var overlay := ColorRect.new()
+	overlay.name = "StartCareerPicker"
+	overlay.color = Color(0.05, 0.08, 0.12, 0.78)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.06
+	panel.anchor_right = 0.94
+	panel.anchor_top = 0.04
+	panel.anchor_bottom = 0.96
+	panel.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(8)), ceili(_px(6))))
+	overlay.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", ceili(_px(4)))
+	panel.add_child(box)
+	var heading := _t(_start_word("interest") + " · " + _start_word("interest_hint"), _fs(13 if _start_narrow else 18), UISkin.MENU_INK, true)
+	box.add_child(heading)
+	var tiles := GridContainer.new()
+	tiles.name = "CareerTiles"
+	tiles.columns = 4
+	tiles.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tiles.add_theme_constant_override("h_separation", ceili(_px(4)))
+	tiles.add_theme_constant_override("v_separation", ceili(_px(4)))
+	box.add_child(tiles)
+	for id in CareerInterest.ORDER:
+		var key := str(id)
+		var picked := career_interest_id == key
+		var tile := Button.new()
+		tile.name = "Career_" + key
+		tile.custom_minimum_size = Vector2(_px(44), _px(96 if _start_narrow else 150))
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tile.tooltip_text = CareerInterest.name(key) + "\n" + CareerInterest.description(key)
+		UISkin.menu_button_skin(tile, "ink" if picked else "paper")
+		tiles.add_child(tile)
+		var content := VBoxContainer.new()
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = _px(4)
+		content.offset_right = -_px(4)
+		content.offset_top = _px(4)
+		content.offset_bottom = -_px(4)
+		content.add_theme_constant_override("separation", ceili(_px(2)))
+		tile.add_child(content)
+		var icon := TextureRect.new()
+		icon.texture = UISkin.icon(CAREER_ICONS[key])
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size.y = _px(26 if _start_narrow else 54)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(icon)
+		var fg := UISkin.MENU_IVORY if picked else UISkin.MENU_INK
+		var title := _t(("✓ " if picked else "") + CareerInterest.name(key), _fs(13 if _start_narrow else 19), fg, true)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(title)
+		var explanation := _t(CareerInterest.description(key), _fs(11 if _start_narrow else 15), fg)
+		explanation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		explanation.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		explanation.max_lines_visible = 3
+		content.add_child(explanation)
+		tile.pressed.connect(func():
+			career_interest_id = key
+			_update_interest_button(button)
+			overlay.queue_free())
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", ceili(_px(4)))
+	box.add_child(footer)
+	for item in [["CareerUndecided", CareerInterest.name("")], ["CareerCancel", L.t("CLOSE")]]:
+		var action := Button.new()
+		action.name = str(item[0])
+		action.text = str(item[1])
+		action.custom_minimum_size.y = _px(44)
+		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		action.add_theme_font_size_override("font_size", _fs(14 if _start_narrow else 18))
+		UISkin.menu_button_skin(action, "ink" if item[0] == "CareerUndecided" and career_interest_id == "" else "paper")
+		footer.add_child(action)
+		action.pressed.connect(func():
+			if item[0] == "CareerUndecided":
+				career_interest_id = ""
+				_update_interest_button(button)
+			overlay.queue_free())
+
 ## The existing ten family origins and actual perks are distinct from player professions.
 func _origin_panel(nar: bool) -> void:
 	var line := HBoxContainer.new()
