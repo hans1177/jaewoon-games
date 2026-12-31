@@ -21,12 +21,16 @@ void fragment() {
 	float s3 = texture(strand, vec2(UV.x * 9.0 + 0.7, UV.y * 0.6)).r;   // 머리 뭉치
 	float g = clamp(t.r * 0.50 + (s1 - 0.5) * 1.1 + (s2 - 0.5) * 0.85 + (s3 - 0.5) * 0.5 + 0.20, 0.0, 1.0);
 	g = mix(g, clamp((t.r - 0.50) * 2.4 + 0.42 + (s2 - 0.5) * 0.25, 0.0, 1.0), own);
+	// In the illustrated mode, broad locks keep their shape while fine strand contrast is reduced.
+	float broad = clamp(t.r * 0.48 + (s2 - 0.5) * 0.32 + (s3 - 0.5) * 0.70 + 0.30, 0.0, 1.0);
+	float beard = clamp((t.r - 0.5) * 1.2 + 0.53 + (s3 - 0.5) * 0.18, 0.0, 1.0);
+	g = mix(g, mix(broad, beard, own), mare_visual_toon * 0.76);
 	float gap = smoothstep(0.16, 0.46, g);   // 가닥 사이 그늘
-	ALBEDO = mare_toon_color(tint * mix(0.22, 1.55, g) * mix(0.55, 1.0, gap), 1.10, abs(dot(NORMAL, VIEW)));
+	ALBEDO = mare_toon_color(tint * mix(mix(0.22, 1.55, g), mix(0.45, 1.30, g), mare_visual_toon) * mix(mix(0.55, 1.0, gap), mix(0.76, 1.0, gap), mare_visual_toon), mix(1.10, 1.02, mare_visual_toon), abs(dot(NORMAL, VIEW)));
 	float al = t.a + (s1 - 0.5) * 0.55 * (1.0 - smoothstep(0.75, 1.0, t.a));   // 끝이 가닥으로 흩어진다
 	al = mix(al, t.a * (1.0 - smoothstep(0.86, 0.97, t.r)), own);   // 그림 가장자리의 흰 부스러기는 버린다
 	ALPHA = clamp((al - cut) / max(fwidth(al), 0.0001) * 0.7 + 0.5, 0.0, 1.0);
-	NORMAL = normalize(NORMAL + TANGENT * mix((s1 - 0.5) * 1.5 + (s2 - 0.5) * 1.1, (g - 0.5) * 1.3, own));
+	NORMAL = normalize(NORMAL + TANGENT * mix((s1 - 0.5) * 1.5 + (s2 - 0.5) * 1.1, (g - 0.5) * 1.3, own) * mix(1.0, 0.38, mare_visual_toon));
 	ROUGHNESS = mix(0.7, 0.77, mare_visual_toon);
 	SPECULAR = mix(0.22, 0.18, mare_visual_toon) * gap;
 }
