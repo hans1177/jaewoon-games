@@ -942,6 +942,13 @@ jobs:
           timeout 900 "$GD" --headless --export-release "Windows" build/windows/SeaLedger.exe 2>&1 | tail -n 5
           timeout 900 "$GD" --headless --export-release "Web" build/web/index.html 2>&1 | tail -n 5
           timeout 900 "$GD" --headless --export-debug "Android" build/android/SeaLedger.apk 2>&1 | tail -n 15 || true
+          # Read-only diagnostics on this export; never a publish gate or asset exclusion.
+          if [ -s build/android/SeaLedger.apk ]; then
+            shared_report="$RUNNER_TEMP/sea-ledger-shared-runtime.json"
+            rm -f "$shared_report"
+            timeout 45 "$GD" --headless --path . --script tools/shared_runtime_inventory.gd -- "$shared_report" > "$RUNNER_TEMP/sea-ledger-shared-runtime.log" 2>&1 || echo "SHARED_RUNTIME_INVENTORY_UNAVAILABLE"
+            python3 tools/apk_size_inventory.py --project . --apk build/android/SeaLedger.apk --shared "$shared_report" | tee -a "$GITHUB_STEP_SUMMARY" || echo "APK_SIZE_INVENTORY_UNAVAILABLE"
+          fi
           mkdir -p ../../dist
           (cd build/windows && zip -qr ../../../../dist/SeaLedger-windows.zip .)
           (cd build/web && zip -qr ../../../../dist/SeaLedger-web.zip .)
