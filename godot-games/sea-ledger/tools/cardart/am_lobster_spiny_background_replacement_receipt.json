@@ -1,0 +1,34 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_lobster_spiny",
+  "intent": "Owner requested background-present knowledge-card replacement; same canonical subject and gameplay metadata",
+  "subject": "Caribbean spiny lobster (Panulirus argus), shallow coral reef habitat; illustrative natural history art",
+  "prior_card_git_blob": "ef48aa35ba8177c37814b771085902186914d603",
+  "source": {
+    "provider": "Built-in ChatGPT ImageGen",
+    "authenticated_provider_receipt": false,
+    "exact_model_version": null,
+    "archive_branch": "dot/archive-am-lobster-spiny-habitat-20261231",
+    "archive_commit": "8f305c91d5c94b981adbf4a525c06f0fd3412d68",
+    "archive_path": "godot-games/sea-ledger/art/card-background-replacements/am_lobster_spiny.png",
+    "git_blob": "3c7b1b14f1076a497e91edcbad74f129705e464e",
+    "sha256": "395e294054f865dd2c3b2fce7685de1f97f905013402d14935835412584a29f4",
+    "bytes": 3436113,
+    "width": 1024,
+    "height": 1536,
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_lobster_spiny.webp",
+    "git_blob": "b74f4dd2f661e81db5045804dd68d7c46a7e0bda",
+    "sha256": "266a86ff06fd7abd832132a0b373fa52822ad775435b54e237bd7c8c2494fa38",
+    "bytes": 86250,
+    "width": 358,
+    "height": 512,
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WebP quality90 method6; no frame/text"
+  },
+  "visual_review": "Original checked full-bleed reef, no hypertrophied pincers, clear antennae; one antenna extends to edge, body complete. Not a specimen scan.",
+  "actual_game_display_verified": false,
+  "scope": "2D card art only; unchanged card data, 3D asset and gameplay"
+}
