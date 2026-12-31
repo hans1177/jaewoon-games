@@ -1087,6 +1087,7 @@ func _finish() -> void:
 	pad.visible = false
 	coach.visible = false
 	var lesson := bool(run.get("lesson", false))
+	var rank_before: int = int(GameState.Life.rank("catch").i)
 	var observed := FishObservation.settle(run, _observed, _observe_day, spent) if not _observed.is_empty() else {}
 	var out: Dictionary = GameState.Life.fish_finish(run, hauls, spent) if not lesson else {"n": hauls.size(), "goods": {}, "lost": 0}
 	if not observed.is_empty(): out["fish_study"] = FishObservation.combine(out.get("fish_study", {}), observed)
@@ -1118,6 +1119,9 @@ func _finish() -> void:
 		else: stars.append({"kind": kd, "name": NetFeedback.species(kd), "sub": L.t("FV_NET_LESSON") if lesson else "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
 	stars.sort_custom(func(a, b): return float(way(a.kind)[0]) > float(way(b.kind)[0]))
 	var reasons: Array = []
+	var rank_after: int = int(GameState.Life.rank("catch").i)
+	if not lesson and loaded > 0 and rank_after > rank_before:
+		reasons.append(L.t("MARINE_MILESTONE_FISH", {"rank": L.t("LF_RANK_%d" % rank_after)}))
 	if lesson: reasons.append(L.t("FV_NET_LESSON"))
 	if missed_hauls > spear_missed_hauls: reasons.append(L.t("FV_END_MISS", {"n": missed_hauls - spear_missed_hauls}))
 	if spear_missed_hauls > 0: reasons.append(L.t("FV_HARPOON_MISSES", {"n": spear_missed_hauls}))

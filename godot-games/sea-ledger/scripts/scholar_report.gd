@@ -438,6 +438,8 @@ func _reveal(sound: bool) -> void:
 	report_body.modulate.a = 1.0
 	seal.modulate.a = 1.0
 	phase.text = L.t("KRP_ACCEPTED")
+	for key in ["MARINE_MILESTONE_BASIC", "MARINE_MILESTONE_SPECIALIST"]:
+		if results.any(func(m): return m[0] == key): phase.text = L.t(key)
 	previous.disabled = at <= 0
 	following.disabled = at + 1 >= cards.size()
 	research.disabled = false

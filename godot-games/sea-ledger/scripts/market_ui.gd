@@ -2,6 +2,7 @@ extends Control
 const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
+const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
 ## 교역소 창(S2 디자인판). 로블록스판 UI 원화를 그대로 쓴다: 장정 테두리(ui_frame_book), 교역 배너(ui_strip_trade),
 ## 양피지 줄, 금박(사기)·남색(팔기)·종이(닫기) 버튼, 상품 아이콘. 4개 언어(L.t).
 ## 터치 우선: 줄 높이 72px, 버튼 최소 58px. 닫기는 오른쪽 위(하단 고정 버튼 없음).
@@ -177,6 +178,34 @@ func _frame_up(col: Control, panel: PanelContainer) -> void:
 	col.visible = false
 	fr.cat.connect(func(id): _go_tab(str(SUBS[id][0][0])))
 	fr.sub.connect(_go_tab)
+
+## Direct career guidance opens existing actions, never plays the minigame,
+## reports, publishes, or docks on the player's behalf.
+func can_open_marine_specialty(action: String) -> bool:
+	if not visible or port_id != GameState.port_id or not is_instance_valid(panel_box) or not panel_box.visible: return false
+	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return false
+	if is_instance_valid(room) and not room.is_queued_for_deletion(): return false
+	if is_instance_valid(_table_session) and not _table_session.is_queued_for_deletion(): return false
+	match action:
+		"fish": return not Life.here().is_empty()
+		"report": return GameState.has_scholar(port_id)
+		"academy": return GameState.Race.live and GameState.has_scholar(port_id) and GameState.Academy.scholars(port_id).any(func(s): return (s.disc as Array).has("zoology"))
+		"tree": return true
+	return false
+
+func open_marine_specialty(action: String) -> bool:
+	if not can_open_marine_specialty(action): return false
+	match action:
+		"fish":
+			life_focus = ""
+			page["life"] = 0
+			picked["life"] = L.t("LF_FISH") + " · " + str(Life.here().sea)
+			_go_tab("life")
+			if _narrow() and fr: fr.show_pop.call_deferred(true)
+		"report": _focus_facility(L.t("KN_CARD"))
+		"academy": _scholar_academy()
+		"tree": _open_tree()
+	return true
 
 func _go_tab(t: String) -> void:
 	if t == "mail":
@@ -605,7 +634,10 @@ func _btn(text: String, style: String, enabled: bool, on_press: Callable, w := 1
 		var out: Array = r if r is Array and not r.is_empty() and r[0] is Array else [r]
 		refresh()
 		msg.text = "\n".join(out.map(func(x): return L.t(x[0], x[1])))
-		if _narrow() and not fr.pop: fr.toast(msg.text))
+		if out.any(func(x): return x is Array and not x.is_empty() and x[0] == "MARINE_MILESTONE_ADVANCED"):
+			Sfx.play("win", -5.0)
+			fr.toast(L.t("MARINE_MILESTONE_ADVANCED"))
+		elif _narrow() and not fr.pop: fr.toast(msg.text))
 	return b
 
 const ShipFeel = preload("res://scripts/ship_feel.gd")
@@ -961,7 +993,9 @@ func _civic_directory() -> void:
 func _report_knowledge_scene() -> Array:
 	if is_instance_valid(sub_view) and not sub_view.is_queued_for_deletion(): return [["", {}]]
 	var before := GameState.reported.duplicate()
+	var marine_before := MarineSpecialty.field_cards().size()
 	var outcome: Array = GameState.report_knowledge()
+	outcome.append_array(MarineSpecialty.report_milestones(marine_before))
 	var fresh: Array = []
 	for id in GameState.reported:
 		if GameState.reported[id] == true and before.get(id) != true: fresh.append(str(id))
