@@ -53,12 +53,10 @@ jobs:
           mkdir -p concepts
           : > concepts/ready.txt
           : > concepts/hold.txt
-          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-concepts" --jq '.id' > concepts/tag 2> concepts/error; then
-            grep -q 'HTTP 404' concepts/error || exit 1
-            : > concepts/tag
-          fi
+          python3 "$PROJ/tools/art_release_store.py" inventory --repo "$GITHUB_REPOSITORY" > concepts/release-assets.jsonl
+          : > concepts/tag
+          if [ -s concepts/release-assets.jsonl ]; then echo inventory > concepts/tag; fi
           if [ -s concepts/tag ]; then
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(cat concepts/tag)/assets?per_page=100" --jq '.[] | {name,id,size,digest,state}' > concepts/release-assets.jsonl
             turkey_state=$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/release-assets.jsonl --reserve-retry) || turkey_state=HOLD
             case "$turkey_state" in
               READY) echo cr_an_turkey >> concepts/ready.txt ;;
@@ -229,7 +227,7 @@ jobs:
             echo 'CANARY_HOLD: current completion identity mismatch.' >> "$GITHUB_STEP_SUMMARY"; exit 1
           fi
           prefix="r${GITHUB_RUN_NUMBER}a${GITHUB_RUN_ATTEMPT}_cr_an_turkey"
-          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/sea-ledger-concepts" --jq '.id')/assets?per_page=100" --jq '.[] | {name,id,size,digest,state}' > concepts/canary-release.jsonl
+          python3 "$PROJ/tools/art_release_store.py" inventory --repo "$GITHUB_REPOSITORY" > concepts/canary-release.jsonl
           jq -c --arg p "$prefix" 'select(.name == ($p+".png") or .name == ($p+"_receipt.json") or .name == ($p+"_rig.json"))' concepts/canary-release.jsonl > concepts/canary-exact-trio.jsonl
           if ! jq -s -e --arg p "$prefix" --arg s "sha256:$source_sha" --arg r "sha256:$rig_sha" --arg c "sha256:$stage_sha" 'length == 3 and any(.[]; .name == ($p+".png") and .digest == $s) and any(.[]; .name == ($p+"_rig.json") and .digest == $r) and any(.[]; .name == ($p+"_receipt.json") and .digest == $c)' concepts/canary-exact-trio.jsonl >/dev/null ||
              [ "$(python3 "$PROJ/tools/turkey_intake.py" ready --assets concepts/canary-exact-trio.jsonl)" != READY ]; then

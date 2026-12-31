@@ -174,7 +174,10 @@ def ready(assets,reserve_retry=False):
     repo=os.environ.get("GITHUB_REPOSITORY","")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo):return "HOLD"
     def download(name,limit):
-        cmd=["gh","release","download",RELEASE,"--repo",repo,"--pattern",name,"--output","-"]
+        item=indexed[name]
+        asset_id=item.get("id")
+        if type(asset_id) is not int or asset_id<=0:raise ValueError("invalid immutable art asset id")
+        cmd=["gh","api","--header","Accept: application/octet-stream","repos/"+repo+"/releases/assets/"+str(asset_id)]
         answer=subprocess.run(cmd,capture_output=True,timeout=30)
         if answer.returncode or len(answer.stdout)>limit:raise ValueError("release evidence download refused")
         return answer.stdout
@@ -183,7 +186,7 @@ def ready(assets,reserve_retry=False):
         bad=0;strict=0
         for p in sorted(prefixes):
             s=indexed[p+".png"];r=indexed[p+"_rig.json"];c=indexed[p+"_receipt.json"]
-            if (any(x.get("state","uploaded")!="uploaded" for x in (s,r,c)) or
+            if (len({x.get("release_tag",RELEASE) for x in (s,r,c)})!=1 or any(x.get("state","uploaded")!="uploaded" for x in (s,r,c)) or
                 not 0<c["size"]<=MAX_RECEIPT or not 0<r["size"]<=MAX_RIG or not 0<s["size"]<=32*1024*1024):return "HOLD"
             raw=download(c["name"],MAX_RECEIPT);data=json.loads(raw)
             expected="sha256:"+hashlib.sha256(raw).hexdigest()
