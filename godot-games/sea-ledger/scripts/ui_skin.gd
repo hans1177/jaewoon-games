@@ -32,8 +32,26 @@ static func icon(name: String) -> Texture2D:
 	return keep(p) as Texture2D if ResourceLoader.exists(p) else null
 
 
+static func window_pixels() -> Vector2:
+	var pixels := Vector2(DisplayServer.window_get_size())
+	# Headless layout tests have no physical window; use the actual root window size.
+	if pixels.x <= 0 or pixels.y <= 0:
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree and tree.root: pixels = Vector2(tree.root.size)
+	return pixels
+
 static func small() -> bool:
-	return OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	return OS.has_feature("mobile") or window_pixels().x < 1000
+
+static func menu_touch_ratio() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var physical := window_pixels()
+	if tree == null or tree.root == null or physical.x <= 0 or physical.y <= 0: return 1.0
+	var logical := tree.root.get_visible_rect().size
+	return maxf(1.0, maxf(logical.x / physical.x, logical.y / physical.y))
+
+static func menu_rail_width() -> float:
+	return maxf(62.0, 44.0 * menu_touch_ratio())
 
 
 ## 폰·탭용 납작한 판: 금박 장식이 글자를 덮던 문제 → 색·테두리·아래 그림자만으로 입체감(상용 모바일 UI 방식)
@@ -147,6 +165,52 @@ static func plate(thin := false) -> StyleBoxTexture:
 
 static func card(thin := false) -> StyleBoxTexture:
 	return kit("card", thin, 12, 8)
+
+## Clean semi-cartoon menu material. Keep the legacy art kit available for
+## world/scene consumers; menu surfaces use simple, readable native styleboxes.
+const MENU_NAVY := Color(0.10, 0.18, 0.28)
+const MENU_NAVY_LIGHT := Color(0.16, 0.27, 0.39)
+const MENU_PARCHMENT := Color(0.96, 0.90, 0.79)
+const MENU_INK := Color(0.22, 0.15, 0.09)
+const MENU_IVORY := Color(1.0, 0.95, 0.84)
+const MENU_BRASS := Color(0.71, 0.51, 0.25)
+
+static func menu_surface(kind: String, state := "normal", cx := 10, cy := 5) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	var dark := kind in ["ink", "plate", "navy"]
+	var panel := kind in ["plate", "card", "navy"]
+	var base := MENU_NAVY if dark else (Color(0.85, 0.67, 0.36) if kind == "gold" else MENU_PARCHMENT)
+	if kind == "grey" or state == "disabled":
+		base = Color(0.76, 0.72, 0.63)
+	elif state == "hover":
+		base = base.lightened(0.10)
+	elif state == "pressed":
+		base = MENU_NAVY_LIGHT if dark else base.darkened(0.10)
+	s.bg_color = base if state != "focus" else Color(0, 0, 0, 0)
+	s.border_color = MENU_BRASS if dark or kind == "gold" else Color(0.74, 0.63, 0.44)
+	if state == "disabled": s.border_color = Color(0.58, 0.54, 0.46)
+	if state == "pressed" or state == "focus": s.border_color = Color(0.91, 0.72, 0.37)
+	s.set_border_width_all(2 if state in ["pressed", "focus"] else 1)
+	s.border_width_bottom = 3 if not panel and state == "normal" else s.border_width_bottom
+	s.set_corner_radius_all(9 if panel else 6)
+	s.set_content_margin(SIDE_LEFT, cx)
+	s.set_content_margin(SIDE_RIGHT, cx)
+	s.set_content_margin(SIDE_TOP, cy)
+	s.set_content_margin(SIDE_BOTTOM, cy)
+	if panel:
+		s.shadow_color = Color(0.03, 0.05, 0.08, 0.22)
+		s.shadow_size = 4
+		s.shadow_offset = Vector2(0, 2)
+	return s
+
+static func menu_button_skin(b: Button, kind := "paper", cx := 10, cy := 5) -> void:
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(state, menu_surface(kind, state, cx, cy))
+	var fg := MENU_IVORY if kind in ["ink", "navy"] else MENU_INK
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, fg)
+	b.add_theme_color_override("font_disabled_color", Color(0.34, 0.30, 0.23))
+	b.add_theme_constant_override("outline_size", 0)
 
 ## 상태/행동 공용 윗줄: 같은 금속 테두리·그림 크기·수직 정렬을 사용한다.
 const HEADER_HEIGHT := 52.0

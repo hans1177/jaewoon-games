@@ -18,17 +18,19 @@ signal captain_look
 var _session_active := false
 var _flash_tween: Tween
 
-const INK := Color(0.18, 0.11, 0.05)
-const GOLD_INK := Color(0.78, 0.55, 0.12)
+const INK := UISkin.MENU_INK
+const GOLD_INK := Color(0.49, 0.32, 0.09)
 const RED_INK := Color(0.62, 0.14, 0.08)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# 원화 비율(1600×1000)을 지키는 상자 안에 장부를 꽉 채워서, 글 위치가 화면 크기와 상관없이 같은 종이 위에 오게 한다.
-	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
+	var narrow := UISkin.small()
+	var touch := UISkin.menu_touch_ratio() if narrow else 1.0
+	var pixels := UISkin.window_pixels()
 	frame = AspectRatioContainer.new()
-	frame.ratio = 1.6
+	frame.ratio = 2.08 if narrow and pixels.x > pixels.y else 1.6
 	frame.anchor_left = 0.01 if narrow else 0.08
 	frame.anchor_right = 0.99 if narrow else 0.92
 	frame.anchor_top = 0.02 if narrow else 0.06
@@ -38,32 +40,34 @@ func _ready() -> void:
 	book = TextureRect.new()
 	book.texture = load("res://assets/ui/ency_bg_book.jpg")
 	book.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	book.stretch_mode = TextureRect.STRETCH_SCALE
+	book.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	book.mouse_filter = Control.MOUSE_FILTER_STOP
 	frame.add_child(book)
 	# 원화 가장자리 삽화(성·새·나침반·배)를 피해 안쪽 빈 종이에만 쓴다.
-	left = _page(0.21, 0.47, true)   # 왼쪽도 넘치면 밀어 볼 수 있게
-	right = _page(0.54, 0.79, true)
+	left = _page(0.045 if narrow else 0.12, 0.485, true)
+	right = _page(0.515, 0.955 if narrow else 0.88, true)
 	# 닫기는 책 안에 늘 있다. 전에는 교역소 뒤에서 닫기 단추가 숨어 갇혔다(오너 휴대폰 2026-12-27 20:49)
-	var x := UISkin.button(L.t("CLOSE"), "gold", Vector2(120, 52))
+	var x := UISkin.button(L.t("CLOSE"), "gold", Vector2(120, 48) * touch)
+	UISkin.menu_button_skin(x, "ink", 10, 5)
 	x.name = "BookClose"
 	x.anchor_left = 0.5
 	x.anchor_right = 0.5
 	x.anchor_top = 1.0
 	x.anchor_bottom = 1.0
-	x.offset_left = -60
-	x.offset_right = 60
-	x.offset_top = -62
-	x.offset_bottom = -8
+	x.offset_left = -60 * touch
+	x.offset_right = 60 * touch
+	x.offset_top = -56 * touch
+	x.offset_bottom = -8 * touch
 	x.pressed.connect(func(): set_open(false))
 	book.add_child(x)
-	toggle = UISkin.button("", "paper", Vector2(130, 64))
+	toggle = UISkin.button("", "paper", Vector2(130, 64) * touch)
+	UISkin.menu_button_skin(toggle, "ink", 10, 5)
 	toggle.anchor_left = 1.0
 	toggle.anchor_right = 1.0
-	toggle.offset_left = -150
-	toggle.offset_right = -16
-	toggle.offset_top = 14
-	toggle.offset_bottom = 78
+	toggle.offset_left = -150 * touch
+	toggle.offset_right = -16 * touch
+	toggle.offset_top = 14 * touch
+	toggle.offset_bottom = 78 * touch
 	toggle.pressed.connect(func(): set_open(not open))
 	toggle.icon = UISkin.icon("book")
 	add_child(toggle)
@@ -71,7 +75,7 @@ func _ready() -> void:
 	flash.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	flash.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	flash.add_theme_font_size_override("font_size", 56)
-	flash.add_theme_color_override("font_color", GOLD_INK)
+	flash.add_theme_color_override("font_color", Color(0.93, 0.66, 0.18))
 	flash.add_theme_color_override("font_outline_color", Color(0.12, 0.07, 0.02))
 	flash.add_theme_constant_override("outline_size", 10)
 	flash.visible = false
@@ -84,27 +88,28 @@ func _ready() -> void:
 	refresh()
 
 func _page(x0: float, x1: float, scroll_page := false) -> VBoxContainer:
+	# The original illustrated book stays behind two clean, spacious reading pages.
+	# Each page scrolls independently; footer close remains outside the scroll area.
+	var page := PanelContainer.new()
+	page.anchor_left = x0
+	page.anchor_right = x1
+	page.anchor_top = 0.09
+	page.anchor_bottom = 0.80
+	page.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 12, 10))
+	book.add_child(page)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 7)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if scroll_page:
-		# Keep all records and codex entries inside the original book page.
 		var sc := ScrollContainer.new()
-		sc.anchor_left = x0
-		sc.anchor_right = x1
-		sc.anchor_top = 0.15
-		sc.anchor_bottom = 0.84
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-		book.add_child(sc)
+		sc.follow_focus = true
+		page.add_child(sc)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sc.add_child(v)
 	else:
-		v.anchor_left = x0
-		v.anchor_right = x1
-		v.anchor_top = 0.15
-		v.anchor_bottom = 0.84
-		book.add_child(v)
+		page.add_child(v)
 	return v
 
 func begin_session() -> void:
@@ -136,8 +141,7 @@ func _line(text: String, size: int, color: Color, done := false, font: Font = nu
 	return l
 
 func _sz(n: int) -> int:
-	var narrow := OS.has_feature("mobile") or DisplayServer.window_get_size().x < 1000
-	return int(round(n * 0.72)) if narrow else n
+	return ceili(maxf(14.0, n * 0.83) * UISkin.menu_touch_ratio()) if UISkin.small() else n
 
 func refresh() -> void:
 	toggle.text = L.t("LEDGER_CLOSE") if open else L.t("LEDGER_OPEN")
@@ -173,8 +177,10 @@ func refresh() -> void:
 	# 도감(바다에서 본 것) — 최근 3개
 	var seen: Array = GS.discovered.keys()
 	right.add_child(_line(L.t("LEDGER_CODEX", {"n": seen.size(), "all": Explore.total()}), _sz(20), INK, false, L.title_font))
-	var cb := UISkin.button(L.t("CX_OPEN"), "gold", Vector2(0, 46))
+	var tap_ratio := UISkin.menu_touch_ratio() if UISkin.small() else 1.0
+	var cb := UISkin.button(L.t("CX_OPEN"), "gold", Vector2(0, 46 * tap_ratio))
 	cb.icon = UISkin.icon("book")
+	UISkin.menu_button_skin(cb, "ink", 8, 4)
 	cb.pressed.connect(func():
 		var c = load("res://scripts/codex_ui.gd").new()
 		add_child(c)
@@ -185,15 +191,17 @@ func refresh() -> void:
 		right.add_child(_line("· %s [%s]" % [GS.card_name(id), GS.rarity_name(str(c.get("rarity", "")))], _sz(17), INK))
 	# The existing scrollable right page keeps all tutorial/ledger rows intact.
 	if _session_active and is_instance_valid(wardrobe_router) and wardrobe_router.available("cabin", "", false, true):
-		var wardrobe_btn := UISkin.button(wardrobe_router.label("cabin", L.lang), "paper", Vector2(0, 44))
+		var wardrobe_btn := UISkin.button(wardrobe_router.label("cabin", L.lang), "paper", Vector2(0, 44 * tap_ratio))
 		wardrobe_btn.name = "CaptainWardrobe"
+		UISkin.menu_button_skin(wardrobe_btn, "paper", 8, 4)
 		wardrobe_btn.pressed.connect(func():
 			if _session_active and open:
 				wardrobe_router.open_location("cabin", L.lang, wardrobe_router.active_portrait_or(load("res://scripts/faces.gd").hero()), "", false, true))
 		right.add_child(wardrobe_btn)
 	if _session_active:   # 선장 꾸미기: 겉모습만 바뀐다
-		var look_btn := UISkin.button(L.t("HR_TITLE"), "paper", Vector2(0, 44))
+		var look_btn := UISkin.button(L.t("HR_TITLE"), "paper", Vector2(0, 44 * tap_ratio))
 		look_btn.name = "CaptainLook"
+		UISkin.menu_button_skin(look_btn, "paper", 8, 4)
 		look_btn.pressed.connect(func(): captain_look.emit())
 		right.add_child(look_btn)
 	if _session_active and not shown_first_profit and GS.first_profit > 0:
