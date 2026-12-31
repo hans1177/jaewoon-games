@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_983806d8b02179f3fb7fcaaa",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-9820",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "b85d206868770a2f81d0b6f9daead302fadd5570",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9820,
-        "baseBranch": "main",
-        "headBranch": "fix/cozy-mobile-legacy-interaction-20261024",
-        "baseSha": "b85d206868770a2f81d0b6f9daead302fadd5570",
-        "headSha": "261edafd36b67c2d0ea964b1c2d3d40dfa804801",
-        "mergeCommitSha": "7ca6f9729ba5f2ac4824c3204c08b6a1ffb942e1",
-        "mergedAt": "2026-10-24T10:17:21Z",
-        "authorLogin": "hans1177",
-        "titleHash": "873b92908f1a258a830560922b4feff5920815326d85a34e9400a8d1d2598c09",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/cozy-mobile-legacy-interaction-20261024",
-        "candidateSha": "261edafd36b67c2d0ea964b1c2d3d40dfa804801"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 23,
-        "deletedLineCount": 10,
-        "changedFiles": [
-          "qa/vibe-browser-smoke.mjs",
-          "web-games/cozy-island/game-v3.js",
-          "web-games/cozy-island/index.html"
-        ],
-        "codingRelevantFiles": [
-          "qa/vibe-browser-smoke.mjs",
-          "web-games/cozy-island/game-v3.js",
-          "web-games/cozy-island/index.html"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9820",
-        "merge-commit:7ca6f9729ba5f2ac4824c3204c08b6a1ffb942e1",
-        "base-main:b85d206868770a2f81d0b6f9daead302fadd5570"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_769fdf3e1071ad45cbf91d95",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709217,6 +709097,145 @@
         "pull-request:23367",
         "merge-commit:1d76f2a891dcfb511ced6670bd87babbbc0e8011",
         "base-main:03c6069ebe078893292f608d1a5dd6632422322f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_86e94483e3b510de446e7f97",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23364",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "0c73e3d2f4d394bcf0b120389a3490c9bebdcedd",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23364,
+        "baseBranch": "main",
+        "headBranch": "dot/wildduck-native-review-hunt-current-20261231",
+        "baseSha": "0c73e3d2f4d394bcf0b120389a3490c9bebdcedd",
+        "headSha": "d8df68e5beeaf207f8515925d044397c66681af8",
+        "mergeCommitSha": "a9102877bd58a0e1c4776cce72f95e3f7298e0dc",
+        "mergedAt": "2026-12-31T07:56:53Z",
+        "authorLogin": "hans1177",
+        "titleHash": "594f206ae909a0e4c3e0de5efdc9a65ee2fe1c9931d03d7366a70018bb428970",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/wildduck-native-review-hunt-current-20261231",
+        "candidateSha": "d8df68e5beeaf207f8515925d044397c66681af8"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 1012,
+        "deletedLineCount": 18,
+        "changedFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/data/native_hunting_activations.json",
+          "godot-games/sea-ledger/scripts/asset_review.gd",
+          "godot-games/sea-ledger/scripts/fishing_view.gd",
+          "godot-games/sea-ledger/scripts/human_room.gd",
+          "godot-games/sea-ledger/scripts/hunt_bird_flight.gd",
+          "godot-games/sea-ledger/scripts/hunt_view.gd",
+          "godot-games/sea-ledger/scripts/life.gd",
+          "godot-games/sea-ledger/scripts/net_control_visual.gd",
+          "godot-games/sea-ledger/scripts/play_pad.gd",
+          "godot-games/sea-ledger/tools/apk_size_inventory.py",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_registration.py",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_revision_profile.json",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_revision_source.py",
+          "godot-games/sea-ledger/tools/shared_runtime_inventory.gd",
+          "godot-games/sea-ledger/tools/vibe_native_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/sea-ledger-build.yml",
+          "godot-games/sea-ledger/data/native_hunting_activations.json",
+          "godot-games/sea-ledger/tools/apk_size_inventory.py",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_registration.py",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_revision_profile.json",
+          "godot-games/sea-ledger/tools/birds/wildduck_closed_revision_source.py",
+          "godot-games/sea-ledger/tools/vibe_native_registration.py",
+          "godot-games/sea-ledger/tools/vibe_native_source_lane.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23364",
+        "merge-commit:a9102877bd58a0e1c4776cce72f95e3f7298e0dc",
+        "base-main:0c73e3d2f4d394bcf0b120389a3490c9bebdcedd"
       ],
       "capabilityDomains": [],
       "safety": {
