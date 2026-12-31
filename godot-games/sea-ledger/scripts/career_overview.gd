@@ -3,6 +3,7 @@ extends Control
 ## main menu or XP system. Optional field research and seafaring trade trials
 ## use existing gameplay settlement, never a new reward lane.
 const CareerInterest = preload("res://scripts/career_interest.gd")
+const TradeSpecialty = preload("res://scripts/trade_specialty.gd")
 const MarineSpecialty = preload("res://scripts/marine_specialty.gd")
 const ICONS := {"combat":"swords", "exploration":"compass", "seafaring_trade":"ship", "research":"book", "engineering_crafting":"crate", "livelihood":"food", "arts":"quest", "management":"crew"}
 const ACTIVITIES := {
@@ -148,6 +149,23 @@ var marine_action: Button
 var marine_fish: Button
 var _marine_active := false
 var _marine_route := ""
+var trade_specialty_button: Button
+var trade_specialty_page: VBoxContainer
+var trade_specialty_labels: Array[Label] = []
+var _trade_specialty_active := false
+const TRADE_SPECIALTY_TEXT := {
+	"title":["교역 전문","Trade mastery","交易専門","贸易专业"],
+	"one":["기초 · 순이익 항로 %d/1","Basic · profitable route %d/1","基礎・黒字航路 %d/1","基础·盈利航线 %d/1"],
+	"two":["전문 · 다른 항로 %d/2","Specialist · distinct routes %d/2","専門・別航路 %d/2","专业·不同航线 %d/2"],
+	"ship":["심화 · 상위 선박 구매 %d/1","Advanced · improved ship %d/1","応用・上位船購入 %d/1","进阶·升级船舶 %d/1"],
+	"profit":["순이익","Net profit","純利益","净利润"],
+	"entry":["먼저 항해·교역 체험 완료","Complete the seafaring trial first","まず航海・交易体験を完了","先完成航海贸易体验"],
+	"buy":["교역소: 미보유 상품 구매 → 다른 항구 항해 → 판매","Market: buy a fresh lot, sail to another port, sell","交易所：未所持品購入 → 別港へ航海 → 売却","交易所：购买未持有商品 → 航向另一港 → 出售"],
+	"sail":["해도: 새 항로를 항해하세요","Chart: sail a distinct route","海図：新航路へ航海","海图：航行新航线"],
+	"sell":["교역소: 관세 차감 후 이익을 내세요","Market: sell for profit after tariff","交易所：関税後に利益を出す","交易所：取得扣税后的利润"],
+	"upgrade":["조선소: 적재량 또는 속도가 높은 선박 구매","Shipyard: buy a ship with more cargo or speed","造船所：積載量または速度の高い船を購入","造船厂：购买载货量或速度更高的船"],
+	"complete":["항해·교역 심화 완료","Trade mastery complete","航海・交易の応用完了","航海贸易进阶完成"]
+}
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -203,8 +221,18 @@ func _ready() -> void:
 	UISkin.menu_button_skin(marine_button, "paper", 7, 4)
 	marine_button.pressed.connect(func():
 		_marine_active = not _marine_active
+		_trade_specialty_active = false
 		refresh())
 	header.add_child(marine_button)
+	trade_specialty_button = UISkin.button("", "paper", Vector2(98, 44) * touch)
+	trade_specialty_button.name = "TradeSpecialtyOpen"
+	trade_specialty_button.icon = UISkin.icon("ship")
+	UISkin.menu_button_skin(trade_specialty_button, "paper", 7, 4)
+	trade_specialty_button.pressed.connect(func():
+		_trade_specialty_active = not _trade_specialty_active
+		_marine_active = false
+		refresh())
+	header.add_child(trade_specialty_button)
 	_close = UISkin.button("", "gold", Vector2(82, 44) * touch)
 	_close.icon = UISkin.icon("close")
 	UISkin.menu_button_skin(_close, "gold", 8, 4)
@@ -223,6 +251,7 @@ func _ready() -> void:
 	for id in CareerInterest.ORDER:
 		_card(id)
 	_build_marine_page(v)
+	_build_trade_specialty_page(v)
 	resized.connect(_layout)
 	L.changed.connect(refresh)
 	GameState.changed.connect(refresh)
@@ -247,6 +276,9 @@ func _layout() -> void:
 	_codex.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	_close.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
 	marine_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	trade_specialty_button.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 19)
+	for l in trade_specialty_labels:
+		l.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 20)
 	for b in [marine_action, marine_fish]:
 		b.custom_minimum_size.y = 44.0 * touch
 		b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -377,11 +409,14 @@ func _card(id: String) -> void:
 func refresh() -> void:
 	if grid == null: return
 	var path := GameState.career_path()
-	_title.text = tr_(MARINE_TXT.title) if _marine_active else button_text()
+	_title.text = tr_(TRADE_SPECIALTY_TEXT.title) if _trade_specialty_active else (tr_(MARINE_TXT.title) if _marine_active else button_text())
 	marine_button.text = tr_(MARINE_TXT.back if _marine_active else MARINE_TXT.title)
-	grid.visible = not _marine_active
-	summary.visible = not _marine_active
-	xp_line.visible = not _marine_active
+	trade_specialty_button.text = tr_(MARINE_TXT.back if _trade_specialty_active else TRADE_SPECIALTY_TEXT.title)
+	grid.visible = not _marine_active and not _trade_specialty_active
+	summary.visible = grid.visible
+	xp_line.visible = grid.visible
+	trade_specialty_page.visible = _trade_specialty_active
+	if _trade_specialty_active: _refresh_trade_specialty_page()
 	marine_page.visible = _marine_active
 	if _marine_active: _refresh_marine_page()
 	_codex.text = L.t("CX_OPEN")
@@ -700,3 +735,42 @@ func _refresh_marine_page() -> void:
 	marine_fish.text = tr_(MARINE_TXT.fish)
 	marine_fish.disabled = not marine_can_open.is_valid() or not bool(marine_can_open.call("fish"))
 	if marine_fish.disabled: marine_labels.local.text += " · " + tr_(MARINE_TXT.locked)
+
+func _build_trade_specialty_page(parent: VBoxContainer) -> void:
+	trade_specialty_page = VBoxContainer.new()
+	trade_specialty_page.name = "TradeSpecialtyPage"
+	trade_specialty_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	trade_specialty_page.add_theme_constant_override("separation", 4)
+	parent.add_child(trade_specialty_page)
+	for i in 4:
+		var p := PanelContainer.new()
+		p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		p.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", 8, 4))
+		trade_specialty_page.add_child(p)
+		var l := _label("", 20)
+		p.add_child(l)
+		trade_specialty_labels.append(l)
+	trade_specialty_page.hide()
+
+func _refresh_trade_specialty_page() -> void:
+	var s := TradeSpecialty.st()
+	var count: int = s.routes.size()
+	var upgraded := not (s.upgrade as Dictionary).is_empty()
+	for i in 3:
+		var l := trade_specialty_labels[i]
+		var done := count >= i + 1 if i < 2 else upgraded
+		l.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23) if done else Color(0.39, 0.27, 0.12))
+		l.text = tr_(TRADE_SPECIALTY_TEXT.one) % mini(1,count) if i == 0 else (tr_(TRADE_SPECIALTY_TEXT.two) % count if i == 1 else tr_(TRADE_SPECIALTY_TEXT.ship) % (1 if upgraded else 0))
+		if i < count and i < 2:
+			var r: Dictionary = s.routes[i]
+			l.text += "   ·   " + GameState.port_name(r.from) + " → " + GameState.port_name(r.to) + "   ·   " + GameState.good_name(r.good) + " ×%d  ·  %s +%d" % [r.quantity, tr_(TRADE_SPECIALTY_TEXT.profit), r.profit]
+		if i == 2 and upgraded:
+			l.text += "   ·   " + L.name_of("ship", s.upgrade.to, str(GameState.data.Ships.get(s.upgrade.to, {}).get("name",s.upgrade.to)))
+	var hint := "entry"
+	if TradeSpecialty.enabled():
+		if upgraded: hint = "complete"
+		elif count >= 2: hint = "upgrade"
+		elif s.lot.is_empty(): hint = "buy"
+		elif s.lot.to == GameState.port_id: hint = "sell"
+		else: hint = "sail"
+	trade_specialty_labels[3].text = tr_(TRADE_SPECIALTY_TEXT[hint])
