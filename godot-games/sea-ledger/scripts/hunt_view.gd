@@ -998,7 +998,11 @@ func _move(d: float) -> void:
 	bob += vel.length() * d * 2.6
 	if floori(bob / PI) != floori(b0 / PI) and was.distance_to(Vector2(px, z)) > 0.01:
 		var wet: bool = ex.stream_depth(px, z) > 0.08
-		Sfx.play("splash" if wet else "rustle", (-22.0 if low else -11.0), randf_range(0.8, 1.15))
+		if wet:
+			# 개울 물소리는 짧고 부드러운 PCM 전용 음원(원본 물소리의 피크·여운 보정).
+			Sfx.play("stream_water", -22.0 if low else -8.0)
+		else:
+			Sfx.play("rustle", (-22.0 if low else -11.0), randf_range(0.8, 1.15))
 	var x := px
 	var y: float = maxf(ex.ground(x, z), ex.ground(x, z - 1.0))
 	# 급한 둑에서도 눈높이는 부드럽게 연결하되 지면 속으로 내려가지 않는다.
