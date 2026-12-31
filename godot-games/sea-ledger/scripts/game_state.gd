@@ -1,6 +1,7 @@
 extends Node
 signal changed
 ## 저장되는 게임 상태(자동 로드 싱글턴 GameState). 시작 자금·배는 로블록스판 State.new 규칙(500 + 나라 보너스, 캐러벨).
+const TradeSpecialty = preload("res://scripts/trade_specialty.gd")
 const Homes = preload("res://scripts/homes.gd")
 const Explore = preload("res://scripts/explore.gd")
 const Quests = preload("res://scripts/quests.gd")
@@ -85,6 +86,7 @@ func _ready() -> void:
 func new_game(nid: String, origin_id := "", starting_port := "", career_interest_id := "") -> void:
 	_combat_round_pending = {}
 	_trade_trial_pending = {}
+	_trade_specialty_pending = {}
 	appearance_hint = {}
 	nation_id = nid
 	var nation: Dictionary = data.get("Nations", {}).get(nid, {})
@@ -268,6 +270,7 @@ func research_trial_task() -> Dictionary:
 
 ## Optional seafaring/trade trial: one actual purchase, completed voyage and
 ## successful sale. The original game remains the only economy/reward source.
+var _trade_specialty_pending: Dictionary = {}
 var _trade_trial_pending: Dictionary = {} # transient voyage proof; never saved
 
 func start_trade_trial() -> bool:
@@ -297,6 +300,7 @@ func _trade_trial_sync() -> void:
 		saga["career_path"] = path
 
 func _trade_trial_purchase(pid: String, gid: String, before: int, got: int, spent: int) -> void:
+	TradeSpecialty.purchase(pid, gid, before, got, spent)
 	var path := career_path()
 	var trial: Dictionary = path.trade_trial
 	if trial.is_empty() or path.experienced.get("seafaring_trade") == true or not trial.lot.is_empty(): return
@@ -311,6 +315,7 @@ func _trade_trial_purchase(pid: String, gid: String, before: int, got: int, spen
 ## Called after the real map departure succeeds. Until arrival there is no
 ## recorded route; reload/reset loses the transient witness, not the bought lot.
 func _trade_trial_depart(from: String, to: String, days: int) -> void:
+	_trade_specialty_pending = TradeSpecialty.depart(from, to, days)
 	_trade_trial_pending = {}
 	_trade_trial_sync()
 	var path := career_path()
@@ -323,6 +328,8 @@ func _trade_trial_depart(from: String, to: String, days: int) -> void:
 ## Called only at the actual map settlement after its port change, before its
 ## existing mark_visit save. A repeated/stale or incomplete voyage cannot count.
 func _trade_trial_arrive(from: String, to: String, days: int, completed: bool) -> void:
+	TradeSpecialty.arrive(_trade_specialty_pending, from, to, days, completed)
+	_trade_specialty_pending = {}
 	var pending := _trade_trial_pending
 	_trade_trial_pending = {}
 	_trade_trial_sync()
@@ -776,6 +783,7 @@ func buy(pid: String, gid: String, n: int) -> String:
 func sell(pid: String, gid: String, n: int) -> String:
 	_trade_trial_sync()
 	var trial_sale := _trade_trial_sale_witness(pid, gid)
+	var specialty_sale := TradeSpecialty.witness(pid, gid, _trade_specialty_pending)
 	last_done = 0
 	last_tariff = 0
 	last_rep_up = false
@@ -811,6 +819,7 @@ func sell(pid: String, gid: String, n: int) -> String:
 		var profit := 0
 		for k in range(start, ledger.size()):
 			profit += int(ledger[k].get("pl", 0))
+		TradeSpecialty.sold(specialty_sale, last_done, profit)
 		if profit > 0:
 			gain_xp("trade", int(floor(profit / 8.0)) + 1)
 			if not saga.drama.is_empty() and int(saga.drama.get("first_profit", 0)) <= 0:
@@ -875,6 +884,7 @@ func mark_visit(pid: String) -> void:
 
 func save_game() -> void:
 	_trade_trial_sync()
+	TradeSpecialty.sync()
 	if no_save:
 		return
 	if _smoke_events_only:
@@ -927,6 +937,7 @@ func _save_ledger_valid(rows: Array) -> bool:
 
 func load_game() -> bool:
 	_trade_trial_pending = {}
+	_trade_specialty_pending = {}
 	if no_save:
 		return false
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -1666,11 +1677,13 @@ func buy_ship(sid: String) -> Array:
 		return blk
 	var d: Dictionary = data.get("Ships", {}).get(sid, {})
 	var net := ship_net_price(sid)
+	var previous_ship := ship_id
 	coins -= net
 	ship_id = sid
 	saga.refit = {"cannon": "basic", "plating": 0}   # 원판 BuyShip: 새 배는 기본 대포·보강 없음
 	hull = int(d.get("hull", 100))
 	crew = mini(crew, int(d.get("crew", 20)))
+	TradeSpecialty.upgraded(previous_ship, sid, net)
 	save_game()
 	return ["SHIP_BOUGHT", {"name": L.name_of("ship", sid, str(d.get("name", sid))), "n": net, "delta": ("+" + str(-net)) if net < 0 else str(-net)}]
 
