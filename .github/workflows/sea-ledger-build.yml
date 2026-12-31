@@ -581,7 +581,32 @@ jobs:
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
         run: |
           set -euo pipefail
-          env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_batch.py" --queue "$RUNNER_TEMP/vibe-source-pending.json" --history-dir "$RUNNER_TEMP/vibe-source-history" --workers 2 --timeout 180 > "$RUNNER_TEMP/vibe-source-batch.json"
+          # Existing native workers stay bounded by actual ready inputs and CPU.
+          # Reserve/registration limits are unchanged; do not confuse candidate
+          # storage estimates with measured peak process memory.
+          ready=$(jq -er '.jobs | length' "$RUNNER_TEMP/vibe-source-pending.json")
+          cpus=$(nproc)
+          workers=2
+          if (( ready < workers )); then workers=$ready; fi
+          if (( cpus < workers )); then workers=$cpus; fi
+          if (( workers < 1 )); then workers=1; fi  # Existing batch rejects an empty queue.
+          deferred=$(jq -er '[.decisions[] | select(.status=="DEFERRED_DURABLE_CAP")] | length' "$RUNNER_TEMP/vibe-source-pending-summary.json")
+          echo "Native parallel ready=$ready workers=$workers durable_deferred=$deferred available_cpu=$cpus"
+          # Record actual resource headroom without changing checks or timeout.
+          # Linux cgroup peak is whole runner cgroup, not a per-job RSS claim.
+          mem_before=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+          started=$(date +%s)
+          # GNU time reports max RSS of a process/child, not simultaneous
+          # worker RSS. This evidence does not itself authorize higher count.
+          measure=()
+          if [[ -x /usr/bin/time ]]; then measure=(/usr/bin/time -f 'Native parallel command elapsed_sec=%e max_rss_kib=%M'); fi
+          env -u GH_TOKEN -u GITHUB_TOKEN "${measure[@]}" python3 "$PROJ/tools/vibe_native_batch.py" --queue "$RUNNER_TEMP/vibe-source-pending.json" --history-dir "$RUNNER_TEMP/vibe-source-history" --workers "$workers" --timeout 180 > "$RUNNER_TEMP/vibe-source-batch.json"
+          echo "Native parallel batch elapsed_sec=$(($(date +%s)-started))"
+          mem_after=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+          echo "Native parallel runner MemAvailableKiB before=$mem_before after=$mem_after"
+          if [[ -r /sys/fs/cgroup/memory.peak && -r /sys/fs/cgroup/memory.max ]]; then
+            echo "Native parallel runner cgroup peak_bytes=$(cat /sys/fs/cgroup/memory.peak) limit_bytes=$(cat /sys/fs/cgroup/memory.max)"
+          fi
           env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" finish --plan "$RUNNER_TEMP/vibe-source-plan/plan.json" --batch "$RUNNER_TEMP/vibe-source-batch.json" --history "$RUNNER_TEMP/vibe-source-history" --out "$RUNNER_TEMP/vibe-source-terminal"
       - name: Retain exact content-addressed native candidates and HOLD receipts
         if: steps.pending.outputs.count != '' && steps.pending.outputs.count != '0'
