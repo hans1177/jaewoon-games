@@ -1161,7 +1161,7 @@ func _quest_tab() -> void:
 			var following := Quests.by_id(next_id)
 			if k == "starter_home":
 				goal = load("res://scripts/narrative_context.gd").goal(q)
-			elif k == "home_facility" and not e.ready and GS.Homes.here(hometown).get("type") == "father":
+			elif k == "home_facility" and not e.ready and GS.Homes.here(port_id if GS.Homes.owned(port_id) else hometown).get("type") == "father":
 				goal += "\n" + L.t("Q_HOME_UPGRADE")
 			elif k == "home" and not e.ready:
 				goal += "\n" + L.t("Q_HOME_SECOND")
@@ -2621,7 +2621,7 @@ func _guide_row() -> void:
 			return ["", {}], 110))
 	elif action == "home_quest":
 		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
-			_focus_home_quest()
+			_focus_home_quest(str(g.quest))
 			return ["", {}], 110))
 	elif action == "growth_crew":
 		btns.append(_btn(L.t("GD_GO"), "gold", true, func():
@@ -2719,9 +2719,10 @@ func _guide_route(pid: String) -> void:
 	chart.call_deferred("select_guide_port", pid)
 
 
-func _focus_home_quest() -> void:
-	var q := Quests.by_id("hm_noble_1")
-	if q.is_empty() or str(q.kind) != "starter_home" or GameState.quest_visible(q) != "": return
+func _focus_home_quest(qid: String = "hm_noble_1") -> void:
+	if not qid.begins_with("hm_noble_"): return
+	var q := Quests.by_id(qid)
+	if q.is_empty() or GameState.quest_visible(q) != "": return
 	_arrival_walk_pending = false
 	panel_box.visible = true
 	dim.visible = true
