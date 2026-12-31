@@ -166,3 +166,16 @@ static func cruise(id: String, player: Vector2, yaw: float, index: int, distance
 
 static func altitude(base: float, t: float, phase: float) -> float:
 	return maxf(1.0, base + sin(t * 2.0 + phase) * 0.20)
+
+# Readable inspection silhouette from the specimen's existing flight state.
+# This changes only holder orientation; no speed, body scale or hit geometry.
+static func visual_tilt(current: Vector2, heading_error: float, altitude: float, vertical_rate: float, delta: float) -> Vector2:
+	var airborne := smoothstep(0.15, 1.0, maxf(0.0, altitude))
+	var pitch := clampf(-vertical_rate * 0.025, deg_to_rad(-8.0), deg_to_rad(8.0)) * airborne
+	var bank := clampf(-heading_error * 0.45, deg_to_rad(-11.0), deg_to_rad(11.0)) * airborne
+	return current.lerp(Vector2(pitch, bank), 1.0 - exp(-maxf(0.0, delta) * 5.0))
+
+# Finish the actual authored landing before returning to the existing graze
+# state. The visual rest never adds a new encounter, reward or game action.
+static func landing_settled(height: float, clip_left: float) -> bool:
+	return height <= 0.0 and clip_left <= 0.0

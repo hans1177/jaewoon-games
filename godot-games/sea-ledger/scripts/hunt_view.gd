@@ -651,7 +651,9 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 		elif st == "flee": q.body.mood = "afraid"
 		return
 	match st:
-		"graze": _anim(b, ["Graze", "Peck", "Feed", "Idle"])
+		"graze":
+			if float(b.get("roost_left", 0.0)) > 0.0: _anim(b, ["Idle", "Peck", "Feed"])
+			else: _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 		"walk": _anim(b, ["Walk", "Waddle"])
 		"alert": _anim(b, ["Alert", "Idle_Look", "Idle"])
 		"flight":
@@ -661,6 +663,8 @@ func _state(b: Dictionary, st: String, secs := 0.0) -> void:
 			if b.fly and b.ap != null:
 				b["ran"] = 0.0
 				b["landing"] = false
+				b["landing_left"] = 0.0
+				b["roost_left"] = 0.0
 				b["takeoff_left"] = HuntFlight.play_phase(b.ap, "takeoff", 1.0, false) if float(b.up) < 0.25 else 0.0
 				if float(b.takeoff_left) <= 0.0: HuntFlight.play_phase(b.ap, "flap", 1.25)
 			else:
@@ -676,9 +680,13 @@ func _think(b: Dictionary, d: float) -> void:
 	var to := Vector3(me.x - n.position.x, 0, me.z - n.position.z)
 	var dist := to.length()
 	b.t -= d
+	var previous_up := float(b.up)
 	var speed := 0.0
 	match str(b.st):
 		"graze":
+			if b.fly and float(b.get("roost_left", 0.0)) > 0.0:
+				b["roost_left"] = maxf(0.0, float(b.roost_left) - d)
+				if float(b.roost_left) <= 0.0: _anim(b, ["Graze", "Peck", "Feed", "Idle"])
 			if b.t <= 0.0:
 				b.goal = n.position + Vector3(randf_range(-7, 7), 0, randf_range(-5, 5))
 				_state(b, "walk", randf_range(2.0, 5.0))
@@ -768,9 +776,17 @@ func _think(b: Dictionary, d: float) -> void:
 			elif b.fly and way(b.id, "short") and b.ran > 3.2:   # 짧게 날고 풀숲에 내려앉는다
 				b.up = maxf(0.0, b.up - d * 2.6)
 				if b.up < 1.0 and not bool(b.get("landing", false)):
-					b["landing"] = HuntFlight.play_phase(b.ap, "land", 1.0, false) > 0.0
-				if b.up <= 0.0 and dist > 14.0:
-					_state(b, "graze", randf_range(3.0, 6.0))
+					b["landing_left"] = HuntFlight.play_phase(b.ap, "land", 1.0, false)
+					b["landing"] = true
+				if bool(b.get("landing", false)):
+					b["landing_left"] = maxf(0.0, float(b.get("landing_left", 0.0)) - d)
+				if HuntFlight.landing_settled(float(b.up), float(b.get("landing_left", 0.0))):
+					if dist > 14.0:
+						b["roost_left"] = 0.65
+						_state(b, "graze", randf_range(3.0, 6.0))
+					else:
+						# A startled short-flight bird can launch again instead of sliding on the ground.
+						_state(b, "flee")
 					return
 			elif b.fly:
 				var lift := 2.0 if way(b.id, "burst") and b.ran < 0.8 else (0.45 if way(b.id, "skim") and b.ran < 2.4 else 1.0)
@@ -791,6 +807,10 @@ func _think(b: Dictionary, d: float) -> void:
 	if b.st in ["graze", "walk", "alert"] and not b.fly: b.up = maxf(0.0, b.up - d * 3.0)
 	n.position += Vector3(sin(b.dir), 0, cos(b.dir)) * speed * d
 	n.position.y = ex.ground(n.position.x, n.position.z) + b.up
+	if b.fly:
+		var tilt := HuntFlight.visual_tilt(Vector2(n.rotation.x, n.rotation.z), angle_difference(n.rotation.y, float(b.dir)), float(b.up), (float(b.up) - previous_up) / maxf(0.001, d), d)
+		n.rotation.x = tilt.x
+		n.rotation.z = tilt.y
 	n.rotation.y = lerp_angle(n.rotation.y, b.dir, clampf(d * 7.0, 0, 1))
 
 
