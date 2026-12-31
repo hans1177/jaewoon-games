@@ -531,6 +531,13 @@ def retain_remaining(out,repo,commit,result):
         roles={**result,"status":"ROLE_TEXTURE_CANDIDATE_REVIEW_ONLY","role_reviews":[{"status":"HOLD_ROLE_SOURCE","reason":str(e)[:160]}]}
     if "status" in result:
         roles["status"]=result["status"]
+    # Existing exact source-only garment POSITION review is neither a role map
+    # nor a UV patch. The compact proven candidate gets its own immutable receipt.
+    try:
+        import vibe_layer_fit_retention as fit
+        roles["position_reviews"]=[fit.retain(out,repo,commit)]
+    except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        roles["position_reviews"]=[{"status":"HOLD_POSITION_REVIEW_SOURCE","reason":str(e)[:160]}]
     try:return retain_interiors(out,repo,commit,roles)
     except (ValueError,OSError,TypeError,KeyError,subprocess.SubprocessError) as e:
         return {**roles,"interior_reviews":[{"status":"HOLD_INTERIOR_SOURCE","reason":str(e)[:160]}]}
