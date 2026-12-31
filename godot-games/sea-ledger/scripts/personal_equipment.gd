@@ -2,9 +2,11 @@ extends RefCounted
 ## Godot-only personal equipment. Maritime gear values/slots/awards come from the original Gear/Quests.
 ## Weapon shop prices are NEW fictional economy values, never changes to existing combat rules.
 const SLOTS := 3
+# Independent left hand. Reserve remains a separate weapon-swap slot.
+const ONE_HAND := ["rapier", "cutlass", "hwando", "dao", "shamshir", "talwar", "dagger", "axe", "mace"]
 const WEAPON_PRICES := {
 	"dagger":100, "rapier":160, "cutlass":160, "hwando":160, "katana":160, "dao":160, "shamshir":160, "talwar":160,
-	"staff":100, "spear":140, "axe":180, "mace":180, "doubleaxe":220, "warhammer":220,
+	"staff":100, "spear":140, "axe":180, "mace":180, "doubleaxe":220, "warhammer":220, "shield":100,
 	"english_longbow":160, "ottoman_composite":160, "chinese_recurve":160, "korean_gakgung":160, "japanese_yumi":160,
 	"crossbow":260, "matchlock_musket":400, "wheellock_pistol":420, "tanegashima":400, "ottoman_kubur":420, "flintlock_musket":400, "flintlock_pistol":420}
 static var _catalog: Dictionary = {}
@@ -28,10 +30,11 @@ static func gear_name(id: String) -> String:
 	return L.t("EQ_G_" + id.to_upper())
 
 static func weapon_name(id: String) -> String:
-	return L.t("HR_W_" + id.to_upper()) if id != "" else L.t("HR_HAT_NONE")
+	return L.t("EQ_SHIELD") if id == "shield" else L.t("HR_W_" + id.to_upper()) if id != "" else L.t("HR_HAT_NONE")
 
 static func weapon_valid(id: String, year_: int) -> bool:
 	if not WEAPON_PRICES.has(id): return false
+	if id == "shield": return ResourceLoader.exists("res://assets/people/arm_shield.glb")
 	var h = load("res://scripts/human.gd")
 	if not h.ARMS.has(id) or int(h.ARMS[id][4]) > year_: return false
 	for part in h.ARMS[id].slice(0, 3):
@@ -39,7 +42,13 @@ static func weapon_valid(id: String, year_: int) -> bool:
 	return true
 
 static func ranged(id: String) -> bool:
-	return id != "" and bool(load("res://scripts/land_rules.gd").weapon(id)[1])
+	return id not in ["", "shield"] and bool(load("res://scripts/land_rules.gd").weapon(id)[1])
+
+static func offhand_item(id: String) -> bool:
+	return id == "shield" or ONE_HAND.has(id)
+
+static func offhand_compatible(active: String, item: String) -> bool:
+	return ONE_HAND.has(active) and offhand_item(item) and active != item
 
 ## Exact prior combat fallbacks plus authored origin visuals. Fist cannot attack in the current Godot rig;
 ## preserve its existing sword fallback rather than leave clergy stranded.
@@ -57,7 +66,7 @@ static func initial_pair(saga: Dictionary, nation: String, year_: int, include_l
 		primary = origin.visual(str(pair[0]), nation, year_)
 		secondary = origin.visual(str(pair[1]), nation, year_)
 		if look.is_empty() and weapon_valid(primary, year_): active = primary
-	if not look.is_empty() and weapon_valid(str(look.get("arms", "")), year_):
+	if not look.is_empty() and str(look.get("arms", "")) != "shield" and weapon_valid(str(look.get("arms", "")), year_):
 		active = str(look.arms)
 	var reserve := sword if ranged(active) else far_arm
 	if not pair.is_empty():
@@ -66,12 +75,12 @@ static func initial_pair(saga: Dictionary, nation: String, year_: int, include_l
 	if not weapon_valid(active, year_):
 		active = ""
 		for id0 in WEAPON_PRICES:
-			if weapon_valid(str(id0), year_): active = str(id0); break
+			if str(id0) != "shield" and weapon_valid(str(id0), year_): active = str(id0); break
 	if active == reserve or not weapon_valid(reserve, year_): reserve = ""
 	return [active, reserve]
 
 static func _new_record() -> Dictionary:
-	return {"v":1, "gear_owned":[], "gear_equipped":[], "weapons":[], "primary":"", "reserve":"", "crew":{}, "receipts":[]}
+	return {"v":1, "gear_owned":[], "gear_equipped":[], "weapons":[], "primary":"", "reserve":"", "offhand":"", "offhand_configured":false, "crew":{}, "receipts":[]}
 
 static func _list(raw: Variant) -> Array:
 	return raw if raw is Array else []
@@ -81,7 +90,7 @@ static func _role(id: String) -> String:
 	return str(load("res://scripts/land_rules.gd").category(str(c.get("role", ""))))
 
 static func _compatible_crew(id: String, arm: String) -> bool:
-	return ranged(arm) == (_role(id) == "gunner")
+	return arm != "shield" and ranged(arm) == (_role(id) == "gunner")
 
 ## Restore only known IDs, unique ownership and unique equipped weapon slots.
 ## For old saves, retain the previous actual combat loadout, not every wardrobe preview.
@@ -107,7 +116,7 @@ static func restore(raw: Variant, saga: Dictionary, nation: String, year_: int, 
 			if w is String and WEAPON_PRICES.has(w) and not out.weapons.has(w): out.weapons.append(w)
 		for slot in ["primary", "reserve"]:
 			var w: Variant = old.get(slot)
-			if w is String and out.weapons.has(w) and weapon_valid(w, year_) and w != out.primary: out[slot] = w
+			if w is String and w != "shield" and out.weapons.has(w) and weapon_valid(w, year_) and w != out.primary: out[slot] = w
 		var seen_receipts := {}
 		for receipt in _list(old.get("receipts")):
 			if not receipt is Dictionary: continue
@@ -134,7 +143,7 @@ static func restore(raw: Variant, saga: Dictionary, nation: String, year_: int, 
 			out.primary = out.reserve; out.reserve = ""
 		else:
 			for w in out.weapons:
-				if weapon_valid(str(w), year_) and not out.crew.values().has(w):
+				if str(w) != "shield" and weapon_valid(str(w), year_) and not out.crew.values().has(w):
 					out.primary = str(w)
 					break
 	if out.primary == "":
@@ -145,6 +154,13 @@ static func restore(raw: Variant, saga: Dictionary, nation: String, year_: int, 
 		out.reserve = str(pair[1])
 		for id0 in out.crew.keys():
 			if out.crew[id0] in [out.primary, out.reserve]: out.crew.erase(id0)
+	# Existing v1 saves without the optional boolean retain authored legacy visuals.
+	# A malformed/conflicting explicit item is cleared, never copied or minted.
+	if not legacy and old.get("offhand_configured") == true:
+		out.offhand_configured = true
+		var left: Variant = old.get("offhand")
+		if left is String and offhand_item(left) and out.weapons.has(left) and weapon_valid(left, year_) and left not in [out.primary, out.reserve] and not out.crew.values().has(left):
+			out.offhand = left
 	for id0 in earned:
 		if not out.gear_owned.has(id0): _grant(out, id0)
 	return out
@@ -229,8 +245,10 @@ static func buy_weapon(id: String, docked: bool) -> Array:
 
 static func assigned(id: String) -> String:
 	var s := st()
+	if id == "": return ""
 	if s.primary == id: return "primary"
-	if s.reserve == id and id != "": return "reserve"
+	if s.reserve == id: return "reserve"
+	if str(s.get("offhand", "")) == id: return "offhand"
 	for who in s.crew:
 		if s.crew[who] == id: return str(who)
 	return ""
@@ -238,8 +256,12 @@ static func assigned(id: String) -> String:
 static func weapon_equip_block(id: String, slot: String) -> Array:
 	if not st().weapons.has(id): return ["EQ_NOT_OWNED", {}]
 	if not weapon_valid(id, GameState.year()): return ["EQ_NOT_AVAILABLE", {}]
-	if slot not in ["primary", "reserve"] and not GameState.saga.companions.has(slot): return ["EQ_UNKNOWN", {}]
-	if slot not in ["primary", "reserve"] and not _compatible_crew(slot, id): return ["EQ_ROLE", {}]
+	if slot not in ["primary", "reserve", "offhand"] and not GameState.saga.companions.has(slot): return ["EQ_UNKNOWN", {}]
+	if slot == "offhand":
+		var s := st()
+		if not offhand_item(id) or not (offhand_compatible(str(s.primary), id) or offhand_compatible(str(s.reserve), id)): return ["EQ_OFFHAND_INCOMPATIBLE", {}]
+	elif id == "shield": return ["EQ_SHIELD_LEFT_ONLY", {}]
+	elif slot not in ["primary", "reserve"] and not _compatible_crew(slot, id): return ["EQ_ROLE", {}]
 	if assigned(id) != "" and assigned(id) != slot: return ["EQ_ASSIGNED", {}]
 	if assigned(id) == slot: return ["EQ_ALREADY_SLOT", {}]
 	return []
@@ -249,6 +271,9 @@ static func equip_weapon(id: String, slot: String) -> Array:
 	if not blocked.is_empty(): return blocked
 	var s := st()
 	if slot in ["primary", "reserve"]: s[slot] = id
+	elif slot == "offhand":
+		s.offhand = id
+		s.offhand_configured = true
 	else: s.crew[slot] = id
 	GameState.save_game()
 	return ["EQ_CHANGED", {"name":weapon_name(id)}]
@@ -262,6 +287,13 @@ static func unequip_weapon(slot: String) -> Array:
 			id = str(s.primary); s.primary = s.reserve; s.reserve = ""
 		"reserve":
 			id = str(s.reserve); s.reserve = ""
+		"offhand":
+			id = str(s.get("offhand", ""))
+			if id == "" and s.get("offhand_configured", false): return ["EQ_NOT_OWNED", {}]
+			s.offhand = ""
+			s.offhand_configured = true
+			GameState.save_game()
+			return ["EQ_OFFHAND_CLEARED", {}]
 		_:
 			if not GameState.saga.companions.has(slot) or not s.crew.has(slot): return ["EQ_UNKNOWN", {}]
 			id = str(s.crew[slot]); s.crew.erase(slot)
@@ -272,6 +304,15 @@ static func unequip_weapon(slot: String) -> Array:
 static func battle_pair() -> Array:
 	var s := st()
 	return [str(s.primary),str(s.reserve)]
+
+## Battle/controller consumer: resolve against currently selected primary or reserve,
+## without copying the item or forcing a ranged/two-handed set to use it.
+## "legacy" denotes old authored visuals, NOT independent shield ownership.
+static func battle_offhand(active: String) -> String:
+	var s := st()
+	if not bool(s.get("offhand_configured", false)): return "legacy"
+	var item := str(s.get("offhand", ""))
+	return item if s.weapons.has(item) and offhand_compatible(active, item) and weapon_valid(item, GameState.year()) else ""
 
 static func companion_weapon(id: String, fallback: String) -> String:
 	var s := st()
