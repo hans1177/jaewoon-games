@@ -2193,6 +2193,20 @@ func quest_progress(q: Dictionary) -> int:
 	if k.begins_with("starter_"):
 		return _starter_progress(k, q)
 	match k:
+		"home", "home_facility", "home_decor":
+			# 소유한 집만 집계한다. 이전 저장의 시설과 진열품도 인정한다.
+			var total := 0
+			for pid in Homes.all():
+				if not Homes.owned(str(pid)): continue
+				var house := Homes.here(str(pid))
+				if k == "home":
+					total += 1
+				elif k == "home_decor":
+					total += house.get("decor", []).size()
+				else:
+					for level in house.get("facilities", {}).values():
+						total += int(level)
+			return total
 		"deliver":
 			return int(a.get("delivered", 0))
 		"win":
