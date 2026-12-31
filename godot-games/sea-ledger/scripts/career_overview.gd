@@ -15,7 +15,7 @@ const ACTIVITIES := {
 	"management":["동료·함대·항만 운영", "Crew · fleet · port", "仲間・艦隊・港の運営", "同伴、舰队与港口经营"]
 }
 const MENU_PATHS := {
-	"combat":["이야기·모험", "Story · Adventure", "物語・冒険", "故事·冒险"],
+	"combat":["이야기 → 해전 의뢰", "Story → naval quest", "物語 → 海戦依頼", "故事 → 海战委托"],
 	"exploration":["모험 → 탐험", "Adventure → Explore", "冒険 → 探検", "冒险 → 探索"],
 	"seafaring_trade":["교역·항해", "Trade · Sailing", "交易・航海", "贸易·航海"],
 	"research":["서재·도감 → 발전 나무", "Scholar · Book / tree", "書斎・図鑑 → 発展の樹", "书斋·图鉴 → 发展树"],
@@ -87,7 +87,12 @@ const TXT := {
 	"arts_learn":["외국 예술 기술 학습 0/2", "Learn foreign art 0/2", "外国の芸術学習 0/2", "学习外国艺术 0/2"],
 	"arts_share":["다른 나라에 전수 1/2", "Share in another nation 1/2", "別の国へ伝達 1/2", "传授给其他国家 1/2"],
 	"arts_relearn":["같은 기술 다시 학습 1/2", "Relearn same art 1/2", "同じ技術を再学習 1/2", "重新学习同一技术 1/2"],
-	"arts_done":["예술 학습·전수 2/2", "Learn & share art 2/2", "芸術学習・伝達 2/2", "艺术学习与传授 2/2"]
+	"arts_done":["예술 학습·전수 2/2", "Learn & share art 2/2", "芸術学習・伝達 2/2", "艺术学习与传授 2/2"],
+	"combat_start":["전투 체험 시작", "Start combat", "戦闘体験を開始", "开始战斗体验"],
+	"combat_intro":["실전 해전 → 후속 해전", "Naval battle → rematch", "実戦海戦 → 次の海戦", "实战海战 → 后续海战"],
+	"combat_win":["실전 해전 승리 0/2", "Win naval battle 0/2", "実戦海戦勝利 0/2", "实战海战胜利 0/2"],
+	"combat_another":["새로운 실전 승리 1/2", "Win another battle 1/2", "別の実戦勝利 1/2", "再次实战胜利 1/2"],
+	"combat_done":["실전 해전 승리 2/2", "Naval victories 2/2", "実戦海戦勝利 2/2", "实战海战胜利 2/2"]
 }
 signal closed
 signal codex_requested
@@ -106,6 +111,7 @@ var explore_start: Button
 var life_start: Button
 var manage_start: Button
 var arts_start: Button
+var combat_start: Button
 
 static func tr_(row: Array) -> String:
 	var i := CareerInterest.LANGS.find(L.lang)
@@ -206,7 +212,7 @@ func _layout() -> void:
 		(c.route as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.status as Label).add_theme_font_size_override("font_size", ceili(11 * touch) if nar else 16)
 		(c.icon as TextureRect).custom_minimum_size = Vector2(30, 30) * touch if nar else Vector2(42, 42)
-	for b in [research_start, trade_start, craft_start, explore_start, life_start, manage_start, arts_start]:
+	for b in [research_start, trade_start, craft_start, explore_start, life_start, manage_start, arts_start, combat_start]:
 		if is_instance_valid(b):
 			b.custom_minimum_size.y = 44.0 * touch
 			b.add_theme_font_size_override("font_size", ceili(13 * touch) if nar else 18)
@@ -303,6 +309,15 @@ func _card(id: String) -> void:
 			GameState.start_arts_trial()
 			refresh())
 		v.add_child(arts_start)
+	if id == "combat":
+		combat_start = UISkin.button("", "gold", Vector2(0, 44))
+		combat_start.name = "CombatTrialStart"
+		UISkin.menu_button_skin(combat_start, "gold", 8, 4)
+		combat_start.icon = UISkin.icon("swords")
+		combat_start.pressed.connect(func():
+			GameState.start_combat_trial()
+			refresh())
+		v.add_child(combat_start)
 	cards[id] = {"panel":panel, "stack":v, "icon":icon, "name_label":name_label, "activity":activity, "route":route, "status":status}
 
 func refresh() -> void:
@@ -334,6 +349,7 @@ func refresh() -> void:
 	_update_life_task()
 	_update_management_task()
 	_update_arts_task()
+	_update_combat_task()
 	# Language changes can also change the compact English card title.
 	_layout()
 
@@ -505,4 +521,18 @@ func _update_arts_task() -> void:
 			if not task.followup.is_empty():
 				status.text = tr_(TXT.arts_done)
 				route.text = GameState.Race.tech_name(str(task.followup.tech)) + " · " + GameState.nation_name(str(task.followup.nation))
+			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
+
+func _update_combat_task() -> void:
+	var task := GameState.combat_trial_task()
+	var c: Dictionary = cards["combat"]
+	var status: Label = c.status
+	combat_start.text = tr_(TXT.combat_start)
+	combat_start.visible = task.phase == "idle"
+	match str(task.phase):
+		"idle": status.text = tr_(TXT.combat_intro)
+		"win": status.text = tr_(TXT.combat_win)
+		"another": status.text = tr_(TXT.combat_another)
+		"complete":
+			if not task.followup.is_empty(): status.text = tr_(TXT.combat_done)
 			status.add_theme_color_override("font_color", Color(0.16, 0.40, 0.23))
