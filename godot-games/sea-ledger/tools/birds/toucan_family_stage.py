@@ -51,8 +51,8 @@ def identity(job,jobpath,source_commit):
  or any(x.get(k) is not False for k in ("source_semantics_verified","geometry_produced","visual_approval","production_activation"))
  or x.get("layout",{}).get("component_bounds")!=[p["spread_bbox"]]):
   raise ValueError("exact supplemental toucan spread identity refused")
- from birds.toucan_family_source import spread_view
- spread_view(GAME/SUPPLEMENT,p)
+ # The exact supplement bytes/receipt are pinned above. Pixel-level spread_view
+ # runs in maker.produce for each LOD after the numeric/image dependency setup.
  life=native.read_json(GAME/"data/life.json");files["data/life.json"]=shared.committed("data/life.json",source_commit)
  slot=life.get("species",{}).get(s)
  if not slot or slot.get("name")!=p["label"] or slot.get("key")!="Animals/am_toucan" or not any(s in q.get("common",[]) or s in q.get("rare",[]) for q in life["ports"].values()):raise ValueError("exact toucan slot mismatch")

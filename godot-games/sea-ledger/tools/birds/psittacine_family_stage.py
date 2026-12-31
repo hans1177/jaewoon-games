@@ -40,14 +40,10 @@ def identity(job,jobpath,source_commit):
   files[motion.HELPER]=shared.committed(motion.HELPER,source_commit)
   import vibe_native_batch as batch
   batch.bird_composite_bindings(s,r,source_commit)
-  from PIL import Image,ImageOps
-  import numpy as np
-  parents=r["provenance"];sid=parents["side_source"];sup=parents["supplement_source"];a=parents["assembly"]
-  for v in (sid,sup):files[v["path"]]=shared.committed(v["path"],source_commit)
-  with Image.open(GAME/sid["path"]) as side,Image.open(GAME/sup["path"]) as top,Image.open(ref) as composite:
-   if side.mode!="RGB" or top.mode!="RGB" or composite.mode!="RGB" or side.size!=(1024,1024) or top.size!=(1536,1024):raise ValueError("exact macaw parent image format changed")
-   fused=Image.new("RGB",tuple(a["canvas"]),tuple(a["background_rgb"]));fused.paste(ImageOps.mirror(side), (0,500));fused.paste(top.crop(tuple(a["front_crop"])),tuple(a["front_paste"]));fused.paste(top.crop(tuple(a["dorsal_crop"])),tuple(a["dorsal_paste"]))
-   if composite.size!=fused.size or not np.array_equal(np.asarray(composite),np.asarray(fused)):raise ValueError("exact macaw lossless composite pixels changed")
+  # Plan runs before optional image/numeric dependencies are installed. The
+  # exact recipe, parent Git blobs and content hashes are still bound here.
+  parents=r["provenance"]
+  for v in (parents["side_source"],parents["supplement_source"]):files[v["path"]]=shared.committed(v["path"],source_commit)
  life=native.read_json(GAME/"data/life.json");files["data/life.json"]=shared.committed("data/life.json",source_commit)
  slot=life.get("species",{}).get(s)
  if slot is not None:
@@ -81,7 +77,23 @@ def native_check(exe,stage,model,lod,joints):
  good=(r.returncode==0 and len(rows)==1 and rows[0].get("failures")==0 and rows[0].get("bones")==joints and len(rows[0].get("rows",[]))==10 and all(x.get("pass") is True for x in rows[0]["rows"]))
  errs=[x for x in r.stderr.splitlines() if "ERROR:" in x or "WARNING:" in x]
  return {"status":"NATIVE43_TECHNICAL_MOTION_PASS" if good and not errs else "HOLD_NATIVE_MOTION","artifact":log.name,"sha256":sha(log),"metrics":rows[0] if len(rows)==1 else None,"native_render_verified":False}
+def verify_macaw_pixels(ref):
+ # Run only in the producer, after dependency setup and before any output.
+ # Re-check local source bytes as well as the exact lossless pixel assembly.
+ from PIL import Image,ImageOps
+ import numpy as np
+ p=PROFILES["macaw"];_,receipt=canonical("macaw");r=native.read_json(GAME/receipt)
+ parents=r["provenance"];sid=parents["side_source"];sup=parents["supplement_source"];a=parents["assembly"]
+ if sha(ref)!=p["source_sha256"]:raise ValueError("exact macaw composite bytes changed")
+ for v in (sid,sup):
+  parent=GAME/v["path"]
+  if parent.stat().st_size!=v["bytes"] or sha(parent)!=v["sha256"]:raise ValueError("exact macaw parent bytes changed")
+ with Image.open(GAME/sid["path"]) as side,Image.open(GAME/sup["path"]) as top,Image.open(ref) as composite:
+  if side.mode!="RGB" or top.mode!="RGB" or composite.mode!="RGB" or side.size!=(1024,1024) or top.size!=(1536,1024):raise ValueError("exact macaw parent image format changed")
+  fused=Image.new("RGB",tuple(a["canvas"]),tuple(a["background_rgb"]));fused.paste(ImageOps.mirror(side), (0,500));fused.paste(top.crop(tuple(a["front_crop"])),tuple(a["front_paste"]));fused.paste(top.crop(tuple(a["dorsal_crop"])),tuple(a["dorsal_paste"]))
+  if composite.size!=fused.size or not np.array_equal(np.asarray(composite),np.asarray(fused)):raise ValueError("exact macaw lossless composite pixels changed")
 def produce(ref,stage,s):
+ if s=="macaw":verify_macaw_pixels(ref)
  from birds import psittacine_family_source as producer
  stage.mkdir(exist_ok=False);(stage/"project.godot").write_text('config_version=5\n[application]\nconfig/name="Isolated psittacine source family"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
  exe=native.turkey_target43();rows=[]
