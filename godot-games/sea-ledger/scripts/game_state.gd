@@ -155,7 +155,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# These experiences are recorded only by their real transactions below.
-	if id in ["research", "seafaring_trade", "engineering_crafting"]: return false
+	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -429,6 +429,58 @@ func crafting_trial_task() -> Dictionary:
 				break
 	if known != "": return {"phase": "materials", "good": known, "port": port_id}
 	return {"phase": "learn", "port": port_id}
+
+## A full field expedition, not a generic card grant or scholar report.
+func start_exploration_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("exploration") == true or not path.exploration_trial.is_empty(): return false
+	path.exploration_trial = {"started_day": day, "result": {}, "followup": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func _complete_exploration_trial(run: Dictionary, c: String, depart: int, before_supplies: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.exploration_trial
+	if trial.is_empty() or depart < int(trial.started_day): return
+	var completed: Dictionary = trial.result
+	if not trial.followup.is_empty(): return
+	if path.experienced.get("exploration") == true and (completed.is_empty() or depart < int(completed.day)): return
+	if int(run.get("trial_start", -1)) != int(trial.started_day) or int(run.get("depart_day", -1)) != depart: return
+	if c == "" or discovered.get(c) != true: return
+	for site in Explore.at(port_id):
+		if site != run.site or site.get("farm") == true or not (site.pool as Array).has(c): continue
+		if day != depart + int(site.days) or day <= depart or supplies != before_supplies - explore_need(site): return
+		var origin: Dictionary = card_origins.get(c, {})
+		if origin.get("method") != "explore" or origin.get("siteId") != site.id or origin.get("portId") != port_id or int(origin.get("day", -1)) != day: return
+		var result := {"site": str(site.id), "port": port_id, "card": c, "depart_day": depart, "day": day}
+		if path.experienced.get("exploration") == true:
+			if str(site.id) == str(completed.site) or c == str(completed.card): return
+			trial.followup = result
+		elif CareerInterest.record_experience(path, "exploration"):
+			trial.result = result
+		else: return
+		saga["career_path"] = path
+		return
+
+func exploration_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.exploration_trial
+	var first: Dictionary = trial.get("result", {})
+	var second: Dictionary = trial.get("followup", {})
+	var recorded: bool = path.experienced.get("exploration") == true
+	if recorded and (first.is_empty() or not second.is_empty()):
+		return {"phase": "complete", "result": second if not second.is_empty() else first, "followup": not second.is_empty()}
+	if trial.is_empty(): return {"phase": "idle"}
+	var excluded := str(first.get("site", ""))
+	var phase := "followup" if recorded else "explore"
+	for s in Explore.at(port_id):
+		if str(s.id) != excluded and site_block(s).is_empty(): return {"phase": phase, "port": port_id, "site": s}
+	# Other locations are suggestions, not new travel access. Respect existing year/level/card prerequisites.
+	for s in Explore.data().sites:
+		if str(s.id) != excluded and str(s.port) != port_id and Saga.is_open(str(s.port), year()) and site_block(s).is_empty():
+			return {"phase": phase, "port": str(s.port), "site": s}
+	return {"phase": "followup_prepare" if recorded else "prepare", "port": port_id}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
@@ -1214,7 +1266,12 @@ func explore_begin(site: Dictionary, rng: Callable) -> Dictionary:
 		return {}
 	var left := explore_left(site)
 	rng.call()   # 원판의 빈 주사위(순서 보존)
-	return {"site": site, "card": str(left[int(floor(rng.call() * left.size())) % left.size()])}
+	var run := {"site": site, "card": str(left[int(floor(rng.call() * left.size())) % left.size()])}
+	var trial: Dictionary = career_path().exploration_trial
+	if not trial.is_empty():
+		run["trial_start"] = int(trial.started_day)
+		run["depart_day"] = day
+	return run
 
 ## 마지막 구역에서 정산: 보급·날짜를 쓰고, 확률에 들면 그 후보 카드를 준다. 못 찾아도 모험 경험치 5.
 func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
@@ -1222,6 +1279,8 @@ func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
 	if run.is_empty() or str(run.site.port) != port_id or not site_block(run.site).is_empty() or discovered.has(run.card):
 		return out
 	out.ok = true
+	var depart := day
+	var before_supplies := supplies
 	supplies -= explore_need(run.site)
 	day += int(run.site.days)
 	var c0 := coins
@@ -1234,6 +1293,7 @@ func explore_finish(run: Dictionary, rng: Callable) -> Dictionary:
 		_xp_msgs(out.msgs, "adventure", 5)
 		out.xp = 5
 	saga.explored = int(saga.explored) + 1
+	if out.card != "": _complete_exploration_trial(run, str(out.card), depart, before_supplies)
 	out.coins = coins - c0
 	out.fame = fame - f0
 	save_game()
@@ -2046,7 +2106,7 @@ func quest_claim(qid: String) -> Array:
 		return ["Q_NOT_YET", {}]
 	quests_active.erase(qid)
 	quests_done[qid] = true
-	if str(q.kind) == "starter_home": Homes.here(start_port(nation_id))
+	if str(q.kind) == "starter_home": Homes.reclaim_family(start_port(nation_id))
 	coins += int(q.rewardCoins)
 	fame += int(q.rewardFame)
 	var msgs: Array = [["Q_DONE_MSG", {"name": str(q.name), "coins": int(q.rewardCoins), "fame": int(q.rewardFame)}]]

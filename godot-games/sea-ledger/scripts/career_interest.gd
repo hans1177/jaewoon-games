@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -77,6 +77,7 @@ static func restore(value: Variant) -> Dictionary:
 	out.research_trial = _research_restore(value.get("research_trial"), out.experienced.get("research") == true)
 	out.trade_trial = _trade_restore(value.get("trade_trial"), out.experienced.get("seafaring_trade") == true)
 	out.craft_trial = _craft_restore(value.get("craft_trial"), out.experienced.get("engineering_crafting") == true)
+	out.exploration_trial = _exploration_restore(value.get("exploration_trial"), out.experienced.get("exploration") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -165,6 +166,32 @@ static func _craft_restore(value: Variant, experienced: bool) -> Dictionary:
 		var qty := _day(result.get("quantity"))
 		if recipe != "" and good != "" and port != "" and made_day >= start and qty > 0 and qty <= 5:
 			out.result = {"recipe": recipe, "good": good, "port": port, "day": made_day, "quantity": qty}
+	return out
+
+## The expedition record is independent of a scholar report.
+static func _exploration_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}, "followup": {}}
+	var result: Variant = value.get("result")
+	if experienced and result is Dictionary:
+		var site := _key(result.get("site"))
+		var port := _key(result.get("port"))
+		var card := _key(result.get("card"))
+		var depart := _day(result.get("depart_day"))
+		var finish := _day(result.get("day"))
+		if site != "" and port != "" and card != "" and depart >= start and finish > depart:
+			out.result = {"site": site, "port": port, "card": card, "depart_day": depart, "day": finish}
+			var second: Variant = value.get("followup")
+			if second is Dictionary:
+				var site2 := _key(second.get("site"))
+				var port2 := _key(second.get("port"))
+				var card2 := _key(second.get("card"))
+				var depart2 := _day(second.get("depart_day"))
+				var day2 := _day(second.get("day"))
+				if site2 != "" and site2 != site and port2 != "" and card2 != "" and card2 != card and depart2 >= finish and day2 > depart2:
+					out.followup = {"site": site2, "port": port2, "card": card2, "depart_day": depart2, "day": day2}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

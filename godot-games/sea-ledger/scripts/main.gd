@@ -910,12 +910,14 @@ func _smoke_life() -> Array:
 		ql.free()
 	# 내 집(원본 Perk.BuyHome·InstallHomeFacility·ToggleHomeDecor)
 	var HM = G.Homes
-	var hk := [G.coins, G.fame, G.discovered.duplicate(), G.saga.get("homes", {}).duplicate(true)]
+	var hk := [G.coins, G.fame, G.discovered.duplicate(), G.saga.get("homes", {}).duplicate(true), G.quests_done.duplicate(true)]
 	var hp: String = G.start_port(G.nation_id)
 	G.saga["homes"] = {}
 	G.coins = 20000
 	G.fame = 100
-	var h0: bool = str(HM.here(hp).type) == "father" and HM.install_block(hp, "kitchen")[0] == "HM_SLOTS"
+	var no_lazy: bool = HM.here(hp).is_empty() and not HM.owned(hp)
+	G.quests_done["hm_noble_1"] = true
+	var h0: bool = no_lazy and HM.reclaim_family(hp) and HM.owned(hp) and str(HM.here(hp).type) == "father" and HM.install_block(hp, "kitchen")[0] == "HM_SLOTS"
 	var h1: Array = HM.buy(hp, "cottage")
 	var h2: Array = HM.buy(hp, "stone_house")   # 8000 - 1500
 	var h3: Array = HM.install(hp, "beehive")
@@ -927,6 +929,7 @@ func _smoke_life() -> Array:
 	G.fame = hk[1]
 	G.discovered = hk[2]
 	G.saga["homes"] = hk[3]
+	G.quests_done = hk[4]
 	check.call("life save", int(back.life.harvest["*"]) == 2 and back.farm.parcels.has("busan_rice") and S.restore({"farm": 3, "workshop": {"stage": "licensed"}}).workshop.is_empty(), back.farm)
 	# 입문 의뢰: 동료 영입 → 첫 의뢰 완료 → 다음 단계 열림
 	S.recruit("n_korea")
@@ -2218,6 +2221,9 @@ func _hud_info(k: String) -> void:
 
 
 func _shot_ui(what: String) -> void:
+	if what in ["house_quest_interior", "house_quest_exterior", "room_home", "room_home_edit", "room_home_big"]:
+		await _shot_home(what)
+		return
 	if what == "asset_catalog":
 		await _shot_asset_catalog()
 		return
@@ -3161,6 +3167,80 @@ func _shot_asset_catalog() -> void:
 			get_tree().quit(3)
 			return
 		print("ASSET_CATALOG_CAPTURE_REAL id=zoo_parrot clip=", entry.clip, " time=", t, " enlarged=", i == 1, " size=", im.get_size())
+	get_tree().quit()
+
+
+## Capture only the existing game house after a real no-save quest reward.
+## The prologue-completed fixture is isolated (not a player's saved game).
+func _shot_home(what: String) -> void:
+	set_physics_process(false)
+	if not GameState.no_save:
+		print("HOUSE_CAPTURE_NOT_READY no_save_required")
+		get_tree().quit(3)
+		return
+	GameState.new_game("portugal")
+	GameState.Saga.drama_start("who")
+	GameState.coins = int(GameState.Saga.drama().debt)
+	var paid: Array = GameState.Saga.pay()
+	GameState.quests_done["pr_portugal_4"] = true
+	var reward: Array = GameState.quest_claim("hm_noble_1")
+	var pid := GameState.start_port(GameState.nation_id)
+	if paid.is_empty() or paid[0] not in ["DR_PAID", "DR_LATE"] or reward.is_empty() or reward[0][0] != "Q_DONE_MSG" or not GameState.Homes.owned(pid):
+		print("HOUSE_CAPTURE_NOT_READY quest_claim")
+		get_tree().quit(3)
+		return
+	if not docked: _toggle_dock()
+	market.visible = true
+	market.open(pid)
+	for hn in [hud_panel, hud_prompt, map_btn, touch, ledger_ui] + hud_face:
+		if hn: hn.visible = false
+	if what == "house_quest_exterior":
+		market.open_walk()
+		var h: Node3D = port_root.find_child("PlayerHome_" + pid, true, false)
+		if not is_instance_valid(market.walk) or not is_instance_valid(h) or h.get_meta("home_type", "") != "father":
+			print("HOUSE_CAPTURE_NOT_READY actual_exterior_missing")
+			get_tree().quit(3)
+			return
+		var w = market.walk
+		var qq: Array = PortCity.home_plot(pid)
+		var spot: Vector3 = w.spots.filter(func(x): return x.id == "home")[0].at
+		w.hero.position = spot + Vector3(0, 0, 11.0)
+		w.hero.position.y = w.ground(w.hero.position.x, w.hero.position.z)
+		# Existing actual camera faces this saved building, not a background image.
+		w.mode = 2
+		w.yaw = 0.0
+		w.pitch = 0.14
+		w.chosen = "home"
+		w._aim()
+		w._camera(1.0)
+		print("HOUSE_CAPTURE_ROUTE exterior ", pid, " plot=", qq, " owned=", h.get_meta("home_type"))
+	else:
+		var rv: Control = market.open_room("home")
+		if not is_instance_valid(rv) or str(rv.home.get("type", "")) != "father":
+			print("HOUSE_CAPTURE_NOT_READY actual_room_missing")
+			get_tree().quit(3)
+			return
+		# Legacy optional inspection routes remain isolated; only interior
+		# capture above is the actual first-house reward without extra upgrades.
+		if what in ["room_home_edit", "room_home_big"]:
+			for c in GameState.Homes.data().decor.slice(0, 14): rv.home.decor.append(str(c.id))
+			if what == "room_home_big":
+				rv.home.merge({"type": "timber_house", "facilities": {"kitchen": 2, "garden": 2, "map_table": 2, "display_case": 2, "workbench": 1, "beehive": 3}}, true)
+			rv._rebuild()
+			if what == "room_home_edit": rv._edit()
+		print("HOUSE_CAPTURE_ROUTE interior ", pid, " owned=", rv.home.get("type"))
+	var frames: Array[int] = [0]
+	var on_draw := func(): frames[0] += 1
+	RenderingServer.frame_post_draw.connect(on_draw)
+	var deadline := Time.get_ticks_msec() + 8000
+	while frames[0] < 3 and Time.get_ticks_msec() < deadline: await get_tree().process_frame
+	RenderingServer.frame_post_draw.disconnect(on_draw)
+	var screen := get_viewport().get_texture().get_image()
+	if frames[0] < 3 or screen == null or screen.is_empty() or screen.save_png(shot_path) != OK:
+		print("HOUSE_CAPTURE_NOT_READY renderer")
+		get_tree().quit(3)
+		return
+	print("HOUSE_CAPTURE_REAL ", what, " ", pid, " ", screen.get_size())
 	get_tree().quit()
 
 
