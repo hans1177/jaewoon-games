@@ -21,151 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_b8eb8921accf66b2f44ebe90",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "VIBE_GENERATED_CODING",
-      "task": {
-        "taskId": "merged-pr-9262",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "1cdcc5d007fa670ab155198ad9384308098d99ce",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9262,
-        "baseBranch": "main",
-        "headBranch": "vibe2/candidate/insect-grounding-local-graphics-20261022",
-        "baseSha": "1cdcc5d007fa670ab155198ad9384308098d99ce",
-        "headSha": "4cfacc79ee3cbedb030ba2fde2dbba1cdbe0903f",
-        "mergeCommitSha": "c98fd17b9f2bf6046c32236ffc279a9675426557",
-        "mergedAt": "2026-10-22T17:14:55Z",
-        "authorLogin": "hans1177",
-        "titleHash": "99d39de28650c34680a11c50773bf0cdd89921d14d6aba2f067ef07c7d1fdf5a",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "vibe2/candidate/insect-grounding-local-graphics-20261022",
-        "candidateSha": "4cfacc79ee3cbedb030ba2fde2dbba1cdbe0903f"
-      },
-      "changeStats": {
-        "changedFileCount": 16,
-        "codingRelevantFileCount": 15,
-        "addedLineCount": 957,
-        "deletedLineCount": 229,
-        "changedFiles": [
-          ".github/workflows/company-security-immune.yml",
-          ".github/workflows/vibe2-core-qa.yml",
-          "company-learning/assistant-vibe-coauthoring-log.json",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/insect-survival-grounding.test.mjs",
-          "qa/insect-survival.test.mjs",
-          "qa/pwa-command-vibe2-task.test.mjs",
-          "qa/vibe-visual-runtime-quality.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "qa/vibe2-local-web-develop.test.mjs",
-          "tools/pwa-command-vibe2-task.mjs",
-          "tools/vibe2-local-web-develop.mjs",
-          "web-games/insect-survival/CC0-ASSETS.md",
-          "web-games/insect-survival/world3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-security-immune.yml",
-          ".github/workflows/vibe2-core-qa.yml",
-          "company-learning/assistant-vibe-coauthoring-log.json",
-          "game-catalog.json",
-          "homepage-platform-exposure.json",
-          "homepage-portfolio-status.json",
-          "qa/insect-survival-grounding.test.mjs",
-          "qa/insect-survival.test.mjs",
-          "qa/pwa-command-vibe2-task.test.mjs",
-          "qa/vibe-visual-runtime-quality.test.mjs",
-          "qa/vibe2-development-web-browser-smoke.mjs",
-          "qa/vibe2-local-web-develop.test.mjs",
-          "tools/pwa-command-vibe2-task.mjs",
-          "tools/vibe2-local-web-develop.mjs",
-          "web-games/insect-survival/world3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9262",
-        "merge-commit:c98fd17b9f2bf6046c32236ffc279a9675426557",
-        "base-main:1cdcc5d007fa670ab155198ad9384308098d99ce"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_d6c98f23a3042b06ed21e978",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709781,6 +709636,121 @@
         "pull-request:23223",
         "merge-commit:27c6dda7c40e5723475f0eddb2ac2c4a7f935ec1",
         "base-main:ba7551e8cbd43a72ae029847148876858d4321cc"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a6e407a93a151be03d85d61a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23226",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "27c6dda7c40e5723475f0eddb2ac2c4a7f935ec1",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23226,
+        "baseBranch": "main",
+        "headBranch": "dot/sea-ledger-toon-skin-hair-refine-20261231",
+        "baseSha": "27c6dda7c40e5723475f0eddb2ac2c4a7f935ec1",
+        "headSha": "beb71806233a29ca77c2dfdd4a7752aff9251c81",
+        "mergeCommitSha": "5fba3a7af51ff6e3cafc1242cd7d550306b23136",
+        "mergedAt": "2026-12-31T00:29:28Z",
+        "authorLogin": "hans1177",
+        "titleHash": "514b5b9e8618c08da8cdb37e188d847570fa207e14ae891355b403cc4a905d17",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/sea-ledger-toon-skin-hair-refine-20261231",
+        "candidateSha": "beb71806233a29ca77c2dfdd4a7752aff9251c81"
+      },
+      "changeStats": {
+        "changedFileCount": 2,
+        "codingRelevantFileCount": 0,
+        "addedLineCount": 16,
+        "deletedLineCount": 9,
+        "changedFiles": [
+          "godot-games/sea-ledger/shaders/human_hair.gdshader",
+          "godot-games/sea-ledger/shaders/human_skin.gdshader"
+        ],
+        "codingRelevantFiles": [],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23226",
+        "merge-commit:5fba3a7af51ff6e3cafc1242cd7d550306b23136",
+        "base-main:27c6dda7c40e5723475f0eddb2ac2c4a7f935ec1"
       ],
       "capabilityDomains": [],
       "safety": {
