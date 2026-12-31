@@ -1,5 +1,5 @@
 {
-  "version": 340,
+  "version": 341,
   "authority": "MACHINE_EXECUTION_ARCHITECTURE_MAP",
   "sourceOfTruth": "company-learning/company-architecture-map.json",
   "centralPolicy": "company-learning/platform-release-roadmap.json",
@@ -243,7 +243,7 @@
   },
   "workerRoles": {
     "VIBE2_VIBE3": "GAME_SOURCE_IMPLEMENTATION_OWNER",
-    "CODEX": "DISABLED",
+    "CODEX": "OWNER_DIRECTED_SEA_LEDGER_EDITOR",
     "DETERMINISTIC_QA": "PASS_FAIL_EVIDENCE_AUTHORITY",
     "OLLAMA": "LOCAL_GAME_SOURCE_GENERATION_PROVIDER",
     "COMPANY_RUNTIME": "STATE_PERSISTENCE_ONLY",
@@ -280,10 +280,10 @@
     "WORK_WITHOUT_SHARED_CONTEXT",
     "RUNTIME_STATE_CREATES_POLICY",
     "AI_ROLE_EXPANDS_OWN_AUTHORITY",
-    "CODEX_WRITES_GAME_SOURCE",
+    "CODEX_WRITES_OUTSIDE_OWNER_DIRECTED_SEA_LEDGER_SCOPE",
     "RAW_LOG_AS_PASS_EVIDENCE",
     "CENTRAL_POLICY_BYPASS",
-    "CODEX_ANY_SCOPE"
+    "CODEX_UNATTENDED_GAME_SOURCE_WRITE"
   ],
   "orchestrationTopology": {
     "autonomousBase": [
