@@ -1,15 +1,109 @@
 extends RefCounted
-## Hunting flight only: exact existing live models, never asset-review HOLD resources.
+## Hunting flight only: exact live models or separately approved exact review activation.
+## Review registration alone never opens hunting; empty manifest deliberately dormant.
 const IDS := ["pheasant", "quail", "duck", "wildduck", "goose", "guineafowl", "peafowl", "turkey",
 	"pigeon", "pelican", "flamingo", "cflamingo", "seaeagle", "macaw", "toucan"]
-const CLIPS := ["fly_flap", "flyflap"]
+const PHASES := {"flap": ["fly_flap", "flyflap"], "takeoff": ["fly_takeoff", "flytakeoff"], "glide": ["fly_glide", "flyglide"], "land": ["fly_land", "flyland"]}
+const ACTIVATIONS := "res://data/native_hunting_activations.json"
+const REGISTRY := "res://data/native_knowledge_models.json"
+const VISUAL_FOLDER := "res://data/native_hunting_visual/"
+const VISUAL_SCHEMA := "sea-ledger-vibe-native-visual-terminal-v1"
 static var _live_clip: Dictionary = {}
 
-static func clip_name(names: PackedStringArray) -> String:
-	for wanted in CLIPS:
+static func clip_name(names: PackedStringArray, phase := "flap") -> String:
+	for wanted in PHASES.get(phase, []):
 		for n in names:
 			if n.to_lower().ends_with(wanted): return n
 	return ""
+
+static func _sha(value: Variant) -> bool:
+	var s := str(value)
+	return s.length() == 64 and s.is_valid_hex_number()
+
+static func _document(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path): return {}
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return doc if doc is Dictionary else {}
+
+# All existing callers share one resolver. Normal active path always wins.
+# A review stays absent unless explicit owner decision and independently
+# qualified exact native visual receipt are both committed.
+static func model_path(id: String) -> String:
+	var legacy := "res://assets/animals/%s.glb" % id
+	if ResourceLoader.exists(legacy, "PackedScene"): return legacy
+	if not IDS.has(id): return ""
+	return _approved_path(id)
+
+static func _approved_path(id: String) -> String:
+	var approval_doc := _document(ACTIVATIONS)
+	if approval_doc.get("schema") != "sea-ledger-native-hunting-activations-v1": return ""
+	var entries: Variant = approval_doc.get("entries", {})
+	if not entries is Dictionary: return ""
+	var approval: Variant = entries.get(id, {})
+	if not approval is Dictionary or approval.get("authority") != "OWNER_VISUAL_NATIVE_EXACT" or approval.get("visual_approval") != true or approval.get("production_activation") != true: return ""
+	if approval.get("species") != id or approval.get("route") != "hunting_only": return ""
+	for k in ["candidate_sha256", "source_sha256", "registration_proof_sha256", "visual_receipt_sha256"]:
+		if not _sha(approval.get(k)): return ""
+	var doc := _document(REGISTRY)
+	if doc.get("schema") != "sea-ledger-native-knowledge-model-registry-v1": return ""
+	var models: Variant = doc.get("models", {})
+	if not models is Dictionary: return ""
+	var key := str(approval.get("canonical_review_id", ""))
+	if key != "zoo_" + id: return ""
+	var original: Variant = models.get(key, {})
+	if not original is Dictionary or original.get("asset") != key + "_review" or original.get("route") != "asset_only" or original.get("status") != "ASSET_REGISTERED_REVIEW_HOLD": return ""
+	if original.get("visual_approval") != false or original.get("production_activation") != false: return ""
+	var slot: Variant = original.get("canonical_bird_slot", {})
+	if not slot is Dictionary or slot.get("life_species") != id: return ""
+	if original.get("source_sha256") != approval.source_sha256: return ""
+	var asset := str(approval.get("asset", ""))
+	var row: Dictionary = original
+	if asset != original.asset:
+		# Append-only registered revision of the same exact prior species.
+		# Never any similarly named bird or arbitrary review resource.
+		var revisions: Variant = doc.get("review_revisions", {})
+		if not revisions is Dictionary: return ""
+		var revision: Variant = revisions.get(key, {})
+		if not revision is Dictionary or revision.get("route") != "asset_only_revision" or revision.get("status") != "REVIEW_REVISION_REGISTERED_HOLD": return ""
+		if revision.get("prior_candidate_sha256") != original.get("candidate_sha256") or revision.get("prior_registration_proof_sha256") != original.get("registration_proof_sha256"): return ""
+		if revision.get("visual_approval") != false or revision.get("production_activation") != false: return ""
+		if not asset.begins_with(key + "_review_"): return ""
+		row = revision
+	for k in ["asset", "candidate_sha256", "source_sha256", "registration_proof_sha256"]:
+		if row.get(k) != approval.get(k): return ""
+	var safe := RegEx.new()
+	safe.compile("^[a-z][a-z0-9_]{1,79}$")
+	if safe.search(asset) == null: return ""
+	var visual_path := VISUAL_FOLDER + id + ".json"
+	if not FileAccess.file_exists(visual_path) or FileAccess.get_sha256(visual_path) != approval.visual_receipt_sha256: return ""
+	var visual := _document(visual_path)
+	if visual.get("schema") != VISUAL_SCHEMA or visual.get("species") != id or visual.get("candidate_sha256") != approval.candidate_sha256 or visual.get("source_sha256") != approval.source_sha256: return ""
+	if visual.get("native_renderer_capture") != true or visual.get("native_render_verified") != true: return ""
+	# Capture is evidence, not owner approval. Any unresolved repair or
+	# missing independent qualification keeps the resource out of hunting.
+	if visual.get("visual_approval") != false or visual.get("production_activation") != false or visual.get("repair_reasons") != []: return ""
+	var topo: Variant = visual.get("rest_topology", {})
+	if not topo is Dictionary: return ""
+	for k in ["welded_boundary_edges", "welded_nonmanifold_edges", "degenerate_faces", "invalid_or_missing_normals"]:
+		if topo.get(k) != 0: return ""
+	var path := "res://assets/vibe_review/" + asset + ".glb"
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != approval.candidate_sha256: return ""
+	if not ResourceLoader.exists(path, "PackedScene"): return ""
+	return path
+
+# Use the imported authored phase only when present.
+static func play_phase(ap: AnimationPlayer, phase: String, speed := 1.0, looping := true) -> float:
+	if ap == null: return 0.0
+	var clip := clip_name(ap.get_animation_list(), phase)
+	if clip.is_empty(): return 0.0
+	var anim := ap.get_animation(clip)
+	anim.loop_mode = Animation.LOOP_LINEAR if looping else Animation.LOOP_NONE
+	if ap.current_animation != clip: ap.play(clip, 0.15, speed)
+	return anim.length / maxf(0.01, speed)
+
+static func cruise_phase(id: String, remaining: float) -> String:
+	if id in ["wildduck", "duck", "goose", "pelican", "seaeagle", "flamingo", "cflamingo"] and remaining > 0.8 and remaining < 2.1: return "glide"
+	return "flap"
 
 ## Read the imported AnimationLibrary without making temporary scene/mesh instances.
 static func scene_flight_clip(scene: PackedScene) -> String:
@@ -31,8 +125,8 @@ static func scene_flight_clip(scene: PackedScene) -> String:
 static func has_live_flight(id: String) -> bool:
 	if not IDS.has(id): return false
 	if _live_clip.has(id): return bool(_live_clip[id])
-	var path := "res://assets/animals/%s.glb" % id
-	var scene: PackedScene = load(path) as PackedScene if ResourceLoader.exists(path, "PackedScene") else null
+	var path := model_path(id)
+	var scene: PackedScene = load(path) as PackedScene if not path.is_empty() else null
 	var ok := not scene_flight_clip(scene).is_empty()
 	_live_clip[id] = ok
 	return ok
