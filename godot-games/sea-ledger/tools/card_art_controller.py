@@ -6,6 +6,7 @@ review storage shards preserve the existing Concepts/native release capacity.
 import argparse
 import base64
 import binascii
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -16,12 +17,14 @@ import time
 import zipfile
 
 from card_art_stage import (GAME,PREFIX,SCHEMA,RECIPE,ID,HEX,COMMIT,encoded,digest,file_sha,inventory,stage,
-                            canonical_paths,MAX_SOURCE,GEN_BUDGET,JOB_LIMIT,JOB_TAIL)
+                            canonical_paths,MAX_SOURCE,GEN_BUDGET,JOB_LIMIT,JOB_TAIL,CONTROL_BUDGET)
 from char_handoff import command, git as handoff_git
 
 ROOT=GAME.parents[1]
 TAG_BASE="sea-ledger-card-review-v1-"
 SHARDS=8
+INVENTORY_BUDGET=900  # Full 4,800+ PR roster; existing job limit unchanged.
+ROOT_PAGE_WORKERS=4
 CAP=900   # below official GitHub 1,000 asset/release hard cap.
 CLAIM_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__claim\.json\Z")
 TURN_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__creature_turn_([1-9][0-9]{0,19})\.json\Z")
@@ -368,13 +371,22 @@ class Controller:
 
     def open_roster(self,deadline,with_files):
         fields="number headRefOid baseRefName"
-        if with_files:fields+=" commits(last:1){nodes{commit{oid tree{oid entries{nameRaw mode oid}}}}}"
-        q=("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
-           "pullRequests(states:OPEN,baseRefName:\"main\",first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
-        seen={};paths=set();roots=set();cursor=None;expected=None
+        def query(fields):
+            return ("query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){"
+                    "pullRequests(states:OPEN,baseRefName:\"main\",first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{"+fields+"}}}}")
+        q=query(fields)
+        seen={};paths=set();roots=set();cursor=None;expected=None;pages=[]
         prefix="file_roster" if with_files else "stable_roster"
         self.inventory_counts[prefix+"_pages"]=0
         self.inventory_counts[prefix+"_seen"]=0
+        def page_ids(nodes):
+            ids=[]
+            for pr in nodes:
+                n=pr.get("number");head=pr.get("headRefOid")
+                if not isinstance(n,int) or not isinstance(head,str) or not COMMIT.fullmatch(head) or pr.get("baseRefName")!="main":
+                    raise ValueError("invalid open PR identity")
+                ids.append((n,head))
+            return ids
         while True:
             c=self.graphql(q,{"owner":self.owner,"name":self.name,"cursor":cursor},deadline)["pullRequests"]
             total,nodes,next_cursor=validate_pr_connection(c,seen,"open PR")
@@ -382,23 +394,36 @@ class Controller:
             self.inventory_counts[prefix+"_expected"]=total
             if expected is None:expected=total
             if total!=expected or next_cursor is not None and next_cursor==cursor:raise ValueError("unstable open PR roster")
-            for pr in nodes:
-                n=pr.get("number");head=pr.get("headRefOid")
-                if not isinstance(n,int) or n in seen or not isinstance(head,str) or not COMMIT.fullmatch(head) or pr.get("baseRefName")!="main":
-                    raise ValueError("invalid open PR identity")
+            identities=page_ids(nodes)
+            for n,head in identities:
+                if n in seen:raise ValueError("invalid open PR identity")
                 seen[n]=head
                 self.inventory_counts[prefix+"_seen"]=len(seen)
-                if with_files:
-                    self.inventory_phase="open_pr_files"
-                    root=self.head_root(pr,head,deadline)
-                    godot=child_tree(root,"godot-games")
-                    if godot is not None:roots.add(godot)
-                    self.inventory_phase="open_pr_files_roster"
+            if with_files:pages.append((cursor,identities,next_cursor))
             if next_cursor is None:break
             cursor=next_cursor
         if len(seen)!=expected:raise ValueError("incomplete open PR roster")
         if with_files:
             self.inventory_phase="open_pr_files"
+            # Resolve only root entries for already enumerated pages in a bounded
+            # parallel read. Each result must match the complete light roster
+            # including page boundary, total and every ordered exact head.
+            heavy=query(fields+" commits(last:1){nodes{commit{oid tree{oid entries{nameRaw mode oid}}}}}")
+            def read_page(page):
+                c=self.graphql(heavy,{"owner":self.owner,"name":self.name,"cursor":page[0]},deadline)["pullRequests"]
+                total,nodes,next_cursor=validate_pr_connection(c,{},"open PR")
+                if total!=expected or next_cursor!=page[2] or page_ids(nodes)!=page[1]:
+                    raise ValueError("open PR roster changed during inventory")
+                return nodes
+            # Bound outstanding requests, and keep tree cache/REST fallback
+            # mutations on the caller thread. Never accept a partial page set.
+            with ThreadPoolExecutor(max_workers=ROOT_PAGE_WORKERS) as pool:
+                for i in range(0,len(pages),ROOT_PAGE_WORKERS):
+                    for nodes in pool.map(read_page,pages[i:i+ROOT_PAGE_WORKERS]):
+                        for pr in nodes:
+                            root=self.head_root(pr,pr["headRefOid"],deadline)
+                            godot=child_tree(root,"godot-games")
+                            if godot is not None:roots.add(godot)
             self.inventory_counts["pr_tree_roots"]=len(roots)
             games=self.descend_trees(roots,"sea-ledger",deadline)
             for folder in CARD_DIRS:
@@ -598,7 +623,7 @@ def cli_entry(argv,draw_command):
         controller=None
         try:
             controller=Controller(a.out)
-            plan,_,_,by_tag,state=controller.refresh(time.monotonic()+120)
+            plan,_,_,by_tag,state=controller.refresh(time.monotonic()+INVENTORY_BUDGET)
             usable=[row for row in plan["pending"] if len(by_tag.get(shard(row["id"]),[]))+3<=CAP]
             lane=choose_lane(original["pending"]=="true",bool(usable),state)
             print("VIBE_DIRECT_CARD_PLAN",json.dumps({"pending":len(usable),"present":len(plan["present"]),
@@ -617,7 +642,7 @@ def cli_entry(argv,draw_command):
         controller=Controller(a.out)
         started=float(os.environ["VIBE_JOB_STARTED_UNIX"])
         hard=time.monotonic()+started+JOB_LIMIT-JOB_TAIL-time.time()
-        deadline=min(hard,time.monotonic()+120)
+        deadline=min(hard,time.monotonic()+INVENTORY_BUDGET)
         if mode=="--card-controller-creature-turn":
             controller.creature_turn(deadline);return
         if mode!="--card-controller-run" or not a.cli or not a.models:raise ValueError("existing card stage arguments missing")
@@ -632,3 +657,4 @@ def cli_entry(argv,draw_command):
         stage(plan,model,a.cli,a.models,a.out,draw_command,reserve=controller.claim,publish=controller.publish)
     except (ValueError,KeyError,TypeError,OSError,subprocess.SubprocessError) as e:
         print("VIBE_CARD_CONTROLLER_HOLD",json.dumps(inventory_diagnostic(e,controller),sort_keys=True),flush=True)
+
