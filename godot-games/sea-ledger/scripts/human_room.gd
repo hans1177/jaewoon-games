@@ -10,6 +10,19 @@ const GOLD := Color(0.86, 0.68, 0.36)
 const GROUPS := {"eye": ["eye_size", "eye_gap", "eye_tilt", "brow"], "nose": ["nose_long", "nose_wide", "nose_tip"], "mouth": ["mouth_wide", "lips", "mouth_corner"]}   # 뼈대를 바꾸는 막대(얼굴 폭·턱·이마)는 뺐다: 겹치면 일그러져서(오너 2026-12-27 17:51)
 const DETAIL := ["eye_size", "eye_gap", "eye_tilt", "brow", "nose_wide", "nose_long", "nose_tip", "mouth_wide", "lips"]
 const DYES := [Color(0.13, 0.19, 0.30), Color(0.34, 0.05, 0.05), Color(0.09, 0.20, 0.13), Color(0.40, 0.27, 0.09), Color(0.27, 0.14, 0.07), Color(0.05, 0.05, 0.055), Color(0.60, 0.55, 0.45), Color(0.23, 0.10, 0.25)]
+# The existing 21 outfits only; grouping is presentation, not inventory or ownership.
+const OUTFIT_GROUPS := {
+	"sea": ["voyager", "sailor", "merchant", "hunter", "pirate", "soldier"],
+	"work": ["cooper", "dockhand", "wife", "fishwife", "farmer"],
+	"regional": ["caftan", "lungi", "kurta", "sari"],
+	"east": ["joseon", "ming", "edo", "joseon_work", "ming_work", "edo_work"]
+}
+const OUTFIT_GROUP_LABELS := {
+	"sea": ["항해·모험", "Sea & adventure", "航海・冒険", "航海·冒险"],
+	"work": ["생활·일꾼", "Daily & work", "生活・職人", "生活·劳作"],
+	"regional": ["지역 복장", "Regional", "地域衣装", "地域服装"],
+	"east": ["동아시아", "East Asia", "東アジア", "东亚"]
+}
 const DYE_ON := [["doublet", "pirate_shirt", "gambeson"], ["jerkin", "jerkin_skirt", "coat", "coat_skirt", "caftan", "caftan_skirt"], ["hose", "wide"], ["sash", "hat_beret", "hat_knit", "hat_bandana", "hat_turban"]]
 var look := {}
 var past: Array = []
@@ -34,6 +47,9 @@ var _group_override := ""
 var _zoom_button: Button
 var list: VBoxContainer
 var scroll: ScrollContainer
+var _outfit_host: VBoxContainer
+var _outfit_group := ""
+var _options_pane: PanelContainer
 var drag_from := {}
 var swing := 0
 var preview_origin := ""
@@ -233,6 +249,7 @@ func _frame() -> void:
 	side.add_theme_constant_override("separation", ceili(_px(3)))
 	left.add_child(side)
 	var right := PanelContainer.new()
+	_options_pane = right
 	right.name = "AppearanceOptionsPane"
 	right.add_theme_stylebox_override("panel", _sbox(0.72, true))
 	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
@@ -260,6 +277,14 @@ func _frame() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", ceili(_px(5)))
 	scroll.add_child(list)
+	# Outfit selection never shares the ScrollContainer or global pager.
+	_outfit_host = VBoxContainer.new()
+	_outfit_host.name = "OutfitGroupedChoices"
+	_outfit_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_outfit_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_outfit_host.add_theme_constant_override("separation", ceili(_px(4)))
+	_outfit_host.hide()
+	option_stack.add_child(_outfit_host)
 	_view_host.offset_left = m if nar else left_width + m * 2
 	_view_host.offset_top = top + m if nar else top
 	_view_host.offset_right = -right_width - m * 2
@@ -388,17 +413,20 @@ func _show() -> void:
 
 func undo() -> void:
 	if past.is_empty(): return
+	_outfit_group = ""
 	later.append(look.duplicate(true))
 	look = past.pop_back()
 	_show()
 
 func redo() -> void:
 	if later.is_empty(): return
+	_outfit_group = ""
 	past.append(look.duplicate(true))
 	look = later.pop_back()
 	_show()
 
 func random() -> void:
+	_outfit_group = ""
 	past.append(look.duplicate(true))
 	later.clear()
 	var sx: String = look.sex
@@ -421,12 +449,22 @@ func random() -> void:
 func _refresh() -> void:
 	_clear_controls(side)
 	_clear_controls(list)
+	_clear_controls(_outfit_host)
 	_refresh_parts()
+	var grouped := tab == "cloth" and _part_active("HR_OUTFIT") and _outfit_groups_complete()
+	scroll.visible = not grouped
+	_outfit_host.visible = grouped
+	# Keep prior preview width on every unrelated subcategory.
+	var margin := _px(5 if nar else 12)
+	var width := _px((352 if nar else 500) if grouped else (320 if nar else 370))
+	_options_pane.offset_left = -width - margin
+	_view_host.offset_right = -width - margin * 2
 	if not nar: side.add_child(_lab(L.t("HR_TITLE"), 20, GOLD))
 	for t in TABS:
 		var tag: String = "HR_T_" + str(t).to_upper()
 		var b := _btn(_short_menu(tag) if nar else L.t(tag), t == tab, func():
 			tab = t
+			_outfit_group = ""
 			zoom_to = 1.0 if t in ["face", "detail", "hair"] else 0.0
 			scroll.scroll_vertical = 0
 			_refresh())
@@ -506,7 +544,8 @@ func _refresh() -> void:
 			_slide("HR_BUILD", "build", "", -1.0, 1.0, float(look.build))
 			_slide("HR_STRONG", "strong", "", 0.0, 1.0, float(look.strong))
 		"cloth":
-			_chips("HR_OUTFIT", "outfit", Human.CLOTH.keys(), "HR_O_")
+			if grouped: _outfit_choices()
+			else: _chips("HR_OUTFIT", "outfit", Human.CLOTH.keys(), "HR_O_")
 			_chips("HR_SHOES", "shoes", ["boots_tall", "boots_fold", "shoes_low", "sandal", "straw", "clogs", "geta"], "HR_S_")
 			for i in DYE_ON.size():
 				var hit: Array = DYE_ON[i].filter(func(n): return Human.CLOTH[look.outfit].has(n) or Human.HATS[look.hat].has(n))
@@ -575,6 +614,73 @@ func _origin_preview() -> void:
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(tip)
 	list.add_child(HSeparator.new())
+
+# Compact screens show meaningful group tabs, not numbered scroll pages.
+# Larger screens show all four groups simultaneously. Every button calls the
+# existing change() path, preserving dyes/reset, history and final save signal.
+func _outfit_groups_complete() -> bool:
+	var seen := {}
+	for group: String in OUTFIT_GROUPS:
+		for id: String in OUTFIT_GROUPS[group]:
+			if seen.has(id) or not Human.CLOTH.has(id): return false
+			seen[id] = true
+	return seen.size() == Human.CLOTH.size()
+
+func _outfit_group_label(group: String) -> String:
+	return String(OUTFIT_GROUP_LABELS[group][maxi(0, ["ko","en","ja","zh_CN"].find(L.lang))])
+
+func _outfit_grid(parent: Container, group: String, columns: int) -> void:
+	var grid := GridContainer.new()
+	grid.name = "OutfitGroup_" + group
+	grid.columns = columns
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", ceili(_px(4)))
+	grid.add_theme_constant_override("v_separation", ceili(_px(3)))
+	parent.add_child(grid)
+	for id: String in OUTFIT_GROUPS[group]:
+		var label := L.t("HR_O_" + id.to_upper())
+		var b := _btn(label, String(look.outfit) == id, func(): change("outfit", id))
+		b.name = "Outfit_" + id
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(b)
+
+func _outfit_choices() -> void:
+	if nar:
+		if not OUTFIT_GROUPS.has(_outfit_group):
+			for group: String in OUTFIT_GROUPS:
+				if String(look.outfit) in OUTFIT_GROUPS[group]: _outfit_group = group
+			if _outfit_group.is_empty(): _outfit_group = "sea"
+		var groups := HBoxContainer.new()
+		groups.name = "OutfitGroupTabs"
+		groups.add_theme_constant_override("separation", ceili(_px(3)))
+		_outfit_host.add_child(groups)
+		for group: String in OUTFIT_GROUPS:
+			var short := {"sea":["항해","Sea","航海","航海"],"work":["생활","Work","生活","生活"],
+				"regional":["지역","Regional","地域","地域"],"east":["동아시아","East Asia","東アジア","东亚"]}
+			var label := String(short[group][maxi(0, ["ko","en","ja","zh_CN"].find(L.lang))])
+			var b := _btn(label, group == _outfit_group, func():
+				_outfit_group = group
+				_refresh())
+			b.name = "OutfitTab_" + group
+			b.tooltip_text = _outfit_group_label(group)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			groups.add_child(b)
+		_outfit_grid(_outfit_host, _outfit_group, 3)
+	else:
+		var board := GridContainer.new()
+		board.name = "AllOutfitGroups"
+		board.columns = 2
+		board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		board.add_theme_constant_override("h_separation", ceili(_px(12)))
+		board.add_theme_constant_override("v_separation", ceili(_px(8)))
+		_outfit_host.add_child(board)
+		for group: String in OUTFIT_GROUPS:
+			var box := VBoxContainer.new()
+			box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			box.add_theme_constant_override("separation", ceili(_px(3)))
+			board.add_child(box)
+			box.add_child(_lab(_outfit_group_label(group), 16, GOLD))
+			_outfit_grid(box, group, 2)
 
 func _flow(title: String) -> HFlowContainer:
 	var title_label := _lab(L.t(title), 13 if nar else 16, GOLD)
