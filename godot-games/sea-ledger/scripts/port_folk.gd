@@ -2,6 +2,7 @@ extends Node3D
 ## 부두 주민: 그 고장 사람들이 비질·망치질·톱질·밧줄·낚시·짐 나르기·수다를 한다. 보이기만 하고 돈·저장·의뢰는 건드리지 않는다.
 ## 멀면 만들지도 움직이지도 않는다. 한 화면 틀에 한 명씩 만들어 끊기지 않게 한다.
 const Human = preload("res://scripts/human.gd")
+const GaitSync = preload("res://scripts/locomotion_sync.gd")
 ## 고장마다 다른 차림. [옷, 쓸 것들, 신발]. dye = 그 고장에서 흔한 물감빛, jobs = 하는 일에 따른 옷
 const WEAR := {
 	"portugal": {"m": [["sailor", ["barret", "", "knit"], "bare"], ["pirate", ["barret", "bandana"], "sandal"], ["dockhand", ["knit", "barret"], "shoes_low"]], "f": [["fishwife", ["veil", "coif"], "bare"], ["wife", ["veil"], "shoes_low"]], "rich_m": [["voyager", ["beret"], "boots_tall"], ["merchant", ["beret"], "shoes_low"]], "guard": ["soldier", ["wide"], "boots_tall"], "jobs": {"hammer": ["cooper", ["barret", ""], "shoes_low"], "saw": ["cooper", ["knit", ""], "shoes_low"]}, "beard": ["full", "mous", "goat", "", "mous"], "dye": ["#7a3b22", "#2f4a63", "#8a6a34", "#5b2420", "#6d6a5a"]},
@@ -521,10 +522,11 @@ func _go(f: Dictionary, d: float, top := 1.25) -> bool:   # 부드럽게 출발�
 		var next_gap: float = next.distance_to(o.m.position)
 		if next_gap < 0.82 and next_gap < gap:
 			f.v = 0.0
-			m.move(0.0)
+			GaitSync.travel(m, Vector3.ZERO, d, 0.0)
 			return false
+	var from: Vector3 = m.position
 	m.position = next
-	m.move(f.v)
+	GaitSync.travel(m, m.position - from, d, f.v)
 	return false
 
 
