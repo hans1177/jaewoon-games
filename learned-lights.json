@@ -664,7 +664,7 @@
   "meanLastRun": 61.8
  },
  "ENVIRONMENT": {
-  "runs": 558,
+  "runs": 559,
   "top": [
    {
     "score": 86.4,
@@ -763,6 +763,38 @@
     }
    },
    {
+    "score": 85.9,
+    "params": {
+     "elevation": 8,
+     "azimuth": 8,
+     "kelvin": 2800,
+     "sun_strength": 5,
+     "softness": 4.09,
+     "ambient_kelvin": 7494.89,
+     "ambient_strength": 0.15
+    },
+    "roblox": {
+     "ClockTime": 6.5,
+     "Brightness": 4,
+     "ColorShift_Top": [
+      255,
+      170,
+      95
+     ],
+     "Ambient": [
+      35,
+      35,
+      38
+     ],
+     "OutdoorAmbient": [
+      40,
+      41,
+      44
+     ],
+     "ShadowSoftness": 0.34
+    }
+   },
+   {
     "score": 85.7,
     "params": {
      "elevation": 8,
@@ -793,40 +825,8 @@
      ],
      "ShadowSoftness": 0.35
     }
-   },
-   {
-    "score": 85.3,
-    "params": {
-     "elevation": 13,
-     "azimuth": 349,
-     "kelvin": 4666.59,
-     "sun_strength": 5,
-     "softness": 4.87,
-     "ambient_kelvin": 6232.32,
-     "ambient_strength": 0.15
-    },
-    "roblox": {
-     "ClockTime": 17.1,
-     "Brightness": 4,
-     "ColorShift_Top": [
-      255,
-      221,
-      194
-     ],
-     "Ambient": [
-      38,
-      37,
-      36
-     ],
-     "OutdoorAmbient": [
-      44,
-      43,
-      42
-     ],
-     "ShadowSoftness": 0.41
-    }
    }
   ],
-  "meanLastRun": 60.5
+  "meanLastRun": 69.8
  }
 }
