@@ -21,125 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_025d752e083ad03438fbf2d1",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "VIBE_GENERATED_CODING",
-      "task": {
-        "taskId": "merged-pr-9983",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "747377b37ebe810dca74a88e88c857251087fc0b",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 9983,
-        "baseBranch": "main",
-        "headBranch": "vibe2/candidate/party-rpg-grim-story-20261025",
-        "baseSha": "747377b37ebe810dca74a88e88c857251087fc0b",
-        "headSha": "f15aff7fcb274705f382f25f37d93732999a2537",
-        "mergeCommitSha": "71a752b337f98060e46c2bae8c9785813d9844c1",
-        "mergedAt": "2026-10-24T16:23:50Z",
-        "authorLogin": "hans1177",
-        "titleHash": "1f52bf8799ea96f7e3a5efaad369246de6fad234fbfc10c522827efd13a0a87c",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "vibe2/candidate/party-rpg-grim-story-20261025",
-        "candidateSha": "f15aff7fcb274705f382f25f37d93732999a2537"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 118,
-        "deletedLineCount": 23,
-        "changedFiles": [
-          "web-games/party-rpg/DEVELOPMENT_WORKLIST.md",
-          "web-games/party-rpg/index.html",
-          "web-games/party-rpg/view.mjs"
-        ],
-        "codingRelevantFiles": [
-          "web-games/party-rpg/index.html",
-          "web-games/party-rpg/view.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:9983",
-        "merge-commit:71a752b337f98060e46c2bae8c9785813d9844c1",
-        "base-main:747377b37ebe810dca74a88e88c857251087fc0b"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_11f6202007f91972f718f4df",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709407,6 +709288,133 @@
         "pull-request:23410",
         "merge-commit:ecbf39dab3e00dca60c7d306271acc452fad7718",
         "base-main:84141df5278abe6cf6fef589f7346d6eee02b124"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_991fb0477f3a48f164a12c61",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23412",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ecbf39dab3e00dca60c7d306271acc452fad7718",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23412,
+        "baseBranch": "main",
+        "headBranch": "dot/sea-album-marine-five-1231",
+        "baseSha": "ecbf39dab3e00dca60c7d306271acc452fad7718",
+        "headSha": "75c5bb02acc10140877f22038ad5b4e6035e533c",
+        "mergeCommitSha": "b16df95e661d51b678f4ab5095e698edb6d17c80",
+        "mergedAt": "2026-12-31T09:57:19Z",
+        "authorLogin": "hans1177",
+        "titleHash": "bc9864f5ab110f02dd3c6a2fdb3bcd1b6bb142bf73d0956607b0c0f940f74d63",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/sea-album-marine-five-1231",
+        "candidateSha": "75c5bb02acc10140877f22038ad5b4e6035e533c"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 1,
+        "addedLineCount": 21,
+        "deletedLineCount": 21,
+        "changedFiles": [
+          "godot-games/sea-ledger/assets/animals/am_manowar_jelly_original.glb",
+          "godot-games/sea-ledger/assets/animals/zoo_crab_hermit_original.glb",
+          "godot-games/sea-ledger/assets/animals/zoo_cuttlefish_original.glb",
+          "godot-games/sea-ledger/assets/animals/zoo_nautilus_original.glb",
+          "godot-games/sea-ledger/assets/animals/zoo_squid_giant_original.glb",
+          "godot-games/sea-ledger/assets/vibe_review/am_manowar_jelly_review.glb",
+          "godot-games/sea-ledger/assets/vibe_review/zoo_crab_hermit_review.glb",
+          "godot-games/sea-ledger/assets/vibe_review/zoo_cuttlefish_review.glb",
+          "godot-games/sea-ledger/assets/vibe_review/zoo_nautilus_review.glb",
+          "godot-games/sea-ledger/assets/vibe_review/zoo_squid_giant_review.glb",
+          "godot-games/sea-ledger/data/native_knowledge_models.json",
+          "godot-games/sea-ledger/scripts/model_view.gd"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/sea-ledger/data/native_knowledge_models.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23412",
+        "merge-commit:b16df95e661d51b678f4ab5095e698edb6d17c80",
+        "base-main:ecbf39dab3e00dca60c7d306271acc452fad7718"
       ],
       "capabilityDomains": [],
       "safety": {
