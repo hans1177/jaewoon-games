@@ -58,6 +58,9 @@ GROUP = {'pac_great_barrier_fish','zoo_whale','zoo_lagoon_birds','pac_moa_bones'
 BIRDS = set('turkey duck wildduck pheasant pigeon guineafowl goose quail peafowl macaw toucan ostrich seaeagle flamingo pelican cflamingo'.split())
 OUTSIDE = set()
 VIEWS = ['side','front','dorsal']
+# Existing fusiform_stage.paths() consumes a preserved side plus corrected
+# dorsal/front source, never a newly drawn generic three-view sheet.
+FUSIFORM_DUAL_SOURCE={'barracuda','flying_fish','swordfish'}
 LAND_VIEWS=['side','front','rear']
 ID = re.compile(r'^[a-z0-9_]+$')
 SHA = re.compile(r'^[0-9a-f]{40}$')
@@ -87,7 +90,9 @@ def bird_review_key(root, species):
     # Only explicit installed known-family profile catalogs, not raw receipts.
     found=[]
     for rel,schema in (('tools/birds/raptor_family_profiles.json','sea-ledger-raptor-family-profile-v1'),
-                       ('tools/birds/ratite_family_profiles.json','sea-ledger-ratite-family-profile-v1')):
+                       ('tools/birds/ratite_family_profiles.json','sea-ledger-ratite-family-profile-v1'),
+                       ('tools/birds/hummingbird_family_profiles.json','sea-ledger-hummingbird-family-profile-v1'),
+                       ('tools/birds/peafowl_family_profiles.json','sea-ledger-peafowl-closed-train-profile-v1')):
         p=Path(root)/rel
         if p.is_file() and not p.is_symlink():
             try:
@@ -322,6 +327,8 @@ def build(root, pending=None, *, listed_paths=None):
         folder='beasts' if land else ('birds' if bird else 'fish')
         expected_views=LAND_VIEWS if cat in ('land_mammal','land_domestic') else VIEWS
         path=f'tools/{folder}/references/{sp}_reference.png'
+        dual=cat=='fish' and sp in FUSIFORM_DUAL_SOURCE
+        if dual:path=f'tools/fish/references/{sp}_dorsal_front_corrected_v1.png'
         legacy_sheet=f'tools/beasts/ref/{sp}.png' if land else ''
         side=f'tools/{folder}/ref/{sp}_side.png' if land else f'tools/{folder}/ref/{sp}.png'
         actual_source=path
@@ -345,7 +352,17 @@ def build(root, pending=None, *, listed_paths=None):
             if not exists(glb) and exists(registered_path):glb=registered_path
         else: glb=f'assets/animals/zoo_{sp}_original.glb'
         model=exists(glb)
-        if exists(path):
+        if dual:
+            # The adapter pins all three exact blobs (side, correction and
+            # correction receipt). Presence is not semantic or source proof.
+            # If any component is absent recover the retained source; never
+            # order an incompatible generic replacement or duplicate draw.
+            expected_receipt=path.replace('.png','_receipt.json')
+            if exists(path) and exists(side) and exists(expected_receipt):
+                state='DUAL_SOURCE_PAIR_PRESENT_HOLD'
+            else:
+                state='HOLD_RECOVER_EXISTING_REFERENCE'
+        elif exists(path):
             state='SOURCE_PRESENT_HOLD'
             if exists(receipt):
                 state='SOURCE_RECEIPT_PRESENT_UNVERIFIED'
