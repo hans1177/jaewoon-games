@@ -34,9 +34,7 @@ var soak := 0.0
 var charge := 0.0
 var miss := 0
 var ended := false
-var haul_result: PanelContainer
-var haul_shield: ColorRect
-var haul_final := false
+var notice_until := 0.0
 var board: Control
 var zones: Array[Button] = []
 var status: Label
@@ -126,7 +124,7 @@ func _label(text: String, fs: int) -> Label:
 	return l
 
 func _select(i: int) -> void:
-	if ended or is_instance_valid(haul_result) or deployed >= 0 or i < 0 or i >= slots.size() or slots[i] < 0: return
+	if ended or deployed >= 0 or i < 0 or i >= slots.size() or slots[i] < 0: return
 	selected = i
 	_update()
 
@@ -139,7 +137,7 @@ func _near_fish(i: int) -> float:
 	return absf(sin(elapsed * 0.68 + float(i) * 1.7))
 
 func _act() -> void:
-	if ended or is_instance_valid(haul_result): return
+	if ended: return
 	if deployed < 0:
 		if selected >= slots.size() or slots[selected] < 0: return
 		deployed = selected
@@ -148,14 +146,10 @@ func _act() -> void:
 	else:
 		if soak < float(GameState.Life.data().fish.min): return
 		var i := slots[deployed]
-		var recovered_kind := str(run.kinds[i % run.kinds.size()])
-		var recovered_count := 0
-		var recovery := "miss"
-		if charge >= 1.35:
+		var caught := charge >= 1.35
+		if caught:
 			var q := 1.0 if charge >= 2.4 else 0.5
 			hauls.append({"i": i, "q": q})
-			recovery = "full" if q == 1.0 else "partial"
-			recovered_count = maxi(1, int(floor(int(run.schools[i])*q+0.5)))
 			var next := -1
 			for j in run.schools.size():
 				if slots.has(j) or hauls.any(func(h): return int(h.i) == j): continue
@@ -169,11 +163,15 @@ func _act() -> void:
 		if slots[selected] < 0:
 			for j in slots.size():
 				if slots[j] >= 0: selected = j; break
-		_show_haul(recovery, recovered_kind, recovered_count)
+		if hauls.size() >= run.schools.size() or elapsed >= duration:
+			_finish()
+			return
+		notice_until = elapsed + 1.1
+		status.text = L.t("FV_NET_SUCCESS" if caught else "FV_NET_FAIL")
 	_update()
 
 func _process(d: float) -> void:
-	if ended or is_instance_valid(haul_result) or not is_instance_valid(board): return
+	if ended or not is_instance_valid(board): return
 	elapsed = minf(duration, elapsed + maxf(0.0, d))
 	if deployed >= 0:
 		soak += d
@@ -196,12 +194,13 @@ func _update() -> void:
 		var id := slots[i]
 		var b := zones[i]
 		b.text = word("zone") + " %d · " % (i + 1) + (Feedback.species(str(run.kinds[id % run.kinds.size()])) if id >= 0 else word("used"))
-		b.disabled = ended or is_instance_valid(haul_result) or deployed >= 0 or id < 0
+		b.disabled = ended or deployed >= 0 or id < 0
 		b.modulate = Color("ffe5a0") if i == selected else Color.WHITE
 	action.text = word("retrieve") if deployed >= 0 else word("deploy")
-	action.disabled = ended or is_instance_valid(haul_result) or (deployed >= 0 and soak < float(GameState.Life.data().fish.min)) or (deployed < 0 and (selected >= slots.size() or slots[selected] < 0))
+	action.disabled = ended or (deployed >= 0 and soak < float(GameState.Life.data().fish.min)) or (deployed < 0 and (selected >= slots.size() or slots[selected] < 0))
 	meter.value = charge
-	status.text = word("intro") if deployed < 0 else (word("full") if charge >= 2.4 and not action.disabled else (word("partial") if charge >= 1.35 and not action.disabled else word("wait")))
+	if deployed >= 0 or elapsed >= notice_until:
+		status.text = word("intro") if deployed < 0 else (word("full") if charge >= 2.4 and not action.disabled else (word("partial") if charge >= 1.35 and not action.disabled else word("wait")))
 	board.queue_redraw()
 
 func _paint() -> void:
@@ -243,39 +242,11 @@ func _result_model(kind: String) -> Node3D:
 	helper.free()
 	return n
 
-func _show_haul(recovery: String, kind: String, count_: int) -> void:
-	haul_final = hauls.size() >= run.schools.size() or elapsed >= duration
-	haul_shield = ColorRect.new()
-	haul_shield.color = Color(0.02, 0.035, 0.05, 0.55)
-	haul_shield.mouse_filter = MOUSE_FILTER_STOP
-	haul_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(haul_shield)
-	haul_result = Feedback.new()
-	add_child(haul_result)
-	var reason := "FV_TRAP_PARTIAL" if recovery == "partial" else ""
-	haul_result.present(recovery, kind, count_, reason, bool(run.get("lesson", false)), size, false, haul_final, "trap")
-	haul_result.continued.connect(func(): _ack_haul(false))
-	haul_result.finish_requested.connect(func(): _ack_haul(true))
-
-func _ack_haul(finish_now: bool) -> void:
-	if not is_instance_valid(haul_result): return
-	var final := haul_final or finish_now
-	haul_result.hide()
-	haul_result.queue_free()
-	haul_result = null
-	haul_shield.hide()
-	haul_shield.queue_free()
-	haul_shield = null
-	haul_final = false
-	if final: _finish()
-	else: _update()
-
 func go_back() -> void:
-	if is_instance_valid(haul_result): _ack_haul(false)
-	elif not ended: _finish()
+	if not ended: _finish()
 
 func _finish() -> void:
-	if ended or is_instance_valid(haul_result): return
+	if ended: return
 	ended = true
 	var unfinished := deployed >= 0
 	deployed = -1
