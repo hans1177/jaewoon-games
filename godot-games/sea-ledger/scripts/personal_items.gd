@@ -244,6 +244,13 @@ func _current_portrait(id: String) -> Texture2D:
 			return router.active_portrait_or(tex)
 	return tex
 
+func _left_label(state: Dictionary) -> String:
+	var item := str(state.get("offhand", ""))
+	if not bool(state.get("offhand_configured", false)): return L.t("EQ_OFFHAND_LEGACY")
+	if item == "": return _cw("empty")
+	return Equipment.weapon_name(item) + (" · " + L.t("EQ_OFFHAND_STOWED") if Equipment.battle_offhand(str(state.primary)) == "" else "")
+
+
 func _refresh_character(id: String, state: Dictionary) -> void:
 	for key in char_nav:
 		UISkin.menu_button_skin(char_nav[key], "ink" if key == tab else "paper", 3, 3)
@@ -268,6 +275,7 @@ func _refresh_character(id: String, state: Dictionary) -> void:
 		for slot in ["primary", "reserve"]:
 			var w := str(state.get(slot, ""))
 			_slot(L.t("EQ_SLOT_PRIMARY" if slot == "primary" else "EQ_SLOT_RESERVE"), Equipment.weapon_name(w) if w != "" else _cw("empty"), "swords", "weapon", null, "slot:" + slot)
+		_slot(L.t("EQ_SLOT_OFFHAND"), _left_label(state), "swords", "weapon", null, "slot:offhand")
 		for i in Equipment.SLOTS:
 			var g := str(state.gear_equipped[i]) if i < state.gear_equipped.size() else ""
 			_slot(_cw("gear") + " " + str(i + 1), Equipment.gear_name(g) if g != "" else _cw("empty"), "gem", "gear", _gear_icon(Equipment.gear_def(g)) if g != "" else null, "gear:" + g if g != "" else "")
@@ -583,6 +591,10 @@ func _equipment_panel(id: String) -> void:
 					var c := _card(L.t("EQ_SLOT_PRIMARY" if slot=="primary" else "EQ_SLOT_RESERVE") + " · " + Equipment.weapon_name(w), "", UISkin.icon("swords"))
 					c.get_parent().set_meta("char_focus", "slot:" + slot)
 					if w != "": _action(c, "EQ_UNEQUIP", func(): return Equipment.unequip_weapon(slot), ["EQ_LAST_WEAPON",{}] if slot=="primary" and state.reserve=="" else [], {}, "paper")
+				var left := _card(L.t("EQ_SLOT_OFFHAND") + " · " + _left_label(state), L.t("EQ_OFFHAND_NOTE"), UISkin.icon("swords"))
+				left.get_parent().set_meta("char_focus", "slot:offhand")
+				if str(state.get("offhand", "")) != "" or not bool(state.get("offhand_configured", false)):
+					_action(left, "EQ_OFFHAND_EMPTY", func(): return Equipment.unequip_weapon("offhand"), [], {}, "paper")
 			else:
 				var w := str(state.crew.get(id, ""))
 				var c := _card(L.t("EQ_SLOT_CREW") + " · " + Equipment.weapon_name(w), L.t("EQ_ROLE_KIT"), UISkin.icon("swords"))
@@ -593,9 +605,12 @@ func _equipment_panel(id: String) -> void:
 				var slot := Equipment.assigned(w)
 				var c := _card(Equipment.weapon_name(w) + " · " + L.t("EQ_EQUIPPED" if slot != "" else "EQ_OWNED"), "", UISkin.icon("swords"))
 				if id == "":
-					_action(c, "EQ_EQUIP_MAIN", func(): return Equipment.equip_weapon(w,"primary"), Equipment.weapon_equip_block(w,"primary"))
-					_action(c, "EQ_EQUIP_RESERVE", func(): return Equipment.equip_weapon(w,"reserve"), Equipment.weapon_equip_block(w,"reserve"))
-				else:
+					if w != "shield":
+						_action(c, "EQ_EQUIP_MAIN", func(): return Equipment.equip_weapon(w,"primary"), Equipment.weapon_equip_block(w,"primary"))
+						_action(c, "EQ_EQUIP_RESERVE", func(): return Equipment.equip_weapon(w,"reserve"), Equipment.weapon_equip_block(w,"reserve"))
+					if Equipment.offhand_item(w):
+						_action(c, "EQ_EQUIP_OFFHAND", func(): return Equipment.equip_weapon(w,"offhand"), Equipment.weapon_equip_block(w,"offhand"))
+				elif w != "shield":
 					_action(c, "EQ_EQUIP", func(): return Equipment.equip_weapon(w,id), Equipment.weapon_equip_block(w,id))
 		"shop_gear":
 			if not _dock(): body.add_child(_label(L.t("EQ_DOCK"), 16 if sm else 20))
