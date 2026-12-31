@@ -32,7 +32,7 @@ CLOSED_LOOP_SUPPORTED={"lobster","manta"}
 FUSIFORM_SUPPORTED={"barracuda","swordfish","flying_fish"}
 # Trusted existing maker modules only; each module's exact committed SUPPORTED
 # profile registry determines species. Source receipts never choose a module.
-TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage","tern_seabird_stage","psittacine_family_stage")
+TRUSTED_BIRD_MAKERS=("compact_galliform_stage","waterfowl_family_stage","wading_family_stage","raptor_family_stage","seabird_family_stage","ratite_family_stage","crane_wading_stage","eider_family_stage","penguin_family_stage","peafowl_family_stage","tern_seabird_stage","psittacine_family_stage","hummingbird_family_stage")
 def installed_bird_profiles():
     routes={}
     for module in TRUSTED_BIRD_MAKERS:
@@ -422,9 +422,9 @@ def candidate_records(stage,receipt):
             if (m.get("schema")!="sea-ledger-"+profile+"-source-stage-v1" or proof.get("schema")!="sea-ledger-"+profile+"-static-import-proof-v1" or native.digest(q)!=receipt["static_import_proof_sha256"]
                 or any(proof.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted(x["lod"] for x in proof["rows"])!=["mobile","pc"]):raise ValueError("exact static goods stage proof mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
-        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source","tern_seabird_source","psittacine_source"):
+        if receipt.get("recipe_family") in ("compact_galliform","waterfowl_source","wading_source","raptor_source","seabird_source","ratite_source","crane_wading_source","tern_seabird_source","psittacine_source","hummingbird_source"):
             data=native.read_json(p)
-            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1","tern_seabird_source":"sea-ledger-tern-seabird-stage-v1","psittacine_source":"sea-ledger-psittacine-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
+            if (receipt.get("status")!="REVIEW_HOLD" or data.get("schema")!={"compact_galliform":"sea-ledger-compact-galliform-stage-v1","waterfowl_source":"sea-ledger-waterfowl-stage-v1","wading_source":"sea-ledger-wading-stage-v1","raptor_source":"sea-ledger-raptor-stage-v1","seabird_source":"sea-ledger-seabird-stage-v1","ratite_source":"sea-ledger-ratite-stage-v1","crane_wading_source":"sea-ledger-crane-wading-stage-v1","tern_seabird_source":"sea-ledger-tern-seabird-stage-v1","psittacine_source":"sea-ledger-psittacine-stage-v1","hummingbird_source":"sea-ledger-hummingbird-stage-v1"}[receipt["recipe_family"]] or data.get("source_sha256")!=receipt.get("reference_sha256") or any(data.get(k) is not False for k in ("visual_approval","native_render_verified","production_activation")) or sorted((r["lod"],r["sha256"]) for r in data["rows"])!=sorted((r["lod"],r["sha256"]) for r in receipt["outputs"])):raise ValueError("compact manifest identity mismatch")
             out.append((receipt["stage_manifest"],receipt["stage_manifest_sha256"]))
             if receipt["recipe_family"]=="waterfowl_source":
                 source=data["producer_input"]
