@@ -64,9 +64,11 @@ const START_WORDS := {
 	"captain": ["선장 설정", "Captain setup", "船長設定", "船长设置"],
 	"interest": ["관심 학문", "Field of interest", "関心のある学問", "感兴趣的学科"],
 	"interest_none": ["선택 안 함", "None selected", "選択なし", "未选择"],
-	"art": ["지역 참고 원화", "Regional illustration", "地域参考イラスト", "地区参考原画"],
-	"art_missing": ["참고 원화 미등록", "Illustration unavailable", "参考画像なし", "参考原画未注册"],
-	"portrait": ["기본 얼굴 선택", "Choose portrait", "肖像を選択", "选择头像"],
+	"art": ["항구 원화", "Port illustration", "港の原画", "港口原画"],
+	"regional_art": ["지역 참고 원화", "Regional illustration", "地域参考イラスト", "地区参考原画"],
+	"art_missing": ["항구 원화 미등록", "Port art unavailable", "港の原画なし", "港口原画未注册"],
+	"portrait": ["초상화 선택", "Portrait", "肖像を選択", "选择头像"],
+	"portrait_selected": ["선택됨", "Selected", "選択中", "已选择"],
 	"name_confirm": ["이름 확인", "Confirm name", "名前を確定", "确认姓名"],
 	"name_customize": ["이름을 확인하고 외형을 꾸밉니다.", "Confirm your name and customize your look.", "名前を確定して外見を設定します。", "确认姓名后设置外观。"],
 	"art_details": ["참고 원화 · 항구 정보", "Illustration · port details", "参考画像・港の情報", "参考原画·港口详情"],
@@ -78,23 +80,17 @@ func _start_word(key: String) -> String:
 func _px(n: float) -> float: return n * _start_scale
 func _fs(n: int) -> int: return ceili(n * _start_scale)
 
-# Existing illustrated landmarks and regional scenery only, not invented
-# 1517 city photographs. The actual card title is shown in the scenic preview.
-const START_ART := {
-	"portugal": "site_belem_tower",
-	"spain": "site_alhambra",
-	"england": "geo_white_cliffs",
-	"france": "site_rouen_cathedral",
-	"netherlands": "arch_canal_house",
-	"denmark": "site_copenhagen_castle",
-	"sweden": "geo_skerries",
-	"venice": "arch_arsenal",
-	"ottoman": "site_hagia_sophia",
-	"malabar": "site_cochin_nets",
+# Exact city art comes first. Existing non-East-Asia regional references remain
+# explicitly labeled as regional; never substitute a card for the three actual
+# East Asian ports. An absent source has a clearly labeled flag/icon.
+const START_ART_DIR := "res://assets/ui/start_ports/"
+const REGIONAL_ART := {
+	"portugal": "site_belem_tower", "spain": "site_alhambra",
+	"england": "geo_white_cliffs", "france": "site_rouen_cathedral",
+	"netherlands": "arch_canal_house", "denmark": "site_copenhagen_castle",
+	"sweden": "geo_skerries", "venice": "arch_arsenal",
+	"ottoman": "site_hagia_sophia", "malabar": "site_cochin_nets",
 	"swahili": "site_zanzibar_stone",
-	"china": "geo_south_china_sea",
-	"korea": "bot_busan_paddy_specimen",
-	"japan": "site_himeji",
 }
 # Five simple code-native category pictograms, not raster port imagery.
 const REGION_PICTOGRAM := {
@@ -105,14 +101,22 @@ const REGION_PICTOGRAM := {
 	"east_asia": '<path d="M4 18h40l-5 5H9zM11 22h26v9H11zM3 30h42l-6 5H9zM12 35h24v9H12zM11 17l13-10 13 10zM21 7l3-4 3 4z"/><path fill="#f0dca4" d="M21 35h6v9h-6zm-5-11h4v6h-4zm12 0h4v6h-4z"/>'
 }
 
+func _exact_start_art(nid: String) -> Texture2D:
+	var pid := GameState.start_port(nid)
+	var path := START_ART_DIR + pid + ".webp"
+	return UISkin.keep(path) if pid != "" and ResourceLoader.exists(path, "Texture2D") else null
+
 func _start_art(nid: String) -> Texture2D:
-	var id := str(START_ART.get(nid, ""))
+	var exact := _exact_start_art(nid)
+	if exact != null: return exact
+	var id := str(REGIONAL_ART.get(nid, ""))
 	var path := "res://assets/cards/%s.webp" % id
 	return UISkin.keep(path) if id != "" and ResourceLoader.exists(path, "Texture2D") else null
 
 func _art_title(nid: String) -> String:
-	var id := str(START_ART.get(nid, ""))
-	return _start_word("art") + " · " + GameState.card_name(id) if id != "" and _start_art(nid) != null else _start_word("art_missing")
+	if _exact_start_art(nid) != null: return _start_word("art") + " · " + GameState.port_name(GameState.start_port(nid))
+	var id := str(REGIONAL_ART.get(nid, ""))
+	return _start_word("regional_art") + " · " + GameState.card_name(id) if id != "" and _start_art(nid) != null else _start_word("art_missing")
 
 func _flag(nid: String) -> Texture2D:
 	var path := "res://assets/ui/flags/%s.png" % nid
@@ -258,14 +262,25 @@ func _add_port_group(parent: Container, spec: Array) -> void:
 		var art := TextureRect.new()
 		art.name = "PortArt"
 		art.texture = _start_art(nid)
+		var art_missing := art.texture == null
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		if art.texture == null:
+		if art_missing:
 			art.texture = _flag(nid)
+			if art.texture == null: art.texture = UISkin.icon("port")
 			art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(art)
+		if art_missing:
+			var missing := _t(_start_word("art_missing"), _fs(10 if _start_narrow else 12), UISkin.MENU_INK)
+			missing.name = "PortArtUnavailable"
+			missing.autowrap_mode = TextServer.AUTOWRAP_OFF
+			missing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			missing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			missing.clip_text = true
+			missing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			content.add_child(missing)
 		var word := _t(port, _fs(14 if _start_narrow else 21), UISkin.MENU_INK, true)
 		word.name = "PortName"
 		word.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -320,6 +335,8 @@ func _port_skin(button: Button, selected: bool) -> void:
 		button.add_theme_stylebox_override(state, base)
 	var label := button.find_child("PortName", true, false) as Label
 	label.add_theme_color_override("font_color", UISkin.MENU_IVORY if selected else UISkin.MENU_INK)
+	var unavailable := button.find_child("PortArtUnavailable", true, false) as Label
+	if is_instance_valid(unavailable): unavailable.add_theme_color_override("font_color", UISkin.MENU_IVORY if selected else UISkin.MENU_INK)
 	button.get_node("Chosen").visible = selected
 
 func _t(s: String, n: int, c := Color(0.24, 0.14, 0.06), head := false) -> Label:
@@ -374,12 +391,16 @@ func _select(nid: String) -> void:
 	info.add_child(edit_row)
 	face_button = Button.new()
 	face_button.name = "StartingPortrait"
-	face_button.custom_minimum_size = Vector2(_px(44), _px(44))
+	face_button.custom_minimum_size = Vector2(_px(132 if nar else 180), _px(60 if nar else 76))
+	face_button.text = _start_word("portrait")
 	face_button.tooltip_text = _start_word("portrait")
+	face_button.clip_text = true
+	face_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	face_button.expand_icon = true
-	face_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	face_button.add_theme_constant_override("icon_max_width", ceili(_px(34)))
-	UISkin.menu_button_skin(face_button, "paper", ceili(_px(3)), ceili(_px(3)))
+	face_button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	face_button.add_theme_font_size_override("font_size", _fs(12 if nar else 16))
+	face_button.add_theme_constant_override("icon_max_width", ceili(_px(55 if nar else 70)))
+	UISkin.menu_button_skin(face_button, "gold", ceili(_px(3)), ceili(_px(3)))
 	face_button.pressed.connect(_show_portrait_picker)
 	edit_row.add_child(face_button)
 	_refresh_face_button()
@@ -439,6 +460,7 @@ func _add_scenic_preview(nid: String, nar: bool) -> void:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	if art.texture == null:
 		art.texture = _flag(nid)
+		if art.texture == null: art.texture = UISkin.icon("port")
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.offset_left = _px(3)
@@ -468,11 +490,26 @@ func _add_scenic_preview(nid: String, nar: bool) -> void:
 	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.add_child(cap)
 
+## Display-only framing of the existing authored portraits, never new artwork.
+## Keep the face/eyes and headwear in the upper crop; Japan source heads sit lower.
+func _portrait_crop(tex: Texture2D, nid: String) -> Texture2D:
+	if tex == null: return null
+	var dims := tex.get_size()
+	if dims.x < 128 or dims.y < 128: return tex
+	var w := dims.x * 0.68
+	var h := dims.y * 0.58
+	var y := dims.y * (0.18 if nid == "japan" else (0.07 if nid == "korea" else 0.0 if nid == "china" else 0.06))
+	var a := AtlasTexture.new()
+	a.atlas = tex
+	a.region = Rect2((dims.x - w) * 0.5, clampf(y, 0.0, dims.y - h), w, h)
+	a.filter_clip = true
+	return a
+
 func _refresh_face_button() -> void:
 	if not is_instance_valid(face_button): return
 	var faces: Array = Faces.heroes(pick)
-	face_button.icon = Faces._tex(str(faces[clampi(face_i, 0, faces.size()-1)])) if not faces.is_empty() else null
-	if face_button.icon == null: face_button.icon = UISkin.icon("crew")
+	var source: Texture2D = Faces._tex(str(faces[clampi(face_i, 0, faces.size()-1)])) if not faces.is_empty() else null
+	face_button.icon = _portrait_crop(source, pick) if source != null else UISkin.icon("crew")
 
 func _show_portrait_picker() -> void:
 	if is_instance_valid(get_node_or_null("StartPortraitPicker")): return
@@ -504,7 +541,7 @@ func _show_portrait_picker() -> void:
 	for i in faces.size():
 		var fb := TextureButton.new()
 		fb.name = "StartingFace_" + str(i)
-		fb.texture_normal = Faces._tex(str(faces[i]))
+		fb.texture_normal = _portrait_crop(Faces._tex(str(faces[i])), pick)
 		if fb.texture_normal == null: fb.texture_normal = UISkin.icon("crew")
 		fb.ignore_texture_size = true
 		fb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -516,6 +553,16 @@ func _show_portrait_picker() -> void:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		fb.add_child(frame)
+		var selected_badge := _t(_start_word("portrait_selected"), _fs(12 if _start_narrow else 15), UISkin.MENU_IVORY, true)
+		selected_badge.name = "PortraitSelectedBadge"
+		selected_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		selected_badge.add_theme_color_override("font_outline_color", UISkin.MENU_NAVY)
+		selected_badge.add_theme_constant_override("outline_size", ceili(_px(5)))
+		selected_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		selected_badge.offset_top = -_px(22)
+		selected_badge.offset_bottom = -_px(2)
+		selected_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fb.add_child(selected_badge)
 		_portrait_skin(fb, i == face_i)
 		fb.pressed.connect(func():
 			face_i = i
@@ -529,7 +576,8 @@ func _show_portrait_picker() -> void:
 
 # A readable brass/ink portrait border instead of only darkening the face.
 func _portrait_skin(button: TextureButton, selected: bool) -> void:
-	button.modulate = Color.WHITE if selected else Color(0.79, 0.77, 0.72)
+	button.modulate = Color.WHITE
+	button.get_node("PortraitSelectedBadge").visible = selected
 	var frame := button.get_node("PortraitSelectionFrame") as Panel
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color.TRANSPARENT
