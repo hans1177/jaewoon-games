@@ -73,6 +73,12 @@ static func port(q: Dictionary) -> String:
 
 ## 잠긴 발견의 카드 이름은 공개하지 않는다. 목적지는 원래 의뢰 데이터만 쓴다.
 static func goal(q: Dictionary) -> String:
+	if str(q.get("kind", "")) == "starter_home":
+		var dr: Dictionary = GameState.saga.drama
+		if not dr.is_empty() and not dr.get("paid", false):
+			return L.t("DR_PAY_PORT", {"port": GameState.port_name(str(dr.port))})
+		var home := GameState.start_port(GameState.nation_id)
+		return L.t("GD_HOME_READY" if GameState.port_id == home else "Q_HOME_TOWN", {"port": GameState.port_name(home)})
 	var authored := Quests.text(q,"summary")
 	# 한국어 장 제목 뒤의 정확한 목적/개입 이유를 우선 보인다. 번역 없는 한국어 요약을 다른 언어에 복제하지 않는다.
 	if authored.contains(" — ") and (L.lang == "ko" or authored != str(q.get("summary",""))):
@@ -122,7 +128,12 @@ static func previous(q: Dictionary) -> Array:
 static func next_lines(q: Dictionary) -> Array:
 	Quests.all()
 	var out: Array = []
-	for id in Quests.followups.get(str(q.get("id","")),[]):
+	var current := str(q.get("id", ""))
+	var links: Array = Quests.followups.get(current, [])
+	# 서막 마지막 장면과 의뢰판은 같은 다음 목표를 보여 준다.
+	if current == "pr_%s_4" % GameState.nation_id and GameState.quest_visible(Quests.by_id("hm_noble_1")) == "":
+		links = ["hm_noble_1"]
+	for id in links:
 		var nq := Quests.by_id(str(id))
 		if nq.is_empty(): continue
 		var why: String = GameState.quest_visible(nq)
