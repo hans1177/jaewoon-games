@@ -350,7 +350,7 @@ func _show_interest_picker(button: Button) -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(icon)
 		var fg := UISkin.MENU_IVORY if picked else UISkin.MENU_INK
-		var title := _t(("✓ " if picked else "") + CareerInterest.name(key), _fs(13 if _start_narrow else 19), fg, true)
+		var title := _t(("* " if picked else "") + CareerInterest.name(key), _fs(13 if _start_narrow else 19), fg, true)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(title)

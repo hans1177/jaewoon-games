@@ -971,12 +971,13 @@ jobs:
           optional="$GITHUB_WORKSPACE/$PROJ/tools/preview_optional.py"
           python3 "$optional" --write || exit 0
           deadline=$((SECONDS+900))
-          for r in "800x360 ko phone_ko --shot-market" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth" "1280x720 ko chart_ko --shot-ui=chart_10_43_40" "1280x720 ko reveal_ko --shot-ui=reveal_0.8" "1280x720 ko beast_ko --shot-ui=farm_animals" "1280x720 ko village_ko --shot-ui=village_0" "800x360 ko village_phone_ko --shot-ui=village_0" "1280x720 en village_en --shot-ui=village_0" "1280x720 ko folk_ko --shot-ui=folk_see"; do
+          for r in "800x360 ko phone_ko --shot-market" "800x360 ko catalog_phone_ko --shot-ui=asset_catalog" "1280x720 en pc_en --shot-market" "1280x720 ja pc_ja --shot-market" "1280x720 zh_CN pc_zh --shot-market" "1280x720 ko title_ko --shot-title" "1280x720 ko map_ko --shot-map" "1280x720 ko port_ko --shot-port" "1280x720 ko battle_ko --shot-battle" "800x360 ko battle_phone_ko --shot-battle" "1280x720 en battle_en --shot-battle" "1280x720 ko choice_ko --shot-choice" "1280x720 ko captain_ko --shot-ui=captain_job" "1280x720 ko captain_face_ko --shot-ui=captain_face" "800x360 ko captain_phone_ko --shot-ui=captain_cloth" "1280x720 ko chart_ko --shot-ui=chart_10_43_40" "1280x720 ko reveal_ko --shot-ui=reveal_0.8" "1280x720 ko beast_ko --shot-ui=farm_animals" "1280x720 ko village_ko --shot-ui=village_0" "800x360 ko village_phone_ko --shot-ui=village_0" "1280x720 en village_en --shot-ui=village_0" "1280x720 ko folk_ko --shot-ui=folk_see"; do
             python3 "$optional" || exit 0
             remaining=$((deadline-SECONDS)); [ "$remaining" -gt 0 ] || break
             limit=$((remaining<180?remaining:180))
             set -- $r
             python3 "$optional" -- timeout "$limit" xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$PROJ" --rendering-method gl_compatibility --resolution $1 -- --lang=$2 --shot="$PWD/shots/$3.png" $4 > "shots/$3.log" 2>&1 || true
+            if [ "$3" = catalog_phone_ko ]; then grep -E '^ASSET_CATALOG_CAPTURE_(REAL|NOT_READY)' "shots/$3.log" || true; fi
           done
           i=0   # 서막 인물 줄 세우기: 15개국 주인공 남녀 + 주민(부서 folk1~5 가 본다)
           for n in portugal,spain,england netherlands,denmark,sweden france,venice,ottoman china,korea,japan swahili,malabar,new_spain; do
