@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_bld_well",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 155156,
+  "triangles": 248,
+  "sourceSha256": "ed0999c68ef8f587ff448ef7210174dc5630cc2095f579127a0e9dd8e9882a01",
+  "sha256": "ed0999c68ef8f587ff448ef7210174dc5630cc2095f579127a0e9dd8e9882a01",
+  "sourceGitBlobSha1": "32f21281818a1fe3768b73bed8e5493e690b39c1",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "f617c56418edf3c62cf338c3b86ce1e3bf0c6fb4",
+  "workflowRun": "52931909888",
+  "params": {
+    "port": "south",
+    "style": "south",
+    "kind": "bld_well"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 248,
+    "bytes": 155156
+  }
+}
