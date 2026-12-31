@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/tropical_bld_chapel",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 151456,
+  "triangles": 290,
+  "sourceSha256": "dd17b80b8353a2981bd4b0c2ed274bcd77e76d0162916a259271844f380c7c82",
+  "sha256": "dd17b80b8353a2981bd4b0c2ed274bcd77e76d0162916a259271844f380c7c82",
+  "sourceGitBlobSha1": "21de22bca23a86a463c53bcb64770bdac20e756e",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "ecec10289a971c0ecaa04dfe93723de911d65ba1",
+  "workflowRun": "53034852867",
+  "params": {
+    "port": "tropical",
+    "style": "tropical",
+    "kind": "bld_chapel"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 290,
+    "bytes": 151456
+  }
+}
