@@ -562,7 +562,7 @@ jobs:
           fi
           python3 "$PROJ/tools/vibe_category_source_lane.py" --out "$RUNNER_TEMP/vibe-category-source" --repo "$GITHUB_REPOSITORY" > "$RUNNER_TEMP/vibe-category-source.json"
           echo "Exact category queue: $(jq -c . "$RUNNER_TEMP/vibe-category-source.json")" >> "$GITHUB_STEP_SUMMARY"
-          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
+          jq -c '{status,terminal,discovery:[.discovery[]? | {good,kind,status,reason}],role_reviews,interior_reviews,female_merchant_reviews}' "$RUNNER_TEMP/vibe-category-source.json"
           if jq -e '(.status == "CATEGORY_REVIEW_HOLD_PERSISTED" or .status == "SKIP_PERSISTED_EXACT_CATEGORY") and (.terminal | type == "string" and test("^vibe-native-category-[0-9a-f]{64}[.]json$"))' "$RUNNER_TEMP/vibe-category-source.json" >/dev/null; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
