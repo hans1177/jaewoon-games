@@ -26,6 +26,10 @@ const WORDS = {
 	"replacement": ["기존·미확인 (교체 대상)", "Legacy/unverified · replace", "既存・未確認（交換対象）", "旧有／未验证 · 待替换"],
 	"background": ["절차형 지형·바다·하늘·조명은 제거 대상 제외", "Procedural terrain, sea, sky, lighting excluded", "地形・海・空・照明は除外", "程序化地形、海、天空、灯光除外"],
 	"missing": ["미등록", "Unregistered", "未登録", "未注册"],
+	"regional_cards": ["참조·집합", "Reference/group", "参照・集合", "参照／集合"],
+	"regional_ref": ["지역 모델 참조", "Regional reference", "地域モデル参照", "区域模型参照"],
+	"regional_unavailable": ["참조 모델 없음", "Reference unavailable", "参照モデルなし", "参照模型不可用"],
+	"collective_card": ["집합 카드 · 2D", "Collective card · 2D", "集合カード・2D", "集合卡片 · 2D"],
 	"all": ["전체", "All", "すべて", "全部"],
 	"hunt": ["사냥", "Hunt", "狩猟", "狩猎"],
 	"other": ["기타 등록 자산", "Other registered assets", "その他の登録素材", "其他已注册资产"],
@@ -305,6 +309,38 @@ static func _cormorant_receipt_matches(evidence: Variant, revision: Dictionary) 
 	return true
 
 
+# The exact canonical inventory merges these two regional cards into existing
+# species targets. Do not mint another asset, count it as registered, or change
+# discovery/gameplay. Only a model already proven by the normal catalog may be
+# previewed, and its review-hold status is retained.
+static func _regional_fish_cards(by: Dictionary) -> void:
+	for id in {"am_cod_grand": "zoo_cod", "am_piranha": "zoo_piranha"}:
+		if not by.has(id): continue
+		var target_id: String = {"am_cod_grand": "zoo_cod", "am_piranha": "zoo_piranha"}[id]
+		var target: Dictionary = by.get(target_id, {})
+		var row: Dictionary = by[id]
+		# Preserve an actual independent exact registered route should one ever exist.
+		if row.get("proven", false) and not str(row.get("path", "")).is_empty(): continue
+		row["regional_reference"] = target_id
+		row["reference_name"] = GameState.card_name(target_id) if target_id == "zoo_cod" else str(row.name)
+		row["path"] = ""
+		row["proven"] = false
+		row["held"] = false
+		if target.get("proven", false) and not str(target.get("path", "")).is_empty():
+			row["path"] = target.path
+			row["held"] = target.get("held", false)
+			row["preview_allowed"] = target.get("preview_allowed", true)
+	# The Great Barrier Reef fish card depicts a group, not a named taxon.
+	if by.has("pac_great_barrier_fish"):
+		var collective: Dictionary = by["pac_great_barrier_fish"]
+		if not collective.get("proven", false):
+			collective["collective_card"] = true
+			collective["path"] = ""
+			collective["held"] = false
+
+static func _reference_card(row: Dictionary) -> bool:
+	return row.has("regional_reference") or bool(row.get("collective_card", false))
+
 static func catalog() -> Array[Dictionary]:
 	# Counts are canonical route entries, not unique biological species.
 	# A review model can exist without the separate hunting slot being active.
@@ -405,6 +441,7 @@ static func catalog() -> Array[Dictionary]:
 			by[id].held = held
 			by[id].proven = true
 			by[id].preview_allowed = true
+	_regional_fish_cards(by)
 	for entry in by.values(): out.append(entry)
 	for id in species:
 		var path := "res://assets/beasts/%s.glb" % id
@@ -478,6 +515,7 @@ func _in_group(row: Dictionary) -> bool:
 	return group_mode == 0 or row.get("category", "other") == CATEGORY_KEYS[group_mode]
 
 static func _category(row: Dictionary, snapshot: Dictionary) -> String:
+	if _reference_card(row): return "fish"
 	var groups: Variant = snapshot.get("catalog_categories", {})
 	var exact := str(groups.get(row.id, "")) if groups is Dictionary else ""
 	match exact:
@@ -501,13 +539,15 @@ func _update_filter_counts() -> void:
 	var n := 0
 	var proven := 0
 	var missing := 0
+	var references := 0
 	for row in rows:
 		if not _in_group(row): continue
 		n += 1
-		if row.path == "": missing += 1
+		if _reference_card(row): references += 1
+		elif row.path == "": missing += 1
 		elif row.proven: proven += 1
-	var names := ["model_filter", "short_proven", "short_legacy", "missing"]
-	var counts := [n, proven, n - proven - missing, missing]
+	var names := ["model_filter", "short_proven", "short_legacy", "missing", "regional_cards"]
+	var counts := [n, proven, n - proven - missing - references, missing, references]
 	for i in names.size():
 		filter_dropdown.set_item_text(i, "%s %d" % [word(names[i]), counts[i]])
 	var found := 0
@@ -624,7 +664,7 @@ func setup(u: float) -> void:
 	filter.custom_minimum_size.x = touch * 3.0
 	_style_filter(filter)
 	filters_panel.add_child(filter)
-	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
+	for key in ["all", "registered", "replacement", "missing", "regional_cards"]: filter.add_item(word(key))
 	discovery_filter = OptionButton.new()
 	discovery_filter.clip_text = true
 	discovery_filter.custom_minimum_size.x = touch * 2.1
@@ -828,6 +868,8 @@ func _clear_details() -> void:
 
 
 func _status(row: Dictionary) -> String:
+	if bool(row.get("collective_card", false)): return word("collective_card")
+	if row.has("regional_reference"): return word("regional_unavailable" if row.path == "" else "regional_ref")
 	if row.path == "": return word("missing")
 	if row.held: return word("short_hold")
 	return word("short_proven" if row.proven else "short_legacy")
@@ -840,6 +882,8 @@ func _filter(query: String) -> void:
 	var q := query.strip_edges().to_lower()
 	for row in rows:
 		if not _in_group(row): continue
+		var reference := _reference_card(row)
+		if (mode == 4 and not reference) or (mode > 0 and mode < 4 and reference): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
 		if discovery_mode == 1 and not _discovered(row): continue
 		if discovery_mode == 2 and (not _known_card(row) or _discovered(row)): continue
@@ -921,7 +965,13 @@ func _clear_model() -> void:
 func _details(row: Dictionary) -> void:
 	details_title.text = str(row.name)
 	details_title.tooltip_text = str(row.name)
-	details_status.text = word("missing" if row.path == "" else ("hold" if row.held else ("registered" if row.proven else "replacement")))
+	if _reference_card(row):
+		details_status.text = _status(row)
+		if row.has("regional_reference"):
+			details_status.text += " · " + str(row.reference_name)
+			if row.path != "" and row.held: details_status.text += " · " + word("hold")
+	else:
+		details_status.text = word("missing" if row.path == "" else ("hold" if row.held else ("registered" if row.proven else "replacement")))
 	details_status.tooltip_text = details_status.text
 	var found := _discovered(row)
 	details_discovery.text = word("discovered" if found else ("undiscovered" if _known_card(row) else "discovery_na"))
@@ -950,7 +1000,7 @@ func _select(id: String) -> void:
 		if row.id != id: continue
 		selected_id = id
 		_details(row)
-		preview.get_node("Empty").text = word("missing") if row.path == "" else word("failed")
+		preview.get_node("Empty").text = _status(row) if row.path == "" else word("failed")
 		if row.path == "": return
 		if not bool(row.get("preview_allowed", true)):
 			preview.get_node("Empty").text = word("legacy_preview")
