@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "am_iguana",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "fca2e236410d0f42caed54d3b39e9899c0ea51ed",
+  "prior_commit": "2944e866a81da7dd404e3c4da15ef8d10c2f1150",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "42e2baa1da34370bc01a52c48fa41cd37d8f6c95",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/am_iguana_background_reference.png",
+    "git_blob": "fcd7e91e33dafea9cf5193d4466096fe850179a8",
+    "sha256": "8c6597f738b51c048279c25e2d3ade3a5d1d342f4ab906181dd1537597fb604b",
+    "bytes": 3280287,
+    "dimensions": [
+      1048,
+      1501
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/am_iguana.webp",
+    "git_blob": "78ec578fb043bf8a896499f7bdbaa765175a5cf6",
+    "sha256": "c0d679a76903a9ca771ef8983d83356fe576e83b9ecead329558bb13fe7c153a",
+    "bytes": 83272,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed tropical broadleaf canopy, branches and dappled light. Recognizable green iguana resting on a trunk, green/olive scales, neck dewlap, dorsal spines, strong clawed toes and a long tapering tail. No cutout, border, text or transparency. Creative representative habitat, not documented exact locality or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}

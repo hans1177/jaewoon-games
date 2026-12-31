@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "am_anaconda",
+  "field": "Zoology",
+  "canonical_name": "아나콘다",
+  "expected_previous_git_blob": "4aeea3b4aa729ffff77af3a6680d97f8be3b2df6",
+  "expected_previous_commit": "e0f415c7d7b5a3e40bafaf21b026224e1c277f06",
+  "previous_path": "godot-games/sea-ledger/assets/cards/am_anaconda.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing animal cutout, without complete habitat background.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "c85d1acf05bf56127bee932f2dbedf1f08d92fac",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/am_anaconda_background_original.png",
+    "git_blob": "dea072e67df3603be7e973435ac453761e0ec504",
+    "sha256": "1b422ddcb165217ad66ce019d386773ffc82039cfd2128cf6bd3eab7ff77a838",
+    "bytes": 3048738,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "One robust green anaconda with dark rounded blotches and recognizable broad head, partly coiled in a full Amazon wetland rainforest scene. Creative natural-history habitat illustration, not technical anatomy or 3D source."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/am_anaconda.webp",
+    "git_blob": "70ae122bf0a3e28b4edbaa41a8a1e95d453495f7",
+    "sha256": "3ef1c1de31082ee9bcf37409119aed2525676535c4abe7810d6196f1550ddc5d",
+    "bytes": 83266,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}
