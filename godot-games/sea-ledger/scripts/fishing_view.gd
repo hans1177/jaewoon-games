@@ -81,7 +81,10 @@ var _observed: Array = []
 var msg := ""
 var msg_t := 0.0
 var net_result: PanelContainer
-var net_result_t := 0.0
+var net_result_shield: ColorRect
+var _net_result_final := false
+var _net_pad_was_visible := false
+var _net_coach_was_processing := false
 var shown := 0
 var missed_hauls := 0
 var spear_missed_hauls := 0
@@ -136,6 +139,7 @@ func open(r: Dictionary) -> void:
 	pad.keys = [{"id": "act", "label": "PP_THROW", "icon": "throw", "at": Vector2(170 if nar else 150, 96), "r": 54, "joy": JOY_BUTTON_A, "key": KEY_SPACE}]
 	pad.keys.append({"id": "swap", "label": "FT_NET", "icon": "swap", "at": Vector2(298 if nar else 262, 76), "r": 38, "joy": JOY_BUTTON_Y, "key": KEY_Q})
 	pad.down.connect(func(id):
+		if is_instance_valid(net_result): return
 		if _observe_mode:
 			if id == "act": _observe_select(ptr)
 			elif id == "swap": _observe_cancel()
@@ -185,7 +189,7 @@ func open(r: Dictionary) -> void:
 
 ## 한 수 배우기: 떼 위에 던지기 → 가라앉기 기다리기 → 눈금 맞춰 당기기
 func _teach() -> void:
-	if phase == "deck" or coach.active(): return
+	if phase == "deck" or is_instance_valid(net_result) or coach.active(): return
 	var o := {"c": casts, "p": pulled}
 	coach.start("fish", [
 		{"say": "CF_THROW", "at": _near_school, "done": func(): return casts > o.c},
@@ -493,6 +497,7 @@ func _splash(at: Vector3, big: float) -> void:
 ## Player watches a projected live school. A temporary exact GLB visualization follows
 ## its existing marker; it is never a new catchable creature, school or spawn.
 func _observe_toggle() -> void:
+	if is_instance_valid(net_result): return
 	if _observe_mode:
 		_observe_cancel()
 		return
@@ -579,7 +584,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _throw() -> void:
-	if _observe_mode: return
+	if _observe_mode or is_instance_valid(net_result): return
 	if spear and spear_blend < 0.75:
 		_say(L.t("FT_FP_AIM"))
 		return
@@ -877,21 +882,20 @@ func _haul(d: float) -> void:
 		if not s.live:
 			_enter(s)
 			break
-	if hauls.size() >= schools.size():
-		_finish()
-
+	# The last real haul must be acknowledged just like every earlier haul.
+	# The existing single settlement is invoked only from the result action.
 
 func _zone() -> float:
 	return 0.5 + 0.16 * sin(t * 1.1)
 
 
 func _process(d: float) -> void:
+	# This is a reading pause, not gameplay time. No timer, catch, or progress
+	# advances while the result is waiting for an explicit decision.
+	if is_instance_valid(net_result): return
 	d = minf(d, 0.05)
 	t += d
 	msg_t -= d
-	if is_instance_valid(net_result):
-		net_result_t -= d
-		if net_result_t <= 0.0: _clear_net_result()
 	shake = maxf(0.0, shake - d * 1.5)
 	if phase == "deck":
 		return
@@ -934,6 +938,7 @@ func _process(d: float) -> void:
 	elif phase == "haul":
 		if not spear: net.phase = "haul"
 		_haul(d)
+	if is_instance_valid(net_result): return
 	if left <= 0.0 and phase == "aim":
 		_finish()
 	hud.queue_redraw()
@@ -943,19 +948,55 @@ func _process(d: float) -> void:
 # recovered school is pending final settlement, not yet cargo or a reward.
 func _show_net_result(status: String, kind: String, count_: int, reason: String) -> void:
 	_clear_net_result()
+	_net_result_final = left <= 0.0 or hauls.size() >= schools.size()
+	pulling = false
+	_stop_chase()
+	_net_pad_was_visible = is_instance_valid(pad) and pad.visible
+	if is_instance_valid(pad):
+		pad.let_go()
+		pad.hide()
+	_net_coach_was_processing = is_instance_valid(coach) and coach.is_processing()
+	if is_instance_valid(coach): coach.set_process(false)
+	net_result_shield = ColorRect.new()
+	net_result_shield.name = "NetHaulResultShield"
+	net_result_shield.color = Color(0.02, 0.035, 0.05, 0.55)
+	net_result_shield.mouse_filter = Control.MOUSE_FILTER_STOP
+	net_result_shield.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(net_result_shield)
 	net_result = NetFeedback.new()
 	add_child(net_result)
-	net_result.present(status, kind, count_, reason, bool(run.get("lesson", false)), size, spear)
-	net_result_t = 2.6
+	net_result.present(status, kind, count_, reason, bool(run.get("lesson", false)), size, spear, _net_result_final)
+	net_result.continued.connect(func(): _ack_net_result(false))
+	net_result.finish_requested.connect(func(): _ack_net_result(true))
 	msg_t = 0.0
 
+func _ack_net_result(end_fishing: bool) -> void:
+	if not is_instance_valid(net_result): return
+	var finish_now := end_fishing or _net_result_final
+	_clear_net_result()
+	if finish_now: _finish()
 
 func _clear_net_result() -> void:
-	if is_instance_valid(net_result):
-		net_result.hide()
-		net_result.queue_free()
+	if not is_instance_valid(net_result): return
+	net_result.hide()
+	net_result.queue_free()
 	net_result = null
-	net_result_t = 0.0
+	if is_instance_valid(net_result_shield):
+		net_result_shield.hide()
+		net_result_shield.queue_free()
+	net_result_shield = null
+	_net_result_final = false
+	pulling = false
+	if is_instance_valid(pad):
+		pad.let_go()
+		if phase != "deck": pad.visible = _net_pad_was_visible
+	if is_instance_valid(coach): coach.set_process(_net_coach_was_processing and phase != "deck")
+
+func go_back() -> void:
+	if is_instance_valid(net_result):
+		_ack_net_result(false)
+	elif phase != "deck":
+		_finish()
 
 
 func _say(s: String) -> void:
@@ -1049,6 +1090,9 @@ func _text(tx: String, p: Vector2, n: int, c: Color, mid := false) -> void:
 
 
 func _gui_input(e: InputEvent) -> void:
+	if is_instance_valid(net_result):
+		accept_event()
+		return
 	if _observe_mode:
 		if e is InputEventMouseMotion or e is InputEventScreenDrag: ptr = e.position
 		elif e is InputEventScreenTouch and e.pressed:
@@ -1076,7 +1120,7 @@ func _gui_input(e: InputEvent) -> void:
 
 # ---------- 끝: 갑판에 쏟아붓기 ----------
 func _finish() -> void:
-	if phase == "deck":
+	if phase == "deck" or is_instance_valid(net_result):
 		return
 	var unfinished := phase in ["fly", "dart", "haul"]
 	_stop_chase()
