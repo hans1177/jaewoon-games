@@ -270,6 +270,8 @@ def reviewed_shared_dispatch_alias(key,species,source_commit):
         if git("hash-object","--no-filters",str(p))!=git("rev-parse",source_commit+":"+rel):return
         doc=native.read_json(p);rule=doc["batch"];target=rule["to"];family=rule["families"][species]
         if doc.get("schema")!="sea-ledger-vibe-dispatch-compat-v2":return
+        active=rule.get("active_families")
+        if active is not None and (not isinstance(active,list) or any(not isinstance(s,str) or s not in rule["families"] for s in active) or len(set(active))!=len(active) or species not in active):return
         if target["sha256"]!=native.digest(Path(__file__)) or git("hash-object","--no-filters",str(Path(__file__)))!=target["blob"]:return
         if key["batch_version"]!=target["sha256"] or not re.fullmatch(r"[0-9a-f]{64}",family["batch_version"]):return
         recipe=key.get("recipe_sources",{})
