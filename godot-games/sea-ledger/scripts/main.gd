@@ -1394,6 +1394,35 @@ func _refresh_port_growth(pid: String) -> void:
 			cask.global_transform = Transform3D(Basis.from_euler(Vector3(0.9, 0.6, 0.35)).scaled(Vector3.ONE * 1.5), c.global_position + Vector3(0, -0.3, 0))
 	rendered_port_level = level
 
+# An investment level-up should be visible while the market is still open.
+# Defer from the UI's existing transaction/refresh callback; never rebuild
+# an active walk/cinematic or a stale port. The normal undock refresh remains.
+func _harbor_growth_changed(pid: String, before: int, after: int) -> void:
+	if not docked or not is_instance_valid(market) or not market.visible or market.port_id != pid or GameState.port_id != pid or rendered_port_id != pid:
+		return
+	if not is_instance_valid(port_root) or not is_instance_valid(cam) or get_viewport().get_camera_3d() != cam:
+		return
+	if is_instance_valid(quay_pilot) and quay_pilot.active or (cinema != null and cinema.active()) or is_instance_valid(market.walk) or is_instance_valid(market.scene_node) or is_instance_valid(market.village_node):
+		return
+	var level := clampi(GameState.harbor_level(pid), 1, 5)
+	if after <= before or level <= rendered_port_level:
+		return
+	# Reuse the actual city's existing level-specific plot/stall/cargo builder.
+	# The overlay stays behind the market until the old root is freed.
+	_build_port(pid)
+	await get_tree().process_frame
+	if not is_instance_valid(market) or not market.visible or not docked or market.port_id != pid or GameState.port_id != pid or rendered_port_id != pid or rendered_port_level != level or get_viewport().get_camera_3d() != cam:
+		return
+	if is_instance_valid(quay_pilot) and quay_pilot.active or (cinema != null and cinema.active()) or is_instance_valid(market.walk) or is_instance_valid(market.scene_node) or is_instance_valid(market.village_node):
+		return
+	if market.get_node_or_null("HarborGrowthReveal") != null:
+		return
+	var view := load("res://scripts/port_growth_reveal.gd").new() as Control
+	view.name = "HarborGrowthReveal"
+	market.add_child(view)
+	view.open(self, cam, market, PORTS[0].center, pid, before, level)
+
+
 # ---------- 배 ----------
 var built_ship := ""
 var main_cam_shot := Vector3.ZERO   # 촬영용 카메라 자리
@@ -1631,6 +1660,7 @@ func _build_hud() -> void:
 	layer.add_child(market)
 	market.closed.connect(_toggle_dock)
 	market.captain_look.connect(_open_captain_look)
+	market.harbor_growth.connect(_harbor_growth_changed, CONNECT_DEFERRED)
 	ledger_ui = load("res://scripts/ledger_ui.gd").new()
 	ledger_ui.wardrobe_router = wardrobe_router
 	ledger_ui.captain_look.connect(_open_captain_look)
