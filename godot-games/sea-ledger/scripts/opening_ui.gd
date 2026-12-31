@@ -6,13 +6,17 @@ signal staged
 const Faces = preload("res://scripts/faces.gd")
 const Scene = preload("res://scripts/story_scene.gd")
 const Origin = preload("res://scripts/origin.gd")
+const CareerInterest = preload("res://scripts/career_interest.gd")
 var pick := "portugal"
 var origin_pick := Origin.DEFAULT
+var career_interest_id := ""
 var origin_detail: Label
 var face_i := 0
 var name_in: LineEdit
 var info: VBoxContainer
-var grid: GridContainer
+var port_buttons := {}
+var _start_narrow := false
+var _start_scale := 1.0
 var root: Control
 var wardrobe_router: Control
 var _appearance_step: PanelContainer
@@ -35,46 +39,96 @@ func _appearance_word(key:String)->String:
 	return APPEARANCE_WORDS[key][maxi(0,["ko","en","ja","zh_CN"].find(L.lang))]
 
 
+# New-voyage presentation only. The effective historical port and nation ID
+# remain the existing GameState mapping; the New World is still a destination.
+const START_GROUPS := [
+	["europe", ["portugal", "spain", "england", "france", "netherlands", "denmark", "sweden", "venice"]],
+	["middle_east", ["ottoman"]], ["south_asia", ["malabar"]], ["africa", ["swahili"]],
+	["east_asia", ["china", "korea", "japan"]],
+]
+const START_WORDS := {
+	"heading": ["출발 지역 · 항구", "Starting region · port", "出発地域・港", "出发地区·港口"],
+	"europe": ["유럽", "Europe", "ヨーロッパ", "欧洲"],
+	"middle_east": ["중동", "Middle East", "中東", "中东"],
+	"south_asia": ["남아시아", "South Asia", "南アジア", "南亚"],
+	"africa": ["동아프리카", "East Africa", "東アフリカ", "东非"],
+	"east_asia": ["동아시아", "East Asia", "東アジア", "东亚"],
+	"details": ["자세히", "Details", "詳細", "详情"],
+	"begin": ["항해 시작", "Begin voyage", "航海を始める", "开始航行"],
+	"captain": ["선장 설정", "Captain setup", "船長設定", "船长设置"],
+	"interest": ["관심 진로", "Career interest", "関心のある進路", "感兴趣的职业方向"],
+	"interest_none": ["선택 안 함 (서막 후 결정)", "Undecided (after prologue)", "未定（序章後に選択）", "未定（序章后选择）"],
+	"interest_hint": ["관심 분야만 정합니다. 서막 체험은 모두 유지되며 이후 진로를 정합니다.", "This is an interest only. All prologue activities remain; choose your final path later.", "関心分野だけを選びます。序章の全体験は共通で、進路は後で決めます。", "仅选择感兴趣的方向。序章体验全部保留，之后再决定职业。"],
+}
+func _start_word(key: String) -> String:
+	return START_WORDS[key][maxi(0, ["ko", "en", "ja", "zh_CN"].find(L.lang))]
+
+func _px(n: float) -> float: return n * _start_scale
+func _fs(n: int) -> int: return ceili(n * _start_scale)
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_start_narrow = UISkin.small()
+	_start_scale = UISkin.menu_touch_ratio() if _start_narrow else 1.0
 	root = PanelContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_stylebox_override("panel", UISkin.page())
+	root.add_theme_stylebox_override("panel", UISkin.menu_surface("card", "normal", ceili(_px(8)), ceili(_px(6))))
 	add_child(root)
-	var nar := get_viewport_rect().size.y < 480.0
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", ceili(_px(8)))
 	root.add_child(h)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.size_flags_stretch_ratio = 1.05
-	h.add_child(sc)
-	grid = GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(grid)
-	for nid in GameState.data.Nations:
-		var b := UISkin.button(L.name_of("nation", nid, str(GameState.data.Nations[nid].name)), "paper", Vector2(0, 44 if nar else 74))
-		b.icon = load("res://assets/ui/flags/%s.png" % nid)
-		b.add_theme_constant_override("icon_max_width", 48 if nar else 84)
-		b.add_theme_font_size_override("font_size", 13 if nar else 17)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if b.text.length() > 6: b.add_theme_font_size_override("font_size", 11 if nar else 15)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # 긴 나라 이름은 두 줄로(잘리던 것)
-		b.pressed.connect(func(): _select(nid))
-		b.set_meta("nid", nid)
-		grid.add_child(b)
-	var sr := ScrollContainer.new()
-	sr.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(sr)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.15
+	left.add_theme_constant_override("separation", ceili(_px(3)))
+	h.add_child(left)
+	left.add_child(_t(_start_word("heading"), _fs(19 if _start_narrow else 26), UISkin.MENU_INK, true))
+	_add_port_group(left, START_GROUPS[0], 4)
+	var central := HBoxContainer.new()
+	central.add_theme_constant_override("separation", ceili(_px(4)))
+	left.add_child(central)
+	for i in range(1, 4): _add_port_group(central, START_GROUPS[i], 1)
+	_add_port_group(left, START_GROUPS[4], 3)
 	info = VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.add_theme_constant_override("separation", 6)
-	sr.add_child(info)
+	info.size_flags_stretch_ratio = 1.0
+	info.add_theme_constant_override("separation", ceili(_px(4)))
+	h.add_child(info)
+	if not port_buttons.has(pick): pick = "portugal"
 	_select(pick)
+
+func _add_port_group(parent: Container, spec: Array, columns: int) -> void:
+	var group := VBoxContainer.new()
+	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group.add_theme_constant_override("separation", ceili(_px(2)))
+	parent.add_child(group)
+	var heading := _t(_start_word(str(spec[0])), _fs(13 if _start_narrow else 18), UISkin.MENU_INK, true)
+	group.add_child(heading)
+	var cards := GridContainer.new()
+	cards.columns = columns
+	cards.add_theme_constant_override("h_separation", ceili(_px(3)))
+	cards.add_theme_constant_override("v_separation", ceili(_px(3)))
+	group.add_child(cards)
+	for id in spec[1]:
+		var nid := str(id)
+		if not GameState.data.Nations.has(nid): continue
+		var n: Dictionary = GameState.data.Nations[nid]
+		var port := GameState.port_name(GameState.start_port(nid))
+		var button := Button.new()
+		button.text = port
+		button.name = "StartPort_" + nid
+		button.tooltip_text = _start_word(str(spec[0])) + " · " + port + " · " + L.name_of("nation", nid, str(n.name))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(_px(44), _px(44 if _start_narrow else 68))
+		button.add_theme_font_size_override("font_size", _fs(14 if _start_narrow else 20))
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		UISkin.menu_button_skin(button, "paper", ceili(_px(3)), ceili(_px(3)))
+		button.pressed.connect(func(): _select(nid))
+		button.set_meta("nid", nid)
+		cards.add_child(button)
+		port_buttons[nid] = button
 
 
 func _t(s: String, n: int, c := Color(0.24, 0.14, 0.06), head := false) -> Label:
@@ -89,25 +143,41 @@ func _t(s: String, n: int, c := Color(0.24, 0.14, 0.06), head := false) -> Label
 
 
 func _select(nid: String) -> void:
+	if not port_buttons.has(nid): return
 	var typed := name_in.text if name_in and is_instance_valid(name_in) else ""
 	if nid != pick:
 		face_i = 0
 	pick = nid
-	for b in grid.get_children():
-		UISkin.restyle(b, "ink" if b.get_meta("nid") == nid else "paper")
-		UISkin.flat_skin(b, "ink" if b.get_meta("nid") == nid else "paper")
+	for id in port_buttons:
+		UISkin.menu_button_skin(port_buttons[id], "ink" if id == nid else "paper", ceili(_px(3)), ceili(_px(3)))
 	for c in info.get_children():
+		info.remove_child(c)
 		c.queue_free()
-	var nar := get_viewport_rect().size.y < 480.0
+	var nar := _start_narrow
 	var n: Dictionary = GameState.data.Nations[nid]
-	var S = GameState.Saga
-	var hi: Dictionary = S.data().history1517.get(nid, {})
-	info.add_child(_t(L.name_of("nation", nid, str(n.name)) + " · " + GameState.port_name(GameState.start_port(nid)), 20 if nar else 30, Color(0.35, 0.18, 0.06), true))
-	info.add_child(_t(str(hi.get("title", "")), 14 if nar else 18, Color(0.55, 0.33, 0.12)))
-	info.add_child(_t(str(hi.get("text", "")), 13 if nar else 17))
-	info.add_child(_t(L.t("OP_BONUS") + " " + str(n.get("summary", "")), 13 if nar else 17, Color(0.20, 0.34, 0.20)))
+	var hi: Dictionary = GameState.Saga.data().history1517.get(nid, {})
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_child(top)
+	var flag := TextureRect.new()
+	var flag_path := "res://assets/ui/flags/%s.png" % nid
+	if ResourceLoader.exists(flag_path): flag.texture = load(flag_path)
+	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flag.custom_minimum_size = Vector2(_px(34), _px(28))
+	top.add_child(flag)
+	var identity := _t(GameState.port_name(GameState.start_port(nid)) + " · " + L.name_of("nation", nid, str(n.name)), _fs(18 if nar else 25), UISkin.MENU_INK, true)
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(identity)
+	var details := Button.new()
+	details.text = _start_word("details")
+	details.custom_minimum_size = Vector2(_px(56), _px(44))
+	details.add_theme_font_size_override("font_size", _fs(12 if nar else 16))
+	UISkin.menu_button_skin(details, "paper", ceili(_px(4)), ceili(_px(3)))
+	details.pressed.connect(_show_start_details)
+	top.add_child(details)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", ceili(_px(3)))
 	info.add_child(row)
 	var faces: Array = Faces.heroes(nid)
 	for i in faces.size():
@@ -115,50 +185,108 @@ func _select(nid: String) -> void:
 		fb.texture_normal = Faces._tex(str(faces[i]))
 		fb.ignore_texture_size = true
 		fb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_COVERED
-		fb.custom_minimum_size = Vector2(50, 64) if nar else Vector2(84, 108)
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.custom_minimum_size = Vector2(_px(44), _px(55 if nar else 108))
 		fb.modulate = Color.WHITE if i == face_i else Color(0.62, 0.58, 0.52)
 		fb.pressed.connect(func():
 			face_i = i
 			for j in row.get_child_count():
 				(row.get_child(j) as Control).modulate = Color.WHITE if j == face_i else Color(0.62, 0.58, 0.52))
 		row.add_child(fb)
+	_interest_panel(nar)
 	_origin_panel(nar)
-	var deco := UISkin.button(L.t("HR_TITLE"), "ink" if my_look.is_empty() else "gold", Vector2(0, 44 if nar else 56))
-	deco.pressed.connect(_decorate)
-	info.add_child(deco)
+	var edit_row := HBoxContainer.new()
+	edit_row.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_child(edit_row)
 	name_in = LineEdit.new()
 	name_in.max_length = 12
 	name_in.text = typed
 	name_in.placeholder_text = L.t("OP_NAME")
-	name_in.add_theme_font_size_override("font_size", 16 if nar else 20)
-	info.add_child(name_in)
-	var go := UISkin.button(L.t("OP_GO"), "gold", Vector2(0, 44 if nar else 64))
+	name_in.custom_minimum_size = Vector2(_px(80), _px(44))
+	name_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_in.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
+	edit_row.add_child(name_in)
+	var deco := Button.new()
+	deco.text = L.t("HR_TITLE")
+	deco.tooltip_text = deco.text
+	deco.clip_text = true
+	deco.custom_minimum_size = Vector2(_px(100), _px(44))
+	deco.add_theme_font_size_override("font_size", _fs(13 if nar else 18))
+	UISkin.menu_button_skin(deco, "ink" if my_look.is_empty() else "gold", ceili(_px(4)), ceili(_px(3)))
+	deco.pressed.connect(_decorate)
+	edit_row.add_child(deco)
+	var go := Button.new()
+	go.text = _start_word("begin")
+	go.custom_minimum_size = Vector2(0, _px(44 if nar else 64))
+	go.add_theme_font_size_override("font_size", _fs(16 if nar else 22))
+	UISkin.menu_button_skin(go, "gold", ceili(_px(4)), ceili(_px(3)))
 	go.pressed.connect(_start)
 	info.add_child(go)
 
+## Full original history and family details remain available without taking room
+## away from the fourteen port choices and the mandatory name/family/start inputs.
+func _show_start_details() -> void:
+	var n: Dictionary = GameState.data.Nations[pick]
+	var hi: Dictionary = GameState.Saga.data().history1517.get(pick, {})
+	var info_popup := AcceptDialog.new()
+	info_popup.title = GameState.port_name(GameState.start_port(pick))
+	info_popup.dialog_text = str(hi.get("title", "")) + "\n" + str(hi.get("text", "")) + "\n\n" + L.t("OP_BONUS") + " " + str(n.get("summary", "")) + "\n\n" + origin_detail.tooltip_text + "\n\n" + L.t("FO_START_INFO") + "\n\n" + _start_word("interest_hint") + ("\n" + CareerInterest.description(career_interest_id) if career_interest_id != "" else "")
+	info_popup.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_popup.get_ok_button().text = L.t("CLOSE")
+	add_child(info_popup)
+	info_popup.confirmed.connect(info_popup.queue_free)
+	info_popup.canceled.connect(info_popup.queue_free)
+	info_popup.popup_centered_ratio(0.80)
 
-## 출신 선택은 원판처럼 새 항해 이전에 한다. 중막의 집안 이야기는 따로 이어진다.
+func _interest_panel(nar: bool) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_child(row)
+	var label := _t(_start_word("interest"), _fs(13 if nar else 20), UISkin.MENU_INK, true)
+	label.tooltip_text = _start_word("interest_hint")
+	row.add_child(label)
+	var choice := OptionButton.new()
+	choice.name = "StartingCareerInterest"
+	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choice.add_theme_font_size_override("font_size", _fs(13 if nar else 20))
+	choice.add_item(_start_word("interest_none"))
+	for id in CareerInterest.ORDER: choice.add_item(CareerInterest.name(id))
+	var ix := CareerInterest.ORDER.find(career_interest_id)
+	choice.select(ix + 1)
+	choice.tooltip_text = _start_word("interest_hint")
+	row.add_child(choice)
+	choice.item_selected.connect(func(i):
+		career_interest_id = str(CareerInterest.ORDER[i - 1]) if i > 0 and i <= CareerInterest.ORDER.size() else ""
+		choice.tooltip_text = _start_word("interest_hint") + ("\n" + CareerInterest.description(career_interest_id) if career_interest_id != "" else ""))
+	
+## The existing ten family origins and actual perks are distinct from player professions.
 func _origin_panel(nar: bool) -> void:
-	info.add_child(_t(L.t("FO_TITLE"), 18 if nar else 24, Color(0.35, 0.18, 0.06), true))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", ceili(_px(4)))
+	info.add_child(line)
+	line.add_child(_t(L.t("FO_TITLE"), _fs(13 if nar else 20), UISkin.MENU_INK, true))
 	var choice := OptionButton.new()
 	choice.name = "StartingOrigin"
-	choice.custom_minimum_size.y = 52 if nar else 54
-	choice.add_theme_font_size_override("font_size", 16 if nar else 20)
+	choice.custom_minimum_size = Vector2(_px(44), _px(44 if nar else 54))
+	choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	choice.add_theme_font_size_override("font_size", _fs(14 if nar else 20))
 	for id in Origin.ORDER: choice.add_item(Origin.name_of(id))
 	choice.select(Origin.ORDER.find(origin_pick))
-	info.add_child(choice)
-	origin_detail = _t("", 13 if nar else 17)
+	line.add_child(choice)
+	origin_detail = _t("", _fs(12 if nar else 16))
+	origin_detail.max_lines_visible = 1
 	info.add_child(origin_detail)
 	_origin_text()
 	choice.item_selected.connect(func(i):
 		if i >= 0 and i < Origin.ORDER.size():
 			origin_pick = Origin.ORDER[i]
 			_origin_text())
-	info.add_child(_t(L.t("FO_START_INFO"), 12 if nar else 15))
 
 func _origin_text() -> void:
 	var gear := Origin.gear(origin_pick, 1517)
-	origin_detail.text = Origin.benefit(origin_pick) + "\n" + L.t("FO_GEAR", {"primary": Origin.gear_name(str(gear[0])), "secondary": Origin.gear_name(str(gear[1]))})
+	origin_detail.text = Origin.benefit(origin_pick)
+	origin_detail.tooltip_text = origin_detail.text + "\n" + L.t("FO_GEAR", {"primary": Origin.gear_name(str(gear[0])), "secondary": Origin.gear_name(str(gear[1]))})
 
 func _origin_start_look() -> Dictionary:
 	var result: Dictionary = load("res://scripts/human.gd").for_nation(pick)
@@ -259,7 +387,7 @@ func _finish_appearance_step(skip:bool)->void:
 func _commit_start()->void:
 	if _started_story:return
 	_started_story=true
-	GameState.new_game(pick, origin_pick)
+	GameState.new_game(pick, origin_pick, GameState.start_port(pick), career_interest_id)
 	load("res://scripts/village.gd").begin()   # 서막: 배가 불탄 밤을 캐며 마을을 한 바퀴
 	var nm := name_in.text.strip_edges()
 	GameState.saga.captain = nm if nm != "" else L.t("OP_DEFAULT")
