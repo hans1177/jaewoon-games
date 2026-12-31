@@ -627,6 +627,286 @@
       ],
       "visual_approval": false,
       "production_activation": false
+    },
+    "cormorant": {
+      "runtime_species": "cormorant",
+      "label": "가마우지",
+      "card": "zoo_cormorant",
+      "source_sha256": "1140416be42a9ae7566e943ae7df1f753bb3eb6df7199d2065c9c50987d72d25",
+      "source_git_blob": "fefbe8dfaf13041b338e3fa4aa90326afa2dc3e6",
+      "receipt_git_blob": "8005003401ff5bd331418c7cd4484285484be060",
+      "threshold": 12,
+      "image_size": [
+        1774,
+        887
+      ],
+      "component_bounds": [
+        [
+          11,
+          12,
+          752,
+          423
+        ],
+        [
+          864,
+          10,
+          1760,
+          426
+        ],
+        [
+          305,
+          481,
+          1438,
+          879
+        ]
+      ],
+      "folded_supplement": {
+        "path": "tools/birds/supplements/cormorant_folded_side_front.png",
+        "receipt_path": "tools/birds/supplements/cormorant_folded_side_front.receipt.json",
+        "sha256": "eaa56b2b570190938d3601fdf6014bef639d8d663f7fcbeba314a071601c93b1",
+        "git_blob": "828e206cc7730d94fee715c16cf8279ba2477ca1",
+        "receipt_git_blob": "9a9e973289c65e5a3c0d07eb5560fc7892ef0a25",
+        "threshold": 12,
+        "image_size": [
+          1536,
+          1024
+        ],
+        "component_bounds": [
+          [
+            99,
+            129,
+            943,
+            882
+          ],
+          [
+            1059,
+            124,
+            1405,
+            884
+          ]
+        ],
+        "required_margin_px": 30
+      },
+      "authoring_height_m": 0.75,
+      "side_origin_x": 440,
+      "front_center_x": 1233,
+      "side_core_bottom_y": 779,
+      "side_pelvis": [
+        470,
+        690
+      ],
+      "side_chest": [
+        316,
+        497
+      ],
+      "side_neck": [
+        286,
+        352
+      ],
+      "side_head": [
+        293,
+        192
+      ],
+      "side_beak_base": [
+        245,
+        177
+      ],
+      "side_beak_tip": [
+        101,
+        177
+      ],
+      "side_tail_base": [
+        620,
+        745
+      ],
+      "side_tail_tip": [
+        941,
+        854
+      ],
+      "side_wing_root": [
+        330,
+        438
+      ],
+      "side_wing_tip": [
+        699,
+        737
+      ],
+      "side_leg": [
+        [
+          430,
+          717
+        ],
+        [
+          438,
+          775
+        ],
+        [
+          439,
+          839
+        ],
+        [
+          427,
+          863
+        ]
+      ],
+      "front_foot_centers": {
+        "L": 1301,
+        "R": 1161
+      },
+      "front_toe_span_px": 157,
+      "side_forward_toe": [
+        276,
+        875
+      ],
+      "side_rear_toe": [
+        522,
+        874
+      ],
+      "leg_radii_px": [
+        21,
+        15,
+        12,
+        11
+      ],
+      "beak_curve": [
+        [
+          247,
+          180,
+          24
+        ],
+        [
+          190,
+          166,
+          12
+        ],
+        [
+          139,
+          163,
+          8
+        ],
+        [
+          108,
+          165,
+          5
+        ],
+        [
+          101,
+          177,
+          2.2
+        ]
+      ],
+      "digit_radius_px": 8,
+      "webbed_digits": 4,
+      "web_extent": 0.88,
+      "flight_flap_seconds": 0.68,
+      "flight_pitch_degrees": 44,
+      "side_beak_cut_y": [
+        143,
+        218
+      ],
+      "tail_thickness_m": 0.02,
+      "front_wing_root_lateral_px": 109,
+      "dorsal_wings": {
+        "L": {
+          "anchor": [
+            910,
+            574
+          ],
+          "box": [
+            905,
+            530,
+            1437,
+            751
+          ],
+          "center": [
+            1164,
+            645
+          ]
+        },
+        "R": {
+          "anchor": [
+            806,
+            574
+          ],
+          "box": [
+            305,
+            530,
+            812,
+            751
+          ],
+          "center": [
+            564,
+            646
+          ]
+        }
+      },
+      "dorsal_tail": {
+        "anchor": [
+          857,
+          743
+        ],
+        "box": [
+          790,
+          733,
+          925,
+          878
+        ],
+        "center": [
+          857,
+          805
+        ]
+      },
+      "forked_tail": [],
+      "visual_approval": false,
+      "production_activation": false,
+      "side_leg_by_side": {
+        "L": [
+          [
+            430,
+            717
+          ],
+          [
+            438,
+            775
+          ],
+          [
+            439,
+            839
+          ],
+          [
+            427,
+            863
+          ]
+        ],
+        "R": [
+          [
+            408,
+            717
+          ],
+          [
+            415,
+            775
+          ],
+          [
+            412,
+            839
+          ],
+          [
+            395,
+            857
+          ]
+        ]
+      },
+      "side_forward_toe_by_side": {
+        "L": [
+          331,
+          879
+        ],
+        "R": [
+          276,
+          875
+        ]
+      }
     }
   }
 }
