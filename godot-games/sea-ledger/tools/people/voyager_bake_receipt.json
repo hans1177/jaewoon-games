@@ -1,0 +1,140 @@
+{
+  "source_sha256": "ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3",
+  "reference_sha256": "c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db",
+  "candidate_sha256": "35fdc6d0ad6ccc806a078ee6d4684455b6482fb4be2ae8c549c5044fd0e5940b",
+  "joints": 69,
+  "pieces": [
+    {
+      "piece": "voyager_blouse",
+      "vertices": 1919,
+      "triangles": 3058,
+      "original_y_range": [
+        0.8266515731811523,
+        1.3803132772445679
+      ],
+      "new_y_range": [
+        0.8266515731811523,
+        1.3803132772445679
+      ],
+      "morphs": 10,
+      "max_delta": 0.043748434633016586,
+      "weights_unchanged": true,
+      "occupied": 95271,
+      "gold_pixels": 0,
+      "cream_pixels": 262144
+    },
+    {
+      "piece": "voyager_jacket",
+      "vertices": 1018,
+      "triangles": 1584,
+      "original_y_range": [
+        0.886986494064331,
+        1.3529212474822998
+      ],
+      "new_y_range": [
+        0.886986494064331,
+        1.3529212474822998
+      ],
+      "morphs": 7,
+      "max_delta": 0.005724877119064331,
+      "weights_unchanged": true,
+      "occupied": 91611,
+      "gold_pixels": 1840,
+      "cream_pixels": 0
+    },
+    {
+      "piece": "voyager_panel_skirt",
+      "vertices": 1296,
+      "triangles": 2354,
+      "original_y_range": [
+        0.6260389089584351,
+        0.9553123712539673
+      ],
+      "new_y_range": [
+        0.5667697191238403,
+        0.9553123712539673
+      ],
+      "morphs": 6,
+      "max_delta": 0.06015915423631668,
+      "weights_unchanged": true,
+      "occupied": 234967,
+      "gold_pixels": 12397,
+      "cream_pixels": 0
+    },
+    {
+      "piece": "voyager_buttons",
+      "vertices": 462,
+      "triangles": 700,
+      "original_y_range": [
+        0.9808123707771301,
+        1.3128132820129395
+      ],
+      "new_y_range": [
+        0.9808123707771301,
+        1.3128132820129395
+      ],
+      "morphs": 6,
+      "max_delta": 0.012000001966953278,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_belt",
+      "vertices": 438,
+      "triangles": 720,
+      "original_y_range": [
+        0.9233123660087585,
+        0.9633123278617859
+      ],
+      "new_y_range": [
+        0.9233123660087585,
+        0.9633123278617859
+      ],
+      "morphs": 6,
+      "max_delta": 0.009412390179932117,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_buckle",
+      "vertices": 77,
+      "triangles": 108,
+      "original_y_range": [
+        0.9115492105484009,
+        0.9750754833221436
+      ],
+      "new_y_range": [
+        0.9115492105484009,
+        0.9750754833221436
+      ],
+      "morphs": 6,
+      "max_delta": 0.008776201866567135,
+      "weights_unchanged": true
+    },
+    {
+      "piece": "voyager_pouch",
+      "vertices": 497,
+      "triangles": 840,
+      "original_y_range": [
+        0.8423123359680176,
+        0.9363123178482056
+      ],
+      "new_y_range": [
+        0.8423123359680176,
+        0.9363123178482056
+      ],
+      "morphs": 6,
+      "max_delta": 0.011757932603359222,
+      "weights_unchanged": true
+    }
+  ],
+  "diffuse_source_sha256": {
+    "doublet_f_linen": "08858b6035b87df4e5dd083963f9790969bbd48c8207bbaf4715cecd51cb1462",
+    "jerkin_f": "f3e9065cc4fb60607f218a42d7f7db543c31ae8ea1190c1a628ca1a0a31ae0fe",
+    "jerkin_skirt_f": "6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a"
+  },
+  "diffuse_output_sha256": {
+    "bake_voyager_blouse_f_dif.jpg": "3881b4b48c7faaba0ff377aca6744d2d8165813d671fc5fcdff5341f1a861fcc",
+    "bake_voyager_jacket_f_dif.jpg": "75991da4f9b8df4facb05b1321bdbec9b83f420a1eac22562e35aa35d2135742",
+    "bake_voyager_panel_skirt_f_dif.jpg": "469075119c8bf6dae9fc43b8a83e34befe095d053d9e9a7624126e67210abe41"
+  },
+  "notes": "reference front observed; rear neutral; original mesh and all runtime assets preserved; review only"
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Sea Ledger concept-backed merchant outfit candidate. Reuse exact male rig,
-UVs and authored weights; emit only the new fitted jacket, short panel hem and
-buttons. Original GLB is never overwritten."""
+"""Vibe concept-backed garment Baker: exact male merchant or female voyager.
+Reuse original rig, UVs and authored weights; emit only scoped replacement
+pieces. Original body GLB is never overwritten."""
 import argparse,copy,hashlib,json,struct
 from pathlib import Path
 import numpy as np
@@ -10,6 +10,11 @@ from scipy.ndimage import distance_transform_edt
 BASE_SHA='072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661'
 REFERENCE_SHA='c04a7476c781c1ed770a23cf41950e9d767f85d37aa154d0ed0a0be23a8c20db'
 DIFFUSE_SHA={'doublet':'93fa65cd8231f2b9298f84eaa9c3110fc35075f4a59932b250974b159dadbc80','coat_skirt':'24c4b98b3960a07bff6e2413f6cc86c6242d45766cfae94b34b845dc8d22fc2a'}
+FEMALE_SHA='ed31c3eed56d67137a81ccaf33b565daf9f7e933cb2cf0dffbe1e35cdccabcc3'
+FEMALE_DIFFUSE_SHA={'doublet_f_linen':'08858b6035b87df4e5dd083963f9790969bbd48c8207bbaf4715cecd51cb1462','jerkin_f':'f3e9065cc4fb60607f218a42d7f7db543c31ae8ea1190c1a628ca1a0a31ae0fe','jerkin_skirt_f':'6bc759dfd309a988213bd47d92f9d6c40646a0ff0b227bdfc08e659726d9a47a'}
+MALE_PARTS=[('doublet','merchant_jacket'),('coat_skirt','merchant_peplum_skirt'),('buttons','merchant_buttons'),('belt','merchant_belt'),('buckle','merchant_buckle'),('pouch','merchant_pouch')]
+FEMALE_PARTS=[('doublet','voyager_blouse'),('jerkin','voyager_jacket'),('jerkin_skirt','voyager_panel_skirt'),('buttons','voyager_buttons'),('belt','voyager_belt'),('buckle','voyager_buckle'),('pouch','voyager_pouch')]
+FEMALE_TEX={'doublet':'doublet_f_linen','jerkin':'jerkin_f','jerkin_skirt':'jerkin_skirt_f'}
 TYPES={5126:'<f4',5123:'<u2',5125:'<u4',5121:'u1'}
 WIDTH={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -29,6 +34,18 @@ def shape(name,v):
         q[:,2]+=.017
     elif name in ('merchant_belt','merchant_buckle','merchant_pouch'):
         q[:,0]=x*.91;q[:,2]=.025+(z-.025)*.91
+    elif name=='voyager_blouse':
+        k=smooth((abs(x)-.145)/.055)*(1-smooth((abs(x)-.34)/.085))*smooth((y-.91)/.19)
+        q[:,0]+=np.sign(x)*.006*k;q[:,2]=.045+(z-.045)*(1+.40*k)
+        q[:,1]+=np.clip(y-1.12,-.10,.12)*.21*k
+    elif name=='voyager_jacket':
+        k=smooth((y-1.23)/.10);q[:,0]=x*(1+.035*k)
+    elif name=='voyager_panel_skirt':
+        k=np.clip((.9553124-y)/(.9553124-.6260389),0,1);q[:,1]=.9553124-(.9553124-y)*1.18
+        q[:,0]=x*(1+.04*k);q[:,2]=.025+(z-.025)*(1+.025*k)
+    elif name=='voyager_buttons':q[:,2]+=.012
+    elif name in ('voyager_belt','voyager_buckle','voyager_pouch'):
+        q[:,0]=x*.95;q[:,2]=.025+(z-.025)*.95
     return q
 def norm_xform(name,v,n):
     # Local inverse-transpose of the geometry warp, retain authored smooth normals.
@@ -37,7 +54,10 @@ def norm_xform(name,v,n):
     return out/np.maximum(np.linalg.norm(out,axis=1,keepdims=True),1e-9)
 def atlas(name,pos,uv,tri,base,out):
     origin,inv=({'merchant_jacket':((-0.0202600006,-0.0172349997),(.9734066129,.9664917588)),
-      'merchant_peplum_skirt':((-0.1893840879,-2.0553846359),(.1257208288,.3194983900))})[name]
+      'merchant_peplum_skirt':((-0.1893840879,-2.0553846359),(.1257208288,.3194983900)),
+      'voyager_blouse':((-.0202600006,-.0172349997),(.9734066129,.9664917588)),
+      'voyager_jacket':((-.0579400063,-7.0372200012),(.1232759953,.1247747913)),
+      'voyager_panel_skirt':((-.1623675525,-.7354998589),(.1466396749,.5624837875))})[name]
     N=512;xy=(uv-np.array(origin))*np.array(inv)*(N-1)
     xyz=np.zeros((N,N,3),np.float32);mask=np.zeros((N,N),bool)
     for ids in tri:
@@ -63,14 +83,26 @@ def atlas(name,pos,uv,tri,base,out):
         slit=(abs(x)>.18)&(abs(x)<.32)&(y>1.28)&(z>.10)&(np.cos((abs(x)-.18)*107)>0.62)
         gold=seam.astype(float)+cuff.astype(float)
         cream=slit.astype(float)*(1-np.clip(gold,0,1))
-    else:
+    elif name=='merchant_peplum_skirt':
         hem=(y<pos[:,1].min()+.009)
         panel=front&((abs(x)<.005)|(abs(abs(x)-.085)<.0035)|(abs(abs(x)-.15)<.0035))
         gold=(hem|panel).astype(float);cream=np.zeros_like(gold)
+    elif name=='voyager_blouse':
+        gold=np.zeros_like(x);cream=np.ones_like(x)
+    elif name=='voyager_jacket':
+        edge=front&((abs(x)<.004)|(abs(abs(x)-.082)<.003))&(y>.98)&(y<1.32)
+        gold=edge.astype(float);cream=np.zeros_like(gold)
+    else:
+        hem=y<pos[:,1].min()+.009
+        panel=front&((abs(x)<.006)|(abs(abs(x)-.11)<.003))
+        # Small source-inspired leaf embroidery along the front lower hem.
+        wave=front&(y<pos[:,1].min()+.065)&(abs(y-(pos[:,1].min()+.035+.012*np.sin(x*90)))<.0027)
+        gold=(hem|panel|wave).astype(float);cream=np.zeros_like(gold)
     gold=np.clip(gold,0,1)
     grain=np.asarray(Image.open(base).convert('L').resize((N,N)),np.float32)/255
     # Retain broad grain from exact former UV bake, avoid bright red satin.
     navy=np.array([48,52,69],np.float32)[None,None,:]*(.70+.55*grain[:,:,None])
+    if name.startswith('voyager_'):navy=np.array([48,66,46],np.float32)[None,None,:]*(.78+.48*grain[:,:,None])
     trim=np.array([175,132,67],np.float32)[None,None,:]*(.80+.32*grain[:,:,None])
     ivory=np.array([182,172,143],np.float32)[None,None,:]*(.75+.42*grain[:,:,None])
     rgb=navy*(1-gold[:,:,None]) + trim*gold[:,:,None]
@@ -78,10 +110,11 @@ def atlas(name,pos,uv,tri,base,out):
     Image.fromarray(np.uint8(np.clip(rgb,0,255))).save(out,quality=94,subsampling=0)
     return dict(occupied=int(mask.sum()),gold_pixels=int(np.count_nonzero(gold)),cream_pixels=int(np.count_nonzero(cream)))
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('source',type=Path);ap.add_argument('tex',type=Path);ap.add_argument('reference',type=Path);ap.add_argument('out',type=Path);a=ap.parse_args()
-    if sha(a.source)!=BASE_SHA:raise ValueError('exact body source mismatch')
+    ap=argparse.ArgumentParser();ap.add_argument('source',type=Path);ap.add_argument('tex',type=Path);ap.add_argument('reference',type=Path);ap.add_argument('out',type=Path);ap.add_argument('--profile',choices=['male_merchant','female_voyager'],default='male_merchant');a=ap.parse_args()
+    female=a.profile=='female_voyager';parts=FEMALE_PARTS if female else MALE_PARTS;diffuse_sha=FEMALE_DIFFUSE_SHA if female else DIFFUSE_SHA;tex_names=FEMALE_TEX if female else {'doublet':'doublet','coat_skirt':'coat_skirt'}
+    if sha(a.source)!=(FEMALE_SHA if female else BASE_SHA):raise ValueError('exact body source mismatch')
     if sha(a.reference)!=REFERENCE_SHA:raise ValueError('approved concept source mismatch')
-    if any(sha(a.tex/(name+'_dif.jpg'))!=value for name,value in DIFFUSE_SHA.items()):raise ValueError('exact baked fabric source mismatch')
+    if any(sha(a.tex/(name+'_dif.jpg'))!=value for name,value in diffuse_sha.items()):raise ValueError('exact baked fabric source mismatch')
     raw=a.source.read_bytes();n=struct.unpack_from('<I',raw,12)[0];old=json.loads(raw[20:20+n]);blob=raw[n+28:]
     if len(old['skins'])!=1 or len(old['skins'][0]['joints'])!=69:raise ValueError('skin mismatch')
     a.out.mkdir(parents=True,exist_ok=True)
@@ -117,7 +150,7 @@ def main():
         return i
     j['skins'][0]['inverseBindMatrices']=put(old['skins'][0]['inverseBindMatrices'])
     rows=[];mapped=[]
-    for oldname,name in [('doublet','merchant_jacket'),('coat_skirt','merchant_peplum_skirt'),('buttons','merchant_buttons'),('belt','merchant_belt'),('buckle','merchant_buckle'),('pouch','merchant_pouch')]:
+    for oldname,name in parts:
         node=next(x for x in old['nodes'] if x.get('name')==oldname);mesh=copy.deepcopy(old['meshes'][node['mesh']]);p=mesh['primitives'][0];attrs=p['attributes'];v=read(attrs['POSITION']);n=read(attrs['NORMAL']);new=shape(name,v);nn=norm_xform(name,v,n)
         attrs0=dict(attrs);attrs={k:put(i,new if k=='POSITION' else nn if k=='NORMAL' else None) for k,i in attrs.items()};p['attributes']=attrs;p['indices']=put(p['indices'])
         targets=[]
@@ -128,13 +161,13 @@ def main():
         mesh['name']=name;j['meshes'].append(mesh);NN=copy.deepcopy(node);NN['name']=name;NN['mesh']=len(j['meshes'])-1
         j['nodes'].append(NN);mapped.append(len(j['nodes'])-1)
         row={'piece':name,'vertices':len(v),'triangles':len(read(old['meshes'][node['mesh']]['primitives'][0]['indices']))//3,'original_y_range':[float(v[:,1].min()),float(v[:,1].max())],'new_y_range':[float(new[:,1].min()),float(new[:,1].max())],'morphs':len(targets),'max_delta':float(np.linalg.norm(new-v,axis=1).max()),'weights_unchanged':True}
-        if oldname in ('doublet','coat_skirt'):
-            row.update(atlas(name,new,read(attrs0['TEXCOORD_0']),read(old['meshes'][node['mesh']]['primitives'][0]['indices']).reshape(-1,3),a.tex/(oldname+'_dif.jpg'),a.out/('bake_'+name+'_m_dif.jpg')))
+        if oldname in tex_names:
+            row.update(atlas(name,new,read(attrs0['TEXCOORD_0']),read(old['meshes'][node['mesh']]['primitives'][0]['indices']).reshape(-1,3),a.tex/(tex_names[oldname]+'_dif.jpg'),a.out/('bake_'+name+('_f_dif.jpg' if female else '_m_dif.jpg'))))
         rows.append(row)
     j['nodes'][0]['children']=[1]+mapped;j['buffers'][0]['byteLength']=len(out)
     enc=json.dumps(j,separators=(',',':')).encode();enc+=b' '*((-len(enc))%4)
-    out+=b'\0'*((-len(out))%4);dest=a.out/'merchant_concept_m.glb'
+    out+=b'\0'*((-len(out))%4);dest=a.out/('voyager_concept_f.glb' if female else 'merchant_concept_m.glb')
     dest.write_bytes(struct.pack('<III',0x46546c67,2,12+8+len(enc)+8+len(out))+struct.pack('<II',len(enc),0x4e4f534a)+enc+struct.pack('<II',len(out),0x004e4942)+out)
-    report={'source_sha256':sha(a.source),'reference_sha256':sha(a.reference),'candidate_sha256':sha(dest),'joints':69,'pieces':rows,'diffuse_source_sha256':DIFFUSE_SHA,'diffuse_output_sha256':{p.name:sha(p) for p in sorted(a.out.glob('bake_merchant_*_m_dif.jpg'))},'notes':'reference front observed; rear neutral; original mesh and all runtime assets preserved; review only'}
-    (a.out/'merchant_bake_receipt.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
+    report={'source_sha256':sha(a.source),'reference_sha256':sha(a.reference),'candidate_sha256':sha(dest),'joints':69,'pieces':rows,'diffuse_source_sha256':diffuse_sha,'diffuse_output_sha256':{p.name:sha(p) for p in sorted(a.out.glob('bake_voyager_*_f_dif.jpg' if female else 'bake_merchant_*_m_dif.jpg'))},'notes':'reference front observed; rear neutral; original mesh and all runtime assets preserved; review only'}
+    (a.out/('voyager_bake_receipt.json' if female else 'merchant_bake_receipt.json')).write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()
