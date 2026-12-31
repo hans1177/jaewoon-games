@@ -9,6 +9,18 @@ const WORDS = {
 	"marine": ["해양생물", "Marine life", "海洋生物", "海洋生物"],
 	"reptile_insect": ["파충류·곤충", "Reptiles & insects", "爬虫類・昆虫", "爬虫・昆虫"],
 	"search": ["이름 검색", "Search model", "名前検索", "搜索名称"],
+	"no_selection": ["왼쪽 목록에서 선택", "Select an entry", "左の一覧から選択", "在左侧选择"],
+	"discovered": ["발견", "Discovered", "発見済", "已发现"],
+	"undiscovered": ["미발견", "Undiscovered", "未発見", "未发现"],
+	"discovery_na": ["지식카드 대상 아님", "Not a knowledge card", "知識カード対象外", "非知识卡"],
+	"card_art": ["지식카드 원화", "Knowledge card art", "知識カード原画", "知识卡原画"],
+	"observation": ["관찰 기록", "Observation record", "観察記録", "观察记录"],
+	"full_view": ["크게 보기", "Enlarge", "拡大表示", "放大预览"],
+	"short_hold": ["검수 중", "Review", "確認中", "待检查"],
+	"short_legacy": ["기존·교체", "Legacy", "既存・交換", "旧有·更换"],
+	"model_filter": ["모델 전체", "All models", "全モデル", "全部模型"],
+	"discovery_filter": ["발견 전체", "All discovery", "全発見状態", "全部发现"],
+	"short_proven": ["등록", "Registered", "登録済", "已注册"],
 	"hold": ["검수 대기 · 게임 미적용", "Review pending · inactive", "確認待ち・未適用", "待检查 · 未应用"],
 	"registered": ["베이크 등록", "Proven baked", "ベイク登録", "已验证烘焙"],
 	"replacement": ["기존·미확인 (교체 대상)", "Legacy/unverified · replace", "既存・未確認（交換対象）", "旧有／未验证 · 待替换"],
@@ -60,7 +72,7 @@ var filter_dropdown: OptionButton
 var mode := 0
 var group_mode := 0
 var search_query := ""
-var preview: CenterContainer
+var preview: PanelContainer
 var status_label: Label
 var clip_label: Label
 var view
@@ -73,6 +85,26 @@ var preview_display_size := Vector2(800, 420)
 const CATEGORY_KEYS := ["all", "bird", "fish", "marine", "land_mammal", "land_domestic", "reptile_insect", "goods", "ships", "buildings", "other"]
 var browser_panel: VBoxContainer
 var viewer_panel: VBoxContainer
+var details_panel: PanelContainer
+var details_title: Label
+var details_status: Label
+var details_discovery: Label
+var details_art: TextureRect
+var details_art_label: Label
+var details_description: Label
+var details_observation: Label
+var split: HBoxContainer
+var filters_panel: HBoxContainer
+var full_btn: Button
+var counts_btn: Button
+var info_panel: VBoxContainer
+var discovery_filter: OptionButton
+var discovery_mode := 0
+var enlarged := false
+var touch := 44.0
+var text_size := 18
+var snapshot_data: Dictionary = {}
+const CATEGORY_ICONS := {"all":"book", "bird":"paw", "fish":"food", "marine":"compass", "land_mammal":"paw", "land_domestic":"paw", "reptile_insect":"leaf", "goods":"crate", "ships":"ship", "buildings":"column", "other":"book"}
 var back_btn: Button
 var view_counts: VBoxContainer
 var page_text: Label
@@ -294,6 +326,12 @@ static func _category(row: Dictionary, snapshot: Dictionary) -> String:
 		if row.group == word(key): return key
 	return "other"
 
+func _known_card(row: Dictionary) -> bool:
+	return not GameState.card_def(str(row.id)).is_empty()
+
+func _discovered(row: Dictionary) -> bool:
+	return _known_card(row) and GameState.discovered.has(str(row.id))
+
 func _update_filter_counts() -> void:
 	var n := 0
 	var proven := 0
@@ -303,77 +341,131 @@ func _update_filter_counts() -> void:
 		n += 1
 		if row.path == "": missing += 1
 		elif row.proven: proven += 1
-	var names := ["all", "registered", "replacement", "missing"]
+	var names := ["model_filter", "short_proven", "short_legacy", "missing"]
 	var counts := [n, proven, n - proven - missing, missing]
 	for i in names.size():
 		filter_dropdown.set_item_text(i, "%s %d" % [word(names[i]), counts[i]])
+	var found := 0
+	var known := 0
+	for row in rows:
+		if _in_group(row) and _known_card(row):
+			known += 1
+			if _discovered(row): found += 1
+	if is_instance_valid(discovery_filter):
+		discovery_filter.set_item_text(0, word("discovery_filter") + " " + str(n))
+		discovery_filter.set_item_text(1, word("discovered") + " " + str(found))
+		discovery_filter.set_item_text(2, word("undiscovered") + " " + str(known - found))
+
+func _button(caption: String, kind := "paper", width := 0.0) -> Button:
+	var b := Button.new()
+	b.text = caption
+	b.custom_minimum_size = Vector2(maxf(touch, width), touch)
+	b.add_theme_font_size_override("font_size", text_size)
+	b.clip_text = true
+	UISkin.menu_button_skin(b, kind, 6, 3)
+	return b
+
+
+func _label(caption: String, prominent := false) -> Label:
+	var l := Label.new()
+	l.text = caption
+	l.add_theme_font_size_override("font_size", text_size + (4 if prominent else 0))
+	l.add_theme_color_override("font_color", UISkin.MENU_IVORY)
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return l
+
+
+func _style_filter(c: Control) -> void:
+	c.custom_minimum_size.y = touch
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.add_theme_font_size_override("font_size", text_size)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		c.add_theme_stylebox_override(state, UISkin.menu_surface("ink", state, 7, 3))
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		c.add_theme_color_override(state, UISkin.MENU_IVORY)
+	if c is OptionButton:
+		var pop := (c as OptionButton).get_popup()
+		pop.add_theme_font_size_override("font_size", text_size)
+		pop.add_theme_constant_override("v_separation", maxi(6, int(touch - text_size * 1.5)))
+
 
 func go_back() -> void:
-	if is_instance_valid(viewer_panel) and viewer_panel.visible: _back_to_list()
+	if enlarged: _toggle_enlarged()
+	elif is_instance_valid(view_counts) and view_counts.visible: _toggle_counts()
+	elif not selected_id.is_empty(): _back_to_list()
 	else: queue_free()
+
 
 func setup(u: float) -> void:
 	var vp_size := get_viewport_rect().size
-	compact_layout = vp_size.y < 520.0
-	scale_ui = clampf(u, 0.60, 0.85) if compact_layout else maxf(0.72, u)
-	page_size = clampi(int((vp_size.y - 112.0) / (28.0 if compact_layout else 36.0)), 2, 12)
-	preview_display_size = Vector2(maxf(160.0, vp_size.x - (22.0 if compact_layout else 64.0)), maxf(76.0, vp_size.y - (91.0 if compact_layout else 150.0)))
-	color = Color(0.045, 0.065, 0.09, 0.98)
+	var ratio := UISkin.menu_touch_ratio()
+	compact_layout = UISkin.small()
+	scale_ui = u
+	touch = ceilf(44.0 * ratio)
+	text_size = ceili((14.0 if compact_layout else 17.0) * ratio)
+	var pad := ceili(5.0 * ratio)
+	var gap := ceili(4.0 * ratio)
+	page_size = clampi(int((vp_size.y - 3.0 * touch - 7.0 * gap) / (touch + gap)), 2, 12)
+	preview_display_size = Vector2(vp_size.x * 0.43, maxf(touch, vp_size.y - 4.0 * touch))
+	color = UISkin.MENU_NAVY
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for key in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
-		margin.add_theme_constant_override(key, 5 if compact_layout else 20)
+		margin.add_theme_constant_override(key, int(pad))
 	var col := VBoxContainer.new()
 	margin.add_child(col)
-	col.add_theme_constant_override("separation", 4 if compact_layout else 10)
+	col.add_theme_constant_override("separation", int(gap))
 	var header := HBoxContainer.new()
 	col.add_child(header)
-	back_btn = UISkin.button(word("back_list"), "paper", Vector2(72, 29) if compact_layout else Vector2(130, 45))
+	back_btn = _button(word("back_list"), "paper", touch * 1.6)
 	back_btn.visible = false
 	back_btn.pressed.connect(_back_to_list)
 	header.add_child(back_btn)
-	status_label = Label.new()
-	status_label.text = title_text()
-	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	status_label.add_theme_font_size_override("font_size", 15 if compact_layout else 26)
+	status_label = _label(title_text(), true)
 	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(status_label)
-	var close: Button = UISkin.button(word("close"), "ink", Vector2(60, 29) if compact_layout else Vector2(110, 46))
+	counts_btn = _button(word("build_counts"), "ink", touch * (2.8 if compact_layout else 4.0))
+	header.add_child(counts_btn)
+	var close := _button(word("close"), "paper", touch * 1.5)
 	header.add_child(close)
 	close.pressed.connect(queue_free)
-	browser_panel = VBoxContainer.new()
-	browser_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	browser_panel.add_theme_constant_override("separation", 4 if compact_layout else 10)
-	col.add_child(browser_panel)
-	var filters := HBoxContainer.new()
-	filters.add_theme_constant_override("separation", 4)
-	browser_panel.add_child(filters)
+
+	snapshot_data = source_count_snapshot()
+	rows = catalog()
+	for row in rows: row.category = _category(row, snapshot_data)
+	filters_panel = HBoxContainer.new()
+	filters_panel.add_theme_constant_override("separation", int(gap))
+	col.add_child(filters_panel)
 	var search := LineEdit.new()
 	search.placeholder_text = word("search")
-	search.custom_minimum_size = Vector2(76, 29) if compact_layout else Vector2(110, 44)
-	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	filters.add_child(search)
+	search.custom_minimum_size.x = touch * 2.1
+	_style_filter(search)
+	filters_panel.add_child(search)
 	var category := OptionButton.new()
 	category.clip_text = true
-	category.custom_minimum_size = Vector2(88, 29) if compact_layout else Vector2(150, 44)
-	category.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	filters.add_child(category)
+	category.custom_minimum_size.x = touch * 2.8
+	_style_filter(category)
+	filters_panel.add_child(category)
+	for key in CATEGORY_KEYS:
+		var count := rows.size() if key == "all" else rows.filter(func(row): return row.category == key).size()
+		category.add_icon_item(UISkin.icon(CATEGORY_ICONS[key]), "%s %d" % [word(key), count])
+	category.add_theme_constant_override("icon_max_width", int(touch * 0.55))
 	var filter := OptionButton.new()
 	filter_dropdown = filter
 	filter.clip_text = true
-	filter.custom_minimum_size = Vector2(88, 29) if compact_layout else Vector2(155, 44)
-	filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	filters.add_child(filter)
-	var snapshot := source_count_snapshot()
-	rows = catalog()
-	for row in rows: row.category = _category(row, snapshot)
-	for key in CATEGORY_KEYS:
-		var count := rows.size() if key == "all" else rows.filter(func(row): return row.category == key).size()
-		category.add_item("%s %d" % [word(key), count])
+	filter.custom_minimum_size.x = touch * 3.0
+	_style_filter(filter)
+	filters_panel.add_child(filter)
 	for key in ["all", "registered", "replacement", "missing"]: filter.add_item(word(key))
+	discovery_filter = OptionButton.new()
+	discovery_filter.clip_text = true
+	discovery_filter.custom_minimum_size.x = touch * 2.1
+	_style_filter(discovery_filter)
+	filters_panel.add_child(discovery_filter)
+	for key in ["all", "discovered", "undiscovered"]: discovery_filter.add_item(word(key))
 	_update_filter_counts()
 	category.item_selected.connect(func(i):
 		group_mode = i
@@ -382,10 +474,32 @@ func setup(u: float) -> void:
 	filter.item_selected.connect(func(i):
 		mode = i
 		_filter(search_query))
+	discovery_filter.item_selected.connect(func(i):
+		discovery_mode = i
+		_filter(search_query))
 	search.text_changed.connect(_filter)
+
+	split = HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", int(gap))
+	col.add_child(split)
+	browser_panel = VBoxContainer.new()
+	browser_panel.custom_minimum_size.x = vp_size.x * 0.25
+	browser_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	browser_panel.size_flags_stretch_ratio = 0.28
+	browser_panel.add_theme_constant_override("separation", int(gap))
+	split.add_child(browser_panel)
 	list = ItemList.new()
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("v_separation", 5 if compact_layout else 10)
+	list.fixed_icon_size = Vector2i(touch, touch)
+	list.add_theme_font_size_override("font_size", text_size)
+	list.add_theme_constant_override("v_separation", int(gap))
+	list.add_theme_constant_override("icon_margin", int(gap))
+	list.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 4, 2))
+	list.add_theme_stylebox_override("selected", UISkin.menu_surface("gold", "normal", 4, 2))
+	list.add_theme_stylebox_override("selected_focus", UISkin.menu_surface("gold", "normal", 4, 2))
+	list.add_theme_color_override("font_color", UISkin.MENU_IVORY)
+	list.add_theme_color_override("font_selected_color", UISkin.MENU_INK)
 	browser_panel.add_child(list)
 	list.item_selected.connect(func(i):
 		var asset := str(list.get_item_metadata(i))
@@ -394,11 +508,10 @@ func setup(u: float) -> void:
 				_open_match(at)
 				return)
 	var pages := HBoxContainer.new()
-	pages.alignment = BoxContainer.ALIGNMENT_CENTER
 	browser_panel.add_child(pages)
-	page_prev = UISkin.button("◀", "paper", Vector2(44, 30) if compact_layout else Vector2(68, 44))
-	page_next = UISkin.button("▶", "paper", Vector2(44, 30) if compact_layout else Vector2(68, 44))
-	page_text = Label.new()
+	page_prev = _button("◀")
+	page_next = _button("▶")
+	page_text = _label("")
 	page_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	page_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pages.add_child(page_prev)
@@ -406,73 +519,154 @@ func setup(u: float) -> void:
 	pages.add_child(page_next)
 	page_prev.pressed.connect(func(): page_index -= 1; _show_page())
 	page_next.pressed.connect(func(): page_index += 1; _show_page())
-	if not snapshot.is_empty():
-		var counts_button := UISkin.button(word("build_counts"), "ink", Vector2(94, 30) if compact_layout else Vector2(170, 44))
-		pages.add_child(counts_button)
-		var stats := VBoxContainer.new()
-		stats.visible = false
-		stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		browser_panel.add_child(stats)
-		var selector := OptionButton.new()
-		var keys: Array[String] = [""]
-		selector.add_item(word("all"))
-		for key in snapshot.category_counts:
-			if key is String and WORDS.has(key):
-				keys.append(key)
-				selector.add_item(word(key))
-		var routes: Variant = snapshot.get("route_counts", {})
-		if routes is Dictionary:
-			for key in routes:
-				if key is String and WORDS.has(key) and routes[key] is Dictionary:
-					keys.append(key)
-					selector.add_item(word(key))
-		stats.add_child(selector)
-		var summary := Label.new()
-		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		summary.add_theme_font_size_override("font_size", 12 if compact_layout else 16)
-		summary.text = source_count_text(snapshot, "")
-		stats.add_child(summary)
-		selector.item_selected.connect(func(i): summary.text = source_count_text(snapshot, keys[i]))
-		counts_button.pressed.connect(func():
-			stats.visible = not stats.visible
-			list.visible = not stats.visible
-			page_prev.visible = not stats.visible
-			page_next.visible = not stats.visible
-			page_text.visible = not stats.visible)
-		view_counts = stats
+
 	viewer_panel = VBoxContainer.new()
-	viewer_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	viewer_panel.add_theme_constant_override("separation", 4 if compact_layout else 8)
-	viewer_panel.visible = false
-	col.add_child(viewer_panel)
-	preview = CenterContainer.new()
+	viewer_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	viewer_panel.size_flags_stretch_ratio = 0.47
+	viewer_panel.add_theme_constant_override("separation", int(gap))
+	split.add_child(viewer_panel)
+	preview = PanelContainer.new()
+	preview.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 0, 0))
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preview.clip_contents = true
 	viewer_panel.add_child(preview)
-	clip_label = Label.new()
+	var empty := _label(word("no_selection"))
+	empty.name = "Empty"
+	empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	preview.add_child(empty)
+	clip_label = _label("")
 	clip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	viewer_panel.add_child(clip_label)
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	viewer_panel.add_child(controls)
-	asset_prev = UISkin.button("◀", "paper", Vector2(41, 29) if compact_layout else Vector2(70, 46))
-	asset_next = UISkin.button("▶", "paper", Vector2(41, 29) if compact_layout else Vector2(70, 46))
+	asset_prev = _button("◀")
+	asset_next = _button("▶")
+	asset_prev.disabled = true
+	asset_next.disabled = true
 	controls.add_child(asset_prev)
 	asset_prev.pressed.connect(func(): _open_match(match_index - 1))
 	for info in [["-", -8.0], ["+", 8.0]]:
-		var b: Button = UISkin.button(info[0], "paper", Vector2(41, 29) if compact_layout else Vector2(75, 48))
+		var b := _button(info[0])
 		controls.add_child(b)
 		b.pressed.connect(func():
 			if is_instance_valid(view) and view.cam:
 				view.cam.fov = clampf(view.cam.fov - info[1], 18.0, 65.0))
-	var replay: Button = UISkin.button(word("replay"), "gold", Vector2(99, 29) if compact_layout else Vector2(180, 48))
+	var replay := _button(word("replay"), "gold", touch * 1.85)
 	controls.add_child(replay)
 	replay.pressed.connect(func():
 		if not sequence.is_empty():
+			if clip_index >= 0 and is_instance_valid(sequence[clip_index].player): sequence[clip_index].player.stop()
 			clip_index = -1
 			_next_clip())
 	controls.add_child(asset_next)
 	asset_next.pressed.connect(func(): _open_match(match_index + 1))
+	full_btn = _button(word("full_view"), "ink", touch * 2.0)
+	controls.add_child(full_btn)
+	full_btn.pressed.connect(_toggle_enlarged)
+
+	details_panel = PanelContainer.new()
+	details_panel.custom_minimum_size.x = vp_size.x * 0.22
+	details_panel.add_theme_stylebox_override("panel", UISkin.menu_surface("navy", "normal", 6, 4))
+	details_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	details_panel.size_flags_stretch_ratio = 0.25
+	split.add_child(details_panel)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	details_panel.add_child(sc)
+	info_panel = VBoxContainer.new()
+	info_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_panel.add_theme_constant_override("separation", int(gap))
+	sc.add_child(info_panel)
+	details_title = _label(word("no_selection"), true)
+	info_panel.add_child(details_title)
+	details_status = _label("")
+	details_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_status.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	info_panel.add_child(details_status)
+	details_discovery = _label("")
+	info_panel.add_child(details_discovery)
+	details_art_label = _label(word("card_art"))
+	info_panel.add_child(details_art_label)
+	details_art = TextureRect.new()
+	details_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	details_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	details_art.custom_minimum_size = Vector2(0, touch * 2.0)
+	info_panel.add_child(details_art)
+	details_description = _label("")
+	details_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_description.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	info_panel.add_child(details_description)
+	details_observation = _label("")
+	details_observation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_observation.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	info_panel.add_child(details_observation)
+	_clear_details()
+
+	view_counts = VBoxContainer.new()
+	view_counts.visible = false
+	view_counts.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(view_counts)
+	var selector := OptionButton.new()
+	_style_filter(selector)
+	var keys: Array[String] = [""]
+	selector.add_item(word("all"))
+	for key in snapshot_data.get("category_counts", {}):
+		if key is String and WORDS.has(key):
+			keys.append(key)
+			selector.add_item(word(key))
+	var routes: Variant = snapshot_data.get("route_counts", {})
+	if routes is Dictionary:
+		for key in routes:
+			if key is String and WORDS.has(key) and routes[key] is Dictionary:
+				keys.append(key)
+				selector.add_item(word(key))
+	view_counts.add_child(selector)
+	var summary := _label(source_count_text(snapshot_data, ""))
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	summary.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	view_counts.add_child(summary)
+	selector.item_selected.connect(func(i): summary.text = source_count_text(snapshot_data, keys[i]))
+	counts_btn.pressed.connect(_toggle_counts)
 	_filter("")
+
+
+func _toggle_enlarged() -> void:
+	enlarged = not enlarged
+	browser_panel.visible = not enlarged
+	details_panel.visible = not enlarged
+	filters_panel.visible = not enlarged
+	full_btn.text = word("back_list" if enlarged else "full_view")
+	back_btn.visible = enlarged
+
+
+func _toggle_counts() -> void:
+	if enlarged: _toggle_enlarged()
+	var show := not view_counts.visible
+	# No invisible rendering/animation behind the production statistics.
+	var reopen := match_index
+	_clear_model()
+	split.visible = not show
+	filters_panel.visible = not show
+	view_counts.visible = show
+	counts_btn.text = word("back_list" if show else "build_counts")
+	if not show and reopen >= 0 and reopen < matches.size(): _open_match(reopen)
+
+
+func _clear_details() -> void:
+	details_title.text = word("no_selection")
+	for l in [details_status, details_discovery, details_description, details_observation]: l.text = ""
+	details_art.texture = null
+	details_art.visible = false
+	details_art_label.visible = false
+
+
+func _status(row: Dictionary) -> String:
+	if row.path == "": return word("missing")
+	if row.held: return word("short_hold")
+	return word("short_proven" if row.proven else "short_legacy")
+
 
 func _filter(query: String) -> void:
 	search_query = query
@@ -482,9 +676,34 @@ func _filter(query: String) -> void:
 	for row in rows:
 		if not _in_group(row): continue
 		if (mode == 1 and (row.path == "" or not row.proven)) or (mode == 2 and (row.path == "" or row.proven)) or (mode == 3 and row.path != ""): continue
+		if discovery_mode == 1 and not _discovered(row): continue
+		if discovery_mode == 2 and (not _known_card(row) or _discovered(row)): continue
 		if q != "" and not (str(row.name).to_lower().contains(q) or str(row.id).contains(q)): continue
 		matches.append(row)
+	# Preserve the selected model only when it remains in the filtered set.
+	match_index = -1
+	for at in matches.size():
+		if matches[at].id == selected_id:
+			match_index = at
+			page_index = int(float(at) / page_size)
+			break
+	if match_index < 0:
+		_clear_model()
+		_clear_details()
+		asset_prev.disabled = true
+		asset_next.disabled = true
+	else:
+		asset_prev.disabled = match_index == 0
+		asset_next.disabled = match_index + 1 >= matches.size()
 	_show_page()
+
+
+func _row_icon(row: Dictionary) -> Texture2D:
+	var p := "res://assets/cards/%s.webp" % row.id
+	if _known_card(row) and ResourceLoader.exists(p, "Texture2D"):
+		return load(p) as Texture2D
+	return UISkin.icon(str(CATEGORY_ICONS.get(row.category, "book")))
+
 
 func _show_page() -> void:
 	var total := maxi(1, ceili(float(matches.size()) / page_size))
@@ -492,36 +711,34 @@ func _show_page() -> void:
 	list.clear()
 	for at in range(page_index * page_size, mini(matches.size(), (page_index + 1) * page_size)):
 		var row := matches[at]
-		var i := list.add_item(str(row.name) + (" · " + word("missing") if row.path == "" else (" · " + word("hold") if row.held else (" · " + word("registered") if row.proven else " · " + word("replacement")))))
+		var i := list.add_item(str(row.name) + " · " + _status(row), _row_icon(row))
 		list.set_item_metadata(i, row.id)
-	page_text.text = "%d / %d  ·  %d" % [page_index + 1, total, matches.size()]
+		list.set_item_tooltip(i, str(row.name) + " · " + _status(row))
+		if row.id == selected_id: list.select(i)
+	page_text.text = "%d / %d · %d" % [page_index + 1, total, matches.size()]
 	page_prev.disabled = page_index == 0
 	page_next.disabled = page_index + 1 >= total
+
 
 func _open_match(at: int) -> void:
 	if at < 0 or at >= matches.size(): return
 	match_index = at
 	page_index = int(float(at) / page_size)
-	browser_panel.visible = false
-	viewer_panel.visible = true
-	back_btn.visible = true
 	asset_prev.disabled = at == 0
 	asset_next.disabled = at + 1 >= matches.size()
 	_select(str(matches[at].id))
+	_show_page()
+
 
 func _back_to_list() -> void:
+	if enlarged: _toggle_enlarged(); return
 	_clear_model()
-	viewer_panel.visible = false
-	browser_panel.visible = true
-	back_btn.visible = false
-	status_label.text = title_text()
-	if is_instance_valid(view_counts):
-		view_counts.visible = false
-		list.visible = true
-		page_prev.visible = true
-		page_next.visible = true
-		page_text.visible = true
+	_clear_details()
+	match_index = -1
+	asset_prev.disabled = true
+	asset_next.disabled = true
 	_show_page()
+
 
 func _clear_model() -> void:
 	sequence.clear()
@@ -532,6 +749,34 @@ func _clear_model() -> void:
 		preview.remove_child(view)
 		view.queue_free()
 	view = null
+	preview.get_node("Empty").visible = true
+	preview.get_node("Empty").text = word("no_selection")
+
+
+func _details(row: Dictionary) -> void:
+	details_title.text = str(row.name)
+	details_title.tooltip_text = str(row.name)
+	details_status.text = word("missing" if row.path == "" else ("hold" if row.held else ("registered" if row.proven else "replacement")))
+	details_status.tooltip_text = details_status.text
+	var found := _discovered(row)
+	details_discovery.text = word("discovered" if found else ("undiscovered" if _known_card(row) else "discovery_na"))
+	var p := "res://assets/cards/%s.webp" % row.id
+	var has_art := _known_card(row) and ResourceLoader.exists(p, "Texture2D")
+	details_art.texture = load(p) as Texture2D if has_art else null
+	details_art.visible = has_art
+	details_art_label.visible = has_art
+	details_description.text = GameState.card_desc(str(row.id)) if found else ""
+	details_observation.text = ""
+	# Asset availability is not a discovery. Read only the game's own record.
+	var origin: Variant = GameState.card_origins.get(str(row.id), {})
+	if found and origin is Dictionary and not origin.is_empty():
+		var evidence := PackedStringArray()
+		if origin.has("portId"): evidence.append(GameState.port_name(str(origin.portId)))
+		if origin.has("day"): evidence.append(word("observation") + " · " + str(origin.day))
+		var why := GameState.Explore.why(str(row.id), origin)
+		if why != "": evidence.append(why)
+		details_observation.text = "\n".join(evidence)
+
 
 func _select(id: String) -> void:
 	if id == selected_id: return
@@ -539,23 +784,24 @@ func _select(id: String) -> void:
 	for row in rows:
 		if row.id != id: continue
 		selected_id = id
-		status_label.text = str(row.name) + " · " + word("hold" if row.held else ("registered" if row.proven else "replacement"))
-		if row.path == "":
-			status_label.text = str(row.name) + " · " + word("missing")
-			return
+		_details(row)
+		preview.get_node("Empty").text = word("missing") if row.path == "" else word("failed")
+		if row.path == "": return
 		if not bool(row.get("preview_allowed", true)):
-			clip_label.text = word("legacy_preview")
+			preview.get_node("Empty").text = word("legacy_preview")
 			return
 		view = MV.new()
 		preview.add_child(view)
-		var px := maxi(180, int(preview_display_size.y))
+		var px := maxi(180, int(preview_display_size.y / UISkin.menu_touch_ratio()))
 		if not view.show_model(row.path, px, false, true, true):
 			_clear_model()
-			status_label.text = word("failed")
+			selected_id = id
+			preview.get_node("Empty").text = word("failed")
 			return
-		view.custom_minimum_size = preview_display_size
-		# Only actual imported AnimationPlayer data. RESET is a bind-pose
-		# helper, not a playable motion. Never edit the shared animation assets.
+		preview.get_node("Empty").visible = false
+		view.custom_minimum_size = Vector2.ZERO
+		view.stretch_shrink = maxi(1, int(UISkin.menu_touch_ratio()))
+		# Only actual imported AnimationPlayer data; no new motion assets.
 		for node in view.holder.find_children("*", "AnimationPlayer", true, false):
 			var player := node as AnimationPlayer
 			player.stop()
