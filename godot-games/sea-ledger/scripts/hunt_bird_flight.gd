@@ -114,8 +114,12 @@ static func scene_flight_clip(scene: PackedScene) -> String:
 	for i in s.get_node_count():
 		if s.get_node_type(i) != &"AnimationPlayer": continue
 		for j in s.get_node_property_count(i):
-			if s.get_node_property_name(i, j) != &"libraries": continue
+			# 고도 4.8은 기본 모음도 libraries/ 속성에 개별 저장한다.
+			var key := str(s.get_node_property_name(i, j))
+			if key != "libraries" and not key.begins_with("libraries/"): continue
 			var libraries: Variant = s.get_node_property_value(i, j)
+			if key.begins_with("libraries/"):
+				libraries = {key.trim_prefix("libraries/"): libraries}
 			if not libraries is Dictionary: continue
 			for k in libraries:
 				var lib := libraries[k] as AnimationLibrary
