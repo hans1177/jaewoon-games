@@ -58,7 +58,7 @@ static func existing_routes(id: Variant) -> Array:
 	return (EXISTING_ROUTES.get(sanitize(id), []) as Array).duplicate()
 
 static func fresh(interest_id: Variant = "") -> Dictionary:
-	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}}
+	return {"interest": sanitize(interest_id), "experienced": {}, "chosen": "", "research_trial": {}, "trade_trial": {}, "craft_trial": {}, "exploration_trial": {}, "livelihood_trial": {}, "management_trial": {}}
 
 ## Only actual eight-profession trial completion should call record_experience.
 ## Village.learn() records separate everyday tutorial lessons; do not alias them.
@@ -79,6 +79,7 @@ static func restore(value: Variant) -> Dictionary:
 	out.craft_trial = _craft_restore(value.get("craft_trial"), out.experienced.get("engineering_crafting") == true)
 	out.exploration_trial = _exploration_restore(value.get("exploration_trial"), out.experienced.get("exploration") == true)
 	out.livelihood_trial = _livelihood_restore(value.get("livelihood_trial"), out.experienced.get("livelihood") == true)
+	out.management_trial = _management_restore(value.get("management_trial"), out.experienced.get("management") == true)
 	return out
 
 ## Optional research trial is saved inside the existing career path. Legacy saves
@@ -224,6 +225,32 @@ static func _livelihood_restore(value: Variant, experienced: bool) -> Dictionary
 	for ing in ings:
 		if _key(ing.trim_prefix("game:")) == "": return out
 	out.followup = {"recipe": key, "port": p2, "day": d2}
+	return out
+
+## Actual personnel decision followed by a personally funded harbor stage rise.
+static func _management_restore(value: Variant, experienced: bool) -> Dictionary:
+	if not value is Dictionary: return {}
+	var start := _day(value.get("started_day"))
+	if start < 0: return {}
+	var out := {"started_day": start, "result": {}, "followup": {}}
+	var r: Variant = value.get("result")
+	if not experienced or not r is Dictionary: return out
+	var id := _key(r.get("companion"))
+	var method: Variant = r.get("method")
+	var station := _key(r.get("station"))
+	var p := _key(r.get("port"))
+	var d := _day(r.get("day"))
+	if id == "" or p == "" or d < start or not method in ["recruit", "assign"] or (method == "assign" and station == ""): return out
+	out.result = {"companion": id, "method": method, "station": station, "port": p, "day": d}
+	var f: Variant = value.get("followup")
+	if not f is Dictionary: return out
+	var port := _key(f.get("port"))
+	var day := _day(f.get("day"))
+	var amount := _day(f.get("amount"))
+	var before := _day(f.get("from_level"))
+	var after := _day(f.get("to_level"))
+	if port != "" and day >= d and amount > 0 and before >= 1 and after > before and after <= 5:
+		out.followup = {"port": port, "day": day, "amount": amount, "from_level": before, "to_level": after}
 	return out
 
 static func all_experienced(path: Dictionary) -> bool:

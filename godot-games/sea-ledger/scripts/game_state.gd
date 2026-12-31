@@ -155,7 +155,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# These experiences are recorded only by their real transactions below.
-	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood"]: return false
+	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood", "management"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -541,6 +541,60 @@ func livelihood_trial_task() -> Dictionary:
 		return {"phase": "cook" if int(cargo.get("fish", 0)) > 0 else "cook_fish_needed", "result": first}
 	if trial.is_empty(): return {"phase": "idle"}
 	return {"phase": "catch" if Life.left_today("catch") > 0 else "wait", "port": port_id}
+
+## Management is the real crew and port investment workflow, never an added economy.
+func start_management_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("management") == true or not path.management_trial.is_empty(): return false
+	path.management_trial = {"started_day": day, "result": {}, "followup": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func _record_management_personnel(id: String, method: String, station: String) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.management_trial
+	if trial.is_empty() or path.experienced.get("management") == true or day < int(trial.started_day): return
+	if not data.get("Ports", {}).has(port_id) or Saga.comp(id).is_empty() or not saga.companions.has(id): return
+	if not CareerInterest.record_experience(path, "management"): return
+	trial.result = {"companion": id, "method": method, "station": station, "port": port_id, "day": day}
+	saga["career_path"] = path
+	# The original personnel action saves this together with actual roster/seat.
+
+func _complete_management_recruit(id: String, before_count: int, before_coins: int, fee: int) -> void:
+	var c: Dictionary = Saga.comp(id)
+	if c.is_empty() or int(c.fee) != fee or fee < 0 or coins != before_coins - fee or saga.companions.size() != before_count + 1: return
+	if saga.companions.count(id) != 1: return
+	_record_management_personnel(id, "recruit", Saga.seat_of(id))
+
+func _complete_management_assignment(id: String, from: String, to: String, before_strength: float) -> void:
+	if from == to or to == "" or Saga.seat_of(id) != to or str(Saga.data().seat.get(id, "")) != to: return
+	if not Saga.data().stations.any(func(st): return str(st.id) == to) or Saga.strength(id) <= before_strength: return
+	_record_management_personnel(id, "assign", to)
+
+func _complete_management_investment(amount: int, before_coins: int, before_paid: int, before: int, after: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.management_trial
+	var first: Dictionary = trial.get("result", {})
+	if path.experienced.get("management") != true or first.is_empty() or not trial.followup.is_empty() or day < int(first.day): return
+	if amount <= 0 or coins != before_coins - amount or int(harbor_paid.get(port_id, 0)) != before_paid + amount: return
+	if after <= before or harbor_level(port_id) != after or not data.get("Ports", {}).has(port_id): return
+	trial.followup = {"port": port_id, "day": day, "amount": amount, "from_level": before, "to_level": after}
+	saga["career_path"] = path
+	# Existing investment alone pays money, grants fame and upgrades the port.
+
+func management_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.management_trial
+	var first: Dictionary = trial.get("result", {})
+	var second: Dictionary = trial.get("followup", {})
+	if path.experienced.get("management") == true:
+		if first.is_empty() or not second.is_empty(): return {"phase": "complete", "result": first, "followup": second}
+		var threshold := harbor_next_at(port_id)
+		if threshold < 0: return {"phase": "other_port"}
+		return {"phase": "invest", "port": port_id, "need": maxi(0, threshold - int(harbor.get(port_id, 0)))}
+	if trial.is_empty(): return {"phase": "idle"}
+	return {"phase": "crew"}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
@@ -1636,6 +1690,8 @@ func invest(amount: int) -> Array:
 	if amount > coins:
 		return [["INV_COINS", {}]]
 	var before := harbor_level(port_id)
+	var before_coins := coins
+	var before_paid := int(harbor_paid.get(port_id, 0))
 	coins -= amount
 	harbor[port_id] = int(harbor.get(port_id, 0)) + amount
 	harbor_paid[port_id] = int(harbor_paid.get(port_id, 0)) + amount
@@ -1645,6 +1701,7 @@ func invest(amount: int) -> Array:
 	var after := harbor_level(port_id)
 	if after > before:
 		msgs.append(["INV_LEVEL", {"name": L.t("HARBOR_LV_%d" % after)}])
+		_complete_management_investment(amount, before_coins, before_paid, before, after)
 		Race.sync(msgs)
 	save_game()
 	return msgs
