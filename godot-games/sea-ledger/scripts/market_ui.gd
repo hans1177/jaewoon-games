@@ -1496,7 +1496,7 @@ func _turn(by: int) -> void:
 	refresh()
 
 func _input(e: InputEvent) -> void:
-	if (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
+	if is_instance_valid(_trade_codex) or (is_instance_valid(sub_view) and sub_view.is_visible_in_tree()) or (fr and fr.pop):
 		_swipe = Vector2.INF
 		return
 	if fr == null or not panel_box.is_visible_in_tree() or not fr.book.get_global_rect().has_point(e.position if e is InputEventMouse else Vector2.INF):
