@@ -1,0 +1,212 @@
+{
+  "schema": "sea-ledger-float-tentacle-producer-v1",
+  "species": "manowar_jelly",
+  "asset_key": "am_manowar_jelly",
+  "source_sha256": "1e083ba1b060c65a0a7cf4a288264089025528b39da466d44a7eb1ea9f2d3e90",
+  "profile_sha256": "c135f620af30248171223a1eebc72e6f90bda50659b7930dc09aa65a66c985e7",
+  "lod": "mobile",
+  "geometry": {
+    "body": {
+      "triangles": 3440,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 0.04606831481214613
+    },
+    "strand_1": {
+      "triangles": 1040,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 7.5438151725393254e-06
+    },
+    "strand_2": {
+      "triangles": 864,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 4.4443713704822585e-05
+    },
+    "strand_3": {
+      "triangles": 992,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 3.6243443901184946e-05
+    },
+    "strand_4": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 2.5901699700625613e-06
+    },
+    "strand_5": {
+      "triangles": 272,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.6745576658649952e-06
+    },
+    "strand_6": {
+      "triangles": 336,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 8.628719115222339e-06
+    },
+    "strand_7": {
+      "triangles": 624,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.241960363695398e-06
+    },
+    "strand_8": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 6.118408691691002e-06
+    },
+    "strand_9": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0648544957803097e-05
+    },
+    "strand_10": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2935669474245515e-05
+    },
+    "strand_11": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.0590189958747942e-05
+    },
+    "strand_12": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 1.2423120097082574e-05
+    },
+    "strand_13": {
+      "triangles": 208,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "degenerate_faces": 0,
+      "signed_volume": 5.441181201604195e-06
+    }
+  },
+  "triangles": 9024,
+  "bone_count": 67,
+  "clips": [
+    "Idle",
+    "Drift",
+    "Drift_Glide",
+    "Drift_Start",
+    "Drift_Stop",
+    "Tentacle_Curl",
+    "Surface_Bob"
+  ],
+  "source_float_silhouette_iou": {
+    "side": 0.9667175058246704,
+    "dorsal": 0.9176697856927256
+  },
+  "visible_trace_metrics": [
+    {
+      "strand": 1,
+      "observed_within15px": 0.9076923076923077,
+      "distance_mean_px": 5.083122448791021,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 2,
+      "observed_within15px": 0.9074074074074074,
+      "distance_mean_px": 3.9459235649347573,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 3,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 2.6837270556799586,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 4,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 1.0498122334159192,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 5,
+      "observed_within15px": 0.9411764705882353,
+      "distance_mean_px": 5.724611745704134,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 6,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 3.108901492850725,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 7,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 2.703093671158037,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 8,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 0.21757131728816848,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 9,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 0.0,
+      "root_contact_vertices": 17
+    },
+    {
+      "strand": 10,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 0.0,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 11,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 0.0,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 12,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 0.5262784040741368,
+      "root_contact_vertices": 9
+    },
+    {
+      "strand": 13,
+      "observed_within15px": 1.0,
+      "distance_mean_px": 1.1483975809578486,
+      "root_contact_vertices": 21
+    }
+  ],
+  "crest_root_contact_vertices": 51,
+  "glb": "am_manowar_jelly_original.glb",
+  "glb_sha256": "46fc9a8472badae73b940c585151ab0730f29d13cb16e0df75b4180bf47f09cf",
+  "glb_bytes": 4130868,
+  "status": "REVIEW_HOLD",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "source_limitations": "Creative Physalia representative. Observed side traces select visible strands, not total tentacle count. Front view constrains depth envelope but root identity at overlapping sections/hidden surfaces is unobserved. Color and transparency approximation, not biological scan."
+}
