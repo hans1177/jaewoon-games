@@ -1045,7 +1045,7 @@ func _scholar_academy() -> void:
 
 # 의뢰 탭(원판 퀘스트): 받을 보상 → 이 항구 의뢰 → 진행 중 → 다른 항구 의뢰(가까운 12개)
 const QKIND := {"focus": [], "all": [], "sea": ["win", "war_clear", "sea_boss", "order_patrol"], "find": ["discover", "discover_card", "field", "understand", "understand_card", "research", "history"],
-	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "home", "home_facility", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
+	"trade": ["deliver", "visit", "stock"], "life": ["catch", "hunt", "harvest", "craft", "cook", "starter_home", "home", "home_facility", "home_decor", "present"], "folk": ["choice", "people", "people_talk", "duel_leader", "chronicle"]}
 var q_only := "focus"
 var scholar_jump := ""
 func _quest_fight(q: Dictionary) -> void:
@@ -1067,12 +1067,22 @@ func _quest_tab() -> void:
 		if e.active:
 			return 2
 		return 3
-	# 첫 의뢰를 일반 의뢰 사이에 숨기지 않는다. 완료/보상 판정의 rank는 그대로.
+	# 추천 순서는 지급 조건과 분리한다. 고향 밖에서도 첫 집을 찾을 수 있어야 한다.
+	var priority := func(e: Dictionary) -> int:
+		var id := str(e.q.id)
+		if id == "hm_noble_1": return 0
+		if id.begins_with("pr_%s_" % GS.nation_id): return 1
+		if str(e.q.kind) == "starter_pet" and not GS.Post.prologue_done(): return 2
+		if id.begins_with("hm_noble_"): return 3
+		if id.begins_with("sc_%s_" % GS.nation_id): return 4
+		if e.active: return 5
+		if e.q.get("strand") == "main": return 6
+		return 7 + int(rank.call(e))
 	board.sort_custom(func(a, b):
-		var ap: bool = str(a.q.kind) == "starter_pet" or (str(a.q.kind) == "starter_home" and a.ready)
-		var bp: bool = str(b.q.kind) == "starter_pet" or (str(b.q.kind) == "starter_home" and b.ready)
-		if ap != bp: return ap
-		return rank.call(a) < rank.call(b))
+		var pa: int = priority.call(a)
+		var pb: int = priority.call(b)
+		if pa != pb: return pa < pb
+		return str(a.q.id) < str(b.q.id))
 	# 주점에서 요청한 실제 조리법 의뢰를 이 화면의 첫 칸에 올린다.
 	if recipe_jump != "":
 		var chosen := board.filter(func(e): return str(e.q.id) == recipe_jump)
@@ -1087,8 +1097,8 @@ func _quest_tab() -> void:
 			board.erase(chosen[0])
 			board.push_front(chosen[0])
 	var shown := 0
-	var focus := board.filter(func(e): return rank.call(e) < 3 or str(e.q.kind) == "starter_pet" or e.q.get("strand") == "main" or (e.here and e.q.get("portId") != null) or e.q.kind == "win").slice(0, 12)
-	if focus.is_empty(): focus = board.slice(0, 12)
+	var focus := board.filter(func(e): return priority.call(e) <= 4 or e.active or rank.call(e) == 0 or str(e.q.id) in [recipe_jump, scholar_jump]).slice(0, 6)
+	if focus.is_empty(): focus = board.slice(0, 6)
 	var head := _label(L.t("Q_HEAD", {"done": GS.quests_done.size(), "open": board.size()}), 16, INK_SOFT)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	list.add_child(head)
@@ -1141,6 +1151,30 @@ func _quest_tab() -> void:
 		if q.get("rewardPermit") != null: fa.append(["lock", GS.port_name(str(q.rewardPermit))])
 		if k in ["win", "war_clear"]: fa.append(["day", "1"])
 		var body := goal
+		var home_line := qid.begins_with("hm_noble_")
+		var prologue := qid.begins_with("pr_%s_" % GS.nation_id)
+		var hometown: String = GS.start_port(GS.nation_id)
+		var unpaid: bool = not GS.saga.drama.is_empty() and not GS.saga.drama.get("paid", false)
+		if home_line or prologue:
+			var step := int(qid.get_slice("_", 2)) if home_line else int(qid.rsplit("_", true, 1)[1])
+			var next_id := "hm_noble_%d" % (step + 1) if home_line else ("hm_noble_1" if step == 4 else "pr_%s_%d" % [GS.nation_id, step + 1])
+			var following := Quests.by_id(next_id)
+			if k == "starter_home":
+				goal = L.t("DR_PAY_PORT", {"port": GS.port_name(str(GS.saga.drama.port))}) if unpaid else L.t("GD_HOME_READY" if e.ready else "Q_HOME_TOWN", {"port": GS.port_name(hometown)})
+			elif k == "home_facility" and not e.ready and GS.Homes.here(hometown).get("type") == "father":
+				goal += "\n" + L.t("Q_HOME_UPGRADE")
+			elif k == "home" and not e.ready:
+				goal += "\n" + L.t("Q_HOME_SECOND")
+			body = L.t("Q_HOME_STEP" if home_line else "Q_ROUTE_STEP", {"step": step, "name": Quests.text(q, "name")}) + "\n" + goal
+			if not following.is_empty():
+				body += "\n" + L.t("Q_NEXT_STEP", {"name": Quests.text(following, "name")})
+		elif q.get("strand") == "main":
+			var links: Array = Quests.followups.get(qid, [])
+			for link in links:
+				var follow := Quests.by_id(str(link))
+				if follow.is_empty() or follow.get("strand") != "main" or GS.quests_done.has(str(link)) or Quests.unported(follow) != "": continue
+				body += "\n" + L.t("Q_NEXT_STEP", {"name": Quests.text(follow, "name")})
+				break
 		var btns: Array = []
 		if q.get("hook") != null:
 			btns.append(_btn(L.t("Q_STORY"), "paper", true, func(): _quest_scene(q, "start", []); return ["", {}], 110))
@@ -1149,11 +1183,36 @@ func _quest_tab() -> void:
 				_puppy()
 				return ["", {}]))
 		if r == 0:
-			btns.append(_btn(L.t("Q_CLAIM"), "gold", true, func():
+			btns.append(_btn(L.t("Q_HOME_KEY" if k == "starter_home" else "Q_CLAIM"), "gold", true, func():
 				var qres: Array = GS.quest_claim(qid)
 				if qres.size() > 0 and qres[0] is Array and qres[0][0] == "Q_DONE_MSG":
 					_quest_scene(q, "end", qres)
 				return qres))
+		elif home_line:
+			var dest: String = str(GS.saga.drama.port) if k == "starter_home" and unpaid else hometown
+			if k == "home" and not GS.Homes.owned(port_id):
+				var block: Array = GS.Homes.buy_block(port_id, "cottage")
+				if not block.is_empty(): body += "\n" + L.t(block[0], block[1])
+				btns.append(_btn(L.t("Q_HOME_COTTAGE", {"cost": _commas(GS.Homes.cost(port_id, "cottage"))}), "gold", block.is_empty(), func():
+					var result: Array = GS.Homes.buy(port_id, "cottage")
+					if result[0] == "HM_BOUGHT": _refresh_home_exterior.call_deferred()
+					return result))
+			elif k == "home":
+				btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+					if is_instance_valid(walk): _end_walk()
+					closed.emit()
+					get_tree().current_scene.call_deferred("_open_map")
+					return ["", {}]))
+			elif k == "starter_home" and unpaid and dest == port_id:
+				btns.append(_btn(L.t("DR_PAY"), "gold", true, _repay_debt))
+			elif dest != port_id and (k == "starter_home" or not GS.Homes.owned(port_id)):
+				btns.append(_btn(L.t("GD_GO"), "gold", true, func():
+					_guide_route.call_deferred(dest)
+					return ["", {}]))
+			elif GS.Homes.owned(port_id):
+				btns.append(_btn(L.t("RM_ENTER"), "gold", true, func():
+					open_room.call_deferred("home")
+					return ["", {}]))
 		elif k == "deliver" and e.here:
 			btns.append(_btn(L.t("Q_DELIVER"), "gold", int(GS.cargo.get(str(q.goodId), 0)) > 0, func(): return GS.quest_turn_in(qid)))
 		elif k == "choice" and e.here:
@@ -1318,6 +1377,12 @@ func _quest_scene(q: Dictionary, mode: String, rewards: Array) -> void:
 	scene_node.play(q, mode, rewards)
 	if mode == "start" and str(q.kind) == "starter_pet":
 		scene_node.connect("continued", _puppy_after_story.bind(str(q.id)), CONNECT_ONE_SHOT)
+	elif mode == "end" and str(q.id) == "pr_%s_4" % GameState.nation_id:
+		scene_node.connect("continued", func():
+			scene_node = null
+			_focus_home_quest.call_deferred()
+			refresh.call_deferred()
+			_story_queue.call_deferred(), CONNECT_ONE_SHOT)
 	elif mode == "end" and str(q.kind) == "starter_home":
 		scene_node.connect("continued", _home_after_story, CONNECT_ONE_SHOT)
 	if mode == "end" and str(q.get("rewardCardId", "")).begins_with("recipe_tavern_"):
@@ -2656,7 +2721,12 @@ func _guide_route(pid: String) -> void:
 
 func _focus_home_quest() -> void:
 	var q := Quests.by_id("hm_noble_1")
-	if q.is_empty() or str(q.kind) != "starter_home" or GameState.quest_visible(q) != "" or GameState.quest_progress(q) < int(q.amount): return
+	if q.is_empty() or str(q.kind) != "starter_home" or GameState.quest_visible(q) != "": return
+	_arrival_walk_pending = false
+	panel_box.visible = true
+	dim.visible = true
+	recipe_jump = ""
+	scholar_jump = ""
 	tab = "quest"
 	q_only = "focus"
 	page["quest"] = 0
@@ -2709,6 +2779,7 @@ func _story_queue() -> void:
 		return
 	if GameState.Post.prologue_done() and str(GameState.saga.family) == "":   # 서막이 끝나면: 어린 시절 한 장면에서 집안을 고르고 본편이 열린다
 		_play(load("res://scripts/opening_ui.gd").family_spec(), func():
+			_focus_home_quest()
 			refresh()
 			if _arrival_walk_pending: _step_out())
 		return
