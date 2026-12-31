@@ -20,7 +20,7 @@ void vertex() {
 }
 vec2 cell(float f, vec2 uv, vec2 pad) { f = mod(f, 8.0); return (vec2(mod(f, 4.0), floor(f / 4.0)) + clamp(uv, pad, 1.0 - pad)) / vec2(4.0, 2.0); }
 void fragment() {
-	float gentle = alive * mare_visual_toon;
+	float gentle = mix(0.62, 1.0, alive) * mare_visual_toon;
 	vec2 uv = UV + vec2(sin(TIME * 2.3 + wp.x * 1.7 + UV.y * 24.0), cos(TIME * 1.9 + wp.z * 1.5 + UV.x * 22.0)) * 0.0011 * (1.0 - UV.y);   // 잎이 잘게 떤다
 	float f0 = floor(frame); float m = smoothstep(0.3, 0.7, frame - f0);
 	// One mip level shared by the two actual source views and their normals.
@@ -41,6 +41,6 @@ void fragment() {
 	float leaf_value = smoothstep(0.02, 0.34, lum);
 	al = mix(vec3(lum), al, 1.02) * mix(vec3(0.80, 0.94, 0.82), vec3(0.93, 1.0, 0.94), gentle) * mix(mix(0.34, 0.74, leaf_value), mix(0.60, 0.88, leaf_value), gentle);
 	vec3 c0 = al * tint * mix(cloud_shade(wp.xz, TIME), 1.0, 0.52 * gentle) * mix(mix(0.62, 0.78, gentle), 1.0, smoothstep(1.0, 0.55, UV.y));
-	ALBEDO = alive > 0.5 ? mare_outdoor_color(c0, 0.92, 0.32) : mare_world_color(c0, 1.16, 0.30);
+	ALBEDO = alive > 0.5 ? mare_outdoor_color(c0, 0.92, 0.32) : mare_outdoor_color(c0, 0.96, 0.30);
 	ROUGHNESS = 0.9; SPECULAR = 0.15; BACKLIGHT = vec3(0.03, 0.05, 0.01);
 }

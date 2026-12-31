@@ -86,7 +86,12 @@ void fragment() {
 	else if (m == 5) { c = mix(c, vec3(0.30, 0.31, 0.22), smoothstep(0.62, 0.82, g2 * 0.6 + g3 * 0.4) * 0.4 * own); }
 	// 처마 밑·모서리 때: 집 전체 색이 한 가지로 안 보이게 큰 얼룩
 	c *= mix(0.80, 1.12, texture(tex, vec3(q * 0.021 + 0.4, 8.0)).g);
-	NORMAL = normalize(NORMAL + (normalize(vu) * n.x + normalize(vv) * n.y) * 0.8 * mix(1.0, 0.34, mare_visual_toon));
-	ALBEDO = mare_world_color(c * 0.80, 1.18, 0.7); ROUGHNESS = mix(rough, min(rough + 0.04, 1.0), mare_visual_toon); SPECULAR = mix(0.35, 0.29, mare_visual_toon);
+	// Broad pigment planes retain material texture, aged details and window geometry.
+	float wash = m == 10 || m == 5 ? 0.38 : (m == 9 || m == 6 ? 0.25 : 0.17);
+	if (m == 3 || m == 4) { wash = 0.0; }
+	vec3 painted = base * mix(0.88, 1.08, g1) * mix(1.0, 0.90, own);
+	c = mix(c, painted, wash * mare_visual_toon);
+	NORMAL = normalize(NORMAL + (normalize(vu) * n.x + normalize(vv) * n.y) * 0.8 * mix(1.0, m == 10 ? 0.18 : 0.27, mare_visual_toon));
+	ALBEDO = mare_outdoor_color(c * 0.80, 1.03, 0.50); ROUGHNESS = mix(rough, min(rough + 0.06, 1.0), mare_visual_toon); SPECULAR = mix(0.35, 0.25, mare_visual_toon);
 }
 

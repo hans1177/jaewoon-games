@@ -120,16 +120,19 @@ void fragment() {
 	vec3 n3 = texture(ripple_b, mat2(vec2(0.3, -0.95), vec2(0.95, 0.3)) * q * 0.31 + vec2(TIME * 0.045, -TIME * 0.030)).xyz * 2.0 - 1.0;
 	vec3 n4 = texture(ripple_a, q * 0.0085 + vec2(-TIME * 0.004, TIME * 0.006)).xyz * 2.0 - 1.0;
 	float gust = smoothstep(-0.35, 0.45, n4.x + n4.y * 0.6);                    // 바람 스친 자리는 더 거칠고 어둡다
-	vec3 n = vec3(n1.xy * 1.0 + n2.xy * 0.60 * (1.0 - far * 0.7) + n3.xy * 0.28 * (1.0 - smoothstep(20.0, 160.0, dist)) + n4.xy * 0.7, 1.0);
+	vec3 n = vec3(n1.xy * mix(1.0, 0.88, mare_visual_toon) + n2.xy * mix(0.60, 0.22, mare_visual_toon) * (1.0 - far * 0.7) + n3.xy * mix(0.28, 0.04, mare_visual_toon) * (1.0 - smoothstep(20.0, 160.0, dist)) + n4.xy * mix(0.70, 0.94, mare_visual_toon), 1.0);
 	NORMAL_MAP = normalize(n) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = ripple_depth * mix(0.75, 1.25, gust) * mix(1.0, 0.7, far) * mix(1.05, 0.48, mare_visual_toon);
+	NORMAL_MAP_DEPTH = ripple_depth * mix(0.75, 1.25, gust) * mix(1.0, 0.7, far) * mix(1.05, 0.27, mare_visual_toon);
 	// 물빛: 얕은 물 → 깊은 물, 마루는 빛이 비쳐 옅다
 	float shore_z = port_pos.z + 16.0;
 	float shoal = smoothstep(95.0, 2.0, q.y - shore_z + n4.x * 26.0) * smoothstep(620.0, 330.0, abs(q.x - port_pos.x));
 	vec3 col = mix(deep_color.rgb, shallow_color.rgb, clamp(shoal * 0.85 + crest * 0.22, 0.0, 1.0)) * mix(1.06, 0.80, gust);
+	float paint_mix = clamp(shoal * 0.90 + smoothstep(0.18, 0.92, crest) * 0.27, 0.0, 1.0);
+	vec3 painted = mix(deep_color.rgb, shallow_color.rgb, paint_mix) * mix(1.04, 0.94, gust);
+	col = mix(col, painted, mare_visual_toon);
 	vec3 V = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float thru = pow(clamp(dot(-V, normalize(vec3(sun_dir.x, 0.12, sun_dir.z))) * 0.5 + 0.5, 0.0, 1.0), 2.0);
-	col += sss_color.rgb * smoothstep(0.35, 1.0, crest) * (0.10 + 0.42 * thru) * (1.0 - far);
+	col += sss_color.rgb * smoothstep(mix(0.35, 0.23, mare_visual_toon), 1.0, crest) * (0.10 + 0.42 * thru) * (1.0 - far);
 	// 거품: 마루·뱃전·항적·부두 물가를 레이스 무늬로
 	vec2 f1 = texture(foam_tex, q * 0.085 + n1.xy * 0.03 + TIME * 0.006).rg; vec2 f2 = texture(foam_tex, q * 0.031 - TIME * 0.004).rg;
 	float lace = f1.r * 0.7 + f2.r * 0.5;
@@ -140,6 +143,7 @@ void fragment() {
 	float ship_amount = max(hull_foam(q), wake_foam(q));
 	float amount = clamp(max(max(cap, quay * 0.75), ship_amount), 0.0, 1.0);
 	float foam = smoothstep(1.0 - amount * 1.05, 1.0 - amount * 0.55 + 0.12, lace + amount * 0.45) * step(0.02, amount);
+	foam = mix(foam, smoothstep(0.035, 0.85, amount) * (0.38 + 0.62 * f2.r), mare_visual_toon);
 	// Whitewater is aerated but not a solid white sheet; preserve the water under manual wake.
 	foam *= 1.0 - 0.26 * manual_wake * smoothstep(0.25, 0.78, ship_amount);
 	if (whirl.w > 0.0) {   // 소용돌이 팔: 안으로 감겨 도는 거품 결
@@ -154,9 +158,9 @@ void fragment() {
 		}
 	}
 	col = mix(col, col * 1.9 + 0.03, amount * 0.5);                                // 거품 아래 뿌연 물
-	ALBEDO = mix(mare_world_color(col, 1.22, 0.0), foam_color.rgb, foam);
-	ROUGHNESS = mix(mix(water_roughness + gust * 0.05, 0.22, far), 0.75, foam);
+	ALBEDO = mix(mare_outdoor_color(col, 1.06, 0.12), foam_color.rgb, foam);
+	ROUGHNESS = mix(mix(mix(water_roughness + gust * 0.05, 0.22, far), mix(0.20 + gust * 0.04, 0.30, far), mare_visual_toon), 0.75, foam);
 	METALLIC = 0.0;
-	SPECULAR = mix(0.5, 0.15, foam);
+	SPECULAR = mix(mix(0.5, 0.31, mare_visual_toon), 0.15, foam);
 }
 

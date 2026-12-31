@@ -13,10 +13,10 @@ void vertex() {
 }
 void fragment() {
 	vec4 t = texture(tex, UV);
-	float gentle = alive * mare_visual_toon;
+	float gentle = mix(0.62, 1.0, alive) * mare_visual_toon;
 	if (leaf > 0.5) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = 0.35; BACKLIGHT = mix(vec3(0.10, 0.14, 0.04), vec3(0.045, 0.058, 0.034), gentle); }
 	vec3 c = t.rgb * tint * mix(cloud_shade(wp.xz, TIME), 1.0, 0.52 * gentle) * mix(leaf > 0.5 ? mix(0.45, 0.70, gentle) : 0.70, 1.0, smoothstep(0.0, 0.28, up));
-	ALBEDO = alive > 0.5 ? mare_outdoor_color(c, 0.89, 0.30) : mare_world_color(c, 1.16, 0.30);
+	ALBEDO = alive > 0.5 ? mare_outdoor_color(c, 0.89, 0.30) : mare_outdoor_color(c, 0.95, 0.30);
 	if (leaf > 0.5) {   // 잎은 하늘 쪽을 보게 눕혀 역광에서 새까맣게 죽지 않게
 		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.65)); EMISSION = ALBEDO * 0.05;
 	} else { NORMAL_MAP = texture(nrm, UV).xyz; NORMAL_MAP_DEPTH = mix(1.0, 0.48, mare_visual_toon); }

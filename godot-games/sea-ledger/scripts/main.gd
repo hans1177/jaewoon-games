@@ -1031,6 +1031,7 @@ func _build_environment() -> void:
 	var sky := Sky.new()
 	var mat := ShaderMaterial.new()   # 구름 하늘(색은 LocalWeatherVisual 이 날씨대로 넣음)
 	mat.shader = load("res://shaders/sky_clouds.gdshader")
+	mat.set_shader_parameter("outdoor_soft", true)
 	mat.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
 	mat.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
 	sky.sky_material = mat
@@ -1806,6 +1807,7 @@ func _apply_quality() -> void:
 		var gr := ColorRect.new()
 		var gm := ShaderMaterial.new()
 		gm.shader = load("res://shaders/grade.gdshader")
+		gm.set_shader_parameter("outdoor_soft", true)
 		gr.material = gm
 		gr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		gr.mouse_filter = Control.MOUSE_FILTER_IGNORE
