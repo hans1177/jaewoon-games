@@ -1,0 +1,47 @@
+{
+  "schema": "sea-ledger-knowledge-background-replacement-v1",
+  "card_id": "am_llama",
+  "field": "Zoology",
+  "canonical_name": "라마",
+  "expected_previous_git_blob": "4c3551a7038f3457fa213743b252a6372463fa1a",
+  "expected_previous_commit": "84141df5278abe6cf6fef589f7346d6eee02b124",
+  "previous_path": "godot-games/sea-ledger/assets/cards/am_llama.webp",
+  "replacement_reason": "VISUALLY_CONFIRMED_BACKGROUNDLESS_CUTOUT",
+  "previous_observation": "Existing animal cutout, without complete habitat background.",
+  "source": {
+    "origin": "built_in_imagegen_generated_original",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "archive_commit": "c99a23398f3b3cb97780a62a18436eee0b7106d4",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/source_archive/am_llama_background_original.png",
+    "git_blob": "4eca353ab6f8072fcb3f68d1e148bd4601ebaeaf",
+    "sha256": "98413e0b2620b12c82fec72c2165740a777b61a1026525c41edc8f50fba1d0f2",
+    "bytes": 3445504,
+    "size": [
+      1049,
+      1499
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_observation": "One hump-free llama with wool, elongated neck and upright ears, standing in full Andean high-altitude grassland with distant mountains. Creative natural-history habitat illustration, not technical anatomy or 3D source."
+  },
+  "derived": {
+    "path": "godot-games/sea-ledger/assets/cards/am_llama.webp",
+    "git_blob": "3fb832bf3f633a50bcfd44e1acbb56e9cb180f7c",
+    "sha256": "4a61c010503f1d311d7e445d5f5853b6f2128fcaa1b6ffc2a3927f36fd6a17c8",
+    "bytes": 78618,
+    "size": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "format": "WEBP",
+    "transform": "Pillow ImageOps.fit LANCZOS center, WebP quality90 method6",
+    "decode_verified": true,
+    "opaque": true
+  },
+  "three_d_source_changed": false,
+  "production_activation_verified": false,
+  "device_visual_verified": false,
+  "automatic_claim_changed": false
+}
