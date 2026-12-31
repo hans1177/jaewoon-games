@@ -1040,6 +1040,8 @@ func _draw_hud() -> void:
 		hud.draw_arc(Vector2.ZERO, 20 * pulse, 0, TAU, 30, Color(1, 0.80, 0.40, 0.9), 2.0, true)
 		hud.draw_set_transform(Vector2.ZERO)
 	elif phase == "haul" and not cur.is_empty():   # 밧줄 힘 눈금(세로)
+		var species_label := NetFeedback.species(str(cur.kind)) + " ×%d" % int(cur.n)
+		_text(species_label, Vector2(s.x * 0.5, s.y * 0.39), 15 if nar else 24, Color(0.98, 0.93, 0.70), true)
 		var pull_label := L.t("FV_PULL")
 		var pull_fs := 14 if nar else ts - 7
 		var pull_x := s.x * 0.94 - 6.0
@@ -1174,6 +1176,8 @@ func _finish() -> void:
 		else: stars.append({"kind": kd, "name": NetFeedback.species(kd), "sub": L.t("FV_NET_LESSON") if lesson else "", "n": got, "node": func() -> Node3D: return _model(kd, 1.6)})
 	stars.sort_custom(func(a, b): return float(way(a.kind)[0]) > float(way(b.kind)[0]))
 	var reasons: Array = []
+	var species_line := NetFeedback.settled_species(run, receipt, count)
+	if not species_line.is_empty(): reasons.append(species_line)
 	var rank_after: int = int(GameState.Life.rank("catch").i)
 	if not lesson and loaded > 0 and rank_after > rank_before:
 		reasons.append(L.t("MARINE_MILESTONE_FISH", {"rank": L.t("LF_RANK_%d" % rank_after)}))

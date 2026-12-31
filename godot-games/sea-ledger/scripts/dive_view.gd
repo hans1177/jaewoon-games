@@ -1,6 +1,7 @@
 extends Control
 ## Small fictional shallow-water activity. No simulation of real diving or weapons.
 signal finished(result: Dictionary)
+const Feedback = preload("res://scripts/net_haul_feedback.gd")
 const Knowledge = preload("res://scripts/knowledge.gd")
 const Explore = preload("res://scripts/explore.gd")
 const Pad = preload("res://scripts/play_pad.gd")
@@ -219,7 +220,7 @@ func _process(d: float) -> void:
 			if watch >= 1.2:
 				observed = true
 				watching = false
-				hint.text = word("seen")
+				hint.text = word("seen") + " · " + Feedback.species("만새기")
 				_refresh()
 
 func _refresh() -> void:
@@ -239,7 +240,7 @@ func _action(id: String) -> void:
 		# Abstract game-only proximity target, no weapon mechanics.
 		caught = true
 		fish.hide()
-		hint.text = word("caught")
+		hint.text = word("caught") + " · " + Feedback.species("만새기")
 	else:
 		hint.text = word("near")
 	_refresh()
@@ -271,7 +272,7 @@ func _finish(surfaced: bool) -> void:
 						if GameState.discovered.has("min_pearl_raw") and GameState.reported.get("min_pearl_raw") != true: out.pending.append("min_pearl_raw")
 			GameState.save_game()
 			out["msgs"] = msgs
-			out["dive_summary"] = word("return") + " · " + GameState.good_name("pearls") + " ×" + str(out.goods.get("pearls",0)) + " · " + GameState.good_name("fish") + " ×" + str(out.goods.get("fish",0))
+			out["dive_summary"] = word("return") + " · " + GameState.good_name("pearls") + " ×" + str(out.goods.get("pearls",0)) + " · " + Feedback.species("만새기") + " ×" + str(out.goods.get("fish",0))
 		else: out["dive_summary"] = word("ended")
 	if is_instance_valid(vp): vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	finished.emit(out)
