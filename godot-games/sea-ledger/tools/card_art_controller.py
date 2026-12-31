@@ -27,7 +27,7 @@ INVENTORY_BUDGET=900  # Full 4,800+ PR roster; existing job limit unchanged.
 HEAD_ALIAS_BATCH=32  # immutable commit objects, not nested moving PR pages
 HEAD_ALIAS_WORKERS=2
 HEAD_REST_FALLBACK_MAX=32
-ROSTER_STABILITY_RETRIES=1  # One complete-roster change only, within the original deadline.
+ROSTER_STABILITY_RETRIES=1  # One complete canonical-path change only, same deadline.
 ROSTER_PAGE_RESTARTS=1  # One partial total-drift restart per refresh, same deadline.
 CAP=900   # below official GitHub 1,000 asset/release hard cap.
 CLAIM_RE=re.compile(r"card_([a-z][a-z0-9_]{0,100})__claim\.json\Z")
@@ -136,9 +136,10 @@ def child_tree(entries,name):
     if item[0]!=0o40000:raise ValueError("canonical PR folder is not a tree")
     return item[1]
 
-def source_names(entries,folder):
-    paths=set()
-    for name in entries:
+def source_entries(entries,folder):
+    """Exact canonical path -> verified Git mode/object identity."""
+    paths={}
+    for name,identity in entries.items():
         try:n=name.decode("ascii")
         except UnicodeDecodeError:continue
         if folder==CARD_DIRS[0]:
@@ -146,8 +147,12 @@ def source_names(entries,folder):
         else:
             suffix=next((v for v in ("_reference.png","_reference.receipt.json") if n.endswith(v)),None)
             if suffix is None or not ID.fullmatch(n[:-len(suffix)]):continue
-        paths.add(PREFIX+"/".join(folder)+"/"+n)
+        paths[PREFIX+"/".join(folder)+"/"+n]=identity
     return paths
+
+def source_names(entries,folder):
+    # Preserve the existing path-only projection for callers.
+    return set(source_entries(entries,folder))
 
 # Emit only closed diagnostic codes and bounded counts. Never print raw CLI
 # stderr, exception messages, paths, PR numbers, release IDs or tokens.
@@ -193,6 +198,7 @@ INVENTORY_REASONS={
     "exact PR head object mismatch":"PR_HEAD_OBJECT_MISMATCH",
     "exact PR head REST fallback cap":"PR_HEAD_FALLBACK_CAP",
     "open PR roster changed during inventory":"PR_ROSTER_CHANGED",
+    "open PR canonical paths changed during inventory":"PR_CANONICAL_PATHS_CHANGED",
     "main changed during inventory":"MAIN_CHANGED",
     "incomplete API inventory":"STORAGE_INVENTORY_INCOMPLETE",
     "invalid exact review storage release":"STORAGE_RELEASE_INVALID",
@@ -225,7 +231,7 @@ INVENTORY_COUNTS=("file_roster_pages","file_roster_expected","file_roster_seen",
                   "stable_roster_pages","stable_roster_expected","stable_roster_seen",
                   "extra_pr_file_pages","rest_pr_file_fallbacks","release_shards",
                   "pr_tree_roots","pr_tree_batches","pr_tree_rest_fallbacks","pr_tree_unique",
-                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits","pr_roster_retries","pr_roster_page_restarts","pr_roster_prior_total")
+                  "pr_head_expected","pr_head_seen","pr_head_batches","pr_head_rest_fallbacks","pr_head_cache_hits","pr_roster_retries","pr_roster_page_restarts","pr_roster_prior_total","pr_roster_equivalent_paths","pr_roster_path_changes")
 
 def inventory_diagnostic(exc,controller):
     phase=getattr(controller,"inventory_phase","runner_context")
@@ -494,13 +500,17 @@ class Controller:
         self.inventory_phase="open_pr_files"
         self.inventory_counts["pr_tree_roots"]=len(roots)
         games=self.descend_trees(roots,"sea-ledger",deadline)
-        paths=set()
+        paths={}
         for folder in CARD_DIRS:
             shas=games
             for part in folder:shas=self.descend_trees(shas,part,deadline)
             self.load_trees(shas,deadline)
-            for sha in shas:paths.update(source_names(self.tree_cache[sha],folder))
-        return paths
+            for sha in shas:
+                for path,identity in source_entries(self.tree_cache[sha],folder).items():
+                    paths.setdefault(path,set()).add(identity)
+        # Multiple heads inheriting the same exact object do not create a
+        # new claim, but any distinct relevant mode/blob changes projection.
+        return {path:frozenset(identities) for path,identities in paths.items()}
 
     def releases(self,deadline):
         rows=checked_rows(self.gh(["api","--paginate","repos/"+self.repo+"/releases?per_page=100",
@@ -551,7 +561,7 @@ class Controller:
             current,_=self.open_roster(deadline,False)
             roster=current
             if current==self.validated_roster:
-                paths=set(self.validated_paths)
+                paths=dict(self.validated_paths)
             else:
                 paths=self.paths_for_roster(current,deadline)
         if roster is None:roster,paths=self.open_roster(deadline,True)
@@ -559,16 +569,26 @@ class Controller:
             self.inventory_phase="open_pr_stable_roster"
             stable,_=self.open_roster(deadline,False)
             if roster==stable:break
-            if retry==ROSTER_STABILITY_RETRIES:raise ValueError("open PR roster changed during inventory")
-            # Both reads were complete and valid; use the newer roster as
-            # the candidate snapshot. Rebuild paths (never union old paths)
-            # from its exact head IDs. Verified immutable caches avoid
-            # refetching all 4,800+ unchanged heads and trees. A further
-            # fresh complete read must match before storage/main/claim checks.
+            # Two complete, independently validated rosters can differ in
+            # unrelated PR numbers/heads without changing the only open-PR
+            # input used by the missing-card planner: canonical paths and exact
+            # mode/blob identities, not unrelated file or head churn.
+            # Resolve every new head through the existing exact Git object
+            # proof before comparing. Never compare counts or reuse partial
+            # rosters; never union old snapshots, subtract, or guess absent paths.
+            stable_paths=self.paths_for_roster(stable,deadline)
+            self.inventory_phase="open_pr_stable_roster"
+            if paths==stable_paths:
+                self.inventory_counts["pr_roster_equivalent_paths"]=1
+                roster,paths=stable,stable_paths
+                break
+            self.inventory_counts["pr_roster_path_changes"]=retry+1
+            if retry==ROSTER_STABILITY_RETRIES:raise ValueError("open PR canonical paths changed during inventory")
+            # A real canonical-path or object change must still obtain a second
+            # equivalent complete snapshot, within the original deadline.
             self.inventory_counts["pr_roster_retries"]=retry+1
-            roster=stable
-            paths=self.paths_for_roster(roster,deadline)
-        self.validated_roster=dict(roster);self.validated_paths=set(paths)
+            roster,paths=stable,stable_paths
+        self.validated_roster=dict(roster);self.validated_paths=dict(paths)
         releases,by_tag,storage=self.storage(deadline)
         self.inventory_phase="main_recheck"
         current=self.gh(["api","repos/"+self.repo+"/git/ref/heads/main","--jq",".object.sha"],deadline,20).decode().strip()

@@ -1,0 +1,38 @@
+{
+  "schema": "sea-ledger-card-background-replacement-v1",
+  "card_id": "zoo_barracuda",
+  "reason": "owner requested habitat/background on knowledge cards; prior exact card identified for background replacement",
+  "prior_git_blob": "289962414316f4f740231aed28e4d7f77e6d682e",
+  "prior_commit": "28733b8b455ccaec8dc7f20451e48fa3e9d3a672",
+  "source": {
+    "kind": "built-in ImageGen original",
+    "provider_authenticated": false,
+    "owner_signed": false,
+    "independent_rights_verification": false,
+    "archive_commit": "320c9201fd115392d6fa7b89893b5aac2154c72f",
+    "archive_path": "godot-games/sea-ledger/tools/cardart/references/zoo_barracuda_background_reference.png",
+    "git_blob": "8846ae03d1f25641cb7c5fda2be7aa14f97abd43",
+    "sha256": "e64531c1c0ce6f3750b763d7a87471f748e2e383b8aa56a4a9ab91b722a643df",
+    "bytes": 2782335,
+    "dimensions": [
+      1049,
+      1499
+    ],
+    "mode": "RGB"
+  },
+  "derivative": {
+    "path": "godot-games/sea-ledger/assets/cards/zoo_barracuda.webp",
+    "git_blob": "23fc6083e2254e84ac95865037e6c9e789954225",
+    "sha256": "52f92809411eb144106df6b8c85dcc7d36cac25751ceced020e2f1ba2a4effd2",
+    "bytes": 52030,
+    "dimensions": [
+      358,
+      512
+    ],
+    "mode": "RGB",
+    "conversion": "Pillow ImageOps.fit Lanczos, WEBP quality88 method6"
+  },
+  "visual_review": "Full-bleed naturalistic underwater subtropical reef scene with sand, coral, limestone and sunlit open water; representative slender silvery barracuda with pointed jaw, teeth, separated dorsal fins, forked tail and markings; no text/border/transparent background. Creative representative habitat interpretation, not authenticated historical photograph or scientific specimen.",
+  "three_d_asset_unchanged": true,
+  "production_scope": "2D card art only"
+}
