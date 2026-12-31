@@ -9,7 +9,8 @@ var at := 0
 var book: Control
 var live: Array = []        # 지금 보이는 두 쪽
 var flip: Control
-var tabs: VBoxContainer
+var tabs: Control
+var field_button: Button
 var foot: Label
 var pw := 0.0
 var ph := 0.0
@@ -39,19 +40,18 @@ func open(id := "") -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var vs := get_viewport_rect().size
-	var nar := vs.y < 420.0
 	var trade := _trade_read_id != ""
-	_trade_touch = UISkin.menu_touch_ratio() if trade else 1.0
+	_trade_touch = UISkin.menu_touch_ratio()
 	var dim := ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.05, 0.035, 0.025, 0.93)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	ph = vs.y - (32.0 * _trade_touch if trade else (22.0 if nar else 74.0))
-	pw = (vs.x - 132.0 * _trade_touch) * 0.5 if trade else minf(ph * (1.02 if nar else 0.80), (vs.x - (150.0 if nar else 330.0)) * 0.5)
+	ph = vs.y - 32.0 * _trade_touch
+	pw = (vs.x - 132.0 * _trade_touch) * 0.5
 	_plan()
 	book = Control.new()
-	book.position = Vector2(vs.x * 0.5 - pw, 8.0 * _trade_touch) if trade else Vector2(vs.x * 0.5 - pw - (22.0 if nar else 10.0), 8.0 if nar else 30.0)
+	book.position = Vector2(vs.x * 0.5 - pw, 8.0 * _trade_touch)
 	book.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(book)
 	var cover := Panel.new()   # 가죽 표지
@@ -75,59 +75,36 @@ func open(id := "") -> void:
 		e.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		book.add_child(e)
 	if not trade:
-		tabs = VBoxContainer.new()   # 오른쪽 책갈피
-		tabs.add_theme_constant_override("separation", 1 if nar else 2)
-		var sc := ScrollContainer.new()
-		sc.position = Vector2(pw * 2 + 14, 0)
-		sc.size = Vector2(64 if nar else 128, ph)
-		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		book.add_child(sc)
-		sc.add_child(tabs)
-		for fd in _fields():
-			var b := Button.new()
-			b.text = "" if nar else L.t("FIELD_" + fd.to_upper())
-			b.icon = UISkin.icon(Explore.FIELD[fd][0])
-			b.expand_icon = true
-			b.add_theme_constant_override("icon_max_width", 22)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			b.custom_minimum_size = Vector2(44 if nar else 116, 34)
-			b.add_theme_font_size_override("font_size", 14)
-			for st in ["normal", "hover", "pressed", "focus"]:
-				var tf := StyleBoxFlat.new()
-				tf.bg_color = Color.from_hsv(fposmod(_fields().find(fd) * 0.137, 1.0), 0.42, 0.52 if st != "hover" else 0.64)
-				tf.corner_radius_top_right = 9
-				tf.corner_radius_bottom_right = 9
-				tf.content_margin_left = 6
-				b.add_theme_stylebox_override(st, tf)
-			b.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
-			b.pressed.connect(func(): _goto(_first_of(fd)))
-			tabs.add_child(b)
+		field_button = UISkin.button(str({"ko":"분류", "en":"Index", "ja":"分類", "zh_CN":"分类"}.get(L.lang, "Index")), "paper", Vector2(58, 44) * _trade_touch)
+		field_button.name = "CodexFields"
+		field_button.add_theme_font_size_override("font_size", ceili(14 * _trade_touch))
+		field_button.tooltip_text = L.t("CX_TITLE")
+		field_button.position = Vector2(4, 8) * _trade_touch
+		field_button.pressed.connect(_select_field)
+		add_child(field_button)
 	foot = Label.new()
-	foot.add_theme_font_size_override("font_size", ceili(13 * _trade_touch) if trade else (13 if nar else 17))
+	foot.add_theme_font_size_override("font_size", ceili(13 * _trade_touch))
 	foot.add_theme_color_override("font_color", Color(0.95, 0.85, 0.62))
-	foot.position = Vector2(0, ph + (0 if trade or nar else 14))
-	foot.size = Vector2(pw * 2, 20 * _trade_touch if trade else 20)
+	foot.position = Vector2(0, ph)
+	foot.size = Vector2(pw * 2, 20 * _trade_touch)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	foot.visible = trade or not nar
+	foot.visible = true
 	book.add_child(foot)
 	flip = Control.new()
 	flip.set_script(load("res://scripts/page_flip.gd"))
 	flip.size = Vector2(pw * 2, ph)
 	flip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var side := UISkin.button(L.t("CLOSE"), "paper", Vector2(58, 44) * _trade_touch if trade else (Vector2(76, 40) if nar else Vector2(120, 56)))
-	if trade: side.add_theme_font_size_override("font_size", ceili(14 * _trade_touch))
+	var side := UISkin.button(L.t("CLOSE"), "paper", Vector2(58, 44) * _trade_touch)
+	side.add_theme_font_size_override("font_size", ceili(14 * _trade_touch))
 	side.name = "CodexClose"
-	side.position = Vector2(vs.x - side.custom_minimum_size.x - (4 * _trade_touch if trade else 10), 8 * _trade_touch if trade else 8)
+	side.position = Vector2(vs.x - side.custom_minimum_size.x - 4 * _trade_touch, 8 * _trade_touch)
 	side.pressed.connect(func(): closed.emit(); queue_free())
 	add_child(side)
 	for dir in [-1, 1]:   # 화면 양옆 가운데 화살표
-		var a := UISkin.button("<" if dir < 0 else ">", "paper", Vector2(48, 64) * _trade_touch if trade else (Vector2(40, 60) if nar else Vector2(54, 90)))
-		if trade:
-			a.name = "TradeCodexPrevious" if dir < 0 else "TradeCodexNext"
-			a.add_theme_font_size_override("font_size", ceili(19 * _trade_touch))
-			a.position = Vector2(6 * _trade_touch if dir < 0 else vs.x - 54 * _trade_touch, vs.y * 0.5 - 32 * _trade_touch)
-		else:
-			a.position = Vector2(book.position.x - (56 if nar else 82) if dir < 0 else vs.x - (50 if nar else 66), vs.y * 0.45)
+		var a := UISkin.button("<" if dir < 0 else ">", "paper", Vector2(48, 64) * _trade_touch)
+		a.name = "TradeCodexPrevious" if trade and dir < 0 else ("TradeCodexNext" if trade else ("CodexPrevious" if dir < 0 else "CodexNext"))
+		a.add_theme_font_size_override("font_size", ceili(19 * _trade_touch))
+		a.position = Vector2(6 * _trade_touch if dir < 0 else vs.x - 54 * _trade_touch, vs.y * 0.5 - 32 * _trade_touch)
 		a.pressed.connect(func(): _goto(at + dir))
 		add_child(a)
 	at = 0
@@ -136,6 +113,50 @@ func open(id := "") -> void:
 			if spreads[i].kind == "entry" and spreads[i].id == id:
 				at = i
 	_show()
+
+
+## All existing disciplines on one screen, rather than a 22-row scrolling rail.
+func _select_field() -> void:
+	if is_instance_valid(tabs) or turning: return
+	var vs := get_viewport_rect().size
+	var t := _trade_touch
+	tabs = Panel.new()
+	tabs.name = "CodexFieldPicker"
+	tabs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tabs.add_theme_stylebox_override("panel", UISkin.flat(Color(0.12, 0.08, 0.05), Color(0.72, 0.5, 0.23)))
+	add_child(tabs)
+	var close := UISkin.button(L.t("CLOSE"), "paper", Vector2(58, 44) * t)
+	close.position = Vector2(vs.x - 62 * t, 4 * t)
+	close.pressed.connect(_close_fields)
+	tabs.add_child(close)
+	var title := _lab(L.t("CX_TITLE"), ceili(22 * t), Color(0.98, 0.9, 0.68), true)
+	title.position = Vector2(12, 8) * t
+	title.size = Vector2(vs.x - 90 * t, 44 * t)
+	tabs.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.position = Vector2(12, 54) * t
+	grid.size = vs - Vector2(24, 66) * t
+	grid.add_theme_constant_override("h_separation", ceili(6 * t))
+	grid.add_theme_constant_override("v_separation", ceili(3 * t))
+	tabs.add_child(grid)
+	var h := (grid.size.y - 15 * t) / 6.0
+	for fd in _fields():
+		var b := UISkin.button(L.t("FIELD_" + fd.to_upper()), "ink" if str(spreads[at].field) == str(fd) else "paper", Vector2(0, h))
+		b.name = "Field_" + fd
+		b.icon = UISkin.icon(Explore.FIELD[fd][0])
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", ceili(20 * t))
+		b.add_theme_font_size_override("font_size", ceili(14 * t))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func():
+			_close_fields()
+			_jump(_first_of(fd)))
+		grid.add_child(b)
+
+func _close_fields() -> void:
+	if is_instance_valid(tabs): tabs.queue_free()
+	tabs = null
 
 
 func _fields() -> Array:
@@ -184,29 +205,36 @@ static func wiki(id: String) -> Dictionary:
 func _wiki_pages(id: String) -> Array:   # [[[머리말, 글]…]…]
 	var w := wiki(id)
 	var trade := id == _trade_read_id
-	if w.is_empty() and not (trade and not _trade_sections.is_empty()): return []
-	var nar := ph < 420.0
-	var mg := 14.0 * _trade_touch if trade else (12.0 if nar else 34.0)
+
+	var mg := 14.0 * _trade_touch
 	var f := get_theme_default_font()
-	var fs := ceili(17 * _trade_touch) if trade else (13 if nar else 19)
+	var fs := ceili(17 * _trade_touch)
 	var wide := pw - mg * 2
-	var room := ph - mg * 1.6 - (38.0 * _trade_touch if trade else (26.0 if nar else 44.0))
+	var room := ph - mg * 1.6 - 50.0 * _trade_touch
 	var out: Array = [[]]
 	var used := 0.0
 	var l: Array = (w.get("p", []) as Array).duplicate()
+	var summary := str(w.get("s", ""))
+	if summary != "" and summary != "<null>" and summary != GameState.card_desc(id) and not l.any(func(q): return str(q[1]) == summary): l.push_front(["", summary])
 	if trade:
-		var summary := str(w.get("s", ""))
-		if summary != "" and summary != "<null>" and summary != GameState.card_desc(id) and not l.any(func(q): return str(q[1]) == summary): l.push_front(["", summary])
 		for body in _trade_sections:
 			if not l.any(func(q): return str(q[1]) == str(body)): l.append(["", str(body)])
+	if not trade:
+		var origin: Dictionary = GameState.card_origins.get(id, {})
+		var why := Explore.why(id, origin)
+		if why != "": l.push_front([L.t("RW_WHY"), why])
+		if not origin.is_empty():
+			l.append(["", L.t("CX_DATE", {"year": 1517 + int(floor(float(origin.get("day", 0)) / 365.0)), "port": GameState.port_name(str(origin.get("portId", "")))})])
+		var credit := _credit(id)
+		if credit != "": l.append(["", credit])
 	if w.has("facts"): l.append(["한눈에", "\n".join((w.facts as Array).map(func(q): return "· " + " — ".join(q)))])
 	if w.has("src"): l.append(["", "출처: " + str(w.src)])
 	for q in l:
 		var left := str(q[1])
 		var head := str(q[0])
 		while left != "":
-			var hh := (26.0 * _trade_touch if trade else (22.0 if nar else 34.0)) if head != "" else 0.0
-			var tall := func(t: String) -> float: return f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, wide, fs).y * (1.08 if trade else 1.04) + hh + (8.0 * _trade_touch if trade else 8.0)
+			var hh := (30.0 * _trade_touch) if head != "" else 0.0
+			var tall := func(t: String) -> float: return f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, wide, fs).y * 1.12 + hh + (10.0 * _trade_touch)
 			if used + tall.call(left) <= room:
 				out[-1].append([head, left])
 				used += tall.call(left)
@@ -221,9 +249,6 @@ func _wiki_pages(id: String) -> Array:   # [[[머리말, 글]…]…]
 				left = left.substr(got.length())
 				head = ""
 			elif used == 0.0:
-				if not trade:
-					out[-1].append([head, left])
-					break
 				# Exact article mode never clips an oversized unbroken sentence.
 				var lo := 1
 				var hi := left.length()
@@ -274,11 +299,11 @@ func _page(n: int, side: int) -> Control:
 	m.set_shader_parameter("side", float(side))
 	bg.material = m
 	p.add_child(bg)
-	var mg := 14.0 * _trade_touch if trade else (12.0 if nar else 34.0)
+	var mg := 14.0 * _trade_touch
 	var v := VBoxContainer.new()
 	v.position = Vector2(mg, mg * 0.8)
 	v.size = Vector2(pw - mg * 2, ph - mg * 1.6)
-	v.add_theme_constant_override("separation", ceili(4 * _trade_touch) if trade else (2 if nar else 8))
+	v.add_theme_constant_override("separation", ceili(4 * _trade_touch))
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(v)
 	if n < 0 or n >= spreads.size():
@@ -311,12 +336,12 @@ func _page(n: int, side: int) -> Control:
 		var id := str(s.id)
 		var hd := HBoxContainer.new()
 		v.add_child(hd)
-		hd.add_child(_lab(GameState.card_name(id) if side == 0 else L.t("CX_WIKI"), ceili(20 * _trade_touch) if trade else (14 if nar else 22), brown, true))
+		hd.add_child(_lab(GameState.card_name(id) if side == 0 else L.t("CX_WIKI"), ceili(20 * _trade_touch), brown, true))
 		hd.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if side < (s.pages as Array).size():
 			for q in s.pages[side]:
-				if q[0] != "": v.add_child(_lab(str(q[0]), ceili(20 * _trade_touch) if trade else (15 if nar else 24), Color(0.30, 0.15, 0.04), true))
-				v.add_child(_lab(str(q[1]), ceili(17 * _trade_touch) if trade else (13 if nar else 19), Color(0.20, 0.12, 0.05) if not str(q[1]).begins_with("출처") else Color(0.50, 0.40, 0.28)))
+				if q[0] != "": v.add_child(_lab(str(q[0]), ceili(20 * _trade_touch), Color(0.30, 0.15, 0.04), true))
+				v.add_child(_lab(str(q[1]), ceili(17 * _trade_touch), Color(0.20, 0.12, 0.05) if not str(q[1]).begins_with("출처") else Color(0.50, 0.40, 0.28)))
 	else:
 		var id := str(s.id)
 		var c: Dictionary = GameState.card_def(id)
@@ -328,37 +353,37 @@ func _page(n: int, side: int) -> Control:
 			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			ic.name = "TradeCodexArt" if trade else "CardArt"
-			ic.custom_minimum_size = Vector2(0, ph * (0.72 if trade else (0.66 if ic.texture != null and ic.texture.resource_path.contains("/cards/") else 0.42)))
+			ic.custom_minimum_size = Vector2(0, ph * (0.72 if trade or (ic.texture != null and ic.texture.resource_path.contains("/cards/")) else 0.42))
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(ic)
-			var nm := _lab(GameState.card_name(id), ceili(24 * _trade_touch) if trade else (20 if nar else 34), Color(0.24, 0.12, 0.04), true)
+			var nm := _lab(GameState.card_name(id), ceili(24 * _trade_touch), Color(0.24, 0.12, 0.04), true)
 			nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(nm)
 			var rk := ["Common", "Uncommon", "Rare", "Epic", "Legendary"].find(str(c.rarity))
-			var rl := _lab("★".repeat(rk + 1) + "  " + GameState.rarity_name(str(c.rarity)), ceili(15 * _trade_touch) if trade else (13 if nar else 20), [Color(0.48, 0.40, 0.28), Color(0.20, 0.45, 0.20), Color(0.14, 0.34, 0.66), Color(0.46, 0.18, 0.60), Color(0.72, 0.42, 0.04)][maxi(rk, 0)], true)
+			var rl := _lab("★".repeat(rk + 1) + "  " + GameState.rarity_name(str(c.rarity)), ceili(15 * _trade_touch), [Color(0.48, 0.40, 0.28), Color(0.20, 0.45, 0.20), Color(0.14, 0.34, 0.66), Color(0.46, 0.18, 0.60), Color(0.72, 0.42, 0.04)][maxi(rk, 0)], true)
 			rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			v.add_child(rl)
 		else:
-			v.add_child(_lab(L.t("FIELD_" + str(s.field).to_upper()), ceili(18 * _trade_touch) if trade else (13 if nar else 18), brown, true))
-			var description := _lab(GameState.card_desc(id), ceili(19 * _trade_touch) if trade else (14 if nar else 22))
+			v.add_child(_lab(L.t("FIELD_" + str(s.field).to_upper()), ceili(18 * _trade_touch), brown, true))
+			var description := _lab(GameState.card_desc(id), ceili(19 * _trade_touch))
 			description.name = "TradeCodexDescription" if trade else "CardDescription"
 			v.add_child(description)
 			if id == _trade_read_id and not GameState.discovered.has(id):
 				v.add_child(_lab(L.t("KRP_FIND", {"name": GameState.card_name(id)}), ceili(13 * _trade_touch) if trade else (12 if nar else 16), brown))
 			var wk := wiki(id)
 			if wk.has("latin"): v.add_child(_lab(str(wk.latin), 12 if nar else 18, brown))
-			if not trade and str(wk.get("s", "")) != "" and str(wk.s) != "<null>" and str(wk.s) != GameState.card_desc(id): v.add_child(_lab(str(wk.s), 13 if nar else 20, Color(0.30, 0.18, 0.08)))
-			var o: Dictionary = GameState.card_origins.get(id, {})
-			var why := Explore.why(id, o)
-			if why != "":
-				v.add_child(HSeparator.new())
-				v.add_child(_lab(L.t("RW_WHY"), 12 if nar else 17, brown, true))
-				v.add_child(_lab(why, 13 if nar else 20))
-			if not o.is_empty():
-				v.add_child(_lab(L.t("CX_DATE", {"year": 1517 + int(floor(float(o.get("day", 0)) / 365.0)), "port": GameState.port_name(str(o.get("portId", "")))}), 12 if nar else 16, brown))
-			var cr := _credit(id)
-			if cr != "":
-				v.add_child(_lab(cr, 10 if nar else 13, Color(0.50, 0.40, 0.28)))
+			if trade:
+				var o: Dictionary = GameState.card_origins.get(id, {})
+				var why := Explore.why(id, o)
+				if why != "":
+					v.add_child(HSeparator.new())
+					v.add_child(_lab(L.t("RW_WHY"), 12 if nar else 17, brown, true))
+					v.add_child(_lab(why, 13 if nar else 20))
+				if not o.is_empty():
+					v.add_child(_lab(L.t("CX_DATE", {"year": 1517 + int(floor(float(o.get("day", 0)) / 365.0)), "port": GameState.port_name(str(o.get("portId", "")))}), 12 if nar else 16, brown))
+				var cr := _credit(id)
+				if cr != "":
+					v.add_child(_lab(cr, 10 if nar else 13, Color(0.50, 0.40, 0.28)))
 	return p
 
 
@@ -387,6 +412,14 @@ func _snap(p: Control) -> Texture2D:
 	var tex := ImageTexture.create_from_image(vp.get_texture().get_image())
 	vp.queue_free()
 	return tex
+
+
+## Direct index navigation: keep the page-turn animation for adjacent pages,
+## but jump directly when a player chooses an exact card or discipline.
+func _jump(n: int) -> void:
+	if turning: return
+	at = clampi(n, 0, maxi(0, spreads.size() - 1))
+	_show()
 
 
 func _goto(n: int) -> void:
@@ -432,11 +465,16 @@ func _gui_input(e: InputEvent) -> void:   # 옆으로 밀어서 넘기기
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if _trade_read_id != "" and e.is_action_pressed("ui_cancel"):
+	if e.is_action_pressed("ui_cancel"):
+		if is_instance_valid(tabs):
+			_close_fields()
+			get_viewport().set_input_as_handled()
+			return
 		get_viewport().set_input_as_handled()
 		closed.emit()
 		queue_free()
 		return
+	if is_instance_valid(tabs): return
 	if e.is_pressed():
 		if e.is_action("ui_right"):
 			_goto(at + 1)
@@ -493,7 +531,7 @@ func _thumb(id: String, sz: Vector2, nar: bool) -> Control:
 	b.add_child(t)
 	if known: b.pressed.connect(func():
 		for i in spreads.size():
-			if spreads[i].kind == "entry" and spreads[i].id == id: _goto(i))
+			if spreads[i].kind == "entry" and spreads[i].id == id: _jump(i))
 	else:
 		var w := Explore.where(id)
 		var hint := L.t("CX_HINT", {"port": GameState.port_name(str(w.port))}) if not w.is_empty() else L.t("CX_HINT_SEA")
