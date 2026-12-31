@@ -155,7 +155,7 @@ func career_path() -> Dictionary:
 
 func record_career_experience(id: String) -> bool:
 	# These experiences are recorded only by their real transactions below.
-	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration"]: return false
+	if id in ["research", "seafaring_trade", "engineering_crafting", "exploration", "livelihood"]: return false
 	var path := career_path()
 	if not CareerInterest.record_experience(path, id):
 		return false
@@ -481,6 +481,66 @@ func exploration_trial_task() -> Dictionary:
 		if str(s.id) != excluded and str(s.port) != port_id and Saga.is_open(str(s.port), year()) and site_block(s).is_empty():
 			return {"phase": phase, "port": str(s.port), "site": s}
 	return {"phase": "followup_prepare" if recorded else "prepare", "port": port_id}
+
+## Optional livelihood path uses the original actual catch and recipe records.
+func start_livelihood_trial() -> bool:
+	var path := career_path()
+	if path.experienced.get("livelihood") == true or not path.livelihood_trial.is_empty(): return false
+	path.livelihood_trial = {"started_day": day, "result": {}, "followup": {}}
+	saga["career_path"] = path
+	save_game()
+	return true
+
+func livelihood_trial_witness() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.livelihood_trial
+	if trial.is_empty() or path.experienced.get("livelihood") == true or day < int(trial.started_day): return {}
+	return {"started_day": int(trial.started_day), "day": day, "port": port_id}
+
+## Called within the canonical fish settlement, after cargo is actually loaded.
+func _complete_livelihood_fishing(run: Dictionary, accepted: Array, loaded: int) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.livelihood_trial
+	if trial.is_empty() or path.experienced.get("livelihood") == true or loaded <= 0: return
+	var witness: Variant = run.get("livelihood_witness")
+	if not witness is Dictionary or run.get("lesson", false) == true or witness.get("started_day") != trial.started_day or int(witness.get("day", -1)) != day or witness.get("port") != port_id: return
+	if str(run.get("port", "")) != port_id or not data.get("Ports", {}).has(port_id): return
+	var eligible := 0
+	var remaining := loaded
+	for h in accepted:
+		var actual := mini(remaining, int(h.get("count", 0)))
+		if h.get("eligible") == true: eligible += actual
+		remaining -= actual
+		if remaining <= 0: break
+	if eligible <= 0 or eligible > 24 or not CareerInterest.record_experience(path, "livelihood"): return
+	trial.result = {"port": port_id, "day": day, "quantity": eligible}
+	saga["career_path"] = path
+	# Original fish settlement saves once and provides all cargo/XP.
+
+## Called only by the original successful recipe creation, not by a UI click.
+func _complete_livelihood_recipe(recipe: Dictionary) -> void:
+	var path := career_path()
+	var trial: Dictionary = path.livelihood_trial
+	var first: Dictionary = trial.get("result", {})
+	if path.experienced.get("livelihood") != true or first.is_empty() or not trial.followup.is_empty() or day < int(first.day): return
+	if saga.recipes.is_empty() or saga.recipes.back() != recipe or recipe.get("port") != port_id or int(recipe.get("day", -1)) != day: return
+	if int(cargo.get("fish", 0)) < 1 or not recipe.get("ings", []).has("fish") or not recipe.get("method") in ["boil", "roast"]: return
+	if recipe.get("key") != Life.recipe_key(recipe.ings, str(recipe.method)): return
+	trial.followup = {"recipe": str(recipe.key), "port": port_id, "day": day}
+	saga["career_path"] = path
+	# The original recipe record and record("cook") supply all progress.
+
+func livelihood_trial_task() -> Dictionary:
+	var path := career_path()
+	var trial: Dictionary = path.livelihood_trial
+	var first: Dictionary = trial.get("result", {})
+	var second: Dictionary = trial.get("followup", {})
+	if path.experienced.get("livelihood") == true:
+		if first.is_empty() or not second.is_empty():
+			return {"phase": "complete", "result": first, "followup": second}
+		return {"phase": "cook" if int(cargo.get("fish", 0)) > 0 else "cook_fish_needed", "result": first}
+	if trial.is_empty(): return {"phase": "idle"}
+	return {"phase": "catch" if Life.left_today("catch") > 0 else "wait", "port": port_id}
 
 ## 지금 배의 고유 성능(원판 Ships.trait): sail·wind·long·cannon·melee·storm·shallow·evade·cargoGuard·cargo·tariff·explore·repair·supplies
 func trait_of(k: String) -> float:
