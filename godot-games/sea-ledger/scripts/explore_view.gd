@@ -227,6 +227,7 @@ static func world(parent: Control) -> SubViewport:
 	oil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var om := ShaderMaterial.new()
 	om.shader = load("res://shaders/grade.gdshader")
+	om.set_shader_parameter("outdoor_soft", true)
 	om.set_shader_parameter("paint", 0.0 if nar else 0.10)
 	om.set_shader_parameter("reach", 2)
 	om.set_shader_parameter("contrast", 1.05)
@@ -238,25 +239,26 @@ static func world(parent: Control) -> SubViewport:
 	var sky := Sky.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/sky_clouds.gdshader")
+	sm.set_shader_parameter("outdoor_soft", true)
 	sm.set_shader_parameter("fair", load("res://assets/env/sky_sunny.webp"))
 	sm.set_shader_parameter("rain", load("res://assets/env/sky_rain.webp"))
 	sky.sky_material = sm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.42
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.66, 0.74, 0.80)
-	env.fog_density = 0.0042
+	env.fog_light_color = Color(0.68, 0.77, 0.84)
+	env.fog_density = 0.0028
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-38, 130, 0)
-	sun.light_color = Color(1.0, 0.86, 0.64)
-	sun.light_energy = 2.1
+	sun.light_color = Color(1.0, 0.91, 0.76)
+	sun.light_energy = 1.55
 	sun.shadow_enabled = not nar
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 70.0
