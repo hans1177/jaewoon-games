@@ -150,6 +150,63 @@ static func proven_prior_fish(id: String, path: String, proof: Dictionary) -> bo
 	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: return false
 	return ResourceLoader.exists(path, "PackedScene")
 
+# One versioned inspection-only eagle slot. The old row and model remain
+# authoritative; the new fixed path can only replace its catalog preview.
+# Source checkouts validate raw candidate bytes and the receipt where present.
+# Exports strip tools/* and imported raw GLBs, so rely on the packaged
+# publisher registry evidence plus the actual PackedScene in that case.
+static func _eagle_review_revision_path(doc: Dictionary, prior: Dictionary) -> String:
+	const PRIOR_MODEL := "b51028607c43c4eee92f7b06f730c4d210704c7ba52838b6febfbaab044f7f15"
+	const PRIOR_PROOF := "df346608465792063c5e0e3da19d0aa50b19db262a4ae23411eea8f61d18fade"
+	const SOURCE := "93b14045f581b39e37e1eb4abbca472bd1edb3ef6d2875d11fb2db354955b612"
+	const MAKER := "7b50c6b92272f7f1e45e6772505b541be02d1ee3"
+	const ASSET := "am_bald_eagle_review_soaring_v1"
+	if prior.get("asset") != "am_bald_eagle_review" or prior.get("route") != "asset_only" or prior.get("status") != "ASSET_REGISTERED_REVIEW_HOLD": return ""
+	if prior.get("candidate_sha256") != PRIOR_MODEL or prior.get("source_sha256") != SOURCE or prior.get("registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not prior.get("visual_approval") is bool or prior.visual_approval or not prior.get("production_activation") is bool or prior.production_activation: return ""
+	var revisions: Variant = doc.get("review_revisions", {})
+	if not revisions is Dictionary: return ""
+	var revision: Variant = revisions.get("am_bald_eagle", {})
+	if not revision is Dictionary: return ""
+	if revision.get("revision") != "bald_eagle_soaring_v1" or revision.get("asset") != ASSET: return ""
+	if revision.get("route") != "asset_only_revision" or revision.get("status") != "REVIEW_REVISION_REGISTERED_HOLD": return ""
+	if revision.get("source_sha256") != SOURCE or revision.get("maker_git_blob") != MAKER: return ""
+	if revision.get("prior_candidate_sha256") != PRIOR_MODEL or revision.get("prior_registration_proof_sha256") != PRIOR_PROOF: return ""
+	if not revision.get("visual_approval") is bool or revision.visual_approval or not revision.get("production_activation") is bool or revision.production_activation: return ""
+	if not valid_sha(revision.get("candidate_sha256")) or not valid_sha(revision.get("registration_proof_sha256")): return ""
+	if revision.candidate_sha256 == PRIOR_MODEL or revision.registration_proof_sha256 == PRIOR_PROOF: return ""
+	var path := "res://assets/vibe_review/" + ASSET + ".glb"
+	if not ResourceLoader.exists(path, "PackedScene"): return ""
+	if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != revision.candidate_sha256: return ""
+	var receipt := "res://tools/registration_evidence/am_bald_eagle_revision_%s.json" % revision.registration_proof_sha256
+	if FileAccess.file_exists(receipt):
+		if FileAccess.get_sha256(receipt) != revision.registration_proof_sha256: return ""
+		var evidence: Variant = JSON.parse_string(FileAccess.get_file_as_string(receipt))
+		if not _eagle_receipt_matches(evidence, revision): return ""
+	elif OS.has_feature("editor") and FileAccess.file_exists(path):
+		# A source checkout with the original file must also retain its proof.
+		# The export preset intentionally excludes tools/*.
+		return ""
+	return path
+
+
+static func _eagle_receipt_matches(evidence: Variant, revision: Dictionary) -> bool:
+	if not evidence is Dictionary or evidence.get("schema") != "sea-ledger-native-knowledge-registration-v1": return false
+	var commit := str(evidence.get("source_commit", ""))
+	if commit.length() != 40 or not commit.is_valid_hex_number(): return false
+	if not evidence.get("production_activation") is bool or evidence.production_activation: return false
+	var decision: Variant = evidence.get("decision", {})
+	var runtime: Variant = evidence.get("runtime_proof", {})
+	if not decision is Dictionary or not runtime is Dictionary: return false
+	if decision.get("status") != "ASSET_TECHNICAL_IMPORT_CANDIDATE_READY" or decision.get("id") != "am_bald_eagle": return false
+	for key in ["revision", "route", "source_sha256", "maker_git_blob", "prior_candidate_sha256", "prior_registration_proof_sha256", "candidate_sha256", "visual_approval", "production_activation"]:
+		if decision.get(key) != revision.get(key): return false
+	if runtime.get("candidate_sha256") != revision.candidate_sha256: return false
+	if runtime.get("engine_sha256") != "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd": return false
+	if runtime.get("actual_godot_load") != true or runtime.get("actual_consumer_route") != false or runtime.get("asset_review_inactive") != true: return false
+	return true
+
+
 static func catalog() -> Array[Dictionary]:
 	# Counts are canonical route entries, not unique biological species.
 	# A review model can exist without the separate hunting slot being active.
@@ -210,6 +267,9 @@ static func catalog() -> Array[Dictionary]:
 			var path := ("res://assets/vibe_review/" if held else "res://assets/animals/") + exact + ".glb"
 			if not ResourceLoader.exists(path, "PackedScene"): continue
 			if FileAccess.file_exists(path) and FileAccess.get_sha256(path) != row.candidate_sha256: continue
+			if held and id == "am_bald_eagle":
+				var revision_path := _eagle_review_revision_path(doc, row)
+				if not revision_path.is_empty(): path = revision_path
 			var hunt_id := str(id).trim_prefix("zoo_")
 			var canonical_hunt: bool = str(id).begins_with("zoo_") and species.has(hunt_id)
 			# Exact native publisher records the canonical Life/card pairing.
