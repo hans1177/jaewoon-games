@@ -41,9 +41,9 @@ void fragment() {
 	vec4 w = worn(texture(tex, u).rgb * ground_tint * mix(1.25, 1.0, art), mix(rmap.r, 0.86, art), UV);
 	ALBEDO = mare_toon_color(w.rgb, 1.22, abs(dot(NORMAL, VIEW)));
 	NORMAL_MAP = texture(nor, u).rgb;
-	NORMAL_MAP_DEPTH = mix(1.1, 0.88, mare_visual_toon);
+	NORMAL_MAP_DEPTH = mix(1.1, 0.34, mare_visual_toon);
 	ROUGHNESS = mix(w.a, min(w.a + 0.04, 1.0), mare_visual_toon);
-	SPECULAR = mix(0.3, 0.24, mare_visual_toon);
+	SPECULAR = mix(0.3, 0.15, mare_visual_toon);
 	RIM = rim;
 	RIM_TINT = 0.8;
 }

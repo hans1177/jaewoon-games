@@ -122,7 +122,7 @@ void fragment() {
 	float gust = smoothstep(-0.35, 0.45, n4.x + n4.y * 0.6);                    // 바람 스친 자리는 더 거칠고 어둡다
 	vec3 n = vec3(n1.xy * 1.0 + n2.xy * 0.60 * (1.0 - far * 0.7) + n3.xy * 0.28 * (1.0 - smoothstep(20.0, 160.0, dist)) + n4.xy * 0.7, 1.0);
 	NORMAL_MAP = normalize(n) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = ripple_depth * mix(0.75, 1.25, gust) * mix(1.0, 0.7, far) * mix(1.05, 0.91, mare_visual_toon);
+	NORMAL_MAP_DEPTH = ripple_depth * mix(0.75, 1.25, gust) * mix(1.0, 0.7, far) * mix(1.05, 0.48, mare_visual_toon);
 	// 물빛: 얕은 물 → 깊은 물, 마루는 빛이 비쳐 옅다
 	float shore_z = port_pos.z + 16.0;
 	float shoal = smoothstep(95.0, 2.0, q.y - shore_z + n4.x * 26.0) * smoothstep(620.0, 330.0, abs(q.x - port_pos.x));
@@ -159,3 +159,4 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = mix(0.5, 0.15, foam);
 }
+

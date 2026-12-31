@@ -24,7 +24,7 @@ void fragment() {
 		c = mix(c, c * vec3(0.32, 0.40, 0.24), wet);
 		vec3 n = texture(nrm, vec3(q, 11.0)).rgb;
 		vec3 t = abs(wn.z) > 0.6 ? vec3(n.r - 0.5, n.g - 0.5, 0.0) : vec3(0.0, n.g - 0.5, n.r - 0.5);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * 2.0, 0.0)).xyz);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t * 2.0, 0.0)).xyz * mix(1.0, 0.40, mare_visual_toon));
 		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(n.b, 0.25, wet); SPECULAR = 0.35;
 	} else {
 		vec2 p = wp.xz - mid.xz;
@@ -93,7 +93,8 @@ void fragment() {
 		vec3 n = texture(nrm, vec3(q, 7.0)).rgb;
 		vec3 t = vec3(n.r - 0.5, 0.0, n.g - 0.5) * cobn * 2.0;
 		t += vec3(ns(p * 4.0 + 1.0) - 0.5, 0.0, ns(p * 4.0 + 9.0) - 0.5) * 0.5 * (1.0 - smoothstep(2.0, 2.7, at)) * (1.0 - mud);
-		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t, 0.0)).xyz);
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(t, 0.0)).xyz * mix(1.0, 0.40, mare_visual_toon));
 		ALBEDO = mare_world_color(c, 1.13, 0.5); ROUGHNESS = mix(mix(0.92, n.b, cobn), 0.06, mud); ROUGHNESS = mix(ROUGHNESS, 0.72, smoothstep(3.4, 3.6, at)); SPECULAR = mix(0.35, 0.7, mud);
 	}
 }
+
