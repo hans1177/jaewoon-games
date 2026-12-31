@@ -279,6 +279,7 @@ jobs:
             env -u GH_TOKEN -u GITHUB_TOKEN python3 "$PROJ/tools/vibe_native_source_lane.py" plan --out "$RUNNER_TEMP/vibe-source-plan" > "$RUNNER_TEMP/vibe-source-plan-summary.json"
           fi
           echo "count=$(jq '.rows | length' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
+          echo "cormorant_motion_ready=$(jq -r '.cormorant_motion_revision_ready // false' "$RUNNER_TEMP/vibe-source-plan-summary.json")" >> "$GITHUB_OUTPUT"
           # The optional canonical missing-source inventory is an audit here,
           # not authorization to regenerate a source or an active asset.
           if [ -f "$PROJ/tools/vibe_missing_source_inventory.py" ]; then
@@ -657,7 +658,7 @@ jobs:
 
       - name: Select independently calibrated exact knowledge registration candidates
         id: registration_plan
-        if: (steps.plan.outputs.count != '' && steps.plan.outputs.count != '0') || (steps.plan.outputs.count == '0' && steps.category_source.outcome == 'success' && steps.category_source.outputs.ready == 'true')
+        if: (steps.plan.outputs.count != '' && steps.plan.outputs.count != '0') || (steps.plan.outputs.count == '0' && (steps.plan.outputs.cormorant_motion_ready == 'true' || (steps.category_source.outcome == 'success' && steps.category_source.outputs.ready == 'true')))
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -733,6 +734,8 @@ jobs:
             n=$(jq -r .asset_count "$RUNNER_TEMP/vibe-registration-publish.json")
             [[ "$n" =~ ^([1-9]|1[0-9]|2[0-4])$ ]]
             expected=$n
+          elif [ "$route" = asset_only_cormorant_motion_revision ]; then
+            expected=4
           elif [ "$route" = asset_only_batch ]; then
             n=$(jq -r .asset_count "$RUNNER_TEMP/vibe-registration-publish.json")
             [[ "$n" =~ ^[1-3]$ ]]
