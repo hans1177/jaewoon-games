@@ -44,6 +44,17 @@ def grid(a,b,closed=False):   # a줄 b칸
         for j in range(b if closed else b-1):
             p,q=i*b+j,i*b+(j+1)%b; r,s=p+b,q+b; F+=[[p,q,s],[p,s,r]]
     return np.array(F)
+CHAIN={}
+def chain(nm,root,pts,end):
+    CHAIN[nm]={'root':root,'pts':[[p[0],p[2],-p[1]] for p in pts],'end':[end[0],end[2],-end[1]]};zs=[p[2] for p in pts]+[end[2]];bn=[root]+['%s_%d'%(nm,i+1) for i in range(len(pts))]
+    def w(z):
+        k=float(np.interp(-z,-np.array(zs),np.arange(len(zs))));
+        if k<.35: return mixw({bn[0]:1.},{bn[1]:1.},k/.35)
+        for q in range(1,len(pts)):
+            if k<q-.3: return {bn[q]:1.}
+            if k<q+.3: return mixw({bn[q]:1.},{bn[q+1]:1.},(k-q+.3)/.6)
+        return {bn[-1]:1.}
+    return w
 def mixw(a,b,t):
     d={}
     for k,v in a.items(): d[k]=d.get(k,0)+v*(1-t)
@@ -251,12 +262,51 @@ def drape(sg):
     Y=G[:,:,1];g=np.nanmin(Y) if sg<0 else np.nanmax(Y); Y=np.where(np.isnan(Y),g,Y)
     Y=sg*np.maximum.accumulate(sg*Y,0); Y=gaussian_filter1d(gaussian_filter1d(Y,2,axis=1,mode='nearest'),1.5,axis=0,mode='nearest')
     G[:,:,1]=Y+sg*(.026+.012*np.linspace(0,1,a)[:,None]); G[0,:,1]=(yf if sg<0 else yb)
-    def w(i,j):
-        t=min(1,i/(a-1)*1.25)*.62; u=j/(b-1)
-        return mixw({'pelvis':1.},{'thigh_l':u,'thigh_r':1-u},t)
+    c_=lambda z_:float(np.interp(-z_,-G[:,b//2,2],G[:,b//2,1]));cw_=chain('tab_f' if sg<0 else 'tab_b','pelvis',[(0,c_(z_),z_) for z_ in (.985,.80,.63)],(0,c_(.47),.47));w=lambda i,j:cw_(float(G[i,j,2]))
     plate.out=np.array([0,0,.8]); plate(G,w,'tabard',rim=.0115,uv=UVsc(a,b))
-if ON('tabard'):drape(-1);drape(1)
+if ON('tabard'):
+    drape(-1)
+    if not ON('cape'): drape(1)
 
+# ===== 망토 =====
+if ON('cape'):
+    a,b=(26,23);ln=PARAM('cape','end',.30);G=np.zeros((a,b,3));bk=CV[CN[:,1]>.2]
+    for i,t in enumerate(np.linspace(0,1,a)):
+        z_=1.470-(1.470-ln)*t;hw=np.interp(t,[0,.12,.45,1],[.150,.205,.245,.330])
+        for j,u in enumerate(np.linspace(-1,1,b)):
+            x=u*hw;q=bk[(abs(bk[:,2]-max(z_,1.02))<.03)];y0=(q[:,1].max() if len(q) else .10)+.048
+            G[i,j]=[x,y0-.085*abs(u)**2.2*(1-.45*t)+.055*t+.016*np.cos(u*np.pi*3.5)*t**.7,z_-.03*abs(u)*t]
+    G[:,:,1]=gaussian_filter1d(G[:,:,1],1.5,axis=0,mode='nearest');cp=chain('cape','spine_03',[(0,G[1,b//2,1],1.42),(0,G[int(a*.38),b//2,1],1.06),(0,G[int(a*.66),b//2,1],.74)],(0,G[-1,b//2,1],ln));plate.out=np.array([0,-.3,.9]);plate(G,lambda i,j:cp(float(G[i,j,2])),'cape',rim=.0095,uv=UVsc(a,b),rims=(0,1,1,1))
+    for sx_ in (1,-1): p_=np.array([[sx_*.150,-.005,1.475],[sx_*.158,.05,1.485],[sx_*.150,.10,1.470]]);tube(gaussian_filter1d(np.repeat(p_,4,0),1,axis=0),{'spine_03':.6,'clavicle_'+('l' if sx_>0 else 'r'):.4},.013,'gold',k=6)
+# ===== 투구 =====
+HK=PARAM('helmet','kind',None)
+if HK:
+    hc2=np.array([0,-.060,1.668]);HW_={'head':1.};az_=np.linspace(0,2*np.pi,36,endpoint=False)
+    def hel(ph,rx,ry,rz,dz=0): return np.stack([hc2+[rx*np.sin(p)*np.sin(a),-ry*np.sin(p)*np.cos(a),rz*np.cos(p)+dz] for p in ph for a in az_]).reshape(len(ph),36,3)
+    plate.out=hc2
+    if HK in('kettle','morion'):
+        rz_=.158 if HK=='kettle' else .190;D_=hel(np.radians(np.linspace(1,86,11)),.134,.152,rz_);plate(D_*KX,lambda i,j:HW_,'steel',closed=True,rims=(0,1,0,0),rim=.0085)
+        B_=np.array([[D_[-1,j]+nz((D_[-1,j]-hc2)*[1,1,0])*q*(.085 if HK=='kettle' else .062+.030*abs(np.cos(a)))+[0,0,(-.034*q if HK=='kettle' else -.012*q+.050*q*abs(np.cos(a))**3-.022*q*(1-abs(np.cos(a))))] for j,a in enumerate(az_)] for q in (0,.35,.7,1.)]);plate.out=hc2-[0,0,.4];plate(B_*KX,lambda i,j:HW_,'steel',closed=True,rims=(0,1,0,0),rim=.0075)
+        t_=np.linspace(-1.25,1.25,21) if HK=='morion' else np.linspace(-1.35,1.35,21);p_=np.stack([0*t_,-hc2[1]*-1+.152*np.sin(t_)*-1,hc2[2]+rz_*np.cos(t_)],1);p_[:,1]=hc2[1]-.152*np.sin(t_);n_=nz((p_-hc2)/[1,.152**2/.0231,1]);ch=.046*np.cos(t_*.95)**.7+.006 if HK=='morion' else np.full(21,.010)
+        for s_ in (1,-1):
+            g_=np.stack([p_+[s_*.011,0,0]-n_*.004,p_+n_*ch[:,None]*.75+[s_*.007,0,0],p_+n_*ch[:,None]]);v=(g_*KX).reshape(-1,3);f=grid(3,21);n=vnorm(v,f)
+            if (n[:,0]*s_).sum()<0:f=f[:,::-1];n=-n
+            add('steel' if HK=='morion' else 'gold',v,f,HW_,np.zeros((63,2)),n)
+    if HK=='close':
+        zz=np.linspace(0,1,15);pr=np.interp(zz,[0,.05,.16,.34,.55,.75,.92,1],[.02,.40,.74,.97,1.03,1.0,.86,.92]);zv=1.838-.345*zz;fr_=1+.20*np.interp(zz,[0,.30,.52,.78,1],[0,.15,1,.9,.15])[:,None]*np.clip(np.cos(az_),0,1)[None]**5
+        G=np.stack([hc2[0]+.135*pr[:,None]*np.sin(az_),hc2[1]-.155*pr[:,None]*fr_*np.cos(az_),np.repeat(zv[:,None],36,1)],-1);plate.out=hc2;plate(G*KX,lambda i,j:HW_,'steel',closed=True,rims=(0,1,0,0),rim=.0105)
+        def ong(a,z_,h=.004):
+            k=np.interp(-z_,-zv,np.arange(15));i=int(min(k,13));f=k-i;q=a/(2*np.pi)*36%36;j=int(q);g=q-j;c=lambda i,j:G[i,j%36];p=(c(i,j)*(1-g)+c(i,j+1)*g)*(1-f)+(c(i+1,j)*(1-g)+c(i+1,j+1)*g)*f;return p+nz((p-hc2)*[1,1,.2])*h
+        for a0,a1,z_,hh in ((.10,.95,1.662,.0095),(-.95,-.10,1.662,.0095),(.12,.55,1.585,.004),(-.55,-.12,1.585,.004),(.12,.50,1.562,.004),(-.50,-.12,1.562,.004)):
+            a_=np.linspace(a0,a1,9);g_=np.array([[ong(x,z_+d+.010*(abs(x)-.3)*(hh>.005),.0028) for x in a_] for d in (hh,-hh)]);v=(g_*KX).reshape(-1,3);f=grid(2,9);n=vnorm(v,f)
+            if ((v-hc2)*n).sum()<0:f=f[:,::-1];n=-n
+            add('slit',v,f,HW_,np.zeros((18,2)),n)
+        for path in ([ong(0,z_,.002) for z_ in np.linspace(1.835,1.51,22)],[ong(x,1.690+.012*abs(x),.002) for x in np.linspace(-1.5,1.5,23)]): p_=np.array(path);band(p_*KX,nz((p_-hc2)*[1,1,.5]),np.tile([1,0,0] if abs(p_[0,0]-p_[-1,0])<.01 else [0,0,1],(len(p_),1)),HW_,.020,.008)
+    if PARAM('helmet','plume',None):
+        for k_ in range(9 if not LITE else 5):
+            a0=(k_-4)*.24 if not LITE else (k_-2)*.45;t=np.linspace(0,1,9 if not LITE else 5);p_=np.stack([np.sin(a0)*.13*t**.7,hc2[1]-.05+.36*t**1.4,1.825+.21*np.sin(t*2.2)-.02*abs(a0)*t],1);wd=.044*np.interp(t,[0,.25,.7,1],[.5,1,.8,.05]);T=nz(np.gradient(p_,axis=0));X_=nz(np.cross(T,[0,0,1.]+T*.01+1e-5));O_=np.cross(X_,T);q=np.linspace(0,2*np.pi,6,endpoint=False);g_=p_[:,None]+wd[:,None,None]*(np.cos(q)[None,:,None]*X_[:,None]+.8*np.sin(q)[None,:,None]*O_[:,None]);v=(g_*KX).reshape(-1,3);f=grid(len(t),6,True);n=vnorm(v,f);c_=np.repeat(p_*KX,6,0)
+            if ((v-c_)*n).sum()<0:f=f[:,::-1];n=-n
+            add('plume',v,f,HW_,np.stack([np.tile(np.arange(6)*.1,len(t)),np.repeat(t,6)],1),n,col=np.repeat(np.repeat(np.linspace(.7,1.12,len(t)),6)[:,None],3,1))
 for sd,sx in (('l',1),('r',-1)):
     j=lambda n:J[n+'_'+sd]*[1,1,1]
     M=np.array([sx,1,1.])
@@ -329,6 +379,7 @@ def dump(P,fn,skin=True):
         TOT.append(len(F))
     json.dump(o,open(fn,'w'))
 dump(P,OUT+'armor.json')
+json.dump(CHAIN,open(OUT+'chains.json','w'))
 
 P={}
 R0={'x':1.}
@@ -377,7 +428,7 @@ if ON('sword'):
         add('sword',V2,F2,R0,U,N,col=np.repeat(np.clip(.80+.30*np.abs(N[:,1:2])+.06*N[:,2:3],.6,1.12),3,1))
     # 날: 마름모 단면에 날 세운 자리
     yb=np.array([1,30,65,100,135,170,205,300,450,600,690,730,762,782,800,822.]);hx=np.interp(yb,[0,60,130,205,400,600,690,740,782,815,822],[2,47,80,100,97,88,87,94,104,76,70]);hy=np.interp(yb,[0,60,135,205,780,822],[1,10,19,25,27,24])
-    q=[(-1,0),(-.80,-.52),(0,-1),(.80,-.52),(1,0),(.80,.52),(0,1),(-.80,.52)];R3=np.array([[(hx[i]*u,hy[i]*v,yb[i]+(0 if abs(u)<.9 else 0)) for u,v in q] for i in range(len(yb))]);solid(R3,tu(R3[...,0]*.97,R3[...,2]))
+    q=[(-1,0),(-.80,-.52),(0,-1),(.80,-.52),(1,0),(.80,.52),(0,1),(-.80,.52)];hx=hx*PARAM('sword','width',1.0);R3=np.array([[(hx[i]*u,hy[i]*v,yb[i]+(0 if abs(u)<.9 else 0)) for u,v in q] for i in range(len(yb))]);solid(R3,tu(R3[...,0]*.97/PARAM('sword','width',1.0),R3[...,2]))
     # 코등이: 가로로 깎는다
     xg=np.array([-206,-200,-184,-150,-115,-70,-36,0,36,70,115,150,184,200,206.]);ax_=np.abs(xg);top=np.interp(ax_,[0,36,70,115,150,184,200,206],[771,800,818,824,812,794,790,812]);bot=np.interp(ax_,[0,70,115,150,184,200,206],[896,884,870,878,898,898,872]);dp=np.interp(ax_,[0,40,80,150,190,206],[56,46,30,27,31,22])
     R3=[]
@@ -391,6 +442,30 @@ if ON('sword'):
     gw_=[52,53,53];turn([1166,1172,1192],[44,48,46],[36,40,38],10 if not LITE else 7,False)
     gw_=[53,83,80,50,2];turn([1192,1230,1240,1306,1315],[50,76,74,44,1],[40,62,60,36,1],8,True)
     dump(P,OUT+'sword.json')
+WP=PARAM('weapon','kind',None)
+if WP:
+    P={}
+    def loft(zs,hx,hy,mat,k=4,x0=0,rot=0):
+        q=np.linspace(0,2*np.pi,k,endpoint=False)+rot;R3=np.array([[(x0+hx[i]*np.cos(a),hy[i]*np.sin(a),zs[i]) for a in q] for i in range(len(zs))]);V=R3.reshape(-1,3);F=grid(len(zs),k,True);V2=V[F].reshape(-1,3);F2=np.arange(len(V2)).reshape(-1,3);n=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);c=V2.reshape(-1,3,3).mean(1)-[x0,0,0];fl=(n*c*[1,1,0]).sum(1)<0;F2[fl]=F2[fl][:,::-1];n[fl]*=-1;add(mat,V2,F2,R0,np.stack([V2[:,0]*3,V2[:,2]*3],1),np.repeat(nz(n),3,0))
+    pole=lambda a,b,rr,mat='wood':tube([[0.,0.,z] for z in np.linspace(a,b,9)],R0,rr,mat,up=[1,0,0],k=8)
+    if WP in('spear','banner'):
+        pole(-.80,1.22,.0165);L0=1.20;loft([L0-.05,L0-.02,L0+.03,L0+.05],[.020,.030,.026,.018],[.020,.030,.026,.018],'gold',8)
+        loft([L0+.04,L0+.10,L0+.16,L0+.40],[.012,.050,.046,.001],[.010,.014,.012,.001],'blade');loft([-.86,-.80,-.76],[.004,.020,.018],[.004,.020,.018],'gold',8)
+        for z in (-.20,.16): tube([[0.,0.,z+d] for d in np.linspace(0,.03,4)],R0,.020,'gold',up=[1,0,0],k=8)
+        tube([[0.,0.,z] for z in np.linspace(-.17,.15,8)],R0,.0195,'leather',up=[1,0,0],k=8)
+    if WP=='banner':
+        a,b=13,21;G=np.array([[[-.018-.80*u,.050*np.sin(u*7.5)*u**.6+.02*np.sin(v*4),1.17-.62*v-.05*u*(1-v)-(.10*max(0,1-abs(v-.5)*2)*-1 if False else 0)+(.10*(abs(v-.5)*2-1)*0)] for u in np.linspace(0,1,b)] for v in np.linspace(0,1,a)]);plate.out=np.array([.4,2.,.8]);plate(G,lambda i,j:R0,'flag',rim=.006,uv=UVsc(a,b),rims=(1,1,0,1))
+        W2_=Image.new('RGB',(768,600),tuple(PAL['cloth']));em=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'emblem_lion.png'));em=em.resize((270,455),Image.LANCZOS);W2_.paste(em,(249,72),em);W2_.save(OUT+'flag.png')
+    if WP=='hammer':
+        pole(-.36,.66,.020,'wood');tube([[0.,0.,z] for z in np.linspace(-.30,.14,10)],R0,.0235,'leather',up=[1,0,0],k=8)
+        for z in (-.36,.16,.44): loft([z-.02,z,z+.02,z+.04],[.022,.034,.034,.022],[.022,.034,.034,.022],'gold',8,rot=np.pi/8)
+        for x0_,x1_,h0,h1 in ((-.155,-.115,.060,.082),(-.115,.115,.074,.074),(.115,.155,.082,.060)):
+            V=np.array([[x,sy*h*.82,.60+sz*h] for x,h in ((x0_,h0),(x1_,h1)) for sy,sz in ((-1,-.6),(-1,.6),(-.6,1),(.6,1),(1,.6),(1,-.6),(.6,-1),(-.6,-1))]);F=list(grid(2,8,True))+[[0,i,i+1] for i in range(1,7)]+[[8,8+i,9+i] for i in range(1,7)];F=np.array(F);V2=V[F].reshape(-1,3);F2=np.arange(len(V2)).reshape(-1,3);n=np.cross(V2[1::3]-V2[::3],V2[2::3]-V2[::3]);c=V2.reshape(-1,3,3).mean(1)-[(x0_+x1_)/2,0,.60];fl=(n*c).sum(1)<0;F2[fl]=F2[fl][:,::-1];n[fl]*=-1;add('gold' if abs(x0_+x1_)>.01 else 'steel',V2,F2,R0,np.zeros((len(V2),2)),np.repeat(nz(n),3,0))
+        for sy in (1,-1):
+            for i in range(4):
+                a=i*np.pi/2;d=np.array([np.cos(a),np.sin(a)]);p=np.array([-d[1],d[0]]);q=[[0,sy*.074,.60],[d[0]*.016+p[0]*.016,sy*.064,.60+d[1]*.016+p[1]*.016],[d[0]*.060,sy*.062,.60+d[1]*.060],[d[0]*.016-p[0]*.016,sy*.064,.60+d[1]*.016-p[1]*.016]]
+                for t_ in ((0,1,2),(0,2,3)): v=np.array([q[k] for k in t_]);n=np.cross(v[1]-v[0],v[2]-v[0]);f=[[0,1,2]] if n[1]*sy>0 else [[0,2,1]];add('gold',v,f,R0,np.zeros((3,2)),np.tile(nz(n*np.sign(n[1]*sy)),(3,1)))
+    dump(P,OUT+'sword.json')
 # ===== 가슴판 그림 =====
 w2,h2=2048,2480;im=Image.new('RGB',(w2,h2),tuple(PAL['steel_ramp'][2]));D=ImageDraw.Draw(im)
 X=lambda x,b:((x+.24)/.48*.5 if not b else 1-(x+.24)/.48*.5)*w2
@@ -403,7 +478,14 @@ blu=[(-.150,1.56),(.150,1.56),(.150,1.34),(.122,1.245),(.092,1.19),(.092,1.12),(
 D.polygon([(X(x,False),Y(z)) for x,z in blu],fill=tuple(PAL['cloth']))
 bk=[(-.165,1.56),(.165,1.56),(.165,1.40),(0,1.25),(-.165,1.40)];D.polygon([(X(x,True),Y(z)) for x,z in bk],fill=tuple(PAL['cloth']));q=[(X(x,True),Y(z)) for x,z in bk]
 for t,c in ((64,(96,54,18)),(48,tuple(PAL['gold_ramp'][2])),(14,(250,196,96))): D.line(q[2:5],fill=c,width=t,joint='curve')
-im=im.filter(ImageFilter.GaussianBlur(3));a=np.asarray(im).astype(float);rg=np.random.default_rng(2);nn=gaussian_filter1d(gaussian_filter1d(rg.normal(size=(h2//4,w2//4)),14,axis=0),5,axis=1);nn=nn/nn.std();nn=np.asarray(Image.fromarray(nn.astype(np.float32)).resize((w2,h2),Image.BICUBIC))
+if PARAM('cuirass','tunic',False):
+    im.paste(tuple(PAL['cloth']),(0,0,w2,h2))
+    for b in (False,True):
+        for x_ in (-.155,.155): D.line([(X(x_,b),Y(1.5)),(X(x_,b),Y(1.0))],fill=tuple(PAL['gold_ramp'][2]),width=20)
+im=im.filter(ImageFilter.GaussianBlur(3))
+if PARAM('cuirass','emblem',None):
+    em=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'emblem_%s.png'%PARAM('cuirass','emblem',None)));z1,z0=1.425,1.205;hh_=int(Y(z0)-Y(z1));ww_=int((X(.07,False)-X(-.07,False)));em=em.resize((ww_,hh_),Image.LANCZOS);im.paste(em,(int(X(0,False)-ww_/2),int(Y(z1))),em)
+a=np.asarray(im).astype(float);rg=np.random.default_rng(2);nn=gaussian_filter1d(gaussian_filter1d(rg.normal(size=(h2//4,w2//4)),14,axis=0),5,axis=1);nn=nn/nn.std();nn=np.asarray(Image.fromarray(nn.astype(np.float32)).resize((w2,h2),Image.BICUBIC))
 zg=np.linspace(1.08,.86,h2)[:,None];Image.fromarray(np.clip(a*(zg*(1+.045*nn))[...,None],0,255).astype(np.uint8)).resize((1024,1240),Image.LANCZOS).save(OUT+'cuirass.png')
 # ===== 금속 느낌 그림(원화 색) =====
 def cap(st,hl,fn,streak):

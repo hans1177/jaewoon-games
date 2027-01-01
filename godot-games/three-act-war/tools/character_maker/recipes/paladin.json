@@ -1,0 +1,97 @@
+{
+ "id": "paladin",
+ "name": "성기사",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.18,
+ "landmarks": "auto",
+ "parts": {
+  "tabard_front": {},
+  "collar": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 1.14
+  },
+  "vambrace": {},
+  "greave": {},
+  "tasset": {},
+  "hair": {
+   "locks": true,
+   "beard": 0.85
+  },
+  "cape": {
+   "end": 0.16
+  },
+  "emblem": {},
+  "weapon": {
+   "kind": "hammer"
+  }
+ },
+ "arms": "warhammer",
+ "motion": {
+  "family": "heavy",
+  "strength": 1.0
+ },
+ "palette": {
+  "cloth": [
+   222,
+   210,
+   186
+  ],
+  "cape": [
+   226,
+   216,
+   196
+  ],
+  "under": [
+   70,
+   62,
+   74
+  ],
+  "steel_ramp": [
+   [
+    96,
+    82,
+    70
+   ],
+   [
+    140,
+    122,
+    104
+   ],
+   [
+    186,
+    168,
+    146
+   ],
+   [
+    220,
+    206,
+    184
+   ],
+   [
+    246,
+    238,
+    222
+   ]
+  ],
+  "hair_dark": [
+   70,
+   44,
+   30
+  ]
+ },
+ "face_shape": {
+  "jaw": 1.04,
+  "long": 1.06,
+  "nose": 1.1
+ }
+}

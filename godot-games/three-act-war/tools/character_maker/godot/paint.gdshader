@@ -9,6 +9,7 @@ uniform float two = 0.0;
 uniform float grain = 1.0;
 uniform float capk = 1.0;
 uniform float gain = 1.0;
+uniform float back = 0.0;
 varying vec3 vc;
 void vertex() { vc = COLOR.rgb / 0.77; }
 void fragment() {
@@ -20,7 +21,7 @@ void fragment() {
 	else base = texture(tex, UV).rgb;
 	float b = (texture(brush, UV * 0.55).r - 0.5) * grain;
 	ALBEDO = base * tint * mix(vec3(1.0), texture(cap, m).rgb, capk) * mix(ao * ao, ao, 0.4) * (1.0 + b * 0.9) * gain;
-	if (!FRONT_FACING) ALBEDO = vec3(0.022, 0.018, 0.030);
+	if (!FRONT_FACING) ALBEDO = mix(vec3(0.022, 0.018, 0.030), ALBEDO * 0.55, back);
 	ROUGHNESS = 1.0; SPECULAR = 0.0;
 }
 void light() {
