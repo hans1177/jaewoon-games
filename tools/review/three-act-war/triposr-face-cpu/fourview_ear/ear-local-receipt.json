@@ -1,0 +1,113 @@
+{
+  "status": "HOLD_EAR_SOURCE_VISUAL_REVIEW",
+  "base_sha256": "e5a19c644b0c051aa622ce3db5f3ab43381eee66aabf64c82af57c6fbf3ff05e",
+  "raw_geometry_sha256": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+  "opposite_source_sha256": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+  "output_sha256": "9462a00e33353ef14f6e84bbcff0566fc0644fa5cda204f01399b075eb744342",
+  "source_ear_contour_px": [
+    [
+      652,
+      478
+    ],
+    [
+      669,
+      447
+    ],
+    [
+      701,
+      425
+    ],
+    [
+      724,
+      422
+    ],
+    [
+      746,
+      431
+    ],
+    [
+      767,
+      450
+    ],
+    [
+      781,
+      480
+    ],
+    [
+      786,
+      511
+    ],
+    [
+      779,
+      544
+    ],
+    [
+      763,
+      579
+    ],
+    [
+      738,
+      610
+    ],
+    [
+      714,
+      630
+    ],
+    [
+      687,
+      632
+    ],
+    [
+      665,
+      617
+    ],
+    [
+      652,
+      590
+    ],
+    [
+      649,
+      549
+    ]
+  ],
+  "source_ear_center_px": [
+    712.0,
+    524.0
+  ],
+  "generated_ear_vertices": 803,
+  "generated_ear_center_xyz": [
+    0.011703312397003174,
+    0.3104705810546875,
+    0.023882389068603516
+  ],
+  "old_ear_projection_px": [
+    650.2669388140905,
+    543.4695701703479
+  ],
+  "new_ear_projection_px": [
+    712.0,
+    524.0
+  ],
+  "profile_silhouette_iou": 0.8805487956482102,
+  "raster_atlas_overlap_pixels": 0,
+  "unchanged_geometry_uv_normal_index_binary_prefix": true,
+  "original_triangle_order_exact": true,
+  "triangles": 147298,
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "changed_interior_texels": 7939,
+  "changed_padding_texels": 8041,
+  "untouched_atlas_texels": 4178324,
+  "source_ear_texture_supported_texels": 5430,
+  "neural_ear_fallback_texels": 81,
+  "source_adjacent_neck_texels": 330,
+  "neural_adjacent_neck_fallback_texels": 1582,
+  "ear_dark_color_mismatch_before": 1175,
+  "ear_dark_color_mismatch_after": 804,
+  "protected_front_features_untouched": true,
+  "hidden_source_not_projected": true,
+  "visual_approval": false,
+  "game_registration": false
+}
