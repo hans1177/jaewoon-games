@@ -1,5 +1,30 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": []
+  "locks": [
+    {
+      "id": "wl-11h2xas",
+      "worker": "vibe2",
+      "taskId": "mare-essentia-studio-evolution-roblox-presentation-v134",
+      "gameId": "mare-essentia",
+      "files": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalAnimator.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/alpaca.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_bald_eagle.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_beaver.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_bison.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AnimalClips/am_condor.luau"
+      ],
+      "baseSha": "9e128e0459d8fe5651da23531f9400373b9d73a3",
+      "runId": "53073363775",
+      "runAttempt": "1",
+      "acquiredAt": "2027-01-01T02:15:43.458Z",
+      "expiresAt": "2027-01-01T03:00:43.458Z",
+      "status": "active",
+      "evidence": [
+        "compiled-central-work-contract",
+        "change-set:mare-essentia-studio-evolution-roblox-presentation-v134"
+      ]
+    }
+  ]
 }
