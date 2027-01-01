@@ -1,0 +1,6 @@
+shield_guard {'frames': 121, 'before': 6476, 'after': 3866, 'max_frame_world_delta_m': 0.013139790764369838, 'end_to_zero_m': 0.011375958324352002, 'violations': 3, 'violation_details': [{'frame': 0, 'reasons': ['world_change_gt_5mm']}, {'frame': 75, 'reasons': ['shield_pairs_worse']}, {'frame': 116, 'reasons': ['shield_pairs_worse']}]}
+shield_2 {'frames': 90, 'before': 2616, 'after': 2150, 'max_frame_world_delta_m': 0.009797938504629624, 'end_to_zero_m': 0.00933451254017877, 'violations': 5, 'violation_details': [{'frame': 0, 'reasons': ['world_change_gt_5mm']}, {'frame': 4, 'reasons': ['shield_pairs_worse']}, {'frame': 86, 'reasons': ['shield_pairs_worse']}, {'frame': 88, 'reasons': ['shield_pairs_worse']}, {'frame': 89, 'reasons': ['shield_pairs_worse']}]}
+CANDIDATE_PASS False
+Blender 4.3.2
+
+Blender quit
