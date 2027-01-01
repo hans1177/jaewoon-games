@@ -1,0 +1,86 @@
+{
+  "status": "REJECTED_VISUAL_BROW_SHAPE_AND_HALO",
+  "base_sha256": "0c5865b0112ec3b1fa98d1bc72f3dcea120d6dc35024f2bd1902da4414a099ce",
+  "raw_geometry_sha256": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "output_sha256": "fdfaf3a7514d51090abfd7d3b4798a99fdd9dac8fdeae8e92a601c6cc71fb32d",
+  "actual_source_neural_brow_contour_metrics": [
+    {
+      "source_brow": {
+        "count": 3894,
+        "bounds": [
+          249,
+          221,
+          367,
+          281
+        ],
+        "center": [
+          306.9391371340524,
+          253.53749357986646
+        ]
+      },
+      "generated_brow": {
+        "count": 2811,
+        "bounds": [
+          261,
+          233,
+          369,
+          282
+        ],
+        "center": [
+          311.5702596940591,
+          261.83422269654926
+        ]
+      },
+      "source_vs_generated_before_iou": 0.5474267251327025,
+      "albedo_dark_outside_generated_brow_before": 1972,
+      "albedo_dark_outside_generated_brow_after": 971,
+      "albedo_brow_target_iou_before": 0.5583812472357363,
+      "albedo_brow_target_iou_after": 0.7159897756319228
+    },
+    {
+      "source_brow": {
+        "count": 3597,
+        "bounds": [
+          399,
+          221,
+          511,
+          281
+        ],
+        "center": [
+          455.81734778982485,
+          253.83013622463164
+        ]
+      },
+      "generated_brow": {
+        "count": 2571,
+        "bounds": [
+          391,
+          233,
+          497,
+          282
+        ],
+        "center": [
+          448.9805523142746,
+          261.7938545313108
+        ]
+      },
+      "source_vs_generated_before_iou": 0.5255998021271333,
+      "albedo_dark_outside_generated_brow_before": 1742,
+      "albedo_dark_outside_generated_brow_after": 538,
+      "albedo_brow_target_iou_before": 0.5376847290640394,
+      "albedo_brow_target_iou_after": 0.8067226890756303
+    }
+  ],
+  "changed_owned_atlas_texels": 42242,
+  "source_brow_texels": 19039,
+  "source_adjacent_skin_texels": 20488,
+  "all_147298_faces_filter_covered": true,
+  "validated_coverage_input_sha256": "9bad2c712adda8e4e7687dc7a8b9ab7a2f97c175b4fb323da150e350a2ce6e53",
+  "geometry_uv_normal_index_prefix_exact": true,
+  "eye_opening_guard": true,
+  "source_visible_pixels_only": true,
+  "no_fake_blur_or_sharp_line": true,
+  "visual_approval": false,
+  "game_registration": false
+}
