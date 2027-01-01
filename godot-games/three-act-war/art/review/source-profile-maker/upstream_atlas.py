@@ -9,6 +9,7 @@ VERIFIED_TOOL_SHA256='d1fdcd4afbad2e462b7733f1571309fde3ba8e7ee67f5c4e54e952b4d6
 def hashfile(p): return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 
 def normals(g):
+    if 'normals' in g:return np.asarray(g['normals'],np.float32)
     v=np.asarray(g['vertices'],np.float32);f=np.asarray(g['triangles'],np.uint32)
     a=v[f];n=np.zeros_like(v);nf=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0])
     for k in range(3):np.add.at(n,f[:,k],nf)
@@ -32,7 +33,8 @@ def unwrap(g,tool,work,expected_sha):
     v=np.asarray(g['vertices'],dtype='<f4')
     n=np.ascontiguousarray(normals(g),dtype='<f4')
     f=np.asarray(g['triangles'],dtype='<u4')
-    material=np.zeros(len(f),dtype='<u4')
+    material=np.asarray(g.get('face_material',np.zeros(len(f))),dtype='<u4')
+    if len(material)!=len(f):raise ValueError('face material labels must match triangles')
     inp=struct.pack('<4sII',b'UVAT',len(v),len(f))+v.tobytes()+n.tobytes()+f.tobytes()+material.tobytes()
     with tempfile.TemporaryDirectory(dir=work) as tmp:
         src=pathlib.Path(tmp)/'input.uvat';dst=pathlib.Path(tmp)/'output.xat';src.write_bytes(inp)
@@ -57,9 +59,16 @@ def bake(g,profile,image,packed):
     w,h=g['atlas']['width'],g['atlas']['height'];src=np.asarray(image.convert('RGB'))
     masks=[]
     for v in ('front','side','rear'):
-        m=Image.new('1',image.size);ImageDraw.Draw(m).polygon([tuple(q) for q in profile['masks'][v]],fill=1);masks.append(np.asarray(m))
+        m=Image.new('1',image.size);d=ImageDraw.Draw(m);d.polygon([tuple(q) for q in profile['masks'][v]],fill=1)
+        for exclude in profile.get('excluded_masks',{}).get(v,[]):d.polygon([tuple(q) for q in exclude],fill=0)
+        masks.append(np.asarray(m))
     fallback=np.median(np.concatenate([src[m] for m in masks]),axis=0)
-    def color(p,n):
+    inner=fallback*.42
+    if 'inner_pigment_mask' in profile:
+        m=Image.new('1',image.size);ImageDraw.Draw(m).polygon([tuple(q) for q in profile['inner_pigment_mask']['polygon']],fill=1);pix=src[np.asarray(m)]
+        if len(pix):inner=np.median(pix,axis=0)
+    def color(p,n,role):
+        if role==1:return np.broadcast_to(inner,(len(p),3)).copy(),np.zeros(len(p),bool)
         scale=profile['pixels_per_m'];c=profile['view_centers_px']
         cols=[c[0]+scale*p[:,0],c[1]-scale*p[:,1],c[2]-scale*p[:,0]]
         py=np.rint(profile['floor_px']-scale*p[:,2]).astype(int)
@@ -75,7 +84,8 @@ def bake(g,profile,image,packed):
     v=np.asarray(g['vertices']);n=np.asarray(g['normals']);f=np.asarray(g['triangles']);chart=np.asarray(g['chart_id'])
     uv=np.asarray(g['uv'])*np.array([w,h])
     pix=np.zeros((h,w,3),float);owner=np.full((h,w),-1,np.int32);hit=np.zeros((h,w),np.uint16);supported=np.zeros((h,w),bool);conflicts=zero=0
-    for face in f:
+    roles=g.get('face_material',[0]*len(f))
+    for fi,face in enumerate(f):
         t=uv[face];lo=np.maximum(0,np.floor(t.min(axis=0)).astype(int));hi=np.minimum([w-1,h-1],np.ceil(t.max(axis=0)).astype(int))
         if np.any(hi<lo):continue
         yy,xx=np.mgrid[lo[1]:hi[1]+1,lo[0]:hi[0]+1];a=t[0];b=t[1]-a;d=t[2]-a;den=b[0]*d[1]-b[1]*d[0]
@@ -86,7 +96,7 @@ def bake(g,profile,image,packed):
         if np.any(chart[face]!=cid):raise ValueError('split triangle across charts')
         conflicts+=int(((owner[y,x]>=0)&(owner[y,x]!=cid)).sum());hit[y,x]+=1
         p=weights@v[face];norm=weights@n[face];norm/=np.maximum(np.linalg.norm(norm,axis=1,keepdims=True),1e-9)
-        c,s=color(p,norm);pix[y,x]=c;owner[y,x]=cid;supported[y,x]=s
+        c,s=color(p,norm,int(roles[fi]));pix[y,x]=c;owner[y,x]=cid;supported[y,x]=s
     occ=owner>=0
     if conflicts:raise ValueError('xatlas cross chart raster conflict')
     dist,nearest=distance_transform_edt(~occ,return_indices=True)
