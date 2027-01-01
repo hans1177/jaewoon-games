@@ -1,0 +1,5 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+NATIVE_EYE_MATERIAL_RESULT {"baseline":[{"metallic":0,"roughness":0.720000028610229,"specular":0.5,"texture":[1536,1792],"triangles":3980,"vertices":2341}],"bones":17,"candidate":[{"metallic":0,"roughness":0.720000028610229,"specular":0.5,"texture":[1536,1792],"triangles":3700,"vertices":2157},{"metallic":0,"roughness":0.280000001192093,"specular":0.5,"texture":[1536,1792],"triangles":140,"vertices":92},{"metallic":0,"roughness":0.280000001192093,"specular":0.5,"texture":[1536,1792],"triangles":140,"vertices":92}],"clips":{"attack":7,"death":6,"hit":6,"idle":6,"walk":8},"ok":true,"raster":false,"same_texture":true,"unchanged_other_meshes":30}
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)
