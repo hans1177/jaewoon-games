@@ -199,12 +199,17 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
 def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
-    assembly=p['adapter']=='helmet_profile_assembly'
-    if p['adapter'] not in ('three_view_profile_closed_shell','helmet_profile_assembly'):raise ValueError('unsupported component adapter; no fallback')
-    if assembly and xatlas is None:raise ValueError('helmet assembly requires explicit verified xatlas for source atlas; no substitute')
+    assembly=p['adapter'] in ('helmet_profile_assembly','layered_armor_profile')
+    if p['adapter'] not in ('three_view_profile_closed_shell','helmet_profile_assembly','layered_armor_profile'):raise ValueError('unsupported component adapter; no fallback')
+    if assembly and xatlas is None:raise ValueError('curved armor assembly requires explicit verified xatlas for source atlas; no substitute')
     if assembly:
-        import helmet_assembly
-        geometry_adapter_sha=sha(helmet_assembly.__file__)
+        if p['adapter']=='helmet_profile_assembly':
+            import helmet_assembly as armor_adapter
+            geometry_adapter_sha=sha(armor_adapter.__file__)
+        else:
+            import layered_armor as armor_adapter
+            import helmet_assembly
+            geometry_adapter_sha=key([sha(armor_adapter.__file__),sha(helmet_assembly.__file__)])
     else:geometry_adapter_sha=sha(__file__)
     if set(p['masks'])!={'front','side','rear'} or not (0<p['pixels_per_m']<=10000):raise ValueError('invalid three-view calibration')
     if len(p['view_centers_px'])!=3 or not 0<=p['sample_rows'][0]<p['sample_rows'][1]<=p['source_size_px'][1] or p['sample_rows'][2]<=0:raise ValueError('invalid visible slice bounds')
@@ -235,7 +240,7 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
         notices.append(name+': BUILT')
     for lod,spec in p['lod'].items():
         g=out/(lod+'.geometry.json');tex=out/(lod+'.basecolor.png');model=out/(lod+'.glb')
-        stage(lod+'/geometry',lambda:dump(g,helmet_assembly.rebuild(p,im.size,spec['rings'],spec['sides']) if assembly else reconstruct(p,im.size,spec['rings'],spec['sides'])),[source_sha,geometry_adapter_sha],[g.name])
+        stage(lod+'/geometry',lambda:dump(g,armor_adapter.rebuild(p,im.size,spec['rings'],spec['sides']) if assembly else reconstruct(p,im.size,spec['rings'],spec['sides'])),[source_sha,geometry_adapter_sha],[g.name])
         geo=json.loads(g.read_text())
         result['stages'][lod+'/geometry']['source_fit_iou']=geo['projection_iou']
         result['stages'][lod+'/geometry']['triangles']=len(geo['triangles'])
