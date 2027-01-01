@@ -470705,29 +470705,237 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-3d2087a7dba8092d33f018ad",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/layered_armor.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/render_pauldron.py",
+        "godot-games/three-act-war/tools/mtoon_review/project_template/bind_proof.gd",
+        "godot-games/three-act-war/tools/mtoon_review/project_template/mtoon_review_adapter.gd",
+        "godot-games/three-act-war/tools/mtoon_review/project_template/render_pair.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fbbfd0226cf45ef8518f3151b3128cc195123e4f",
+        "qa-auto-source-head:b4ff299fcc5bb8cbaf4d0bbebc9f296ac6055008",
+        "qa-auto-source-blob:02e378f32a7e60e76584b9e275716b4d2ceac2ae:godot-games/three-act-war/art/review/source-profile-maker/layered_armor.py",
+        "qa-auto-source-blob:614cc382a1dd0d9f95b416fca9a71f0701e03c1e:godot-games/three-act-war/art/review/source-profile-maker/render_pauldron.py",
+        "qa-auto-source-blob:bf53c0e22582315edac905cc180d7680a1291c60:godot-games/three-act-war/tools/mtoon_review/project_template/bind_proof.gd",
+        "qa-auto-source-blob:3f8360a296ae00fbb49ac235f7771ecb89b52331:godot-games/three-act-war/tools/mtoon_review/project_template/mtoon_review_adapter.gd",
+        "qa-auto-source-blob:6631934c44e9d3ae9334188703a5e4354cdd0fb9:godot-games/three-act-war/tools/mtoon_review/project_template/render_pair.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-f9d7b8bd2a045aaec6f00ebf",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/pbr-stage/render_pbr.py",
+        "tools/review/three-act-war/xatlas-stage/bake_helmet_atlas.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fbbfd0226cf45ef8518f3151b3128cc195123e4f",
+        "qa-auto-source-head:b4ff299fcc5bb8cbaf4d0bbebc9f296ac6055008",
+        "qa-auto-source-blob:b1fa4a96c5ac1961e370c3a67b2d43fe93d0af9f:tools/review/three-act-war/pbr-stage/render_pbr.py",
+        "qa-auto-source-blob:1095223bbd50d8891a3b5d6ebef9427afda654a4:tools/review/three-act-war/xatlas-stage/bake_helmet_atlas.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-713ea81058e7b861853f9f25",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/detail_intake/shield_detail_intake.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/detail_intake/test_shield_detail_intake.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b4ff299fcc5bb8cbaf4d0bbebc9f296ac6055008",
+        "qa-auto-source-head:d9af454616c1ac863c36fd4b9af9c01cd6184065",
+        "qa-auto-source-blob:90665e0582d44202314f84e236b493f84cf32fc8:godot-games/three-act-war/art/review/source-profile-maker/shield_full/detail_intake/shield_detail_intake.py",
+        "qa-auto-source-blob:010cf5620f1667de958a3767532ebbf1a704899a:godot-games/three-act-war/art/review/source-profile-maker/shield_full/detail_intake/test_shield_detail_intake.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "recovery-recovery-cd8d0813e1a719b390a7",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "fantasy-survival",
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:4944accfca46c3a5f5830e43955faebb4971cbdb:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:4944accfca46c3a5f5830e43955faebb4971cbdb:fantasy-survival"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "4944accfca46c3a5f5830e43955faebb4971cbdb",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:53125600224:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:4944accfca46c3a5f5830e43955faebb4971cbdb",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/53125600224",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-cd8d0813e1a719b390a7",
+        "recovery-exact-stage:DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-cd8d0813e1a719b390a7"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2027-01-01T10:40:40.725Z",
+      "updatedAt": "2027-01-01T10:40:40.725Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51771367668",
-      "head": "bb4118d63cbb7a8a307f8b19e238017418f697c0",
-      "createdAt": "2026-12-25T10:34:58.000Z"
-    },
-    {
-      "runId": "51771539093",
-      "head": "946ec55e7655dbaca776f868238641412f94f536",
-      "createdAt": "2026-12-25T10:36:22.000Z"
-    },
-    {
-      "runId": "51771709355",
-      "head": "01c71220ee98cde416f2d8a3da1297bbb0bb18ac",
-      "createdAt": "2026-12-25T10:37:46.000Z"
-    },
-    {
-      "runId": "51771876519",
-      "head": "4e9bd345bd5f5ee1228b2d344e8c37e7d05886f0",
-      "createdAt": "2026-12-25T10:39:10.000Z"
-    },
     {
       "runId": "51772046397",
       "head": "1cfe1a3b5175907da2e2bbb36f690c3d8772073a",
@@ -472877,6 +473085,16 @@
       "runId": "53086770981",
       "head": "f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
       "createdAt": "2027-01-01T04:11:50.000Z"
+    },
+    {
+      "runId": "53088678822",
+      "head": "b4ff299fcc5bb8cbaf4d0bbebc9f296ac6055008",
+      "createdAt": "2027-01-01T04:30:11.000Z"
+    },
+    {
+      "runId": "53089443185",
+      "head": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "createdAt": "2027-01-01T04:37:31.000Z"
     },
     {
       "runId": "53090807302",
