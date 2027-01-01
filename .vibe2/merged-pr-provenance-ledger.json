@@ -21,132 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_324ef2ed5cb89f39c1a0bc4c",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10248",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "4221f0d08d37904ea17438fba55ac909094f8e31",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10248,
-        "baseBranch": "main",
-        "headBranch": "fix/buildup-promotion-refill-20261026",
-        "baseSha": "4221f0d08d37904ea17438fba55ac909094f8e31",
-        "headSha": "824928dc55105f41b4d5f2a9223d005607c78901",
-        "mergeCommitSha": "04098d4dd078e2d37e5479949b3086f8e61e8338",
-        "mergedAt": "2026-10-26T05:04:27Z",
-        "authorLogin": "hans1177",
-        "titleHash": "db849144fa607431529ba0b6b2685f66883a55e1073d065b736e848798190fd4",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/buildup-promotion-refill-20261026",
-        "candidateSha": "824928dc55105f41b4d5f2a9223d005607c78901"
-      },
-      "changeStats": {
-        "changedFileCount": 6,
-        "codingRelevantFileCount": 6,
-        "addedLineCount": 1966,
-        "deletedLineCount": 5,
-        "changedFiles": [
-          ".github/workflows/company-design-promotion-sync.yml",
-          ".github/workflows/roblox-world-ghost-assets.yml",
-          "assets/asset-manifest.json",
-          "assets/roblox/actors/manifest.json",
-          "qa/asset-library-sync.test.mjs",
-          "qa/design-promotion-workflow-contract.test.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/company-design-promotion-sync.yml",
-          ".github/workflows/roblox-world-ghost-assets.yml",
-          "assets/asset-manifest.json",
-          "assets/roblox/actors/manifest.json",
-          "qa/asset-library-sync.test.mjs",
-          "qa/design-promotion-workflow-contract.test.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10248",
-        "merge-commit:04098d4dd078e2d37e5479949b3086f8e61e8338",
-        "base-main:4221f0d08d37904ea17438fba55ac909094f8e31"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_53d813c6c1a0b1d305aa08e0",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710600,6 +710474,157 @@
         "pull-request:23545",
         "merge-commit:4ed26f650ccdea818a29c8eca6f5d76d0421a070",
         "base-main:1935586e0e06c641e95cb610797bbe463e1c465d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d802ef1823547e8579f1a608",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23548",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "4ed26f650ccdea818a29c8eca6f5d76d0421a070",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23548,
+        "baseBranch": "main",
+        "headBranch": "codex/three-act-war-card-art-mvp-26",
+        "baseSha": "4ed26f650ccdea818a29c8eca6f5d76d0421a070",
+        "headSha": "585032be349ba1a2c8ed0aa2c9940bfcb84ac15e",
+        "mergeCommitSha": "4b1c60e9b181c6872984d3cb314ab4647d211031",
+        "mergedAt": "2027-01-01T17:57:51Z",
+        "authorLogin": "hans1177",
+        "titleHash": "94fd19622057ae70a98ced2ac5be21ee0981d1b12dc01946eda8bbca378f86c5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/three-act-war-card-art-mvp-26",
+        "candidateSha": "585032be349ba1a2c8ed0aa2c9940bfcb84ac15e"
+      },
+      "changeStats": {
+        "changedFileCount": 35,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 580,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/three-act-war/art/card_art_source/README.md",
+          "godot-games/three-act-war/art/card_art_source/deck-smoke-receipt.log",
+          "godot-games/three-act-war/art/card_art_source/human.png",
+          "godot-games/three-act-war/art/card_art_source/manifest.json",
+          "godot-games/three-act-war/art/card_art_source/native-load-receipt.log",
+          "godot-games/three-act-war/art/card_art_source/spells.png",
+          "godot-games/three-act-war/art/card_art_source/undead.png",
+          "godot-games/three-act-war/assets/card_art/archer.webp",
+          "godot-games/three-act-war/assets/card_art/bless.webp",
+          "godot-games/three-act-war/assets/card_art/bone_archer.webp",
+          "godot-games/three-act-war/assets/card_art/bone_shield.webp",
+          "godot-games/three-act-war/assets/card_art/bones.webp",
+          "godot-games/three-act-war/assets/card_art/cavalry.webp",
+          "godot-games/three-act-war/assets/card_art/cleanse.webp",
+          "godot-games/three-act-war/assets/card_art/fire.webp",
+          "godot-games/three-act-war/assets/card_art/ghoul.webp",
+          "godot-games/three-act-war/assets/card_art/knight.webp",
+          "godot-games/three-act-war/assets/card_art/leon.webp",
+          "godot-games/three-act-war/assets/card_art/lich.webp",
+          "godot-games/three-act-war/assets/card_art/mist.webp",
+          "godot-games/three-act-war/assets/card_art/morden.webp",
+          "godot-games/three-act-war/assets/card_art/necromancer.webp",
+          "godot-games/three-act-war/assets/card_art/order.webp",
+          "godot-games/three-act-war/assets/card_art/paladin.webp",
+          "godot-games/three-act-war/assets/card_art/priest.webp",
+          "godot-games/three-act-war/assets/card_art/revive.webp",
+          "godot-games/three-act-war/assets/card_art/royal.webp",
+          "godot-games/three-act-war/assets/card_art/shield.webp",
+          "godot-games/three-act-war/assets/card_art/soul.webp",
+          "godot-games/three-act-war/assets/card_art/spear.webp",
+          "godot-games/three-act-war/assets/card_art/standard.webp",
+          "godot-games/three-act-war/assets/card_art/sword.webp",
+          "godot-games/three-act-war/assets/card_art/zombie.webp",
+          "godot-games/three-act-war/tools/card_art_verify.gd",
+          "godot-games/three-act-war/tools/split_card_atlas.py"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/art/card_art_source/manifest.json",
+          "godot-games/three-act-war/tools/split_card_atlas.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23548",
+        "merge-commit:4b1c60e9b181c6872984d3cb314ab4647d211031",
+        "base-main:4ed26f650ccdea818a29c8eca6f5d76d0421a070"
       ],
       "capabilityDomains": [],
       "safety": {
