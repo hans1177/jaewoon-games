@@ -40,7 +40,7 @@
   }
  ],
  "candidates": 6,
- "updated": 1798769128,
+ "updated": 1798796436,
  "backdrops": {
   "refs/heads/mare/mybox-stage/antwerp-willow-river": {
    "revision": "690f482c9c2cbbc64b5b5d1d7d3735f188a9da8c",
@@ -516,9 +516,50 @@
      "numericObservation": "NO_NUMERIC_ANOMALY",
      "semanticReview": "UNVERIFIED",
      "nativeRuntimeVerified": false
+    },
+    "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_atlantic_islands_far.glb": {
+     "state": "RENDERED",
+     "at": 1798796439,
+     "visualQualityApproved": false,
+     "registrationApproved": false,
+     "sourceSha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
+     "sourceProofSha256": "c512dd9ef9f6b3314ece2d0cb3b638abf2abcde44201c0d77f485d3580414b8e",
+     "triangles": 2304,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "eff7a2b40c2628758eff458bff87156111ce9bf947737fde20f76f7f136185b8",
+       "bytes": 244854,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 371.0,
+       "contrast": 17.8
+      },
+      {
+       "name": "rear.png",
+       "sha256": "f48f4ab5cf0aec999bc5644ca467b60894fa30f3c3956e4e87489512037d728a",
+       "bytes": 245333,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 391.1,
+       "contrast": 20.5
+      },
+      {
+       "name": "side.png",
+       "sha256": "c374d8e4eae293395237c34c3fe006e253a43f3b3357f4562864b3489444aa8a",
+       "bytes": 286879,
+       "score": 100.0,
+       "issues": [],
+       "sharpness": 481.1,
+       "contrast": 28.0
+      }
+     ],
+     "numericObservation": "NO_NUMERIC_ANOMALY",
+     "semanticReview": "UNVERIFIED",
+     "nativeRuntimeVerified": false
     }
    },
-   "at": 1798288863,
+   "at": 1798796436,
    "state": "RETRY_REQUIRED"
   },
   "refs/heads/mare/mybox-stage/silver-mine": {
