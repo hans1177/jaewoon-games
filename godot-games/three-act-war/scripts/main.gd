@@ -49,6 +49,24 @@ var card_stats: Label
 var card_effect: Label
 var deck_status: Label
 var battle_back: Button
+var catalog_page: Control
+var catalog_grid: GridContainer
+var card_detail_page: Control
+var catalog_tiles: Array[Button] = []
+var catalog_tabs: Array[Button] = []
+var catalog_count: Label
+var catalog_filter := 0
+var catalog_ids: Array[String] = []
+var detail_source := "deck"
+var detail_id := ""
+var detail_title: Label
+var detail_portrait: TextureRect
+var detail_role: Label
+var detail_cost: Label
+var detail_stats: Label
+var detail_effect: Label
+var detail_model: Label
+var detail_art_notice: Label
 
 func _ready() -> void:
 	var ui_theme := Theme.new()
@@ -126,6 +144,7 @@ func _build() -> void:
 		var b := _button(header, ["인간","언데드"][s],_switch_side.bind(s))
 		b.custom_minimum_size.x=104
 		side_buttons.append(b)
+	_button(header,"카드 도감",_open_catalog)
 	status=_label(header,"",16,GOLD)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -170,11 +189,11 @@ func _build() -> void:
 	var right:=VBoxContainer.new()
 	right.add_theme_constant_override("separation",5)
 	right_panel.add_child(right)
-	_label(right,"카드 정보",16,GOLD)
+	_label(right,"카드 정보 · 원화 터치 상세",15,GOLD)
 	selected_tile=CardTile.new()
 	selected_tile.custom_minimum_size=Vector2(0,138)
 	selected_tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	selected_tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	selected_tile.pressed.connect(func(): _open_card_detail(str(decks[side][selected]), "deck"))
 	selected_tile.add_theme_stylebox_override("normal",_panel(Color("#18283d"),GOLD))
 	right.add_child(selected_tile)
 	selected_tile.build()
@@ -206,6 +225,8 @@ func _build() -> void:
 	start_button.custom_minimum_size.x=240
 	_primary(start_button)
 	_build_battle()
+	_build_catalog()
+	_build_card_detail()
 
 func _build_battle() -> void:
 	var root := _page()
@@ -263,6 +284,179 @@ func _build_battle() -> void:
 	speed_button=_button(actions,"속도 1배",_toggle_speed)
 	_button(actions,"초기화",_reset_battle)
 	battle_page.hide()
+
+func _build_catalog() -> void:
+	var root := _page()
+	catalog_page = root.get_parent()
+	var header := HBoxContainer.new()
+	root.add_child(header)
+	_label(header,"삼막전쟁 · 카드 도감",25,GOLD)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(gap)
+	catalog_count = _label(header,"",16,GOLD)
+	_button(header,"덱 편성",_close_catalog)
+	var filters := HBoxContainer.new()
+	root.add_child(filters)
+	for i in range(3):
+		var tab := _button(filters,["인간 유닛","언데드 유닛","주문 전체"][i],_filter_catalog.bind(i))
+		tab.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		catalog_tabs.append(tab)
+	var pane := PanelContainer.new()
+	pane.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	pane.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
+	root.add_child(pane)
+	var center := CenterContainer.new()
+	pane.add_child(center)
+	var grid := GridContainer.new()
+	catalog_grid=grid
+	grid.custom_minimum_size=Vector2(900,474)
+	grid.columns=5
+	grid.add_theme_constant_override("h_separation",10)
+	grid.add_theme_constant_override("v_separation",10)
+	center.add_child(grid)
+	for i in range(10):
+		var tile := CardTile.new()
+		tile.custom_minimum_size = Vector2(160,220)
+		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		tile.add_theme_stylebox_override("normal",_panel(Color("#18283d"),Color("#786044")))
+		tile.add_theme_stylebox_override("hover",_panel(Color("#314563"),GOLD))
+		grid.add_child(tile)
+		tile.build()
+		tile.pressed.connect(_catalog_select.bind(i))
+		catalog_tiles.append(tile)
+	_label(root,"카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안",15,Color("#a8b5c6"))
+	catalog_page.hide()
+
+func _build_card_detail() -> void:
+	var root := _page()
+	card_detail_page = root.get_parent()
+	var header := HBoxContainer.new()
+	root.add_child(header)
+	_label(header,"삼막전쟁 · 카드 상세",20,GOLD)
+	var gap := Control.new()
+	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(gap)
+	_button(header,"뒤로",_close_card_detail)
+	var cols:=HBoxContainer.new()
+	cols.add_theme_constant_override("separation",7)
+	cols.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	root.add_child(cols)
+	var art_panel:=PanelContainer.new()
+	art_panel.custom_minimum_size.x=420
+	art_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	art_panel.size_flags_stretch_ratio=0.8
+	art_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
+	cols.add_child(art_panel)
+	var art_box:=VBoxContainer.new()
+	art_panel.add_child(art_box)
+	detail_portrait=TextureRect.new()
+	detail_portrait.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	detail_portrait.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	detail_portrait.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	art_box.add_child(detail_portrait)
+	detail_art_notice=_label(art_box,"",13,Color("#a8b5c6"))
+	detail_art_notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var info_panel:=PanelContainer.new()
+	info_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	info_panel.size_flags_stretch_ratio=1.2
+	info_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
+	cols.add_child(info_panel)
+	var box:=VBoxContainer.new()
+	box.add_theme_constant_override("separation",7)
+	info_panel.add_child(box)
+	detail_title=_label(box,"",23,GOLD)
+	detail_role=_label(box,"",14,Color("#b7c7d9"))
+	detail_cost=_label(box,"",17,GOLD)
+	var stat_panel:=PanelContainer.new()
+	stat_panel.add_theme_stylebox_override("panel",_panel(Color("#202e43"),Color("#715c46")))
+	box.add_child(stat_panel)
+	var stat_box:=VBoxContainer.new()
+	stat_panel.add_child(stat_box)
+	_label(stat_box,"기본 능력치",14,GOLD)
+	detail_stats=_label(stat_box,"",15)
+	var effect_panel:=PanelContainer.new()
+	effect_panel.add_theme_stylebox_override("panel",_panel(Color("#202e43"),Color("#715c46")))
+	box.add_child(effect_panel)
+	var effect_box:=VBoxContainer.new()
+	effect_panel.add_child(effect_box)
+	_label(effect_box,"현재 구현 효과",14,GOLD)
+	detail_effect=_label(effect_box,"",15)
+	detail_effect.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var model_panel:=PanelContainer.new()
+	model_panel.add_theme_stylebox_override("panel",_panel(Color("#1a293a")))
+	model_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	box.add_child(model_panel)
+	var model_box:=VBoxContainer.new()
+	model_panel.add_child(model_box)
+	_label(model_box,"3D 캐릭터",14,GOLD)
+	detail_model=_label(model_box,"",14,Color("#b7c7d9"))
+	detail_model.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	card_detail_page.hide()
+
+func _open_catalog() -> void:
+	if running: return
+	deck_page.hide()
+	battle_page.hide()
+	card_detail_page.hide()
+	catalog_page.show()
+	_filter_catalog(side)
+
+func _filter_catalog(which: int) -> void:
+	catalog_filter=which
+	catalog_grid.columns=3 if which==2 else 5
+	catalog_grid.custom_minimum_size=Vector2(540 if which==2 else 900,474)
+	catalog_ids.clear()
+	for id in Cards.CARDS:
+		var c: Array=Cards.CARDS[id]
+		if (which == 2 and int(c[4]) == 0) or (which < 2 and int(c[0]) == which and int(c[4]) > 0): catalog_ids.append(id)
+	catalog_count.text="%d종 / 전체 %d종"%[catalog_ids.size(),Cards.CARDS.size()]
+	for i in range(catalog_tabs.size()): catalog_tabs[i].modulate=GOLD if i==which else Color.WHITE
+	for i in range(catalog_tiles.size()):
+		var tile=catalog_tiles[i]
+		tile.visible=i<catalog_ids.size()
+		if tile.visible:
+			var id:String=catalog_ids[i]
+			var c:Array=Cards.CARDS[id]
+			var tint:Color=GOLD if int(c[0])<0 else SIDE_COLOR[int(c[0])]
+			tile.set_card(c,_role_text(c),_card_art(id),tint)
+
+func _catalog_select(i: int)->void:
+	if i>=0 and i<catalog_ids.size(): _open_card_detail(catalog_ids[i],"catalog")
+
+func _close_catalog()->void:
+	catalog_page.hide()
+	card_detail_page.hide()
+	deck_page.show()
+
+func _open_card_detail(id:String, source:String)->void:
+	if running or not Cards.CARDS.has(id): return
+	detail_source=source
+	detail_id=id
+	var c:Array=Cards.CARDS[id]
+	detail_title.text=str(c[1])
+	detail_role.text=_role_text(c)
+	detail_cost.text="편성 비용 %d / 90"% int(c[2])
+	detail_portrait.texture=_card_art(id)
+	detail_art_notice.text="원화 시안 · 실제 3D 외형 확정 후 반영" if detail_portrait.texture != null else "원화 미입고"
+	detail_effect.text=_effect(c)
+	if int(c[4])==0:
+		detail_stats.text="주문 카드 · 직접 출전 병력 없음"
+		detail_model.text="주문은 캐릭터 3D 모델 대상이 아닙니다."
+	else:
+		detail_stats.text="병력 %d명 · 체력 %.1f · 공격 %.1f\n사거리 %.1fm · 공격 간격 %.1f초"%[int(c[4]),float(c[5]),float(c[6]),float(c[7]),float(c[8])]
+		var report:=Models.inspect(id)
+		detail_model.text="%s\n실제 외형·모션 승인과 3D 미리보기는 별도 검증."% str(report.reason)
+	deck_page.hide()
+	catalog_page.hide()
+	battle_page.hide()
+	card_detail_page.show()
+
+func _close_card_detail()->void:
+	card_detail_page.hide()
+	if detail_source=="catalog": catalog_page.show()
+	else: deck_page.show()
 
 func _card_art(id:String) -> Texture2D:
 	if art_cache.has(id):return art_cache[id]
@@ -451,6 +645,34 @@ func _smoke() -> void:
 			for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 			card_set_count += 1
 	_switch_side(0)
+	var detail_checks:=0
+	var seen:Dictionary={}
+	var deck_copy: Array=decks.duplicate(true)
+	var before_side:=side
+	var before_slot:=selected
+	_open_card_detail(str(decks[side][selected]),"deck")
+	await get_tree().process_frame
+	valid=valid and card_detail_page.visible and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect())
+	_close_card_detail()
+	valid=valid and deck_page.visible and selected==before_slot
+	_open_catalog()
+	for f in range(3):
+		_filter_catalog(f)
+		await get_tree().process_frame
+		valid=valid and catalog_ids.size()==(6 if f==2 else 10)
+		for i in range(catalog_ids.size()):
+			valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
+			var id:String=catalog_ids[i]
+			_catalog_select(i)
+			await get_tree().process_frame
+			valid=valid and card_detail_page.visible and detail_id==id and detail_title.text==Cards.CARDS[id][1] and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect()) and viewport_rect.encloses(detail_stats.get_global_rect())
+			seen[id]=true
+			detail_checks+=1
+			_close_card_detail()
+			valid=valid and catalog_page.visible and catalog_filter==f
+	_close_catalog()
+	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
+	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
 	var old: String = decks[0][0]
 	_select_slot(0); _begin_swap(); _select_slot(1)
 	valid = valid and decks[0][1] == old
