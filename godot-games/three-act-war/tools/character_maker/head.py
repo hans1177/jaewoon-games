@@ -222,7 +222,7 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     mg=np.meshgrid(gi,gj,indexing='ij');P=np.stack([map_coordinates(Gw[...,c],mg,order=1,mode='nearest') for c in range(3)],-1);Nn=nz(np.stack([map_coordinates(Nw[...,c],mg,order=1,mode='nearest') for c in range(3)],-1))
     smp=lambda x,y:cv2.remap(sm,x.astype(np.float32),y.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     a=smp(FX(P[...,0]),RY(P[...,2]));b=smp(SX(-P[...,1]),RY(P[...,2]));c=smp(BX(P[...,0]),RY(P[...,2]))
-    wa=np.clip(-Nn[...,1]-.25,0,1)**2;wb=np.clip(np.abs(Nn[...,0])*.95+np.clip(Nn[...,2],0,1)*.55-.1,0,1)**2;wc=np.clip(Nn[...,1]-.25,0,1)**2;s_=wa+wb+wc+1e-5
+    wa=np.clip(-Nn[...,1]-.25,0,1)**2;wb=np.clip(np.abs(Nn[...,0])*.95+np.clip(Nn[...,2],0,1)*.55-.1,0,1)**2;wc=np.clip(Nn[...,1]-.25,0,1)**2;wa,wb,wc=[w_9**HP.get('sharp',3.) for w_9 in (wa,wb,wc)];s_=wa+wb+wc+1e-9   # 세 그림이 겹쳐 흐려지지 않게 한쪽을 또렷이
     T_=(a*wa[...,None]+b*wb[...,None]+c*wc[...,None])/s_[...,None];T8=cv2.cvtColor(ramp(np.clip(T_,0,255).astype(np.uint8),RC),cv2.COLOR_RGB2BGR)
     if SC_:
         sh_=cv2.GaussianBlur(T8,(0,0),1.6);T8=np.clip(T8.astype(float)*1.7-sh_*.7,0,255).astype(np.uint8);HF=HB.astype(np.float32);sm2_=lambda x,y:cv2.remap(HF,x.astype(np.float32),y.astype(np.float32),cv2.INTER_LINEAR)
@@ -235,7 +235,9 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
             R=[]
             for a_ in agf: X=(cx+np.sin(a_)*tr_).astype(int).clip(0,W_-1);Y=(cz-np.cos(a_)*tr_).astype(int).clip(0,H_-1);q=np.where(mask[Y,X])[0];R.append(tr_[q[-1]] if len(q) else 0)
             return gaussian_filter1d(np.array(R),.8,mode='wrap')*1.5*S
-        M1=HB.copy();M1[:,620:]=False;M2=HB.copy();M2[:,:620]=False;M2[:,1420:]=False;tf,ts=out_(M1,FX(0),RY(hc[2])),out_(M2,SX(-hc[1]),RY(hc[2]))
+        M1=HB.copy();M1[:,620:]=False;M2=HB.copy();M2[:,:620]=False;M2[:,1420:]=False;M1f,M2f=M1,M2
+        if HP.get('tips',True): op_=lambda m,r_=HP.get('tip_r',15):cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r_+1,2*r_+1)))>0;M1,M2=op_(M1),op_(M2)   # 덩어리는 매끈하게, 뾰족한 끝은 아래에서 진짜 가닥으로
+        tf,ts=out_(M1,FX(0),RY(hc[2])),out_(M2,SX(-hc[1]),RY(hc[2]))
         for it in range(4):
             for T__,ui,sg_,lim in ((tf,0,1,1.52),(ts,1,-1,2.6)):
                 q=Vh-hc;u=q[:,ui]*sg_;an=np.arctan2(u,q[:,2]);rr=np.hypot(u,q[:,2]);b=((an+np.pi)/(2*np.pi)*90).astype(int)%90;M_=np.zeros(90);np.maximum.at(M_,b,rr);ok=M_>0;ca=(np.arange(90)+.5)/90*2*np.pi-np.pi;Mr=np.interp(an,ca[ok],M_[ok],period=2*np.pi);Tt=np.interp(an,agf,T__,period=2*np.pi);ratio=np.where((Tt>.065)&(np.abs(an)<lim),np.clip(Tt/Mr,.82,1.30),1.);w_=np.clip((rr/Mr-.86)/.13,0,1)**1.5;edge_=np.clip((nt-1-np.repeat(np.arange(nt),npn))/5,0,1);f_=1+(ratio-1)*w_*edge_*.8;Vh[:,ui]=hc[ui]+q[:,ui]*f_;Vh[:,2]=hc[2]+q[:,2]*f_
@@ -250,6 +252,43 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     f=np.cross(V2[F2[:,1]]-V2[F2[:,0]],V2[F2[:,2]]-V2[F2[:,0]])
     if (f*N2[F2[:,0]]).sum()<0:F2=F2[:,::-1]
     add('hair',V2*KX,F2,HW,U2,N2)
+    if SC_ and HP.get('tips',True):   # 삐친 머리끝: 원화 윤곽에서 뾰족한 끝을 찾아 끝이 살아 있는 가닥을 붙인다
+        PX=1.5*S;tips=[];topz=Vh[:,2].max();arttop=(hc[2]+(RY(hc[2])-np.where(M1f[:,int(FX(0))-260:int(FX(0))+260].any(1))[0][0])*PX)   # 원화 머리 꼭대기 높이: 키 맞춤 기준(가닥이 바뀌어도 몸 크기가 안 흔들리게)
+        for view,M_0,M_1,cx in (('f',M1f,M1,FX(0)),('s',M2f,M2,SX(-hc[1]))):
+            q=(M_0&~M_1).astype(np.uint8);nn_,ll_,ss_,_c=cv2.connectedComponentsWithStats(q);dt=cv2.distanceTransform((~M_1).astype(np.uint8),cv2.DIST_L2,3);dm=cv2.distanceTransform(M_1.astype(np.uint8),cv2.DIST_L2,3)
+            for i in range(1,nn_):
+                ys,xs=np.where(ll_==i)
+                if len(ys)<40: continue
+                j=dt[ys,xs].argmax();ln=dt[ys[j],xs[j]]
+                if ln<7: continue
+                ty,tx=ys[j],xs[j];yy9,xx9=np.mgrid[max(ty-9,0):ty+10,max(tx-9,0):tx+10];
+                if (~fg[yy9.clip(0,H_-1),xx9.clip(0,W_-1)]).mean()<.35: continue   # 얼굴 위 가닥은 그림이 맡는다. 바깥으로 삐친 것만
+                tip=np.array([xs[j],ys[j]],float);zt=hc[2]-(ys[j]-RY(hc[2]))*PX;fw=(xs[j]-cx)*PX
+                if (view=='f' and zt<hc[2]+.012) or (view=='s' and fw>.06 and zt<hc[2]+.10): continue   # 귀밑머리·이마 앞은 그림이 맡는다
+                ba=dt[ys,xs]<3
+                if not ba.any(): continue
+                root=np.array([xs[ba].mean(),ys[ba].mean()]);wd=max(np.hypot(np.ptp(xs[ba]),np.ptp(ys[ba])),8)*.5;mid=dt[ys,xs]>ln*.45;mid=np.array([xs[mid&(dt[ys,xs]<ln*.6)].mean(),ys[mid&(dt[ys,xs]<ln*.6)].mean()]) if (mid&(dt[ys,xs]<ln*.6)).any() else (root+tip)/2
+                inn=root+(root-mid)/max(np.linalg.norm(root-mid),1)*min(28,ln*1.2);tips.append((view,cx,[inn,root,mid,tip],wd,ln))
+        kt=0
+        for view,cx,P4,wd,ln in tips:
+            C3=[]
+            for p2 in P4:
+                h_=(p2[0]-cx)*PX;zz=hc[2]-(p2[1]-RY(hc[2]))*PX;C3.append([h_,0.,zz] if view=='f' else [0.,hc[1]-h_,zz])
+            C3=np.array(C3)
+            for lay in ((0.,) if LITE else (0.,.016,-.016)) if view=='f' else ((.012,-.012) if LITE else (.030,0.,-.030)):   # 깊이를 달리해 여러 겹
+                P3=C3.copy();kk_=1-abs(lay)*9
+                if view=='f': P3[:,1]=Vh[np.linalg.norm((Vh-np.array([C3[1][0],0,C3[1][2]]))*[1,0,1],axis=1).argmin(),1]+lay
+                else: P3[:,0]=lay
+                vd=nz(P3[1]-hc);cs_=nz(Vh-hc)@vd;rs9=np.median(np.linalg.norm(Vh[np.argsort(-cs_)[:5]]-hc,axis=1));sh9=hc+vd*(rs9-.006)-P3[1]   # 뿌리를 머리 겉면 바로 밑에 박는다
+                e9=P3[3].copy();P3[1]+=sh9;P3[0]=P3[1]-vd*.012+(P3[0]-C3[0]*0-P3[0])*0;P3[0]=P3[1]+nz(P3[1]-P3[3])*.022-vd*.008;P3[2]=(P3[1]+P3[3])/2+(P3[2]-(P3[1]-sh9+P3[3])/2);P3[2:]=P3[1]+(P3[2:]-P3[1])*kk_;NR=5 if LITE else 9;t=np.linspace(0,1,NR)
+                from scipy.interpolate import CubicSpline as CS
+                pp=CS([0,.34,.67,1.],P3)(t);T=nz(np.gradient(pp,axis=0));O=np.tile([0.,-1.,0.] if view=='f' else [1.,0.,0.],(NR,1));X=nz(np.cross(T,O));w0=wd*PX*kk_*np.interp(t,[0,.34,.6,.85,1],[1.05,1.,.72,.34,.01])
+                an=np.linspace(0,2*np.pi,5 if LITE else 8,endpoint=False);g_=pp[:,None]+w0[:,None,None]*(np.cos(an)[None,:,None]*X[:,None]+np.sin(an)[None,:,None]*O[:,None]*.75);Vt=g_.reshape(-1,3);f=grid(NR,len(an),True);nt_=vnorm(Vt,f);cc=np.repeat(pp,len(an),0)
+                if ((Vt-cc)*nt_).sum()<0: f=f[:,::-1];nt_=-nt_
+                d=nz(P3[1]-hc);ur=(np.arctan2(d[0],-d[1])/(2*np.pi))%1;vr=.30;uu=np.clip(ur+np.tile(np.cos(an),NR)*.012,.003,.997);vv=vr+np.repeat(t,len(an))*.10
+                add('hair',Vt*KX,f,HW,np.stack([uu,vv],1),nt_,col=np.repeat(np.repeat(np.interp(t,[0,.4,1],[.8,1.,1.1]),len(an))[:,None],3,1));kt+=1;topz=max(topz,Vt[:,2].max())
+        open(OUT+'hairtop.txt','w').write('%.5f'%(arttop-topz));print('머리 꼭대기 원화와 차이 %.1fmm'%((arttop-topz)*1000))
+        print('머리끝 가닥 %d곳 %d개'%(len(tips),kt))
     # 결 그림(가닥용): 원화 뒷머리에서
     q=hfill[150+PAD:330+PAD,int(back_c)-95:int(back_c)+95];cv2.imwrite(OUT+'strand.png',cv2.cvtColor(ramp(cv2.resize(q,(512,512),interpolation=cv2.INTER_CUBIC),RC),cv2.COLOR_RGB2BGR))
     def lock(pts,w0,sd=0,thick=.42,sink=.35):

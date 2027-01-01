@@ -525,7 +525,12 @@ if ON('sword'):
 WP=PARAM('weapon','kind',None)
 if WP=='art':
     import propkit;P={};c_=RC['parts']['weapon'];V,F,UV,tex=propkit.sheet(c_['art'],c_['length'],c_.get('faces',500 if LITE else 2600) if not LITE else 420,c_);cv=propkit.cv2;cv.imwrite(OUT+'sword.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR))
-    gy=c_['grip'];V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]-(.5-gy)*c_['length']],1);N=vnorm(V,F);N*=np.sign((np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])*N[F[:,0]]).sum() or 1)
+    gy=c_['grip'];V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]-(.5-gy)*c_['length']],1)
+    mid=np.abs(V[:,2])<.06
+    for w9 in (.1,.16,.25,.4):
+        if mid.sum()>=8: break
+        mid=np.abs(V[:,2])<w9   # 가벼운 모델은 점이 드물어 넓혀 잰다
+    gd=max(np.ptp(V[mid,0]),np.ptp(V[mid,1]));gk=np.clip(c_.get('grip_d',.029)/gd,.38,1.);gw=np.clip((c_.get('grip_len',.105 if c_['length']<1.5 else .62)-np.abs(V[:,2]+.005))/(.028 if c_['length']<1.5 else .22),0,1);gw=gw*gw*(3-2*gw);V[:,:2]*=(1-(1-gk)*gw)[:,None];print('손잡이 굵기 %.0f→%.0fmm'%(gd*1000,gd*gk*1000));N=vnorm(V,F);N*=np.sign((np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])*N[F[:,0]]).sum() or 1)
     V2=V[F].reshape(-1,3);n=np.repeat(nz(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])),3,0);n=nz(n*.5+N[F].reshape(-1,3)*.5);F2=np.arange(len(V2)).reshape(-1,3);add('sword',V2,F2,{'x':1.},np.stack([UV[:,0],1-UV[:,1]],1)[F].reshape(-1,2),n,col=np.repeat(np.clip(.84+.24*np.abs(n[:,1:2]),.6,1.1),3,1));dump(P,OUT+'sword.json')
     WP=None
 if WP:

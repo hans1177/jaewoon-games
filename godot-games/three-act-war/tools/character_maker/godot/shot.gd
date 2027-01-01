@@ -11,6 +11,7 @@ func stage() -> void:
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-42, 35, 0); s.light_energy = 0.36; s.light_color = Color(1,0.96,0.9); s.shadow_enabled = true; vp.add_child(s)
 	var r := DirectionalLight3D.new(); r.rotation_degrees = Vector3(-20, -140, 0); r.light_energy = 0.10; r.light_color = Color(0.7,0.8,1); vp.add_child(r)
 	var f := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(12,12); f.mesh = p; var m := StandardMaterial3D.new(); m.albedo_color = Color8(140,128,124); m.roughness = 1; f.material_override = m; vp.add_child(f)
+	if OS.has_environment("KEY"): e.environment.background_color = Color(0, 1, 0); f.visible = false   # 검사용: 초록 배경
 	c = Camera3D.new(); c.fov = 30; vp.add_child(c)
 func shot(n: String, yaw: float, at := Vector3(0,0.92,0), dist := 4.3, up := 0.25) -> void:
 	c.position = at + Vector3(sin(deg_to_rad(yaw)) * dist, up, cos(deg_to_rad(yaw)) * dist); c.look_at(at)
@@ -20,7 +21,7 @@ func shot(n: String, yaw: float, at := Vector3(0,0.92,0), dist := 4.3, up := 0.2
 		var w := I.get_width(); var h := I.get_height(); I.resize(w / 5, h / 5, Image.INTERPOLATE_LANCZOS)
 		for y in I.get_height(): for x in I.get_width(): var k := I.get_pixel(x, y); I.set_pixel(x, y, Color(roundf(k.r * 9) / 9, roundf(k.g * 9) / 9, roundf(k.b * 9) / 9))
 		I.resize(w, h, Image.INTERPOLATE_NEAREST)
-	I.save_png(OS.get_environment("TAW") + "/out/%s.png" % n)
+	I.save_png(OS.get_environment("TAW") + "/out/%s/%s.png" % [OS.get_environment("CHAR"), n])
 func _ready() -> void:
 	stage()
 	var H = load("res://scripts/human.gd").new()
@@ -30,6 +31,9 @@ func _ready() -> void:
 	if OS.has_environment("CHAR"): S.DIR = "res://taw/%s/" % OS.get_environment("CHAR")
 	S.dress(H)
 	await get_tree().process_frame
+	if OS.has_environment("KEY"):
+		for at in H.skel.get_children():
+			if at is BoneAttachment3D and at.bone_name in ["hand_r", "lowerarm_l"]: at.visible = false
 	H.set_process(false)
 	if OS.has_environment("SHOW"):   # 카툰 동작 + 칼 궤적 영상
 		vp.size = Vector2i(720, 720); load("res://taw/toon.gd").all(H, JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "info.json")).rc)
@@ -81,7 +85,7 @@ func _ready() -> void:
 			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 0.62
 			var hq: Vector3 = H.skel.global_transform * H.skel.get_bone_global_rest(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, hq.y + 0.09, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
 		elif q[2] == "art":   # 원화와 같은 크기·같은 자리: 부위 = 높이(원화 줄)와 폭. art:각도:가운데줄:세로줄수
-			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); var ci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "view.json")); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = float(q[5]) / float(ci.sc) * H.scale.y
+			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); var ci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "view.json")); artpose(H, ci); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = float(q[5]) / float(ci.sc) * H.scale.y
 			var yy: float = ((float(ci.y1) - float(q[4])) / float(ci.sc) + float(ci.yb)) * H.scale.y; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, yy, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
 		elif q[2] == "hand": var hp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp, 0.62, 0.06)
 		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
@@ -90,6 +94,17 @@ func _ready() -> void:
 		elif q[2] == "neck": var np: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("neck_01")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), np + Vector3(0, -0.06, 0.0), 1.05, 0.28)
 		elif q[2] == "leg": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.38, 0.03), 1.55, 0.18)
 		elif q[2] == "cuff": var cp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("hand_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), cp, 0.75, 0.08)
+		elif q[2] == "grip": var gp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_r")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), gp, 0.62, 0.05)
 		elif q[2] == "face": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.63, 0.03), 1.25, 0.03)
 		else: await shot("s_%s" % a.replace(":", "_"), float(q[3]))
 	get_tree().quit()
+
+func artpose(H, ci: Dictionary) -> void:   # 원화와 같은 팔·다리 벌림
+	if not ci.has("pose"): return
+	var k: Skeleton3D = H.skel; var q: Array = ci.pose
+	for g in [["l", 1.0], ["r", -1.0]]:
+		for w in [["upperarm_", q[0], 0.0], ["lowerarm_", q[1], q[3]], ["thigh_", q[2], 0.0]]:
+			var b := k.find_bone(w[0] + g[0]); var r := k.get_bone_global_rest(b); var pr := k.get_bone_global_rest(k.get_bone_parent(b))
+			var R := Basis(Vector3(0, 0, 1), float(w[1]) * float(g[1])) * Basis(Vector3(1, 0, 0), float(w[2]))
+			var n := Transform3D(R * r.basis, r.origin); k.set_bone_pose_rotation(b, (pr.affine_inverse() * n).basis.get_rotation_quaternion())
+	k.force_update_all_bone_transforms()
