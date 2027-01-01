@@ -467573,19 +467573,51 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-99b08ede6c5090e2318dfff3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/beast.gd",
+        "godot-games/sea-ledger/scripts/puppy_view.gd",
+        "godot-games/sea-ledger/scripts/room_view.gd",
+        "godot-games/sea-ledger/tools/vibe_category_source_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9e128e0459d8fe5651da23531f9400373b9d73a3",
+        "qa-auto-source-head:de2d831639463491354c1c8af082a356b27e5b79",
+        "qa-auto-source-blob:41ee79143802b6c2be749be76cd0db6432981eae:godot-games/sea-ledger/scripts/beast.gd",
+        "qa-auto-source-blob:92faa3968c408a82035e6bda300bedbf8d53e361:godot-games/sea-ledger/scripts/puppy_view.gd",
+        "qa-auto-source-blob:1273b943cdab1325daa246dc6cf53437eac5d0ad:godot-games/sea-ledger/scripts/room_view.gd",
+        "qa-auto-source-blob:04de859df42f00812fa96b234e6d4566eb7b037e:godot-games/sea-ledger/tools/vibe_category_source_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51716313536",
-      "head": "f06f49361c56935fc421e939897721fca52c352e",
-      "createdAt": "2026-12-25T03:21:48.000Z"
-    },
-    {
-      "runId": "51716318647",
-      "head": "f67df38e5f4d93baf8f17eded67ba923ee74d89d",
-      "createdAt": "2026-12-25T03:21:51.000Z"
-    },
     {
       "runId": "51717417186",
       "head": "7d19e08084ae5677b3e7f8d675520e8f4f6376e4",
@@ -469782,6 +469814,11 @@
       "createdAt": "2026-12-31T01:54:06.000Z"
     },
     {
+      "runId": "52882252131",
+      "head": "b9dd79d522d91403ca6e7b3f1ba9f1f8d617b0bb",
+      "createdAt": "2026-12-31T01:55:03.000Z"
+    },
+    {
       "runId": "52882672449",
       "head": "54b212b1e26054f269cde74a16d10a84c732f1bf",
       "createdAt": "2026-12-31T01:58:31.000Z"
@@ -469995,6 +470032,11 @@
       "runId": "53072153744",
       "head": "2961d44cee3ec5137ad9dbc053ac5f117246d475",
       "createdAt": "2027-01-01T01:54:14.000Z"
+    },
+    {
+      "runId": "53081535574",
+      "head": "de2d831639463491354c1c8af082a356b27e5b79",
+      "createdAt": "2027-01-01T03:21:12.000Z"
     }
   ]
 }
