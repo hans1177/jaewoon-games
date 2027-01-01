@@ -470513,6 +470513,122 @@
       "impactComponents": null,
       "createdAt": "2027-01-01T10:15:01.298Z",
       "updatedAt": "2027-01-01T10:15:01.298Z"
+    },
+    {
+      "id": "sys-qa-source-sync-fee2f8f073ab79003ffa9f9f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/audit_shield_nine_repair_run.py",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/native_run_shield_axis.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:fd1335213f76994a4025981d69de9bcd4d27d14b",
+        "qa-auto-source-head:d8c5cc171021929e28290978baaa00e5821bf148",
+        "qa-auto-source-blob:c46f618c9c2b69b1827bf3975e942cf2668e55bd:godot-games/three-act-war/tools/mare_walk_retarget_review/audit_shield_nine_repair_run.py",
+        "qa-auto-source-blob:d9cd4478150ccf1663a949c7eae49626876ad8d2:godot-games/three-act-war/tools/mare_walk_retarget_review/native_run_shield_axis.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-61a64c8c979dfb51b45719ca",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/auto_fourview_ear.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/chart_coverage.cpp",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/multiview_bake.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/patch_ear_texture.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/raster.cpp",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/render_compare.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/render_skin_detail.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/repair_uv_coverage.py",
+        "tools/review/three-act-war/triposr-face-cpu/fourview_ear/smooth_visible_skin.py",
+        "tools/review/three-act-war/triposr-face-cpu/front_landmarks.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/auto_bake.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/blender_exact_uv.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/multiview_bake.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/prepare_uv.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/raster.cpp",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/render_compare.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/repair_tiny_uv.py",
+        "tools/review/three-act-war/triposr-face-cpu/multiview_stage/repair_uv_overlap.py",
+        "tools/review/three-act-war/triposr-face-cpu/reconstruct_face.py",
+        "tools/review/three-act-war/triposr-face-cpu/run_face_cleanup.py",
+        "tools/review/three-act-war/triposr-face-cpu/run_face_fourview.py",
+        "tools/review/three-act-war/triposr-face-cpu/run_face_pipeline.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6139714e9eadbbf79da5d1cb12e58bb10990e1ac",
+        "qa-auto-source-head:cd00e8d76be9cfcd43b5aa7c39d9777ffd60bd90",
+        "qa-auto-source-blob:e2965bda8ae0c31321da67e0a0cf93e810a048fd:tools/review/three-act-war/triposr-face-cpu/fourview_ear/auto_fourview_ear.py",
+        "qa-auto-source-blob:c30ee9c0fc7c86fe7935e8044775610a606d1492:tools/review/three-act-war/triposr-face-cpu/fourview_ear/chart_coverage.cpp",
+        "qa-auto-source-blob:37a3a92f23f79b04ee1ff5a4f4f4ab51c5169b1f:tools/review/three-act-war/triposr-face-cpu/fourview_ear/multiview_bake.py",
+        "qa-auto-source-blob:a377348e16612574713669deabdc266bee5c1e48:tools/review/three-act-war/triposr-face-cpu/fourview_ear/patch_ear_texture.py",
+        "qa-auto-source-blob:bd25f740fb18640537ef6edffe43846a3c0b4d6b:tools/review/three-act-war/triposr-face-cpu/fourview_ear/raster.cpp",
+        "qa-auto-source-blob:f0607e033503bd770bbcda279adc387f05cd6afe:tools/review/three-act-war/triposr-face-cpu/fourview_ear/render_compare.py",
+        "qa-auto-source-blob:1fdec02b53548b7ed3276097285cd8377e206c96:tools/review/three-act-war/triposr-face-cpu/fourview_ear/render_skin_detail.py",
+        "qa-auto-source-blob:08db9df931b0087d286511b0feb57cb23a8dfab4:tools/review/three-act-war/triposr-face-cpu/fourview_ear/repair_uv_coverage.py",
+        "qa-auto-source-blob:bad41892285ca8b9583084647e70f4027ca0e14e:tools/review/three-act-war/triposr-face-cpu/fourview_ear/smooth_visible_skin.py",
+        "qa-auto-source-blob:46f2c8a9263a8829b75f913f61c9add91af385da:tools/review/three-act-war/triposr-face-cpu/front_landmarks.py",
+        "qa-auto-source-blob:1bb3bbcc3a815f9d5e42763588d7a021c10ec10e:tools/review/three-act-war/triposr-face-cpu/multiview_stage/auto_bake.py",
+        "qa-auto-source-blob:4f89492c6ca0c6716fb052d3f28b6c3d0cccbc7c:tools/review/three-act-war/triposr-face-cpu/multiview_stage/blender_exact_uv.py",
+        "qa-auto-source-blob:8a68cb620ace4913e2d22341eb9207981ebeeead:tools/review/three-act-war/triposr-face-cpu/multiview_stage/multiview_bake.py",
+        "qa-auto-source-blob:d448140d943f2e573caf712258ae2fc1422213df:tools/review/three-act-war/triposr-face-cpu/multiview_stage/prepare_uv.py",
+        "qa-auto-source-blob:586ce8b8938938b862e349bf9051b47571a2bd0f:tools/review/three-act-war/triposr-face-cpu/multiview_stage/raster.cpp",
+        "qa-auto-source-blob:ab16485a5ed1aac5cba8359a49b39e5cbb957a34:tools/review/three-act-war/triposr-face-cpu/multiview_stage/render_compare.py",
+        "qa-auto-source-blob:7701f056db03d38c9ca8a483ab8362defb756168:tools/review/three-act-war/triposr-face-cpu/multiview_stage/repair_tiny_uv.py",
+        "qa-auto-source-blob:f14a8f5dc0737093e27690c1c265a83320d08b03:tools/review/three-act-war/triposr-face-cpu/multiview_stage/repair_uv_overlap.py",
+        "qa-auto-source-blob:8654765e624728f07107c16163dab1fef71a0ace:tools/review/three-act-war/triposr-face-cpu/reconstruct_face.py",
+        "qa-auto-source-blob:3c4c1f5a85eb72547dbd080354066379a44e2338:tools/review/three-act-war/triposr-face-cpu/run_face_cleanup.py",
+        "qa-auto-source-blob:d60f491d95871e7b1b9a11533196136ee63c4fa5:tools/review/three-act-war/triposr-face-cpu/run_face_fourview.py",
+        "qa-auto-source-blob:5605d9155f1089bab8d11c421644d9a449d84104:tools/review/three-act-war/triposr-face-cpu/run_face_pipeline.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -472742,9 +472858,19 @@
       "createdAt": "2027-01-01T06:05:12.000Z"
     },
     {
+      "runId": "53098998143",
+      "head": "d8c5cc171021929e28290978baaa00e5821bf148",
+      "createdAt": "2027-01-01T06:12:26.000Z"
+    },
+    {
       "runId": "53099665434",
       "head": "6139714e9eadbbf79da5d1cb12e58bb10990e1ac",
       "createdAt": "2027-01-01T06:18:56.000Z"
+    },
+    {
+      "runId": "53109143671",
+      "head": "cd00e8d76be9cfcd43b5aa7c39d9777ffd60bd90",
+      "createdAt": "2027-01-01T07:49:41.000Z"
     },
     {
       "runId": "53109235157",
