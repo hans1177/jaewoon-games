@@ -1,0 +1,16 @@
+16:56:11 | INFO: Data are loaded, start creating Blender stuff
+16:56:11 | INFO: Blender create Mesh node geometry_0
+16:56:11 | INFO: glTF import finished in 0.11s
+INPUT {'verts': 73655, 'edges': 220947, 'faces': 147298, 'quads': 0, 'boundary': 0, 'nonmanifold': 0, 'zero_faces': 1}
+QFLOW PROPERTIES [('rna_type', 'POINTER'), ('use_mesh_symmetry', 'BOOLEAN'), ('use_preserve_sharp', 'BOOLEAN'), ('use_preserve_boundary', 'BOOLEAN'), ('preserve_attributes', 'BOOLEAN'), ('smooth_normals', 'BOOLEAN'), ('mode', 'ENUM'), ('target_ratio', 'FLOAT'), ('target_edge_length', 'FLOAT'), ('target_faces', 'INT'), ('mesh_area', 'FLOAT'), ('seed', 'INT')]
+Blender 4.3.2
+Warning: QuadriFlow: The mesh needs to be manifold and have face normals that point in a consistent direction
+QFLOW RESULT {'FINISHED'}
+OUTPUT {'verts': 73655, 'edges': 220947, 'faces': 147298, 'quads': 0, 'boundary': 0, 'nonmanifold': 0, 'zero_faces': 1}
+Traceback (most recent call last):
+  File "/workspace/scratch/dbeb5ea28591/neutral-side-review/quad-head-review/quadriflow_head.py", line 13, in <module>
+    new=geometry(ob);print('OUTPUT',new,flush=True);assert new['nonmanifold']==0 and new['zero_faces']==0 and new['quads']>.95*new['faces']
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Blender quit

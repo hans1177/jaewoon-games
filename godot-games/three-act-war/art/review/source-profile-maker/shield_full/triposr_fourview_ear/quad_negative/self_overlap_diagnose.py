@@ -1,0 +1,4 @@
+import bpy,bmesh,sys,json
+from pathlib import Path
+from mathutils.bvhtree import BVHTree
+f=sys.argv[sys.argv.index('--')+1];bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(Path(f).resolve()));o=next(o for o in bpy.context.scene.objects if o.type=='MESH');o.data.calc_loop_triangles();v=[x.co.copy() for x in o.data.vertices];tri=[tuple(p.vertices) for p in o.data.loop_triangles];t=BVHTree.FromPolygons(v,tri,all_triangles=True);pairs=t.overlap(t);cross=[(a,b) for a,b in pairs if a<b and not set(tri[a]).intersection(tri[b])];r={'source_triangles':len(tri),'bvh_overlap_pairs_with_no_shared_vertex':len(cross),'example_triangle_pairs':cross[:20],'note':'Blender BVH non-adjacent triangle overlap candidates; not by itself proof of QuadriFlow failure cause.'};print(r,flush=True);Path('quad-head-review/self_overlap_diagnosis.json').write_text(json.dumps(r,indent=2))
