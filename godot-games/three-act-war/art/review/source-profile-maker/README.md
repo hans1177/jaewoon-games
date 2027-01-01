@@ -126,3 +126,21 @@ blender -b -P "$P/render_assembly.py" -- /tmp/triwar-bones-helmet-review/pc.mesh
 - 실제 기존 crown 경로를 한번 교체 코드로 실행; 기존 6개 GLB(PC/mobile 기본·xatlas·meshopt) 전부 바이트 완전 동일.
 - 같은 카메라 실제 최적화 GLB Blender render를 직접 확인: 기존 블록형/줄무늬 hull과 달리 둥근 매끄러운 dome, 볼·목 보호판과 crest·visor를 별도 입체로 만들었다. 숨은 crest 하단 seating, 내부 색 허위 투영 제거. 그러나 측면 목 부분 원화 색 누출·픽셀 경계 거침이 남아 **상용 품질 HOLD**. 실제 렌더 및 모델 SHA: `evidence/helmet-visual-receipt.json`. `helmet-manifest.json`에 제작 증거. 이전 GLB와 PNG는 중복 저장하지 않고 정확히 재현 가능.
 - 원래 게임 자산, 게임 연결/서버/배포 상태 전혀 변경하지 않았다.
+
+## 5차 고도화: 실제 원화 기준 재사용 가능한 이중 곡면 갑옷 판
+
+`layered_armor_profile` 제작 어댑터는 좌우 (원화 정면 x 방향) 단면 앵커에서 전면/후면 가장자리 높이와 폭, 곡률 및 두께를 각각 PCHIP 보간한다. 얇은 금속 판 표면을 먼저 추정, 실제 굽은 외면과 안쪽 면·둘레를 연결하여 개별 폐곡면 판을 만든다. 구체/상자 대체 형태나 반복 voxel remesh가 아니다. 독립 plate 두께/숨은 영역 및 몸체 착용점은 원화 비가시 추정으로 남긴다.
+
+실제 해골검병 원화의 정면 화면 오른쪽 / 후면 화면 왼쪽 **단일 어깨**에서 상부 pauldron과 하부 lame을 분리한 `bones_pauldron.profile.json`을 제공한다. 단일 측면도와 숨겨진 반대면은 대칭/깊이 가정의 한계로 기록한다. 자동으로 다른 반대편이나 전신을 승인하지 않는다.
+위 실제 제작기 명령에 `--profile "$P/bones_pauldron.profile.json" --out /tmp/triwar-bones-pauldron-review`를 사용한다. 동일 xatlas/meshopt 옵션과 source hash, 별도 부품 output identity/lock/cache 유지.
+실제 내보낸 GLB를 별도 비교하려면:
+```sh
+blender -b -P "$P/render_pauldron.py" -- /tmp/triwar-bones-pauldron-review/pc.meshopt.glb /tmp/triwar-bones-pauldron-review/render
+```
+
+### 실제 검토 결과 (2027-01-01)
+- PC 2 plates, 3,832 tris / mobile 2 plates, 1,528 tris. 각 plate boundary/nonmanifold/degenerate0. 실제 면 두께 및 상·하 판 별도이며 해부학적 부착 검수는 아님.
+- 실제 mask raw IoU PC front .87401, side .69591, rear .80964; 특히 side fit 부족 판정. 실제 source-supported texels 약57.0%, strict UV overlap/cross chart conflicts/degenerate0. 숨은 내부면은 색 fallback으로 별도 표시.
+- actual combined CLI 10 stages built→10 cache hits, 18개 파일 exact SHA 동일. 실제 Godot4.3 GLTFDocument에서 xatlas 및 최적화 4종 1 mesh/skeleton/skin/rigid upper_arm.L joint/texture, 실제 tri counts 동일.
+- 기존 helmet GLB 4종을 교체된 dispatcher로 실제 명령 실행하여 바이트 완전 동일 확인.
+- actual optimized shoulder GLB same studio render 직접 확인. 두껍고 둥근 곡면 상부와 하부 분리 구현, source metal pigment/edge/rivet가 보이나 원화 측면 profile·하부 lame 실제 몸체 연결·거친 색경계 미흡: **HOLD**. `pauldron-manifest.json` 및 `evidence/pauldron-visual-receipt.json`에 정확 provenance/model/screens SHA. 무관한 다른 게임/전신/등록/배포 변경 없음.
