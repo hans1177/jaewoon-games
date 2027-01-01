@@ -2,7 +2,7 @@
 
 바다의 장부의 원화 측정→메시→재질→스킨→LOD 방법을 독립 적용한다.
 이 도구는 새 모델 등록기나 중앙 검사/배포 워크플로가 아니다. 기존 게임과 art/characters 원화는 변경하지 않는다.
-현재 지원하는 어댑터는 삼면도의 직접 측정된 닫힌 볼륨 단일 부품, `helmet_profile_assembly` 곡면 조립품, [명시적 방패병 V10 전신 원화 프로파일](SHIELD_FULL_PROFILE.md)이다. 미지원 부품/전신 가족은 도형 대체 없이 오류로 남긴다.
+현재 지원하는 어댑터는 삼면도의 직접 측정된 닫힌 볼륨 단일 부품, `helmet_profile_assembly` 곡면 조립품, `layered_armor_profile` 이중 곡면 갑옷 판, [명시적 방패병 V10 전신 원화 프로파일](SHIELD_FULL_PROFILE.md)이다. 미지원 부품/전신 가족은 도형 대체 없이 오류로 남긴다.
 `bones_crown.profile.json`는 기존 2027-01-01 실제 원화 왕관 프로파일에 있는 마스크 좌표를 그대로 분리한 것.
 이 왕관 프로파일은 해골 전신·다른 유닛, 임의 장비, 전체 모션/리깅, 생산 승인 등을 지원하지 않는다. 방패병 전신은 별도 고정 원화 프로파일만 검토 제작 가능하다.
 
@@ -130,3 +130,25 @@ blender -b -P "$P/render_assembly.py" -- /tmp/triwar-bones-helmet-review/pc.mesh
 ## 5차 통합: 어댑터 경로 유지
 
 동일 CLI의 원화 해시·출력 폴더별 귀속/잠금 및 stage 캐시를 유지하며 왕관·헬멧·방패병 전신 세 경로를 구분한다. 전신 방패는 자체 정확 UV 경로를 사용하므로 generic xatlas를 적용하지 않는다. 각 증거는 이전 개별 어댑터 커밋의 실제 실행 기록이며 통합 이후 전신 및 게임 품질 승인을 의미하지 않는다. 통합으로 dispatcher SHA가 바뀐 경우 단일 부품 stage는 이전 캐시를 그대로 사용하지 않는다. 방패병의 고정 reference stage는 출력 파일 SHA가 전부 일치할 때만 재사용된다.
+
+## 6차 고도화: 실제 원화 기준 재사용 가능한 이중 곡면 갑옷 판
+
+`layered_armor_profile` 제작 어댑터는 좌우 (원화 정면 x 방향) 단면 앵커에서 전면/후면 가장자리 높이와 폭, 곡률 및 두께를 각각 PCHIP 보간한다. 얇은 금속 판 표면을 먼저 추정, 실제 굽은 외면과 안쪽 면·둘레를 연결하여 개별 폐곡면 판을 만든다. 구체/상자 대체 형태나 반복 voxel remesh가 아니다. 독립 plate 두께/숨은 영역 및 몸체 착용점은 원화 비가시 추정으로 남긴다.
+
+실제 해골검병 원화의 정면 화면 오른쪽 / 후면 화면 왼쪽 **단일 어깨**에서 상부 pauldron과 하부 lame을 분리한 `bones_pauldron.profile.json`을 제공한다. 단일 측면도와 숨겨진 반대면은 대칭/깊이 가정의 한계로 기록한다. 자동으로 다른 반대편이나 전신을 승인하지 않는다.
+위 실제 제작기 명령에 `--profile "$P/bones_pauldron.profile.json" --out /tmp/triwar-bones-pauldron-review`를 사용한다. 동일 xatlas/meshopt 옵션과 source hash, 별도 부품 output identity/lock/cache 유지.
+실제 내보낸 GLB를 별도 비교하려면:
+```sh
+blender -b -P "$P/render_pauldron.py" -- /tmp/triwar-bones-pauldron-review/pc.meshopt.glb /tmp/triwar-bones-pauldron-review/render
+```
+
+### 실제 검토 결과 (2027-01-01)
+- PC 2 plates, 3,832 tris / mobile 2 plates, 1,528 tris. 각 plate boundary/nonmanifold/degenerate0. 실제 면 두께 및 상·하 판 별도이며 해부학적 부착 검수는 아님.
+- 실제 mask raw IoU PC front .87401, side .69591, rear .80964; 특히 side fit 부족 판정. 실제 source-supported texels 약57.0%, strict UV overlap/cross chart conflicts/degenerate0. 숨은 내부면은 색 fallback으로 별도 표시.
+- actual combined CLI 10 stages built→10 cache hits, 18개 파일 exact SHA 동일. 실제 Godot4.3 GLTFDocument에서 xatlas 및 최적화 4종 1 mesh/skeleton/skin/rigid upper_arm.L joint/texture, 실제 tri counts 동일.
+- 기존 helmet GLB 4종을 교체된 dispatcher로 실제 명령 실행하여 바이트 완전 동일 확인.
+- actual optimized shoulder GLB same studio render 직접 확인. 두껍고 둥근 곡면 상부와 하부 분리 구현, source metal pigment/edge/rivet가 보이나 원화 측면 profile·하부 lame 실제 몸체 연결·거친 색경계 미흡: **HOLD**. `pauldron-manifest.json` 및 `evidence/pauldron-visual-receipt.json`에 정확 provenance/model/screens SHA. 무관한 다른 게임/전신/등록/배포 변경 없음.
+
+## 별도 선택형 검토 도구
+
+PBR 소스 마스크 재질 추정은 `tools/review/three-act-war/pbr-stage/README.md`, MToon은 `godot-games/three-act-war/tools/mtoon_review/README.md` 참조. 두 도구는 독립 실행되는 검토 단계이며 이 maker의 자동 경로가 아니다. PBR은 계층별 추정값과 숨은 면의 flat fallback, MToon은 실제 native material binding까지만 증거를 보유하며 raster/device 시각은 HOLD. 어깨 판과 몸체/팔의 착용 교차는 검증되지 않았고 상용 승인·등록·APK 반영은 하지 않는다.
