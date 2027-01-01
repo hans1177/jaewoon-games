@@ -472496,14 +472496,95 @@
       "learningCandidate": true,
       "createdAt": "2027-01-01T18:23:55.814Z",
       "updatedAt": "2027-01-01T18:23:55.814Z"
+    },
+    {
+      "id": "sys-qa-source-sync-5dcd505fd50879d0898a49ec",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/atlas.py",
+        "godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "godot-games/three-act-war/tools/character_maker/head.py",
+        "godot-games/three-act-war/tools/character_maker/make.py",
+        "godot-games/three-act-war/tools/character_maker/palette.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d226c644724e0164e34d12ed46ce8f9129759f36",
+        "qa-auto-source-head:86d15011231f4c438e3ab5d6e03a94afba6ba193",
+        "qa-auto-source-blob:76a1a815368837b74e7574712f37f88aad3bedb6:godot-games/three-act-war/tools/character_maker/atlas.py",
+        "qa-auto-source-blob:e839354d0f2873c166a7dddb703478f9346c5977:godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "qa-auto-source-blob:9273d3940e562e43c186f680fcd0dc52199e83f2:godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "qa-auto-source-blob:94f33390c826fa49e56720ffd4e3fe91db14cc2c:godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "qa-auto-source-blob:754ef092c68c3878d5fa70b276c5a999e6c8be66:godot-games/three-act-war/tools/character_maker/head.py",
+        "qa-auto-source-blob:a8702c90c1710dcfbcb12eb60038ef36f79a64c5:godot-games/three-act-war/tools/character_maker/make.py",
+        "qa-auto-source-blob:a31e6dc2bb0e66937b1e056fcdaa96c8c0b22848:godot-games/three-act-war/tools/character_maker/palette.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-7a2193da832591f414f89c5a",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/port_city.gd",
+        "godot-games/sea-ledger/scripts/port_growth_reveal.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:37180d06604e789bfbb27b0d2a6aa35ede6af16e",
+        "qa-auto-source-head:70ef26bedf89c721f526973251ee616d514da762",
+        "qa-auto-source-blob:45b237757907af46c778f062df323bf45a9948fb:godot-games/sea-ledger/scripts/port_city.gd",
+        "qa-auto-source-blob:2c74bfa352f7ec9f8e6f1c73215cf21a54b789a3:godot-games/sea-ledger/scripts/port_growth_reveal.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51829690145",
-      "head": "0df3e71e3a2a890d7852f80570ac62aebda058ab",
-      "createdAt": "2026-12-25T18:31:45.000Z"
-    },
     {
       "runId": "51830483045",
       "head": "b95e865f32b2489a0065143cda3cae8add307490",
@@ -474245,6 +474326,11 @@
       "createdAt": "2026-12-31T07:41:55.000Z"
     },
     {
+      "runId": "52925553026",
+      "head": "70ef26bedf89c721f526973251ee616d514da762",
+      "createdAt": "2026-12-31T07:43:19.000Z"
+    },
+    {
       "runId": "52926852841",
       "head": "0c73e3d2f4d394bcf0b120389a3490c9bebdcedd",
       "createdAt": "2026-12-31T07:53:34.000Z"
@@ -474518,6 +474604,11 @@
       "runId": "53176862229",
       "head": "4b1c60e9b181c6872984d3cb314ab4647d211031",
       "createdAt": "2027-01-01T17:57:54.000Z"
+    },
+    {
+      "runId": "53179848923",
+      "head": "86d15011231f4c438e3ab5d6e03a94afba6ba193",
+      "createdAt": "2027-01-01T18:21:57.000Z"
     }
   ]
 }
