@@ -174,3 +174,15 @@ PBR 소스 마스크 재질 추정은 `tools/review/three-act-war/pbr-stage/READ
 - 맵 크기 PC 972×1004, mobile 1064×916은 추가 texture memory 소비. 원본 baseColor-only PC444972/mobile394824 B → PBR PC1044160/mobile993532 B. Mobile PBR meshopt 988748 B. 60–80 유닛 실기기 비용/프레임은 미측정; 상용 외형/전체 모델/등록/배포는 HOLD.
 
 실행 및 upstream receipt는 `evidence/source-mask-pbr-integration.json` 참조. 새 CI/등록기/게임 자산 없음.
+
+### 선택 모바일 material map 용량 절감
+
+위 PBR 실행에 `--pbr-mobile-half`를 명시하면 모바일의 normal과 MR만 보수적인 절반 크기 area resampling을 수행한다. **albedo/UV/형상·스킨과 PC 및 이전 full PBR 결과는 그대로** 유지한다. 한 낮은 해상도 UV texel의 실제 source footprint 전체가 동일 chart/role 및 source-supported인 경우만 normal 평균 후 정규화한다. 혼합/미지원 footprint는 flat normal과 중립 MR fallback (동일 valid chart/role은 선언된 class MR 평균)으로 유지한다. 해당 옵션 없이 기존 전체 크기 경로를 사용한다. 모바일 후속 meshopt가 요청되면 `.pbr.half.meshopt.glb` 별도 출력; 실패 시 HOLD.
+
+실제 원화 crown의 동일 mobile geometry, baseColor:
+- Normal/MR 1064×916→532×458: 각 map pixel −75%. 133768 source-supported footprints, 109888 flat unsupported. Map PNG 합계598418→166671B; 실제 PBR GLB993532→561780B(−43.5%), 실제 meshopt988748→557000B(−43.7%). PC 및 기존 full PBR GLB SHA 동일.
+- 실제 Godot4.3 half/half+meshopt 두 GLB albedo 원래 크기·normal/MR 절반 크기, 640 triangles/1 joint native material import 성공. MIT 최적화 전체 속성·스킨·이미지 exact.
+- 19 단계 BUILT→19 CACHE_HIT, lock 제외 38 파일 exact SHA. Actual same-camera Blender4.3.2 Cycles CPU 560×560 48 samples의 full-vs-half 렌더 평균 절대 RGB 차이0.125/255, p95 1/255 (배경 포함). 작은 crown fixture의 동일 렌더에 한함. 새 캐릭터 외형, 상용 품질, 전체 전장 FPS/기기 성능 증명이 아님.
+- `evidence/pbr-mobile-half-integration.json`: 실제 GLB와 두 렌더 SHA 및 native evidence. 결과 모델/이미지 중복 저장하지 않음.
+
+새 CI, runtime, 등록 또는 배포 변경 없음.

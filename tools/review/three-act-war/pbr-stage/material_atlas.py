@@ -49,6 +49,50 @@ def generate(basefile,layoutfile,classes,out):
  Image.fromarray(normal).save(normalpath);Image.fromarray(mr).save(mrpath)
  report={'material_class_estimates':counts,'normal_source':'estimated tangent-space low-amplitude relief from source-supported pigment high-pass only; not measured','roughness_metalness_source':'declared material class estimates; not physically measured from source image','same_chart_gradients_only':True,'unsupported_normal_flat':True,'normal_sha256':hashlib.sha256(normalpath.read_bytes()).hexdigest(),'metallic_roughness_sha256':hashlib.sha256(mrpath.read_bytes()).hexdigest(),'baseColor_unchanged_sha256':hashlib.sha256(Path(basefile).read_bytes()).hexdigest(),'occupied_texels':int(occupied.sum()),'source_supported_texels':int((occupied&support).sum()),'normal_nonflat_visible_texels':int(np.count_nonzero(np.any(normal[:,:,:2]!=128,axis=2)&occupied))}
  (out/'pbr_receipt.json').write_text(json.dumps(report,indent=2));return report
+def mobile_half_maps(normal_path,mr_path,layout_path,out):
+ """Conservative area-resampling of material maps only, with exact normalized UVs.
+ A low-res texel is relieved only when every overlapping high-res source texel
+ is source-supported and belongs to the same chart/role. Mixed or hidden
+ footprints stay flat; no claim of recovered detail or device performance.
+ """
+ out=Path(out);out.mkdir(parents=True,exist_ok=True)
+ normal=np.asarray(Image.open(normal_path).convert('RGB'),dtype=np.float32)
+ mr=np.asarray(Image.open(mr_path).convert('RGB'),dtype=np.float32)
+ with np.load(layout_path) as ls:
+  chart=ls['chart_id'];role=ls['material_id'];support=ls['source_supported'].astype(bool);valid=ls['valid'].astype(bool)
+ h,w=chart.shape;oh,ow=(h+1)//2,(w+1)//2
+ if normal.shape!=(h,w,3) or mr.shape!=(h,w,3) or any(a.shape!=(h,w) for a in (role,support,valid)):
+  raise ValueError('mobile PBR input maps/layout mismatch')
+ # Map normalized low-res pixels to the exact high-res pixel footprint;
+ # integer/odd atlas dimensions both work without UV movement or cropping.
+ y0=np.arange(oh,dtype=np.float64)*h/oh;y1=(np.arange(oh,dtype=np.float64)+1)*h/oh
+ x0=np.arange(ow,dtype=np.float64)*w/ow;x1=(np.arange(ow,dtype=np.float64)+1)*w/ow
+ ya=np.floor(y0).astype(int);xa=np.floor(x0).astype(int)
+ refchart=chart[ya[:,None],xa];refrole=role[ya[:,None],xa]
+ same=(refchart>=0)&valid[ya[:,None],xa];all_support=same.copy()
+ nsum=np.zeros((oh,ow,3),np.float32);msum=np.zeros_like(nsum);wsum=np.zeros((oh,ow),np.float32)
+ for dy in range(3):
+  yy=ya+dy;wy=np.maximum(0,np.minimum(y1,yy+1)-np.maximum(y0,yy));iy=np.clip(yy,0,h-1)
+  for dx in range(3):
+   xx=xa+dx;wx=np.maximum(0,np.minimum(x1,xx+1)-np.maximum(x0,xx));ix=np.clip(xx,0,w-1);weight=(wy[:,None]*wx).astype(np.float32);inside=weight>1e-10
+   equal=(chart[iy[:,None],ix]==refchart)&(role[iy[:,None],ix]==refrole)&valid[iy[:,None],ix]
+   same&=(~inside)|equal;all_support&=(~inside)|(equal&support[iy[:,None],ix])
+   nsum+=((normal[iy[:,None],ix]/255)*2-1)*weight[:,:,None];msum+=mr[iy[:,None],ix]*weight[:,:,None];wsum+=weight
+ nsum/=np.maximum(np.linalg.norm(nsum,axis=2,keepdims=True),1e-9)
+ nout=np.full((oh,ow,3),[128,128,255],np.uint8);mout=np.full((oh,ow,3),[255,184,0],np.uint8)
+ nout[all_support]=np.clip(np.rint((nsum[all_support]*.5+.5)*255),0,255).astype(np.uint8)
+ mout[same]=np.clip(np.rint(msum[same]/np.maximum(wsum[same,None],1e-8)),0,255).astype(np.uint8)
+ # Preserve exact neutral normal even if 8-bit source neutral introduces tiny x/y.
+ assert np.all(nout[~all_support]==[128,128,255])
+ npth=out/'normal_estimated.png';mpth=out/'metallic_roughness_estimated.png';Image.fromarray(nout).save(npth);Image.fromarray(mout).save(mpth)
+ return {'source_map_dimensions':[w,h],'mobile_map_dimensions':[ow,oh],'normalized_uv_unchanged':True,
+  'source_supported_footprints':int(all_support.sum()),'flat_unsupported_footprints':int((~all_support).sum()),
+  'valid_same_chart_role_footprints':int(same.sum()),'conservative_area_resampling':True,
+  'map_pixel_ratio':float(ow*oh/(w*h)),'source_normal_bytes':Path(normal_path).stat().st_size,'source_mr_bytes':Path(mr_path).stat().st_size,
+  'mobile_normal_bytes':npth.stat().st_size,'mobile_mr_bytes':mpth.stat().st_size,
+  'normal_sha256':hashlib.sha256(npth.read_bytes()).hexdigest(),'metallic_roughness_sha256':hashlib.sha256(mpth.read_bytes()).hexdigest(),
+  'scope':'mobile estimated maps only, exact albedo and geometry unchanged; no device FPS/visual approval'}
+
 def append_pbr(src,out,normal,mr):
  b=Path(src).read_bytes();magic,ver,length=struct.unpack_from('<4sII',b)
  if magic!=b'glTF' or ver!=2 or length!=len(b):raise ValueError('invalid GLB')
@@ -77,4 +121,5 @@ if __name__=='__main__':
  report=generate(args.base_color,args.layout,json.load(open(args.classes)),out)
  if args.glb:report.update(append_pbr(args.glb,out/'helmet_pbr_exact_geometry.glb',out/'normal_estimated.png',out/'metallic_roughness_estimated.png'))
  (out/'pbr_receipt.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+
 

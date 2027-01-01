@@ -192,12 +192,13 @@ def glb(geo, texture, profile):
     js+=b' '*((-len(js))%4);b.extend(b'\0'*((-len(b))%4))
     return struct.pack('<4sII',b'glTF',2,12+8+len(js)+8+len(b))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(b),b'BIN\0')+b
 
-def execute(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None):
+def execute(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None,pbr_mobile_half=False):
     with exclusive_output(out):
-        return execute_locked(source,profile_path,out,meshopt,xatlas,blender,godot,pbr_classes)
+        return execute_locked(source,profile_path,out,meshopt,xatlas,blender,godot,pbr_classes,pbr_mobile_half)
 
-def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None):
+def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None,pbr_mobile_half=False):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
+    if pbr_mobile_half and pbr_classes is None:raise ValueError('mobile half-map policy requires explicit PBR classes')
     if pbr_classes is not None and xatlas is None:raise ValueError('source-mask PBR requires verified xatlas; ring UV or exact full-humanoid UV replacement unsupported')
     if pbr_classes is not None and p['adapter']=='full_humanoid_shield_v10':raise ValueError('source-mask PBR does not replace existing authored full-humanoid materials')
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
@@ -335,6 +336,30 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
             except (ValueError,OSError) as exc:
                 result['stages'][lod+'/source_mask_pbr']={'state':'HOLD_UNSUPPORTED_OR_FAILED','reason':str(exc)[-1500:]}
                 notices.append(lod+'/source_mask_pbr: HOLD')
+        if pbr_mobile_half and 'mobile' in p['lod']:
+            lod='mobile';full=out/(lod+'.pbr.glb');base=out/(lod+'.xatlas.glb');layout=out/(lod+'.pbr.layout.npz')
+            normal=out/(lod+'.pbr.normal.png');mr=out/(lod+'.pbr.metallic_roughness.png')
+            halfnormal=out/(lod+'.pbr.half.normal.png');halfmr=out/(lod+'.pbr.half.metallic_roughness.png')
+            halfmodel=out/(lod+'.pbr.half.glb');halfreceipt=out/(lod+'.pbr.half.receipt.json')
+            if result['stages'].get(lod+'/source_mask_pbr',{}).get('state')!='COMPONENT_EVIDENCE_ONLY':
+                result['stages'][lod+'/pbr_mobile_half']={'state':'HOLD_PBR_UPSTREAM'}
+                notices.append(lod+'/pbr_mobile_half: HOLD')
+            else:
+                def bake_half():
+                    with tempfile.TemporaryDirectory(dir=out) as tmp:
+                        tmp=pathlib.Path(tmp);r=pbr.mobile_half_maps(normal,mr,layout,tmp)
+                        # Append to exact original atlas GLB, not full PBR GLB; keep PC/full maps intact.
+                        r.update(pbr.append_pbr(base,tmp/halfmodel.name,tmp/'normal_estimated.png',tmp/'metallic_roughness_estimated.png'))
+                        r.update({'full_pbr_glb_sha256':sha(full),'full_pbr_glb_bytes':full.stat().st_size,'half_pbr_glb_bytes':(tmp/halfmodel.name).stat().st_size,
+                          'status':'COMPONENT_EVIDENCE_ONLY','visual_approval':False,'game_registration':False})
+                        (tmp/'normal_estimated.png').replace(halfnormal);(tmp/'metallic_roughness_estimated.png').replace(halfmr)
+                        (tmp/halfmodel.name).replace(halfmodel);dump(halfreceipt,r)
+                try:
+                    stage(lod+'/pbr_mobile_half',bake_half,[sha(full),sha(normal),sha(mr),sha(layout),sha(base),pbr_identity],[halfnormal.name,halfmr.name,halfmodel.name,halfreceipt.name])
+                    result['stages'][lod+'/pbr_mobile_half']['material_evidence']=json.loads(halfreceipt.read_text())
+                except (ValueError,OSError) as exc:
+                    result['stages'][lod+'/pbr_mobile_half']={'state':'HOLD_UNSUPPORTED_OR_FAILED','reason':str(exc)[-1500:]}
+                    notices.append(lod+'/pbr_mobile_half: HOLD')
     if meshopt is not None:
         script, library=meshopt
         pin='9e1f07b159d3cb777f1c67ed31fc11fd117986f4'
@@ -347,8 +372,12 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
             if pbr_classes is not None and result['stages'].get(lod+'/source_mask_pbr',{}).get('state')!='COMPONENT_EVIDENCE_ONLY':
                 result['stages'][lod+'/pbr_meshopt']={'state':'HOLD_PBR_UPSTREAM','upstream':tool_id}
                 notices.append(lod+'/pbr_meshopt: HOLD');continue
-            src_glb=out/(lod+'.pbr.glb') if pbr_classes is not None else (out/(lod+'.xatlas.glb') if xatlas is not None else out/(lod+'.glb'))
-            suffix='.pbr.meshopt' if pbr_classes is not None else '.meshopt'
+            use_half=pbr_mobile_half and lod=='mobile'
+            if use_half and result['stages'].get(lod+'/pbr_mobile_half',{}).get('state')!='COMPONENT_EVIDENCE_ONLY':
+                result['stages'][lod+'/pbr_half_meshopt']={'state':'HOLD_PBR_HALF_UPSTREAM','upstream':tool_id}
+                notices.append(lod+'/pbr_half_meshopt: HOLD');continue
+            src_glb=out/(lod+'.pbr.half.glb') if use_half else out/(lod+'.pbr.glb') if pbr_classes is not None else (out/(lod+'.xatlas.glb') if xatlas is not None else out/(lod+'.glb'))
+            suffix='.pbr.half.meshopt' if use_half else '.pbr.meshopt' if pbr_classes is not None else '.meshopt'
             dest=out/(lod+suffix+'.glb')
             report=out/(lod+suffix+'.receipt.json')
             def optimize():
@@ -368,7 +397,7 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
                         or not r.get('equivalence') or set(r['equivalence'].values())!={'EXACT'}):
                         raise ValueError('exact upstream evidence mismatch')
                     output.replace(dest);evidence.replace(report)
-            name=lod+('/pbr_meshopt' if pbr_classes is not None else '/meshopt')
+            name=lod+('/pbr_half_meshopt' if use_half else '/pbr_meshopt' if pbr_classes is not None else '/meshopt')
             try:
                 stage(name,optimize,[sha(src_glb),tool_id],[dest.name,report.name])
                 result['stages'][name]['upstream']=tool_id
@@ -384,6 +413,7 @@ if __name__=='__main__':
     a.add_argument('--xatlas-bin',type=pathlib.Path)
     a.add_argument('--xatlas-source-root',type=pathlib.Path)
     a.add_argument('--xatlas-build-receipt',type=pathlib.Path)
+    a.add_argument('--pbr-mobile-half',action='store_true',help='optional conservative half-resolution mobile normal/MR maps, not albedo')
     a.add_argument('--pbr-classes',type=pathlib.Path,help='optional explicit source-atlas face-role material classes; authored PBR estimates only')
     a.add_argument('--meshopt-script',type=pathlib.Path)
     a.add_argument('--meshopt-library',type=pathlib.Path)
@@ -396,7 +426,8 @@ if __name__=='__main__':
         a.error('xatlas source root and receipt require explicit xatlas executable')
     xa=(args.xatlas_bin.resolve(),args.xatlas_source_root.resolve() if args.xatlas_source_root else None,
         args.xatlas_build_receipt.resolve() if args.xatlas_build_receipt else None) if args.xatlas_bin else None
-    try:execute(args.source,args.profile,args.out,tool,xa,args.blender,args.godot,args.pbr_classes)
+    try:execute(args.source,args.profile,args.out,tool,xa,args.blender,args.godot,args.pbr_classes,args.pbr_mobile_half)
     except BusyOutput as exc:print(str(exc),file=sys.stderr);sys.exit(75)
     except ValueError as exc:print(str(exc),file=sys.stderr);sys.exit(2)
+
 
