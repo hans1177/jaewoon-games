@@ -5,6 +5,7 @@ const Cards = preload("res://scripts/cards.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Models = preload("res://scripts/models.gd")
 const CardTile = preload("res://scripts/card_tile.gd")
+const ArenaView = preload("res://scripts/arena_view.gd")
 const GOLD := Color("#d9b678")
 const INK := Color("#0d1622")
 const PANEL := Color("#17222f")
@@ -49,6 +50,11 @@ var card_stats: Label
 var card_effect: Label
 var deck_status: Label
 var battle_back: Button
+var arena: Node3D
+var arena_container: SubViewportContainer
+var active_cards: Array[Button]=[]
+var active_act_label: Label
+var last_act := -1
 var catalog_page: Control
 var catalog_grid: GridContainer
 var card_detail_page: Control
@@ -231,27 +237,22 @@ func _build() -> void:
 func _build_battle() -> void:
 	var root := _page()
 	battle_page=root.get_parent()
+	root.add_theme_constant_override("separation",5)
 	var header:=HBoxContainer.new()
 	root.add_child(header)
-	_label(header,"삼막전쟁  ·  자동전투 연구",28,GOLD)
-	var gap:=Control.new()
-	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	header.add_child(gap)
-	battle_back=_button(header,"덱 편성",_reset_battle)
-	clock=_label(root,"대기 · 90초",30,GOLD)
+	human_score=_label(header,"인간 0 | 0명",17,SIDE_COLOR[0])
+	human_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	clock=_label(header,"1막 · 00초 / 90",21,GOLD)
 	clock.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	undead_score=_label(header,"언데드 0 | 0명",17,SIDE_COLOR[1])
+	undead_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	battle_back=_button(header,"덱 편성",_reset_battle)
 	progress=ProgressBar.new()
 	progress.max_value=90
 	progress.show_percentage=false
-	progress.custom_minimum_size.y=8
+	progress.custom_minimum_size.y=7
 	root.add_child(progress)
-	var scores:=HBoxContainer.new()
-	root.add_child(scores)
-	human_score=_label(scores,"인간  0  |  0명",24,SIDE_COLOR[0])
-	human_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	undead_score=_label(scores,"언데드  0  |  0명",24,SIDE_COLOR[1])
-	undead_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	var stages:=HBoxContainer.new()
 	root.add_child(stages)
 	for i in range(3):
@@ -259,31 +260,81 @@ func _build_battle() -> void:
 		p.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		p.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
 		stages.add_child(p)
-		var l:=_label(p,"%d막  —"%(i+1),20,GOLD)
+		var l:=_label(p,"%d막 —"%(i+1),14,GOLD)
 		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		stage_stats.append(l)
+	var center:=HBoxContainer.new()
+	center.add_theme_constant_override("separation",8)
+	center.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	root.add_child(center)
+	var viewport_panel:=PanelContainer.new()
+	viewport_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	viewport_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	viewport_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
+	center.add_child(viewport_panel)
+	arena_container=SubViewportContainer.new()
+	arena_container.stretch=true
+	arena_container.stretch_shrink=1
+	arena_container.custom_minimum_size=Vector2(640,235)
+	viewport_panel.add_child(arena_container)
+	var viewport:=SubViewport.new()
+	viewport.own_world_3d=true
+	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	arena_container.add_child(viewport)
+	arena=ArenaView.new()
+	viewport.add_child(arena)
 	var info:=PanelContainer.new()
-	info.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	info.custom_minimum_size.x=265
 	info.add_theme_stylebox_override("panel",_panel(PANEL))
-	root.add_child(info)
+	center.add_child(info)
 	var box:=VBoxContainer.new()
+	box.add_theme_constant_override("separation",4)
 	info.add_child(box)
-	result_label=_label(box,"전투 시작을 누르면 자동 계산",24,GOLD)
-	_label(box,"실제 3D 전장·캐릭터 미연결 — 계산 기록 표시",16,Color("#a8b5c6"))
-	_label(box,"최근 전투 기록",18)
-	log_text=_label(box,"아직 기록 없음",17)
+	result_label=_label(box,"전투 준비",15,GOLD)
+	result_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_label(box,"3D 전장 · 전술 위치 표시",13,Color("#b7c7d9"))
+	_label(box,"원형 = 실제 계산 병력 위치\n캐릭터 3D 미등록/미연결",12,Color("#a8b5c6"))
+	_label(box,"최근 기록",14,GOLD)
+	log_text=_label(box,"아직 기록 없음",13)
 	log_text.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	log_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var actions:=HBoxContainer.new()
-	root.add_child(actions)
-	var gap2:=Control.new()
-	gap2.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	actions.add_child(gap2)
+	var footer:=HBoxContainer.new()
+	footer.add_theme_constant_override("separation",6)
+	root.add_child(footer)
+	var card_box:=VBoxContainer.new()
+	card_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	card_box.add_theme_constant_override("separation",2)
+	footer.add_child(card_box)
+	active_act_label=_label(card_box,"현재 막 카드",13,GOLD)
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",5)
+	card_box.add_child(row)
+	for i in range(5):
+		var tile:=CardTile.new()
+		tile.custom_minimum_size=Vector2(100,94)
+		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		tile.add_theme_stylebox_override("normal",_panel(Color("#203049"),GOLD))
+		row.add_child(tile)
+		tile.build()
+		active_cards.append(tile)
+	var actions:=VBoxContainer.new()
+	actions.custom_minimum_size.x=150
+	footer.add_child(actions)
 	pause_button=_button(actions,"일시정지",_toggle_pause)
 	pause_button.disabled=true
 	speed_button=_button(actions,"속도 1배",_toggle_speed)
 	_button(actions,"초기화",_reset_battle)
 	battle_page.hide()
+
+func _refresh_active_cards(act:int)->void:
+	if act==last_act:return
+	last_act=act
+	active_act_label.text="현재 %d막 · %s 덱"%[act+1,["인간","언데드"][side]]
+	for i in range(5):
+		var id:String=decks[side][act*5+i]
+		var c:Array=Cards.CARDS[id]
+		active_cards[i].set_card(c,_role_text(c),_card_art(id),SIDE_COLOR[side])
 
 func _build_catalog() -> void:
 	var root := _page()
@@ -563,6 +614,7 @@ func _start() -> void:
 	var error := battle.begin(decks[0], decks[1])
 	if error != "": result_label.text = error; return
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
+	last_act=-1
 	deck_page.hide();battle_page.show()
 	for i in range(3): stage_stats[i].text = "%d막  —" % (i+1)
 	log_text.text = "전투 시작"
@@ -586,6 +638,8 @@ func _update_battle() -> void:
 	var sec: float = battle.tick * Battle.STEP
 	clock.text = "%d막 · %02d초 / 90" % [mini(3, int(sec/30)+1),int(sec)]
 	progress.value = sec
+	arena.sync_units(battle.units)
+	_refresh_active_cards(mini(2,int(sec/30)))
 	human_score.text = "인간  %.0f  |  %d명" % [battle.score(0),battle.alive(0).size()]
 	undead_score.text = "언데드  %.0f  |  %d명" % [battle.score(1),battle.alive(1).size()]
 	for i in range(battle.stages.size()):
@@ -597,7 +651,7 @@ func _update_battle() -> void:
 		var action: String = {"deploy":"투입","spell":"발동","revive":"부활","expire":"만료"}.get(e.kind,"")
 		if action == "": continue
 		recent.append("%02d초  %s %s" % [int(e.tick*Battle.STEP),Cards.CARDS[e.card][1],action])
-		while recent.size() > 5: recent.pop_front()
+		while recent.size() > 3: recent.pop_front()
 	log_text.text = "\n".join(recent)
 	if battle.finished and running:
 		running = false
@@ -618,6 +672,8 @@ func _reset_battle() -> void:
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	battle_page.hide();deck_page.show()
 	battle = Battle.new()
+	arena.sync_units([])
+	last_act=-1
 	clock.text = "대기 · 90초"
 	progress.value = 0
 	human_score.text = "인간  0  |  0명"
@@ -687,7 +743,8 @@ func _smoke() -> void:
 	_select_slot(0)
 	_start()
 	await get_tree().process_frame
-	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect())
+	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
+	for tile in active_cards: valid=valid and viewport_rect.encloses(tile.get_global_rect())
 	_toggle_pause()
 	valid = valid and paused
 	_toggle_pause()
@@ -695,6 +752,7 @@ func _smoke() -> void:
 	for i in range(30):
 		if not running: break
 		_process(1.0)
+		valid=valid and arena.check_units(battle.units) and viewport_rect.encloses(log_text.get_global_rect())
 	valid = valid and battle.finished
 	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running
 	var model_report := Models.deck_report(decks)
@@ -703,5 +761,7 @@ func _smoke() -> void:
 	_reset_battle()
 	await get_tree().process_frame
 	valid = valid and deck_page.visible and not battle_page.visible
+	valid=valid and arena.marker_count==0
+	print("ARENA_STATIC_INSTANCES=",arena.static_instances," MARKERS_CLEARED=",arena.marker_count==0)
 	print("RETURN_TO_DECK=", valid)
 	get_tree().quit(0 if valid else 1)
