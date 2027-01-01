@@ -21,130 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_19b3b8e1e694b6ced3881e0f",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10125",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "8352c1a97fed73b458f8ed223c47c22a72d01cb4",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10125,
-        "baseBranch": "main",
-        "headBranch": "fix/ocean-harbor",
-        "baseSha": "8352c1a97fed73b458f8ed223c47c22a72d01cb4",
-        "headSha": "2b60ef9abf8067a77e1f4940b48be4538cd0e397",
-        "mergeCommitSha": "526d0b3b29d3cbedf9978ed95cee34799a32e240",
-        "mergedAt": "2026-10-25T06:56:57Z",
-        "authorLogin": "hans1177",
-        "titleHash": "b9f1035c5e403752340244b2bcd4f6a387da65e755174da19dac5a1d14e707c2",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/ocean-harbor",
-        "candidateSha": "2b60ef9abf8067a77e1f4940b48be4538cd0e397"
-      },
-      "changeStats": {
-        "changedFileCount": 5,
-        "codingRelevantFileCount": 5,
-        "addedLineCount": 126,
-        "deletedLineCount": 27,
-        "changedFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10125",
-        "merge-commit:526d0b3b29d3cbedf9978ed95cee34799a32e240",
-        "base-main:8352c1a97fed73b458f8ed223c47c22a72d01cb4"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_173e6f936f575f361eb6beed",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709708,6 +709584,126 @@
         "pull-request:23512",
         "merge-commit:d8c5cc171021929e28290978baaa00e5821bf148",
         "base-main:fd1335213f76994a4025981d69de9bcd4d27d14b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4364843f16726683692f7aa1",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23516",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d8c5cc171021929e28290978baaa00e5821bf148",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23516,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-shield-neutral-face-supplement-20270101",
+        "baseSha": "d8c5cc171021929e28290978baaa00e5821bf148",
+        "headSha": "b51f192ea68ede8eba73f0d352ee5de765f10b93",
+        "mergeCommitSha": "6139714e9eadbbf79da5d1cb12e58bb10990e1ac",
+        "mergedAt": "2027-01-01T06:18:52Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3107acdae12b2374ae7b938d37879ce246fb47ec370646bd25ae8238c6dc352f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-shield-neutral-face-supplement-20270101",
+        "candidateSha": "b51f192ea68ede8eba73f0d352ee5de765f10b93"
+      },
+      "changeStats": {
+        "changedFileCount": 4,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 274,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/three-act-war/art/characters/supplements/shield_face_neutral_reference.png",
+          "godot-games/three-act-war/art/characters/supplements/shield_face_neutral_reference.receipt.json",
+          "godot-games/three-act-war/art/characters/supplements/shield_hands_neutral_reference.png",
+          "godot-games/three-act-war/art/characters/supplements/shield_hands_neutral_reference.receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/art/characters/supplements/shield_face_neutral_reference.receipt.json",
+          "godot-games/three-act-war/art/characters/supplements/shield_hands_neutral_reference.receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23516",
+        "merge-commit:6139714e9eadbbf79da5d1cb12e58bb10990e1ac",
+        "base-main:d8c5cc171021929e28290978baaa00e5821bf148"
       ],
       "capabilityDomains": [],
       "safety": {
