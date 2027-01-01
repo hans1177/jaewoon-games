@@ -1,7 +1,7 @@
 """Proof adapter for static component GLB; xref preserves all original geometry attributes.
 Rigged integration must additionally remap JOINTS/WEIGHTS and preserve animations.
 No output produced on unsupported node transforms or malformed data."""
-import argparse,json,struct,hashlib,subprocess
+import argparse,json,struct,hashlib,subprocess,shutil
 from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw
@@ -50,10 +50,13 @@ def write_glb(path,P,N,uv,idx,mat,mats,texture):
  out=struct.pack('<4sII',b'glTF',2,12+8+len(jb)+8+len(raw))+struct.pack('<I4s',len(jb),b'JSON')+jb+struct.pack('<I4s',len(raw),b'BIN\0')+raw
  Path(path).write_bytes(out)
 def main():
- a=argparse.ArgumentParser();a.add_argument('--glb',required=True);a.add_argument('--source',required=True);a.add_argument('--masks',required=True);a.add_argument('--tool',required=True);a.add_argument('--out',required=True);args=a.parse_args();out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
+ a=argparse.ArgumentParser();a.add_argument('--glb',required=True);a.add_argument('--source',required=True);a.add_argument('--masks',required=True);a.add_argument('--tool',required=True);a.add_argument('--out',required=True);a.add_argument('--layout',action='store_true');a.add_argument('--reuse-xat');a.add_argument('--reuse-input');args=a.parse_args();out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
  srcbytes,j,P,N,I,M=glb_read(args.glb);print('original',len(P),len(I),flush=True)
  with open(out/'input.uvat','wb') as f:f.write(struct.pack('<4sII',b'UVAT',len(P),len(I)));f.write(P.tobytes());f.write(N.tobytes());f.write(I.tobytes());f.write(M.tobytes())
- subprocess.run([str(Path(args.tool).resolve()),str(out/'input.uvat'),str(out/'output.xat')],check=True)
+ if args.reuse_xat:
+  if not args.reuse_input or Path(args.reuse_input).read_bytes()!=(out/'input.uvat').read_bytes():raise ValueError('UV reuse requires byte-identical source mesh input')
+  shutil.copyfile(args.reuse_xat,out/'output.xat')
+ else:subprocess.run([str(Path(args.tool).resolve()),str(out/'input.uvat'),str(out/'output.xat')],check=True)
  b=(out/'output.xat').read_bytes();magic,w,h,ch,nv,ni,ac,util=struct.unpack_from('<4s6If',b);assert magic==b'XAT1' and ac==1
  R=np.frombuffer(b,dtype=np.dtype([('xref','<u4'),('atlas','<i4'),('chart','<i4'),('uv','<f4',(2,))]),count=nv,offset=32);off=32+20*nv
  O=np.frombuffer(b,dtype='<u4',count=ni,offset=off).reshape(-1,3);off+=ni*4
@@ -106,6 +109,13 @@ def main():
  fill=(~occupied)&has&(dist<=5)&(chartid==owner[nn])
  canvas[fill]=canvas[nn][fill];canvas[(~occupied)&(~fill)]=palette[0]
  texture=out/'helmet_source_atlas.png';Image.fromarray(np.clip(canvas,0,255).astype('uint8')).save(texture)
+ if args.layout:
+  materialmap=np.full((h,w),-1,dtype='int16');materialmap[occupied]=M[faceowner[occupied]]
+  materialmap[fill]=materialmap[nn][fill]
+  finalchart=owner.copy();finalchart[fill]=owner[nn][fill]
+  finalsupport=sourcemap.copy();finalsupport[fill]=sourcemap[nn][fill]
+  np.savez_compressed(out/'texel_layout.npz',chart_id=finalchart,material_id=materialmap,source_supported=finalsupport,occupied=occupied,valid=(occupied|fill))
+
  # Technical chart occupancy image, not an art asset.
  debug=np.zeros((h,w,3),dtype='uint8');ids=np.arange(ch,dtype=np.uint32);rng=np.random.default_rng(7);colors=rng.integers(32,250,size=(ch,3),dtype=np.uint8);debug[occupied]=colors[owner[occupied]];Image.fromarray(debug).save(out/'atlas_charts.png')
  write_glb(out/'helmet_atlas_exact_geometry.glb',NP,NN,UV,O,M,j['materials'],texture)
