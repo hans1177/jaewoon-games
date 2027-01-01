@@ -45,6 +45,20 @@ var deck_page: Control
 var battle_page: Control
 var selected_tile: Button
 var art_cache: Dictionary = {}
+var title_page: Control
+var loading_page: Control
+var title_start: Button
+var title_background: TextureRect
+var load_bar: ProgressBar
+var load_status: Label
+var load_retry: Button
+var loading := false
+var load_pending: Dictionary = {}
+var load_failed: Array[String] = []
+var load_done := 0
+var load_total := 0
+var load_screen_frames := 0
+
 var card_role: Label
 var card_stats: Label
 var card_effect: Label
@@ -82,8 +96,9 @@ func _ready() -> void:
 	ui_theme.default_font_size = 16
 	theme=ui_theme
 	_build()
-	_refresh_deck()
+	_show_title()
 	if "--smoke" in OS.get_cmdline_user_args(): call_deferred("_smoke")
+	elif "--capture-ui" in OS.get_cmdline_user_args(): call_deferred("_capture_ui")
 
 func _panel(bg: Color, edge: Color = Color("#786044")) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -145,6 +160,7 @@ func _build() -> void:
 	root.add_child(header)
 	_label(header,"삼막전쟁",24,GOLD)
 	_label(header,"덱 편성",20)
+	_button(header,"메인",_show_title)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(gap)
@@ -235,6 +251,145 @@ func _build() -> void:
 	_build_battle()
 	_build_catalog()
 	_build_card_detail()
+	_build_title()
+	_build_loading()
+
+func _menu_background(parent:Control)->TextureRect:
+	var picture:=TextureRect.new()
+	picture.texture=load("res://assets/menu/title_background.webp") as Texture2D
+	picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(picture)
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return picture
+
+func _build_title()->void:
+	title_page=Control.new()
+	add_child(title_page)
+	title_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_background=_menu_background(title_page)
+	var shade:=ColorRect.new()
+	shade.color=Color(0.03,0.07,0.12,0.32)
+	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	title_page.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var left:=VBoxContainer.new()
+	left.position=Vector2(60,156)
+	left.custom_minimum_size.x=410
+	left.add_theme_constant_override("separation",12)
+	title_page.add_child(left)
+	_label(left,"THREE  ACT  WAR",22,GOLD)
+	_label(left,"삼막전쟁",66,Color("#f8e7c6"))
+	var line:=ColorRect.new()
+	line.color=GOLD
+	line.custom_minimum_size=Vector2(380,2)
+	left.add_child(line)
+	_label(left,"세 번의 전장, 하나의 승리",22,Color("#efe7d8"))
+	_label(left,"15장 편성 · 90초 자동 전투",17,Color("#c7d4e6"))
+	var gap:=Control.new()
+	gap.custom_minimum_size.y=22
+	left.add_child(gap)
+	title_start=_button(left,"게임 시작",_begin_loading)
+	title_start.custom_minimum_size=Vector2(340,62)
+	title_start.add_theme_font_size_override("font_size",23)
+	_primary(title_start)
+	_label(left,"개발 중인 테스트 버전",13,Color("#b9c6d5"))
+	var footer:=_label(title_page,"삼막전쟁  /  오프라인 전투 프로토타입",13,Color("#e0d5bf"))
+	footer.position=Vector2(60,668)
+
+func _build_loading()->void:
+	loading_page=Control.new()
+	add_child(loading_page)
+	loading_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_background(loading_page)
+	var shade:=ColorRect.new()
+	shade.color=Color(0.025,0.045,0.075,0.72)
+	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	loading_page.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var pane:=PanelContainer.new()
+	pane.position=Vector2(280,520)
+	pane.custom_minimum_size=Vector2(720,136)
+	pane.add_theme_stylebox_override("panel",_panel(Color("#121e30"),GOLD))
+	loading_page.add_child(pane)
+	var box:=VBoxContainer.new()
+	box.add_theme_constant_override("separation",8)
+	pane.add_child(box)
+	var heading:=_label(box,"전장을 준비합니다",22,GOLD)
+	heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	load_status=_label(box,"카드 리소스 불러오는 중",16)
+	load_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	load_bar=ProgressBar.new()
+	load_bar.custom_minimum_size.y=20
+	load_bar.show_percentage=false
+	load_bar.max_value=Cards.CARDS.size()
+	var fill:=StyleBoxFlat.new()
+	fill.bg_color=GOLD
+	fill.set_corner_radius_all(4)
+	load_bar.add_theme_stylebox_override("fill",fill)
+	load_bar.add_theme_stylebox_override("background",_panel(Color("#26354a"),Color("#53677c")))
+	box.add_child(load_bar)
+	load_retry=_button(box,"다시 시도",_begin_loading)
+	load_retry.hide()
+	loading_page.hide()
+
+func _show_title()->void:
+	if running or loading:return
+	deck_page.hide(); battle_page.hide(); catalog_page.hide(); card_detail_page.hide()
+	loading_page.hide()
+	title_page.show()
+
+func _begin_loading()->void:
+	if loading:return
+	title_page.hide()
+	loading_page.show()
+	load_retry.hide()
+	load_pending.clear()
+	load_failed.clear()
+	load_done=0
+	load_total=Cards.CARDS.size()
+	load_screen_frames=0
+	load_bar.value=0
+	loading=true
+	for id:String in Cards.CARDS:
+		if art_cache.get(id) is Texture2D:
+			load_done+=1
+			continue
+		art_cache.erase(id)
+		var path:=CARD_ART_ROOT+id+".webp"
+		var request:=ResourceLoader.load_threaded_request(path,"Texture2D")
+		if request==OK:load_pending[id]=path
+		else:load_failed.append(id)
+	load_bar.value=load_done
+	load_status.text="카드 준비 %d / %d"%[load_done,load_total]
+
+func _poll_loading()->void:
+	# Each iteration samples native asynchronous resource status, not a timer-based percentage.
+	load_screen_frames+=1
+	for id:String in load_pending.keys():
+		var path:String=load_pending[id]
+		var status_:=ResourceLoader.load_threaded_get_status(path)
+		if status_==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
+		if status_==ResourceLoader.THREAD_LOAD_LOADED:
+			var tex:=ResourceLoader.load_threaded_get(path) as Texture2D
+			if tex!=null:
+				art_cache[id]=tex
+				load_done+=1
+			else:load_failed.append(id)
+		else:load_failed.append(id)
+		load_pending.erase(id)
+	load_bar.value=load_done
+	load_status.text="카드 준비 %d / %d"%[load_done,load_total]
+	if not load_pending.is_empty() or load_screen_frames<2:return
+	loading=false
+	if not load_failed.is_empty():
+		load_status.text="불러오기 실패 %d종 · 다시 시도"%load_failed.size()
+		load_retry.show()
+		return
+	_refresh_deck()
+	loading_page.hide()
+	deck_page.show()
 
 func _build_battle() -> void:
 	var root := _page()
@@ -628,6 +783,9 @@ func _start() -> void:
 	_update_battle()
 
 func _process(delta: float) -> void:
+	if loading:
+		_poll_loading()
+		return
 	if not running or paused: return
 	accumulator += delta * speed
 	var stepped := 0
@@ -694,9 +852,50 @@ func _reset_battle() -> void:
 	pause_button.disabled = true
 	_refresh_deck()
 
+func _capture_frame(folder:String,name_:String)->bool:
+	await RenderingServer.frame_post_draw
+	var picture:=get_viewport().get_texture().get_image()
+	return picture!=null and not picture.is_empty() and picture.save_png(folder.path_join(name_+".png"))==OK
+
+func _capture_ui()->void:
+	# Only used by the dedicated visual test build; captures actual rendered game frames.
+	var folder:="user://capture"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture-dir="):folder=arg.trim_prefix("--capture-dir=")
+	DirAccess.make_dir_recursive_absolute(folder)
+	await get_tree().process_frame
+	var ok:=await _capture_frame(folder,"01_title")
+	_begin_loading()
+	ok=(await _capture_frame(folder,"02_loading")) and ok and loading_page.visible
+	await get_tree().process_frame
+	while loading:await get_tree().process_frame
+	ok=ok and deck_page.visible
+	ok=(await _capture_frame(folder,"03_deck")) and ok
+	_start()
+	for i in range(12):_process(0.25)
+	arena._frame_camera(0.25)
+	ok=(await _capture_frame(folder,"04_arena")) and ok
+	print("RENDERED_CAPTURES=",ok)
+	get_tree().quit(0 if ok else 1)
+
 func _smoke() -> void:
 	await get_tree().process_frame
-	var valid := slots.size() == 15 and not start_button.disabled
+	var valid:=title_page.visible and not deck_page.visible and title_background.texture!=null and get_viewport_rect().encloses(title_start.get_global_rect())
+	title_start.pressed.emit()
+	valid=valid and loading_page.visible and not title_page.visible
+	var waits:=0
+	while loading and waits<600:
+		await get_tree().process_frame
+		waits+=1
+	valid=valid and not loading and load_done==Cards.CARDS.size() and load_failed.is_empty() and deck_page.visible and not loading_page.visible
+	print("TITLE_AND_LOADING=",valid," LOADED=",load_done,"/",load_total," STATUS_FRAMES=",load_screen_frames)
+	_show_title()
+	valid=valid and title_page.visible and not deck_page.visible
+	title_start.pressed.emit()
+	while loading and waits<700:
+		await get_tree().process_frame
+		waits+=1
+	valid=valid and deck_page.visible and slots.size() == 15 and not start_button.disabled
 	var viewport_rect := get_viewport_rect()
 	for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 	valid = valid and viewport_rect.encloses(start_button.get_global_rect())

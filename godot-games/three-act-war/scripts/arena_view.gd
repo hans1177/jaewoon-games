@@ -74,8 +74,8 @@ func _ready()->void:
 	floor_texture=load(ROOT+"stone.webp") as Texture2D
 	medallion_texture=load(ROOT+"medallion.webp") as Texture2D
 	var floor_mat:=_material(Color("#c6c3b9"),floor_texture,Vector3(6,4,1))
-	var stone:=_material(Color("#948b7d"),floor_texture)
-	var trim:=_material(Color("#c3aa83"),floor_texture)
+	var stone:=_material(Color("#b5ad9e"),floor_texture)
+	var trim:=_material(Color("#c9b187"),floor_texture)
 	_plane(Vector2(34,20),Vector3(0,0,0),floor_mat)
 	_plane(Vector2(11,11),Vector3(0,0.012,0),_material(Color("#c5beaa"),medallion_texture))
 	# Surrounding stepped platform and low stone parapet: all gameplay positions remain inside the open court.
@@ -115,24 +115,36 @@ func _ready()->void:
 		_plane(Vector2(2.4,0.16),Vector3(x,0.017,6.0),edge)
 	var steps:Array[Vector3]=[Vector3(-18.0,-0.16,0),Vector3(18.0,-0.16,0)]
 	_boxes(Vector3(2.0,0.30,7.0),steps,stone)
+	# Layered architectural silhouette behind the arena. Geometry remains outside the play area.
+	var rear_base:Array[Vector3]=[]
+	var rear_molding:Array[Vector3]=[]
+	for x in range(-16,17,4):
+		rear_base.append(Vector3(x,0.22,-12.0))
+		rear_molding.append(Vector3(x,3.98,-12.0))
+	_boxes(Vector3(3.92,0.44,2.1),rear_base,stone)
+	_boxes(Vector3(3.98,0.21,1.4),rear_molding,trim)
+	var plinth_edge:Array[Vector3]=[]
+	for x in range(-16,17,2):
+		plinth_edge.append(Vector3(x,-0.25,10.0))
+	_boxes(Vector3(1.98,0.2,1.8),plinth_edge,trim)
 	var env:=WorldEnvironment.new()
 	env.environment=Environment.new()
 	env.environment.background_mode=Environment.BG_COLOR
 	env.environment.background_color=Color("#263444")
 	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color=Color("#c7d5ed")
-	env.environment.ambient_light_energy=0.7
+	env.environment.ambient_light_energy=0.55
 	add_child(env)
 	var sun:=DirectionalLight3D.new()
 	sun.rotation_degrees=Vector3(-55,-30,0)
 	sun.light_color=Color("#ffe1b6")
-	sun.light_energy=1.15
+	sun.light_energy=1.25
 	sun.shadow_enabled=true
 	add_child(sun)
 	var fill:=DirectionalLight3D.new()
 	fill.rotation_degrees=Vector3(-45,140,0)
 	fill.light_color=Color("#83bec4")
-	fill.light_energy=0.48
+	fill.light_energy=0.36
 	add_child(fill)
 	camera=Camera3D.new()
 	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
