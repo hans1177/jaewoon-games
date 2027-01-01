@@ -1,0 +1,103 @@
+
+Running in batch mode:
+   Input file             = raw_head.obj
+   Output file            = head_retopo.obj
+   Rotation symmetry type = 4
+   Position symmetry type = 4
+   Crease angle threshold = 55
+   Extrinsic mode         = enabled
+   Align to boundaries    = no
+   kNN points             = 10 (only applies to point clouds)
+   Fully deterministic    = yes
+   Output mode            = pure quad mesh
+
+Loading "raw_head.obj" .. done. (V=73655, F=147298, took 295.0ms)
+Computing mesh statistics .. done. (took 1.0ms)
+Output mesh goals (approximate)
+   Vertex count           = 20000
+   Face count             = 20000
+   Edge length            = 0.0109011
+Input mesh is too coarse for the desired output edge length (max input mesh edge length=0.0117913), subdividing ..
+Building a directed edge data structure .. done. (took 10.0ms)
+Subdividing mesh .. done. (split 187984 edges, took 262.0ms, new V=261639, F=523266, took 262.0ms)
+Building a directed edge data structure .. done. (took 74.0ms)
+Generating adjacency matrix .. done. (took 17.0ms)
+Computing vertex & crease normals .. done. (4636 crease vertices, took 42.0ms)
+Computing dual vertex areas .. done. (took 16.0ms)
+Processing level 0 ..
+    Coloring .. done. (7 colors, took 39.0ms)
+Building multiresolution hierarchy ..
+  Collapsing .. done. (261639 -> 148761 vertices, took 104.0ms)
+    Coloring .. done. (7 colors, took 22.0ms)
+  Collapsing .. done. (148761 -> 79963 vertices, took 55.0ms)
+    Coloring .. done. (7 colors, took 14.0ms)
+  Collapsing .. done. (79963 -> 43535 vertices, took 25.0ms)
+    Coloring .. done. (7 colors, took 3.0ms)
+  Collapsing .. done. (43535 -> 23584 vertices, took 12.0ms)
+    Coloring .. done. (7 colors, took 2.0ms)
+  Collapsing .. done. (23584 -> 12836 vertices, took 6.0ms)
+    Coloring .. done. (7 colors, took 0.0ms)
+  Collapsing .. done. (12836 -> 6981 vertices, took 3.0ms)
+    Coloring .. done. (7 colors, took 0.0ms)
+  Collapsing .. done. (6981 -> 3790 vertices, took 2.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (3790 -> 2066 vertices, took 1.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (2066 -> 1131 vertices, took 1.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (1131 -> 615 vertices, took 0.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (615 -> 334 vertices, took 0.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (334 -> 182 vertices, took 0.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (182 -> 99 vertices, took 0.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (99 -> 54 vertices, took 0.0ms)
+    Coloring .. done. (6 colors, took 0.0ms)
+  Collapsing .. done. (54 -> 29 vertices, took 0.0ms)
+    Coloring .. done. (4 colors, took 0.0ms)
+  Collapsing .. done. (29 -> 16 vertices, took 0.0ms)
+    Coloring .. done. (5 colors, took 0.0ms)
+  Collapsing .. done. (16 -> 9 vertices, took 0.0ms)
+    Coloring .. done. (4 colors, took 0.0ms)
+  Collapsing .. done. (9 -> 6 vertices, took 0.0ms)
+    Coloring .. done. (4 colors, took 0.0ms)
+  Collapsing .. done. (6 -> 4 vertices, took 0.0ms)
+    Coloring .. done. (2 colors, took 0.0ms)
+  Collapsing .. done. (4 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+  Collapsing .. done. (3 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+  Collapsing .. done. (3 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+  Collapsing .. done. (3 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+  Collapsing .. done. (3 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+  Collapsing .. done. (3 -> 3 vertices, took 0.0ms)
+    Coloring .. done. (1 colors, took 0.0ms)
+Hierarchy construction took 261.0ms.
+Setting to random solution .. done. (took 12.0ms)
+Constructing Bounding Volume Hierarchy .. done. (SAH cost = 90.6184, nodes = 364351, took 144.0ms)
+Compressing BVH node storage to 34.82% of its original size .. done. (took 45.0ms)
+Preprocessing is done. (total time excluding file I/O: 980.0ms)
+Optimizing orientation field .. Propagating updated solution.. done. (took 3.0ms)
+done. (took 287.0ms)
+Orientation field has 136 singularities.
+Optimizing position field .. done. (took 936.0ms)
+Step 1: Classifying 1569798 edges in parallel .. done. (took 372.0ms)
+Step 2: Collapsing 497462 edges .. done. (ignored 1323 conflicting edges, took 466.0ms)
+Step 3: Assigning vertices .. done. (19897 vertices, took 41.0ms)
+Step 3a: Removing spurious vertices .. done. (removed 302 vertices, took 0.0ms)
+Step 4: Assigning positions to vertices .. done. (took 234.0ms)
+Step 5: Snapping and removing unnecessary edges ... done. (snapped 182 vertices, removed 74 edges, took 32.0ms)
+Step 6: Orienting edges .. done. (took 4.0ms)
+Step 7: Extracting faces .. done. (19718 faces, took 14.0ms)
+Step 8: Filling holes .. done. (1 holes, took 0.0ms)
+Intermediate mesh statistics: degree 3: 529 faces, degree 4: 18944 faces, degree 5: 243 faces, degree 6: 3 faces
+Step 9: Regular subdivision into pure quad mesh .. done. (took 8.0ms)
+Step 10: Running 2 smoothing & reprojection steps .... done. (took 114.0ms)
+Step 12: Reordering mesh for efficient access .. done. (took 126.0ms)
+Extraction is done. (total time: 1.4s)
+Writing "head_retopo.obj" (V=78609, F=78602) .. done. (took 320.0ms)

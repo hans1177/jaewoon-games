@@ -1,0 +1,35 @@
+{
+  "status": "HOLD_EYE_SOCKET_GEOMETRY_REVIEW",
+  "fits": [
+    {
+      "eye": 0,
+      "component": "helper-r-eye",
+      "recess": 0.003,
+      "scale": 0.46349102703186845,
+      "visible_boundary_vertices": 60,
+      "collar_rings": 9,
+      "actual_globe_source_component_vertices": 72,
+      "actual_globe_source_component_faces": 70
+    },
+    {
+      "eye": 1,
+      "component": "helper-l-eye",
+      "recess": 0.004,
+      "scale": 0.49354098569094207,
+      "visible_boundary_vertices": 64,
+      "collar_rings": 9,
+      "actual_globe_source_component_vertices": 72,
+      "actual_globe_source_component_faces": 70
+    }
+  ],
+  "globe_complete_head_intersections": [
+    196,
+    328
+  ],
+  "collar_vs_retained_head_nonadjacent_pairs": 10,
+  "collar_self_nonadjacent_pairs": 114,
+  "source_boundary_vertices_exact": true,
+  "hidden_socket_support_authored_not_source_observed": true,
+  "visual_approval": false,
+  "game_registration": false
+}

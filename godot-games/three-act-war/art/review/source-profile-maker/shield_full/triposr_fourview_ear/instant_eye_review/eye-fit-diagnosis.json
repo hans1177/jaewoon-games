@@ -1,0 +1,43 @@
+{
+  "status": "HOLD_EYE_APERTURE_GLOBE_FIT_DIAGNOSIS",
+  "fits": [
+    {
+      "eye": 0,
+      "component": "helper-r-eye",
+      "source_vertices": 72,
+      "source_faces": 70,
+      "uniform_scale": 0.46349102703186845,
+      "source_radius": 0.06403128495900887,
+      "target_front_iris_x": 0.2583197355270386,
+      "body_globe_intersection_pairs": 5,
+      "aperture_boundary_missed_rays": 0,
+      "aperture_boundary_front_penetration_gt_3mm": 0,
+      "boundary_depth_diff_minmax": [
+        -0.034075766801834106,
+        0.0027729570865631104
+      ],
+      "source_aperture_boundary_vertices": 60,
+      "note": "No destructive output. Overlaps and shallow clearance mean no safely seated eyeball without a source-constrained lid/socket wall."
+    },
+    {
+      "eye": 1,
+      "component": "helper-l-eye",
+      "source_vertices": 72,
+      "source_faces": 70,
+      "uniform_scale": 0.49354098569094207,
+      "source_radius": 0.06818268672017669,
+      "target_front_iris_x": 0.25539636611938477,
+      "body_globe_intersection_pairs": 16,
+      "aperture_boundary_missed_rays": 0,
+      "aperture_boundary_front_penetration_gt_3mm": 1,
+      "boundary_depth_diff_minmax": [
+        -0.03401118516921997,
+        0.0030600279569625854
+      ],
+      "source_aperture_boundary_vertices": 64,
+      "note": "No destructive output. Overlaps and shallow clearance mean no safely seated eyeball without a source-constrained lid/socket wall."
+    }
+  ],
+  "visual_approval": false,
+  "game_registration": false
+}

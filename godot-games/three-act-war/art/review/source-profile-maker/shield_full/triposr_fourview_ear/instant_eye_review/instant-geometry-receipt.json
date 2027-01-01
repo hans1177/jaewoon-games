@@ -1,0 +1,40 @@
+{
+  "status": "HOLD_INSTANT_MESHES_RETOPOLOGY_REVIEW",
+  "raw_obj_sha256": "2447fd8ed5efb9ae163d079269353828c60e9e4dd3e858617444c48e28d15fd1",
+  "output_obj_sha256": "160bf9109bef7ce24e9add80f952160b73acaae2ba68850a1ec9618a9d2283bf",
+  "source": {
+    "vertices": 73655,
+    "faces": 147298,
+    "quads": 0,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "nonmanifold_vertices": 0,
+    "noncontiguous_edges": 0,
+    "zero_area_faces": 1
+  },
+  "candidate": {
+    "vertices": 78609,
+    "faces": 78602,
+    "quads": 78602,
+    "nonmanifold_edges": 0,
+    "boundary_edges": 0,
+    "nonmanifold_vertices": 1,
+    "noncontiguous_edges": 0,
+    "zero_area_faces": 0
+  },
+  "source_extent": 0.9981138110160828,
+  "candidate_to_raw_distance": {
+    "p50": 2.2351741790771484e-07,
+    "p95": 6.192951786943013e-07,
+    "p99": 0.0005461471737362444,
+    "max": 0.004397636745125055
+  },
+  "raw_to_candidate_distance": {
+    "p50": 0.00017177776317112148,
+    "p95": 0.0008514709770679474,
+    "p99": 0.0013952525332570076,
+    "max": 0.00934451911598444
+  },
+  "visual_approval": false,
+  "game_registration": false
+}
