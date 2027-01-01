@@ -14,7 +14,7 @@ for k,(x,y,w,h) in R.items():
 S={'cloth_':P['cloth'],'under':P['under'],'leather':P['leather'],'leather2':[int(c*.72) for c in P['leather']],'boot':[int(c*1.12) for c in P['leather']],'cape_':P['cape'],'plume':P['plume'],'wood':P['wood'],'slit':[14,14,20],'sole':[int(c*.7) for c in P['leather']],'skin':P['skin'],'grip':[int(c*.85) for c in P['cloth']]}
 sw={}
 S.update({m+'@':c for m,c in CC.items()})
-if CAST: A.paste(Image.open(D+'art.png').convert('RGB').resize((1536,1024),Image.LANCZOS),(0,1024))
+if CAST: A.paste(Image.open(D+'art.png').convert('RGBA').resize((1536,1024),Image.LANCZOS),(0,1024))
 for i,(k,c) in enumerate(S.items()): x=(700+(i%8)*36) if not CAST else 1100+(i%20)*40;y_=(360+(i//8)*24) if not CAST else 364+(i//20)*24;A.paste(tuple(int(v) for v in c),(x,y_,x+34,y_+22));sw[k]=((x+17)/N,(y_+11)/N)
 def strip(f,y): # 금속: 위에서 아래 밝기 띠
     m=np.asarray(Image.open(D+f).convert('RGB'))[:,100:156].mean(1);A.paste(Image.fromarray(np.repeat(m[:,None],60,1).astype(np.uint8)).resize((60,256)),(y,410))

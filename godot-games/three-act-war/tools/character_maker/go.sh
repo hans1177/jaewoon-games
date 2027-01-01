@@ -1,0 +1,1 @@
+cd "$TAW"; rm -f out/s_*; ANIMS=$1 timeout 220 xvfb-run -a -s "-screen 0 800x600x24" ./godot --fixed-fps 20 --path sl res://taw/shot.tscn 2>&1 | grep -A4 "SCRIPT ERROR\|Parse\|SHADER" | head -20; cd out; montage $(echo $1 | tr ',' '\n' | sed 's/:/_/g;s/\(.*\)/s_\1.png/') -tile ${3:-4}x -geometry 480x640+3+3 ../$2

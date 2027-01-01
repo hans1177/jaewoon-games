@@ -127,21 +127,36 @@ PIECE=[]   # 어깨판·무릎판·깃·소매테 같은 딱딱한 조각은 통
 for c in np.unique(cp):
     i=np.where(cp==c)[0]
     if head[i[0]] or M[i[0]] in ('cloth','cuirass','boot','sole','tabard','cape'): continue
-    if np.ptp(V[i],0).max()<.36: PIECE.append(i)
+    if np.ptp(V[i],0).max()<(.36 if M[i[0]]!='leather' else .6): PIECE.append(i)
 GROUP=[];CLEAN=np.zeros(n_,bool)   # 깨끗한 부품: 판과 금테를 한 덩어리로 움직이고 그림 대신 제 재질을 쓴다
 if C_.get('clean',True):
-    nk=J['neck_01'];CPg=[np.where((cp==c)&(M=='gold'))[0] for c in np.unique(cp[M=='gold'])]
+    nk=J['neck_01'];CPg=[np.where((cp==c)&np.isin(M,('gold','leather2')))[0] for c in np.unique(cp[np.isin(M,('gold','leather2'))])]
     for i in PIECE:
         c=V[i].mean(0);kind=None
         if np.hypot(c[0]-nk[0],c[2]-nk[2])<.06 and abs(c[1]-nk[1])<.11 and M[i[0]] in ('blue','cloth','steel'): kind='collar'
         elif M[i[0]]=='steel' and np.ptp(V[i],0).max()>.12 and min(np.linalg.norm(c-J['upperarm_'+sd]) for sd in 'lr')<.11: kind='pauldron'
+        elif M[i[0]] in ('leather','leather2','steel') and min(np.linalg.norm(c-(J['lowerarm_'+sd]+J['hand_'+sd])/2) for sd in 'lr')<.10 and np.ptp(V[i],0).max()>.08: kind='vambrace'
+        elif M[i[0]]=='leather' and np.ptp(V[i],0)[0]>.2 and np.ptp(V[i],0)[1]<.12: kind='belt'
         if not kind: continue
         tr_=cKDTree(V[i]);al=[i]+[g for g in CPg if np.percentile(tr_.query(V[g])[0],80)<(.050 if LITE and kind=='pauldron' else .024)];GROUP.append((kind,i,np.concatenate(al)));CLEAN[np.concatenate(al)]=True
+    for g in CPg:   # 천 소매 위의 금테(따로 떨어진 고리)
+        if CLEAN[g[0]]: continue
+        c=V[g].mean(0)
+        for sd in 'lr':
+            a_,b_=J['lowerarm_'+sd],J['hand_'+sd];tt=((c-a_)@(b_-a_))/((b_-a_)@(b_-a_))
+            if .45<tt<1.1 and np.linalg.norm(c-(a_+tt*(b_-a_)))<.03 and len(g)>20: GROUP.append(('cuff',g,g));CLEAN[g]=True
     print('깨끗한 부품:',[(k_,len(a_)) for k_,_,a_ in GROUP])
 HARD=np.zeros(n_,bool)
 for i in PIECE: HARD[i]=True
 for _,_,a_ in GROUP: HARD[a_]=True
 HARD|=(M=='cuirass')&(V[:,1]>J['neck_01'][1]-.075)
+LA0=cv2.cvtColor(cv2.GaussianBlur(im,(0,0),.8),cv2.COLOR_RGB2LAB).astype(float)
+_s=np.hypot(LA0[...,1]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,1]),LA0[...,2]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,2]))<20;_s&=FG[1][4];_s[:int(y0+.30*(y1-y0))]=False;_s[int(y0+.68*(y1-y0)):]=False;_s=cv2.morphologyEx(_s.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));n__,l__,st__,_=cv2.connectedComponentsWithStats(_s);HAND=np.zeros((H,WW),np.uint8)
+for i in range(1,n__):
+    if st__[i,4]>.002*(y1-y0)**2: HAND|=(l__==i).astype(np.uint8)
+if HAND.any():
+    hy,hx_=np.where(HAND>0);hc9=np.array([hx_.mean(),hy.min()+.25*np.ptp(hy)]);sj=J['upperarm_r'];sp9=np.array([CS+sj[2]*FR*SC,y1-(sj[1]-YB)*SC]);cv2.line(HAND,tuple(int(x) for x in sp9+[0,.05*(y1-y0)]),tuple(int(x) for x in hc9),1,int(.050*(y1-y0)))
+HAND=cv2.dilate(HAND,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
 V0=V.copy();PP=pose(V,p);hist=[]
 def overlap(PP):
     r=[]
@@ -156,8 +171,10 @@ for rnd,(sg,g_) in enumerate(() if LITE else ((.070*SG,.9*GN),(.050*SG,.9*GN),(.
         sub=None if view in 'fb' else ((PP[F][:,:,0].mean(1)>0)==(view=='l'));id_,q=raster(PP,view,sub);fl=flow(view,id_,nn);vis=visible(id_,q,nn,view)
         if view in 'rl': vis&=(PP[:,0]>0)==(view=='l')
         fx=smp(fl,q[:,0],q[:,1]);mg=np.hypot(*fx.T);vis&=mg<L_*SC;dx,dy=fx[:,0]/SC/FR,-fx[:,1]/SC
+        if view in 'rl': armz=(HAND[q[:,1].round().astype(int).clip(0,H-1),q[:,0].round().astype(int).clip(0,WW-1)]>0)&(lab!=1)&(lab!=2);vis&=~armz
         sv,sk_=snap(view,id_,q);sk_&=~head
         if view in 'rl': sk_&=(PP[:,0]>0)==(view=='l')
+        if view in 'rl': sk_&=~armz
         sw_=C_.get('edge',2.5)*sk_*np.where(HARD,C_.get('edge_hard',.12),1.)
         if view in 'fb': acc[:,0]+=sw_*sv[:,0]/SC/FR*(1 if view=='f' else -1);ww[:,0]+=sw_;acc[:,1]-=sw_*sv[:,1]/SC;ww[:,1]+=sw_
         else: acc[:,2]+=sw_*sv[:,0]/SC/FR;ww[:,2]+=sw_;acc[:,1]-=sw_*sv[:,1]/SC*.5;ww[:,1]+=sw_*.5
@@ -216,46 +233,75 @@ def measure_collar():   # 앞 그림: 목이 가장 가는 줄 아래에서 다�
     return y0+rt,y0+rb,wt_0/SC/FR,(x0_-CS)/SC/FR,(x1_-CS)/SC/FR
 COL_=None
 if not LITE and any(k_=='collar' for k_,_,_ in GROUP):
-    rt,rb,hw_,zb_,zf_=measure_collar();yt=(y1-rt)/SC+YB;yb_=(y1-rb)/SC+YB-C_.get('collar_down',.030);COL_=(yt,yb_,hw_*C_.get('collar_wide',1.),zb_,zf_)
+    rt,rb,hw_,zb_,zf_=measure_collar();yt=(y1-rt)/SC+YB;yb_=(y1-rb)/SC+YB-C_.get('collar_down',.050);COL_=(yt,yb_,hw_*C_.get('collar_wide',1.),zb_,zf_)
+    NM={}   # 원화에서 깃·안감이 보이는 자리(가슴판 목둘레 안쪽): 천색과 살색이 이어진 덩어리를 위로 채운다
+    lab9=cv2.cvtColor(cv2.GaussianBlur(im,(0,0),1.),cv2.COLOR_RGB2LAB).astype(float);ls9=cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0].astype(float)
+    for v9,c9 in (('f',cf),('b',cb)):
+        r0=int(rt);r1=int(rt+.13*(y1-y0));W9=int(.20*SC);x0=int(c9-W9);z9=lab9[r0:r1,x0:x0+2*W9];nv=(z9[...,2]<118)&(z9[...,0]<112);sk9=np.hypot(z9[...,1]-ls9[1],z9[...,2]-ls9[2])<16;q9=cv2.morphologyEx((nv|sk9).astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3)));n9,l9,s9,_=cv2.connectedComponentsWithStats(q9);hw9=int(COL_[2]*FR*SC*1.1);keep9=[k for k in range(1,n9) if s9[k,4]>40 and (l9[2:int(.045*(y1-y0)),W9-hw9:W9+hw9]==k).sum()>25];m9=np.isin(l9,keep9).astype(np.uint8);m9=cv2.morphologyEx(np.pad(m9,20),cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(19,19)))[20:-20,20:-20]>0
+        low=np.where(m9.any(0),m9.shape[0]-1-np.argmax(m9[::-1],axis=0),-1);full9=np.arange(m9.shape[0])[:,None]<=low[None];M9=np.zeros((H,WW),bool);M9[r0:r1,x0:x0+2*W9]=full9;M9[y0:r0,x0:x0+2*W9]=(low>=0)[None];NM[v9]=M9;xs9=np.where(low>=0)[0];NM[v9+'p']=((xs9+x0-c9)/SC/FR*(1 if v9=='f' else -1),(y1-(low[xs9]+r0))/SC+YB)
+        print('목둘레 %s: 반폭 %.0fmm, 가장 낮은 곳 %.0f줄'%(v9,np.abs(NM[v9+'p'][0]).max()*1000,low.max()+r0))
+    cv2.imwrite(OUT+'neck_mask.png',((NM['f']|NM['b'])*255).astype(np.uint8))
+    from scipy.ndimage import gaussian_filter1d as g1_
+    CUV=V[M=='cuirass'];CUN=N[M=='cuirass'];TH=np.linspace(0,2*np.pi,96,endpoint=False);BOT=[]   # 0=앞
+    for a9 in TH:
+        fr9=np.cos(a9)>=0;px,py=NM['fp' if fr9 else 'bp'];hw=np.abs(px).max();x9=np.sin(a9)*(hw+.012);k9=np.argmin(np.abs(px-np.clip(x9,px.min(),px.max())));y9=np.median(py[max(0,k9-3):k9+4])-.010-.010*abs(np.cos(a9));sel=(CUN[:,2]>-.2) if fr9 else (CUN[:,2]<.2);d9=np.hypot(CUV[sel][:,0]-x9,CUV[sel][:,1]-y9);o9=np.argsort(d9)[:6];zc=np.median(CUV[sel][o9][:,2]);BOT.append([x9,y9,zc-(.012 if fr9 else -.012)])
+    BOT=g1_(np.array(BOT),2.2,axis=0,mode='wrap')
     for kind,i,al in GROUP:
         if kind!='collar': continue
-        lo_,hi_=V0[i].min(0),V0[i].max(0);tl=np.array([-COL_[2],yb_,zb_]);th_=np.array([COL_[2],yt,zf_]);V[al]=tl+(V0[al]-lo_)/(hi_-lo_)*(th_-tl)
-        # 아래로 갈수록 조금 넓게
-        t_=np.clip((V[al][:,1]-yb_)/(yt-yb_),0,1);cx_=np.array([0,0,(zb_+zf_)/2]);V[al]=cx_+(V[al]-cx_)*np.stack([1+.10*(1-t_),np.ones(len(al)),1+.10*(1-t_)],1)
+        lo_,hi_=V0[i].min(0),V0[i].max(0);cz0=(zb_+zf_)/2;A0,B0=COL_[2],(zf_-zb_)/2;nrm=(V0[al]-lo_)/(hi_-lo_)*2-1;th9=np.arctan2(nrm[:,0],nrm[:,2]);rn=np.hypot(nrm[:,0],nrm[:,2])
+        # 높이 비율: 같은 방위의 판 아래·위 사이
+        pn=(V0[i]-lo_)/(hi_-lo_)*2-1;pt=np.arctan2(pn[:,0],pn[:,2]);pr=np.hypot(pn[:,0],pn[:,2]);ba=np.round((pt+np.pi)/(2*np.pi)*60).astype(int);bl=np.array([pn[ba==b_,1].min() if (ba==b_).any() else np.nan for b_ in range(61)]);bh=np.array([pn[ba==b_,1].max() if (ba==b_).any() else np.nan for b_ in range(61)]);gk=~np.isnan(bl);bx=np.arange(61);f_b=lambda a,y_:np.interp((a+np.pi)/(2*np.pi)*60,bx[gk],y_[gk])
+        t_=(nrm[:,1]-f_b(th9,bl))/(f_b(th9,bh)-f_b(th9,bl));tc=np.clip(t_,-.06,1.06);tr9=cKDTree(np.c_[np.sin(pt),np.cos(pt),pn[:,1]*.6]);off=(rn-pr[tr9.query(np.c_[np.sin(th9),np.cos(th9),nrm[:,1]*.6])[1]])*A0
+        op=C_.get('collar_open',.30);sg=np.sign(th9)+(th9==0);ta=np.abs(th9)
+        def surf9(ta,t,sg):
+            u_=np.clip(1-t,0,1.05);cl=1-.90*u_;a2=np.where(ta>op,np.pi-(np.pi-ta)*(np.pi-op*cl)/(np.pi-op),ta*cl)*sg;top=np.stack([A0*np.sin(a2),yt-.030*np.clip(np.cos(a2)*.5+.5,0,1)*C_.get('collar_slope',.9)+(t-1)*.03*(t>1),cz0+B0*np.cos(a2)],1);k_=(a2%(2*np.pi))/(2*np.pi)*96;B9=np.stack([np.interp(k_,np.arange(97),np.r_[BOT[:,c_],BOT[0,c_]]) for c_ in range(3)],1);md=top*[1.04,0,1.0]+np.array([0,1,0])*(B9[:,1:2]*.62+top[:,1:2]*.38);md[:,2]=cz0+(top[:,2]-cz0)*1.04;u_=u_[:,None];return top*(1-u_)**2+md*2*u_*(1-u_)+B9*u_**2
+        P9=surf9(ta,tc,sg);e9=1e-3;da=surf9(ta+e9,tc,sg)-P9;dt=surf9(ta,tc-e9,sg)-P9;n9=np.cross(da,dt)*sg[:,None];n9/=np.linalg.norm(n9,axis=1)[:,None]+1e-12;ow=np.sign((n9*np.stack([P9[:,0],np.zeros(len(P9)),P9[:,2]-cz0],1)).sum(1).mean());n9*=ow;V[al]=P9+n9*off[:,None]
+        # 법선도 새 모양으로
+        fa=np.isin(F[:,0],al);gn=np.zeros((n_,3));nf=np.cross(V[F[fa,1]]-V[F[fa,0]],V[F[fa,2]]-V[F[fa,0]]);[np.add.at(gn,F[fa][:,k_],nf) for k_ in range(3)];gn/=np.linalg.norm(gn,axis=1)[:,None]+1e-12;s0=np.sign((gn[al]*N[al]).sum(1));s0[s0==0]=1;N[al]=gn[al]*s0[:,None]
+    np.savez(OUT+'neck.npz',f=NM['f'],b=NM['b'],N=N)
     # 목은 깃 안에
-    fm=M=='face';q_=V[fm];cz_=(zb_+zf_)/2;rho=np.hypot(q_[:,0]/COL_[2],(q_[:,2]-cz_)/((zf_-zb_)/2));lim=.86;ef=np.clip((yt+.030-q_[:,1])/.034,0,1);ef=ef*ef*(3-2*ef)*np.clip(1.15-wt(['head'])[fm]*1.3,0,1)*np.clip((zf_+.012-q_[:,2])/.02,0,1);k_=np.where(rho>lim,lim/np.maximum(rho,1e-6),1.);k_=1-(1-k_)*ef;q_=q_.copy();q_[:,0]*=k_;q_[:,2]=cz_+(q_[:,2]-cz_)*k_;V[fm]=q_
+    fm=M=='face';q_=V[fm];cz_=(zb_+zf_)/2;rho=np.hypot(q_[:,0]/COL_[2],(q_[:,2]-cz_)/((zf_-zb_)/2));lim=.86-.22*np.clip((yt-.02-q_[:,1])/.05,0,1);ef=np.clip((yt+.030-q_[:,1])/.034,0,1);ef=ef*ef*(3-2*ef)*np.clip(1.15-wt(['head'])[fm]*1.3,0,1)*np.clip((zf_+.012-q_[:,2])/.02,0,1);k_=np.where(rho>lim,lim/np.maximum(rho,1e-6),1.);k_=1-(1-k_)*ef;q_=q_.copy();q_[:,0]*=k_;q_[:,2]=cz_+(q_[:,2]-cz_)*k_;V[fm]=q_
     print('깃: 윗단 %.0f줄 아랫단 %.0f줄 반폭 %.0fmm 깊이 %.0fmm'%(rt,rb,hw_*1000,(zf_-zb_)*1000));PP=pose(V,p);D_=np.load(HI,allow_pickle=True);D_={k:D_[k] for k in D_.files};D_['D']=V-VR;np.savez(HI,**D_)
 print('원화 겹침(정면/옆):',' → '.join('%.0f/%.0f'%(a*100,b*100) for a,b in hist),' 평균 이동 %.1fmm'%(np.linalg.norm(V-V0,axis=1)[~head].mean()*1000))
+if not LITE:
+    for sd in 'lr':
+        fj,kj=J['foot_'+sd],J['calf_'+sd];ax=lambda y_:fj+(kj-fj)*((y_-fj[1])/(kj[1]-fj[1]))[:,None]
+        b9=(M=='boot')&(wt_[sd]>.3)&(V[:,1]>fj[1]+.012);k9=np.clip((V[b9,1]-fj[1]-.012)/.02,0,1)[:,None];a9=ax(V[b9,1]);V[b9]=a9+(V[b9]-a9)*(1-np.array([.24,0,.24])*k9)
+        c9=(M=='cloth')&(wt_[sd]>.3)&(V[:,1]<kj[1]+.050);k9=np.clip((kj[1]+.050-V[c9,1])/.05,0,1)[:,None];a9=ax(V[c9,1]);V[c9]=a9+(V[c9]-a9)*(1-np.array([.10,0,.10])*k9)-np.array([0,.045,0])*k9
+    PP=pose(V,p);D_=np.load(HI,allow_pickle=True);D_={k:D_[k] for k in D_.files};D_['D']=V-VR;np.savez(HI,**D_)
 # ── 3. 원화 그림 입히기 ──
 UP=2 if not LITE else 1;big=[]
 art=im.copy().astype(np.uint8);allm=np.zeros((H,WW),bool)
 for q_ in FG: allm|=q_[4]
 er=cv2.erode(allm.astype(np.uint8),np.ones((3,3)))>0;ii=edt(~er,return_distances=False,return_indices=True);art=art[ii[0],ii[1]]
-a2=cv2.resize(art,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4);a2=np.clip(a2.astype(float)*1.5-cv2.GaussianBlur(a2,(0,0),2.2)*.5,0,255).astype(np.uint8);cv2.imwrite(OUT+'art.png',cv2.cvtColor(a2,cv2.COLOR_RGB2BGR))
+a2=cv2.resize(art,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4);a2=np.clip(a2.astype(float)*1.5-cv2.GaussianBlur(a2,(0,0),2.2)*.5,0,255).astype(np.uint8);al9=np.full((H,WW),255,np.uint8);NP_='sl/taw/%s/neck.npz'%RC['id'];CUTN=os.path.exists(NP_) and any(k_=='collar' for k_,_,_ in GROUP)
+if CUTN: ZN9=np.load(NP_);ZN9={v_:ZN9[v_] for v_ in 'fb'};al9[ZN9['f']|ZN9['b']]=0
+a9_=cv2.GaussianBlur(cv2.resize(al9,None,fx=2,fy=2,interpolation=cv2.INTER_LINEAR),(0,0),2.0);cv2.imwrite(OUT+'art.png',np.dstack([cv2.cvtColor(a2,cv2.COLOR_RGB2BGR),np.clip((a9_.astype(float)-127)*3+127,0,255).astype(np.uint8)]))
 PG=C_.get('paint_gold',True);FA=F;F=F[(M[F[:,0]]!='gold')|CLEAN[F[:,0]]] if PG else F
 nn=paint(None,PP);vn=np.zeros((n_,3));[np.add.at(vn,F[:,i],nn) for i in range(3)];vn/=np.linalg.norm(vn,axis=1)[:,None]+1e-9
 # 면 방향이 뒤집힌 조각이 있어도 되게 저장된 법선의 부호를 쓴다
 sgn=np.sign((vn*N).sum(1));sgn[sgn==0]=1;vn*=sgn[:,None]
+ax9=(M=='cuirass');rd9=PP[:,[0,2]]-[0,J['spine_03'][2]];fl9=ax9&((vn[:,0]*rd9[:,0]+vn[:,2]*rd9[:,1])<-.02)&(np.abs(vn[:,1])<.8);vn[fl9]*=-1
 LA=cv2.cvtColor(cv2.GaussianBlur(art,(0,0),.8),cv2.COLOR_RGB2LAB).astype(float);LB=cv2.cvtColor(BC[None].astype(np.uint8),cv2.COLOR_RGB2LAB)[0].astype(float)
-_s=np.hypot(LA[...,1]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,1]),LA[...,2]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,2]))<20;_s&=FG[1][4];_s[:int(y0+.30*(y1-y0))]=False;_s[int(y0+.68*(y1-y0)):]=False;_s=cv2.morphologyEx(_s.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));n__,l__,st__,_=cv2.connectedComponentsWithStats(_s);HAND=np.zeros((H,WW),np.uint8)
-for i in range(1,n__):
-    if st__[i,4]>.002*(y1-y0)**2: HAND|=(l__==i).astype(np.uint8)
-HAND=cv2.dilate(HAND,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
 uvw={};gd=np.zeros(n_);LS=cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0].astype(float)
 for view in 'fbrl':
     sub=None if view in 'fb' else ((PP[F][:,:,0].mean(1)>0)==(view=='l'));id_,q=raster(PP,view,sub);vis=visible(id_,q,nn,view)
     if view in 'rl': vis&=(PP[:,0]>0)==(view=='l')
     if view in 'rl':   # 옆 원화에서 (원화 속 손 둘레도 함께 막는다) 팔이 가린 자리는 몸통·치마에 입히지 않는다
         af_=np.isin(lab[F[:,0]],(1,2));am=cv2.dilate(((id_>=0)&af_[np.maximum(id_,0)]).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)));am|=HAND;hx=am[q[:,1].round().astype(int).clip(0,H-1),q[:,0].round().astype(int).clip(0,WW-1)]>0;vis&=~(hx&(lab!=1)&(lab!=2))
-    face={'f':vn[:,2],'b':-vn[:,2],'l':vn[:,0],'r':-vn[:,0]}[view];s=smp(LA,q[:,0],q[:,1]);dc=np.hypot(s[:,1]-LB[:,1],s[:,2]-LB[:,2])
+    face={'f':vn[:,2],'b':-vn[:,2],'l':vn[:,0],'r':-vn[:,0]}[view]
+    if view in 'rl': inn=(lab==(3 if view=='l' else 4))&(face<0)&(V[:,1]<J['calf_l'][1]+.12)&~CLEAN;vis=vis|inn;face=np.where(inn,-face,face)
+    s=smp(LA,q[:,0],q[:,1]);dc=np.hypot(s[:,1]-LB[:,1],s[:,2]-LB[:,2])
     sk=np.hypot(s[:,1]-LS[1],s[:,2]-LS[2])+np.abs(s[:,0]-LS[0])*.25;gd=np.maximum(gd,np.clip((s[:,2]-154)/10,0,1)*(sk>15)*vis*np.clip(face*2,0,1));nk_=J['neck_01'];NKR=(~head)&((lab==0)|(M=='cuirass'))&(~CLEAN)&(np.hypot(PP[:,0]-nk_[0],PP[:,2]-nk_[2])<C_.get('neck_r',.215))&(PP[:,1]>nk_[1]-.10)
     if view in 'fb': vis=vis|(NKR&(face>-.4));face=np.where(NKR,np.maximum(face,.5*(face>-.4)),face)
     else: vis=vis&~NKR
+    if view in 'fb': vis=vis|((M=='cuirass')&(face>.2))
     ok=np.clip((sk-13)/6,0,1)*np.where(np.isin(M,('boot','sole')),np.clip((40-dc)/8,0,1),1.)
     gold_=(s[:,2]>150)|(np.hypot(s[:,1]-128,s[:,2]-128)<15);near=np.zeros(n_,bool)
     for sd in 'lr': e_=J['lowerarm_'+sd]-J['upperarm_'+sd];near|=(wa[sd]>.3)&(((V-J['upperarm_'+sd])@e_)/(e_@e_)<.72)
-    ok=np.where((M=='cloth')&near&gold_,0,ok);ok=ok*np.where(NKR,1.,np.clip((face-C_.get('graze',.22))/.20,0,1));uvw[view]=(q[:,:2]/[WW,H],np.clip(face,0,1)**1.5*vis*ok,np.where(vis&(face>.2),dc,np.nan))
-fb=uvw['f'][1]>=uvw['b'][1];fbs=np.where(vn[:,2]>=0,True,False);use=np.where(np.maximum(uvw['f'][1],uvw['b'][1])>.01,fb,fbs);A=np.where(use[:,None],uvw['f'][0],uvw['b'][0]);wf=np.maximum(uvw['f'][1],uvw['b'][1]);lr=PP[:,0]>0;Sd=np.where(lr[:,None],uvw['l'][0],uvw['r'][0]);ws=np.maximum(uvw['l'][1],uvw['r'][1])*C_.get('side',.8)
+    ok=np.where((M=='cuirass')&(np.abs(PP[:,0])>.115)&(s[:,0]>196),0,ok)
+    ok=np.where((M=='cloth')&((wa['l']>.3)|(wa['r']>.3))&(gold_|(s[:,2]>121)),0,ok);ok=ok*np.where(NKR,1.,np.clip((face-C_.get('graze',.22))/.20,0,1));uvw[view]=(q[:,:2]/[WW,H],np.clip(face,0,1)**1.5*vis*ok,np.where(vis&(face>.2),dc,np.nan))
+fb=uvw['f'][1]>=uvw['b'][1];fbs=np.where(vn[:,2]>=0,True,False);use=np.where(np.maximum(uvw['f'][1],uvw['b'][1])>.01,fb,fbs);A=np.where(use[:,None],uvw['f'][0],uvw['b'][0]);wf=np.maximum(uvw['f'][1],uvw['b'][1]);lr=PP[:,0]>0;Sd=np.where(lr[:,None],uvw['l'][0],uvw['r'][0]);ws=np.maximum(uvw['l'][1],uvw['r'][1])*C_.get('side',.8)*np.where(M=='cuirass',.45,1.)
 t=wf/(wf+ws+1e-6);tot=np.clip((wf+ws)/.10,0,1)
 # 면마다 앞/뒤 그림이 섞이면 그림이 가로질러 늘어난다 → 그런 면은 점을 나눠 한쪽으로 통일
 def smooth(x):
@@ -291,24 +337,26 @@ for m,sl in SL.items():
         if not (~cm).any(): continue
     if m=='gold' and C_.get('paint_gold',True): continue   # 금테는 원화 그림이 대신한다
     if m=='face':   # 깃 속에 묻히는 목 아래는 살 대신 안감으로
-        f=np.array(q['i'],int).reshape(-1,3);yy=V[sl][:,1];fr_=np.clip((V[sl][:,2]-J['neck_01'][2]-.02)/.05,0,1);th_=J['neck_01'][1]+C_.get('neck',.030)-.034*fr_;V[sl,1]=np.where(np.abs(yy-th_)<.010,th_,yy);yy=V[sl][:,1];up=(yy[f]>=th_[f]-1e-6).all(1);q['i']=f[up].ravel().tolist();vl=V[sl].copy();nk=J['neck_01'];dn=np.clip((nk[1]+.005-vl[:,1])/.03,0,1)[:,None];vl=vl+(np.array([nk[0],0,nk[2]])-vl)*[1,0,1]*.16*dn;o['cloth#']={**q,'v':vl.round(5).ravel().tolist(),'i':f[(~up)&(np.hypot(vl[f][:,:,0]-nk[0],vl[f][:,:,2]-nk[2]).max(1)<C_.get('lining',.078))].ravel().tolist(),'c':[.8]*(3*len(yy))}
+        f=np.array(q['i'],int).reshape(-1,3);yy=V[sl][:,1];fr_=np.clip((V[sl][:,2]-J['neck_01'][2]-.02)/.05,0,1);th_=J['neck_01'][1]+C_.get('neck',.030)-C_.get('neck_front',.072)*fr_;V[sl,1]=np.where(np.abs(yy-th_)<.010,th_,yy);yy=V[sl][:,1];up=(yy[f]>=th_[f]-1e-6).all(1);q['i']=f[up].ravel().tolist();vl=V[sl].copy();nk=J['neck_01'];dn=np.clip((nk[1]+.005-vl[:,1])/.03,0,1)[:,None];vl=vl+(np.array([nk[0],0,nk[2]])-vl)*[1,0,1]*.16*dn;o['cloth#']={**q,'v':vl.round(5).ravel().tolist(),'i':f[(~up)&(np.hypot(vl[f][:,:,0]-nk[0],vl[f][:,:,2]-nk[2]).max(1)<C_.get('lining',.078))&(vl[f][:,:,2].min(1)>nk[2]-.01)].ravel().tolist(),'c':[.8]*(3*len(yy))}
     if m in KEEP:
         q['v']=V[sl].round(5).ravel().tolist();q['b']=B[sl].ravel().tolist();q['w']=W[sl].round(4).ravel().tolist();o[m]=q;continue
     f=np.array(q['i'],int).reshape(-1,3);g=f+sl.start
-    if m=='cuirass':   # 목둘레 안쪽에서 그림이 없는 면은 안감색
-        hid=NKR[g].all(1)&(tot[g].min(1)<.6);o['cloth##']={**q,'v':V[sl].round(5).ravel().tolist(),'b':B[sl].ravel().tolist(),'w':W[sl].round(4).ravel().tolist(),'i':f[hid].ravel().tolist()};f=f[~hid];g=g[~hid]
+    if m=='cuirass':   # 목둘레 안쪽에서 그림이 없는 면은 버린다(깃·안감이 보인다)
+        if CUTN: im_={v_:ZN9[v_][(uvw[v_][0][:,1]*H).round().astype(int).clip(0,H-1),(uvw[v_][0][:,0]*WW).round().astype(int).clip(0,WW-1)] if not LITE else ZN9[v_][(proj(PP,v_)[:,1]).round().astype(int).clip(0,H-1),(proj(PP,v_)[:,0]).round().astype(int).clip(0,WW-1)] for v_ in 'fb'};hid=np.where(use[g].sum(1)>=2,im_['f'][g].all(1),im_['b'][g].all(1))&NKR[g].all(1)
+        else: hid=NKR[g].all(1)&(tot[g].min(1)<.35)
+        f=f[~hid];g=g[~hid]
     maj=use[g].sum(1)>=2;k0=sl.start;nv=sl.stop-sl.start
     idx=np.concatenate([np.arange(nv),np.arange(nv)]);f2=np.where(maj[:,None],f,f+nv);usd,inv=np.unique(f2,return_inverse=True);f3=inv.reshape(-1,3);src=usd%nv;fr=usd<nv;G=src+k0
     a=np.where(fr[:,None],uvw['f'][0][G],uvw['b'][0][G]);same=use[G]==fr;tt=np.where(same,t[G],t[G]*.15)
     c=np.array(q['c'],float).reshape(-1,3)[src];qb=B[sl][src];qw=W[sl][src]
     o[m+'@']=dict(v=V[G].round(5).ravel().tolist(),n=N[G].round(4).ravel().tolist(),u=a.round(5).ravel().tolist(),u2=Sd[G].round(5).ravel().tolist(),c=np.stack([tt,np.clip(c[:,1],0,1.25),tot[G]],1).round(3).ravel().tolist(),i=f3.ravel().tolist(),b=qb.ravel().tolist(),w=qw.round(4).ravel().tolist());ncov.append((tot[G].mean(),len(G)))
-json.dump(o,open(OUT+'armor.json','w'));json.dump({k:np.asarray(v).tolist() for k,v in J.items()},open(OUT+'joints.json','w'))
+json.dump(dict(y1=int(y1),sc=float(SC),yb=float(YB),cf=float(cf),cb=float(cb),cs=float(CS),body=RC['art']['body']),open(OUT+'view.json','w'));json.dump(o,open(OUT+'armor.json','w'));json.dump({k:np.asarray(v).tolist() for k,v in J.items()},open(OUT+'joints.json','w'))
 info['cast']={}
 for m in SL:
     if m in KEEP: continue
     i=np.arange(n_)[SL[m]];i=i[tot[i]>.6]
     if len(i)>20: pxl=smp(art.astype(float),A[i,0]*WW,A[i,1]*H);info['cast'][m]=np.median(pxl,0).round().astype(int).tolist()
-if 'blue' in info['cast']: info['pal']['cloth']=[int(min(255,c_*1.45)) for c_ in info['cast']['blue']]
+if 'blue' in info['cast']: info['pal']['cloth']=[int(min(255,c_*k9)) for c_,k9 in zip(info['cast']['blue'],(1.45,1.45,1.85))]
 json.dump(info,open(OUT+'info.json','w'),ensure_ascii=False)
 cov=sum(a*b for a,b in ncov)/sum(b for a,b in ncov);print('원화 그림이 덮은 비율 %.0f%%'%(cov*100))
 RC['score']={**RC.get('score',{}),'원화_겹침':[round(float(x),3) for x in hist[-1]],'원화_덮음':round(float(cov),3)}
