@@ -1,0 +1,129 @@
+{
+ "id": "leon",
+ "name": "황금기사 레온",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.14,
+ "landmarks": "auto",
+ "parts": {
+  "tabard_front": {},
+  "collar": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 1.16
+  },
+  "vambrace": {},
+  "greave": {},
+  "tasset": {},
+  "hair": {
+   "locks": true
+  },
+  "cuirass": {
+   "emblem": "lion"
+  },
+  "cape": {
+   "end": 0.14
+  },
+  "sword": {
+   "length": 1.08,
+   "width": 0.74
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.15
+ },
+ "palette": {
+  "cloth": [
+   44,
+   50,
+   104
+  ],
+  "cape": [
+   40,
+   46,
+   98
+  ],
+  "steel_ramp": [
+   [
+    120,
+    78,
+    30
+   ],
+   [
+    168,
+    116,
+    48
+   ],
+   [
+    214,
+    158,
+    74
+   ],
+   [
+    240,
+    190,
+    104
+   ],
+   [
+    255,
+    222,
+    150
+   ]
+  ],
+  "steel_hi": [
+   255,
+   246,
+   200
+  ],
+  "hair": [
+   255,
+   255,
+   255
+  ],
+  "hair_ramp": [
+   [
+    92,
+    54,
+    20
+   ],
+   [
+    150,
+    98,
+    40
+   ],
+   [
+    204,
+    150,
+    72
+   ],
+   [
+    238,
+    196,
+    116
+   ],
+   [
+    255,
+    232,
+    170
+   ]
+  ]
+ },
+ "hair_gain": 1.0,
+ "face_shape": {
+  "jaw": 0.86,
+  "long": 0.98,
+  "nose": 0.7,
+  "brow_soft": 0.12,
+  "brow_up": 0.003
+ }
+}

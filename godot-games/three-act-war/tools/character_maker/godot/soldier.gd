@@ -4,21 +4,22 @@ static var DIR := "res://taw/shield/"
 static func img(p: String) -> ImageTexture:
 	if not FileAccess.file_exists(DIR + p): return null
 	var i := Image.load_from_file(DIR + p); i.generate_mipmaps(); return ImageTexture.create_from_image(i)
-static func mat(cap: String, tint: Color, t := "", grain := 1.0, capk := 1.0, gain := 1.0, two := 0.0) -> ShaderMaterial:
+static func mat(cap: String, tint: Color, t := "", grain := 1.0, capk := 1.0, gain := 1.0, two := 0.0, back := 0.0) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://taw/paint.gdshader")
 	m.set_shader_parameter("cap", img("m_%s.png" % cap)); m.set_shader_parameter("brush", img("brush.png")); m.set_shader_parameter("tint", tint)
 	if t != "": m.set_shader_parameter("tex", img(t))
-	m.set_shader_parameter("grain", grain); m.set_shader_parameter("capk", capk); m.set_shader_parameter("gain", gain); m.set_shader_parameter("two", two)
+	m.set_shader_parameter("grain", grain); m.set_shader_parameter("capk", capk); m.set_shader_parameter("gain", gain); m.set_shader_parameter("two", two); m.set_shader_parameter("back", back)
 	return m
 static func pal(k: String) -> Color:
 	var p: Array = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).pal[k]; return Color8(int(p[0]), int(p[1]), int(p[2]))
+static func hgain() -> float: return float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("hair_gain", 1.0))
 static func c8(r: int, g: int, b: int) -> Color: return Color8(r, g, b)
 static func mats() -> Dictionary:
 	return {"cuirass": mat("soft", Color.WHITE, "cuirass.png", 0.5, 1.0, 0.95), "sh_front": mat("soft", Color.WHITE, "sh_front.png", 0.3, 0.5), "sh_back": mat("soft", Color.WHITE, "sh_back.png", 0.3, 0.5),
-		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
-		"blue": mat("soft", pal("cloth")), "tabard": mat("soft", pal("cloth")), "cloth": mat("soft", pal("under")), "leather": mat("soft", c8(104, 66, 52)), "leather2": mat("soft", c8(74, 46, 38)), "grip": mat("soft", c8(50, 58, 124)),
-		"boot": mat("soft", c8(122, 82, 66)), "sole": mat("soft", c8(74, 48, 40)), "skin": mat("soft", c8(222, 146, 104), "", 0.3, 1.0, 0.9), "face": mat("soft", Color.WHITE, "face.png", 0.0, 0.25, 0.86, 1.0), "eye": mat("soft", Color.WHITE, "eye.png", 0.0, 0.0), "brow": mat("soft", Color.WHITE, "face.png", 0.0, 0.3),
-		"hair": mat("soft", Color.WHITE, "hair.png", 0.0, 0.55, 1.1), "lock": mat("soft", Color.WHITE, "strand.png", 0.0, 0.8, 1.2)}
+		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "cape": mat("soft", pal("cape"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "plume": mat("soft", pal("plume")), "wood": mat("soft", pal("wood")), "slit": mat("soft", c8(12, 12, 18)), "flag": mat("soft", Color.WHITE, "flag.png", 0.3, 1.0, 1.0, 0.0, 1.0), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
+		"blue": mat("soft", pal("cloth")), "tabard": mat("soft", pal("cloth"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "cloth": mat("soft", pal("under"), "", 0.25), "leather": mat("soft", c8(104, 66, 52)), "leather2": mat("soft", c8(74, 46, 38)), "grip": mat("soft", c8(50, 58, 124)),
+		"boot": mat("soft", c8(122, 82, 66)), "sole": mat("soft", c8(74, 48, 40)), "skin": mat("soft", c8(222, 146, 104), "", 0.3, 1.0, 0.9), "face": mat("soft", Color.WHITE, "face.png", 0.0, 0.25, 0.86, 1.0), "eye": mat("soft", Color.WHITE, "eye.png", 0.0, 0.0), "brow": mat("soft", Color.WHITE, "brow.png", 0.0, 0.3),
+		"hair": mat("soft", pal("hair"), "hair.png", 0.0, 0.55, 1.1 * hgain()), "lock": mat("soft", pal("hair"), "strand.png", 0.0, 0.8, 1.2 * hgain())}
 static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + p)); var out := ArrayMesh.new()
 	for k in d:
@@ -34,7 +35,12 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
 static func dress(H) -> void:
 	H.build({"arms": JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("arms", "mace"), "outfit": "soldier", "hair": "", "skin": 1, "strong": 1.0, "build": 0.35, "frame": 1.12, "eye": "blue", "shape": "square", "morph": {"jaw": 0.3, "chin": 0.5, "eye_size": 0.6}, "dye": {"gambeson": Color(0.030,0.036,0.095), "doublet": Color(0.030,0.036,0.095), "hose": Color(0.028,0.032,0.080)}})
 	for k in H.parts: H.parts[k].visible = false   # 겉모습은 전부 새것, 뼈대와 동작만 원본
-	var sk: Skeleton3D = H.skel; var M := mats()
+	var sk: Skeleton3D = H.skel; var M := mats(); var ch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "chains.json"))
+	for k in ch:   # 천 전용 뼈
+		var par := sk.find_bone(ch[k].root)
+		for i in ch[k].pts.size():
+			var nm := "%s_%d" % [k, i + 1]; if sk.find_bone(nm) < 0: sk.add_bone(nm)
+			var b := sk.find_bone(nm); var p: Array = ch[k].pts[i]; sk.set_bone_parent(b, par); sk.set_bone_rest(b, sk.get_bone_global_rest(par).affine_inverse() * Transform3D(Basis(), Vector3(p[0], p[1], p[2]))); sk.reset_bone_pose(b); par = b
 	var mi := MeshInstance3D.new(); mi.name = "Armor"; mi.mesh = mesh("armor.json", sk, M)
 	var s := Skin.new()
 	for i in sk.get_bone_count(): s.add_bind(i, sk.get_bone_global_rest(i).affine_inverse())

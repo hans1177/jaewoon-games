@@ -1,0 +1,93 @@
+{
+ "id": "royal",
+ "name": "왕실근위대",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.18,
+ "landmarks": "auto",
+ "parts": {
+  "tabard_front": {},
+  "collar": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 1.1
+  },
+  "vambrace": {},
+  "greave": {},
+  "tasset": {},
+  "hair": {
+   "locks": false
+  },
+  "cuirass": {
+   "emblem": "lion"
+  },
+  "helmet": {
+   "kind": "close",
+   "plume": true
+  },
+  "cape": {
+   "end": 0.16
+  },
+  "sword": {
+   "length": 1.05,
+   "width": 0.72
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 0.95
+ },
+ "palette": {
+  "cloth": [
+   44,
+   50,
+   104
+  ],
+  "cape": [
+   40,
+   46,
+   98
+  ],
+  "plume": [
+   34,
+   52,
+   150
+  ],
+  "steel_ramp": [
+   [
+    44,
+    44,
+    54
+   ],
+   [
+    66,
+    66,
+    80
+   ],
+   [
+    96,
+    96,
+    114
+   ],
+   [
+    134,
+    134,
+    154
+   ],
+   [
+    184,
+    184,
+    204
+   ]
+  ]
+ }
+}

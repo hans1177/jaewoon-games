@@ -35,8 +35,14 @@ for a in np.linspace(0,2*np.pi,12,endpoint=False): p=[.085*np.sin(a),-.03-.07*np
 A,ix=np.unique(np.array(A),axis=0,return_index=True);T=np.array(T)[ix]
 rb=RBFInterpolator(A,T-A,kernel='linear',smoothing=1e-5); 
 warp=lambda P:P+rb(P)
+PAL_={}
+def ramp(im,RC):   # 머리색 바꾸기: 밝기만 남기고 정한 색 띠로
+    q=(RC.get('palette') or {}).get('hair_ramp')
+    if not q: return im
+    l=im.astype(float)@[.3,.59,.11];return np.clip(np.stack([np.interp(l,np.linspace(14,112,len(q)),[c[i] for c in q]) for i in range(3)],-1),0,255).astype(np.uint8)
 def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     HW={'head':1.}
+    PAL_['hair_dark']=(RC.get('palette') or {}).get('hair_dark',[62,40,32])
     V,F,W=B['body'];hm=np.array([w.get('head',0)+w.get('neck_01',0) for w in W])
     keep=(V[:,2]>1.475)&(np.abs(V[:,0])<.13);Fh=F[keep[F].all(1)];u=np.unique(Fh);mp=-np.ones(len(V),int);mp[u]=np.arange(len(u));V0=V[u];Fh=mp[Fh];Wh=[W[i] for i in u]
     if LITE:V0,Fh,Wh=simp(V0,Fh,Wh,1300)
@@ -48,7 +54,13 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     ear=(np.abs(V0[:,0])>.0685)&(V0[:,2]>1.59)&(V0[:,2]<1.66)&(-V0[:,1]<.075);us[:,1]=np.where(ear,np.maximum(us[:,1],428/1.5/H_),us[:,1]);us[:,0]=np.where(ear,np.clip(us[:,0],(130+1282/1.5)/W_,(130+1385/1.5)/W_),us[:,0])
     w=np.clip((np.abs(N[:,0])-.50)/.30,0,1); D=-V1[:,1]; w=np.maximum(w,np.clip((.115-D)/.03,0,1)); w=np.where((np.abs(V0[:,0])>.066)&(V0[:,2]>1.59)&(V0[:,2]<1.65)&(-V0[:,1]<.075),1,w); w[D>.165]*=.15
     col=np.stack([1-w,np.ones(len(w)),np.ones(len(w))],1)
-    add('face',V1*KX,Fh,Wh,uf,N,uv2=us,col=col)
+    FS=RC.get('face_shape',{})
+    def reshape(V):   # 그림 좌표는 그대로 두고 생김새만 조금 바꾼다
+        V=V.copy();z=V[:,2];s=lambda a,b:(lambda q:q*q*(3-2*q))(np.clip((z-a)/(b-a),0,1));ey=1.654;f=np.clip((-V[:,1]-.03)/.06,0,1)
+        V[:,0]*=1+(FS.get('jaw',1)-1)*(1-s(1.50,1.64))*s(1.47,1.51)+(FS.get('wide',1)-1)*s(1.52,1.60)
+        low=np.clip((ey-z)/.14,0,1)*s(1.49,1.53);V[:,2]-=(FS.get('long',1)-1)*.14*low*f
+        nz_=np.exp(-((z-1.60)/.030)**2)*np.exp(-(V[:,0]/.024)**2)*(V[:,1]<-.14);V[:,1]-=(FS.get('nose',1)-1)*.040*nz_;V[:,0]*=1+(FS.get('nose_wide',1)-1)*nz_;return V
+    add('face',reshape(V1)*KX,Fh,Wh,uf,N,uv2=us,col=col)
     # 눈알
     e,ef,_=B['eyes'];
     for s in (1,-1):
@@ -60,7 +72,17 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     face=img.copy();mk=np.zeros((H_,W_),np.uint8)
     for cx,cy,rx,ry in ((313,290,34,17),(450,290,34,17),(1222,287,26,19)): cv2.ellipse(mk,(cx,cy),(rx,ry),0,0,360,255,-1)
     face=cv2.inpaint(cv2.cvtColor(face,cv2.COLOR_RGB2BGR),mk,7,cv2.INPAINT_TELEA);face=cv2.cvtColor(face,cv2.COLOR_BGR2RGB)
-    er=cv2.erode(fg.astype(np.uint8),np.ones((5,5)))>0;face=fill(er,face);cv2.imwrite(OUT+'face.png',cv2.cvtColor(face,cv2.COLOR_RGB2BGR))
+    er=cv2.erode(fg.astype(np.uint8),np.ones((5,5)))>0;face=fill(er,face)
+    if (RC.get('palette') or {}).get('hair_ramp'): yy_,xx_=np.mgrid[:H_,:W_];ok_=np.where(xx_<700,(yy_<277)|(np.abs(xx_-382)>122),(yy_<277)|(xx_<1115));hm_=cv2.GaussianBlur((hair&ok_).astype(np.float32),(0,0),1.5)[...,None];face=(face*(1-hm_)+ramp(face,RC)*hm_).astype(np.uint8)
+    bd=float(RC['parts'].get('hair',{}).get('beard',0))   # 수염 자국~짧은 수염: 턱과 코 밑을 어둡게
+    if bd>0:
+        yy,xx=np.mgrid[:H_,:W_].astype(np.float32);fm=np.zeros((H_,W_),np.float32);rows=lambda y:np.clip((y-392)/40,0,1)
+        u=np.abs(xx-382)/150;jaw=np.clip((yy-(372+70*np.clip(1-u,0,1)))/22,0,1)*np.clip((560-yy)/18,0,1)*(xx<700);mus=np.exp(-((yy-396)/13)**2)*np.clip(1.15-np.abs(xx-382)/72,0,1)*(xx<700);lip=np.exp(-((yy-421)/12)**4)*np.clip(1.2-np.abs(xx-382)/62,0,1)*(xx<700)
+        sx_=(xx-1160)/130;js=np.clip((yy-(330+105*np.clip((xx-1085)/190,0,1)))/20,0,1)*np.clip((548-yy)/16,0,1)*np.clip((xx-1055)/16,0,1)*(xx>900);ls=np.exp(-((yy-421)/12)**4)*np.clip((xx-1228)/12,0,1);ms=np.exp(-((yy-396)/13)**2)*np.clip((xx-1222)/12,0,1)
+        k=np.clip(np.maximum(jaw,mus)*(1-.9*lip)+np.maximum(js,ms)*(1-.9*ls),0,1);rg=np.random.default_rng(3).normal(size=(H_,W_)).astype(np.float32);rg=cv2.GaussianBlur(rg,(0,0),sigmaX=.9,sigmaY=2.6);rg/=rg.std();hcol=np.array(PAL_[ 'hair_dark'],np.float32);k=cv2.GaussianBlur(k.astype(np.float32),(0,0),3)*bd;face=np.clip(face*(1-k[...,None])+(hcol*(1+.22*rg[...,None]))*k[...,None],0,255).astype(np.uint8)
+    cv2.imwrite(OUT+'brow.png',cv2.cvtColor(face,cv2.COLOR_RGB2BGR))   # 눈썹은 따로 만든 입체가 이 그림을 쓴다
+    bm_=np.zeros((H_,W_),np.uint8);bm_[214:279,236:368]=255;bm_[214:279,396:528]=255;bm_[208:281,1160:1280]=255;bm_=cv2.bitwise_and(bm_,cv2.dilate(((lum<128)).astype(np.uint8)*255,np.ones((9,9))));face=cv2.inpaint(face,bm_,9,cv2.INPAINT_TELEA);sm_=cv2.GaussianBlur(face,(0,0),5);bk_=cv2.GaussianBlur((bm_>0).astype(np.float32),(0,0),3)[...,None];face=(face*(1-bk_)+sm_*bk_).astype(np.uint8)
+    cv2.imwrite(OUT+'face.png',cv2.cvtColor(face,cv2.COLOR_RGB2BGR))
     # 눈동자 그림
     E=np.zeros((256,256,3),np.float32);yy,xx=np.mgrid[:256,:256];r=np.hypot(xx-128,yy-128)/256*.0405
     E[:]=(238,228,222);E*=np.clip(1.06-np.clip((110-yy)/110,0,1)*.55,0,1)[...,None];an=np.arctan2(yy-128,xx-128)
@@ -75,7 +97,7 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
             p=a_*(1-v)+b_*v;x=-p[:,0]*S;z=Z(p[:,1]);d,i=tr.query(np.stack([x,z],1),k=6);y=np.median(hf[i,1],1);G.append(np.stack([x*s,y-h*np.interp(t,[0,.06,.85,1],[.5,1,1,.3])-.0008,z],1));U.append(np.stack([(130+(378-s*x/S)/1.5)/W_ if False else (130+(378+s*x/S)/1.5)/W_,p[:,1]/1.5/H_],1))
         G=np.array(G).reshape(-1,3);f=grid(6,n_);n=vnorm(G,f)
         if n[:,1].sum()>0:f=f[:,::-1];n=-n
-        add('brow',G*KX,f,HW,np.array(U).reshape(-1,2),n)
+        G=reshape(G)*[1,1,1]+[0,0,FS.get('brow_up',0.)];G[:,2]-=(np.abs(G[:,0])-.035)*FS.get('brow_soft',0.);add('brow',G*KX,f,HW,np.array(U).reshape(-1,2),n)
     # ===== 머리카락 =====
     hc=np.array([0,-.060,1.665]);hfill=fill(cv2.erode(hair.astype(np.uint8),np.ones((3,3)))>0)
     sm=hfill.astype(np.float32)
@@ -110,7 +132,7 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     smp=lambda x,y:cv2.remap(sm,x.astype(np.float32),y.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     a=smp(FX(P[...,0]),RY(P[...,2]));b=smp(SX(-P[...,1]),RY(P[...,2]));c=smp(BX(P[...,0]),RY(P[...,2]))
     wa=np.clip(-Nn[...,1]-.25,0,1)**2;wb=np.clip(np.abs(Nn[...,0])*.95+np.clip(Nn[...,2],0,1)*.55-.1,0,1)**2;wc=np.clip(Nn[...,1]-.25,0,1)**2;s_=wa+wb+wc+1e-5
-    T_=(a*wa[...,None]+b*wb[...,None]+c*wc[...,None])/s_[...,None];cv2.imwrite(OUT+'hair.png',cv2.cvtColor(np.clip(T_,0,255).astype(np.uint8),cv2.COLOR_RGB2BGR))
+    T_=(a*wa[...,None]+b*wb[...,None]+c*wc[...,None])/s_[...,None];cv2.imwrite(OUT+'hair.png',cv2.cvtColor(ramp(np.clip(T_,0,255).astype(np.uint8),RC),cv2.COLOR_RGB2BGR))
     lu=cv2.GaussianBlur(T_.mean(-1).astype(np.float32),(0,0),9);lu=lu-cv2.GaussianBlur(lu,(0,0),70);hh=lu[(np.linspace(0,TH-1,nt)).astype(int)][:,(np.arange(npn)*TW/npn).astype(int)];ed=np.clip(np.minimum(np.arange(nt)/3,(nt-1-np.arange(nt))/4),0,1)[:,None];Vh=Vh+n*(np.clip(hh*.00030,-.005,.006)*ed).reshape(-1,1);n=vnorm(Vh,Fhh)
     uv=np.stack([np.tile(np.arange(npn)/npn,nt),np.repeat(np.arange(nt)/(nt-1),npn)],1)
     V2=np.concatenate([Vh.reshape(nt,npn,3),Vh.reshape(nt,npn,3)[:,:1]],1).reshape(-1,3);N2=np.concatenate([n.reshape(nt,npn,3),n.reshape(nt,npn,3)[:,:1]],1).reshape(-1,3);U2=np.stack([np.tile(np.arange(npn+1)/npn,nt),np.repeat(np.arange(nt)/(nt-1),npn+1)],1);F2=grid(nt,npn+1)
@@ -118,7 +140,7 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     if (f*N2[F2[:,0]]).sum()<0:F2=F2[:,::-1]
     add('hair',V2*KX,F2,HW,U2,N2)
     # 결 그림(가닥용): 원화 뒷머리에서
-    q=hfill[150:330,int(back_c)-95:int(back_c)+95];cv2.imwrite(OUT+'strand.png',cv2.cvtColor(cv2.resize(q,(512,512),interpolation=cv2.INTER_CUBIC),cv2.COLOR_RGB2BGR))
+    q=hfill[150:330,int(back_c)-95:int(back_c)+95];cv2.imwrite(OUT+'strand.png',cv2.cvtColor(ramp(cv2.resize(q,(512,512),interpolation=cv2.INTER_CUBIC),RC),cv2.COLOR_RGB2BGR))
     def lock(pts,w0,sd=0,thick=.42,sink=.35):
         pts=np.array(pts,float);NR=6 if LITE else 11;t=np.linspace(0,1,NR);tt=np.linspace(0,1,len(pts));from scipy.interpolate import CubicSpline as CS
         p=CS(tt,pts)(t);T=nz(np.gradient(p,axis=0));O=nz(p-hc);X=nz(np.cross(T,O));O=np.cross(X,T);wd=w0*np.interp(t,[0,.25,.6,.85,1],[.72,1,.82,.42,.01])

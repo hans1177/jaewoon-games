@@ -25,6 +25,25 @@ func _ready() -> void:
 	S.dress(H)
 	await get_tree().process_frame
 	H.set_process(false)
+	if OS.has_environment("SHOW"):   # 카툰 동작 + 칼 궤적 영상
+		vp.size = Vector2i(720, 720); load("res://taw/toon.gd").all(H, JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "info.json")).rc)
+		var hand: Node3D; for at in H.skel.get_children(): if at is BoneAttachment3D and at.bone_name == "hand_r": hand = at.get_child(0)
+		var rb := MeshInstance3D.new(); var im := ImmediateMesh.new(); rb.mesh = im; vp.add_child(rb); var tm := StandardMaterial3D.new(); tm.shading_mode = 0; tm.transparency = 1; tm.vertex_color_use_as_albedo = true; tm.cull_mode = 2; tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; rb.material_override = tm
+		var his := []; var fr := 0; var tip := float(OS.get_environment("TIP")) if OS.has_environment("TIP") else 0.70
+		for seg in OS.get_environment("SHOW").split(","):
+			var q := seg.split(":"); H.anim.play("toon/" + q[0], 0.18); var t := 0.0
+			while t < float(q[1]):
+				for st in 8:
+					H.anim.advance(1.0 / 240.0); S.big(H); H.skel.force_update_all_bone_transforms(); var g: Transform3D = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("hand_r")) * hand.transform
+					his.append([g * Vector3(0, tip * 0.55, 0), g * Vector3(0, tip, 0)]); if his.size() > 26: his.pop_front()
+				t += 1.0 / 30.0; im.clear_surfaces(); var sp: float = (his[-1][1] - his[0][1]).length() / maxf(1, his.size()) * 240.0
+				if sp > 4.0 and q[0].begins_with("attack"):
+					im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+					for i in his.size(): var a := float(i) / his.size(); var col := Color(0.55, 0.75, 1.0, a * a * a * clampf((sp - 4.0) / 6.0, 0, 0.85)); im.surface_set_color(Color(col.r, col.g, col.b, 0.0)); im.surface_add_vertex(his[i][0]); im.surface_set_color(col); im.surface_add_vertex(his[i][1])
+					im.surface_end()
+				var y := deg_to_rad(float(q[2])); c.position = Vector3(sin(y) * 5.6, 1.35, cos(y) * 5.6); c.look_at(Vector3(0, 1.0, 0)); await get_tree().process_frame
+				vp.get_texture().get_image().save_jpg(OS.get_environment("VOUT") + "/%04d.jpg" % fr, 0.93); fr += 1
+		get_tree().quit(); return
 	if OS.has_environment("DUO"):   # 왼쪽 원본, 오른쪽 카툰
 		vp.size = Vector2i(900, 640); load("res://taw/toon.gd").all(H)
 		var H2 = load("res://scripts/human.gd").new(); vp.add_child(H2); S.dress(H2); await get_tree().process_frame; H2.set_process(false); load("res://taw/toon.gd").all(H2)

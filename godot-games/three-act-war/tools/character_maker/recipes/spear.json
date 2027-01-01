@@ -1,0 +1,67 @@
+{
+ "id": "spear",
+ "name": "창병",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.06,
+ "landmarks": "auto",
+ "parts": {
+  "collar": {},
+  "tabard": {},
+  "vambrace": {},
+  "greave": {},
+  "hair": {
+   "locks": false
+  },
+  "cuirass": {
+   "tunic": true,
+   "emblem": "lion"
+  },
+  "cape": {
+   "end": 0.5
+  },
+  "helmet": {
+   "kind": "morion"
+  },
+  "weapon": {
+   "kind": "spear"
+  }
+ },
+ "arms": "spear",
+ "motion": {
+  "family": "pole",
+  "strength": 1.0
+ },
+ "palette": {
+  "cloth": [
+   44,
+   50,
+   104
+  ],
+  "cape": [
+   40,
+   46,
+   98
+  ],
+  "under": [
+   206,
+   190,
+   160
+  ]
+ },
+ "face_shape": {
+  "jaw": 0.9,
+  "long": 0.96,
+  "nose": 0.7,
+  "brow_soft": 0.1,
+  "brow_up": 0.003
+ }
+}

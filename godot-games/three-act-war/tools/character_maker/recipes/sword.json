@@ -1,6 +1,6 @@
 {
  "id": "sword",
- "name": "검병 시험(부품 바꾸기)",
+ "name": "검병",
  "art": {
   "body": "shield.png",
   "face": "shield_face_neutral_reference.png",
@@ -11,58 +11,88 @@
    640
   ]
  },
- "frame": 1.12,
+ "frame": 1.05,
  "landmarks": "auto",
  "parts": {
-  "tabard_front": {},
+  "collar": {},
   "tabard": {},
   "pauldron": {
-   "size": 0.84
+   "size": 0.82
   },
   "vambrace": {},
   "greave": {},
   "hair": {
-   "locks": true
+   "locks": true,
+   "beard": 0
   },
-  "sword": {}
+  "cuirass": {
+   "tunic": true,
+   "emblem": "lion"
+  },
+  "sword": {
+   "width": 0.7
+  }
  },
  "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.1
+ },
  "palette": {
   "cloth": [
-   126,
-   40,
-   38
+   44,
+   50,
+   104
   ],
-  "steel_ramp": [
+  "cape": [
+   40,
+   46,
+   98
+  ],
+  "under": [
+   200,
+   184,
+   156
+  ],
+  "hair": [
+   255,
+   255,
+   255
+  ],
+  "hair_ramp": [
    [
-    52,
-    50,
-    58
+    10,
+    9,
+    12
+   ],
+   [
+    26,
+    23,
+    28
+   ],
+   [
+    48,
+    43,
+    48
    ],
    [
     78,
-    76,
-    88
+    70,
+    74
    ],
    [
-    110,
+    118,
     108,
-    124
-   ],
-   [
-    146,
-    144,
-    160
-   ],
-   [
-    190,
-    188,
-    204
+    110
    ]
   ]
  },
- "motion": {
-  "family": "blade",
-  "strength": 1.0
+ "face_shape": {
+  "jaw": 0.84,
+  "long": 0.97,
+  "nose": 0.55,
+  "nose_wide": 0.85,
+  "brow_soft": 0.16,
+  "brow_up": 0.004
  }
 }

@@ -55,7 +55,9 @@ static func bake(H, src: String, o := {}) -> Animation:
 		var tp := L * pk / (ns - 1); var t := 0.0; map.append(0.0)
 		while t < L:
 			var sp2: float = o.get("speed", 1.0) * (1.0 - 0.52 * gw(t - (tp - 0.24), 0.10) + 0.75 * gw(t - tp, 0.07) - 0.50 * gw(t - (tp + 0.17), 0.075))
-			t += maxf(0.2, sp2) / FPS; map.append(minf(t, L))
+			var was := t; t += maxf(0.2, sp2) / FPS
+			if was < tp + 0.02 and t >= tp + 0.02: for h in int(o.get("stop", 3)): map.append(was)   # 맞는 순간 잠깐 멈칫
+			map.append(minf(t, L))
 		o["peak"] = tp
 	else:
 		var n0 := maxi(8, int(round(L / o.get("speed", 1.0) * FPS)))
@@ -101,6 +103,8 @@ static func bake(H, src: String, o := {}) -> Animation:
 	var ts := out.add_track(Animation.TYPE_SCALE_3D); out.track_set_path(ts, base + ":" + sk.get_bone_name(0))
 	var up := (sk.get_bone_global_rest(pel).basis.inverse() * sk.get_bone_global_pose(pel).basis); var sq := 0.0; var sv := 0.0
 	var world_up := sk.get_bone_global_rest(sk.get_bone_parent(pel)).basis.inverse() * Vector3.UP if sk.get_bone_parent(pel) >= 0 else Vector3.UP
+	var WG := []; var keep := {}
+	for nm in ['pelvis', 'spine_03', 'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r', 'neck_01']: keep[nm] = sk.find_bone(nm)
 	for i in n:
 		for b in nb:
 			sk.set_bone_pose_rotation(b, Q[b][i])
@@ -111,6 +115,8 @@ static func bake(H, src: String, o := {}) -> Animation:
 			var g: Transform3D = ft[s][i]; var bl := sk.find_bone(["ball_l", "ball_r"][s]); var tip := (g * sk.get_bone_pose(bl)).origin.y
 			if tip < 0.006: g.origin.y += 0.006 - tip
 			ik(sk, legs[s], g)
+		var fg := {}; for nm in keep: fg[nm] = sk.get_bone_global_pose(keep[nm])
+		WG.append(fg)
 		for b in nb: out.rotation_track_insert_key(tr[b], i / FPS, sk.get_bone_pose_rotation(b))
 		out.position_track_insert_key(tp2, i / FPS, p)
 		# 눌림·늘어남: 몸이 오르내리는 빠르기를 따라
@@ -118,8 +124,43 @@ static func bake(H, src: String, o := {}) -> Animation:
 		var vy: float = (PS[j1] - PS[j0]).dot(world_up) * FPS * 0.5; var want := clampf(vy * o.get("squash", 0.06), -0.045, 0.055)
 		if hit: want += 0.035 * gw(map[i] - o.peak, 0.06) - 0.030 * gw(map[i] - (o.peak - 0.2), 0.09) - 0.025 * gw(map[i] - (o.peak + 0.14), 0.07)
 		var y := 1.0 + want; out.scale_track_insert_key(ts, i / FPS, Vector3(1.0 / sqrt(y), y, 1.0 / sqrt(y)))
+	var ch: Dictionary = o.get("chains", {})
+	for k in ch:
+		var rot := cloth(sk, k, ch[k], WG, loop, o.get("wind", 0.0))
+		for j in rot.size():
+			var b := sk.find_bone("%s_%d" % [k, j + 1])
+			for i in n: out.track_set_key_value(tr[b], i, rot[j][i])
 	if loop:
 		for b in nb: out.rotation_track_insert_key(tr[b], out.length, out.track_get_key_value(tr[b], 0))
+	return out
+## 천: 뼈 사슬을 무게·바람·다리 부딪힘으로 흔든다. 반복 동작은 세 바퀴 돌려 이음매를 없앤다
+static func cloth(sk: Skeleton3D, k: String, c: Dictionary, WG: Array, loop: bool, wind: float) -> Array:
+	var R0 := sk.get_bone_global_rest(sk.find_bone(c.root)); var rp := []; for p in c.pts + [c.end]: rp.append(Vector3(p[0], p[1], p[2]))
+	var m := rp.size(); var D := []; var ln := []; for j in m - 1: D.append(rp[j + 1] - rp[j]); ln.append((rp[j + 1] - rp[j]).length())
+	var P := []; var PP := []; var out := []; for j in m - 1: out.append([])
+	var n := WG.size(); var h := 1.0 / FPS / 2.0; var back: bool = rp[0].z < 0.0; var stiff: Array = [0.16, 0.07, 0.035] if k != "cape" else [0.10, 0.035, 0.015]
+	for lap in (4 if loop else 2):   # 한 번짜리는 첫 장면에서 먼저 가라앉힌다
+		for o in out: o.clear()
+		for i0 in (n if loop or lap == 1 else 40):
+			var i: int = i0 if loop or lap == 1 else 0; var G: Transform3D = WG[i][c.root]; var B := G.basis.orthonormalized() * R0.basis.orthonormalized().inverse(); var at: Vector3 = G * (R0.affine_inverse() * rp[0])
+			if P.is_empty(): for j in m: P.append(at + B * (rp[j] - rp[0])); PP.append(P[j])
+			for s in 2:
+				P[0] = at; PP[0] = at
+				for j in range(1, m):
+					var v: Vector3 = (P[j] - PP[j]) * 0.965; PP[j] = P[j]; P[j] += v + (Vector3(0, -6.5, 0) + Vector3(0, 0.25 * wind, -wind) * (1.0 + 0.35 * sin(i * TAU * 3.0 / n + j))) * h * h
+					P[j] = (P[j] as Vector3).lerp(P[j - 1] + B * D[j - 1], stiff[j - 1])
+				for it in 2:
+					for j in range(1, m):
+						for q in [["thigh_l", "calf_l", 0.115], ["thigh_r", "calf_r", 0.115], ["calf_l", "foot_l", 0.10], ["calf_r", "foot_r", 0.10], ["pelvis", "spine_03", 0.150]]:
+							var a: Vector3 = WG[i][q[0]].origin; var e: Vector3 = WG[i][q[1]].origin; var u := clampf((P[j] - a).dot(e - a) / (e - a).length_squared(), 0.0, 1.0); var d: Vector3 = P[j] - (a + (e - a) * u); d.y *= 0.3
+							var w := Vector3(0, 0, -1.0 if back else 1.0); d = d + w * 0.02
+							if d.length() < q[2]: P[j] += (d.normalized() * 0.5 + w * 0.5).normalized() * (q[2] - d.length())
+						if P[j].y < 0.04: P[j].y = 0.04
+						P[j] = P[j - 1] + (P[j] - P[j - 1]).normalized() * ln[j - 1]
+			var pg := G.basis.orthonormalized(); var g := Basis()
+			for j in m - 1:
+				g = Basis(Quaternion((B * D[j]).normalized(), (P[j + 1] - P[j]).normalized())) * B; out[j].append((pg.inverse() * g).get_rotation_quaternion()); pg = g
+	for j in out.size(): out[j] = smooth_q(out[j], 2.0, loop)
 	return out
 static func ik(sk: Skeleton3D, l: Array, want: Transform3D) -> void:
 	var a := sk.find_bone(l[0]); var b := sk.find_bone(l[1]); var c := sk.find_bone(l[2])
@@ -134,7 +175,7 @@ static func setg(sk: Skeleton3D, b: int, g: Basis) -> void:
 	sk.set_bone_pose_rotation(b, (p.orthonormalized().inverse() * g.orthonormalized()).get_rotation_quaternion()); sk.force_update_all_bone_transforms()
 ## 무기 묶음마다 쓸 원본 동작. 설정 파일의 motion.family 로 고른다
 const FAMILY := {"shield": ["idle_shield", "walk_shield", "run_shield", "block_shield", ["shield_1", "shield_2", "shield_3"]], "blade": ["idle_blade", "walk_blade", "run_blade", "parry", ["blade_1", "blade_2", "blade_3"]], "pole": ["idle_pole", "walk_pole", "run_pole", "block", ["pole_1", "pole_2", "pole_3"]], "heavy": ["idle_blade", "walk_blade", "run_blade", "block", ["heavy_1", "heavy_2", "heavy_3"]], "bow": ["idle_arch", "walk_arch", "run_arch", "block", ["aim", "fire"]]}
-const BASE := {"idle": {"loop": true, "speed": 1.15, "body": 1.6, "arm": 1.3, "bounce": 2.2, "squash": 0.12}, "walk": {"loop": true, "body": 1.55, "arm": 1.3, "bounce": 1.5, "squash": 0.085}, "run": {"loop": true, "body": 1.4, "arm": 1.3, "bounce": 1.4, "squash": 0.06}, "block": {"body": 1.3, "arm": 1.2, "smooth": 1.3}, "attack": {"attack": true, "body": 1.15, "arm": 1.12, "smooth": 1.0}, "hit": {"body": 1.4, "arm": 1.3, "smooth": 1.1}, "death": {"smooth": 1.3}}
+const BASE := {"idle": {"loop": true, "speed": 1.15, "body": 1.6, "arm": 1.3, "bounce": 2.2, "squash": 0.12}, "walk": {"wind": 2.6, "loop": true, "body": 1.55, "arm": 1.3, "bounce": 1.5, "squash": 0.085}, "run": {"wind": 7.5, "loop": true, "body": 1.4, "arm": 1.3, "bounce": 1.4, "squash": 0.06}, "block": {"body": 1.3, "arm": 1.2, "smooth": 1.3}, "attack": {"attack": true, "body": 1.15, "arm": 1.12, "smooth": 1.0}, "hit": {"body": 1.4, "arm": 1.3, "smooth": 1.1}, "death": {"smooth": 1.3}}
 static func plan(rc: Dictionary) -> Dictionary:   # 설정 → 이름: [원본, 설정]
 	var m: Dictionary = rc.get("motion", {}); var f: Array = FAMILY[m.get("family", "shield")]; var s: float = m.get("strength", 1.0); var out := {}
 	var src := {"idle": f[0], "walk": f[1], "run": f[2], "block": f[3], "hit": "hit", "death": "die_back"}
@@ -160,9 +201,9 @@ static func all(H, rc := {}, report := false) -> Dictionary:
 	for b in sk.get_bone_count():
 		var nm := sk.get_bone_name(b)
 		if nm.contains("_0") and not nm.begins_with("spine") and not nm.begins_with("neck"): fing[b] = sk.get_bone_pose_rotation(b)
-	var lib := AnimationLibrary.new(); var P := plan(rc); var rep := {}
+	var lib := AnimationLibrary.new(); var P := plan(rc); var rep := {}; var chains: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(load("res://taw/soldier.gd").DIR + "chains.json"))
 	for k in P:
-		var o: Dictionary = P[k][1]; o["fingers"] = fing; lib.add_animation(k, bake(H, P[k][0], o))
+		var o: Dictionary = P[k][1]; o["fingers"] = fing; o["chains"] = chains; lib.add_animation(k, bake(H, P[k][0], o))
 	H.anim.add_animation_library("toon", lib)
 	if report:
 		for k in P: var lp: bool = P[k][1].get("loop", false); rep[k] = {"원본": P[k][0], "전": gauge(H, P[k][0], lp), "후": gauge(H, "toon/" + k, lp)}; print("모션 ", k, " ", rep[k])

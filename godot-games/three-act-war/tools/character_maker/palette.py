@@ -11,5 +11,5 @@ def run(RC,OUT):
         px=a[m] if n>150 else np.tile(np.array(D,float),(200,1))*np.linspace(.5,1.4,200)[:,None];o=px[np.argsort(px@[.3,.59,.11])];c=lambda q:np.clip(o[int(len(o)*max(q-.04,0)):max(int(len(o)*min(q+.04,1)),int(len(o)*max(q-.04,0))+1)].mean(0),0,255).round().astype(int).tolist()
         P[k]=c(.55);P[k+'_n']=n
         if k in('gold','steel'): P[k+'_ramp']=[c(q) for q in (.06,.26,.55,.80,.95)];P[k+'_hi']=np.clip(np.array(c(.99))*1.08+8,0,255).astype(int).tolist()
-    P.update(RC.get('palette') or {})
+    P.update({'cape':P['cloth'],'plume':P['cloth'],'wood':[96,66,46],'hair':[255,255,255]});P.update(RC.get('palette') or {})
     return P
