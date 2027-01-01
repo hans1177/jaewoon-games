@@ -1,0 +1,50 @@
+{
+  "status": "VISUAL_HOLD",
+  "original_source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "correction": "material-only teal exclusion; geometry unchanged",
+  "proof": {
+    "chest-v1-proof": {
+      "mobile_render_input_sha256": "b2ec0da4953f3f728e971ea2cf8c6c2ad0d6334a65aadb926a63750e1b968df2",
+      "screenshots": {
+        "front.png": "26d9145d1f9993892eec4b4a464b6b7a78f58bacbdd167d2a8cf83cde4ddf69d",
+        "rear.png": "e093f5f8069efb5876fe70abd2a732297f7ee47a25016227a38ff010cddc6876",
+        "side.png": "1c2eef9cb09e15e6d63d562d9cf57fdb42f210c17d4522c0ca8b26aa25ec9d0e",
+        "threequarter.png": "ab295f65723b92f9a8eff47b0a3c849e6ed666b1994ef25d40afc88f6e5869fe"
+      },
+      "native_godot_4_3": {
+        "observed_imported_outputs": [
+          "mobile.xatlas.glb",
+          "mobile.meshopt.glb"
+        ],
+        "meshes_each": 1,
+        "skins_each": 1,
+        "joints_each": 1,
+        "triangles_each": 3560,
+        "textured_each": true
+      },
+      "renderer": "Blender 4.3.2 orthographic studio component only"
+    },
+    "chest-pigment-proof": {
+      "mobile_render_input_sha256": "9061e85a0502e7cb3bcbf3d839f2f7a9fb24ca99b4d5bc2ec173f06af862b6af",
+      "screenshots": {
+        "front.png": "48a868725180c45124a66b49b4d83ae5b9098cf11b664d4b7db2f9aadb4ef126",
+        "rear.png": "73abebd8095c54b6ea65c0ab43f49eb8229e1ba10bcbc340d28049e2af73e8b2",
+        "side.png": "51fa3d843a696ecd71b61f8a1f6f1c08c36a18387b4e2d058878da8c79483968",
+        "threequarter.png": "80d23045d325965d9ff4ce0547cf140344320e03dbc3102d8af8f54dc1226990"
+      },
+      "native_godot_4_3": {
+        "observed_imported_outputs": [
+          "mobile.xatlas.glb",
+          "mobile.meshopt.glb"
+        ],
+        "meshes_each": 1,
+        "skins_each": 1,
+        "joints_each": 1,
+        "triangles_each": 3560,
+        "textured_each": true
+      },
+      "renderer": "Blender 4.3.2 orthographic studio component only"
+    }
+  },
+  "limits": "Actual rendered standalone geometry shows front/rear V trim and source-derived pigment; hidden side and rear seating unresolved, isolated parts visibly disconnected; no full-pose/body acceptance, device raster, or game registration. PC xatlas failed and was not retried."
+}

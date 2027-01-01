@@ -152,3 +152,19 @@ blender -b -P "$P/render_pauldron.py" -- /tmp/triwar-bones-pauldron-review/pc.me
 ## 별도 선택형 검토 도구
 
 PBR 소스 마스크 재질 추정은 `tools/review/three-act-war/pbr-stage/README.md`, MToon은 `godot-games/three-act-war/tools/mtoon_review/README.md` 참조. 두 도구는 독립 실행되는 검토 단계이며 이 maker의 자동 경로가 아니다. PBR은 계층별 추정값과 숨은 면의 flat fallback, MToon은 실제 native material binding까지만 증거를 보유하며 raster/device 시각은 HOLD. 어깨 판과 몸체/팔의 착용 교차는 검증되지 않았고 상용 승인·등록·APK 반영은 하지 않는다.
+
+
+## 흉갑 원화 곡면 조립 어댑터 (검토 전용)
+사용자의 “모션은 좋아 문제는 외형” 지시를 따른 독립 부품 시험이다. `chest_plate_assembly`는 직접 관측한 전후 V형 판, 아래 앞판, 전후 가장자리, 앞쪽 칼라 삽입판을 분리한다. PCHIP 깊이·단면과 닫힌 두께로 만들며 기존 전신과 모션은 대체하지 않는다. 실제 원본 SHA 4c239446…; `bones_chest.profile.json`는 그 원본의 명시적 픽셀 윤곽이다.
+
+기존 제작기 CLI의 `--profile bones_chest.profile.json`를 사용하고, 검증된 MIT xatlas, meshoptimizer 인자는 위 절차를 따른다. `bones_chest_pigment_isolated.profile.json`은 실제 원본 청록색 천과 금속 색 측정으로 제외 마스크를 추가한 재질 프로파일이다. 별도 출력 디렉터리를 쓴다. 검토 중에는 기존 모바일 packed UV 및 geometry만 재사용해 `upstream_atlas.bake`와 `source_profile_maker.glb`로 재질만 다시 투영했다. PC 실패를 반복하지 않았다.
+
+실제 시험:
+- PC 8,808 / 모바일 3,560 삼각형, 여섯 닫힌 부품 경계/비다양체/퇴화 0. 원본 IoU PC 전 .774, 측 .295, 후 .668; 가려진 측면 증거 부족.
+- 원본 GLB의 실제 neutral rigid material7 pelvis/spine/chest/neck 5,259 triangles와 BVH 교차 0 (두 LOD). 이는 인접 부위나 모션 전체의 착용 승인 아님.
+- 모바일 실제 xatlas 62 charts, 1172×1236, 충돌/퇴화 0. 실제 Godot 4.3에서 전/후 재질 보정 모바일 GLB 각각 xatlas/meshopt 두 후보 모두 import; 1 mesh, 1 skin, 1 joint, 3,560 triangles, albedo 확인.
+- 청록색 혼입 투영을 분리한 후 atlas 청록 조건 픽셀 26,032→23 (0으로 주장하지 않음); 원본 지원 texel 54.84%→52.68%, 나머지는 기존 측정 pigment fallback. 실제 POSITION/NORMAL/TEXCOORD_0/JOINTS_0/WEIGHTS_0/indices/inverseBindMatrices 7개 accessor bytes 동일.
+- 실제 Blender 4.3.2 부품 렌더는 V형 전판을 확인하지만 숨은 측면 및 후판 착용이 미해결, 독립 상태에서 부품 분리되고 재질이 거침. **VISUAL HOLD** 유지. PC xatlas 실제 exit 1, 재시도하지 않음.
+- `evidence/chest-*` 원본 측정/실행/출력 해시 자료; 렌더 이미지와 GLB 등 무거운 재생성 파일은 저장소에 복제하지 않는다. `render_chest.py` 및 `evidence/chest-native/`는 선택적 로컬 실제 확인 도구. `fit_neutral.py`의 입력 ribcage_subset.json은 해당 원본 GLB에서 추출한 neutral triangle subset이며 별도로 제공해야 한다.
+
+여기까지는 외형 부품 검토 증거일 뿐 상용급 전신 제작, PC GLB, 전체 pose, 게임 등록 및 APK는 아니다. 기존 게임/자산/중앙 정책/CI 변경 없음.

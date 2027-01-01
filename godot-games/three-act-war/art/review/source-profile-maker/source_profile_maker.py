@@ -203,15 +203,18 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
         if xatlas is not None:raise ValueError('exact source-bound humanoid UV layout; generic xatlas replacement unsupported')
         from shield_full_adapter import execute_full
         return execute_full(source,profile_path,out,p,meshopt,blender,godot,(bind_output,dump))
-    assembly=p['adapter'] in ('helmet_profile_assembly','layered_armor_profile')
-    if p['adapter'] not in ('three_view_profile_closed_shell','helmet_profile_assembly','layered_armor_profile'):raise ValueError('unsupported component adapter; no fallback')
+    assembly=p['adapter'] in ('helmet_profile_assembly','layered_armor_profile','chest_plate_assembly')
+    if p['adapter'] not in ('three_view_profile_closed_shell','helmet_profile_assembly','layered_armor_profile','chest_plate_assembly'):raise ValueError('unsupported component adapter; no fallback')
     if assembly and xatlas is None:raise ValueError('curved armor assembly requires explicit verified xatlas for source atlas; no substitute')
     if assembly:
         if p['adapter']=='helmet_profile_assembly':
             import helmet_assembly as armor_adapter
             geometry_adapter_sha=sha(armor_adapter.__file__)
         else:
-            import layered_armor as armor_adapter
+            if p['adapter']=='chest_plate_assembly':
+                import chest_armor as armor_adapter
+            else:
+                import layered_armor as armor_adapter
             import helmet_assembly
             geometry_adapter_sha=key([sha(armor_adapter.__file__),sha(helmet_assembly.__file__)])
     else:geometry_adapter_sha=sha(__file__)

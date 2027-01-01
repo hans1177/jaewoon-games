@@ -59,9 +59,18 @@ def bake(g,profile,image,packed):
     w,h=g['atlas']['width'],g['atlas']['height'];src=np.asarray(image.convert('RGB'))
     masks=[]
     for v in ('front','side','rear'):
-        m=Image.new('1',image.size);d=ImageDraw.Draw(m);d.polygon([tuple(q) for q in profile['masks'][v]],fill=1)
+        m=Image.new('1',image.size);d=ImageDraw.Draw(m)
+        for poly in profile.get('mask_regions',{}).get(v,[profile['masks'][v]]):d.polygon([tuple(q) for q in poly],fill=1)
         for exclude in profile.get('excluded_masks',{}).get(v,[]):d.polygon([tuple(q) for q in exclude],fill=0)
         masks.append(np.asarray(m))
+    pigment_excluded=None
+    if 'pigment_filter' in profile:
+        filt=profile['pigment_filter'];signed=src.astype(np.int16)
+        if set(filt)-{'reject_teal_min_gr','reject_teal_min_br','basis'}:raise ValueError('unsupported pigment filter')
+        if not 5<=filt['reject_teal_min_gr']<=60 or not 5<=filt['reject_teal_min_br']<=60:raise ValueError('pigment isolation outside measured review bounds')
+        excluded=(signed[:,:,1]-signed[:,:,0]>=filt['reject_teal_min_gr'])&(signed[:,:,2]-signed[:,:,0]>=filt['reject_teal_min_br'])
+        pigment_excluded=[int((m&excluded).sum()) for m in masks]
+        masks=[m&~excluded for m in masks]
     fallback=np.median(np.concatenate([src[m] for m in masks]),axis=0)
     inner=fallback*.42
     if 'inner_pigment_mask' in profile:
@@ -107,4 +116,5 @@ def bake(g,profile,image,packed):
       'source_support_ratio':float(supported.sum()/max(1,occ.sum())),'cross_chart_conflicts':conflicts,
       'strict_overlap_pixels':int((hit>1).sum()),'degenerate_uv_triangles':zero,'chart_padding_filled':int(fill.sum()),
       'hidden_fallback':'median measured source pigment, not source-supported detail'}
+    if pigment_excluded is not None:info['pigment_excluded_source_pixels_front_side_rear']=pigment_excluded
     return Image.fromarray(np.clip(pix,0,255).astype('uint8'),'RGB'),info

@@ -1,0 +1,36 @@
+{
+  "status": "MATERIAL_ONLY_REVIEW_HOLD",
+  "source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "profile_sha256": "6c85bd81517d38102b730cb44be3c3884af52b93a2f395d9d56acf01e7c57dbe",
+  "unchanged_geometry_sha256": "7a48b9cec4431e619af6df54ec72f82473f06b4ea999b22a35b7a750518907e8",
+  "unchanged_packed_atlas_sha256": "a9a17916d6c23ab2f36ac496e5f726996606235921982621ebebf9b940caa465",
+  "original_glb_sha256": "660cbf60f355dcf4c720ddabd194481255702be55fe4ee16259cc8cd4d1061d4",
+  "output_glb_sha256": "b6e1bf72289b455add5e459347489c54a86e2524e7e785120cf4f91046696cae",
+  "all_geometry_and_bind_accessors_identical": {
+    "POSITION": true,
+    "NORMAL": true,
+    "TEXCOORD_0": true,
+    "JOINTS_0": true,
+    "WEIGHTS_0": true,
+    "indices": true,
+    "inverseBindMatrices": true
+  },
+  "texture_sha256": "00fbb688da57a6370f783d5d1d2a9ac91c93ea4df0c58201112dabb03e57ba4d",
+  "pigment_evidence": {
+    "source_supported_texels": 427180,
+    "occupied_texels": 810944,
+    "source_support_ratio": 0.526768802777997,
+    "cross_chart_conflicts": 0,
+    "strict_overlap_pixels": 0,
+    "degenerate_uv_triangles": 0,
+    "chart_padding_filled": 152595,
+    "hidden_fallback": "median measured source pigment, not source-supported detail",
+    "pigment_excluded_source_pixels_front_side_rear": [
+      313,
+      0,
+      1386
+    ]
+  },
+  "output_teal_pixels_matching_rejection": 23,
+  "limits": "Source-supported material-only mask isolation. Existing exact mobile atlas/geometry reused, no PC reroll, no full pose/body/visual acceptance."
+}
