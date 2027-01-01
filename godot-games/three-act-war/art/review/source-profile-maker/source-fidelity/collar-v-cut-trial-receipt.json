@@ -1,0 +1,460 @@
+{
+  "status": "HOLD_EXISTING_SOLID_CAP_OCCLUDES_NECK",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "neutral_input_sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+  "profile_sha256": "33e2f05f9788cb833a3b950156e564fbbf9ad6082d51904315a203e77f3df9e1",
+  "tool_sha256": "2ff05a63c694496bd53c18520788974a477c7d0163713f0e5c15c5e091f788c0",
+  "scope": "in-memory only, one fixed front V trace using existing ring station radius and preserving rear/other mesh arrays. No GLB output, material or rig changes, no screenshot.",
+  "front_gold_lip_trace_offset_x": [
+    0,
+    7,
+    14,
+    20,
+    25,
+    30,
+    35
+  ],
+  "front_gold_lip_trace_y": [
+    134,
+    122,
+    116,
+    113,
+    111,
+    107,
+    101
+  ],
+  "moved_existing_vertices": 66,
+  "max_displacement_m": 0.0990990990990991,
+  "area_ratio_min": 0.5558624267578125,
+  "area_ratio_max": 4.3413543701171875,
+  "rest_normal_cos_min": 0.23034289479255676,
+  "trial_front_center_rays": {
+    "96": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 28.64711312664692
+      }
+    ],
+    "97": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 28.532714775293787
+      }
+    ],
+    "98": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 28.240992263504282
+      }
+    ],
+    "99": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 27.70522392114117
+      }
+    ],
+    "100": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 27.169455578778066
+      }
+    ],
+    "101": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 26.351275994381258
+      },
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 0.5909261944039749
+      }
+    ],
+    "102": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 24.52724025361394
+      },
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 1.7727450528707434
+      }
+    ],
+    "103": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 7.0940579293479615
+      },
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 2.954563911337511
+      }
+    ],
+    "104": [
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 5.7370887026867186
+      },
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 4.136382769804279
+      }
+    ],
+    "105": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 5.318201628271048
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 4.5652713239377025
+      }
+    ],
+    "106": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 6.5000204867378155
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 4.282626434486502
+      }
+    ],
+    "107": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 7.681839345204585
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.9999815450353022
+      }
+    ],
+    "108": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 8.863658203671353
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.704831087627745
+      }
+    ],
+    "109": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 10.045477062138122
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.4609420620280646
+      }
+    ],
+    "110": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 11.22729592060489
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.357867356122067
+      }
+    ],
+    "111": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 12.409114779071658
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.2547926502160696
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": -24.52986501786287
+      }
+    ],
+    "112": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 13.590933637538427
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.207810105416442
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.1517179443100716
+      }
+    ],
+    "113": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 14.772752496005193
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.243612013717255
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.048643238404074
+      }
+    ],
+    "114": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 15.954571354471963
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.253403151537016
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 2.94864547442428
+      }
+    ],
+    "115": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 17.136390212938732
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.268638934068946
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 2.9828719042609406
+      }
+    ],
+    "116": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 18.3182090714055
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.345007748776926
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.012163027149698
+      }
+    ],
+    "117": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 19.50002792987227
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.4213765634849
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.0414541500384566
+      }
+    ],
+    "118": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 20.68184678833904
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 13.681613771184566
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.070745272927215
+      }
+    ],
+    "119": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 21.863665646805806
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 14.054236023105831
+      },
+      {
+        "mesh": "CC0 fitted head",
+        "depth_source_recipe_px": 3.1000363958159736
+      }
+    ],
+    "120": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 23.04548450527258
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 14.426858275027097
+      }
+    ],
+    "121": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 24.22730336373935
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 14.79948052694836
+      }
+    ],
+    "122": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 25.409122222206115
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 15.172102778869625
+      }
+    ],
+    "123": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 26.590941080672884
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 15.610340296379077
+      }
+    ],
+    "124": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 27.77275993913965
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 16.363566657318916
+      }
+    ],
+    "125": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 28.95457879760642
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 17.272343014404953
+      }
+    ],
+    "126": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 30.136397656073193
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 18.181119371490986
+      }
+    ],
+    "127": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 31.318216514539955
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 19.089895728577023
+      }
+    ],
+    "128": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 32.500035373006725
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 19.99867208566306
+      }
+    ],
+    "129": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 33.681854231473494
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 20.867663909988433
+      }
+    ],
+    "130": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 34.863673089940264
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 21.732196343138842
+      }
+    ],
+    "131": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 36.045491948407026
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 22.596728776289243
+      }
+    ],
+    "132": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 37.227310806873795
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 23.10442387526922
+      }
+    ],
+    "133": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 39.23849090351811
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 23.50246784202617
+      }
+    ],
+    "134": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 40.555549754917934
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 23.900511808783122
+      }
+    ],
+    "135": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 42.46068611348833
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 24.298555775540077
+      }
+    ],
+    "136": [
+      {
+        "mesh": "Chest armored tunic outer breastplate",
+        "depth_source_recipe_px": 44.36582247205874
+      },
+      {
+        "mesh": "CC0 fitted spine",
+        "depth_source_recipe_px": 24.696599742297032
+      }
+    ]
+  },
+  "finding": "Moving the existing solid top cap exposes head center through row104, but cap spans to rear and starts blocking neck from105; source head trace through108 and neck visible below. Full solution requires hollow collar/neck-seat topology and source-supported side coverage/hidden thickness; no automatic candidate accepted."
+}

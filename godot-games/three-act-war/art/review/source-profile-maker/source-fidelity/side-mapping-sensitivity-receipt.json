@@ -1,0 +1,1364 @@
+{
+  "status": "DIAGNOSTIC_HOLD_NO_GEOMETRY_EDIT",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "profile_sha256": "33e2f05f9788cb833a3b950156e564fbbf9ad6082d51904315a203e77f3df9e1",
+  "tool_sha256": "c65c42e0ff3ab1c5f9a2c9a8e6a74ab433f8c4cb9d115f2607a1073f154f29be",
+  "shared_projection_tool_sha256": "40b6f7d8f40e8c85ddf393d2cc433d482b9185319179694a6343fdb7eb7fa0e6",
+  "candidates": {
+    "v10": {
+      "sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+      "side_views": {
+        "body_lower_armor": {
+          "fixed_mapping": {
+            "offset": 750,
+            "scale": 333
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 5908,
+            "intersection": 4691,
+            "union": 8074,
+            "iou": 0.5810007431260837,
+            "source_missed_pixels": 2166,
+            "extra_projected_pixels": 1217,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              716,
+              10,
+              784,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 10.484492603615545,
+            "source_to_projected_boundary_p95_px": 22.06117462953039,
+            "projected_to_source_boundary_mean_px": 10.6645278269509,
+            "projected_to_source_boundary_p95_px": 24.002082429892862
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 784,
+              "delta_px": -19
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 781,
+              "delta_px": -15
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 754,
+              "delta_px": -40
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 781,
+              "delta_px": -17
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 781,
+              "delta_px": -17
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 780,
+              "delta_px": -18
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 779,
+              "delta_px": -20
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 780,
+              "delta_px": -19
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 780,
+              "delta_px": -19
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 780,
+              "delta_px": -19
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 777,
+              "delta_px": -20
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 776,
+              "delta_px": -21
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 775,
+              "delta_px": -22
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 772,
+              "delta_px": -25
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 755,
+              "delta_px": -42
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 754,
+              "delta_px": -41
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 754,
+              "delta_px": -40
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 753,
+              "delta_px": -39
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 753,
+              "delta_px": -38
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 753,
+              "delta_px": -36
+            }
+          }
+        },
+        "v10_head_uv": {
+          "fixed_mapping": {
+            "offset": 756,
+            "scale": 392.94
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 6951,
+            "intersection": 5658,
+            "union": 8150,
+            "iou": 0.6942331288343558,
+            "source_missed_pixels": 1199,
+            "extra_projected_pixels": 1293,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              716,
+              10,
+              796,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 6.2998721148143995,
+            "source_to_projected_boundary_p95_px": 12.041594578792296,
+            "projected_to_source_boundary_mean_px": 8.372124291774853,
+            "projected_to_source_boundary_p95_px": 24.0
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 796,
+              "delta_px": -7
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 793,
+              "delta_px": -3
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 761,
+              "delta_px": -33
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 793,
+              "delta_px": -5
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 793,
+              "delta_px": -5
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 792,
+              "delta_px": -6
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 791,
+              "delta_px": -8
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 792,
+              "delta_px": -7
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 792,
+              "delta_px": -7
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 792,
+              "delta_px": -7
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 788,
+              "delta_px": -9
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 787,
+              "delta_px": -10
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 786,
+              "delta_px": -11
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 782,
+              "delta_px": -15
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 762,
+              "delta_px": -35
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 761,
+              "delta_px": -34
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 761,
+              "delta_px": -33
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 760,
+              "delta_px": -32
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 760,
+              "delta_px": -31
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 760,
+              "delta_px": -29
+            }
+          }
+        },
+        "neutral_head_uv": {
+          "fixed_mapping": {
+            "offset": 768,
+            "scale": 333
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 5908,
+            "intersection": 5010,
+            "union": 7755,
+            "iou": 0.6460348162475822,
+            "source_missed_pixels": 1847,
+            "extra_projected_pixels": 898,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              734,
+              10,
+              802,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 7.353151401102623,
+            "source_to_projected_boundary_p95_px": 25.298221281347036,
+            "projected_to_source_boundary_mean_px": 8.54614098249733,
+            "projected_to_source_boundary_p95_px": 24.0
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 802,
+              "delta_px": -1
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 799,
+              "delta_px": 3
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 772,
+              "delta_px": -22
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 799,
+              "delta_px": 1
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 799,
+              "delta_px": 1
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 798,
+              "delta_px": 0
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 797,
+              "delta_px": -2
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 798,
+              "delta_px": -1
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 798,
+              "delta_px": -1
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 798,
+              "delta_px": -1
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 795,
+              "delta_px": -2
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 794,
+              "delta_px": -3
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 793,
+              "delta_px": -4
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 790,
+              "delta_px": -7
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 773,
+              "delta_px": -24
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 772,
+              "delta_px": -23
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 772,
+              "delta_px": -22
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 771,
+              "delta_px": -21
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 771,
+              "delta_px": -20
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 771,
+              "delta_px": -18
+            }
+          }
+        }
+      },
+      "front_center_ray_x325": {
+        "96": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.65016590808148
+          }
+        ],
+        "97": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.460488363932463
+          }
+        ],
+        "98": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.00659498701654
+          }
+        ],
+        "99": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 27.4038593914979
+          }
+        ],
+        "100": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 26.768430389107177
+          }
+        ],
+        "101": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 39.4818080554725
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 25.184624791472505
+          }
+        ],
+        "102": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 40.540714281867054
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 7.275897362104737
+          }
+        ],
+        "103": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 41.596268198711435
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 5.98953465146608
+          }
+        ],
+        "104": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 42.651822115555824
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 4.665929227228618
+          }
+        ],
+        "105": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 43.707376032400205
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 4.383574386070605
+          }
+        ],
+        "106": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 44.76292994924459
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 4.141306955911285
+          }
+        ],
+        "107": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 45.81848386608897
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.899039525751965
+          }
+        ],
+        "108": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 46.87403778293336
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.6316571091062846
+          }
+        ],
+        "109": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 47.92959169977774
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.4468685005025237
+          }
+        ],
+        "110": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 48.98514561662212
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.346552956339505
+          }
+        ]
+      }
+    },
+    "neutral": {
+      "sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+      "side_views": {
+        "body_lower_armor": {
+          "fixed_mapping": {
+            "offset": 750,
+            "scale": 333
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 7119,
+            "intersection": 5050,
+            "union": 8926,
+            "iou": 0.5657629397266413,
+            "source_missed_pixels": 1807,
+            "extra_projected_pixels": 2069,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              697,
+              10,
+              784,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 11.491871233031054,
+            "source_to_projected_boundary_p95_px": 22.06117462953039,
+            "projected_to_source_boundary_mean_px": 11.927096158817562,
+            "projected_to_source_boundary_p95_px": 24.0
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 784,
+              "delta_px": -19
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 779,
+              "delta_px": -17
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 755,
+              "delta_px": -39
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 779,
+              "delta_px": -19
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 780,
+              "delta_px": -18
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 780,
+              "delta_px": -18
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 780,
+              "delta_px": -19
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 780,
+              "delta_px": -19
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 779,
+              "delta_px": -20
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 778,
+              "delta_px": -21
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 778,
+              "delta_px": -20
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 777,
+              "delta_px": -20
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 777,
+              "delta_px": -20
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 776,
+              "delta_px": -21
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 775,
+              "delta_px": -22
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 757,
+              "delta_px": -40
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 755,
+              "delta_px": -40
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 754,
+              "delta_px": -40
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 754,
+              "delta_px": -38
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 753,
+              "delta_px": -38
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 753,
+              "delta_px": -36
+            }
+          }
+        },
+        "v10_head_uv": {
+          "fixed_mapping": {
+            "offset": 756,
+            "scale": 392.94
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 8375,
+            "intersection": 6065,
+            "union": 9167,
+            "iou": 0.6616123050070907,
+            "source_missed_pixels": 792,
+            "extra_projected_pixels": 2310,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              694,
+              10,
+              796,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 7.538412618254541,
+            "source_to_projected_boundary_p95_px": 16.97056274847714,
+            "projected_to_source_boundary_mean_px": 9.960522473523838,
+            "projected_to_source_boundary_p95_px": 24.0
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 796,
+              "delta_px": -7
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 791,
+              "delta_px": -5
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 762,
+              "delta_px": -32
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 791,
+              "delta_px": -7
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 792,
+              "delta_px": -6
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 792,
+              "delta_px": -6
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 792,
+              "delta_px": -7
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 792,
+              "delta_px": -7
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 791,
+              "delta_px": -8
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 789,
+              "delta_px": -10
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 789,
+              "delta_px": -9
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 788,
+              "delta_px": -9
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 788,
+              "delta_px": -9
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 787,
+              "delta_px": -10
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 786,
+              "delta_px": -11
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 764,
+              "delta_px": -33
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 762,
+              "delta_px": -33
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 761,
+              "delta_px": -33
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 761,
+              "delta_px": -31
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 760,
+              "delta_px": -31
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 760,
+              "delta_px": -29
+            }
+          }
+        },
+        "neutral_head_uv": {
+          "fixed_mapping": {
+            "offset": 768,
+            "scale": 333
+          },
+          "head_raw_trace": {
+            "source_pixels": 6857,
+            "projected_pixels": 7119,
+            "intersection": 6088,
+            "union": 7888,
+            "iou": 0.7718052738336714,
+            "source_missed_pixels": 769,
+            "extra_projected_pixels": 1031,
+            "source_bbox": [
+              708,
+              10,
+              805,
+              108
+            ],
+            "projected_bbox": [
+              715,
+              10,
+              802,
+              120
+            ],
+            "source_to_projected_boundary_mean_px": 4.3126460966743245,
+            "source_to_projected_boundary_p95_px": 10.0,
+            "projected_to_source_boundary_mean_px": 6.324364565626244,
+            "projected_to_source_boundary_p95_px": 21.148164085719976
+          },
+          "landmark_rows": {
+            "nose": {
+              "source_xy": [
+                803,
+                74
+              ],
+              "projected_right_boundary_x": 802,
+              "delta_px": -1
+            },
+            "mouth": {
+              "source_xy": [
+                796,
+                85
+              ],
+              "projected_right_boundary_x": 797,
+              "delta_px": 1
+            },
+            "chin": {
+              "source_xy": [
+                794,
+                104
+              ],
+              "projected_right_boundary_x": 773,
+              "delta_px": -21
+            }
+          },
+          "jaw_profile_rows": {
+            "85": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 797,
+              "delta_px": -1
+            },
+            "86": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 798,
+              "delta_px": 0
+            },
+            "87": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 798,
+              "delta_px": 0
+            },
+            "88": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 798,
+              "delta_px": -1
+            },
+            "89": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 798,
+              "delta_px": -1
+            },
+            "90": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 797,
+              "delta_px": -2
+            },
+            "91": {
+              "source_traced_boundary_x": 799,
+              "projected_head_boundary_x": 796,
+              "delta_px": -3
+            },
+            "92": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "93": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "94": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "95": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "96": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "97": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "98": {
+              "source_traced_boundary_x": 798,
+              "projected_head_boundary_x": 796,
+              "delta_px": -2
+            },
+            "99": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 795,
+              "delta_px": -2
+            },
+            "100": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 795,
+              "delta_px": -2
+            },
+            "101": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 794,
+              "delta_px": -3
+            },
+            "102": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 793,
+              "delta_px": -4
+            },
+            "103": {
+              "source_traced_boundary_x": 797,
+              "projected_head_boundary_x": 775,
+              "delta_px": -22
+            },
+            "104": {
+              "source_traced_boundary_x": 795,
+              "projected_head_boundary_x": 773,
+              "delta_px": -22
+            },
+            "105": {
+              "source_traced_boundary_x": 794,
+              "projected_head_boundary_x": 772,
+              "delta_px": -22
+            },
+            "106": {
+              "source_traced_boundary_x": 792,
+              "projected_head_boundary_x": 772,
+              "delta_px": -20
+            },
+            "107": {
+              "source_traced_boundary_x": 791,
+              "projected_head_boundary_x": 771,
+              "delta_px": -20
+            },
+            "108": {
+              "source_traced_boundary_x": 789,
+              "projected_head_boundary_x": 771,
+              "delta_px": -18
+            }
+          }
+        }
+      },
+      "front_center_ray_x325": {
+        "96": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.64711312664692
+          }
+        ],
+        "97": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.532714775293787
+          }
+        ],
+        "98": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 28.240992263504282
+          }
+        ],
+        "99": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 27.70522392114117
+          }
+        ],
+        "100": [
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 27.169455578778066
+          }
+        ],
+        "101": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 39.4818080554725
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 26.351275994381258
+          }
+        ],
+        "102": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 40.540714281867054
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 24.52724025361394
+          }
+        ],
+        "103": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 41.596268198711435
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 7.0940579293479615
+          }
+        ],
+        "104": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 42.651822115555824
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 5.7370887026867186
+          }
+        ],
+        "105": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 43.707376032400205
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 4.5652713239377025
+          }
+        ],
+        "106": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 44.76292994924459
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 4.282626434486502
+          }
+        ],
+        "107": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 45.81848386608897
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.9999815450353022
+          }
+        ],
+        "108": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 46.87403778293336
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.704831087627745
+          }
+        ],
+        "109": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 47.92959169977774
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.4609420620280646
+          }
+        ],
+        "110": [
+          {
+            "mesh": "Chest armored tunic outer breastplate",
+            "depth_in_source_recipe_px": 48.98514561662212
+          },
+          {
+            "mesh": "CC0 fitted head",
+            "depth_in_source_recipe_px": 3.357867356122067
+          }
+        ]
+      }
+    }
+  },
+  "limits": [
+    "The three fixed maps are source UV recipe mappings, not calibrated physical cameras. Head-specific maps intentionally separate, not combined geometry-camera claims.",
+    "Projected head row is maximum horizontal silhouette boundary, not semantic feature recognition.",
+    "Front ray intersects raw rest geometry at pixel center, no lighting or full model raster.",
+    "The chin-depth deficit is dominated by lower jaw termination into neck at row103 and chest occlusion from row101; no source-supported simple depth correction.",
+    "No new artwork/model edit/approval."
+  ]
+}
