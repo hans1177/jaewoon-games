@@ -73,6 +73,9 @@ var camera_focus := false
 var active_cards: Array[Button]=[]
 var active_act_label: Label
 var last_act := -1
+var battle_deck_side := 0
+var battle_deck_tabs: Array[Button] = []
+var active_card_ids: Array[String] = []
 var catalog_page: Control
 var catalog_grid: GridContainer
 var card_detail_page: Control
@@ -537,7 +540,15 @@ func _build_battle() -> void:
 	card_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	card_box.add_theme_constant_override("separation",2)
 	footer.add_child(card_box)
-	active_act_label=_label(card_box,"현재 막 카드",13,GOLD)
+	var deck_header:=HBoxContainer.new()
+	deck_header.add_theme_constant_override("separation",8)
+	card_box.add_child(deck_header)
+	active_act_label=_label(deck_header,"현재 막 카드",15,GOLD)
+	active_act_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	for i in range(2):
+		var tab:=_button(deck_header,["내 덱","상대 덱"][i],_set_battle_deck_choice.bind(i==1))
+		tab.custom_minimum_size=Vector2(110,44)
+		battle_deck_tabs.append(tab)
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",5)
 	card_box.add_child(row)
@@ -559,14 +570,27 @@ func _build_battle() -> void:
 	_button(actions,"초기화",_reset_battle)
 	battle_page.hide()
 
+func _set_battle_deck_choice(enemy:bool)->void:
+	# This is a read-only display toggle. It never edits either deck or the battle state.
+	battle_deck_side=1-side if enemy else side
+	last_act=-1
+	var act:=mini(2,int(battle.tick*Battle.STEP/30))
+	_refresh_active_cards(act)
+
 func _refresh_active_cards(act:int)->void:
 	if act==last_act:return
 	last_act=act
-	active_act_label.text="현재 %d막 · %s 덱"%[act+1,["인간","언데드"][side]]
+	active_card_ids.clear()
+	var relation:="내 덱" if battle_deck_side==side else "상대 덱"
+	active_act_label.text="%d막 · %s · %s"%[act+1,relation,["인간","언데드"][battle_deck_side]]
+	for i in range(2):
+		var selected_tab:bool=(i==0)==(battle_deck_side==side)
+		battle_deck_tabs[i].add_theme_stylebox_override("normal",_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#786044")))
 	for i in range(5):
-		var id:String=decks[side][act*5+i]
+		var id:String=decks[battle_deck_side][act*5+i]
+		active_card_ids.append(id)
 		var c:Array=Cards.CARDS[id]
-		active_cards[i].set_card(c,_role_text(c),_card_art(id),SIDE_COLOR[side])
+		active_cards[i].set_card(c,_role_text(c),_card_art(id),SIDE_COLOR[battle_deck_side])
 
 func _build_catalog() -> void:
 	var root := _page()
@@ -924,6 +948,7 @@ func _start() -> void:
 	if error != "": result_label.text = error; return
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	last_act=-1
+	battle_deck_side=side
 	deck_page.hide();battle_page.show()
 	for i in range(3): stage_stats[i].text = "%d막  —" % (i+1)
 	log_text.text = "전투 시작"
@@ -1000,6 +1025,8 @@ func _reset_battle() -> void:
 	arena.sync_units([])
 	if camera_focus:_toggle_camera()
 	last_act=-1
+	battle_deck_side=side
+	active_card_ids.clear()
 	clock.text = "대기 · 90초"
 	progress.value = 0
 	human_score.text = "인간  0  |  0명"
@@ -1043,6 +1070,10 @@ func _capture_ui()->void:
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"04_arena")) and ok
+	_set_battle_deck_choice(true)
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"07_opponent_deck")) and ok
+	_set_battle_deck_choice(false)
 	print("RENDERED_CAPTURES=",ok)
 	get_tree().quit(0 if ok else 1)
 
@@ -1130,6 +1161,19 @@ func _smoke() -> void:
 	await get_tree().process_frame
 	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
 	for tile in active_cards: valid=valid and viewport_rect.encloses(tile.get_global_rect())
+	for tab in battle_deck_tabs:valid=valid and viewport_rect.encloses(tab.get_global_rect())
+	var deck_snapshot:Array=decks.duplicate(true)
+	var opponent_checks:=0
+	for act in range(3):
+		for enemy in [false,true]:
+			battle_deck_side=1-side if enemy else side
+			last_act=-1
+			_refresh_active_cards(act)
+			valid=valid and active_card_ids==decks[battle_deck_side].slice(act*5,act*5+5)
+			opponent_checks+=1
+	_set_battle_deck_choice(false)
+	valid=valid and decks==deck_snapshot and opponent_checks==6
+	print("BOTH_DECKS_ALL_ACTS=",opponent_checks," IMMUTABLE=",decks==deck_snapshot," PASS=",valid)
 	valid=valid and arena_container.size.x>=1200 and viewport_rect.encloses(camera_button.get_global_rect())
 	_toggle_camera()
 	valid=valid and camera_focus and arena.focus_enabled
