@@ -1,0 +1,28 @@
+{
+  "status": "REVIEW_HOLD_VISUAL_RENDER_UNCONFIRMED",
+  "source_sha256": "df79c28b06628d1268e5d420144ab9257dfb9d69213af372d7fabccd8ee6efed",
+  "profile_sha256": "37d62b0ee686aef7dcfc1c662c0790473e3bb309af0572ccc836bb0d6b9ff5c5",
+  "pc": {
+    "glb_sha256": "e4c75d7d33bd1144f09c126ca29e7d9e4ac6c17094ff06db6fb390879375be8b",
+    "triangles": 14064,
+    "joints": 39,
+    "clips": 10,
+    "flight_tip_delta_m": 0.44293774664402,
+    "folded_span_m": 0.0978184193372726,
+    "glide_span_m": 0.741149425506592
+  },
+  "mobile": {
+    "glb_sha256": "51f272f06dd66b983a7e2bda2f19a40103138646b6507a8d89183283a7806d60",
+    "triangles": 4760,
+    "joints": 39,
+    "clips": 10,
+    "flight_tip_delta_m": 0.44293774664402,
+    "folded_span_m": 0.0974991396069527,
+    "glide_span_m": 0.74083012342453
+  },
+  "godot": "4.3-stable official headless; imported both and inspected native rig/animation; exit 0; dummy renderer mesh null warning at teardown on both",
+  "visual_render": "Blender render requested; connection ended before output verification.",
+  "notes": "No GLB committed; no source overwrite, batch/stage/dispatch changes, live registration, activation or visual approval. Exact source background and layout validated. Candidate source is a creative reference not a scientific scan; underside/depth and hidden joints inferred. Profile card metadata unused by candidate; canonical inventory binding not validated.",
+  "visual_approval": false,
+  "production_activation": false
+}

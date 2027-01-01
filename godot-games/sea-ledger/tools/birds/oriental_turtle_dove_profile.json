@@ -1,0 +1,203 @@
+{
+  "schema": "sea-ledger-oriental-turtle-dove-profile-v1",
+  "runtime_species": "pigeon",
+  "card": "bird_pigeon",
+  "display_label": "산비둘기",
+  "species": "Streptopelia orientalis",
+  "source_sha256": "df79c28b06628d1268e5d420144ab9257dfb9d69213af372d7fabccd8ee6efed",
+  "source_git_blob": "83db51a889ab74048a0c705d562f1893090e05d9",
+  "receipt_git_blob": "78948a68c0302895ab48168156a8f96b2e048d7a",
+  "threshold": 12,
+  "image_size": [
+    1536,
+    1024
+  ],
+  "background_rgb": [
+    126,
+    126,
+    126
+  ],
+  "component_bounds": [
+    [
+      249,
+      66,
+      835,
+      442
+    ],
+    [
+      1018,
+      64,
+      1223,
+      445
+    ],
+    [
+      226,
+      442,
+      1309,
+      960
+    ]
+  ],
+  "authoring_height_m": 0.22,
+  "side_origin_x": 502,
+  "front_center_x": 1120,
+  "side_core_bottom_y": 363,
+  "side_pelvis": [
+    569,
+    323
+  ],
+  "side_chest": [
+    425,
+    236
+  ],
+  "side_neck": [
+    352,
+    166
+  ],
+  "side_head": [
+    326,
+    105
+  ],
+  "side_beak_base": [
+    285,
+    115
+  ],
+  "side_beak_tip": [
+    250,
+    142
+  ],
+  "side_tail_base": [
+    628,
+    329
+  ],
+  "side_tail_tip": [
+    832,
+    373
+  ],
+  "side_wing_root": [
+    407,
+    205
+  ],
+  "side_wing_tip": [
+    724,
+    311
+  ],
+  "side_leg": [
+    [
+      478,
+      350
+    ],
+    [
+      452,
+      359
+    ],
+    [
+      481,
+      377
+    ],
+    [
+      451,
+      421
+    ]
+  ],
+  "front_foot_centers": {
+    "L": 1165,
+    "R": 1077
+  },
+  "front_toe_span_px": 67,
+  "side_forward_toe": [
+    409,
+    431
+  ],
+  "side_rear_toe": [
+    510,
+    424
+  ],
+  "leg_radii_px": [
+    11,
+    8,
+    5,
+    5
+  ],
+  "beak_curve": [
+    [
+      287,
+      114,
+      7
+    ],
+    [
+      275,
+      124,
+      5.5
+    ],
+    [
+      263,
+      134,
+      4
+    ],
+    [
+      250,
+      142,
+      1.4
+    ]
+  ],
+  "digit_radius_px": 4,
+  "claw_curve_px": 6,
+  "side_beak_cut_y": [
+    111,
+    145
+  ],
+  "tail_thickness_m": 0.0015,
+  "front_wing_root_lateral_px": 71,
+  "dorsal_wings": {
+    "L": {
+      "anchor": [
+        820,
+        567
+      ],
+      "box": [
+        809,
+        543,
+        1308,
+        765
+      ],
+      "center": [
+        1040,
+        620
+      ]
+    },
+    "R": {
+      "anchor": [
+        714,
+        567
+      ],
+      "box": [
+        226,
+        543,
+        728,
+        765
+      ],
+      "center": [
+        493,
+        620
+      ]
+    }
+  },
+  "dorsal_tail": {
+    "anchor": [
+      767,
+      755
+    ],
+    "box": [
+      629,
+      755,
+      907,
+      959
+    ],
+    "center": [
+      768,
+      875
+    ]
+  },
+  "visual_approval": false,
+  "production_activation": false
+}
