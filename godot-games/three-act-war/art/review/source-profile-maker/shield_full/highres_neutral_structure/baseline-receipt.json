@@ -1,0 +1,111 @@
+{
+  "status": "HOLD_HIGHRES_SOURCE_NEUTRAL_REVIEW",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "output_sha256": "45248c4f1db90f8e840e6f75e2b4a78444709dac5e6350f19da49a3e9f02f19c",
+  "input_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "source_exact_topology_vertices": 4562,
+  "head_triangles": 9056,
+  "xatlas_charts": 154,
+  "atlas_size": [
+    1212,
+    1184
+  ],
+  "atlas_occupied_pixels": 819007,
+  "source_semantic_masks": [
+    {
+      "view": 0,
+      "foreground_pixels": 232478,
+      "skin_pixels": 135446,
+      "hair_pixels": 65842
+    },
+    {
+      "view": 1,
+      "foreground_pixels": 256752,
+      "skin_pixels": 95287,
+      "hair_pixels": 119990
+    },
+    {
+      "view": 2,
+      "foreground_pixels": 236364,
+      "skin_pixels": 37119,
+      "hair_pixels": 153815
+    }
+  ],
+  "source_head_projection_iou": [
+    0.9566678890111233,
+    0.9407919610442261,
+    0.9293222279837525
+  ],
+  "geometry_receipt": {
+    "status": "HOLD_TECHNICAL_DEFORMATION",
+    "engine": "libigl 2.6.3 core ARAP spokes-and-rims",
+    "source_vertices": 4562,
+    "welded_vertices": 4562,
+    "triangles": 9056,
+    "components": [
+      {
+        "component": 0,
+        "vertices": 4418,
+        "constraint_vertices": 2273,
+        "mode": "actual_libigl_arap",
+        "constraint_residual": 0.0
+      },
+      {
+        "component": 1,
+        "vertices": 72,
+        "constraint_vertices": 72,
+        "mode": "all_vertices_constrained",
+        "constraint_residual": 0.0
+      },
+      {
+        "component": 2,
+        "vertices": 72,
+        "constraint_vertices": 72,
+        "mode": "all_vertices_constrained",
+        "constraint_residual": 0.0
+      }
+    ],
+    "boundary_vertices": 58,
+    "locked_vertices": 1368,
+    "max_displacement": 0.004000000000000094,
+    "min_area_ratio": 0.4884405288383505,
+    "max_area_ratio": 1.5423100649494963,
+    "min_rest_normal_cosine": 0.7907023282018094,
+    "source_array_sha256": {
+      "vertices": "31be76b5570554a7eee91cb8f54a84b2d8469bea9ca28f7d3d563003970d7718",
+      "faces": "8bb736b3e62c526cbef3d09d1e6a3fd76731d9eacf7dc6b8a33bec41cd1b7dcf",
+      "uv": "7bcec9b91cbd1cf28848fc027a02d41a77db34c40a8f8722d96b940e8f9501ae",
+      "joints": "a582d4609d5a499a7e5419505899fa0d100b5c1b414ee2e61d8487f809db04f7",
+      "weights": "9b05d3db5aa447fdd9416b13e60584aa4b615246f72911ed843afa39e917f513"
+    },
+    "output_position_sha256": "b2577006dddb1fad470811d5421e02fd325e651683d74a987bd3bd5f95162131",
+    "locked_positions_exact": true,
+    "uv_joints_weights_indices_exact": true,
+    "visual_approval": false,
+    "game_registration": false,
+    "self_intersection_tested": false
+  },
+  "parts": {
+    "head_skin_hair": {
+      "vertices": 6171,
+      "triangles": 8776,
+      "roughness": 0.64
+    },
+    "helper_right_eye": {
+      "vertices": 108,
+      "triangles": 140,
+      "roughness": 0.27
+    },
+    "helper_left_eye": {
+      "vertices": 108,
+      "triangles": 140,
+      "roughness": 0.27
+    }
+  },
+  "original_body30_meshes_and_skin_animations_exact": true,
+  "original_binary_prefix_exact": true,
+  "eye_source_isolated_from_skin": true,
+  "no_new_painted_detail": true,
+  "visual_approval": false,
+  "game_registration": false
+}
