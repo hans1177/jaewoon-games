@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "notes": "Leon and paladin generated production head views informed by corresponding card concepts. Sword and spear canonical aliases point to exact previously archived blobs. All are source inputs, not actual model/animation or game approval. No gameplay paths changed.",
+  "images": [
+    {
+      "file": "leon_face.png",
+      "sha256": "98fdccacc91d4974ab0d38966ec637e3005eaba8345c66b0fe9fe7a9290b87b8",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "751ef27d75349e7b8dac762ebc37ae8e959a7a41",
+      "source_alias": null
+    },
+    {
+      "file": "paladin_face.png",
+      "sha256": "3a1ad43df803031bd6324bcf5531885103eb87ed2683fd912eb5bc87d2019c35",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "f8198a7ac8f474c5e0a63ef4571c076dbc9bcb38",
+      "source_alias": null
+    },
+    {
+      "file": "sword_face.png",
+      "sha256": "001fb5a10c412eff3f536ae2a236f71e8646c52df3791758abfe668de12154a7",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "ff6de65bf7bfc1b9fde4495f5b3b68caf367d3a6",
+      "source_alias": "maker-input/sword-v1/sword_head.png"
+    },
+    {
+      "file": "spear_face.png",
+      "sha256": "8e25f12104623c762ebdedf16c573027a300ade9d3c3e747c730f1acd53b8011",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "334d4d3203361269352e3a1b5f1956625016bce6",
+      "source_alias": "maker-input/spear-v1/spear_head.png"
+    },
+    {
+      "file": "sword.png",
+      "sha256": "1d6297c7a36816a7ab12ffd011dbd463f74a17ed50225edd10c7556cd46bac1c",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "50aed1ac43642d43b10109a7318e8677257c4e94",
+      "source_alias": "maker-input/sword-v1/sword_body.png"
+    },
+    {
+      "file": "spear.png",
+      "sha256": "56073b6929a65cbc1d401fe58bc4b5c0e90f8fef4a2ef85b251961f744533122",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "498cc602e6e3e76a54ef4d821750317c592331e0",
+      "source_alias": "maker-input/spear-v1/spear_body.png"
+    }
+  ]
+}
