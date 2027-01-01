@@ -470127,6 +470127,92 @@
       "impactComponents": null,
       "createdAt": "2027-01-01T09:45:20.128Z",
       "updatedAt": "2027-01-01T09:45:20.128Z"
+    },
+    {
+      "id": "sys-qa-source-sync-8cee515363346c57eca986cc",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/build_source_lods.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/compact_lineage.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/derive_silhouette_locks.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/export_source_lod.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/native-proof.gd",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/render_lod_compare.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/validate_lods.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:69ef59cdc7590bcb33822b934a1a2dd307d78a66",
+        "qa-auto-source-head:92364488ea64c4189ca94668296d3ca93ce7149e",
+        "qa-auto-source-blob:5accb712eb8755bc2899c1f50d249a741b12c6d0:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/build_source_lods.py",
+        "qa-auto-source-blob:c528ccd99fd44627e55647bfaddc3e3b1a226d5b:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/compact_lineage.py",
+        "qa-auto-source-blob:20d26eb3d3e60ddfdeca7d21c5d53ffb81a2e3c2:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/derive_silhouette_locks.py",
+        "qa-auto-source-blob:4609172805bc0d3b04c5c63e1010de5ee064943d:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/export_source_lod.py",
+        "qa-auto-source-blob:1e99444541b27918c577ebe97ada4662e1915059:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/native-proof.gd",
+        "qa-auto-source-blob:05035fd7d5838c6e12ef55b56f6b300d18059b99:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/render_lod_compare.py",
+        "qa-auto-source-blob:33f9647feceeb9572ce53f880900668d4d476a9a:godot-games/three-act-war/art/review/source-profile-maker/shield_full/source_neutral_lods/validate_lods.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-1a32c97548239998e9446292",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/source-seam-opencv/source_seam_blend.py",
+        "tools/review/three-act-war/source-seam-opencv/synthetic_review.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:92364488ea64c4189ca94668296d3ca93ce7149e",
+        "qa-auto-source-head:0c76d34879bb844a90e4ce75a34db0330ae4ddea",
+        "qa-auto-source-blob:ac8e489af084de37945843f5c4f18b5bb8c69c7b:tools/review/three-act-war/source-seam-opencv/source_seam_blend.py",
+        "qa-auto-source-blob:fe465dd040bbe11b8ba4aa20d7d399d520a781ae:tools/review/three-act-war/source-seam-opencv/synthetic_review.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -472329,6 +472415,16 @@
       "runId": "53095211077",
       "head": "60eec68171a97177c96b3b37be3d9011ee89fa47",
       "createdAt": "2027-01-01T05:34:36.000Z"
+    },
+    {
+      "runId": "53096870003",
+      "head": "92364488ea64c4189ca94668296d3ca93ce7149e",
+      "createdAt": "2027-01-01T05:51:12.000Z"
+    },
+    {
+      "runId": "53096936518",
+      "head": "0c76d34879bb844a90e4ce75a34db0330ae4ddea",
+      "createdAt": "2027-01-01T05:51:54.000Z"
     },
     {
       "runId": "53098251684",
