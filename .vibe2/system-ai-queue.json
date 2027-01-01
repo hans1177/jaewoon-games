@@ -469987,19 +469987,47 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-e1a7b289564b3d5f77b5b3fb",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/mare-hand-module/mare_hand_module.py",
+        "tools/review/three-act-war/mare-hand-module/native_mare_hand.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:049097efc17bbb1f3c6fb9d9e9be9dd60cc2eb86",
+        "qa-auto-source-head:8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
+        "qa-auto-source-blob:af664ed30ef193d41c8d1cfa2e58dc1b24329df3:tools/review/three-act-war/mare-hand-module/mare_hand_module.py",
+        "qa-auto-source-blob:51e568640214fbfdf8bc448e089c948067decd00:tools/review/three-act-war/mare-hand-module/native_mare_hand.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51759837800",
-      "head": "22835e1c96011873a8e0b813bce29449c72483f1",
-      "createdAt": "2026-12-25T09:03:42.000Z"
-    },
-    {
-      "runId": "51763902508",
-      "head": "aecd77aa62fad6ad5a8139046f038bceaed12c5d",
-      "createdAt": "2026-12-25T09:35:03.000Z"
-    },
     {
       "runId": "51771367668",
       "head": "bb4118d63cbb7a8a307f8b19e238017418f697c0",
@@ -471231,6 +471259,11 @@
       "createdAt": "2026-12-29T10:39:37.000Z"
     },
     {
+      "runId": "52503250453",
+      "head": "aa5cde06c1d982d608a3bc7e8d41b1b5608c54e8",
+      "createdAt": "2026-12-29T10:41:36.000Z"
+    },
+    {
       "runId": "52503503823",
       "head": "ece740a2cf855dab84930f434382ca4f25bc58fa",
       "createdAt": "2026-12-29T10:43:10.000Z"
@@ -472214,6 +472247,11 @@
       "runId": "53115748419",
       "head": "9b801cd8c5f77d969229770d81e7918febf7d257",
       "createdAt": "2027-01-01T08:53:38.000Z"
+    },
+    {
+      "runId": "53119047311",
+      "head": "8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
+      "createdAt": "2027-01-01T09:25:19.000Z"
     }
   ]
 }
