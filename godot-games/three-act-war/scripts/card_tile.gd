@@ -8,6 +8,7 @@ var cost_label: Label
 var missing_label: Label
 var source_portrait: Texture2D
 var character_portrait := true
+var compact_battle := false
 var decorative_frame: NinePatchRect
 var gem: TextureRect
 
@@ -91,6 +92,41 @@ func build() -> void:
 	add_child(cost_label)
 	cost_label.position=gem.position
 	cost_label.size=gem.size
+
+	if compact_battle:
+		# Reserve the entire height for the portrait; put text and cost beside
+		# it instead of covering the face with a footer or oversized cost gem.
+		portrait.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		portrait.offset_left=5
+		portrait.offset_right=80
+		portrait.offset_top=5
+		portrait.offset_bottom=-5
+		footer.hide()
+		decorative_frame.hide()
+		missing_label.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		missing_label.offset_right=80
+		missing_label.offset_bottom=-5
+		missing_label.add_theme_font_size_override("font_size",10)
+		name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		name_label.offset_left=88
+		name_label.offset_right=-6
+		name_label.offset_top=43
+		name_label.offset_bottom=-25
+		name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		name_label.add_theme_font_size_override("font_size",16)
+		role_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		role_label.offset_left=88
+		role_label.offset_right=-6
+		role_label.offset_top=-25
+		role_label.offset_bottom=-5
+		role_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		role_label.clip_text=true
+		role_label.add_theme_font_size_override("font_size",12)
+		gem.position=Vector2(87,7)
+		gem.size=Vector2(32,32)
+		cost_label.position=gem.position
+		cost_label.size=gem.size
+		cost_label.add_theme_font_size_override("font_size",17)
 
 func _refresh_portrait_crop() -> void:
 	if source_portrait==null:
