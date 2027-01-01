@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "notes": "Cloth and fantasy nonweapon accessory reference images; equine sheets are fitted visual comparisons, not stand-alone geometry. Bare horse originals preserved. 3D attachments, orientation, animation and cloth/rig validation remain required.",
+  "images": [
+    {
+      "file": "standard_banner.png",
+      "sha256": "09b59000b8959ce5bf35e6ee0262cf35d3a749735a54d801d666dd5b5d29d004",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "8e82c64353dd9b7158d662d83cf49fd3724f777d",
+      "type": "isolated garment/prop reference"
+    },
+    {
+      "file": "human_cape.png",
+      "sha256": "5f7967fce9126d67ef885e8a5b08e25f40e1953b1d8b23d5ad9e39d902a6ee71",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "4c5549503cbd21916e53e04fa8629bfe4ee49efa",
+      "type": "isolated garment/prop reference"
+    },
+    {
+      "file": "soul_lantern.png",
+      "sha256": "3d82bbba0b136f8833404f2ee5a634f9ef7361f0958f20b559101e80d18d1773",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "25020b7a7af359c7b01f2287e890e5f5b9bd08af",
+      "type": "isolated garment/prop reference"
+    },
+    {
+      "file": "cavalry_horse_tack.png",
+      "sha256": "c7424ca00479d13f1920a5afe53419900fc07338b2703fe67ce5916b5293a3dc",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+      "type": "fitted horse equipment reference"
+    },
+    {
+      "file": "knight_horse_tack.png",
+      "sha256": "2c1eb1b29ae7bb57d75e5f2e748eb9ee4982cb86a241e81626f783666fd21f59",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "79985f5a9d5829143d06fbfaca44823490384fcc",
+      "type": "fitted horse equipment reference"
+    },
+    {
+      "file": "undead_cape.png",
+      "sha256": "bf4edd0ba3bc6b8ed6d2b19c20c158e3704b81cd6ad8940a4c2b129ebdc347e6",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "a9076312a9deec4e5e37c8afb02c8bb4446ed7f5",
+      "type": "isolated garment/prop reference"
+    }
+  ]
+}
