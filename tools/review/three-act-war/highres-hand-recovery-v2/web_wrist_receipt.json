@@ -1,0 +1,436 @@
+{
+  "L": {
+    "source_gap_root_mm": 44.0,
+    "accepted_strength": 0.25,
+    "max_displacement_mm": 2.2982599418103162,
+    "changed_vertices": 229,
+    "before": {
+      "L_palm": {
+        "iou": 0.8957750835821962,
+        "web_false_positive_pixels": 2420,
+        "web_false_negative_pixels": 46
+      },
+      "L_dorsal": {
+        "iou": 0.8967547838660401,
+        "web_false_positive_pixels": 2281,
+        "web_false_negative_pixels": 302
+      }
+    },
+    "after": {
+      "L_palm": {
+        "iou": 0.9014585896716083,
+        "web_false_positive_pixels": 2134,
+        "web_false_negative_pixels": 46
+      },
+      "L_dorsal": {
+        "iou": 0.9022956884138561,
+        "web_false_positive_pixels": 1996,
+        "web_false_negative_pixels": 302
+      }
+    },
+    "geometry": {
+      "min_area_ratio": 0.4405526889044928,
+      "max_area_ratio": 1.3684525264032337,
+      "normal_dot_min": 0.06550395066165225,
+      "normal_flips": 0
+    },
+    "trials": [
+      {
+        "strength": 1.0,
+        "metrics": {
+          "L_palm": {
+            "iou": 0.9254122436045874,
+            "web_false_positive_pixels": 643,
+            "web_false_negative_pixels": 66
+          },
+          "L_dorsal": {
+            "iou": 0.9251130762712876,
+            "web_false_positive_pixels": 485,
+            "web_false_negative_pixels": 303
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.07785244266756591,
+          "max_area_ratio": 2.44211529588641,
+          "normal_dot_min": -0.99961682609818,
+          "normal_flips": 4
+        }
+      },
+      {
+        "strength": 0.75,
+        "metrics": {
+          "L_palm": {
+            "iou": 0.9156328142931349,
+            "web_false_positive_pixels": 1305,
+            "web_false_negative_pixels": 46
+          },
+          "L_dorsal": {
+            "iou": 0.916124221838237,
+            "web_false_positive_pixels": 1167,
+            "web_false_negative_pixels": 302
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.01639539848190433,
+          "max_area_ratio": 2.085359446357881,
+          "normal_dot_min": -0.870430955122257,
+          "normal_flips": 4
+        }
+      },
+      {
+        "strength": 0.5,
+        "metrics": {
+          "L_palm": {
+            "iou": 0.9072231756051314,
+            "web_false_positive_pixels": 1804,
+            "web_false_negative_pixels": 46
+          },
+          "L_dorsal": {
+            "iou": 0.9078914876353759,
+            "web_false_positive_pixels": 1665,
+            "web_false_negative_pixels": 302
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.17756222917827522,
+          "max_area_ratio": 1.7252733820208306,
+          "normal_dot_min": -0.24721885123839682,
+          "normal_flips": 1
+        }
+      },
+      {
+        "strength": 0.25,
+        "metrics": {
+          "L_palm": {
+            "iou": 0.9014585896716083,
+            "web_false_positive_pixels": 2134,
+            "web_false_negative_pixels": 46
+          },
+          "L_dorsal": {
+            "iou": 0.9022956884138561,
+            "web_false_positive_pixels": 1996,
+            "web_false_negative_pixels": 302
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.4405526889044928,
+          "max_area_ratio": 1.3684525264032337,
+          "normal_dot_min": 0.06550395066165225,
+          "normal_flips": 0
+        }
+      }
+    ],
+    "open_wrist_edges": 22,
+    "wrist_longitudinal_range_mm_before": 7.453686404236815,
+    "wrist_longitudinal_range_mm_after": 5.524089870334533,
+    "source_wrist_targets_mm": [
+      [
+        -13.137047690700916,
+        16.940782807828022
+      ],
+      [
+        -13.666447153445542,
+        -14.82318495684952
+      ],
+      [
+        -14.195846616190167,
+        -5.5586943588185695
+      ],
+      [
+        -14.195846616190167,
+        6.6174932843078205
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -13.269397556387073,
+        16.411383345083394
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -13.931146884817855,
+        9.26449059803095
+      ],
+      [
+        -13.401747422073228,
+        15.352584419594145
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -14.328196481876326,
+        2.1175978509785027
+      ],
+      [
+        -14.195846616190167,
+        -5.5586943588185695
+      ],
+      [
+        -13.931146884817855,
+        -12.17618764312639
+      ],
+      [
+        -11.681199168153196,
+        18.661331061748054
+      ],
+      [
+        -13.137047690700916,
+        -17.99958173331727
+      ],
+      [
+        -13.401747422073228,
+        -16.676083076455708
+      ],
+      [
+        -12.21059863089782,
+        -19.058380658806524
+      ]
+    ],
+    "body_and_digit_rest_and_weights_exact": true,
+    "wrist_cap_added": false
+  },
+  "R": {
+    "source_gap_root_mm": 44.0,
+    "accepted_strength": 0.25,
+    "max_displacement_mm": 2.1501411763679075,
+    "changed_vertices": 211,
+    "before": {
+      "R_palm": {
+        "iou": 0.8989536192323349,
+        "web_false_positive_pixels": 2303,
+        "web_false_negative_pixels": 115
+      },
+      "R_dorsal": {
+        "iou": 0.8912242141172699,
+        "web_false_positive_pixels": 2103,
+        "web_false_negative_pixels": 377
+      }
+    },
+    "after": {
+      "R_palm": {
+        "iou": 0.9044563022786271,
+        "web_false_positive_pixels": 2047,
+        "web_false_negative_pixels": 116
+      },
+      "R_dorsal": {
+        "iou": 0.8961092667685203,
+        "web_false_positive_pixels": 1845,
+        "web_false_negative_pixels": 377
+      }
+    },
+    "geometry": {
+      "min_area_ratio": 0.3931826523735298,
+      "max_area_ratio": 1.3750833569053573,
+      "normal_dot_min": 0.06475146433821186,
+      "normal_flips": 0
+    },
+    "trials": [
+      {
+        "strength": 1.0,
+        "metrics": {
+          "R_palm": {
+            "iou": 0.9267102973257838,
+            "web_false_positive_pixels": 592,
+            "web_false_negative_pixels": 116
+          },
+          "R_dorsal": {
+            "iou": 0.9183902798749868,
+            "web_false_positive_pixels": 361,
+            "web_false_negative_pixels": 382
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.05664524356278684,
+          "max_area_ratio": 2.3796897742711423,
+          "normal_dot_min": -0.9995935549416463,
+          "normal_flips": 5
+        }
+      },
+      {
+        "strength": 0.75,
+        "metrics": {
+          "R_palm": {
+            "iou": 0.9173187208398134,
+            "web_false_positive_pixels": 1262,
+            "web_false_negative_pixels": 116
+          },
+          "R_dorsal": {
+            "iou": 0.9082646546720836,
+            "web_false_positive_pixels": 1041,
+            "web_false_negative_pixels": 378
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.08399508871136226,
+          "max_area_ratio": 2.034884819142243,
+          "normal_dot_min": -0.9944698045386371,
+          "normal_flips": 2
+        }
+      },
+      {
+        "strength": 0.5,
+        "metrics": {
+          "R_palm": {
+            "iou": 0.9096823251098344,
+            "web_false_positive_pixels": 1724,
+            "web_false_negative_pixels": 116
+          },
+          "R_dorsal": {
+            "iou": 0.9010231034522532,
+            "web_false_positive_pixels": 1525,
+            "web_false_negative_pixels": 378
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.22225367852909525,
+          "max_area_ratio": 1.690605099162956,
+          "normal_dot_min": -0.6643342675304461,
+          "normal_flips": 1
+        }
+      },
+      {
+        "strength": 0.25,
+        "metrics": {
+          "R_palm": {
+            "iou": 0.9044563022786271,
+            "web_false_positive_pixels": 2047,
+            "web_false_negative_pixels": 116
+          },
+          "R_dorsal": {
+            "iou": 0.8961092667685203,
+            "web_false_positive_pixels": 1845,
+            "web_false_negative_pixels": 377
+          }
+        },
+        "geometry": {
+          "min_area_ratio": 0.3931826523735298,
+          "max_area_ratio": 1.3750833569053573,
+          "normal_dot_min": 0.06475146433821186,
+          "normal_flips": 0
+        }
+      }
+    ],
+    "open_wrist_edges": 22,
+    "wrist_longitudinal_range_mm_before": 7.4127621208041825,
+    "wrist_longitudinal_range_mm_after": 5.526780872759368,
+    "source_wrist_targets_mm": [
+      [
+        -13.137047690700916,
+        16.506342889970316
+      ],
+      [
+        -13.532316796292756,
+        -15.054055350355858
+      ],
+      [
+        -14.061122761881837,
+        -5.810337152768927
+      ],
+      [
+        -14.061122761881837,
+        6.338549621202466
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -13.26880405923153,
+        16.110480287222938
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -13.929366393351225,
+        9.111368331900772
+      ],
+      [
+        -13.401153924917686,
+        15.054055350355858
+      ],
+      [
+        -12.081216250989382,
+        18.22392365811263
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -14.325228996098607,
+        2.1128498737341554
+      ],
+      [
+        -14.061122761881837,
+        -5.810337152768927
+      ],
+      [
+        -13.797016527665066,
+        -12.280643142502006
+      ],
+      [
+        -11.81651651961707,
+        18.356273523798787
+      ],
+      [
+        -12.871160965017516,
+        -18.22333016095709
+      ],
+      [
+        -13.268210562075986,
+        -16.902798989873244
+      ],
+      [
+        -12.342354999428435,
+        -18.8827055007657
+      ]
+    ],
+    "body_and_digit_rest_and_weights_exact": true,
+    "wrist_cap_added": false
+  }
+}
