@@ -1,0 +1,58 @@
+extends Node3D
+var vp: SubViewport
+var c: Camera3D
+func stage() -> void:
+	vp = SubViewport.new(); vp.size = Vector2i(480, 640); vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.msaa_3d = Viewport.MSAA_4X; vp.own_world_3d = true; add_child(vp)
+	var e := WorldEnvironment.new(); e.environment = Environment.new()
+	e.environment.background_mode = 1; e.environment.background_color = Color8(158,146,142)
+	e.environment.ambient_light_source = 2; e.environment.ambient_light_color = Color(1,0.98,0.98); e.environment.ambient_light_energy = 0.38; e.environment.tonemap_mode = 0
+	var sk := Sky.new(); var pm := ProceduralSkyMaterial.new(); pm.ground_bottom_color = Color(0.25,0.22,0.2); pm.ground_horizon_color = Color(0.5,0.48,0.45); pm.sky_horizon_color = Color(0.85,0.88,0.92); sk.sky_material = pm; e.environment.sky = sk; e.environment.reflected_light_source = 1
+	vp.add_child(e)
+	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-42, 35, 0); s.light_energy = 0.36; s.light_color = Color(1,0.96,0.9); s.shadow_enabled = true; vp.add_child(s)
+	var r := DirectionalLight3D.new(); r.rotation_degrees = Vector3(-20, -140, 0); r.light_energy = 0.10; r.light_color = Color(0.7,0.8,1); vp.add_child(r)
+	var f := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(12,12); f.mesh = p; var m := StandardMaterial3D.new(); m.albedo_color = Color8(140,128,124); m.roughness = 1; f.material_override = m; vp.add_child(f)
+	c = Camera3D.new(); c.fov = 30; vp.add_child(c)
+func shot(n: String, yaw: float, at := Vector3(0,0.92,0), dist := 4.3, up := 0.25) -> void:
+	c.position = at + Vector3(sin(deg_to_rad(yaw)) * dist, up, cos(deg_to_rad(yaw)) * dist); c.look_at(at)
+	await get_tree().process_frame; await get_tree().process_frame
+	vp.get_texture().get_image().save_png(OS.get_environment("TAW") + "/out/%s.png" % n)
+func _ready() -> void:
+	stage()
+	var H = load("res://scripts/human.gd").new()
+	vp.add_child(H)
+	var S = load("res://taw/soldier.gd")
+	if OS.has_environment("CHAR"): S.DIR = "res://taw/%s/" % OS.get_environment("CHAR")
+	S.dress(H)
+	await get_tree().process_frame
+	H.set_process(false)
+	if OS.has_environment("DUO"):   # 왼쪽 원본, 오른쪽 카툰
+		vp.size = Vector2i(900, 640); load("res://taw/toon.gd").all(H)
+		var H2 = load("res://scripts/human.gd").new(); vp.add_child(H2); S.dress(H2); await get_tree().process_frame; H2.set_process(false); load("res://taw/toon.gd").all(H2)
+		H.position.x = -0.85; H2.position.x = 0.85; var fr := 0; var T = load("res://taw/toon.gd").plan({})
+		for seg in OS.get_environment("DUO").split(","):
+			var q := seg.split(":"); H.anim.play(T[q[0]][0], 0.2); H2.anim.play("toon/" + q[0], 0.2); var t := 0.0
+			while t < float(q[1]):
+				for h in [H, H2]: h.anim.advance(1.0 / 30.0); S.big(h)
+				t += 1.0 / 30.0; c.position = Vector3(1.2, 1.25, 5.2); c.look_at(Vector3(0, 0.95, 0)); await get_tree().process_frame
+				vp.get_texture().get_image().save_jpg(OS.get_environment("TAW") + "/vid/%04d.jpg" % fr, 0.93); fr += 1
+		get_tree().quit(); return
+	if OS.has_environment("VID"):
+		vp.size = Vector2i(540, 720)
+		var fr := 0; var tot := 0.0
+		for seg in OS.get_environment("VID").split(","):
+			var q := seg.split(":"); H.anim.play(q[0], 0.22); var t := 0.0
+			while t < float(q[1]):
+				H.anim.advance(1.0 / 24.0); S.big(H); t += 1.0 / 24.0; tot += 1.0 / 24.0
+				var y := deg_to_rad(float(q[2]) + (float(q[3]) - float(q[2])) * t / float(q[1]))
+				c.position = Vector3(sin(y) * 4.5, 1.2, cos(y) * 4.5); c.look_at(Vector3(0, 0.98, 0))
+				await get_tree().process_frame
+				vp.get_texture().get_image().save_jpg(OS.get_environment("TAW") + "/vid/%04d.jpg" % fr, 0.93); fr += 1
+		get_tree().quit(); return
+	for a in OS.get_environment("ANIMS").split(","):
+		var q := a.split(":")
+		H.anim.play(q[0]); H.anim.seek(H.anim.current_animation_length * float(q[1]), true); H.anim.pause(); S.big(H)
+		await get_tree().process_frame
+		if q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
+		elif q[2] == "face": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.63, 0.03), 1.25, 0.03)
+		else: await shot("s_%s" % a.replace(":", "_"), float(q[3]))
+	get_tree().quit()
