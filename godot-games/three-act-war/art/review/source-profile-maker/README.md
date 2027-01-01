@@ -51,8 +51,7 @@ python "$P/source_profile_maker.py" --source godot-games/three-act-war/art/chara
   --meshopt-library /tmp/libmeshoptimizer_v1_3_verified.so
 ```
 
-xatlas 실행 파일은 현재 실제 독립 검증된 Debian c++ 14.2 빌드 SHA(문서/코드에 기록)와 동일한 경우만 사용한다.
-컴파일러 변경으로 바이너리가 다를 때 기존 증거를 재사용하지 않고 HOLD한다.
+기존 독립 검증된 Debian c++ 14.2 xatlas 실행 파일 SHA는 그대로 허용한다. 다른 컴파일 환경에서는 아래의 고정 원본/래퍼 해시 검증 빌더와 실제 로컬 빌드 receipt를 사용한다. 임의 다른 바이너리를 승인하지 않는다.
 meshoptimizer는 실제 upstream_pin 및 빌드 receipt와 실행 바이너리의 해시를 확인한다.
 xatlas가 요청됐는데 실패하면 다음 최적화 단계도 HOLD; 기존 결과를 실패한 새로운 결과처럼 사용하지 않는다.
 두 도구의 사용은 선택 사항이며 신규 승인 관문이 아니다.
@@ -67,3 +66,39 @@ xatlas가 요청됐는데 실패하면 다음 최적화 단계도 HOLD; 기존 �
 - 독립 upstream 검토 예시는 실제 helmet static UV와 shield 17-bone 5 clip 모델의 실제 보존 검증이지만, 이 maker의 crown은 전신 캐릭터가 아니다. 상용 외형 및 motion 승인 아님.
 
 원본 리뷰 산출물, 이전 승인/보류 상태, 게임, 워크플로, 배포, APK 모두 변경 없음. 바이너리/결과 GLB를 이 저장소에 중복 저장하지 않았다.
+
+## 3차 고도화: 동시 제작 안전성 및 이동 가능한 xatlas 빌드
+
+각 결과 폴더는 한 `asset_id + component + source_sha256`에 영구 귀속된다.
+같은 원화에서 다른 부품을 동시에 만들 경우 **각 부품별 별도 출력 폴더**를 준다.
+같은 부품의 프로파일 개정은 허용하되 동일 결과 캐시로 가장하지 않는다.
+한 폴더에 두 작업을 동시에 실행하면 Linux CPU 로컬 파일 잠금으로 하나만 쓰고 나머지는 BUSY_OUTPUT (exit 75)을 돌려준다. 전역 직렬화 없음; 서로 다른 폴더 작업은 독립 병렬 처리 가능.
+원본 또는 다른 부품의 출력은 덮어쓰지 않는다. 기존 정확한 manifest를 가진 예전 작업 폴더는 동일 identity일 때만 binding.json을 만든다.
+출력 stage 파일 해시 및 identity가 모두 맞는 경우에만 skip, JSON manifest는 fsync 후 동일 파일시스템에서 atomic rename한다. 재시작 후 불완전 파일은 cache hit가 아니다. 기존 GPU/게임 등록 정책에는 영향 없음.
+
+다른 컴파일 경로의 xatlas 선택 실행:
+```sh
+X=tools/review/three-act-war/xatlas-stage
+M=godot-games/three-act-war/tools/meshoptimizer_review
+P=godot-games/three-act-war/art/review/source-profile-maker
+python "$P/verified_xatlas_build.py" --source-root "$X" --output /tmp/xatlas_verified_stage
+python "$M/build_meshoptimizer.py" --output /tmp/libmeshoptimizer_v1_3_verified.so
+python "$P/source_profile_maker.py" --source godot-games/three-act-war/art/characters/bones.png \
+ --profile "$P/bones_crown.profile.json" --out /tmp/triwar-bones-crown-parallel-review \
+ --xatlas-bin /tmp/xatlas_verified_stage --xatlas-source-root "$X" \
+ --xatlas-build-receipt /tmp/xatlas_verified_stage.build.json \
+ --meshopt-script "$M/optimize_skinned_glb.py" --meshopt-library /tmp/libmeshoptimizer_v1_3_verified.so
+```
+
+빌더의 5개 원본/래퍼 SHA256, 라이선스, 실제 바이너리 SHA, 빌더 자체 SHA 및 실행 컴파일러 기록을 다시 확인한다. 이 receipt는 로컬 빌드 증거이지 외부 서명 증명이나 제품 품질 승인이 아니다.
+기존 정확 실행 바이너리 SHA d1fdcd4a… 대신 동일 고정 소스로 실제 별도 빌드한 바이너리 SHA 6d11e0cc…를 검증하고 전체 생산 명령을 실행했다.
+
+### 실제 실행 결과 (2027-01-01)
+
+- 같은 새 폴더 동시 CLI 2개: 종료코드 [0,75], 승자 14 BUILT, 나머지 BUSY_OUTPUT.
+- 같은 profile 재실행 14 CACHE_HIT, binding.json 포함 22개 결과 파일 SHA 동일.
+- 동일 원화 SHA + 다른 부품 identity: exit 2 OUTPUT_IDENTITY_CONFLICT, 모든 결과 파일의 SHA 그대로.
+- 의도적으로 잘린 pc.geometry.json 복구: 정확히 해당 1단계 BUILT, 나머지 13 CACHE_HIT, 전체 출력 22개 파일의 SHA 원래대로. 같은 컴포넌트의 변경된 프로파일 개정은 별도 실제 실행으로 성공 확인.
+- 실제 새 portable xatlas 빌드와 기존 pinned meshopt 조합의 PC/mobile xatlas/optimized GLB 4종 Godot4.3 실제 import 성공, 기존 triangle/skin/albedo 증거 동일.
+- `parallel-manifest.json`과 `evidence/parallel-safety-receipt.json`, build receipt가 최신 실제 코드 증거. 이전 `manifest.json`, `combined-manifest.json`은 해당 과거 커밋의 실행 기록.
+- 전신 품질, 애니메이션, 등록 및 APK 모두 HOLD. 새 필수 테스트/CI/중앙정책/스케줄러 없음.

@@ -6,7 +6,8 @@ for unsupported body/armor geometry. Output is a source-derived component,
 not a complete character or a production-ready rig.
 """
 import argparse, hashlib, io, json, math, pathlib, struct
-import subprocess, sys, tempfile
+import subprocess, sys, tempfile, os, fcntl
+from contextlib import contextmanager
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator
@@ -18,7 +19,46 @@ def key(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 def dump(p,obj):
-    p.write_text(json.dumps(obj,sort_keys=True,separators=(',',':'))+'\n',encoding='utf-8')
+    # Atomic same-filesystem publication. Previous manifest survives an
+    # interrupted write; incomplete stage files cannot match its hashes.
+    fd,tmp=tempfile.mkstemp(prefix='.maker-tmp-',dir=p.parent)
+    try:
+        with os.fdopen(fd,'w',encoding='utf-8') as f:
+            f.write(json.dumps(obj,sort_keys=True,separators=(',',':'))+'\n')
+            f.flush();os.fsync(f.fileno())
+        os.replace(tmp,p)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+
+class BusyOutput(RuntimeError):pass
+
+@contextmanager
+def exclusive_output(out):
+    out.mkdir(parents=True,exist_ok=True)
+    # Persistent inode; never unlink while another worker may hold it.
+    fd=os.open(out/'.maker.lock',os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+    try:
+        try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:raise BusyOutput('BUSY_OUTPUT: another maker owns this output directory')
+        yield
+    finally:
+        os.close(fd)
+
+def bind_output(out,identity,prior):
+    binding=out/'binding.json'
+    if binding.is_symlink() or (out/'manifest.json').is_symlink():raise ValueError('symlink identity files not supported')
+    if binding.exists():
+        if json.loads(binding.read_text())!=identity:raise ValueError('OUTPUT_IDENTITY_CONFLICT: choose separate asset/component/source output')
+    else:
+        if prior:
+            # Backward-compatible migration of exact prior manifests only.
+            if any(prior.get(k)!=identity[k] for k in ('asset_id','component','source_sha256')):
+                raise ValueError('OUTPUT_IDENTITY_CONFLICT: previous manifest belongs to another component/source')
+        elif any(p.name!='.maker.lock' for p in out.iterdir()):
+            raise ValueError('OUTPUT_IDENTITY_MISSING: unowned nonempty directory; choose clean output')
+        dump(binding,identity)
+    if prior and any(prior.get(k)!=identity[k] for k in ('asset_id','component','source_sha256')):
+        raise ValueError('OUTPUT_MANIFEST_CONFLICT: identity does not match manifest')
 
 def mask(size, poly):
     im=Image.new('1',size); ImageDraw.Draw(im).polygon([tuple(p) for p in poly],fill=1)
@@ -153,6 +193,10 @@ def glb(geo, texture, profile):
     return struct.pack('<4sII',b'glTF',2,12+8+len(js)+8+len(b))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(b),b'BIN\0')+b
 
 def execute(source,profile_path,out,meshopt=None,xatlas=None):
+    with exclusive_output(out):
+        return execute_locked(source,profile_path,out,meshopt,xatlas)
+
+def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
     if p['adapter']!='three_view_profile_closed_shell':raise ValueError('unsupported component adapter; no fallback')
@@ -167,7 +211,7 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
     out.mkdir(parents=True,exist_ok=True)
     manifest_path=out/'manifest.json'
     prior=json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    if prior and prior.get('source_sha256')!=source_sha:raise ValueError('output directory belongs to different original')
+    bind_output(out,{'schema':1,'asset_id':p['asset_id'],'component':p['component'],'source_sha256':source_sha},prior)
     result={'schema':1,'source_sha256':source_sha,'profile_sha256':sha(profile_path),'adapter_sha256':sha(__file__),
        'asset_id':p['asset_id'],'component':p['component'],'stages':{},'visual_approval':False,'game_registration':False,
        'hold_reasons':['component only; complete character/animation not produced','opposite/hidden surfaces not measured',
@@ -177,6 +221,7 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
         identifier=key({'adapter':result['adapter_sha256'],'profile':result['profile_sha256'],'inputs':inputs,'name':name})
         old=prior.get('stages',{}).get(name,{})
         files=[out/a for a in paths]
+        if any(f.is_symlink() for f in files):raise ValueError('symlink stage outputs not supported')
         if old.get('cache_key')==identifier and all(f.is_file() and sha(f)==old.get('files',{}).get(f.name) for f in files):
             result['stages'][name]=old;notices.append(name+': CACHE_HIT');return
         func()
@@ -194,14 +239,15 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
         result['stages'][lod+'/rig_export']['motion_clips']=0
     if xatlas is not None:
         import upstream_atlas
-        tool_id={'upstream_commit':upstream_atlas.UPSTREAM,'license':'MIT','tool_sha256':sha(xatlas),'adapter_sha256':sha(upstream_atlas.__file__)}
+        xatlas_bin,xatlas_root,xatlas_receipt=xatlas
+        tool_id={**upstream_atlas.tool_identity(xatlas_bin,xatlas_root,xatlas_receipt),'adapter_sha256':sha(upstream_atlas.__file__)}
         for lod in p['lod']:
             g=out/(lod+'.geometry.json')
             xg=out/(lod+'.xatlas.geometry.json');packed=out/(lod+'.xatlas.packed.bin')
             tex=out/(lod+'.xatlas.basecolor.png');receipt=out/(lod+'.xatlas.material.json')
             model=out/(lod+'.xatlas.glb')
             def unwrap():
-                result_geometry,chart_image=upstream_atlas.unwrap(json.loads(g.read_text()),xatlas,out)
+                result_geometry,chart_image=upstream_atlas.unwrap(json.loads(g.read_text()),xatlas_bin,out,tool_id['tool_sha256'])
                 dump(xg,result_geometry);packed.write_bytes(chart_image.astype('<u4').tobytes())
             def bake():
                 result_geometry=json.loads(xg.read_text());a=result_geometry['atlas']
@@ -261,9 +307,17 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--source',type=pathlib.Path,required=True);a.add_argument('--profile',type=pathlib.Path,required=True);a.add_argument('--out',type=pathlib.Path,required=True)
     a.add_argument('--xatlas-bin',type=pathlib.Path)
+    a.add_argument('--xatlas-source-root',type=pathlib.Path)
+    a.add_argument('--xatlas-build-receipt',type=pathlib.Path)
     a.add_argument('--meshopt-script',type=pathlib.Path)
     a.add_argument('--meshopt-library',type=pathlib.Path)
     args=a.parse_args()
     if bool(args.meshopt_script)!=bool(args.meshopt_library):a.error('supply both meshopt script and library')
     tool=(args.meshopt_script.resolve(),args.meshopt_library.resolve()) if args.meshopt_script else None
-    execute(args.source,args.profile,args.out,tool,args.xatlas_bin.resolve() if args.xatlas_bin else None)
+    if bool(args.xatlas_source_root)!=bool(args.xatlas_build_receipt) or (args.xatlas_source_root and not args.xatlas_bin):
+        a.error('xatlas source root and receipt require explicit xatlas executable')
+    xa=(args.xatlas_bin.resolve(),args.xatlas_source_root.resolve() if args.xatlas_source_root else None,
+        args.xatlas_build_receipt.resolve() if args.xatlas_build_receipt else None) if args.xatlas_bin else None
+    try:execute(args.source,args.profile,args.out,tool,xa)
+    except BusyOutput as exc:print(str(exc),file=sys.stderr);sys.exit(75)
+    except ValueError as exc:print(str(exc),file=sys.stderr);sys.exit(2)

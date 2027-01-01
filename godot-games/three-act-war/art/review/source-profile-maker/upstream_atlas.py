@@ -17,8 +17,18 @@ def normals(g):
     n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-10)
     return n
 
-def unwrap(g,tool,work):
-    if hashfile(tool)!=VERIFIED_TOOL_SHA256:raise ValueError('xatlas executable not the exact independently verified build')
+def tool_identity(tool,source_root=None,receipt=None):
+    actual=hashfile(tool)
+    if bool(source_root)!=bool(receipt):raise ValueError('xatlas source root and build receipt must be supplied together')
+    if receipt is not None:
+        import verified_xatlas_build
+        proof=verified_xatlas_build.verify(tool,source_root,receipt)
+        return {'upstream_commit':UPSTREAM,'license':'MIT','tool_sha256':actual,'verified_local_build':proof}
+    if actual!=VERIFIED_TOOL_SHA256:raise ValueError('xatlas executable not the exact independently verified build; use verified_xatlas_build.py')
+    return {'upstream_commit':UPSTREAM,'license':'MIT','tool_sha256':actual,'verified_build':'original exact review executable'}
+
+def unwrap(g,tool,work,expected_sha):
+    if hashfile(tool)!=expected_sha:raise ValueError('xatlas executable changed after receipt validation')
     v=np.asarray(g['vertices'],dtype='<f4')
     n=np.ascontiguousarray(normals(g),dtype='<f4')
     f=np.asarray(g['triangles'],dtype='<u4')
