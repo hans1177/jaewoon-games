@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_REVIEW",
+  "provider": "ChatGPT built-in image generation",
+  "authenticated_model_receipt": false,
+  "notes": "Adult female archer and priest body turnarounds based on their existing exact face inputs. Separate fictional prop references are not included. Front, right side and rear, actual model and appearance matching remain to be verified. No game activation or card replacement.",
+  "images": [
+    {
+      "file": "archer.png",
+      "sha256": "ade3c1ae77cc41e0e166f503f5c10091697006cbb36eed24a852a4c9a621de57",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "95b61563e3b893bf3a54b00866a0bfef0403f1ad",
+      "face_source": "archer_face.png"
+    },
+    {
+      "file": "priest.png",
+      "sha256": "8e7581871a614450491c40a83618dfacf1e5414fe0be521e47717ef6b3590650",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "git_blob": "81db8679dbff3e1af3e8b9789f74885083b58636",
+      "face_source": "priest_face.png"
+    }
+  ]
+}
