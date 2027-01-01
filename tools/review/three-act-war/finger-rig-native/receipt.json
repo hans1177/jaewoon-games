@@ -1,0 +1,183 @@
+{
+  "status": "TECHNICAL_SCAFFOLD_ONLY",
+  "source_glb_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "output_sha256": "2fe26ab324f2b39f9033ae5241b48d2b5d5e15d4072ab9b4982c6a18e01a2753",
+  "source_blend_profile_sha256": "1331ed87a0c492e4fbbd55a37469121061c06c7b838f7dffeacbf44630576094",
+  "original_nodes_transforms_and_skin0_exact": true,
+  "original_body_mesh_accessors_and_animations_exact": true,
+  "original_bin_prefix_exact": true,
+  "body_joints": 17,
+  "new_finger_joints": 32,
+  "neutral_skin_joints": 49,
+  "new_rest_matrix_max_delta": 4.6700203356481174e-07,
+  "curl_channels": 30,
+  "independent_index_channels": 3,
+  "native_pending": false,
+  "game_registration": false,
+  "visual_approval": false,
+  "native_actual": {
+    "30": {
+      "actual_native_meshes": 33,
+      "body_rest_delta": 0,
+      "independent_body_delta": 0,
+      "independent_index_LBS_delta_m": {
+        "L": 0.0380219183862209,
+        "R": 0
+      },
+      "joints": 49,
+      "native_raster": false,
+      "new_animation_count": 7,
+      "old_body_joints": 17,
+      "old_body_pose_delta": 0,
+      "old_clips": {
+        "attack": {
+          "duration": 1.125,
+          "pose_delta": 0,
+          "tracks": 7
+        },
+        "death": {
+          "duration": 1.625,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "hit": {
+          "duration": 0.875,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "idle": {
+          "duration": 1.95833337306976,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "walk": {
+          "duration": 1.29166662693024,
+          "pose_delta": 0,
+          "tracks": 8
+        }
+      },
+      "original_pose_samples": 425,
+      "skeletons": 1,
+      "raw_receipt_sha256": "10a90e600234727a5466816ee67628d6c69e371b57d8661168b032a11cdfab46",
+      "bone_pose_CPU_LBS_vs_Blender_mm": {
+        "L": {
+          "neutral_nearest_max_mm": 0.03311667825882834,
+          "one_to_one": true,
+          "index_order_exact": true,
+          "lbs": {
+            "max_mm": 1.1146298400126027,
+            "rms_mm": 0.46144405260630095,
+            "p95_mm": 0.945976784823294
+          },
+          "dqs": {
+            "max_mm": 1.1155055889555814,
+            "rms_mm": 0.47668792844495383,
+            "p95_mm": 0.9467470760053691
+          }
+        },
+        "R": {
+          "neutral_nearest_max_mm": 0.03324853298649858,
+          "one_to_one": true,
+          "index_order_exact": true,
+          "lbs": {
+            "max_mm": 1.1146462084235562,
+            "rms_mm": 0.46144169142750113,
+            "p95_mm": 0.945949683463069
+          },
+          "dqs": {
+            "max_mm": 1.1154057680797604,
+            "rms_mm": 0.47669118727095766,
+            "p95_mm": 0.9466826498442975
+          }
+        }
+      },
+      "native_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nSKELETON_COUNTS 1 1 ANIM_COUNT 1 1\nNEW_SKEL Skeleton3D bones=49\nCLIPS [\"attack\", \"death\", \"finger_curl_review\", \"finger_index_left_review\", \"hit\", \"idle\", \"walk\"]\nNEUTRAL_MESHES [\"L\", \"R\"]\nORIGINAL_PROOF rest=0 pose=0 samples=425 independent={ \"L\": 0.03802191838622, \"R\": 0 } body=0\nERROR: Parameter \"m\" is null.\n   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)\n"
+    },
+    "24": {
+      "actual_native_meshes": 33,
+      "body_rest_delta": 0,
+      "independent_body_delta": 0,
+      "independent_index_LBS_delta_m": {
+        "L": 0.0388467162847519,
+        "R": 0
+      },
+      "joints": 49,
+      "native_raster": false,
+      "new_animation_count": 7,
+      "old_body_joints": 17,
+      "old_body_pose_delta": 0,
+      "old_clips": {
+        "attack": {
+          "duration": 1.125,
+          "pose_delta": 0,
+          "tracks": 7
+        },
+        "death": {
+          "duration": 1.625,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "hit": {
+          "duration": 0.875,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "idle": {
+          "duration": 1.95833337306976,
+          "pose_delta": 0,
+          "tracks": 6
+        },
+        "walk": {
+          "duration": 1.29166662693024,
+          "pose_delta": 0,
+          "tracks": 8
+        }
+      },
+      "original_pose_samples": 425,
+      "skeletons": 1,
+      "raw_receipt_sha256": "be5d6dc7134f66c095c39795e527f3c5fa4858b6ceb2678c60d2d3591efa101c",
+      "bone_pose_CPU_LBS_vs_Blender_mm": {
+        "L": {
+          "neutral_nearest_max_mm": 0.03311667825882834,
+          "one_to_one": true,
+          "index_order_exact": true,
+          "lbs": {
+            "max_mm": 0.03326519317648283,
+            "rms_mm": 0.014981304870039642,
+            "p95_mm": 0.016736321581401994
+          },
+          "dqs": {
+            "max_mm": 0.5259564766466805,
+            "rms_mm": 0.11715871388557887,
+            "p95_mm": 0.2478718825076906
+          }
+        },
+        "R": {
+          "neutral_nearest_max_mm": 0.03324853298649858,
+          "one_to_one": true,
+          "index_order_exact": true,
+          "lbs": {
+            "max_mm": 0.03321356884676614,
+            "rms_mm": 0.014999282659957905,
+            "p95_mm": 0.016651194197462995
+          },
+          "dqs": {
+            "max_mm": 0.5259691919418248,
+            "rms_mm": 0.11716346967334419,
+            "p95_mm": 0.24791950699405915
+          }
+        }
+      },
+      "native_log": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nSKELETON_COUNTS 1 1 ANIM_COUNT 1 1\nNEW_SKEL Skeleton3D bones=49\nCLIPS [\"attack\", \"death\", \"finger_curl_review\", \"finger_index_left_review\", \"hit\", \"idle\", \"walk\"]\nNEUTRAL_MESHES [\"L\", \"R\"]\nORIGINAL_PROOF rest=0 pose=0 samples=425 independent={ \"L\": 0.03884671628475, \"R\": 0 } body=0\nERROR: Parameter \"m\" is null.\n   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)\n"
+    }
+  },
+  "conclusion": "Exact body preservation and actual independent native finger motion. 24fps authored sample matches Blender LBS within 0.034mm max; actual DQS difference remains approx 0.526mm max. Native CPU recomputed LBS from imported Skin/bone transforms, not raster/device or DQS shader. No claim visual or full grip approval. Dummy headless shutdown error noted.",
+  "source_tools": {
+    "extract_blender.py": "221365b2d02f97ee55e83e37df66d8234413cec0eac9966b06b6e2cd7b7a81c1",
+    "export_native.py": "c51a09c1c430c8f5ed94ef61d28a9949686475a8955d5d8ee8e2b0d14d9029a5",
+    "native/check.gd": "27f68e95cadf92c4edc9f9611595f8988ff0d94a34bc9385f195f55a4d95c357",
+    "native/check24.gd": "e5b1db3fb0742bc64009db2939992a989ba96f6d1f361415d7384e22e2f716e1",
+    "native/project.godot": "c315fd35c427226c3b9939a7582850da5e66addf32a1975aa209a55391751664"
+  },
+  "exact_glb_bytes": 2829972
+}
