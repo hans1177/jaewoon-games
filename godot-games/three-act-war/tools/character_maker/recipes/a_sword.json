@@ -1,0 +1,66 @@
+{
+ "id": "a_sword",
+ "name": "검병(자동)",
+ "art": {
+  "body": "sword_body.png",
+  "face_sheet": "sword_head.png",
+  "front_box": [
+   75,
+   18,
+   534,
+   931
+  ]
+ },
+ "frame": 0.998,
+ "body": {
+  "strong": 0.45,
+  "heavy": 0.0
+ },
+ "sleeve": 0.35,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {
+   "steel": true
+  },
+  "pauldron": {
+   "size": 0.71,
+   "single": true
+  },
+  "emblem": {
+   "z": 1.353,
+   "size": 0.62
+  },
+  "collar": {
+   "mat": "blue",
+   "rim": 0.0065
+  },
+  "skirt": {
+   "end": 0.84
+  },
+  "cuff": {},
+  "greave": {
+   "size": 0.72
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "weapon": {
+   "kind": "art",
+   "art": "sword_prop.png",
+   "length": 1.02,
+   "grip": 0.8
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   113,
+   63,
+   36
+  ]
+ }
+}
