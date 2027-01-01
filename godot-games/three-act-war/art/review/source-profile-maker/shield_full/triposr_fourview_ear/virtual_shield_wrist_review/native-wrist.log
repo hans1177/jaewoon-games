@@ -1,0 +1,11 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+NATIVE_SKELETONS 1 ANIM_PLAYERS 1
+ANIMATION_COUNT 143 BONE_COUNT 51
+BONE_IDS 6 7 24 25
+NATIVE_REVIEW_CLIP mare_walk_shield_both_grip_review tracks=49 duration=1.08332896232605 plate_origin_total_motion=0.30820626020432 found={ "forearm.L": true, "hand.L": true, "ReviewShieldPlateAttach": true }
+NATIVE_REVIEW_CLIP mare_run_shield_both_grip_review tracks=49 duration=0.74999701976776 plate_origin_total_motion=0.6509847715497 found={ "forearm.L": true, "hand.L": true, "ReviewShieldPlateAttach": true }
+NATIVE_REVIEW_CLIP mare_shield_2_both_grip_review tracks=49 duration=1.5 plate_origin_total_motion=1.63463333249092 found={ "forearm.L": true, "hand.L": true, "ReviewShieldPlateAttach": true }
+WRIST_NATIVE_FAILURES=0
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)

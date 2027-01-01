@@ -1,0 +1,70 @@
+{
+  "status": "HOLD_VIRTUAL_LEFT_WRIST_AND_SHIELD_VISUAL_REVIEW",
+  "base_sha256": "290d1325dd3c0ac2d16d8ca19e15d7d436d5de0f3897e8f1ebdf7831dbc37519",
+  "edited_review_clips": [
+    "mare_walk_shield_both_grip_review",
+    "mare_run_shield_both_grip_review"
+  ],
+  "reports": [
+    {
+      "name": "mare_walk_shield_both_grip_review",
+      "status": "REVIEW_POSE_ONLY",
+      "frames": 33,
+      "forearm_roll_abs_max_deg": 65.0,
+      "wrist_delta_max_deg": 8.393552281158199,
+      "plate_front_dot_min": 0.8355828964573928,
+      "plate_outward_radial_dot_min": 0.9132473018028364,
+      "plate_top_y_min": 0.9659258262890683,
+      "palm_normal_dot_min": 0.8437726679568935,
+      "plate_frame_rotation_max_deg": 4.479176974017342,
+      "wrist_position_delta_max_m": 1.3877787807814457e-16,
+      "forearm_direction_delta_max": 6.4796043696850615e-16,
+      "grip_tangent_abs_max": 5.717648576819556e-15,
+      "diag": {
+        "min_candidates_per_frame": 85
+      }
+    },
+    {
+      "name": "mare_run_shield_both_grip_review",
+      "status": "REVIEW_POSE_ONLY",
+      "frames": 23,
+      "forearm_roll_abs_max_deg": 60.0,
+      "wrist_delta_max_deg": 11.202821930416388,
+      "plate_front_dot_min": 0.8429231566615876,
+      "plate_outward_radial_dot_min": 0.8741690977859783,
+      "plate_top_y_min": 0.9659258262890683,
+      "palm_normal_dot_min": 0.7733689081064701,
+      "plate_frame_rotation_max_deg": 2.8792234339238023,
+      "wrist_position_delta_max_m": 1.3877787807814457e-16,
+      "forearm_direction_delta_max": 5.558049685633556e-16,
+      "grip_tangent_abs_max": 4.08006961549745e-15,
+      "diag": {
+        "min_candidates_per_frame": 85
+      }
+    },
+    {
+      "name": "mare_shield_2_both_grip_review",
+      "status": "HOLD_NO_FEASIBLE_LEFT_WRIST_POSE",
+      "diagnostic": {
+        "failed_frame": 26,
+        "diagnostic": {
+          "min_delta": 0.021669190153002806,
+          "max_front": 0.9999726572971895,
+          "max_palm_normal_dot": 0.9999999968463953,
+          "num_feasible": 0
+        }
+      }
+    }
+  ],
+  "original_139_animations_exact": true,
+  "root_right_legs_digit_curves_exact": true,
+  "edited_track_targets": [
+    3,
+    2,
+    87
+  ],
+  "geometry_and_bind_exact": true,
+  "visual_approval": false,
+  "game_registration": false,
+  "output_sha256": "65e635f63b21155f888ec209433269b4d0e6a56a446cf9cd8e7af356877639b5"
+}
