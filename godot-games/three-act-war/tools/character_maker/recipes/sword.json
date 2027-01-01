@@ -1,0 +1,68 @@
+{
+ "id": "sword",
+ "name": "검병 시험(부품 바꾸기)",
+ "art": {
+  "body": "shield.png",
+  "face": "shield_face_neutral_reference.png",
+  "front_box": [
+   110,
+   10,
+   560,
+   640
+  ]
+ },
+ "frame": 1.12,
+ "landmarks": "auto",
+ "parts": {
+  "tabard_front": {},
+  "tabard": {},
+  "pauldron": {
+   "size": 0.84
+  },
+  "vambrace": {},
+  "greave": {},
+  "hair": {
+   "locks": true
+  },
+  "sword": {}
+ },
+ "arms": "cutlass",
+ "palette": {
+  "cloth": [
+   126,
+   40,
+   38
+  ],
+  "steel_ramp": [
+   [
+    52,
+    50,
+    58
+   ],
+   [
+    78,
+    76,
+    88
+   ],
+   [
+    110,
+    108,
+    124
+   ],
+   [
+    146,
+    144,
+    160
+   ],
+   [
+    190,
+    188,
+    204
+   ]
+  ]
+ },
+ "motion": {
+  "family": "blade",
+  "strength": 1.0
+ }
+}
