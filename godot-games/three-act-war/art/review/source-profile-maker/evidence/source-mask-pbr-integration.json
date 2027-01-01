@@ -1,0 +1,185 @@
+{
+  "pc": {
+    "geometry_skin_and_baseColor_identity": true,
+    "unsupported_normal_flat_pixels": 465817,
+    "triangles": 1536,
+    "size_bytes": [
+      444972,
+      1044160
+    ],
+    "receipt": {
+      "baseColor_unchanged_sha256": "c0b7f20fce912b5e73372fbc3d361ad43d0ae6ab227aa91953c5fbf1c7ccbe69",
+      "classes_sha256": "c9a1b9913c9f21def39983c36e728189907834ddc754d9640bf87fdb8dc1a5fb",
+      "game_registration": false,
+      "input_glb_sha256": "30c3b8a340011457b4a76d4807b929a983299a6646fe6c262605f825a31eae91",
+      "layout_sha256": "c87ef13402e0713dea1c8b17ed448f9242f3f0ae772213cad468e7774ac0664d",
+      "material_adapter_sha256": "9ff9fea66ed00c97cfa5f2a15679f0b050a19c6933745c6c5e65aa09e9454ff1",
+      "material_class_estimates": {
+        "0": {
+          "class": "steel",
+          "metalness_estimate": 0.82,
+          "occupied_texels": 571074,
+          "pigment_relief_estimate_strength": 0.22,
+          "roughness_estimate": 0.49,
+          "source_supported_occupied_texels": 510071
+        }
+      },
+      "metallic_roughness_sha256": "684a7cc0bd33cde4a41c08630a6c5cbaa7c571c650e57d48309767e580037d1c",
+      "normal_claim": "estimated_not_measured",
+      "normal_nonflat_visible_texels": 447969,
+      "normal_sha256": "db28aac7b3e9c525bce93cec87aabc5e3cdac37b59c94f4e6b7ba77ec61c419a",
+      "normal_source": "estimated tangent-space low-amplitude relief from source-supported pigment high-pass only; not measured",
+      "occupied_texels": 571074,
+      "original_binary_prefix_byte_identical": true,
+      "output_glb_sha256": "db7645681835524a7ddca3c947999f379e7bae7b219046adaa3e23ec2914687b",
+      "roughness_metalness_source": "declared material class estimates; not physically measured from source image",
+      "same_chart_gradients_only": true,
+      "source_supported_texels": 510071,
+      "status": "COMPONENT_EVIDENCE_ONLY",
+      "unsupported_normal_flat": true,
+      "visual_approval": false
+    }
+  },
+  "mobile": {
+    "geometry_skin_and_baseColor_identity": true,
+    "unsupported_normal_flat_pixels": 434901,
+    "triangles": 640,
+    "size_bytes": [
+      394824,
+      993532
+    ],
+    "receipt": {
+      "baseColor_unchanged_sha256": "7887f85ad3d2270a1208eda67e706c1b0f2a1a4682f2d681d08b170872411e88",
+      "classes_sha256": "c9a1b9913c9f21def39983c36e728189907834ddc754d9640bf87fdb8dc1a5fb",
+      "game_registration": false,
+      "input_glb_sha256": "f4475bd7ff980dc4e7aa10587974dd4d4ade97135a874c90f738f55dad5db751",
+      "layout_sha256": "d94a74e30ba97790ece91a37d578b85bb45a6acd51cc5901713f5e3e2881474f",
+      "material_adapter_sha256": "9ff9fea66ed00c97cfa5f2a15679f0b050a19c6933745c6c5e65aa09e9454ff1",
+      "material_class_estimates": {
+        "0": {
+          "class": "steel",
+          "metalness_estimate": 0.82,
+          "occupied_texels": 565386,
+          "pigment_relief_estimate_strength": 0.22,
+          "roughness_estimate": 0.49,
+          "source_supported_occupied_texels": 539723
+        }
+      },
+      "metallic_roughness_sha256": "7f52eef386c30b88c7955bd20fa234f3d1b224392860023af2adcc6038de77c0",
+      "normal_claim": "estimated_not_measured",
+      "normal_nonflat_visible_texels": 477056,
+      "normal_sha256": "6af1837cd46515985f7981538a1b63d36dfc2ffda23ae2b5ab0a94fb6de40cd0",
+      "normal_source": "estimated tangent-space low-amplitude relief from source-supported pigment high-pass only; not measured",
+      "occupied_texels": 565386,
+      "original_binary_prefix_byte_identical": true,
+      "output_glb_sha256": "e63d42eb1ee8cd2055a8ebf63fd8e0630c6ecd7be404a58eec5f12696f704adc",
+      "roughness_metalness_source": "declared material class estimates; not physically measured from source image",
+      "same_chart_gradients_only": true,
+      "source_supported_texels": 539723,
+      "status": "COMPONENT_EVIDENCE_ONLY",
+      "unsupported_normal_flat": true,
+      "visual_approval": false
+    }
+  },
+  "cache": {
+    "actual_built": 16,
+    "actual_hit": 16,
+    "matching_files_excluding_lock": 28,
+    "identical": true
+  },
+  "native_godot4_3": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nMAPS <isolated-workspace>/proof/pc.pbr.glb base=(972, 1004) normal=(972, 1004) MR=(972, 1004) same MR=true\nIMPORT <isolated-workspace>/proof/pc.pbr.glb meshes=1 joints=1 tris=1536 maps_ok=true\nMAPS <isolated-workspace>/proof/mobile.pbr.glb base=(1064, 916) normal=(1064, 916) MR=(1064, 916) same MR=true\nIMPORT <isolated-workspace>/proof/mobile.pbr.glb meshes=1 joints=1 tris=640 maps_ok=true\n",
+  "source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "implementation_hashes": {
+    "godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py": "e57b588c4e2516736921b616425d81a6e481224eb408b733c4ca31242658655b",
+    "godot-games/three-act-war/art/review/source-profile-maker/upstream_atlas.py": "45aeed9acea5b1a2f32c90b0f2c7d664f48bc44f8268f4580533f744c618c0b4",
+    "tools/review/three-act-war/pbr-stage/material_atlas.py": "9ff9fea66ed00c97cfa5f2a15679f0b050a19c6933745c6c5e65aa09e9454ff1"
+  },
+  "build_receipt": {
+    "binary_sha256": "e958738386f8f9f1066dc9b14fb33a43358c7b3641542ae6e420fabf259459ab",
+    "builder_sha256": "267a818e64c21e22de9ee9ad4a8d2b9b7e6e77fa202b6b1e4cbecf034b7c511c",
+    "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+    "license": "MIT",
+    "source_sha256": {
+      "vendor/xatlas/LICENSE": "2c16d5b1c2808277fe975b4f70f0fd9afc9b3bcf04e6c676665a82cb2d5579e3",
+      "vendor/xatlas/xatlas.cpp": "0ed0283aad005c94738cb0cc4612dba264379d29dea5b3c9b242f2d4752d5df4",
+      "vendor/xatlas/xatlas.h": "e7675335ad8ab1c1cc9060ad153cf6b8ba2ee914282044eb5f02c49590218fbd",
+      "vendor/xatlas/xatlas_c.h": "3aef0438ca395a7c4c215de9fe40460a4530d19654bd21a3f849c76775fbc972",
+      "xatlas_stage.cpp": "e32f05b63395e9c581a5dd1d4d83504720841d4ba2cc8d3d5e2606ac09c0bb0b"
+    },
+    "upstream_commit": "f700c7790aaa030e794b52ba7791a05c085faf0c"
+  },
+  "status": "REVIEW_ONLY_NO_ACTIVATION",
+  "optional_meshopt": {
+    "pc": {
+      "status": "REVIEW_ONLY_NO_REGISTRATION",
+      "library_version": "1.3",
+      "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+      "adapter_sha256": "9dc6c24fd3a6860d2dc27bf96a7e9270ef624264e6b9e73af9b910ec9582ea63",
+      "library_sha256": "0e28d7e1ec7f644a754d9aa6fb34c07e53b051d1bbeb1aa2a023427ea8cbfc68",
+      "source_pin_manifest_sha256": "b44899af3f66b6947c8a437fd7368a20c201c7e393100a5b99431020fd806dd1",
+      "license": "MIT",
+      "input_sha256": "db7645681835524a7ddca3c947999f379e7bae7b219046adaa3e23ec2914687b",
+      "output_sha256": "029979cfb3e1bce0fec3459104dd1222ff01faefe2746efa75af10f6536cdc9c",
+      "before": {
+        "bytes": 1044160,
+        "mesh_primitives": 1,
+        "vertices": 941,
+        "triangles": 1536,
+        "lru16_misses": 1744,
+        "lru32_misses": 1744
+      },
+      "after": {
+        "bytes": 1033556,
+        "mesh_primitives": 1,
+        "vertices": 915,
+        "triangles": 1536,
+        "lru16_misses": 1048,
+        "lru32_misses": 999
+      },
+      "equivalence": {
+        "oriented_triangle_full_attribute_bytes": "EXACT",
+        "animation_and_skin_accessor_bytes": "EXACT",
+        "embedded_images": "EXACT",
+        "node_names_and_joint_order": "EXACT"
+      },
+      "note": "Software LRU proxy only; not measured mobile GPU/FPS or visual approval."
+    },
+    "mobile": {
+      "status": "REVIEW_ONLY_NO_REGISTRATION",
+      "library_version": "1.3",
+      "upstream_commit": "9e1f07b159d3cb777f1c67ed31fc11fd117986f4",
+      "adapter_sha256": "9dc6c24fd3a6860d2dc27bf96a7e9270ef624264e6b9e73af9b910ec9582ea63",
+      "library_sha256": "0e28d7e1ec7f644a754d9aa6fb34c07e53b051d1bbeb1aa2a023427ea8cbfc68",
+      "source_pin_manifest_sha256": "b44899af3f66b6947c8a437fd7368a20c201c7e393100a5b99431020fd806dd1",
+      "license": "MIT",
+      "input_sha256": "e63d42eb1ee8cd2055a8ebf63fd8e0630c6ecd7be404a58eec5f12696f704adc",
+      "output_sha256": "a137f93db4fcd969746ed5bdd4b7c134db78b45c6bdbda219c0c521b63b45f55",
+      "before": {
+        "bytes": 993532,
+        "mesh_primitives": 1,
+        "vertices": 433,
+        "triangles": 640,
+        "lru16_misses": 780,
+        "lru32_misses": 780
+      },
+      "after": {
+        "bytes": 988748,
+        "mesh_primitives": 1,
+        "vertices": 415,
+        "triangles": 640,
+        "lru16_misses": 451,
+        "lru32_misses": 444
+      },
+      "equivalence": {
+        "oriented_triangle_full_attribute_bytes": "EXACT",
+        "animation_and_skin_accessor_bytes": "EXACT",
+        "embedded_images": "EXACT",
+        "node_names_and_joint_order": "EXACT"
+      },
+      "note": "Software LRU proxy only; not measured mobile GPU/FPS or visual approval."
+    },
+    "native_godot4_3": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nMAPS <isolated-workspace>/proof/pc.pbr.meshopt.glb base=(972, 1004) normal=(972, 1004) MR=(972, 1004) same MR=true\nIMPORT <isolated-workspace>/proof/pc.pbr.meshopt.glb meshes=1 joints=1 tris=1536 maps_ok=true\nMAPS <isolated-workspace>/proof/mobile.pbr.meshopt.glb base=(1064, 916) normal=(1064, 916) MR=(1064, 916) same MR=true\nIMPORT <isolated-workspace>/proof/mobile.pbr.meshopt.glb meshes=1 joints=1 tris=640 maps_ok=true\n",
+    "stage_cache_hits": 18
+  },
+  "baseline_without_pbr_exact_source_atlas_glbs": true
+}
