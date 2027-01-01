@@ -1,0 +1,17 @@
+{
+  "status": "REVIEW_HOLD_TAIL_AND_WING_TEXTURE",
+  "source_sha256": "df79c28b06628d1268e5d420144ab9257dfb9d69213af372d7fabccd8ee6efed",
+  "profile_sha256": "37d62b0ee686aef7dcfc1c662c0790473e3bb309af0572ccc836bb0d6b9ff5c5",
+  "candidate_pc_sha256": "f0bbffa420d5a9f1f6b6fc3a2becbf72c0f309629f84187e3e931c34c66053ed",
+  "generator_sha256": "f6c8b0aceb6a0b0e96d23893405bd2c261082b70250b016d8664c79da272b970",
+  "godot": "Official 4.3 headless import passed, 39 joints, ten clips, 14064 tris; actual bone span folded 0.0978184193m glide 0.7411494255m flap tip-y delta 0.4429377466m. GLB has morph target on each of 35 primitives and 10 weight channels; actual rendered flight morph not independently measured.",
+  "render": {
+    "method": "Blender cycles 8 samples, denoising off",
+    "side_sha256": "2eadcd2549c1cbf8f15e1b24c37eac069f183eaa2e005c7f00aad76149521642",
+    "front_sha256": "af1a8596c279fc1cc7a0a72b7b33c4bd7e2126cddc41b86b19e8111f00f73a7d",
+    "visual": "Tapered folded wing and separated feet improved. Tail still pale flat strip, blocked root, overstretched texture; wing feather texture angular/stretch. Render toes included."
+  },
+  "deferred": "No corrected mobile output due visual fail. No live registration, no central automation/dispatch modification. Next correction requires separately source-traced feather strips and folded-specific color/UV rather than dorsal texture on folded tail.",
+  "visual_approval": false,
+  "production_activation": false
+}
