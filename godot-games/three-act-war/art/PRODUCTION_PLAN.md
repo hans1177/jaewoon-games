@@ -52,3 +52,6 @@
 5. 실제 품질 좋은 자산만 기존 등록/런타임 연결 경로로 반영. 등록 수와 실제 연결, 빌드, 실기기 확인을 구분하여 보고. 초기 20종 필요 목록은 원본 표 유지, 미승인 대체물 등록 금지.
 
 관련 도구: [원화 프로파일 제작기](review/source-profile-maker/README.md) · [전신 방패병 제작기](review/source-profile-maker/SHIELD_FULL_PROFILE.md) · [PBR 소스 마스크](../../../tools/review/three-act-war/pbr-stage/README.md) · [meshoptimizer](../tools/meshoptimizer_review/README.md). 이 계획은 기존 제작기를 활용하기 위한 작업 정리이며 새 강제 테스트나 중앙 정책/파이프라인이 아니다.
+
+
+**2027-01-01 최신 오너 확인: “모션은 좋아 문제는 외형”.** 방패병·해골검병의 Mare 원본 걷기 비교를 보고 모션 방향을 유지하기로 결정했다. 실제 [장비별 원본 선택·변환 정책](../tools/mare_walk_retarget_review/MOTION_SOURCE_POLICY.md)과 [해골 걷기 검토](../tools/mare_walk_retarget_review/BONES_WALK_REVIEW.md)를 유지하되, 추가 원화·부위별 외형 디테일 가공을 우선한다. [방패병 선택형 얼굴·손 가공기](review/source-profile-maker/shield_full/selective_detail/README.md)는 기존 원본 픽셀의 6개 detail chart 분리와 실제 native import가 확인됐다. 실제 새 얼굴·손 원화가 없으므로 새 디테일과 품질 승인은 HOLD; 몸체·갑옷·기존 골격/모션은 보존한다.

@@ -1,0 +1,17 @@
+# Review-only humanoid bone-map adapter (Godot 4.3)
+
+Status: **PARTIAL / FULL RETARGET HOLD**. The two existing maker review models are visually rejected and remain unregistered. This adapter builds a Godot BoneMap for inspecting the original skeletons. It does not retarget animations, edit rest transforms, insert fake shoulder bones, rename a source bone, edit a GLB, or connect anything to gameplay. Do not use the partial BoneMap for an automatic game import.
+
+## Upstream technique
+- Godot 4.3 official [3D skeleton retargeting docs](https://docs.godotengine.org/en/4.3/tutorials/assets_pipeline/retargeting_3d_skeletons.html) and [SkeletonProfileHumanoid implementation](https://github.com/godotengine/godot/blob/4.3-stable/scene/resources/skeleton_profile.cpp) define the profile and physical left-side convention. Godot engine is [MIT](https://github.com/godotengine/godot/blob/4.3-stable/LICENSE.txt). This is independent project-specific code using Godot public APIs, not copied external assets or code.
+
+Inputs (existing archived project review GLBs; no copies in this branch):
+- shield V10 [source branch artifact](https://github.com/hans1177/jaewoon-games/blob/f6d16b7c57b0503951aa4ae37ea5b481dae3faa6/godot-games/three-act-war/review/shield-v10-hold/shield_v10_uvfixed.glb), SHA-256 cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8.
+- bones stocky mobile [source branch artifact](https://github.com/hans1177/jaewoon-games/blob/9e22b00396f6ebaa7100091c469517172303c426/godot-games/three-act-war/art/review/bones-20270101/bones_stocky_mobile_validated.glb), SHA-256 36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c.
+
+The rigs face +Z. Shield `upper_arm.L` sits +X and bones `upper_L` sits -X. Mapping physical left (+X) to `upper_arm.L` and `upper_R` respectively avoids silently reversing handedness. Both models lack the profile's required LeftShoulder/RightShoulder bones; existing upper limb bones cannot be mapped twice. The bones tabard accessory remains unmapped with its original rig and animation. Shield also lacks optional Chest; it is not fabricated.
+
+## Native standalone proof
+Official Godot 4.3.stable.official.77dcf97d8 executable SHA-256 6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd. Actual GLB import on both SHA-matched artifacts. Results: shield17/17 mapped; bones18/19 mapped; exact missing LeftShoulder, RightShoulder; all five original motion names retained. Snapshots compare every imported bone name, parent, rest, animation name, length, loop mode, every track path/type and key time/value before/after. Unknown rig, mirrored rest, wrong bone name all produce HOLD for each rig; test mutations only in isolated memory and restored, snapshot equal. **REVIEW_MAP_FAILURES=0**, exit 0; dummy-renderer teardown emitted existing mesh_get_surface_count null warning. No actual cross-rig animation transfer, visual approval, performance or gameplay claim.
+
+To repeat: copy the two GDScript files and project.godot to a standalone empty directory (do not copy .gdignore); point to exact archived GLBs using both absolute file paths and run `godot4.3 --headless --path /path/to/scratch --script test_humanoid_review_map.gd -- /path/to/shield.glb /path/to/bones.glb`. No new CI, scheduler, or registry hook. No imported asset or runtime change.
