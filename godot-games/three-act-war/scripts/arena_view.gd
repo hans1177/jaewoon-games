@@ -64,6 +64,7 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 	mm.mesh=mesh
 	mm.instance_count=MAX_UNITS
 	mm.visible_instance_count=0
+	mm.custom_aabb=AABB(Vector3(-16,-0.2,-8),Vector3(32,1.2,16))
 	var n:=MultiMeshInstance3D.new()
 	n.multimesh=mm
 	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -73,9 +74,10 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 func _ready()->void:
 	floor_texture=load(ROOT+"stone.webp") as Texture2D
 	medallion_texture=load(ROOT+"medallion.webp") as Texture2D
-	var floor_mat:=_material(Color("#c6c3b9"),floor_texture,Vector3(6,4,1))
+	var floor_mat:=_material(Color("#c6c3b9"),floor_texture,Vector3(3,2,1))
 	var stone:=_material(Color("#b5ad9e"),floor_texture)
-	var trim:=_material(Color("#c9b187"),floor_texture)
+	var trim:=_material(Color("#b8a47b"))
+	_plane(Vector2(43,27),Vector3(0,-0.31,0),_material(Color("#515965")))
 	_plane(Vector2(34,20),Vector3(0,0,0),floor_mat)
 	_plane(Vector2(11,11),Vector3(0,0.012,0),_material(Color("#c5beaa"),medallion_texture))
 	# Surrounding stepped platform and low stone parapet: all gameplay positions remain inside the open court.

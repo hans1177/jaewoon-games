@@ -874,6 +874,8 @@ func _capture_ui()->void:
 	_start()
 	for i in range(12):_process(0.25)
 	arena._frame_camera(0.25)
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"04_arena")) and ok
 	print("RENDERED_CAPTURES=",ok)
 	get_tree().quit(0 if ok else 1)
@@ -938,6 +940,14 @@ func _smoke() -> void:
 	_close_catalog()
 	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
 	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
+	var top_crop_checks:=0
+	for i in range(15):
+		var tile=slots[i]
+		if int(Cards.CARDS[decks[side][i]][4])<=0:continue
+		var atlas:=tile.portrait.texture as AtlasTexture
+		valid=valid and atlas!=null and is_zero_approx(atlas.region.position.y)
+		top_crop_checks+=1
+	print("PORTRAIT_TOP_CROP=",top_crop_checks," PASS=",valid)
 	var old: String = decks[0][0]
 	_select_slot(0); _begin_swap(); _select_slot(1)
 	valid = valid and decks[0][1] == old
