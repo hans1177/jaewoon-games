@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_8db1df6569721e480af70eca",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10183",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "6af4c2d8b834f85f1cfc3363d1626cfca7640c03",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10183,
-        "baseBranch": "main",
-        "headBranch": "fix/cozy-publish-first-exact-postdeploy-qa-20261025",
-        "baseSha": "6af4c2d8b834f85f1cfc3363d1626cfca7640c03",
-        "headSha": "8db657cffd6c9c7d0efcef8508e2db3f021198df",
-        "mergeCommitSha": "6631d4ce71b0a2d3f622b6973f90872a7936adb7",
-        "mergedAt": "2026-10-25T11:43:28Z",
-        "authorLogin": "hans1177",
-        "titleHash": "4c2ee63b0fae8d33c97c3994455d1d3986a3425cb4ed85a65fa475e6e9b0a69b",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/cozy-publish-first-exact-postdeploy-qa-20261025",
-        "candidateSha": "8db657cffd6c9c7d0efcef8508e2db3f021198df"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 70,
-        "deletedLineCount": 1,
-        "changedFiles": [
-          ".github/workflows/owner-cozy-island-direct-publish.yml",
-          "qa/cozy-cc0-library-audit.test.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/owner-cozy-island-direct-publish.yml",
-          "qa/cozy-cc0-library-audit.test.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10183",
-        "merge-commit:6631d4ce71b0a2d3f622b6973f90872a7936adb7",
-        "base-main:6af4c2d8b834f85f1cfc3363d1626cfca7640c03"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_b70ae58bb97dfb464ae932aa",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -710567,6 +710449,152 @@
         "pull-request:23532",
         "merge-commit:8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
         "base-main:049097efc17bbb1f3c6fb9d9e9be9dd60cc2eb86"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c1e80076d7edad0414167327",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23534",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23534,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-modular-humanoid-contract-20270101",
+        "baseSha": "8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4",
+        "headSha": "e0036d47dc5257c93b9b1dd580093301760c7eba",
+        "mergeCommitSha": "1b85bebb3a230a4ff3a0f17954328a2e6dbb03b6",
+        "mergedAt": "2027-01-01T10:21:53Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a753761ed39e4a0d405ba59802b4b9a0d8aca043b35e43ad455110dcf3381b1f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-modular-humanoid-contract-20270101",
+        "candidateSha": "e0036d47dc5257c93b9b1dd580093301760c7eba"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 1226,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "tools/review/three-act-war/modular-humanoid-contract/README.md",
+          "tools/review/three-act-war/modular-humanoid-contract/REVISION152.md",
+          "tools/review/three-act-war/modular-humanoid-contract/actual-152-review.json",
+          "tools/review/three-act-war/modular-humanoid-contract/actual-review.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/assembly.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/hand-shoes.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/native.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/shoulder.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/transition.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/video.json",
+          "tools/review/three-act-war/modular-humanoid-contract/negative-tests-152.json",
+          "tools/review/three-act-war/modular-humanoid-contract/negative-tests.json",
+          "tools/review/three-act-war/modular-humanoid-contract/shield-full147.profile.json",
+          "tools/review/three-act-war/modular-humanoid-contract/shield-full152.profile.json",
+          "tools/review/three-act-war/modular-humanoid-contract/validate_review.py",
+          "tools/review/three-act-war/modular-humanoid-contract/validate_revision152.py"
+        ],
+        "codingRelevantFiles": [
+          "tools/review/three-act-war/modular-humanoid-contract/README.md",
+          "tools/review/three-act-war/modular-humanoid-contract/REVISION152.md",
+          "tools/review/three-act-war/modular-humanoid-contract/actual-152-review.json",
+          "tools/review/three-act-war/modular-humanoid-contract/actual-review.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/assembly.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/hand-shoes.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/native.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/shoulder.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/transition.json",
+          "tools/review/three-act-war/modular-humanoid-contract/evidence/video.json",
+          "tools/review/three-act-war/modular-humanoid-contract/negative-tests-152.json",
+          "tools/review/three-act-war/modular-humanoid-contract/negative-tests.json",
+          "tools/review/three-act-war/modular-humanoid-contract/shield-full147.profile.json",
+          "tools/review/three-act-war/modular-humanoid-contract/shield-full152.profile.json",
+          "tools/review/three-act-war/modular-humanoid-contract/validate_review.py",
+          "tools/review/three-act-war/modular-humanoid-contract/validate_revision152.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23534",
+        "merge-commit:1b85bebb3a230a4ff3a0f17954328a2e6dbb03b6",
+        "base-main:8aeff494f515e6cffabdbfb9f8dc0bcaa7de7bc4"
       ],
       "capabilityDomains": [],
       "safety": {
