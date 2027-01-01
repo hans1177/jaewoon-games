@@ -1,0 +1,44 @@
+{
+  "status": "HOLD_VIRTUAL_SHIELD_CONTINUOUS_VISUAL_REVIEW",
+  "base_sha256": "126e69676f3581a1263f8a7aa187518ee1bff7d248ecf9c752ddef5b40477d5c",
+  "output_sha256": "5a9a3c37c57c170c337e2866a83317cb4a5277caf3d4605a9d7ccb8e5f9b260e",
+  "new_continuous": "mare_walk_run_shield2_phase_guard_review",
+  "prior149_animation_objects_exact": true,
+  "original_bin_prefix_exact": true,
+  "geometry_skin_nodes_exact": true,
+  "changed_targets_only": [
+    [
+      "upper_arm.L",
+      "rotation"
+    ],
+    [
+      "forearm.L",
+      "rotation"
+    ],
+    [
+      "hand.L",
+      "rotation"
+    ],
+    [
+      "ReviewShieldPlateAttach",
+      "rotation"
+    ],
+    [
+      "ReviewShieldPlateAttach",
+      "translation"
+    ]
+  ],
+  "walk_source_retention": 0.3,
+  "run_source_retention": 0.1,
+  "fade_walk_to_run": [
+    0.85,
+    1.1
+  ],
+  "fade_run_to_attack": [
+    2.666662295659382,
+    2.9666622956593818
+  ],
+  "all_right_root_legs_digits_attack_timing_exact": true,
+  "visual_approval": false,
+  "game_registration": false
+}

@@ -1,0 +1,62 @@
+{
+  "status": "HOLD_VIRTUAL_SHIELD2_CLEARANCE_VISUAL_REVIEW",
+  "base_sha256": "312f3a70da64593e78acb55a65b4c693c11e0a2bc38c16fb53a53ef88de26a95",
+  "output_sha256": "126e69676f3581a1263f8a7aa187518ee1bff7d248ecf9c752ddef5b40477d5c",
+  "new_action": "mare_shield2_clearance_review",
+  "new_continuous": "mare_walk_run_shield2_clearance_continuous_review",
+  "prior147_animation_objects_exact": true,
+  "original_bin_prefix_exact": true,
+  "geometry_skin_nodes_exact": true,
+  "changed_targets_only": [
+    [
+      "upper_arm.L",
+      "rotation"
+    ],
+    [
+      "forearm.L",
+      "rotation"
+    ],
+    [
+      "hand.L",
+      "rotation"
+    ],
+    [
+      "ReviewShieldPlateAttach",
+      "rotation"
+    ],
+    [
+      "ReviewShieldPlateAttach",
+      "translation"
+    ]
+  ],
+  "reference": "mare_run_shield_both_grip_left_grounded_review",
+  "reference_phase": 0.5,
+  "source_parent_shoulder_lift_deg": -8,
+  "plate_forward_offset_m": 0.01,
+  "initial_actual_mesh_collision_pairs_peak_before": 371,
+  "actual_sampled17_action_phase_pairs_after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "all_right_root_legs_digits_attack_timing_exact": true,
+  "continuous_early_sequence_exact_except_quaternion_sign_equivalence": true,
+  "continuous_transition_start": 2.666662295659382,
+  "continuous_action_start": 2.9666622956593818,
+  "visual_approval": false,
+  "game_registration": false
+}
