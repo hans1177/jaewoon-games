@@ -13,10 +13,18 @@ def generate(basefile,layoutfile,classes,out):
  out=Path(out);out.mkdir(parents=True,exist_ok=True)
  rgba=np.asarray(Image.open(basefile).convert('RGB'),dtype=np.float32)/255
  layout=np.load(layoutfile);chart=layout['chart_id'];mat=layout['material_id'];support=layout['source_supported'].astype(bool);valid=layout['valid'].astype(bool);occupied=layout['occupied'].astype(bool)
- if rgba.shape[:2]!=chart.shape:raise ValueError("atlas/layout mismatch")
+ if rgba.shape[:2]!=chart.shape or any(a.shape!=chart.shape for a in (mat,support,valid,occupied)):raise ValueError('atlas/layout mismatch')
+ if np.any(support&~occupied) or np.any(occupied&~valid):raise ValueError('inconsistent source coverage masks')
  # Source pigment high-pass is a declared relief estimate, not photometric normal recovery.
  luma=rgba@np.array([.2126,.7152,.0722],np.float32)
- smooth=gaussian_filter(luma*valid,1.25)/np.maximum(gaussian_filter(valid.astype(np.float32),1.25),1e-6)
+ smooth=luma.copy()
+ # High-pass neighborhoods must stay within the same chart and measured-source mask.
+ for cid in np.unique(chart[support]):
+  yy,xx=np.nonzero((chart==cid)&support)
+  if not len(yy):continue
+  y0,y1=max(0,yy.min()-5),min(chart.shape[0],yy.max()+6);x0,x1=max(0,xx.min()-5),min(chart.shape[1],xx.max()+6)
+  sl=np.s_[y0:y1,x0:x1];local=(chart[sl]==cid)&support[sl];lum=luma[sl];weight=gaussian_filter(local.astype(np.float32),1.25)
+  smooth[sl][local]=(gaussian_filter(lum*local,1.25)/np.maximum(weight,1e-6))[local]
  bump=(luma-smooth)*support
  # same-chart finite differences prevent sampling across seams; source support required on both
  # neighbors. Unknown/hidden base texture produces a neutral flat normal rather than fabricated detail.
@@ -51,8 +59,10 @@ def append_pbr(src,out,normal,mr):
   while len(raw)%4:raw.append(0)
   data=Path(path).read_bytes();off=len(raw);raw.extend(data);j['bufferViews'].append({'buffer':0,'byteOffset':off,'byteLength':len(data)})
   j.setdefault('images',[]).append({'bufferView':len(j['bufferViews'])-1,'mimeType':'image/png'})
-  j.setdefault('textures',[]).append({'source':len(j['images'])-1,'sampler':0})
+  j.setdefault('textures',[]).append({'source':len(j['images'])-1})
   return len(j['textures'])-1
+ if len(j.get('materials',[]))!=1:raise ValueError('single source-atlas material required; multi-atlas input unsupported')
+ if any('normalTexture' in m or 'metallicRoughnessTexture' in m.get('pbrMetallicRoughness',{}) for m in j['materials']):raise ValueError('input already has PBR maps; do not replace authored material')
  ni=add_texture(normal);mi=add_texture(mr)
  for m in j['materials']:
   m['normalTexture']={'index':ni,'scale':.65};p=m.setdefault('pbrMetallicRoughness',{})
@@ -67,3 +77,4 @@ if __name__=='__main__':
  report=generate(args.base_color,args.layout,json.load(open(args.classes)),out)
  if args.glb:report.update(append_pbr(args.glb,out/'helmet_pbr_exact_geometry.glb',out/'normal_estimated.png',out/'metallic_roughness_estimated.png'))
  (out/'pbr_receipt.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
+

@@ -192,12 +192,14 @@ def glb(geo, texture, profile):
     js+=b' '*((-len(js))%4);b.extend(b'\0'*((-len(b))%4))
     return struct.pack('<4sII',b'glTF',2,12+8+len(js)+8+len(b))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(b),b'BIN\0')+b
 
-def execute(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None):
+def execute(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None):
     with exclusive_output(out):
-        return execute_locked(source,profile_path,out,meshopt,xatlas,blender,godot)
+        return execute_locked(source,profile_path,out,meshopt,xatlas,blender,godot,pbr_classes)
 
-def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None):
+def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None,pbr_classes=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
+    if pbr_classes is not None and xatlas is None:raise ValueError('source-mask PBR requires verified xatlas; ring UV or exact full-humanoid UV replacement unsupported')
+    if pbr_classes is not None and p['adapter']=='full_humanoid_shield_v10':raise ValueError('source-mask PBR does not replace existing authored full-humanoid materials')
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
     if p['adapter']=='full_humanoid_shield_v10':
         if xatlas is not None:raise ValueError('exact source-bound humanoid UV layout; generic xatlas replacement unsupported')
@@ -286,6 +288,53 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
             except (ValueError,subprocess.TimeoutExpired,subprocess.CalledProcessError,OSError) as exc:
                 result['stages'][lod+'/xatlas_hold']={'state':'HOLD_UNSUPPORTED_OR_FAILED','upstream':tool_id,'reason':str(exc)[-1500:]}
                 notices.append(lod+'/xatlas: HOLD')
+    if pbr_classes is not None:
+        # Explicit, optional source-mask stage: no production registration, no
+        # substitute if a requested upstream atlas is missing or failed.
+        import importlib.util
+        module_path=pathlib.Path(__file__).resolve().parents[5]/'tools/review/three-act-war/pbr-stage/material_atlas.py'
+        if not module_path.is_file():raise ValueError('existing source-mask PBR tool unavailable')
+        spec=importlib.util.spec_from_file_location('source_mask_pbr',module_path)
+        pbr=importlib.util.module_from_spec(spec);spec.loader.exec_module(pbr)
+        classes=json.loads(pbr_classes.read_text())
+        if not isinstance(classes,dict) or not classes or any(not str(k).isdigit() or v not in pbr.CLASSES for k,v in classes.items()):
+            raise ValueError('expected explicit material role ID to supported material class mapping')
+        pbr_identity={'material_adapter_sha256':sha(module_path),'classes_sha256':sha(pbr_classes),'normal_claim':'estimated_not_measured'}
+        for lod in p['lod']:
+            if lod+'/xatlas_rig_export' not in result['stages']:
+                result['stages'][lod+'/source_mask_pbr']={'state':'HOLD_XATLAS_UPSTREAM'}
+                notices.append(lod+'/source_mask_pbr: HOLD')
+                continue
+            xg=out/(lod+'.xatlas.geometry.json');packed=out/(lod+'.xatlas.packed.bin');tex=out/(lod+'.xatlas.basecolor.png')
+            src_model=out/(lod+'.xatlas.glb');layout=out/(lod+'.pbr.layout.npz')
+            normal=out/(lod+'.pbr.normal.png');mr=out/(lod+'.pbr.metallic_roughness.png')
+            dest_model=out/(lod+'.pbr.glb');proof=out/(lod+'.pbr.receipt.json')
+            def bake_layout():
+                geo=json.loads(xg.read_text());a=geo['atlas'];atlas=np.frombuffer(packed.read_bytes(),dtype='<u4').reshape(a['height'],a['width'])
+                image,evidence,masks=upstream_atlas.bake(geo,p,im,atlas,return_layout=True)
+                # Refuse if mask material re-projection cannot reproduce the original atlas bytes.
+                encoded=io.BytesIO();image.save(encoded,format='PNG')
+                if encoded.getvalue()!=tex.read_bytes():raise ValueError('PBR layout would change source baseColor')
+                if evidence['strict_overlap_pixels'] or evidence['cross_chart_conflicts'] or evidence['degenerate_uv_triangles']:
+                    raise ValueError('source atlas ambiguity prevents material mask generation')
+                np.savez_compressed(layout,**masks)
+            def bake_pbr():
+                with tempfile.TemporaryDirectory(dir=out) as tmp:
+                    tmp=pathlib.Path(tmp)
+                    r=pbr.generate(tex,layout,classes,tmp)
+                    r.update(pbr.append_pbr(src_model,tmp/dest_model.name,tmp/'normal_estimated.png',tmp/'metallic_roughness_estimated.png'))
+                    r.update({'status':'COMPONENT_EVIDENCE_ONLY','visual_approval':False,'game_registration':False,**pbr_identity,'layout_sha256':sha(layout)})
+                    if r['baseColor_unchanged_sha256']!=sha(tex) or r['input_glb_sha256']!=sha(src_model) or not r['original_binary_prefix_byte_identical']:
+                        raise ValueError('PBR source byte identity failed')
+                    (tmp/'normal_estimated.png').replace(normal);(tmp/'metallic_roughness_estimated.png').replace(mr)
+                    (tmp/dest_model.name).replace(dest_model);dump(proof,r)
+            try:
+                stage(lod+'/source_mask_layout',bake_layout,[sha(xg),sha(packed),sha(tex),tool_id],[layout.name])
+                stage(lod+'/source_mask_pbr',bake_pbr,[sha(layout),sha(tex),sha(src_model),pbr_identity],[normal.name,mr.name,dest_model.name,proof.name])
+                result['stages'][lod+'/source_mask_pbr']['material_evidence']=json.loads(proof.read_text())
+            except (ValueError,OSError) as exc:
+                result['stages'][lod+'/source_mask_pbr']={'state':'HOLD_UNSUPPORTED_OR_FAILED','reason':str(exc)[-1500:]}
+                notices.append(lod+'/source_mask_pbr: HOLD')
     if meshopt is not None:
         script, library=meshopt
         pin='9e1f07b159d3cb777f1c67ed31fc11fd117986f4'
@@ -295,9 +344,13 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
                 result['stages'][lod+'/meshopt']={'state':'HOLD_XATLAS_UPSTREAM','upstream':tool_id}
                 notices.append(lod+'/meshopt: HOLD')
                 continue
-            src_glb=out/(lod+'.xatlas.glb') if xatlas is not None else out/(lod+'.glb')
-            dest=out/(lod+'.meshopt.glb')
-            report=out/(lod+'.meshopt.receipt.json')
+            if pbr_classes is not None and result['stages'].get(lod+'/source_mask_pbr',{}).get('state')!='COMPONENT_EVIDENCE_ONLY':
+                result['stages'][lod+'/pbr_meshopt']={'state':'HOLD_PBR_UPSTREAM','upstream':tool_id}
+                notices.append(lod+'/pbr_meshopt: HOLD');continue
+            src_glb=out/(lod+'.pbr.glb') if pbr_classes is not None else (out/(lod+'.xatlas.glb') if xatlas is not None else out/(lod+'.glb'))
+            suffix='.pbr.meshopt' if pbr_classes is not None else '.meshopt'
+            dest=out/(lod+suffix+'.glb')
+            report=out/(lod+suffix+'.receipt.json')
             def optimize():
                 # Existing independently implemented producer. All original bytes
                 # preserved; tool requires new filenames. Replace only own
@@ -315,7 +368,7 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None
                         or not r.get('equivalence') or set(r['equivalence'].values())!={'EXACT'}):
                         raise ValueError('exact upstream evidence mismatch')
                     output.replace(dest);evidence.replace(report)
-            name=lod+'/meshopt'
+            name=lod+('/pbr_meshopt' if pbr_classes is not None else '/meshopt')
             try:
                 stage(name,optimize,[sha(src_glb),tool_id],[dest.name,report.name])
                 result['stages'][name]['upstream']=tool_id
@@ -331,6 +384,7 @@ if __name__=='__main__':
     a.add_argument('--xatlas-bin',type=pathlib.Path)
     a.add_argument('--xatlas-source-root',type=pathlib.Path)
     a.add_argument('--xatlas-build-receipt',type=pathlib.Path)
+    a.add_argument('--pbr-classes',type=pathlib.Path,help='optional explicit source-atlas face-role material classes; authored PBR estimates only')
     a.add_argument('--meshopt-script',type=pathlib.Path)
     a.add_argument('--meshopt-library',type=pathlib.Path)
     a.add_argument('--blender',type=pathlib.Path,help='actual Blender 4.3.2 for explicit full-humanoid recipe')
@@ -342,6 +396,7 @@ if __name__=='__main__':
         a.error('xatlas source root and receipt require explicit xatlas executable')
     xa=(args.xatlas_bin.resolve(),args.xatlas_source_root.resolve() if args.xatlas_source_root else None,
         args.xatlas_build_receipt.resolve() if args.xatlas_build_receipt else None) if args.xatlas_bin else None
-    try:execute(args.source,args.profile,args.out,tool,xa,args.blender,args.godot)
+    try:execute(args.source,args.profile,args.out,tool,xa,args.blender,args.godot,args.pbr_classes)
     except BusyOutput as exc:print(str(exc),file=sys.stderr);sys.exit(75)
     except ValueError as exc:print(str(exc),file=sys.stderr);sys.exit(2)
+

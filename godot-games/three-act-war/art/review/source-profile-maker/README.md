@@ -151,4 +151,26 @@ blender -b -P "$P/render_pauldron.py" -- /tmp/triwar-bones-pauldron-review/pc.me
 
 ## 별도 선택형 검토 도구
 
-PBR 소스 마스크 재질 추정은 `tools/review/three-act-war/pbr-stage/README.md`, MToon은 `godot-games/three-act-war/tools/mtoon_review/README.md` 참조. 두 도구는 독립 실행되는 검토 단계이며 이 maker의 자동 경로가 아니다. PBR은 계층별 추정값과 숨은 면의 flat fallback, MToon은 실제 native material binding까지만 증거를 보유하며 raster/device 시각은 HOLD. 어깨 판과 몸체/팔의 착용 교차는 검증되지 않았고 상용 승인·등록·APK 반영은 하지 않는다.
+PBR 소스 마스크 재질 추정은 `tools/review/three-act-war/pbr-stage/README.md`, MToon은 `godot-games/three-act-war/tools/mtoon_review/README.md` 참조. MToon은 독립 검토 도구이며 PBR은 아래 명시적 선택 단계로 이 제작기에 연결되었다. PBR은 계층별 추정값과 숨은 면의 flat fallback, MToon은 실제 native material binding까지만 증거를 보유하며 raster/device 시각은 HOLD. 어깨 판과 몸체/팔의 착용 교차는 검증되지 않았고 상용 승인·등록·APK 반영은 하지 않는다.
+
+## 7차 고도화: 기존 원화 xatlas→PBR 재질 자동 제작 연결 (검토 전용)
+
+기존 실제 원화/형상/UV/스킨/기본 색상 GLB를 바꾸지 않으며, source-mask PBR은 명시적으로 요청된 경우에만 제작한다. 원화에 보이는 RGB에서 추정한 작은 relief 및 재질 클래스 기반 roughness/metalness로 **실측 PBR 맵이 아니다**. 가려진 표면/미지원 texels는 평면 normal, 선언된 클래스의 roughness/metalness 또는 중립 fallback을 사용한다. 재질 경계와 UV chart 밖에서 pigment를 채우지 않는다. 기존 full-humanoid의 authored maps 대체 경로는 지원하지 않는다.
+
+기존 검증된 xatlas 및 선택적인 meshopt 명령에 아래 인자를 추가한다:
+
+```sh
+--pbr-classes "$P/bones_crown.pbr-classes.json"
+```
+
+`bones_crown.pbr-classes.json`은 원화 왕관의 실제 단일 role 0 steel용이다. 다른 profile에는 실제 source geometry의 명시적인 face_material role ID와 의미에 맞는 클래스 파일을 사용한다. 기본 단일 crown에 없는 inner/edge 등 클래스를 임의로 배정하지 않는다. 이미 수작업한 normal/MR이나 다중 atlas GLB는 이 단일 atlas 단계로 덮지 않는다.
+
+기존 maker 단계 후 `source_mask_layout`은 실제 xatlas raster UV의 chart/material ID, 원화 픽셀 지원 여부, 점유/유효 masks를 보존하고 baseColor PNG 바이트가 그대로인지 확인한다. `source_mask_pbr`이 normal/MR PNG와 `.pbr.glb`를 독립 출력하며 기존 `.xatlas.glb`/baseColor를 변경하지 않는다. 동일 source, profile, tool, class, layout 및 결과 해시일 때 모두 cache hit. meshopt를 선택하면 `.pbr.meshopt.glb`라는 별도 이름으로 실제 PBR 결과를 최적화한다. PBR 요청이 실패하면 해당 최적화도 HOLD, 이전 GLB를 새 성공 결과처럼 사용하지 않는다.
+
+실제 crown PC/mobile 제작:
+- 기존 xatlas 본체(1536/640 triangles, rigid head joint 1) + 실제 원화 재질. PC source-supported 510071/571074, mobile 539723/565386. 미지원/숨은 영역의 flat normal 실제 PC 465817/mobile 434901 pixels. mesh/node/skin/accessor 및 embedded baseColor 완전 동일; GLB 기존 BIN prefix도 그대로.
+- 기존 baseColor-only route를 별도 실행했을 때 두 `.xatlas.glb` 바이트 동일. PBR 선택 16 단계 BUILT→16 CACHE_HIT, lock 제외 28개 파일 SHA256 동일.
+- 실제 Godot 4.3 두 LOD 모두 1 mesh, 1 head joint, 1536/640 triangles, albedo+normal+roughness+metallic texture 바인딩 확인. 실제 MIT meshoptimizer도 적용하여 PBR GLB 전 속성·스킨·이미지 exact, 18단계 cache hit, native 4.3 PBR optimized 결과 두 LOD 동일 확인.
+- 맵 크기 PC 972×1004, mobile 1064×916은 추가 texture memory 소비. 원본 baseColor-only PC444972/mobile394824 B → PBR PC1044160/mobile993532 B. Mobile PBR meshopt 988748 B. 60–80 유닛 실기기 비용/프레임은 미측정; 상용 외형/전체 모델/등록/배포는 HOLD.
+
+실행 및 upstream receipt는 `evidence/source-mask-pbr-integration.json` 참조. 새 CI/등록기/게임 자산 없음.
