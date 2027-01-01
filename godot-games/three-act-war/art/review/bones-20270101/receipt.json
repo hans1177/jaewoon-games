@@ -1,0 +1,89 @@
+{
+  "status": "VISUAL_REJECTED_REVIEW_HOLD_NOT_PRODUCTION",
+  "base_main": "de2d831639463491354c1c8af082a356b27e5b79",
+  "source_art": {
+    "path": "godot-games/three-act-war/art/characters/bones.png",
+    "sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+    "git_blob": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+    "description": "Project original concept, existing source unchanged."
+  },
+  "official_anatomical_base": {
+    "license": "CC0",
+    "license_reference": "https://www.blender.org/download/demo-files/",
+    "source_url": "https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip",
+    "archive_bytes": 50643039,
+    "archive_sha256": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515",
+    "member": "human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend",
+    "member_sha256": "3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137",
+    "actual_blender_data_version": "4.2.67",
+    "collection": "Skeleton - Realistic",
+    "extracted_components": 135,
+    "used_fitted_components": 89,
+    "upstream_bundle_stored_in_repository": false,
+    "notes": "Independent official CC0 anatomy basis; no existing Mare/other-game models incorporated. Original source files re-download from exact official URL; preserve hashes."
+  },
+  "stocky_mobile": {
+    "path": "bones_stocky_mobile_validated.glb",
+    "sha256": "36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c",
+    "git_blob": "64d8ebf8174165050a9d9c52c0ded33a0e7e6788",
+    "bytes": 2636876,
+    "triangles": 14463,
+    "joints": 19,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Hit",
+      "Death"
+    ],
+    "actual_godot": "4.3.stable.official.77dcf97d8",
+    "actual_models_inspect": "ready=true in isolated actual Models.inspect; not gameplay activation",
+    "degenerate_faces": 0,
+    "nonfinite_positions_normals": 0,
+    "high_mobile_animation_channels_identical": 285,
+    "high_mobile_joint_names_bind_matrices_equal": true,
+    "observed_same_camera_approximate_mask_iou": 0.9104317239561687,
+    "headless_shutdown_warning": "dummy rendering storage mesh_get_surface_count null on shutdown only",
+    "gameplay_performance": "UNVERIFIED",
+    "visual_acceptance": "REJECTED",
+    "production_activation": false
+  },
+  "latest_sculpt": {
+    "glb_stored_in_repository": false,
+    "actual_local_glb_sha256": "76e8beacf4da93d563ad21dd23fa589dec82261ccf6e71ed0aa7b633d6ce04f8",
+    "actual_local_glb_bytes": 4482932,
+    "triangles": 78230,
+    "joints": 19,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Attack",
+      "Hit",
+      "Death"
+    ],
+    "render": "bones_sculpt_preview.png",
+    "render_sha256": "79fc526377692cdbfdf51c21548326f28ba49601bb922be2e0df8ebf2de17f48",
+    "render_git_blob": "13be7115496cffde283e05906fca0aef3eefad94",
+    "native_godot_import": "NOT_TESTED",
+    "visual_acceptance": "REJECTED",
+    "notes": "Real Blender render of actual new source landmark sculpt, not concept art or commercial quality. Latest sculpt source preserved but binary omitted to avoid duplicate oversized asset."
+  },
+  "policy": {
+    "roadmap_sha256": "44622dc25ee4ba502fd1afa05f057f53f631a2d38e7cc53ca5a18bf0e01c4264",
+    "roadmap_version": 619,
+    "log_map_blob": "e16dc62d01410f411cdb7100135c93fa160bcd12",
+    "architecture_map_blob": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
+    "security_map_blob": "72e8117cd649f2c8c5c6a06c33881f68454f5e08",
+    "start_here_blob": "7dc0722a7f9c787b5a3a308271b1a2ee6a2ae308"
+  },
+  "limits": [
+    "review source only; game asset path untouched",
+    "no user visual acceptance",
+    "no 60–80-unit performance verification",
+    "no resurrection clip",
+    "no production or registry change",
+    "no APK",
+    "no main merge",
+    "no new CI or automatic maker activation"
+  ]
+}
