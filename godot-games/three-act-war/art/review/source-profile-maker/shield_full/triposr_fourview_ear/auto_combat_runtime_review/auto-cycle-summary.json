@@ -1,0 +1,75 @@
+{
+  "status": "HOLD_REVIEW_ONLY_AUTO_COMBAT",
+  "source151_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+  "source151_library": "libfile_979e126e9de08191bec6dae008bdad75",
+  "source_clips": [
+    "mare_idle_shield_review",
+    "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_review"
+  ],
+  "actual_native_version": "Godot 4.3.stable.official.77dcf97d8",
+  "native_sample_count": 748,
+  "native_failures": 0,
+  "native_min_floor_m": -0.001783776097,
+  "native_runtime_pose_mesh_replay_samples": 898,
+  "native_runtime_pose_mesh_replay_max_pairs": 0,
+  "native_runtime_pose_mesh_replay_min_floor_m": -0.001783930948943472,
+  "native_source_key_local_max_error": 1.2731557647969508e-07,
+  "actual_source150_cycle_geometry_120hz_samples": 1494,
+  "source150_cycle_geometry_max_pairs": 0,
+  "states": {
+    "approach": {
+      "samples": 354,
+      "min_floor_m": 0.0010986328125,
+      "max_plate_step_m": 0.0374852456152439,
+      "max_root_step_m": 0.0232969503849745,
+      "max_bone_step_deg": 16.015270471495
+    },
+    "attack": {
+      "samples": 180,
+      "min_floor_m": -0.001783776097,
+      "max_plate_step_m": 0.162884220480919,
+      "max_root_step_m": 0.0497995167970657,
+      "max_bone_step_deg": 21.1760538328772
+    },
+    "prepare": {
+      "samples": 42,
+      "min_floor_m": -5.960464e-08,
+      "max_plate_step_m": 0.0123982736840844,
+      "max_root_step_m": 0.00400861073285341,
+      "max_bone_step_deg": 2.71050571716279
+    },
+    "ready": {
+      "samples": 62,
+      "min_floor_m": -5.7742e-08,
+      "max_plate_step_m": 0.00236070016399026,
+      "max_root_step_m": 0.000493320636451244,
+      "max_bone_step_deg": 1.7539044267303
+    },
+    "ready_return": {
+      "samples": 62,
+      "min_floor_m": -5.401671e-08,
+      "max_plate_step_m": 0.00196754559874535,
+      "max_root_step_m": 0.000330909562762827,
+      "max_bone_step_deg": 0.881155981355881
+    },
+    "recover": {
+      "samples": 48,
+      "min_floor_m": -4.470348e-08,
+      "max_plate_step_m": 0.0345699302852154,
+      "max_root_step_m": 0.014679616317153,
+      "max_bone_step_deg": 9.29250566297455
+    }
+  },
+  "approach_duration": 2.9666622956593818,
+  "attack_duration": 1.5,
+  "preparation_duration": 0.35,
+  "recovery_duration": 0.4,
+  "cycle_duration": 6.21666229565938,
+  "idle_phase_in": 3.14903124043199,
+  "idle_phase_out": 4.68099238442593,
+  "visual_approval": false,
+  "game_registration": false,
+  "source_attack_speed_residual": true,
+  "native_raster": false,
+  "offline_capture_sha256": "d9c2076412edd086f4371def505bffe8209472e4f473f0c68b8e1bfbde041012"
+}
