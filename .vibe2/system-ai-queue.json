@@ -468529,29 +468529,51 @@
       "learningCandidate": true,
       "createdAt": "2027-01-01T05:24:22.611Z",
       "updatedAt": "2027-01-01T05:24:22.611Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a8b4af744b1f731b80302538",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/compare_protected_ranges.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/export_neutral_native.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/native-proof.gd",
+        "godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/trace_protected_decimate.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:3b24f30f422e80ef9a1a2b3a6a7b4052393e6a35",
+        "qa-auto-source-head:60eec68171a97177c96b3b37be3d9011ee89fa47",
+        "qa-auto-source-blob:a993e45330ae1f74b946a4a76ce30dce7b776a83:godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/compare_protected_ranges.py",
+        "qa-auto-source-blob:9e823945aaf4d23bde3b3154fc998aa7912ba849:godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/export_neutral_native.py",
+        "qa-auto-source-blob:ddcf19122f0170da79667c4a0431971a57401861:godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/native-proof.gd",
+        "qa-auto-source-blob:bb5ecfe75292e3f8077d3faca0f80cd90410a120:godot-games/three-act-war/art/review/source-profile-maker/shield_full/feature_protected_topology/trace_protected_decimate.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51731537818",
-      "head": "cff066a58711dee86c23efae703224b6f1b4bf3a",
-      "createdAt": "2026-12-25T05:24:14.000Z"
-    },
-    {
-      "runId": "51731550407",
-      "head": "0645df58cae35901a2a679170cfc291226ed8126",
-      "createdAt": "2026-12-25T05:24:20.000Z"
-    },
-    {
-      "runId": "51732114852",
-      "head": "b8fb2c489076eb504455a92b654209e8219bd248",
-      "createdAt": "2026-12-25T05:28:53.000Z"
-    },
-    {
-      "runId": "51733971503",
-      "head": "3dde704e441502ea1458e471ccbcca0903a39bd5",
-      "createdAt": "2026-12-25T05:43:37.000Z"
-    },
     {
       "runId": "51734976935",
       "head": "90d517dbe588bb75d15fd631b9dade0efe402841",
@@ -470578,6 +470600,11 @@
       "createdAt": "2026-12-30T23:27:21.000Z"
     },
     {
+      "runId": "52862999954",
+      "head": "27c6dda7c40e5723475f0eddb2ac2c4a7f935ec1",
+      "createdAt": "2026-12-30T23:34:18.000Z"
+    },
+    {
       "runId": "52870774209",
       "head": "5fba3a7af51ff6e3cafc1242cd7d550306b23136",
       "createdAt": "2026-12-31T00:29:32.000Z"
@@ -470871,6 +470898,11 @@
       "runId": "53091597185",
       "head": "6eb7bb569647c16fdc7978d3570e863424ddd2e4",
       "createdAt": "2027-01-01T04:59:41.000Z"
+    },
+    {
+      "runId": "53095211077",
+      "head": "60eec68171a97177c96b3b37be3d9011ee89fa47",
+      "createdAt": "2027-01-01T05:34:36.000Z"
     }
   ]
 }
