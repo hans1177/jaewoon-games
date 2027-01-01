@@ -37,7 +37,7 @@ func build() -> void:
 	missing_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	missing_label.offset_bottom = -44
 	var footer := ColorRect.new()
-	footer.color = Color("#141d29")
+	footer.color = Color("#29445f")
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(footer)
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -58,7 +58,7 @@ func build() -> void:
 	role_label = Label.new()
 	role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	role_label.add_theme_font_size_override("font_size", 13)
-	role_label.add_theme_color_override("font_color", Color("#b7c7d9"))
+	role_label.add_theme_color_override("font_color", Color("#e4eaf1"))
 	role_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(role_label)
 	role_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)

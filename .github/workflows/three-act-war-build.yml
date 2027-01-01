@@ -80,6 +80,7 @@ jobs:
           (cd "$proj/build/android" && sha256sum ThreeActWar.apk > sha256.txt)
           printf '%s\n' 'Fixed repository test signing key and increasing versionCode; test APK only. Do not uninstall another installation without preserving saves.' > "$proj/build/android/TEST_SIGNING.txt"
       - name: Actual rendered title, loading, deck and arena screenshots
+        if: ${{ always() && env.GD != '' }}
         continue-on-error: true
         shell: bash
         run: |
