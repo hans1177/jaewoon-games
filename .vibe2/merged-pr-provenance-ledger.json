@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_b5d1e4acffb04dc0573def32",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10081",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "0942432f9c88922fc0a26ffd6fbe7bc0fcb964d3",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10081,
-        "baseBranch": "main",
-        "headBranch": "fix/ocean-voyage-start-minimal-20261025",
-        "baseSha": "0942432f9c88922fc0a26ffd6fbe7bc0fcb964d3",
-        "headSha": "0e1c9e15240185679bcc937e0b7d3ea45be5ec18",
-        "mergeCommitSha": "d05ef7acbb1f5cee5e875ae30181d4c47650273e",
-        "mergedAt": "2026-10-25T01:47:23Z",
-        "authorLogin": "hans1177",
-        "titleHash": "ec25150b0cce1fa00b841489d4b56967e6123677442979962cd0e4293585e142",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/ocean-voyage-start-minimal-20261025",
-        "candidateSha": "0e1c9e15240185679bcc937e0b7d3ea45be5ec18"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 35,
-        "deletedLineCount": 0,
-        "changedFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10081",
-        "merge-commit:d05ef7acbb1f5cee5e875ae30181d4c47650273e",
-        "base-main:0942432f9c88922fc0a26ffd6fbe7bc0fcb964d3"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_98a8fa3ff76994596b699642",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709665,6 +709547,130 @@
         "pull-request:23495",
         "merge-commit:92364488ea64c4189ca94668296d3ca93ce7149e",
         "base-main:69ef59cdc7590bcb33822b934a1a2dd307d78a66"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_a210253ca232a288f5ce9080",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23496",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "92364488ea64c4189ca94668296d3ca93ce7149e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23496,
+        "baseBranch": "main",
+        "headBranch": "dot/triwar-opencv-source-seam-review-20270101",
+        "baseSha": "92364488ea64c4189ca94668296d3ca93ce7149e",
+        "headSha": "dd276386b846412ab398106d501f7aa8960f752c",
+        "mergeCommitSha": "0c76d34879bb844a90e4ce75a34db0330ae4ddea",
+        "mergedAt": "2027-01-01T05:51:51Z",
+        "authorLogin": "hans1177",
+        "titleHash": "22a119fe0903829f5e8219c92d22b6a5b672e633c89818b2c54322df14f7daf5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/triwar-opencv-source-seam-review-20270101",
+        "candidateSha": "dd276386b846412ab398106d501f7aa8960f752c"
+      },
+      "changeStats": {
+        "changedFileCount": 5,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 302,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "tools/review/three-act-war/source-seam-opencv/README.md",
+          "tools/review/three-act-war/source-seam-opencv/source_seam_blend.py",
+          "tools/review/three-act-war/source-seam-opencv/synthetic-receipt.json",
+          "tools/review/three-act-war/source-seam-opencv/synthetic_review.py",
+          "tools/review/three-act-war/source-seam-opencv/upstream_pin.json"
+        ],
+        "codingRelevantFiles": [
+          "tools/review/three-act-war/source-seam-opencv/README.md",
+          "tools/review/three-act-war/source-seam-opencv/source_seam_blend.py",
+          "tools/review/three-act-war/source-seam-opencv/synthetic-receipt.json",
+          "tools/review/three-act-war/source-seam-opencv/synthetic_review.py",
+          "tools/review/three-act-war/source-seam-opencv/upstream_pin.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23496",
+        "merge-commit:0c76d34879bb844a90e4ce75a34db0330ae4ddea",
+        "base-main:92364488ea64c4189ca94668296d3ca93ce7149e"
       ],
       "capabilityDomains": [],
       "safety": {
