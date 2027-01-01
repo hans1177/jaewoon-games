@@ -1,0 +1,56 @@
+{
+  "actual_native_meshes": 33,
+  "body_rest_delta": 0,
+  "independent_body_delta": 0,
+  "independent_index_LBS_delta_m": {
+    "L": 0.0362103991210461,
+    "R": 0
+  },
+  "joints": 49,
+  "native_raster": false,
+  "new_animation_count": 7,
+  "old_body_joints": 17,
+  "old_body_pose_delta": 0,
+  "old_clips": {
+    "attack": {
+      "duration": 1.125,
+      "pose_delta": 0,
+      "tracks": 7
+    },
+    "death": {
+      "duration": 1.625,
+      "pose_delta": 0,
+      "tracks": 6
+    },
+    "hit": {
+      "duration": 0.875,
+      "pose_delta": 0,
+      "tracks": 6
+    },
+    "idle": {
+      "duration": 1.95833337306976,
+      "pose_delta": 0,
+      "tracks": 6
+    },
+    "walk": {
+      "duration": 1.29166662693024,
+      "pose_delta": 0,
+      "tracks": 8
+    }
+  },
+  "original_pose_samples": 425,
+  "skeletons": 1,
+  "native_version": "4.3.stable.official.77dcf97d8",
+  "render_sha": {
+    "gap_retopo_R_palm_v2.png": "0b542b6ff3a43288ec464efadfb76acfe86259b8d5dcb2fa2ee2a4d66f4f1669",
+    "gap_retopo_R_threequarter_v2.png": "ed02157ea67fb9f4698e0b24ed3a3e408b79eca129d107adb1513c334514ca53",
+    "gap_retopo_L_dorsal_v2.png": "fcc7cf9326e4fca7b18ce8b3bc5e2316e287bf3d62c4a03a2fd4acb8ba9d6bb6",
+    "gap_retopo_L_palm_v2.png": "c9f76c37fcff412501c39a93a2334b93a15a80d08aae2d79685f6cdee09d20d5",
+    "gap_retopo_L_threequarter_v2.png": "a02776e62ae8a4ff6d87b5c30357694f14aa9863f5b732247d4ca4595cb7d674",
+    "gap_retopo_R_dorsal_v2.png": "45f543c3fb8a238514ea214610517054d92771c9144034dcf5db0cd0e9a633c5"
+  },
+  "comparison_sha": "8c86ad91fba511bb47f95d084fc7ac36d4b6e5ad8479fd301fae1bd25d595dd5",
+  "both_hands_sha": "edcf1fcbfa5c577531b219ab26cb032675175d933db6cd432f87daf2d7e63162",
+  "output_sha": "98db27b6c8fc1f815a4435f2b1f0618a990b4c79fab4a61482fa4eaa53b419b2",
+  "visual": "Actual V5 source silhouette showed visibly open thumb/index gap on matched front/back camera. Still provisional depth, original open wrist, not game approved."
+}

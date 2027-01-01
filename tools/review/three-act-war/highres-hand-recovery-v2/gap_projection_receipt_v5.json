@@ -1,0 +1,38 @@
+{
+  "L": {
+    "L_palm": {
+      "before_iou": 0.9014840128088706,
+      "after_iou": 0.9166960261441085,
+      "source_negative_gap_pixels_occupied_before": 1566,
+      "source_negative_gap_pixels_occupied_after": 165,
+      "source_foreground_lost_pixels": 0,
+      "new_foreground_supported_pixels": 9
+    },
+    "L_dorsal": {
+      "before_iou": 0.9020640886047792,
+      "after_iou": 0.9170772343210758,
+      "source_negative_gap_pixels_occupied_before": 1566,
+      "source_negative_gap_pixels_occupied_after": 166,
+      "source_foreground_lost_pixels": 0,
+      "new_foreground_supported_pixels": 14
+    }
+  },
+  "R": {
+    "R_palm": {
+      "before_iou": 0.904599884582091,
+      "after_iou": 0.9204491248669872,
+      "source_negative_gap_pixels_occupied_before": 1617,
+      "source_negative_gap_pixels_occupied_after": 173,
+      "source_foreground_lost_pixels": 0,
+      "new_foreground_supported_pixels": 14
+    },
+    "R_dorsal": {
+      "before_iou": 0.895765360047792,
+      "after_iou": 0.911406901870961,
+      "source_negative_gap_pixels_occupied_before": 1667,
+      "source_negative_gap_pixels_occupied_after": 176,
+      "source_foreground_lost_pixels": 0,
+      "new_foreground_supported_pixels": 19
+    }
+  }
+}
