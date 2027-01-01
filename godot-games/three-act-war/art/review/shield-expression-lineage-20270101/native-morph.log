@@ -1,0 +1,5 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+NATIVE_EXPRESSION_RESULT {"body_clip_tracks":{"attack":7,"death":6,"hit":6,"idle":6,"walk":8},"joint_count":17,"mesh_count":31,"ok":true,"raster":false,"shapes":{"review_eye_left_closure":{"changed":33,"max_native_movement_m":0.00357582163996994,"set_reset":true,"vertices":2479},"review_eye_right_closure":{"changed":32,"max_native_movement_m":0.00334781128913164,"set_reset":true,"vertices":2479},"review_eyebrows_left_down":{"changed":16,"max_native_movement_m":0.00493472442030907,"set_reset":true,"vertices":2479},"review_eyebrows_right_down":{"changed":16,"max_native_movement_m":0.00688618235290051,"set_reset":true,"vertices":2479},"review_mouth_corner_puller":{"changed":258,"max_native_movement_m":0.00671202363446355,"set_reset":true,"vertices":2479},"review_mouth_open":{"changed":523,"max_native_movement_m":0.00441674888134003,"set_reset":true,"vertices":2479}},"unchanged_nonhead_count":30}
+ERROR: Parameter "m" is null.
+   at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)

@@ -1,0 +1,54 @@
+{
+  "status": "HOLD_SMOOTH_CAPPED_EXPRESSION_REVIEW",
+  "input_sha256": "6f2c38506f5857d83858b72d08f7a41a6568f34a69d4b4ee5b530eed3d8eb19b",
+  "output_sha256": "344bf0eb655dc0cf08c82cf2eed65f404c6441d3bb35cb9d47279b0c338ea208",
+  "original_binary_prefix_exact": true,
+  "original_five_body_animations_exact": true,
+  "head_morphs_exact": true,
+  "head_node": 23,
+  "fps": 60,
+  "samples": 241,
+  "duration_s": 4.0,
+  "schedule_frame_at_12fps": [
+    [
+      2,
+      11,
+      [
+        0,
+        1
+      ]
+    ],
+    [
+      12,
+      22,
+      [
+        2,
+        3
+      ]
+    ],
+    [
+      23,
+      33,
+      [
+        4
+      ]
+    ],
+    [
+      34,
+      45,
+      [
+        5
+      ]
+    ]
+  ],
+  "ease": "sin^2(pi*u) continuous zero derivative at endpoints, LINEAR at 60Hz samples",
+  "max_adjacent_sample_weight_delta": 0.06971395015716553,
+  "actual_geometry_samples_safe": 241,
+  "geometry_worst_area_min_max_normal_cos": [
+    0.2933629207000302,
+    3.926743108326927,
+    0.342007788255188
+  ],
+  "visual_approval": false,
+  "game_registration": false
+}

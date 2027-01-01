@@ -1,0 +1,183 @@
+{
+  "status": "HOLD_CAPPED_EXPRESSIONS_REVIEW_ONLY",
+  "input_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "output_sha256": "6f2c38506f5857d83858b72d08f7a41a6568f34a69d4b4ee5b530eed3d8eb19b",
+  "base_binary_prefix_exact": true,
+  "base_nodes_skins_animations_exact": true,
+  "original_head_indices_and_all_attributes_exact": true,
+  "non_head_meshes_exact": 30,
+  "glb_vertices_exact_mapped": 2479,
+  "decimated_unique_vertices": 1844,
+  "oriented_triangles_exact": 3621,
+  "max_source_id_weights_per_vertex": 13,
+  "multi_source_id_vertices": 1177,
+  "max_source_weight_sum_error": 7.450580596923828e-08,
+  "direct_attribute_vs_weighted_source_residual_m": {
+    "source_position": 2.0931247092532616e-07,
+    "eye-left-closure": 7.431369742658641e-10,
+    "eye-right-closure": 6.734153685519851e-10,
+    "eyebrows-left-down": 2.087518991955866e-10,
+    "eyebrows-right-down": 3.344077243946761e-10,
+    "mouth-corner-puller": 1.433039786096414e-09,
+    "mouth-open": 2.7734036920024215e-09
+  },
+  "qem_rest_position_not_affine_residual_max_m": 0.009970666058455145,
+  "range_thresholds": {
+    "min_area_ratio": 0.2,
+    "max_area_ratio": 5,
+    "min_normal_cosine": 0.2
+  },
+  "individual_samples": 606,
+  "combined_samples": 729,
+  "combined_worst": [
+    0.29271765273379985,
+    3.926743108326927,
+    0.26212101881561306
+  ],
+  "targets": {
+    "eye-left-closure": {
+      "source_target_stats": {
+        "source_vertices": 186,
+        "selected_head_ids": 115,
+        "source_delta_nonzero": 115,
+        "sha256": "e38cb77fd888de3d0d944efe6f3511bf3ca4076b0397fa7c840d8368f08205c2"
+      },
+      "full_weight": [
+        0.014896549639009637,
+        5.05628793148891,
+        -0.8760327878796285,
+        7
+      ],
+      "cap": 0.3,
+      "individual_samples": 101,
+      "range_worst": [
+        0.5141852835884231,
+        2.0834681949526455,
+        0.5173661468561817
+      ],
+      "moved_glb_vertices": 33,
+      "max_full_delta_m": 0.011919402214341322
+    },
+    "eye-right-closure": {
+      "source_target_stats": {
+        "source_vertices": 186,
+        "selected_head_ids": 115,
+        "source_delta_nonzero": 115,
+        "sha256": "58faf2c199272bfd87478ea122cdaa4b4b8669505be0d75f777c5471527b2b15"
+      },
+      "full_weight": [
+        0.43144491283414893,
+        6.104970015459962,
+        -0.8685656041912229,
+        5
+      ],
+      "cap": 0.3,
+      "individual_samples": 101,
+      "range_worst": [
+        0.292717695425876,
+        2.4771581748897056,
+        0.5442540598987311
+      ],
+      "moved_glb_vertices": 32,
+      "max_full_delta_m": 0.011159439505057748
+    },
+    "eyebrows-left-down": {
+      "source_target_stats": {
+        "source_vertices": 65,
+        "selected_head_ids": 65,
+        "source_delta_nonzero": 54,
+        "sha256": "89999e77f486dda420fde6d67ca7e32e885d80e816111e776ff292efe41b209d"
+      },
+      "full_weight": [
+        0.5526156706010321,
+        1.2390812857578837,
+        0.9712691536944469,
+        0
+      ],
+      "cap": 1.0,
+      "individual_samples": 101,
+      "range_worst": [
+        0.5526156706010321,
+        1.2390812857578837,
+        0.9712691536944469
+      ],
+      "moved_glb_vertices": 17,
+      "max_full_delta_m": 0.004934691730678641
+    },
+    "eyebrows-right-down": {
+      "source_target_stats": {
+        "source_vertices": 65,
+        "selected_head_ids": 65,
+        "source_delta_nonzero": 54,
+        "sha256": "86f0d1440944fa4754d24c128f7d105f6a93dbd6ce9204be972bcb2ad5be4cec"
+      },
+      "full_weight": [
+        0.4470971876616667,
+        3.926743108326927,
+        0.919081127792803,
+        0
+      ],
+      "cap": 1.0,
+      "individual_samples": 101,
+      "range_worst": [
+        0.4470971876616667,
+        3.926743108326927,
+        0.919081127792803
+      ],
+      "moved_glb_vertices": 16,
+      "max_full_delta_m": 0.006886136959335174
+    },
+    "mouth-corner-puller": {
+      "source_target_stats": {
+        "source_vertices": 781,
+        "selected_head_ids": 781,
+        "source_delta_nonzero": 710,
+        "sha256": "75ec1f2356c381aa44065f2b812daafae85c5a918843b978d04cf6d8bc79dbe4"
+      },
+      "full_weight": [
+        0.26735392151383697,
+        3.4843561978177275,
+        -0.9978304400830722,
+        4
+      ],
+      "cap": 0.4,
+      "individual_samples": 101,
+      "range_worst": [
+        0.4408600872081194,
+        1.8349864787303383,
+        0.34200781887594406
+      ],
+      "moved_glb_vertices": 258,
+      "max_full_delta_m": 0.016780024103484344
+    },
+    "mouth-open": {
+      "source_target_stats": {
+        "source_vertices": 1344,
+        "selected_head_ids": 1149,
+        "source_delta_nonzero": 1149,
+        "sha256": "07377ba3a3eb1b92b00029908f896ea1f8cc50356789f54268d897f2e89c2843"
+      },
+      "full_weight": [
+        0.06574252506436404,
+        31.106750871949547,
+        -0.9964839239858192,
+        24
+      ],
+      "cap": 0.12,
+      "individual_samples": 101,
+      "range_worst": [
+        0.6103352496769905,
+        3.268106179040305,
+        0.48732143560305957
+      ],
+      "moved_glb_vertices": 523,
+      "max_full_delta_m": 0.03680617970288437
+    }
+  },
+  "full_deltas_sha256": "ef348f63dfeca64f94859133e8ca32b9d0138fb0debf915e9b847252f692f183",
+  "lineage_sha256": "a0d36c1ee7b031f6367a41a6f71d977fd84f398cbf2682385edf298fe15ee085",
+  "visual_approval": false,
+  "game_registration": false,
+  "self_intersection_tested": false,
+  "combinations_scope": "3^6 discrete grid only; not proof all continuous combinations; review amplitude caps are reduced and incomplete"
+}
