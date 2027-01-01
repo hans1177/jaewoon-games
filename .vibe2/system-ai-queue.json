@@ -468303,24 +468303,91 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-384ad33c2138cdd91fb5f0c1",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/upstream_atlas.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:64d4cad063183c772d64f2bc16716531bcfb0ea5",
+        "qa-auto-source-head:6eb7bb569647c16fdc7978d3570e863424ddd2e4",
+        "qa-auto-source-blob:2a142250f3286ddfb2ce980bd281bdee03f5b92b:godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py",
+        "qa-auto-source-blob:29a571ea3ad0f0e47b3bb886c80fab2b6023ea85:godot-games/three-act-war/art/review/source-profile-maker/upstream_atlas.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-e4d25a19a96dff11f7b87c23",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/pbr-stage/material_atlas.py",
+        "tools/review/three-act-war/shield-scoped-pbr-actual/feather.py",
+        "tools/review/three-act-war/shield-scoped-pbr-actual/process.py",
+        "tools/review/three-act-war/shield-scoped-pbr-actual/render_feather.py",
+        "tools/review/three-act-war/shield-scoped-pbr-actual/render.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:64d4cad063183c772d64f2bc16716531bcfb0ea5",
+        "qa-auto-source-head:6eb7bb569647c16fdc7978d3570e863424ddd2e4",
+        "qa-auto-source-blob:44871110d4c85a1e4fe71be851ee29a3216b1bda:tools/review/three-act-war/pbr-stage/material_atlas.py",
+        "qa-auto-source-blob:95bddac8b2920e6b62c39688ca0a817d89ffcd9b:tools/review/three-act-war/shield-scoped-pbr-actual/feather.py",
+        "qa-auto-source-blob:575618c6eeff70cd6a9c79f97a381ec254cc48d1:tools/review/three-act-war/shield-scoped-pbr-actual/process.py",
+        "qa-auto-source-blob:c026770ff81c6e159791518cc53f861e3e2b6ddb:tools/review/three-act-war/shield-scoped-pbr-actual/render_feather.py",
+        "qa-auto-source-blob:168fd65ba71965a638370a32e86433730b102202:tools/review/three-act-war/shield-scoped-pbr-actual/render.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51729297146",
-      "head": "17ab44a1561fa1206af8eb53acdf75ff7ae8c65b",
-      "createdAt": "2026-12-25T05:06:42.000Z"
-    },
-    {
-      "runId": "51729726999",
-      "head": "28a5ba8b0b4cbb5df17b4071cfc2a0d2e5c54216",
-      "createdAt": "2026-12-25T05:10:06.000Z"
-    },
-    {
-      "runId": "51729924302",
-      "head": "238853c6120ee2b8f8dbb72342ee91a0e021e095",
-      "createdAt": "2026-12-25T05:11:36.000Z"
-    },
     {
       "runId": "51731333362",
       "head": "e1704116bec3a219484b7b6f87191ef9a2327464",
@@ -470082,6 +470149,11 @@
       "createdAt": "2026-12-30T03:47:49.000Z"
     },
     {
+      "runId": "52676337550",
+      "head": "e40e98382523af4740ae3eaec29ef493941dfd2b",
+      "createdAt": "2026-12-30T04:07:05.000Z"
+    },
+    {
       "runId": "52676703941",
       "head": "8e788a2c53168659ca7cd54bcca4b42b0e03f0d7",
       "createdAt": "2026-12-30T04:09:52.000Z"
@@ -470660,6 +470732,11 @@
       "runId": "53090807302",
       "head": "42242dc6efe91dfaaa4f74b90f0a250f9e6ac872",
       "createdAt": "2027-01-01T04:51:19.000Z"
+    },
+    {
+      "runId": "53091597185",
+      "head": "6eb7bb569647c16fdc7978d3570e863424ddd2e4",
+      "createdAt": "2027-01-01T04:59:41.000Z"
     }
   ]
 }
