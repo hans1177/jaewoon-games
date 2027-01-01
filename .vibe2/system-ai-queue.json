@@ -467765,59 +467765,113 @@
       "learningCandidate": true,
       "createdAt": "2027-01-01T03:36:45.578Z",
       "updatedAt": "2027-01-01T03:36:45.578Z"
+    },
+    {
+      "id": "sys-qa-source-sync-076466041490d323279b2792",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/upstream_atlas.py",
+        "godot-games/three-act-war/art/review/source-profile-maker/verified_xatlas_build.py",
+        "godot-games/three-act-war/tools/meshoptimizer_review/build_meshoptimizer.py",
+        "godot-games/three-act-war/tools/meshoptimizer_review/examples/native-pair/compare_pose.gd",
+        "godot-games/three-act-war/tools/meshoptimizer_review/optimize_skinned_glb.py",
+        "godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/allocator.cpp",
+        "godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/indexgenerator.cpp",
+        "godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/meshoptimizer.h",
+        "godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/vcacheoptimizer.cpp",
+        "godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/vfetchoptimizer.cpp"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:de2d831639463491354c1c8af082a356b27e5b79",
+        "qa-auto-source-head:f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
+        "qa-auto-source-blob:0ecb3c101f1b1853b64c79c43628ee51dba0d956:godot-games/three-act-war/art/review/source-profile-maker/source_profile_maker.py",
+        "qa-auto-source-blob:8131cc8dbbb7ba6ac868fe4b0018e7ae838fde26:godot-games/three-act-war/art/review/source-profile-maker/upstream_atlas.py",
+        "qa-auto-source-blob:d6d09faedf9d82448cf321240394ec2fc5b28b6d:godot-games/three-act-war/art/review/source-profile-maker/verified_xatlas_build.py",
+        "qa-auto-source-blob:8aba3a6dad0212a193bd8d6a6515715177a98d46:godot-games/three-act-war/tools/meshoptimizer_review/build_meshoptimizer.py",
+        "qa-auto-source-blob:2cd1ac6fb739d9d1b35e8f12004859dbc403b9f4:godot-games/three-act-war/tools/meshoptimizer_review/examples/native-pair/compare_pose.gd",
+        "qa-auto-source-blob:8e60fac5e59a564823b5c0043cf17da73044a3ef:godot-games/three-act-war/tools/meshoptimizer_review/optimize_skinned_glb.py",
+        "qa-auto-source-blob:058fbf3129cae10f91df463789e5b295e5fac093:godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/allocator.cpp",
+        "qa-auto-source-blob:0f29614000f5097164ae5323a740c5bd782185b7:godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/indexgenerator.cpp",
+        "qa-auto-source-blob:ff69785b52cc5ee481315925787546d9deeb30d8:godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/meshoptimizer.h",
+        "qa-auto-source-blob:e4ecc71d36e5acb28752c03d0e28df33175f497b:godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/vcacheoptimizer.cpp",
+        "qa-auto-source-blob:4847465b6ab022c6f827125ae018171ff203f507:godot-games/three-act-war/tools/meshoptimizer_review/upstream/src/vfetchoptimizer.cpp"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-bb7a71b95a41ec8e7a1cc472",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/xatlas-stage/bake_helmet_atlas.py",
+        "tools/review/three-act-war/xatlas-stage/render_atlas_proof.py",
+        "tools/review/three-act-war/xatlas-stage/smoke_test.py",
+        "tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas_c.h",
+        "tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas.cpp",
+        "tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas.h",
+        "tools/review/three-act-war/xatlas-stage/xatlas_stage.cpp"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:de2d831639463491354c1c8af082a356b27e5b79",
+        "qa-auto-source-head:f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
+        "qa-auto-source-blob:a2e7ab012db29baefe7f0c54198796cbc5d82beb:tools/review/three-act-war/xatlas-stage/bake_helmet_atlas.py",
+        "qa-auto-source-blob:1e807ed2caae5bc9342fed046b3a73af85b1779a:tools/review/three-act-war/xatlas-stage/render_atlas_proof.py",
+        "qa-auto-source-blob:f71155dc794f53a3774b80d4356ac9990e7880cf:tools/review/three-act-war/xatlas-stage/smoke_test.py",
+        "qa-auto-source-blob:b87edd41193e1d4d815e4069d7bacc0c86b1448e:tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas_c.h",
+        "qa-auto-source-blob:5c5c57ecabbdf5fa8f95c7c5890b5b55b2911c9a:tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas.cpp",
+        "qa-auto-source-blob:d66a96db21dee5f326ab4d60eb20eb8b1aac7e2d:tools/review/three-act-war/xatlas-stage/vendor/xatlas/xatlas.h",
+        "qa-auto-source-blob:b2605c922471858a9b846a06ffc4ec2e934199fd:tools/review/three-act-war/xatlas-stage/xatlas_stage.cpp"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51720264997",
-      "head": "6ffc5006ae574f23864f89a7fafcb4209d489199",
-      "createdAt": "2026-12-25T03:53:35.000Z"
-    },
-    {
-      "runId": "51720335258",
-      "head": "934807f9143f42b7fabdf22e44d73e94f531f122",
-      "createdAt": "2026-12-25T03:54:11.000Z"
-    },
-    {
-      "runId": "51720340049",
-      "head": "c15bd82ec3eb02282d36448cf3bd492815e47d72",
-      "createdAt": "2026-12-25T03:54:14.000Z"
-    },
-    {
-      "runId": "51720918986",
-      "head": "fefbbfc15efe5609be26f3b8d38706d7ec474c3b",
-      "createdAt": "2026-12-25T03:59:15.000Z"
-    },
-    {
-      "runId": "51721266696",
-      "head": "fe7ff0b37d60aba228fe10f1762f5230d74753f1",
-      "createdAt": "2026-12-25T04:01:57.000Z"
-    },
-    {
-      "runId": "51722619510",
-      "head": "b8388f365ff0d2496953c7db3acd0dbb022d0c91",
-      "createdAt": "2026-12-25T04:12:35.000Z"
-    },
-    {
-      "runId": "51723591437",
-      "head": "53909dfe5b129f1ade995ae74a0603636a9cd2a0",
-      "createdAt": "2026-12-25T04:20:20.000Z"
-    },
-    {
-      "runId": "51723682590",
-      "head": "c7f6993d8b0bda7ad95dcdbb5b951251a6d3ead9",
-      "createdAt": "2026-12-25T04:21:02.000Z"
-    },
-    {
-      "runId": "51723727685",
-      "head": "d42a6d49f09aa251c7e2041af29cb814b5798df0",
-      "createdAt": "2026-12-25T04:21:25.000Z"
-    },
-    {
-      "runId": "51723801580",
-      "head": "d42432c078807ea1ac6af43aad58a81a75d54b08",
-      "createdAt": "2026-12-25T04:22:01.000Z"
-    },
     {
       "runId": "51724217826",
       "head": "883323abafade9717c80f0f0554885e0eedd2f7f",
@@ -469344,6 +469398,11 @@
       "createdAt": "2026-12-29T10:52:50.000Z"
     },
     {
+      "runId": "52508417254",
+      "head": "d6eb990cb98727de64a399c8c32ce2fda73310d1",
+      "createdAt": "2026-12-29T11:13:16.000Z"
+    },
+    {
       "runId": "52511229599",
       "head": "216975834570cfddd99bce01957bdbe5ca9d802a",
       "createdAt": "2026-12-29T11:30:34.000Z"
@@ -470162,6 +470221,11 @@
       "runId": "53081535574",
       "head": "de2d831639463491354c1c8af082a356b27e5b79",
       "createdAt": "2027-01-01T03:21:12.000Z"
+    },
+    {
+      "runId": "53086770981",
+      "head": "f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
+      "createdAt": "2027-01-01T04:11:50.000Z"
     }
   ]
 }
