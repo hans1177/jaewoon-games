@@ -467075,24 +467075,47 @@
       "impactComponents": null,
       "createdAt": "2026-12-31T23:16:46.022Z",
       "updatedAt": "2026-12-31T23:16:46.022Z"
+    },
+    {
+      "id": "sys-qa-source-sync-024d8a43111dd64537100d2e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/main.gd",
+        "godot-games/three-act-war/scripts/models.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:234e477bbd461165bf16faa61d794b2259ec6317",
+        "qa-auto-source-head:0a30b06aecb5fbe1feccf805823d505e0907befd",
+        "qa-auto-source-blob:56a82a3ea11e2af75c1b26daab4eb224bf249acb:godot-games/three-act-war/scripts/main.gd",
+        "qa-auto-source-blob:85bc288b6e0cc0f5a67bc20f055fd42ae9c0a09a:godot-games/three-act-war/scripts/models.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51687751189",
-      "head": "011ec8007f73b3345aa4f983cf8a2371ea2b26a0",
-      "createdAt": "2026-12-24T23:38:56.000Z"
-    },
-    {
-      "runId": "51687814096",
-      "head": "f3d02e3c6ffb864d6565d370a95cf357569c8c20",
-      "createdAt": "2026-12-24T23:39:27.000Z"
-    },
-    {
-      "runId": "51689166125",
-      "head": "9b3bbe03631ac3f15c8be9e64659a972d299cda0",
-      "createdAt": "2026-12-24T23:50:05.000Z"
-    },
     {
       "runId": "51710907876",
       "head": "deec5302c0bce5639af97cec820ee029da46f460",
@@ -469419,6 +469442,11 @@
       "createdAt": "2026-12-31T06:57:44.000Z"
     },
     {
+      "runId": "52919904453",
+      "head": "6e9c401da31e919126bbbb1f5704d642ed4b1555",
+      "createdAt": "2026-12-31T06:59:43.000Z"
+    },
+    {
       "runId": "52921560215",
       "head": "02e4809629c11685a8aec1ad1912fbecae54821d",
       "createdAt": "2026-12-31T07:12:19.000Z"
@@ -469522,6 +469550,11 @@
       "runId": "53043915903",
       "head": "deec15e7e7034d08342b1c15dc9ca7602b4d20ca",
       "createdAt": "2026-12-31T21:50:33.000Z"
+    },
+    {
+      "runId": "53067947353",
+      "head": "0a30b06aecb5fbe1feccf805823d505e0907befd",
+      "createdAt": "2027-01-01T01:16:54.000Z"
     }
   ],
   "updatedAt": "2027-01-01T00:47:43.595Z"
