@@ -55,7 +55,7 @@ def unwrap(g,tool,work,expected_sha):
       'xref_exact':True,'upstream_commit':UPSTREAM,'license':'MIT','tool_sha256':hashfile(tool)}}
     return result,packed
 
-def bake(g,profile,image,packed):
+def bake(g,profile,image,packed,return_layout=False):
     w,h=g['atlas']['width'],g['atlas']['height'];src=np.asarray(image.convert('RGB'))
     masks=[]
     for v in ('front','side','rear'):
@@ -83,7 +83,7 @@ def bake(g,profile,image,packed):
         return out,good
     v=np.asarray(g['vertices']);n=np.asarray(g['normals']);f=np.asarray(g['triangles']);chart=np.asarray(g['chart_id'])
     uv=np.asarray(g['uv'])*np.array([w,h])
-    pix=np.zeros((h,w,3),float);owner=np.full((h,w),-1,np.int32);hit=np.zeros((h,w),np.uint16);supported=np.zeros((h,w),bool);conflicts=zero=0
+    pix=np.zeros((h,w,3),float);owner=np.full((h,w),-1,np.int32);hit=np.zeros((h,w),np.uint16);supported=np.zeros((h,w),bool);material_id=np.full((h,w),-1,np.int32) if return_layout else None;conflicts=zero=0
     roles=g.get('face_material',[0]*len(f))
     for fi,face in enumerate(f):
         t=uv[face];lo=np.maximum(0,np.floor(t.min(axis=0)).astype(int));hi=np.minimum([w-1,h-1],np.ceil(t.max(axis=0)).astype(int))
@@ -97,6 +97,7 @@ def bake(g,profile,image,packed):
         conflicts+=int(((owner[y,x]>=0)&(owner[y,x]!=cid)).sum());hit[y,x]+=1
         p=weights@v[face];norm=weights@n[face];norm/=np.maximum(np.linalg.norm(norm,axis=1,keepdims=True),1e-9)
         c,s=color(p,norm,int(roles[fi]));pix[y,x]=c;owner[y,x]=cid;supported[y,x]=s
+        if return_layout:material_id[y,x]=int(roles[fi])
     occ=owner>=0
     if conflicts:raise ValueError('xatlas cross chart raster conflict')
     dist,nearest=distance_transform_edt(~occ,return_indices=True)
@@ -107,4 +108,11 @@ def bake(g,profile,image,packed):
       'source_support_ratio':float(supported.sum()/max(1,occ.sum())),'cross_chart_conflicts':conflicts,
       'strict_overlap_pixels':int((hit>1).sum()),'degenerate_uv_triangles':zero,'chart_padding_filled':int(fill.sum()),
       'hidden_fallback':'median measured source pigment, not source-supported detail'}
-    return Image.fromarray(np.clip(pix,0,255).astype('uint8'),'RGB'),info
+    image_out=Image.fromarray(np.clip(pix,0,255).astype('uint8'),'RGB')
+    if return_layout:
+        # Padding gets the same chart and material only; it is never marked source-supported.
+        owner[fill]=chartid[fill];material_id[fill]=material_id[tuple(nearest)][fill]
+        layout={'chart_id':owner,'material_id':material_id,'source_supported':supported,'occupied':occ,'valid':occ|fill}
+        return image_out,info,layout
+    return image_out,info
+
