@@ -2,9 +2,9 @@
 
 바다의 장부의 원화 측정→메시→재질→스킨→LOD 방법을 독립 적용한다.
 이 도구는 새 모델 등록기나 중앙 검사/배포 워크플로가 아니다. 기존 게임과 art/characters 원화는 변경하지 않는다.
-현재 지원하는 어댑터는 삼면도의 직접 측정된 닫힌 볼륨 단일 부품이다. 미지원 부품은 도형 대체 없이 오류로 남긴다.
+현재 지원하는 어댑터는 삼면도의 직접 측정된 닫힌 볼륨 단일 부품, `helmet_profile_assembly` 곡면 조립품, [명시적 방패병 V10 전신 원화 프로파일](SHIELD_FULL_PROFILE.md)이다. 미지원 부품/전신 가족은 도형 대체 없이 오류로 남긴다.
 `bones_crown.profile.json`는 기존 2027-01-01 실제 원화 왕관 프로파일에 있는 마스크 좌표를 그대로 분리한 것.
-해골 전신·방패병·다른 유닛, 임의 장비, 전체 모션/리깅, 생산 승인 등은 아직 지원하지 않는다.
+이 왕관 프로파일은 해골 전신·다른 유닛, 임의 장비, 전체 모션/리깅, 생산 승인 등을 지원하지 않는다. 방패병 전신은 별도 고정 원화 프로파일만 검토 제작 가능하다.
 
 ## 실행
 Python 3.12, NumPy, Pillow, SciPy. 이 검토 전용 디렉터리에서:
@@ -16,7 +16,7 @@ python source_profile_maker.py --source ../../characters/bones.png --profile bon
 (경로를 사용할 환경에 맞게 변경한다. 원본과 프로파일의 SHA/크기는 일치해야 한다.)
 하나의 명시적 형상 프로파일에서 PC와 모바일을 각각 생성하고 실제 source UV RGB를 PNG로 투영한다.
 기하(전면/측면/후면 절단 윤곽과 PCHIP), 재질(base color / 금속·거칠기는 수동 추정값), 스킨(head 단일 rigid joint)·GLB 내보내기를 분리한다.
-기하 및 재질 어댑터는 분리되어 있고 아래 MIT xatlas/meshoptimizer 연동은 실제 실행되었다. 전신 해부학/관절 제작기 연결은 아직 미완료.
+기하 및 재질 어댑터는 분리되어 있고 아래 MIT xatlas/meshoptimizer 연동은 실제 실행되었다. 왕관 단일 부품 자체는 전신 해부학/관절이 아니다. 별도 고정 방패병 전신 프로파일은 아래 독립 경로를 사용한다.
 같은 원본·프로파일·코드·스테이지 입력·결과 SHA가 일치할 때만 해당 게이트 없는 제조 단계를 skip한다.
 원본 픽셀과 일치하는 외곽 IoU는 기술적인 지표일 뿐 3D 실루엣/재질/예술 품질을 의미하지 않는다.
 
@@ -102,3 +102,31 @@ python "$P/source_profile_maker.py" --source godot-games/three-act-war/art/chara
 - 실제 새 portable xatlas 빌드와 기존 pinned meshopt 조합의 PC/mobile xatlas/optimized GLB 4종 Godot4.3 실제 import 성공, 기존 triangle/skin/albedo 증거 동일.
 - `parallel-manifest.json`과 `evidence/parallel-safety-receipt.json`, build receipt가 최신 실제 코드 증거. 이전 `manifest.json`, `combined-manifest.json`은 해당 과거 커밋의 실행 기록.
 - 전신 품질, 애니메이션, 등록 및 APK 모두 HOLD. 새 필수 테스트/CI/중앙정책/스케줄러 없음.
+
+## 4차 고도화: 원화 삼면도 기준 독립 곡면 갑옷 부품 제작기
+
+`helmet_profile_assembly`는 상단 왕관만이 아니라 실제 해골검병 원화의 **6개 곡면 판**(dome/rear neck skirt/left cheek/right cheek/front visor/sagittal crest)을 명시적 source profile에서 로프트한다.
+기존 marching-tetra visual hull의 블록/줄무늬 문제를 반복하지 않고 PCHIP 단면, 각도별 굽은 림, 닫힌 겉·속면 및 두께, 측면 곡선과 숨은 crest 접합을 사용한다.
+원화에 보이는 정면/측면/후면 마스크·외곽 치수의 근거와 관측되지 않은 안쪽 두께/접합의 근사값을 구분한다.
+서로 다른 물체를 임의 primitive로 바꾸지 않는다. 원화 SHA가 맞지 않거나 지원되지 않는 프로파일은 거부한다.
+원화에서 실제 숨은 면을 복원했다고 주장하지 않는다. 헬멧은 완성 캐릭터가 아니며 VISUAL_HOLD.
+
+현재 메이커에서 위 검증된 xatlas/meshopt 빌드를 사용하여 `--profile "$P/bones_helmet.profile.json"`으로 지정하고 **다른 identity 출력 폴더**, 예: `--out /tmp/triwar-bones-helmet-review`를 준다. 기존 crown 결과를 덮어쓰지 않는다.
+실제 모듈러 부품에는 기존 단면 ring UV 대체품이 없으므로 명시적인 검증된 xatlas가 필요한 제작 어댑터이다. 이는 새 CI/승인 관문이 아닌 제작기 기능.
+실제 GLB를 동일한 기존 헬멧 카메라/조명으로 렌더하고 싶으면:
+```sh
+blender -b -P "$P/render_assembly.py" -- /tmp/triwar-bones-helmet-review/pc.meshopt.glb /tmp/triwar-bones-helmet-review/render
+```
+
+### 실제 제작·렌더 결과 (2027-01-01)
+- PC 6 parts 11,308 tris, mobile 6 parts 5,612 tris. 각 부품 boundary/nonmanifold/degenerate triangles 0 (조립품 전신 관절/겹침 판정 아님).
+- source silhouette raw PC front/side/rear .52953/.81368/.90805; 원본의 skull occlusion 영역을 제외한 관찰 영역 PC front .85833. 두 수치를 모두 남긴다. Standalone 헬멧 뒤판이 전면 개구부 너머로 보이므로 raw metric 낮음.
+- 실제 xatlas source baseColor projection; 숨은 안쪽 면은 원화 underside 중간색, source support에서 제외. PC/mobile source-supported texels 약57.3%, strict overlap/cross chart conflicts/UV degenerate 0.
+- 실제 같은 CLI 10 BUILT→10 CACHE_HIT, 18개 결과 SHA256 동일. Godot4.3 native xatlas/meshopt 4종 모두 1 mesh, 1 skeleton, 1 rigid head joint, skin, texture 및 11308/5612 triangles 실제 import.
+- 실제 기존 crown 경로를 한번 교체 코드로 실행; 기존 6개 GLB(PC/mobile 기본·xatlas·meshopt) 전부 바이트 완전 동일.
+- 같은 카메라 실제 최적화 GLB Blender render를 직접 확인: 기존 블록형/줄무늬 hull과 달리 둥근 매끄러운 dome, 볼·목 보호판과 crest·visor를 별도 입체로 만들었다. 숨은 crest 하단 seating, 내부 색 허위 투영 제거. 그러나 측면 목 부분 원화 색 누출·픽셀 경계 거침이 남아 **상용 품질 HOLD**. 실제 렌더 및 모델 SHA: `evidence/helmet-visual-receipt.json`. `helmet-manifest.json`에 제작 증거. 이전 GLB와 PNG는 중복 저장하지 않고 정확히 재현 가능.
+- 원래 게임 자산, 게임 연결/서버/배포 상태 전혀 변경하지 않았다.
+
+## 5차 통합: 어댑터 경로 유지
+
+동일 CLI의 원화 해시·출력 폴더별 귀속/잠금 및 stage 캐시를 유지하며 왕관·헬멧·방패병 전신 세 경로를 구분한다. 전신 방패는 자체 정확 UV 경로를 사용하므로 generic xatlas를 적용하지 않는다. 각 증거는 이전 개별 어댑터 커밋의 실제 실행 기록이며 통합 이후 전신 및 게임 품질 승인을 의미하지 않는다. 통합으로 dispatcher SHA가 바뀐 경우 단일 부품 stage는 이전 캐시를 그대로 사용하지 않는다. 방패병의 고정 reference stage는 출력 파일 SHA가 전부 일치할 때만 재사용된다.
