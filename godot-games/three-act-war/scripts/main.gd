@@ -91,6 +91,10 @@ var arena: Node3D
 var arena_container: SubViewportContainer
 var camera_button: Button
 var camera_focus := false
+var cinema_button: Button
+var cinema_mode:=false
+var battle_card_row: HBoxContainer
+var battle_status_row: HBoxContainer
 var active_cards: Array[Button]=[]
 var active_act_label: Label
 var last_act := -1
@@ -735,10 +739,68 @@ func _score_meter(parent:Node,tint:Color)->ProgressBar:
 	parent.add_child(m)
 	return m
 
+func _hud_panel(bg:Color,edge:Color,opacity:float=0.70)->StyleBoxFlat:
+	var shade:=bg
+	shade.a=opacity
+	var border:=edge
+	border.a=0.73
+	var style:=_panel(shade,border)
+	style.set_border_width_all(1)
+	style.shadow_size=0
+	return style
+
+func _hud_button(b:Button)->void:
+	b.add_theme_stylebox_override("normal",_hud_panel(Color("#22354a"),Color("#a7bbcc"),0.64))
+	b.add_theme_stylebox_override("hover",_hud_panel(Color("#416481"),GOLD,0.84))
+	b.add_theme_stylebox_override("pressed",_hud_panel(Color("#294f73"),GOLD,0.82))
+	b.add_theme_color_override("font_outline_color",Color("#101927"))
+	b.add_theme_constant_override("outline_size",3)
+
+func _cinema_veil(parent:Control)->void:
+	var gradient:=Gradient.new()
+	gradient.offsets=PackedFloat32Array([0.0,0.13,0.26,0.73,0.86,1.0])
+	gradient.colors=PackedColorArray([Color(0.018,0.035,0.065,0.76),Color(0.018,0.035,0.065,0.45),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0.42),Color(0.018,0.035,0.065,0.73)])
+	var gradient_texture:=GradientTexture2D.new()
+	gradient_texture.gradient=gradient
+	gradient_texture.width=32
+	gradient_texture.height=256
+	gradient_texture.fill_from=Vector2(0.5,0)
+	gradient_texture.fill_to=Vector2(0.5,1)
+	var veil:=TextureRect.new()
+	veil.texture=gradient_texture
+	veil.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 func _build_battle() -> void:
-	var root := _page()
-	battle_page=root.get_parent()
-	root.add_theme_constant_override("separation",6)
+	# Full-bleed battlefield: native 3D viewport occupies the complete landscape
+	# canvas. HUD floats over it; there is no opaque arena frame or layout gutter.
+	battle_page=Control.new()
+	add_child(battle_page)
+	battle_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arena_container=SubViewportContainer.new()
+	arena_container.stretch=true
+	arena_container.stretch_shrink=1
+	arena_container.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	battle_page.add_child(arena_container)
+	arena_container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var viewport:=SubViewport.new()
+	viewport.own_world_3d=true
+	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
+	arena_container.add_child(viewport)
+	arena=ArenaView.new()
+	viewport.add_child(arena)
+	_cinema_veil(battle_page)
+	var overlay:=MarginContainer.new()
+	overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	battle_page.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for edge in ["left","right","top","bottom"]:overlay.add_theme_constant_override("margin_"+edge,12)
+	var root:=VBoxContainer.new()
+	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_theme_constant_override("separation",5)
+	overlay.add_child(root)
 	# Compact match scoreboard. Keep all three act indicators together, without
 	# the old full-width stack of bars and stage panels.
 	var header:=HBoxContainer.new()
@@ -790,23 +852,12 @@ func _build_battle() -> void:
 	undead_score=_metric(um,"power","전력 0",SIDE_COLOR[1],15)
 	undead_troops=_metric(um,"troops","병력 0명",SIDE_COLOR[1],15)
 	score_bars.append(_score_meter(right_score,SIDE_COLOR[1]))
-	var viewport_panel:=PanelContainer.new()
-	viewport_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	viewport_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	viewport_panel.add_theme_stylebox_override("panel",_panel(Color("#132438"),Color("#55748b")))
-	root.add_child(viewport_panel)
-	arena_container=SubViewportContainer.new()
-	arena_container.stretch=true
-	arena_container.stretch_shrink=1
-	arena_container.custom_minimum_size=Vector2(640,280)
-	viewport_panel.add_child(arena_container)
-	var viewport:=SubViewport.new()
-	viewport.own_world_3d=true
-	viewport.render_target_update_mode=SubViewport.UPDATE_WHEN_VISIBLE
-	arena_container.add_child(viewport)
-	arena=ArenaView.new()
-	viewport.add_child(arena)
+	var air:=Control.new()
+	air.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	air.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	root.add_child(air)
 	var status_row:=HBoxContainer.new()
+	battle_status_row=status_row
 	status_row.add_theme_constant_override("separation",8)
 	root.add_child(status_row)
 	result_label=_label(status_row,"전투 준비",15,GOLD)
@@ -844,7 +895,12 @@ func _build_battle() -> void:
 	camera_button.custom_minimum_size.x=105
 	battle_back=_button(deck_header,"덱 편성",_reset_battle)
 	battle_back.custom_minimum_size.x=100
+	cinema_button=_button(deck_header,"감상",_toggle_cinema)
+	cinema_button.custom_minimum_size=Vector2(92,44)
+	_set_button_icon(cinema_button,"overview","카드와 전투 기록 숨기기")
+	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button]:_hud_button(b)
 	var row:=HBoxContainer.new()
+	battle_card_row=row
 	row.add_theme_constant_override("separation",8)
 	root.add_child(row)
 	for i in range(5):
@@ -853,15 +909,27 @@ func _build_battle() -> void:
 		tile.custom_minimum_size=Vector2(150,98)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		tile.add_theme_stylebox_override("normal",_panel(Color("#29445f"),Color("#7391ac")))
+		tile.add_theme_stylebox_override("normal",_hud_panel(Color("#22364c"),Color("#91a9c0"),0.73))
 		row.add_child(tile)
 		tile.build()
 		active_cards.append(tile)
+	for node in root.find_children("*","Label",true,false):
+		node.add_theme_color_override("font_outline_color",Color("#101927"))
+		node.add_theme_constant_override("outline_size",3)
 	battle_page.hide()
+
+func _toggle_cinema()->void:
+	cinema_mode=not cinema_mode
+	battle_card_row.visible=not cinema_mode
+	battle_status_row.visible=not cinema_mode
+	cinema_button.text="카드" if cinema_mode else "감상"
+	_set_button_icon(cinema_button,"deck" if cinema_mode else "overview","카드 표시" if cinema_mode else "카드와 전투 기록 숨기기")
+
 
 func _set_battle_deck_choice(enemy:bool)->void:
 	# This is a read-only display toggle. It never edits either deck or the battle state.
 	battle_deck_side=1-side if enemy else side
+	if cinema_mode:_toggle_cinema()
 	last_act=-1
 	var act:=mini(2,int(battle.tick*Battle.STEP/30))
 	_refresh_active_cards(act)
@@ -874,7 +942,7 @@ func _refresh_active_cards(act:int)->void:
 	active_act_label.text="%d막 · %s · %s"%[act+1,relation,["인간","언데드"][battle_deck_side]]
 	for i in range(2):
 		var selected_tab:bool=(i==0)==(battle_deck_side==side)
-		battle_deck_tabs[i].add_theme_stylebox_override("normal",_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae")))
+		battle_deck_tabs[i].add_theme_stylebox_override("normal",_hud_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae"),0.79 if selected_tab else 0.54))
 	for i in range(5):
 		var id:String=decks[battle_deck_side][act*5+i]
 		active_card_ids.append(id)
@@ -1297,7 +1365,7 @@ func _update_battle() -> void:
 	var active_stage:=mini(2,int(sec/30))
 	for i in range(3):
 		var is_active:=i==active_stage
-		stage_panels[i].add_theme_stylebox_override("panel",_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae")))
+		stage_panels[i].add_theme_stylebox_override("panel",_hud_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae"),0.78 if is_active else 0.52))
 		stage_stats[i].text="%d막 · %s"%[i+1,"진행" if is_active else "대기"]
 	for i in range(battle.stages.size()):
 		var s: Dictionary = battle.stages[i]
@@ -1336,6 +1404,7 @@ func _toggle_speed() -> void:
 
 func _reset_battle() -> void:
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
+	if cinema_mode:_toggle_cinema()
 	battle_page.hide();results_page.hide();faction_page.hide();deck_page.show()
 	battle = Battle.new()
 	arena.sync_units([])
@@ -1396,6 +1465,10 @@ func _capture_ui()->void:
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"07_opponent_deck")) and ok
 	_set_battle_deck_choice(false)
+	_toggle_cinema()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"10_cinema")) and ok and cinema_mode and not battle_card_row.visible
+	_toggle_cinema()
 	for i in range(360):
 		if running:_process(0.25)
 	await get_tree().process_frame
@@ -1501,10 +1574,18 @@ func _smoke() -> void:
 	for tile in active_cards:
 		valid=valid and viewport_rect.encloses(tile.get_global_rect()) and tile.portrait.size.y>=85 and tile.portrait.size.x>=65 and tile.portrait.size.x/tile.portrait.size.y<0.95
 		valid=valid and not tile.portrait.get_global_rect().intersects(tile.name_label.get_global_rect())
-	for b in [pause_button,speed_button,camera_button,battle_back,battle_deck_tabs[0],battle_deck_tabs[1]]:
+	for b in [pause_button,speed_button,camera_button,battle_back,battle_deck_tabs[0],battle_deck_tabs[1],cinema_button]:
 		valid=valid and b.icon!=null and viewport_rect.encloses(b.get_global_rect())
 	for stat in [human_score,undead_score,human_troops,undead_troops]:
 		valid=valid and viewport_rect.encloses(stat.get_global_rect())
+	valid=valid and arena_container.get_global_rect().is_equal_approx(viewport_rect)
+	_toggle_cinema()
+	await get_tree().process_frame
+	valid=valid and cinema_mode and not battle_card_row.visible and not battle_status_row.visible and arena_container.get_global_rect().is_equal_approx(viewport_rect)
+	_set_battle_deck_choice(true)
+	await get_tree().process_frame
+	valid=valid and not cinema_mode and battle_card_row.visible and battle_status_row.visible and arena_container.get_global_rect().is_equal_approx(viewport_rect)
+	print("FULLSCREEN_CINEMA=",valid," VIEWPORT=",arena_container.size)
 	print("BATTLE_ICON_HUD=",valid)
 	print("BATTLE_COMPACT_PORTRAITS=",active_cards.size()," ARENA_SIZE=",arena_container.size," PASS=",valid)
 	for tab in battle_deck_tabs:valid=valid and viewport_rect.encloses(tab.get_global_rect())
