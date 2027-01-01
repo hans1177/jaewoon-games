@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/japan_bld_warehouse",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 159272,
+  "triangles": 490,
+  "sourceSha256": "f2d2a699998263af74278140ff81b1fb93c60243b39fc7fc72a2f925e84a51e0",
+  "sha256": "f2d2a699998263af74278140ff81b1fb93c60243b39fc7fc72a2f925e84a51e0",
+  "sourceGitBlobSha1": "28da6666b74c701aea68befeb32d0dea61e084c9",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "89c85a3a40807a21787a5c28b520172a6852d1a7",
+  "workflowRun": "53115582001",
+  "params": {
+    "port": "japan",
+    "style": "japan",
+    "kind": "bld_warehouse"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 490,
+    "bytes": 159272
+  }
+}
