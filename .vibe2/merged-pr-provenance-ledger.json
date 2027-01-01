@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_cb60c78946f43d6fa428c4cc",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10132",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "b7b9362fa7717a457f18ee9becf95a8a0d8cabb6",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10132,
-        "baseBranch": "main",
-        "headBranch": "fix/party-night-visibility",
-        "baseSha": "b7b9362fa7717a457f18ee9becf95a8a0d8cabb6",
-        "headSha": "6d424246713699395ab85753101785faa23f9bcb",
-        "mergeCommitSha": "d821555a0e487e08598497a01d3a0459b87def4a",
-        "mergedAt": "2026-10-25T07:19:51Z",
-        "authorLogin": "hans1177",
-        "titleHash": "9b271b02cb54c6aa66c30836f1d3e67c0b7d129bde16c4feb480c202431ff9be",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/party-night-visibility",
-        "candidateSha": "6d424246713699395ab85753101785faa23f9bcb"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 10,
-        "deletedLineCount": 6,
-        "changedFiles": [
-          "qa/party-rpg-contract.test.mjs",
-          "web-games/party-rpg/view.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/party-rpg-contract.test.mjs",
-          "web-games/party-rpg/view.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10132",
-        "merge-commit:d821555a0e487e08598497a01d3a0459b87def4a",
-        "base-main:b7b9362fa7717a457f18ee9becf95a8a0d8cabb6"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_fe4f0761af3f72c666ef887e",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709881,6 +709763,132 @@
         "pull-request:23519",
         "merge-commit:48fb45de33ba6cf3040ffa473567f8b69ddc5674",
         "base-main:6139714e9eadbbf79da5d1cb12e58bb10990e1ac"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_83eb06f169f9a5ec3b3f05a5",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23523",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "48fb45de33ba6cf3040ffa473567f8b69ddc5674",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23523,
+        "baseBranch": "main",
+        "headBranch": "review/three-act-war-face-maker-source-discovery",
+        "baseSha": "48fb45de33ba6cf3040ffa473567f8b69ddc5674",
+        "headSha": "a02dfce981580225eefa6a0ccfdf04f1c1f79caf",
+        "mergeCommitSha": "89c85a3a40807a21787a5c28b520172a6852d1a7",
+        "mergedAt": "2027-01-01T07:54:17Z",
+        "authorLogin": "hans1177",
+        "titleHash": "5edcd852418e70504805bdf731d009f4b49f7cc6203d8613a9aa4f5cfb98ffb2",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "review/three-act-war-face-maker-source-discovery",
+        "candidateSha": "a02dfce981580225eefa6a0ccfdf04f1c1f79caf"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 153,
+        "deletedLineCount": 2,
+        "changedFiles": [
+          "tools/review/three-act-war/triposr-face-cpu/README.md",
+          "tools/review/three-act-war/triposr-face-cpu/discover_face_sources.py",
+          "tools/review/three-act-war/triposr-face-cpu/run_face_maker.py",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_missing.json",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_proof.json",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_tamper.json"
+        ],
+        "codingRelevantFiles": [
+          "tools/review/three-act-war/triposr-face-cpu/README.md",
+          "tools/review/three-act-war/triposr-face-cpu/discover_face_sources.py",
+          "tools/review/three-act-war/triposr-face-cpu/run_face_maker.py",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_missing.json",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_proof.json",
+          "tools/review/three-act-war/triposr-face-cpu/source_discovery_tamper.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23523",
+        "merge-commit:89c85a3a40807a21787a5c28b520172a6852d1a7",
+        "base-main:48fb45de33ba6cf3040ffa473567f8b69ddc5674"
       ],
       "capabilityDomains": [],
       "safety": {
