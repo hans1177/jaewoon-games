@@ -1,0 +1,249 @@
+{
+  "status": "HOLD_SOURCE_PROFILE_ATTACHMENT_UNRESOLVED",
+  "source": {
+    "original_art_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+    "profile_git_blob": "9291a51d8c9524a4c47f48ac4fb61934442b463f",
+    "profile_sha256": "217c60ebb5eb47219f557d75eff5bd8c460ef5d744630adf635a20781b78a3ef",
+    "layered_armor_git_blob": "02e378f32a7e60e76584b9e275716b4d2ceac2ae",
+    "layered_armor_sha256": "2734ec069ed853ccc35c80915d1bc98de5c63ec509a0dac7286dee81cf64ad69",
+    "baseline_review_commit": "9e22b00396f6ebaa7100091c469517172303c426",
+    "baseline_glb_git_blob": "64d8ebf8174165050a9d9c52c0ded33a0e7e6788",
+    "baseline_glb_sha256_from_original_receipt": "36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c",
+    "baseline_recovery": "exact authorized repository GLB blob recovered in memory; material7 and rigid joint index9 extracted"
+  },
+  "mount": {
+    "source_right_screen_positive_x": "upper_R in existing skeleton GLB; profile illustrative label upper_arm.L does not establish actual game rig mapping",
+    "joint_index": 9,
+    "joint_name": "upper_R",
+    "source_coords": "Z-up x,-glTF z,glTF y",
+    "rest_start": [
+      0.3400000035762787,
+      0,
+      1.7999999523162842
+    ],
+    "rest_end": [
+      0.4899998306488673,
+      7.266323854421275e-8,
+      1.3900000102193404
+    ],
+    "axial_length_m": 0.4365774852661427,
+    "arm_bone_only_triangle_count": 174,
+    "arm_bone_only_vertex_count": 177,
+    "axial_range_m": [
+      -0.0012239657172270534,
+      0.43680168199463476
+    ],
+    "radial_range_m": [
+      0.006286222374516971,
+      0.0788637467888723
+    ],
+    "radial_sections_max_sample_radius_m": [
+      {
+        "axial_lo": -0.025,
+        "axial_hi": 0,
+        "max_radius": 0.012216340407027938,
+        "vertices_sampled": 1
+      },
+      {
+        "axial_lo": 0,
+        "axial_hi": 0.025,
+        "max_radius": 0.05987839172964863,
+        "vertices_sampled": 24
+      },
+      {
+        "axial_lo": 0.025,
+        "axial_hi": 0.05,
+        "max_radius": 0.059888692985708425,
+        "vertices_sampled": 17
+      },
+      {
+        "axial_lo": 0.05,
+        "axial_hi": 0.07500000000000001,
+        "max_radius": 0.04646038303707136,
+        "vertices_sampled": 15
+      },
+      {
+        "axial_lo": 0.07500000000000001,
+        "axial_hi": 0.1,
+        "max_radius": 0.04055649647789203,
+        "vertices_sampled": 4
+      },
+      {
+        "axial_lo": 0.1,
+        "axial_hi": 0.125,
+        "max_radius": 0.03249278106543486,
+        "vertices_sampled": 3
+      },
+      {
+        "axial_lo": 0.125,
+        "axial_hi": 0.15,
+        "max_radius": 0.04728073645517904,
+        "vertices_sampled": 3
+      },
+      {
+        "axial_lo": 0.15,
+        "axial_hi": 0.175,
+        "max_radius": 0.04413302823663473,
+        "vertices_sampled": 5
+      },
+      {
+        "axial_lo": 0.19999999999999998,
+        "axial_hi": 0.22499999999999998,
+        "max_radius": 0.019751622535998516,
+        "vertices_sampled": 4
+      },
+      {
+        "axial_lo": 0.24999999999999997,
+        "axial_hi": 0.27499999999999997,
+        "max_radius": 0.028032348074795276,
+        "vertices_sampled": 1
+      },
+      {
+        "axial_lo": 0.27499999999999997,
+        "axial_hi": 0.3,
+        "max_radius": 0.038564201833571066,
+        "vertices_sampled": 6
+      },
+      {
+        "axial_lo": 0.325,
+        "axial_hi": 0.35000000000000003,
+        "max_radius": 0.04503512987429487,
+        "vertices_sampled": 3
+      },
+      {
+        "axial_lo": 0.35000000000000003,
+        "axial_hi": 0.37500000000000006,
+        "max_radius": 0.050802027048171584,
+        "vertices_sampled": 8
+      },
+      {
+        "axial_lo": 0.37500000000000006,
+        "axial_hi": 0.4000000000000001,
+        "max_radius": 0.07120073362975736,
+        "vertices_sampled": 28
+      },
+      {
+        "axial_lo": 0.4000000000000001,
+        "axial_hi": 0.4250000000000001,
+        "max_radius": 0.0788637467888723,
+        "vertices_sampled": 43
+      },
+      {
+        "axial_lo": 0.4250000000000001,
+        "axial_hi": 0.4500000000000001,
+        "max_radius": 0.05633801948486827,
+        "vertices_sampled": 12
+      }
+    ],
+    "limits": "Discrete vertex-envelope maxima, not a certified continuous cylinder or posed clearance. Use actual triangles and exact rig transform for future fitting."
+  },
+  "neutral_native_blender": {
+    "source_glb_sha256": "36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c",
+    "joint_name": "upper_R",
+    "neutral_pose_only": true,
+    "baseline_arm_vertices": 177,
+    "baseline_arm_triangles": 174,
+    "results": {
+      "pc": {
+        "overlap_pairs": 120,
+        "unique_armor_faces": 91,
+        "pair_counts_by_surface": {
+          "lower_pauldron_lame:inner": 56,
+          "lower_pauldron_lame:outer": 45,
+          "lower_pauldron_lame:rim": 19
+        },
+        "unique_faces_by_surface": {
+          "lower_pauldron_lame:inner": 43,
+          "lower_pauldron_lame:outer": 34,
+          "lower_pauldron_lame:rim": 14
+        }
+      },
+      "mobile": {
+        "overlap_pairs": 84,
+        "unique_armor_faces": 49,
+        "pair_counts_by_surface": {
+          "lower_pauldron_lame:outer": 31,
+          "lower_pauldron_lame:inner": 40,
+          "lower_pauldron_lame:rim": 13
+        },
+        "unique_faces_by_surface": {
+          "lower_pauldron_lame:outer": 19,
+          "lower_pauldron_lame:inner": 22,
+          "lower_pauldron_lame:rim": 8
+        }
+      }
+    },
+    "limits": "Raw exact regenerated same source profile geometry compared to exact original arm triangles; transient prior fitted pose script/model unavailable. This is only neutral geometry, no 5-pose claim or game approval."
+  },
+  "observed_exterior_collision_visibility": {
+    "pc": {
+      "exterior_faces": 34,
+      "front_ray_visible": 34,
+      "front_source_mask_centroids_inside": 34
+    },
+    "mobile": {
+      "exterior_faces": 19,
+      "front_ray_visible": 19,
+      "front_source_mask_centroids_inside": 19
+    },
+    "consequence": "All intersecting exterior lower-lame faces visible in source front silhouette; impossible to eliminate merely by thinning inner shell without exterior collision remaining."
+  },
+  "side_depth_bound": {
+    "limits": "Conservative centroid-only bound; not a fitted candidate or pose proof. 6px profile thickness plus 2mm gap; no hidden reconstruction or geometry mutation.",
+    "results": {
+      "pc": {
+        "outer_collision_faces": 34,
+        "bone_front_ray_hits": 33,
+        "centroids_with_source_mask_depth_supported": 33,
+        "centroids_required_depth_outside_side_mask": 0,
+        "ray_unresolved_centroids": 1,
+        "fails": []
+      },
+      "mobile": {
+        "outer_collision_faces": 19,
+        "bone_front_ray_hits": 19,
+        "centroids_with_source_mask_depth_supported": 19,
+        "centroids_required_depth_outside_side_mask": 0,
+        "ray_unresolved_centroids": 0,
+        "fails": []
+      }
+    }
+  },
+  "bounded_attempt": {
+    "method": "monotone local anterior depth map, exact front x/z unchanged; use source side mask clamping and recalculate physical 6px thickness",
+    "lateral_taper_px": [
+      115,
+      120,
+      137,
+      151
+    ],
+    "source_depth_remap_px": [
+      [
+        -40,
+        -40
+      ],
+      [
+        -20,
+        -28
+      ],
+      [
+        8,
+        -18
+      ],
+      [
+        35,
+        35
+      ]
+    ],
+    "profile_attempt_sha256": "5c9a2e631782e6bc305229d412c76de87de8e8624c533a8866dfd7364bd1f5a3",
+    "adapter_attempt_sha256": "b02021c06ac8b7615c277707d573c5c0ecbab6b74840e8057f48d655d6608407",
+    "result_pc": "HOLD source-constrained depth seating would fold plate",
+    "result_mobile": "HOLD source-constrained depth seating would fold plate",
+    "outputs": "none; no mesh or render produced. Do not use attempted geometry or blindly repeat this correction."
+  },
+  "prior_five_pose_assessment": "Existing actual prior mobile fit report from character agent 84 overlap pairs /49 faces across five sampled poses, exact transient posed comparison script, GLB and renders lost after cloud workspace reset. Current neutral actual raw geometry independently reproduces 84/49; five poses not re-run or claimed.",
+  "recommendation": "Use exact original visible side constraints to fit a revised continuous lower-lame section against full triangle envelope, preserve front x/z and actual source aesthetics. Need exact restored pose script/candidate or new independent pose evidence and same-camera render; inner-only thinning or arbitrary global scaling cannot resolve observed exterior hits. No accepted correction yet.",
+  "visual_approval": false,
+  "game_registration": false,
+  "production_activation": false
+}
