@@ -468265,29 +468265,47 @@
       "learningCandidate": true,
       "createdAt": "2027-01-01T04:51:05.068Z",
       "updatedAt": "2027-01-01T04:51:05.068Z"
+    },
+    {
+      "id": "sys-qa-source-sync-8bfeb8aeb7258955dc07a98d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/people/garment_uv_repack.py",
+        "godot-games/sea-ledger/tools/vibe_uv_repack_stage.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ac96b8afa4d53073c1e2bbca1cd6a85710399226",
+        "qa-auto-source-head:ae54a6d5456ed32c07f7f5641f98fd97ba8973a1",
+        "qa-auto-source-blob:850e833f8739557d7c0d2196012270aa55d1b3c0:godot-games/sea-ledger/tools/people/garment_uv_repack.py",
+        "qa-auto-source-blob:85a9bd394e788577f1b83f6bda0e0e5c054ee2cc:godot-games/sea-ledger/tools/vibe_uv_repack_stage.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51727455733",
-      "head": "0a52cc68c0a51cd7f70da163b95afb5c8a719ab5",
-      "createdAt": "2026-12-25T04:51:38.000Z"
-    },
-    {
-      "runId": "51728120576",
-      "head": "6e1a0b078d3abb6ac49294da581b3971eb8f2da0",
-      "createdAt": "2026-12-25T04:57:11.000Z"
-    },
-    {
-      "runId": "51728378306",
-      "head": "725bf1568066de393dad81c61a38e8b6f18f71a1",
-      "createdAt": "2026-12-25T04:59:27.000Z"
-    },
-    {
-      "runId": "51728736471",
-      "head": "7871c90d9f8c7fdaa8bbfc6953ffb4d0a96d1336",
-      "createdAt": "2026-12-25T05:02:12.000Z"
-    },
     {
       "runId": "51729297146",
       "head": "17ab44a1561fa1206af8eb53acdf75ff7ae8c65b",
@@ -470604,6 +470622,11 @@
       "createdAt": "2026-12-31T15:38:53.000Z"
     },
     {
+      "runId": "52994143509",
+      "head": "ae54a6d5456ed32c07f7f5641f98fd97ba8973a1",
+      "createdAt": "2026-12-31T15:51:31.000Z"
+    },
+    {
       "runId": "52996385091",
       "head": "9c8c3f98d245874e9e4e28b2beeff69a5f5d7a3f",
       "createdAt": "2026-12-31T16:06:40.000Z"
@@ -470632,6 +470655,11 @@
       "runId": "53086770981",
       "head": "f5de5d7537aa205d0f72f82494c2eab6a4f1b160",
       "createdAt": "2027-01-01T04:11:50.000Z"
+    },
+    {
+      "runId": "53090807302",
+      "head": "42242dc6efe91dfaaa4f74b90f0a250f9e6ac872",
+      "createdAt": "2027-01-01T04:51:19.000Z"
     }
   ]
 }
