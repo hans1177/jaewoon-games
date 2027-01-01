@@ -102,3 +102,27 @@ python "$P/source_profile_maker.py" --source godot-games/three-act-war/art/chara
 - 실제 새 portable xatlas 빌드와 기존 pinned meshopt 조합의 PC/mobile xatlas/optimized GLB 4종 Godot4.3 실제 import 성공, 기존 triangle/skin/albedo 증거 동일.
 - `parallel-manifest.json`과 `evidence/parallel-safety-receipt.json`, build receipt가 최신 실제 코드 증거. 이전 `manifest.json`, `combined-manifest.json`은 해당 과거 커밋의 실행 기록.
 - 전신 품질, 애니메이션, 등록 및 APK 모두 HOLD. 새 필수 테스트/CI/중앙정책/스케줄러 없음.
+
+## 4차 고도화: 원화 삼면도 기준 독립 곡면 갑옷 부품 제작기
+
+`helmet_profile_assembly`는 상단 왕관만이 아니라 실제 해골검병 원화의 **6개 곡면 판**(dome/rear neck skirt/left cheek/right cheek/front visor/sagittal crest)을 명시적 source profile에서 로프트한다.
+기존 marching-tetra visual hull의 블록/줄무늬 문제를 반복하지 않고 PCHIP 단면, 각도별 굽은 림, 닫힌 겉·속면 및 두께, 측면 곡선과 숨은 crest 접합을 사용한다.
+원화에 보이는 정면/측면/후면 마스크·외곽 치수의 근거와 관측되지 않은 안쪽 두께/접합의 근사값을 구분한다.
+서로 다른 물체를 임의 primitive로 바꾸지 않는다. 원화 SHA가 맞지 않거나 지원되지 않는 프로파일은 거부한다.
+원화에서 실제 숨은 면을 복원했다고 주장하지 않는다. 헬멧은 완성 캐릭터가 아니며 VISUAL_HOLD.
+
+현재 메이커에서 위 검증된 xatlas/meshopt 빌드를 사용하여 `--profile "$P/bones_helmet.profile.json"`으로 지정하고 **다른 identity 출력 폴더**, 예: `--out /tmp/triwar-bones-helmet-review`를 준다. 기존 crown 결과를 덮어쓰지 않는다.
+실제 모듈러 부품에는 기존 단면 ring UV 대체품이 없으므로 명시적인 검증된 xatlas가 필요한 제작 어댑터이다. 이는 새 CI/승인 관문이 아닌 제작기 기능.
+실제 GLB를 동일한 기존 헬멧 카메라/조명으로 렌더하고 싶으면:
+```sh
+blender -b -P "$P/render_assembly.py" -- /tmp/triwar-bones-helmet-review/pc.meshopt.glb /tmp/triwar-bones-helmet-review/render
+```
+
+### 실제 제작·렌더 결과 (2027-01-01)
+- PC 6 parts 11,308 tris, mobile 6 parts 5,612 tris. 각 부품 boundary/nonmanifold/degenerate triangles 0 (조립품 전신 관절/겹침 판정 아님).
+- source silhouette raw PC front/side/rear .52953/.81368/.90805; 원본의 skull occlusion 영역을 제외한 관찰 영역 PC front .85833. 두 수치를 모두 남긴다. Standalone 헬멧 뒤판이 전면 개구부 너머로 보이므로 raw metric 낮음.
+- 실제 xatlas source baseColor projection; 숨은 안쪽 면은 원화 underside 중간색, source support에서 제외. PC/mobile source-supported texels 약57.3%, strict overlap/cross chart conflicts/UV degenerate 0.
+- 실제 같은 CLI 10 BUILT→10 CACHE_HIT, 18개 결과 SHA256 동일. Godot4.3 native xatlas/meshopt 4종 모두 1 mesh, 1 skeleton, 1 rigid head joint, skin, texture 및 11308/5612 triangles 실제 import.
+- 실제 기존 crown 경로를 한번 교체 코드로 실행; 기존 6개 GLB(PC/mobile 기본·xatlas·meshopt) 전부 바이트 완전 동일.
+- 같은 카메라 실제 최적화 GLB Blender render를 직접 확인: 기존 블록형/줄무늬 hull과 달리 둥근 매끄러운 dome, 볼·목 보호판과 crest·visor를 별도 입체로 만들었다. 숨은 crest 하단 seating, 내부 색 허위 투영 제거. 그러나 측면 목 부분 원화 색 누출·픽셀 경계 거침이 남아 **상용 품질 HOLD**. 실제 렌더 및 모델 SHA: `evidence/helmet-visual-receipt.json`. `helmet-manifest.json`에 제작 증거. 이전 GLB와 PNG는 중복 저장하지 않고 정확히 재현 가능.
+- 원래 게임 자산, 게임 연결/서버/배포 상태 전혀 변경하지 않았다.

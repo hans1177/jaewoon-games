@@ -199,7 +199,13 @@ def execute(source,profile_path,out,meshopt=None,xatlas=None):
 def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
-    if p['adapter']!='three_view_profile_closed_shell':raise ValueError('unsupported component adapter; no fallback')
+    assembly=p['adapter']=='helmet_profile_assembly'
+    if p['adapter'] not in ('three_view_profile_closed_shell','helmet_profile_assembly'):raise ValueError('unsupported component adapter; no fallback')
+    if assembly and xatlas is None:raise ValueError('helmet assembly requires explicit verified xatlas for source atlas; no substitute')
+    if assembly:
+        import helmet_assembly
+        geometry_adapter_sha=sha(helmet_assembly.__file__)
+    else:geometry_adapter_sha=sha(__file__)
     if set(p['masks'])!={'front','side','rear'} or not (0<p['pixels_per_m']<=10000):raise ValueError('invalid three-view calibration')
     if len(p['view_centers_px'])!=3 or not 0<=p['sample_rows'][0]<p['sample_rows'][1]<=p['source_size_px'][1] or p['sample_rows'][2]<=0:raise ValueError('invalid visible slice bounds')
     if not p['lod'] or not set(p['lod'])<={'pc','mobile'}:raise ValueError('supported review LODs are pc/mobile')
@@ -229,8 +235,15 @@ def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
         notices.append(name+': BUILT')
     for lod,spec in p['lod'].items():
         g=out/(lod+'.geometry.json');tex=out/(lod+'.basecolor.png');model=out/(lod+'.glb')
-        stage(lod+'/geometry',lambda:dump(g,reconstruct(p,im.size,spec['rings'],spec['sides'])),source_sha,[g.name])
+        stage(lod+'/geometry',lambda:dump(g,helmet_assembly.rebuild(p,im.size,spec['rings'],spec['sides']) if assembly else reconstruct(p,im.size,spec['rings'],spec['sides'])),[source_sha,geometry_adapter_sha],[g.name])
         geo=json.loads(g.read_text())
+        result['stages'][lod+'/geometry']['source_fit_iou']=geo['projection_iou']
+        result['stages'][lod+'/geometry']['triangles']=len(geo['triangles'])
+        if assembly:
+            result['stages'][lod+'/geometry']['parts']=geo['parts']
+            result['stages'][lod+'/geometry']['observed_region_iou']=geo['observed_region_iou']
+            result['stages'][lod+'/geometry']['geometry_adapter_sha256']=geometry_adapter_sha
+            continue
         stage(lod+'/material',lambda:bake_material(geo,p,im,spec['texture_px']).save(tex),sha(g),[tex.name])
         stage(lod+'/rig_export',lambda:model.write_bytes(glb(geo,tex,p)),[sha(g),sha(tex)],[model.name])
         result['stages'][lod+'/geometry']['source_fit_iou']=geo['projection_iou']

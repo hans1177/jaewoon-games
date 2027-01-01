@@ -1,0 +1,24 @@
+{
+  "visual_approval": false,
+  "game_registration": false,
+  "prior_crown_outputs_byte_exact": {
+    "pc.glb": true,
+    "mobile.glb": true,
+    "pc.xatlas.glb": true,
+    "mobile.xatlas.glb": true,
+    "pc.meshopt.glb": true,
+    "mobile.meshopt.glb": true
+  },
+  "source_sha256": "4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "profile_sha256": "8643638f6500ff231e11810ea88edea621524279bbf8fdca87b632ec556d2038",
+  "actual_render_input_sha256": "9636c904328cbb923f3c6131cabb09ed0fad152ee3dae9620a67b377000b8c69",
+  "render_sha256": {
+    "front.png": "56c9454d2f9211b2e6ade04d8061b6ad61a2c479cae561474f0ea577bc2ef9ca",
+    "threequarter.png": "b7961323eaa673897d2383acc63e27b31dca2253cc611e4030fc27694e2645cc",
+    "side.png": "1ba55571a818044de998adce98fa32d25bcd96392635cdcdbe80276f57c89c4b",
+    "rear.png": "9b08e9aadf97892f8479f379c4a48ca563dea555658b0036bd8ed1968d64baf6"
+  },
+  "render_method": "Actual imported pc.meshopt.glb, Blender Cycles 48 samples same 560x560 orthographic camera/light settings as prior visual hull; no full character",
+  "native": "Godot 4.3.stable GLTFDocument actual four exports imported; each mesh1 skeleton1 skin1 head joint1, PC11308 mobile5612 tris textured",
+  "visual_observation": "Rounded profile plates and separate crest/cheek/visor improve blocky previous hull; concealed crest better seated and inner source projection removed; source texture jaggedness and visible side substrate pigment leakage remain HOLD."
+}
