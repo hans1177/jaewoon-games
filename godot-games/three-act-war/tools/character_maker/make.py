@@ -209,17 +209,51 @@ V_,F_,W_=simp(*B['boots_tall'],1500);F_=F_[(V_[:,2]<.20)[F_].all(1)]
 for sx_ in (1,-1):
     sg='l' if sx_>0 else 'r';fc=F_[(V_[F_][:,:,0]*sx_>0).all(1)];u=np.unique(fc);mp=-np.ones(len(V_),int);mp[u]=np.arange(len(u));v=V_[u];c=v[v[:,2]<.06].mean(0)*[1,1,0]
     lw=np.clip((.125-v[:,2:3])/.05,0,1);v=(v-c)*(np.array([1.05,1.0,1.0])*(1-lw)+np.array([1.44,1.22,1.16])*lw)+c;f=mp[fc]
-    for _ in range(3):
-        a=np.zeros_like(v);ct=np.zeros(len(v))
-        for k in range(3):
-            np.add.at(a,f[:,k],v[f[:,(k+1)%3]]+v[f[:,(k+2)%3]]);np.add.at(ct,f[:,k],2)
-        v=np.where(ct[:,None]>0,v*.45+.55*a/np.maximum(ct,1)[:,None],v)
-    n=vnorm(v,f);f,n=orient(v,f,n,c+[0,0,.06]);w=[W_[i] for i in u];add('boot',v,f,w,None,n,col=np.repeat(np.clip(.62+v[:,2:3]*4.5,0,1.05),3,1))
+    # 장화 본: 잰 발 크기로 앞코 둥근 통장화를 새로 뜬다 (구멍 없음)
+    from scipy.interpolate import PchipInterpolator as PC_
+    w0=[W_[q_] for q_ in u];raw_=V_[u];fw=J['ball_'+sg]-J['foot_'+sg];fw=nz(fw*[1,1,0]);sd=np.array([-fw[1],fw[0],0]);an_=J['foot_'+sg]*[1,1,0];lo=v[v[:,2]<.06];toe=((lo-an_)@fw).max()*.94;hel=-((lo-an_)@fw).min()*.96;wb=np.ptp(lo@sd)/2*.90;cs=((lo.max(0)+lo.min(0))/2-an_)@sd
+    up_=raw_[(raw_[:,2]>.125)&(raw_[:,2]<.16)]-an_;SK=RC.get('boot_shaft',.80);af,ab,aw=(up_@fw).max()*SK,-(up_@fw).min()*SK,np.ptp(up_@sd)/2*SK;ac=((up_@sd).max()+(up_@sd).min())/2
+    K_=np.array([[0,.012,wb*.97,hel,toe-.004],[.016,.022,wb,hel+.002,toe],[.036,.036,wb*.99,hel+.002,toe-.002],[.054,.052,wb*.93,hel,toe-.016],[.068,.064,wb*.84,hel-.003,toe-.040],[.078,.074,wb*.77,hel-.006,toe-.068],[.090,.086,max(wb*.70,aw),hel-.011,max(toe-.100,af+.014)],[.108,.106,aw*1.03,(hel+ab)/2-.006,af+.005],[.122,.122,aw*.97,ab-.002,af+.001],[.128,.128,aw*.80,ab*.8,af*.8]])
+    nr,nt=(56,40) if not LITE else (12,14);tk=np.r_[0,np.cumsum(np.hypot(np.diff(K_[:,0]),np.diff(K_[:,4]))+.004)];tk/=tk[-1];kk=PC_(tk,K_)(np.linspace(0,1,nr));tq=np.linspace(0,2*np.pi,nt,endpoint=False);co,si=np.cos(tq),np.sin(tq);pw=lambda x,e:np.sign(x)*np.abs(x)**e
+    zf,zb,wd,bk,fr=[kk[:,q_][:,None] for q_ in range(5)];X_=np.where(co>0,fr*pw(co,.86)[None],bk*pw(co,.9)[None]);low=np.clip((.11-zf)/.05,0,1);rel=np.clip(X_/np.maximum(toe,1e-6),-1,1);shape=1+low*(.07*np.exp(-((rel-.55)/.28)**2)-.13*np.exp(-((rel-.10)/.22)**2)-.05*(rel<-.1));Y_=wd*pw(si,.82)[None]*shape+cs*low+ac*(1-low)
+    Zz=zb+(zf-zb)*(co*.5+.5)[None];v=(an_+X_[...,None]*fw+Y_[...,None]*sd+Zz[...,None]*np.array([0,0,1.])).reshape(-1,3);f=grid(nr,nt,True);n=vnorm(v,f);f,n=orient(v,f,n,an_+[0,0,.06])
+    # 겹가죽 두 겹과 발등 주름
+    sh=np.ones(len(v));xl,zl=(v-an_)@fw,v[:,2]
+    for px,pz,tl in ((.66,.060,.55),(.43,.082,.95)):
+        d_=((xl-toe*px)+(zl-pz)*tl)/np.hypot(1,tl);up=zl>.034;v=v+n*(.0042*np.clip(.5-d_/.004,0,1)*np.exp(-np.maximum(-d_,0)/.030)*up)[:,None];sh*=1-.42*np.exp(-((d_-.0025)/.0035)**2)*up;sh*=1+.16*np.exp(-((d_+.0045)/.0035)**2)*up
+    cr=np.sin((xl*.55+zl)*330)*np.exp(-((zl-.103)/.016)**2);sh*=1+.05*cr
+    n=vnorm(v,f);f,n=orient(v,f,n,an_+[0,0,.06]);w=[w0[q_] for q_ in cKDTree(raw_*[1,1,1]).query(c+(v-c)/np.where(zl[:,None]<.1,[1.44,1.22,1.16],[1.05,1,1]))[1]];add('boot',v,f,w,None,n,col=np.repeat((np.clip(.70+zl*3.4,0,1.02)*sh*(.92+.12*n[:,2]))[:,None],3,1))
+    def sl(p,nn):   # 면으로 자른 둘레
+        d=(v-p)@nn;E=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);E=np.unique(np.sort(E,1),axis=0);m=d[E[:,0]]*d[E[:,1]]<0;E=E[m];t=(d[E[:,0]]/(d[E[:,0]]-d[E[:,1]]))[:,None];q=v[E[:,0]]*(1-t)+v[E[:,1]]*t;nq=nz(n[E[:,0]]*(1-t)+n[E[:,1]]*t);c_=q.mean(0);e1=nz(np.cross(nn,[0.31,.2,.9]));e2=np.cross(nn,e1);a_=np.arctan2((q-c_)@e2,(q-c_)@e1);rr=np.linalg.norm(q-c_,axis=1);B_=32;th_=np.linspace(-np.pi,np.pi,B_,endpoint=False);R_=np.array([max([r_ for r_,x in zip(rr,a_) if abs((x-t_+np.pi)%(2*np.pi)-np.pi)<.22] or [np.nan]) for t_ in th_]);ok=~np.isnan(R_)
+        if ok.sum()<12: return None
+        R_=gaussian_filter1d(np.interp(th_,th_[ok],R_[ok],period=2*np.pi),1,mode='wrap');o_=c_+R_[:,None]*(np.cos(th_)[:,None]*e1+np.sin(th_)[:,None]*e2);return o_,nz(o_-c_)
+    KT_=cKDTree
+    bt=KT_(v);nn=nz(np.array([0,0,1.])-fw*.18);L_=sl(an_+np.array([0,0,.108]),nn) if RC.get('boot_strap') else None
+    if L_ is not None:
+        q,nq=L_;q=q-nq*.002;band(q,nq,np.tile(nn,(len(q),1)),[w[q_] for q_ in bt.query(q)[1]],.017,.006,True,'leather2')
+        if not LITE or True:
+            q_=int(np.argmax(nq@nz(sd*sx_*(1 if (sd*[sx_,0,0]).sum()>0 else -1)+fw*.55)));dome(q[q_]+nq[q_]*.002+nn*.0085,nq[q_],[(.0155,.002),(.0155,.009),(.011,.0115),(.0100,.007),(.0003,.0065)],w[bt.query(q[q_])[1]],'gold',12 if not LITE else 6)
     from scipy.spatial import ConvexHull
     q=v[v[:,2]<.05][:,:2];hq=q[ConvexHull(q).vertices];hq=np.concatenate([hq,hq[:1]]);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(hq,axis=0),axis=1))];hq=np.stack([np.interp(np.linspace(0,d[-1],30,endpoint=False),d,hq[:,i]) for i in (0,1)],1);hq=gaussian_filter1d(hq,1,axis=0,mode='wrap');o=hq.mean(0);tr=cKDTree(v)
-    ring=[np.c_[o+(hq-o)*s_,np.full(30,zz)] for s_,zz in ((1.0,.040),(1.055,.036),(1.065,.0),(1.0,-.006))];G=np.array(ring);ww=[w[tr.query(p_)[1]] for p_ in G.reshape(-1,3)]
+    ring=[np.c_[o+(hq-o)*s_,np.full(30,zz)] for s_,zz in ((1.0,.040),(1.055,.036),(1.065,.0),(1.0,-.006))];tt_=((hq-o)@fw[:2]);tt_=(tt_-tt_.min())/np.ptp(tt_);G=np.array(ring);G[2:,:,2]+=.013*np.exp(-((tt_-.36)/.085)**2)[None];ww=[w[tr.query(p_)[1]] for p_ in G.reshape(-1,3)]
     v2=G.reshape(-1,3);f2=grid(4,30,True);n2=vnorm(v2,f2);f2,n2=orient(v2,f2,n2,np.r_[o,.02]);add('sole',v2,f2,ww,None,n2)
-V_,F_,W_=B['body'];hw_=np.array([sum(v for k,v in w.items() if any(t in k for t in ('hand','index','middle','ring','pinky','thumb'))) for w in W_]);F_=F_[(hw_>.35)[F_].all(1)];V_,F_,W_=simp(V_,F_,W_,900);n_=vnorm(V_,F_);add('skin',V_,F_,W_,None,n_,col=np.repeat(.92+.10*n_[:,2:3],3,1))
+V_,F_,W_=B['body'];hw_=np.array([sum(v for k,v in w.items() if any(t in k for t in ('hand','index','middle','ring','pinky','thumb'))) for w in W_]);nr_=np.minimum(*[np.linalg.norm(V_-J['hand_'+q_],axis=1) for q_ in 'lr']);F_=F_[((hw_>.35)|(nr_<.085))[F_].all(1)];V_,F_,W_=simp(V_,F_,W_,1400)
+from scipy.interpolate import RBFInterpolator as RBF_
+HA={'d':dict(w=(893,535),ws=((793,530),(995,530)),index=((812,300),(805,185),(804,125),(803,55)),middle=((887,298),(888,160),(888,90),(887,18)),ring=((955,298),(968,190),(973,128),(976,62)),pinky=((1015,305),(1037,240),(1043,195),(1049,145)),thumb=((765,480),(728,395),(707,325),(682,245))),
+    'p':dict(w=(250,545),ws=((152,540),(345,530)),index=((178,262),(168,195),(165,137),(165,58)),middle=((247,248),(248,168),(249,100),(249,18)),ring=((318,262),(324,195),(328,138),(329,58)),pinky=((375,290),(388,250),(393,205),(399,140)),thumb=((130,440),(95,355),(75,318),(58,242)))}
+GLOVE=RC.get('glove',False);hi_=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hand_art.png')).convert('RGB').crop((140,0,940,470));sk_m=np.array([214,138,98.]);hi_=hi_.resize((1600,940),Image.LANCZOS).filter(ImageFilter.UnsharpMask(3,110,2));ha_=np.asarray(hi_).astype(float);bgm=(np.abs(ha_-np.array([150,140,138])).sum(2)<70)|((ha_.max(2)-ha_.min(2))<45)
+import cv2 as _cv;ii_=__import__('scipy.ndimage',fromlist=['x']).distance_transform_edt(_cv.dilate(bgm.astype(np.uint8),np.ones((7,7)))>0,return_distances=False,return_indices=True);ha_=ha_[ii_[0],ii_[1]];lo_=_cv.GaussianBlur(ha_.astype(np.float32),(0,0),38);ha_=ha_*(.22+.78*sk_m/np.maximum(lo_,30));ha_*=np.array(PAL['skin'])/sk_m
+if GLOVE: l_=ha_@[.3,.59,.11];ha_=np.array(PAL['leather'])[None,None]*(.55+.75*(l_/np.median(l_)-.55))[...,None]
+Image.fromarray(np.clip(ha_,0,255).astype(np.uint8)).save(OUT+'hand.png')
+for sg,sx_ in (('l',1),('r',-1)):
+    fc=F_[(V_[F_][:,:,0]*sx_>0).all(1)];u_=np.unique(fc);mp=-np.ones(len(V_),int);mp[u_]=np.arange(len(u_));v=V_[u_];f=mp[fc];w=[W_[k] for k in u_];n=vnorm(v,f);hj=J['hand_'+sg];U=nz(J['middle_01_'+sg]-hj);A=J['index_01_'+sg]-J['pinky_01_'+sg];A=nz(A-U*(A@U));Nn=np.cross(U,A)*sx_;q2=np.stack([(v-hj)@A,(v-hj)@U],1)
+    src=[(0,0)];nm=['index','middle','ring','pinky','thumb'];hwv=q2[(q2[:,1]<.03)];src+=[(hwv[:,0].max() if len(hwv) else .03,.0),(hwv[:,0].min() if len(hwv) else -.03,.0)]
+    for k in nm:
+        for m_ in (1,2,3): p=J['%s_0%d_%s'%(k,m_,sg)]-hj;src.append((p@A,p@U))
+        t3=np.array([d.get('%s_03_%s'%(k,sg),0) for d in w])>.5;c3=J['%s_03_%s'%(k,sg)]-hj;d3=nz(c3-(J['%s_02_%s'%(k,sg)]-hj));e=v[t3][np.argmax((v[t3]-hj)@d3)]-hj if t3.any() else c3+d3*.02;src.append((e@A,e@U))
+    dots=(n@Nn);P_=v[f].mean(1);fd=(n[f].mean(1)@Nn)>0
+    for side,mask in (('d',fd),('p',~fd)):
+        T=HA[side];dst=[T['w'],T['ws'][0],T['ws'][1]]+[p for k in nm for p in T[k]];rb_=RBF_(np.array(src)*10,np.array(dst,float),kernel='thin_plate_spline',smoothing=.4);px=rb_(q2*10);uv=np.stack([px[:,0]/1120,px[:,1]/(470*1.4)],1).clip(.002,.998);add('hand',v,f[mask],w,uv,n,col=np.repeat(.95+.08*n[:,2:3],3,1))
 import head;V1=head.build(add,grid,vnorm,nz,B,None,KX,RC,OUT,LITE,simp)
 # ===== 가슴 금테·태양·깃 =====
 fm=(CN[:,1]<-.15);ft=cKDTree(CV[fm][:,[0,2]]);FV,FN=CV[fm],CN[fm];FW=[CW[i] for i in np.where(fm)[0]]
@@ -405,7 +439,25 @@ def dump(P,fn,skin=True):
         o[mat]={'v':g(V),'n':g(N),'u':U.round(4).ravel().tolist(),'u2':np.concatenate(U2).round(4).ravel().tolist(),'c':np.clip(np.concatenate(C),0,1.3).round(3).ravel().tolist(),'i':F[:,::-1].ravel().tolist(),'b':Bn,'w':Ww}   # 고도는 시계 방향이 앞면
         TOT.append(len(F))
     json.dump(o,open(fn,'w'))
+import fit as FT
+FIT={**FT.D0,**(RC.get('fit') or {})};J1=FT.joints(J,FIT)
+if not LITE:   # 맞추기 전 모양을 남긴다
+    vs=[];fs_=[];ws=[];k_=0
+    for L_ in P.values():
+        for t_ in L_: vs.append(t_[0]);fs_.append(np.asarray(t_[1])+k_);ws+=list(t_[4]);k_+=len(t_[0])
+    np.savez(OUT+'canon.npz',V=np.concatenate(vs),F=np.concatenate(fs_),g=np.array(FT.pack(ws),dtype=object),J=np.array({k:np.array(v) for k,v in J.items()},dtype=object))
+if RC.get('fit'):
+    CK={'cape':'spine_03','tab_f':'pelvis','tab_b':'pelvis'}
+    for m_ in P:
+        N_=[]
+        for v_,f_,n_,u_,w_,u2_,c_ in P[m_]:
+            w2=[{CK.get(k.rsplit('_',1)[0],k):x for k,x in d.items()} if any(k.rsplit('_',1)[0] in CK for k in d) else d for d in w_];g_=FT.pack(w2);v2=FT.warp(v_,g_,J,FIT);e_=1e-3;n2=nz(FT.warp(v_+n_*e_,g_,J,FIT)-v2);N_.append((v2,f_,n2,u_,w_,u2_,c_))
+        P[m_]=N_
+    for c_ in CHAIN.values():
+        for k_ in ('pts',):
+            A_=np.array(c_[k_]+[c_['end']]);A_[:,1]=FT.zmap(A_[:,1],FIT);c_['pts']=A_[:-1].tolist();c_['end']=A_[-1].tolist()
 dump(P,OUT+'armor.json')
+json.dump({k:[float(v[0]),float(v[2]),-float(v[1])] for k,v in J1.items()},open(OUT+'joints.json','w'))
 json.dump(CHAIN,open(OUT+'chains.json','w'))
 
 P={}

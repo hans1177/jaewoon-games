@@ -29,6 +29,14 @@ export TAW=~/taw GODOT=godot
 - 화풍 스위치: 환경 변수 `STYLE` = `semi` `toon` `anime` `paint` `real` `lowpoly` `chibi` `pixel`
 - 아직 못 읽는 것: 누빔 겹단, 여자 몸, 말, 해골, 처음 보는 장비. 원화 규격이 다르면 실패할 수 있음
 
+## 원화 입히기 (2027-01-02 05시)
+- `fit.py` 체형 맞추기 / `cast.py` 원화와 같은 자세로 겹쳐 어긋난 만큼 당기고, 앞·옆·뒤 원화를 온몸에 입힌 뒤 부위별로 채점 / `tune.py` 값을 바꿔 다시 만들어 점수가 오른 것만 남김
+- `bodytype.py` 체형 고르기: `BODY=근육 build.sh <이름>` (자동·날씬·근육·거구·땅딸막·긴다리·큰머리)
+- `head.py` 헤어는 원화 윤곽·머리 선대로 뜨고, 귀는 기본 귀를 원화 크기·자리에 맞춘다. 손은 `hand_art.png`
+- 팔꿈치·손목·무릎은 좁은 폭에서 꺾이게 하고 뼈마디를 겉모습과 함께 옮긴다
+- 팔 벌린 앞·옆·뒤 전신 원화가 있어야 한다. 방패병·레온·성기사·전투기수·왕실근위대 설정은 `cast.on=false`(예전 방식)
+- **남은 결함(합격 아님):** 깃과 목둘레 깨짐, 어깨판 이음새, 창병 치마 앞단, 앞뒤 그림과 옆 그림이 만나는 선, 가벼운 모델 턱 밑 각진 그늘. 점수는 윤곽·색만 보므로 이런 찢김을 다 잡지 못한다
+
 ## 새로 들어간 부품 (2027-01-02 03시)
 - `cape` 망토, `helmet` 투구(`morion` `kettle` `close`, 깃털), `weapon`(`spear` `banner` `hammer`), `sword.width`, `cuirass`(`tunic` 천옷, `emblem` 문양), `hair.beard` 수염
 - `palette.hair_ramp` 머리색, `face_shape` 턱·코·얼굴 길이

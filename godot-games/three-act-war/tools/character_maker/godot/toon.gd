@@ -65,7 +65,7 @@ static func bake(H, src: String, o := {}) -> Animation:
 	var n := map.size(); var Q := []; var PP := []; var ft := [[], []]; var legs := [["thigh_l", "calf_l", "foot_l"], ["thigh_r", "calf_r", "foot_r"]]
 	for b in nb: Q.append([]); PP.append([])
 	for i in n:
-		ap.seek(map[i], true)
+		ap.seek(map[i], true); load("res://taw/soldier.gd").leg(H)
 		for b in nb: Q[b].append(sk.get_bone_pose_rotation(b)); PP[b].append(sk.get_bone_pose_position(b))
 		for s in 2: ft[s].append(sk.get_bone_global_pose(sk.find_bone(legs[s][2])))
 	var pel := sk.find_bone("pelvis")
@@ -191,7 +191,8 @@ static func plan(rc: Dictionary) -> Dictionary:   # 설정 → 이름: [원본, 
 static func gauge(H, clip: String, loop: bool) -> Dictionary:
 	var sk: Skeleton3D = H.skel; var ap: AnimationPlayer = H.anim; var L := ap.get_animation(clip).length; var n := int(L * 60.0); ap.play(clip); var h := []; var f := [[], []]
 	for i in n + 1:
-		ap.seek(L * i / n, true); h.append(sk.get_bone_global_pose(sk.find_bone("hand_r")).origin)
+		ap.seek(L * i / n, true); if not clip.begins_with("toon"): load("res://taw/soldier.gd").leg(H)
+		h.append(sk.get_bone_global_pose(sk.find_bone("hand_r")).origin)
 		for s in 2: f[s].append(sk.get_bone_global_pose(sk.find_bone(["ball_l", "ball_r"][s])).origin)
 	var jerk := 0.0; var mv := 0.0
 	for i in range(3, n + 1): jerk += (h[i] - h[i-1] * 3.0 + h[i-2] * 3.0 - h[i-3]).length(); mv += (h[i] - h[i-1]).length()
