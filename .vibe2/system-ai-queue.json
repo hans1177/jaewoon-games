@@ -470384,6 +470384,7 @@
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": "three-act-war",
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/three-act-war-auto-regression.test.mjs"
@@ -470392,9 +470393,7 @@
         "godot-games/three-act-war/tools/head_lod_controller_review/head_lod_review.gd",
         "godot-games/three-act-war/tools/head_lod_controller_review/test_head_lod.gd"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -470402,6 +470401,32 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "game-qa:three-act-war",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:200de2ea7e0186160d12ed93fdaf769ba2399184",
@@ -470409,11 +470434,11 @@
         "qa-auto-source-blob:b6ae54d897a653c78e942555db5cc4321d068845:godot-games/three-act-war/tools/head_lod_controller_review/head_lod_review.gd",
         "qa-auto-source-blob:edb885cfb5e7e2a91974e8a8b45a140e24061dd3:godot-games/three-act-war/tools/head_lod_controller_review/test_head_lod.gd"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "game-qa:three-act-war"
+      "impactScore": 0,
+      "impactComponents": null,
+      "createdAt": "2027-01-01T10:15:01.298Z",
+      "updatedAt": "2027-01-01T10:15:01.298Z"
     }
   ],
   "qaAssignmentReceipts": [
