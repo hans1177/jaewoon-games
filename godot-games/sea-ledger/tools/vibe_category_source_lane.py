@@ -232,7 +232,7 @@ _ROLE_RETAINED_CORE_BLOBS={
     "tools/vibe_role_outfit_stage.py":"6d052bec1708210094fc35716a868b3cb9ada013",
     "tools/vibe_uv_repack_stage.py":"85a9bd394e788577f1b83f6bda0e0e5c054ee2cc",
     "tools/vibe_outfit_stage.py":"0e5171a551fa28424af3b2e4160a57a757abc4aa",
-    "tools/people/role_fabric_profile.py":"ae3f9d363ef99c2af6877c751016346feb5d1d18",
+    "tools/people/role_fabric_profile.py":"e78388416afa17344c6566ff855d2cc06f68b511",
     "tools/people/garment_uv_repack.py":"850e833f8739557d7c0d2196012270aa55d1b3c0",
     "tools/people/active_garment_female_sailor.py":"1e2ca9903adaef09aa10d9c87adde5945d14b7b0",
 }
@@ -299,6 +299,24 @@ def retained_role_identity(job,commit):
     else:identity.update(piece="apron",route_sha256=_ROLE_RETAINED_ROUTE_OLD,material_source_sha256=row["maps"])
     return identity
 
+def retained_role_before_sari(identity):
+    """Only exact prior profile registry and unchanged nine role rows can reuse old terminals.
+    Current identity is already committed-source verified by discovery.
+    Never use this identity for producer attempts or approval.
+    """
+    if identity.get("_kind")!="role_outfit_profile" or identity.get("role") not in (
+            "f_caftan","f_wife","m_caftan","m_hunter","m_merchant","m_pirate","m_sailor","m_soldier","m_voyager"):
+        return None
+    path="tools/people/role_fabric_profile.py"
+    sources=identity.get("source_files",{})
+    if sources.get(path)!="bd2785d178318ee6ef0baa6198be2168e72137a93cff247fd633c7378fabdc76":
+        return None
+    # Only the exact insertion of f_sari changed profile bytes, not existing rows.
+    historical={**sources,path:"3a95cd662d511bead28df3c7bd69667850605eb41f8b5f9a239d738f1ddd1878"}
+    scope={"role":identity["role"],"source_files":historical,"parts":identity["parts"],"focus":identity["focus"]}
+    return {**identity,"source_files":historical,
+            "slot_scope_sha256":hashlib.sha256(json.dumps(scope,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
+
 def retain_roles(out,repo,commit,goods_result):
     # The existing category lane only reaches this when trade goods have
     # no pending attempt. No GLB candidate or game registrar route here.
@@ -328,6 +346,11 @@ def retain_roles(out,repo,commit,goods_result):
             decisions.append({**row,"status":item["status"],"reason":item.get("reason","")});continue
         identity={**item["identity"],"_kind":kind};prior=role_prior(identity,assets,repo)
         if prior:decisions.append({**row,**prior});continue
+        historical=retained_role_before_sari(identity)
+        historical_prior=role_prior(historical,assets,repo) if historical else None
+        if historical_prior:
+            decisions.append({**row,**historical_prior,"retained_profile_revision":"before_sari","retained_only":True})
+            continue
         if len(pending)>=9:decisions.append({**row,"status":"DEFERRED_BOUNDED_ROLE_CAP"});continue
         pending.append({**item,"identity":identity})
     # Stop starting new candidates when this review window expires.

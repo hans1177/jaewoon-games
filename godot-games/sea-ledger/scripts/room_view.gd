@@ -633,6 +633,7 @@ func _home() -> void:
 		b.position = Vector3(-X + 2.6, 0.02, -1.35)
 		b.rotation.y = 0.9
 		b.play("lie" if b.clips.has("lie") else "idle")
+	_home_upgrade_furnishings(bx, low, h, dx)
 	_props()
 	_facilities()
 	_decor()
@@ -641,6 +642,58 @@ func _home() -> void:
 		{"k": "album", "p": Vector3(-X + 0.95, 0, -0.65), "at": Vector3(-X + 0.3, 1.9, -0.6), "face": -PI / 2, "i": "book"},
 		{"k": "look", "p": Vector3(X - 0.95, 0, 0.4), "at": Vector3(X - 0.35, 1.9, 0.4), "face": PI / 2, "i": "crew"},
 		{"k": "home_hub", "p": Vector3(0.0, 0, 1.55), "at": Vector3(0.0, 1.25, 1.5), "face": PI, "i": "book"}]
+
+
+# Grade furniture stays entirely within the existing bed/desk footprints.
+# It changes the rendered room, not the saved layout, facilities or traversal.
+func _home_upgrade_furnishings(bx: float, low: bool, h: float, dx: float) -> void:
+	var grade := str(home.get("type", ""))
+	if grade not in ["stone_house", "timber_house"]: return
+	var manor := grade == "timber_house"
+	var frame: Material = mat("wood", th.post, 0.9)
+	var textile: Material = mat("cloth", th.rug[0], 1.0)
+	var trim: Material = mat("cloth", th.rug[1], 1.2)
+	if low:
+		# Keep the local floor-bedding tradition; upgrade the woven cover and edging.
+		var top := 0.22
+		for z: float in [-2.26, -1.14]:
+			box(trim, Vector3(bx + 0.10, top - 0.025, z), Vector3(X - 0.10, top, z + 0.07))
+		if manor:
+			for x: float in [bx + 0.10, X - 0.17]:
+				box(trim, Vector3(x, top - 0.025, -2.18), Vector3(x + 0.07, top, -1.16))
+			box(textile, Vector3(bx + 0.36, 0.15, -2.98), Vector3(X - 0.36, 0.27, -2.70))
+	else:
+		# The stone house has a rear privacy curtain; the timber house has a canopy.
+		# Open sides and foot keep the bed visible from the room camera.
+		var top := 2.10 if manor else 1.82
+		var zs: Array[float] = [-3.06]
+		if manor: zs.append(-1.10)
+		for x: float in [bx + 0.08, X - 0.16]:
+			for z: float in zs:
+				box(frame, Vector3(x, 0.42, z), Vector3(x + 0.08, top, z + 0.08))
+		box(frame, Vector3(bx + 0.08, top - 0.08, -3.06), Vector3(X - 0.08, top, -2.98))
+		# Small pleats on the back curtain, above the existing headboard.
+		for i in 12:
+			var x := bx + 0.16 + i * 0.123
+			var z := -3.04 + 0.025 * (i % 2)
+			box(textile, Vector3(x, 1.27, z), Vector3(x + 0.129, top - 0.08, z + 0.035))
+		if manor:
+			for x: float in [bx + 0.08, X - 0.16]:
+				box(frame, Vector3(x, top - 0.08, -2.98), Vector3(x + 0.08, top, -1.02))
+			box(frame, Vector3(bx + 0.08, top - 0.08, -1.10), Vector3(X - 0.08, top, -1.02))
+			box(textile, Vector3(bx + 0.08, top - 0.05, -3.06), Vector3(X - 0.08, top + 0.015, -1.02))
+			box(textile, Vector3(bx + 0.10, top - 0.25, -1.09), Vector3(X - 0.10, top - 0.05, -1.04))
+			box(trim, Vector3(bx + 0.10, top - 0.26, -1.09), Vector3(X - 0.10, top - 0.22, -1.04))
+	# An actual folio on the existing writing table, larger in the upper grade.
+	var width := 0.62 if manor else 0.42
+	var start := dx + 0.56
+	box(frame, Vector3(start, h + 0.008, -3.04), Vector3(start + width, h + 0.035, -2.84))
+	for side in 2:
+		var x := start + 0.02 + side * width * 0.5
+		box(mat("", "e5d5ac"), Vector3(x, h + 0.035, -3.02), Vector3(x + width * 0.5 - 0.035, h + 0.046, -2.86))
+		for line in 4:
+			var z := -2.99 + line * 0.034
+			box(mat("", "8b7655"), Vector3(x + 0.03, h + 0.046, z), Vector3(x + width * 0.5 - 0.054, h + 0.048, z + 0.005))
 
 
 func _shelf_books(w: Material, d: Material) -> void:

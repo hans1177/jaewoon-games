@@ -1,0 +1,73 @@
+{
+  "schema": "sea-ledger-bird-corrected-taxon-source-v1",
+  "platform": "godot",
+  "game_identity": "pigeon / 산비둘기",
+  "taxon": "Streptopelia orientalis / Oriental turtle dove / 멧비둘기",
+  "source_status": "SOURCE_ONLY_HOLD_SPECIES_ADAPTER_PENDING",
+  "conflicting_prior_reference": {
+    "path": "godot-games/sea-ledger/tools/birds/references/pigeon_reference.png",
+    "git_blob": "3f2c46360963a5ef7825330fa1d8a3a38a68f23f",
+    "sha256": "4bba2b0f1850f331f36985eb869eba649b6f293b3700d0ec4d539c5482c5f462",
+    "receipt_path": "godot-games/sea-ledger/tools/birds/references/pigeon_reference.receipt.json",
+    "receipt_git_blob": "79415586478aaa8768fd0eb7a0d7da21ac05a422",
+    "prior_taxon": "Columba livia adult rock pigeon",
+    "preserved": true
+  },
+  "origin": {
+    "generator": "Built-in ImageGen new independent original, text-conditioned species correction; no copied external image",
+    "authenticated_provider_receipt": false,
+    "authenticated_model_version": null,
+    "biology_reference_urls": [
+      "https://species.nibr.go.kr/usef/html/search/usefintegrated.do?searchText=%EB%A9%A7%EB%B9%84%EB%91%98%EA%B8%B0",
+      "https://www.science.go.kr/mps/scienceSubject/bird/view.do?subjectSid=327"
+    ],
+    "visual_observation": "Gray-brown head/chest, dark-centered reddish scapular scale feathers, black/pale side-neck stripes, pale outer tail tips, pink feet, no city pigeon bars or iridescent neck. Complete folded side/front and spread dorsal visually present; creative anatomy depiction, not scientific scan or exact shape measurement."
+  },
+  "raw": {
+    "path": "godot-games/sea-ledger/tools/birds/source_archive/oriental_turtle_dove_reference.png",
+    "git_blob": "9f64c7eef9e2d1dc6b695cf995170644584a49fa",
+    "sha256": "2861e08f6930cdfa42fee151434de583e54c33b3691b433bfc6b5937b6469046",
+    "archive_commit": "71442402126bc5eaad061ec7ba2b003bd1d00a2d",
+    "bytes": 1824785,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "visual_outer_margins_approx_px": {
+      "top": 13,
+      "bottom": 14,
+      "left": 165,
+      "right": 166
+    },
+    "status": "HOLD_MARGIN_UNDER_40PX"
+  },
+  "normalized": {
+    "path": "godot-games/sea-ledger/tools/birds/source_archive/oriental_turtle_dove_reference_normalized.png",
+    "git_blob": "83db51a889ab74048a0c705d562f1893090e05d9",
+    "sha256": "df79c28b06628d1268e5d420144ab9257dfb9d69213af372d7fabccd8ee6efed",
+    "bytes": 1314497,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "transform": "whole-sheet LANCZOS uniform 115/128 to 1380x920; paste x78 y52 on canvas RGB126,126,126 derived from median border. No cropping, recoloring, foreground matte, order reassignment, or inferred anatomy.",
+    "minimum_empty_padding_px": 52,
+    "outer_margins_approx_px": {
+      "top": 64,
+      "bottom": 65,
+      "left": 227,
+      "right": 227
+    },
+    "actual_visual_check": "All three views fully visible and separated; raw complete, original immutable."
+  },
+  "layout_limitation": "Existing turkey_native_mesh.read_source requires background minimum 175 and expects side component first by left X. Gray background126 and broad dorsal extends further left than side. Dark gray wing/tail and background are not safely separable by simple color threshold; no background repaint or forced parser pass. Needs dove-specific profile and suitable matte/layout handling. No native/geometry proof.",
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
