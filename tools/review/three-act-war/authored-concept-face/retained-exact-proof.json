@@ -1,0 +1,25 @@
+{
+  "status": "STATIC_REVIEW_HOLD",
+  "profile_sha256": "57a193a2bfc6fb5413f95c5631bcfc26077bd250ec74d94756fd81da9dcdba9a",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "baseline_sha256": "3a3f314ff521d5a4f9086a27e2218f090298f838c36a17f9e5c57663d7c772cd",
+  "material_comparison_sha256": "f1317933e5a284c09cea5be403844c4d4e201a0e69855c83e3e4e54ec057156b",
+  "game_registration": false,
+  "stages": {
+    "source_head_decode": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "source_uv_decode": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "local_jaw": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "source_palette": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "palette_static": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "palette_roundtrip": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "hair_decode": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "hair_seat": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "variant_static": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "hair_subdivision": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "restore_face_payloads": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "identity_cues": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "identity_geometry_proof": "EXACT_RETAINED_VERIFIED_NO_BUILD",
+    "optional_material_comparison": "EXACT_RETAINED_VERIFIED_NO_BUILD"
+  },
+  "execution": "verify-only; previous actual retained inputs/results and source scripts; no rebuild"
+}
