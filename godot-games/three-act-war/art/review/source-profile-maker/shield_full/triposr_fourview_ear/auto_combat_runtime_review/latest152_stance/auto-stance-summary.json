@@ -1,0 +1,137 @@
+{
+  "status": "HOLD_REVIEW_ONLY_AUTO_COMBAT_LATERAL_STANCE",
+  "source152_sha256": "657e81af4393d6bf12c8e8d72bced89e119794cb1ce99d0cbbb757e014186c48",
+  "source152_library": "libfile_3711ef1f241881918b7968a1ec254441",
+  "previous151_sha256": "049c1e4d30e6ea9ef4be036bef72196e21b3411fc1bf76c2b39769ee78991127",
+  "previous151_proof": "libfile_a3cf071e35188191aa35ecdf8050f94b",
+  "source_clips": [
+    "mare_idle_shield_review",
+    "mare_walk_run_shield2_phase_guard_thumb_boot_grounded_stance_review"
+  ],
+  "engine_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "engine_version": "Godot 4.3.stable.official.77dcf97d8",
+  "native_samples": 748,
+  "native_failures": 0,
+  "clips": 152,
+  "joints": 51,
+  "native_floor_min_m": -0.001783776097,
+  "native_runtime_pose_mesh_replay_samples": 898,
+  "native_runtime_pose_mesh_replay_max_plate_pairs": 0,
+  "native_runtime_pose_mesh_replay_min_floor_m": -0.001783930948943472,
+  "native_source_key_local_max_error": 1.2731557647969508e-07,
+  "changed_runtime_tracks": [
+    "foot.L rotation",
+    "foot.R rotation",
+    "hips translation",
+    "shin.L rotation",
+    "shin.R rotation",
+    "thigh.L rotation",
+    "thigh.R rotation"
+  ],
+  "comparison": {
+    "approach": {
+      "samples": 354,
+      "min_gap_mm": [
+        -11.325182532495676,
+        6.168497070116629
+      ],
+      "negative_gap_samples": [
+        24,
+        0
+      ],
+      "min_floor_mm": [
+        1.0983024531507346,
+        1.0699230382317793
+      ],
+      "max_pose_delta": 0.020194094360337082
+    },
+    "attack": {
+      "samples": 180,
+      "min_gap_mm": [
+        324.2729510434202,
+        324.2729510434202
+      ],
+      "negative_gap_samples": [
+        0,
+        0
+      ],
+      "min_floor_mm": [
+        -1.783930948943472,
+        -1.783930948943472
+      ],
+      "max_pose_delta": 0.0
+    },
+    "prepare": {
+      "samples": 42,
+      "min_gap_mm": [
+        76.70246548118045,
+        76.59753741915773
+      ],
+      "negative_gap_samples": [
+        0,
+        0
+      ],
+      "min_floor_mm": [
+        -0.0005525719113108618,
+        -0.0004813549844898124
+      ],
+      "max_pose_delta": 0.00016624043610443174
+    },
+    "ready": {
+      "samples": 62,
+      "min_gap_mm": [
+        184.68071385014278,
+        184.68071385014278
+      ],
+      "negative_gap_samples": [
+        0,
+        0
+      ],
+      "min_floor_mm": [
+        -0.0006209583655499007,
+        -0.0006209583655499007
+      ],
+      "max_pose_delta": 0.0
+    },
+    "ready_return": {
+      "samples": 62,
+      "min_gap_mm": [
+        184.33131301211003,
+        184.33131301211003
+      ],
+      "negative_gap_samples": [
+        0,
+        0
+      ],
+      "min_floor_mm": [
+        -0.0006130420955527405,
+        -0.0006130420955527405
+      ],
+      "max_pose_delta": 0.0
+    },
+    "recover": {
+      "samples": 48,
+      "min_gap_mm": [
+        184.66212858309305,
+        184.66212858309305
+      ],
+      "negative_gap_samples": [
+        0,
+        0
+      ],
+      "min_floor_mm": [
+        -0.0006594332982515216,
+        -0.0006594332982515216
+      ],
+      "max_pose_delta": 0.0
+    }
+  },
+  "cycle_duration": 6.21666229565938,
+  "attack_unchanged": true,
+  "attack_duration": 1.5,
+  "native_raster": false,
+  "new_render": false,
+  "visual_approval": false,
+  "game_registration": false,
+  "source_attack_fast_residual": true
+}
