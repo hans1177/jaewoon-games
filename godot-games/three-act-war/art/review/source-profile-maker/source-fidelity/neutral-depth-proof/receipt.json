@@ -1,0 +1,601 @@
+{
+  "status": "GEOMETRY_PROJECTION_DIAGNOSTIC_ONLY",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "candidate_sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+  "profile_sha256": "33e2f05f9788cb833a3b950156e564fbbf9ad6082d51904315a203e77f3df9e1",
+  "tool_sha256": "40b6f7d8f40e8c85ddf393d2cc433d482b9185319179694a6343fdb7eb7fa0e6",
+  "candidate": "neutral high-detail face experiment, body exact",
+  "scope": "neutral rest raw GLB POSITION; identity mesh transforms; no equipment; union of indexed triangles; no texture/light/occlusion/pose/render inference",
+  "views": {
+    "front": {
+      "projection_basis": "Exact V10 xyz/front/rear source coordinates, glTF Y-up/Z-front",
+      "body_nominal_threshold18": {
+        "source_pixels": 125163,
+        "projected_pixels": 112512,
+        "intersection": 106709,
+        "union": 130966,
+        "iou": 0.8147839897377945,
+        "source_missed_pixels": 18454,
+        "extra_projected_pixels": 5803,
+        "source_bbox": [
+          119,
+          9,
+          529,
+          610
+        ],
+        "projected_bbox": [
+          111,
+          10,
+          537,
+          608
+        ],
+        "source_to_projected_boundary_mean_px": 6.889771369300152,
+        "source_to_projected_boundary_p95_px": 30.00583171386254,
+        "projected_to_source_boundary_mean_px": 12.508545273216164,
+        "projected_to_source_boundary_p95_px": 67.36356576796693
+      },
+      "body_threshold_sensitivity": {
+        "12": {
+          "source_pixels": 125983,
+          "projected_pixels": 112512,
+          "intersection": 107089,
+          "union": 131406,
+          "iou": 0.8149475670821728,
+          "source_missed_pixels": 18894,
+          "extra_projected_pixels": 5423,
+          "source_bbox": [
+            119,
+            9,
+            529,
+            610
+          ],
+          "projected_bbox": [
+            111,
+            10,
+            537,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 7.10391479825268,
+          "source_to_projected_boundary_p95_px": 30.4138126514911,
+          "projected_to_source_boundary_mean_px": 12.594107152203774,
+          "projected_to_source_boundary_p95_px": 67.36356576796693
+        },
+        "24": {
+          "source_pixels": 124629,
+          "projected_pixels": 112512,
+          "intersection": 106441,
+          "union": 130700,
+          "iou": 0.8143917368018363,
+          "source_missed_pixels": 18188,
+          "extra_projected_pixels": 6071,
+          "source_bbox": [
+            119,
+            10,
+            529,
+            610
+          ],
+          "projected_bbox": [
+            111,
+            10,
+            537,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 6.960938557637836,
+          "source_to_projected_boundary_p95_px": 30.039956595288643,
+          "projected_to_source_boundary_mean_px": 12.50360967969946,
+          "projected_to_source_boundary_p95_px": 67.0
+        }
+      },
+      "head_traced_region": {
+        "source_pixels": 5881,
+        "projected_pixels": 7273,
+        "intersection": 5768,
+        "union": 7386,
+        "iou": 0.7809369076631465,
+        "source_missed_pixels": 113,
+        "extra_projected_pixels": 1505,
+        "source_bbox": [
+          283,
+          10,
+          361,
+          108
+        ],
+        "projected_bbox": [
+          244,
+          10,
+          405,
+          120
+        ],
+        "source_to_projected_boundary_mean_px": 3.176722293471472,
+        "source_to_projected_boundary_p95_px": 11.40175425099138,
+        "projected_to_source_boundary_mean_px": 16.674449726729414,
+        "projected_to_source_boundary_p95_px": 51.46114517708106
+      },
+      "head_visible_depth_occluded_traced_region": {
+        "source_pixels": 5881,
+        "projected_pixels": 5792,
+        "intersection": 5488,
+        "union": 6185,
+        "iou": 0.8873080032336298,
+        "source_missed_pixels": 393,
+        "extra_projected_pixels": 304,
+        "source_bbox": [
+          283,
+          10,
+          361,
+          108
+        ],
+        "projected_bbox": [
+          286,
+          11,
+          363,
+          100
+        ],
+        "source_to_projected_boundary_mean_px": 2.5279286069013533,
+        "source_to_projected_boundary_p95_px": 7.0,
+        "projected_to_source_boundary_mean_px": 2.220629945351175,
+        "projected_to_source_boundary_p95_px": 6.708203932499369
+      },
+      "feature_regions": {
+        "shoulder_chest_band": {
+          "source_pixels": 38951,
+          "projected_pixels": 37827,
+          "intersection": 37157,
+          "union": 39621,
+          "iou": 0.9378107569218344,
+          "source_missed_pixels": 1794,
+          "extra_projected_pixels": 670,
+          "source_bbox": [
+            0,
+            0,
+            299,
+            159
+          ],
+          "projected_bbox": [
+            0,
+            0,
+            299,
+            159
+          ],
+          "source_to_projected_boundary_mean_px": 2.1275520697164265,
+          "source_to_projected_boundary_p95_px": 8.06225774829855,
+          "projected_to_source_boundary_mean_px": 3.0576281301366017,
+          "projected_to_source_boundary_p95_px": 15.03318648760539
+        },
+        "left_hand_region": {
+          "source_pixels": 3137,
+          "projected_pixels": 1589,
+          "intersection": 1343,
+          "union": 3383,
+          "iou": 0.3969849246231156,
+          "source_missed_pixels": 1794,
+          "extra_projected_pixels": 246,
+          "source_bbox": [
+            9,
+            0,
+            69,
+            89
+          ],
+          "projected_bbox": [
+            1,
+            0,
+            69,
+            39
+          ],
+          "source_to_projected_boundary_mean_px": 15.279186890215177,
+          "source_to_projected_boundary_p95_px": 47.964383298366556,
+          "projected_to_source_boundary_mean_px": 4.6599494647442175,
+          "projected_to_source_boundary_p95_px": 13.129382586521604
+        },
+        "right_hand_region": {
+          "source_pixels": 3134,
+          "projected_pixels": 1560,
+          "intersection": 1309,
+          "union": 3385,
+          "iou": 0.3867060561299852,
+          "source_missed_pixels": 1825,
+          "extra_projected_pixels": 251,
+          "source_bbox": [
+            0,
+            0,
+            59,
+            89
+          ],
+          "projected_bbox": [
+            0,
+            0,
+            67,
+            38
+          ],
+          "source_to_projected_boundary_mean_px": 15.509758353537253,
+          "source_to_projected_boundary_p95_px": 47.46305181344681,
+          "projected_to_source_boundary_mean_px": 4.86524028970605,
+          "projected_to_source_boundary_p95_px": 13.935549449465707
+        },
+        "lower_legs": {
+          "source_pixels": 41177,
+          "projected_pixels": 30548,
+          "intersection": 28773,
+          "union": 42952,
+          "iou": 0.6698873160737567,
+          "source_missed_pixels": 12404,
+          "extra_projected_pixels": 1775,
+          "source_bbox": [
+            3,
+            0,
+            268,
+            200
+          ],
+          "projected_bbox": [
+            14,
+            0,
+            255,
+            198
+          ],
+          "source_to_projected_boundary_mean_px": 4.969862939606002,
+          "source_to_projected_boundary_p95_px": 21.349367592529703,
+          "projected_to_source_boundary_mean_px": 18.207838288536507,
+          "projected_to_source_boundary_p95_px": 69.0
+        }
+      },
+      "eye_globe_center_vs_painted_eye_px": {
+        "projected": [
+          [
+            311.2400827817619,
+            60.02708339691162
+          ],
+          [
+            338.7578232176602,
+            60.06558918952942
+          ]
+        ],
+        "source": [
+          [
+            312,
+            60
+          ],
+          [
+            338,
+            60
+          ]
+        ],
+        "delta_xy": [
+          [
+            -0.7599172182381153,
+            0.027083396911621094
+          ],
+          [
+            0.7578232176601887,
+            0.06558918952941895
+          ]
+        ],
+        "distance_px": [
+          0.7603996902702077,
+          0.7606562765191435
+        ],
+        "limits": "eye globe geometric center is not painted pupil or visible gaze"
+      }
+    },
+    "side": {
+      "projection_basis": "V10 lower-armor UV x=750+333*Z; fixed for comparison, head UV separately 756+1.18*333*Z in V10 and 768+333*Z in neutral adapter. Not calibrated physical camera.",
+      "body_nominal_threshold18": {
+        "source_pixels": 65770,
+        "projected_pixels": 51478,
+        "intersection": 49408,
+        "union": 67840,
+        "iou": 0.7283018867924528,
+        "source_missed_pixels": 16362,
+        "extra_projected_pixels": 2070,
+        "source_bbox": [
+          677,
+          10,
+          837,
+          610
+        ],
+        "projected_bbox": [
+          690,
+          10,
+          811,
+          608
+        ],
+        "source_to_projected_boundary_mean_px": 13.985060502000836,
+        "source_to_projected_boundary_p95_px": 30.4138126514911,
+        "projected_to_source_boundary_mean_px": 10.913771247943117,
+        "projected_to_source_boundary_p95_px": 24.25891168304426
+      },
+      "body_threshold_sensitivity": {
+        "12": {
+          "source_pixels": 66255,
+          "projected_pixels": 51478,
+          "intersection": 49521,
+          "union": 68212,
+          "iou": 0.7259866299184894,
+          "source_missed_pixels": 16734,
+          "extra_projected_pixels": 1957,
+          "source_bbox": [
+            675,
+            10,
+            839,
+            610
+          ],
+          "projected_bbox": [
+            690,
+            10,
+            811,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 14.246592078752395,
+          "source_to_projected_boundary_p95_px": 31.76476034853718,
+          "projected_to_source_boundary_mean_px": 10.944750801643226,
+          "projected_to_source_boundary_p95_px": 24.25891168304426
+        },
+        "24": {
+          "source_pixels": 65430,
+          "projected_pixels": 51478,
+          "intersection": 49327,
+          "union": 67581,
+          "iou": 0.7298944969740015,
+          "source_missed_pixels": 16103,
+          "extra_projected_pixels": 2151,
+          "source_bbox": [
+            677,
+            10,
+            836,
+            610
+          ],
+          "projected_bbox": [
+            690,
+            10,
+            811,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 13.73504085425693,
+          "source_to_projected_boundary_p95_px": 29.573618359201657,
+          "projected_to_source_boundary_mean_px": 10.762911587570999,
+          "projected_to_source_boundary_p95_px": 24.03122742963562
+        }
+      },
+      "head_traced_region": {
+        "source_pixels": 6857,
+        "projected_pixels": 7119,
+        "intersection": 5050,
+        "union": 8926,
+        "iou": 0.5657629397266413,
+        "source_missed_pixels": 1807,
+        "extra_projected_pixels": 2069,
+        "source_bbox": [
+          708,
+          10,
+          805,
+          108
+        ],
+        "projected_bbox": [
+          697,
+          10,
+          784,
+          120
+        ],
+        "source_to_projected_boundary_mean_px": 11.491871233031054,
+        "source_to_projected_boundary_p95_px": 22.06117462953039,
+        "projected_to_source_boundary_mean_px": 11.927096158817562,
+        "projected_to_source_boundary_p95_px": 24.0
+      },
+      "head_visible_depth_occluded_traced_region": {
+        "source_pixels": 6857,
+        "projected_pixels": 6326,
+        "intersection": 4971,
+        "union": 8212,
+        "iou": 0.6053336580613736,
+        "source_missed_pixels": 1886,
+        "extra_projected_pixels": 1355,
+        "source_bbox": [
+          708,
+          10,
+          805,
+          108
+        ],
+        "projected_bbox": [
+          698,
+          11,
+          784,
+          100
+        ],
+        "source_to_projected_boundary_mean_px": 11.087174932143787,
+        "source_to_projected_boundary_p95_px": 22.891929676090516,
+        "projected_to_source_boundary_mean_px": 8.921788922153752,
+        "projected_to_source_boundary_p95_px": 16.1245154965971
+      },
+      "profile_rightmost_head_surface_x_by_source_feature_row": {
+        "nose": {
+          "source_xy": [
+            803,
+            74
+          ],
+          "projected_right_boundary_x": 784,
+          "x_delta_px": -19,
+          "limits": "row silhouette boundary, not semantic nose/lip recognition"
+        },
+        "mouth": {
+          "source_xy": [
+            796,
+            85
+          ],
+          "projected_right_boundary_x": 779,
+          "x_delta_px": -17,
+          "limits": "row silhouette boundary, not semantic nose/lip recognition"
+        },
+        "chin": {
+          "source_xy": [
+            794,
+            104
+          ],
+          "projected_right_boundary_x": 755,
+          "x_delta_px": -39,
+          "limits": "row silhouette boundary, not semantic nose/lip recognition"
+        }
+      }
+    },
+    "rear": {
+      "projection_basis": "Exact V10 xyz/front/rear source coordinates, glTF Y-up/Z-front",
+      "body_nominal_threshold18": {
+        "source_pixels": 127392,
+        "projected_pixels": 112511,
+        "intersection": 108009,
+        "union": 131894,
+        "iou": 0.8189076076243044,
+        "source_missed_pixels": 19383,
+        "extra_projected_pixels": 4502,
+        "source_bbox": [
+          1011,
+          9,
+          1427,
+          610
+        ],
+        "projected_bbox": [
+          1005,
+          10,
+          1431,
+          608
+        ],
+        "source_to_projected_boundary_mean_px": 6.9598037580499374,
+        "source_to_projected_boundary_p95_px": 31.04834939252005,
+        "projected_to_source_boundary_mean_px": 12.554165431869906,
+        "projected_to_source_boundary_p95_px": 69.80935313006445
+      },
+      "body_threshold_sensitivity": {
+        "12": {
+          "source_pixels": 128193,
+          "projected_pixels": 112511,
+          "intersection": 108339,
+          "union": 132365,
+          "iou": 0.8184867600951913,
+          "source_missed_pixels": 19854,
+          "extra_projected_pixels": 4172,
+          "source_bbox": [
+            1011,
+            9,
+            1427,
+            610
+          ],
+          "projected_bbox": [
+            1005,
+            10,
+            1431,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 7.1549110332174575,
+          "source_to_projected_boundary_p95_px": 31.3926732945828,
+          "projected_to_source_boundary_mean_px": 12.571141826779975,
+          "projected_to_source_boundary_p95_px": 69.95960121767537
+        },
+        "24": {
+          "source_pixels": 126810,
+          "projected_pixels": 112511,
+          "intersection": 107771,
+          "union": 131550,
+          "iou": 0.8192398327632079,
+          "source_missed_pixels": 19039,
+          "extra_projected_pixels": 4740,
+          "source_bbox": [
+            1011,
+            10,
+            1426,
+            610
+          ],
+          "projected_bbox": [
+            1005,
+            10,
+            1431,
+            608
+          ],
+          "source_to_projected_boundary_mean_px": 6.952812502487815,
+          "source_to_projected_boundary_p95_px": 31.0,
+          "projected_to_source_boundary_mean_px": 12.528176181914768,
+          "projected_to_source_boundary_p95_px": 69.4319688650453
+        }
+      },
+      "head_traced_region": {
+        "source_pixels": 5947,
+        "projected_pixels": 7272,
+        "intersection": 5688,
+        "union": 7531,
+        "iou": 0.7552781835081662,
+        "source_missed_pixels": 259,
+        "extra_projected_pixels": 1584,
+        "source_bbox": [
+          1179,
+          10,
+          1260,
+          99
+        ],
+        "projected_bbox": [
+          1137,
+          10,
+          1298,
+          120
+        ],
+        "source_to_projected_boundary_mean_px": 3.4070261118102945,
+        "source_to_projected_boundary_p95_px": 15.649999999999977,
+        "projected_to_source_boundary_mean_px": 16.101810739218575,
+        "projected_to_source_boundary_p95_px": 47.53945729601885
+      },
+      "head_visible_depth_occluded_traced_region": {
+        "source_pixels": 5947,
+        "projected_pixels": 5798,
+        "intersection": 5613,
+        "union": 6132,
+        "iou": 0.9153620352250489,
+        "source_missed_pixels": 334,
+        "extra_projected_pixels": 185,
+        "source_bbox": [
+          1179,
+          10,
+          1260,
+          99
+        ],
+        "projected_bbox": [
+          1157,
+          11,
+          1278,
+          118
+        ],
+        "source_to_projected_boundary_mean_px": 1.75414491290968,
+        "source_to_projected_boundary_p95_px": 5.0990195135927845,
+        "projected_to_source_boundary_mean_px": 2.4847276460596355,
+        "projected_to_source_boundary_p95_px": 5.830951894845301
+      },
+      "feature_regions": {
+        "shoulder_chest_band": {
+          "source_pixels": 40625,
+          "projected_pixels": 38761,
+          "intersection": 38336,
+          "union": 41050,
+          "iou": 0.9338855054811206,
+          "source_missed_pixels": 2289,
+          "extra_projected_pixels": 425,
+          "source_bbox": [
+            0,
+            0,
+            329,
+            159
+          ],
+          "projected_bbox": [
+            0,
+            0,
+            329,
+            159
+          ],
+          "source_to_projected_boundary_mean_px": 2.2366787960205308,
+          "source_to_projected_boundary_p95_px": 8.48528137423857,
+          "projected_to_source_boundary_mean_px": 3.120022544789119,
+          "projected_to_source_boundary_p95_px": 14.866068747318506
+        }
+      }
+    }
+  },
+  "limits": [
+    "Background threshold and margin assumption; feet ground shadow and low contrast armor can alter masks. Threshold range shown; no exact segmentation claim.",
+    "Source side projection is local recipe coordinate hypothesis, not known calibrated photograph. Art view is not necessarily orthographic.",
+    "Observed 2D only; no hidden surface or commercial appearance score, no live gate."
+  ]
+}

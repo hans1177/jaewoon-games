@@ -1,0 +1,565 @@
+{
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "source_size": [
+    1536,
+    1024
+  ],
+  "candidate_sha256": {
+    "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8": "V10 original review",
+    "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c": "neutral high-detail face experiment, body exact"
+  },
+  "body_mesh_names": [
+    "Boot L",
+    "Boot R",
+    "Bracer L",
+    "Bracer R",
+    "CC0 fitted hand.L",
+    "CC0 fitted hand.R",
+    "CC0 fitted head",
+    "CC0 fitted spine",
+    "Chest armored tunic outer breastplate",
+    "Front fitted hip plate L0",
+    "Front fitted hip plate L1",
+    "Front fitted hip plate R0",
+    "Front fitted hip plate R1",
+    "Knee and layered greave L",
+    "Knee and layered greave R",
+    "Layered shoulder L",
+    "Layered shoulder R",
+    "Rear fitted hip plate L0",
+    "Rear fitted hip plate L1",
+    "Rear fitted hip plate R0",
+    "Rear fitted hip plate R1",
+    "Sleeved upper arm L",
+    "Sleeved upper arm R",
+    "Trousers L",
+    "Trousers R",
+    "Waist and tabard"
+  ],
+  "excluded_gear_names": [
+    "Convex heraldic shield",
+    "Forged short sword blade and guard",
+    "Gold sword pommel",
+    "Real rear leather shield grip",
+    "Real wrapped sword grip"
+  ],
+  "head_mesh_name": "CC0 fitted head",
+  "views": {
+    "front": {
+      "matrix": [
+        [
+          333,
+          0,
+          0
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        325,
+        610
+      ],
+      "crop": [
+        90,
+        0,
+        560,
+        611
+      ],
+      "head_crop": [
+        240,
+        0,
+        407,
+        132
+      ],
+      "head_polygon": [
+        [
+          283,
+          49
+        ],
+        [
+          289,
+          30
+        ],
+        [
+          301,
+          20
+        ],
+        [
+          312,
+          21
+        ],
+        [
+          304,
+          15
+        ],
+        [
+          323,
+          16
+        ],
+        [
+          328,
+          10
+        ],
+        [
+          341,
+          15
+        ],
+        [
+          348,
+          22
+        ],
+        [
+          355,
+          22
+        ],
+        [
+          361,
+          34
+        ],
+        [
+          361,
+          52
+        ],
+        [
+          357,
+          61
+        ],
+        [
+          361,
+          63
+        ],
+        [
+          360,
+          75
+        ],
+        [
+          356,
+          83
+        ],
+        [
+          350,
+          85
+        ],
+        [
+          350,
+          96
+        ],
+        [
+          344,
+          103
+        ],
+        [
+          333,
+          108
+        ],
+        [
+          317,
+          107
+        ],
+        [
+          306,
+          102
+        ],
+        [
+          299,
+          95
+        ],
+        [
+          296,
+          85
+        ],
+        [
+          292,
+          84
+        ],
+        [
+          287,
+          78
+        ],
+        [
+          286,
+          67
+        ],
+        [
+          291,
+          62
+        ],
+        [
+          289,
+          55
+        ]
+      ],
+      "basis": "Exact V10 xyz/front/rear source coordinates, glTF Y-up/Z-front",
+      "eye_landmarks": [
+        [
+          312,
+          60
+        ],
+        [
+          338,
+          60
+        ]
+      ],
+      "feature_regions": [
+        {
+          "name": "shoulder_chest_band",
+          "box": [
+            175,
+            95,
+            475,
+            255
+          ]
+        },
+        {
+          "name": "left_hand_region",
+          "box": [
+            110,
+            300,
+            180,
+            395
+          ]
+        },
+        {
+          "name": "right_hand_region",
+          "box": [
+            470,
+            300,
+            540,
+            395
+          ]
+        },
+        {
+          "name": "lower_legs",
+          "box": [
+            190,
+            410,
+            460,
+            611
+          ]
+        }
+      ],
+      "depth_direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    "side": {
+      "matrix": [
+        [
+          0,
+          0,
+          333
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        750,
+        610
+      ],
+      "crop": [
+        650,
+        0,
+        860,
+        611
+      ],
+      "head_crop": [
+        660,
+        0,
+        840,
+        132
+      ],
+      "head_polygon": [
+        [
+          708,
+          57
+        ],
+        [
+          714,
+          42
+        ],
+        [
+          726,
+          29
+        ],
+        [
+          742,
+          21
+        ],
+        [
+          736,
+          17
+        ],
+        [
+          755,
+          15
+        ],
+        [
+          767,
+          18
+        ],
+        [
+          766,
+          10
+        ],
+        [
+          782,
+          17
+        ],
+        [
+          795,
+          24
+        ],
+        [
+          795,
+          14
+        ],
+        [
+          802,
+          24
+        ],
+        [
+          805,
+          36
+        ],
+        [
+          802,
+          43
+        ],
+        [
+          791,
+          47
+        ],
+        [
+          797,
+          55
+        ],
+        [
+          798,
+          61
+        ],
+        [
+          795,
+          65
+        ],
+        [
+          798,
+          69
+        ],
+        [
+          803,
+          74
+        ],
+        [
+          801,
+          77
+        ],
+        [
+          795,
+          78
+        ],
+        [
+          797,
+          83
+        ],
+        [
+          799,
+          89
+        ],
+        [
+          798,
+          95
+        ],
+        [
+          797,
+          103
+        ],
+        [
+          789,
+          108
+        ],
+        [
+          777,
+          108
+        ],
+        [
+          766,
+          104
+        ],
+        [
+          754,
+          99
+        ],
+        [
+          743,
+          96
+        ],
+        [
+          729,
+          95
+        ],
+        [
+          721,
+          84
+        ],
+        [
+          715,
+          74
+        ],
+        [
+          710,
+          66
+        ]
+      ],
+      "basis": "V10 lower-armor UV x=750+333*Z; fixed for comparison, head UV separately 756+1.18*333*Z in V10 and 768+333*Z in neutral adapter. Not calibrated physical camera.",
+      "face_profile_landmarks": {
+        "nose": [
+          803,
+          74
+        ],
+        "mouth": [
+          796,
+          85
+        ],
+        "chin": [
+          794,
+          104
+        ]
+      },
+      "depth_direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "rear": {
+      "matrix": [
+        [
+          -333,
+          0,
+          0
+        ],
+        [
+          0,
+          -333,
+          0
+        ]
+      ],
+      "offset": [
+        1218,
+        610
+      ],
+      "crop": [
+        980,
+        0,
+        1460,
+        611
+      ],
+      "head_crop": [
+        1140,
+        0,
+        1300,
+        132
+      ],
+      "head_polygon": [
+        [
+          1179,
+          46
+        ],
+        [
+          1183,
+          29
+        ],
+        [
+          1192,
+          20
+        ],
+        [
+          1205,
+          14
+        ],
+        [
+          1213,
+          10
+        ],
+        [
+          1224,
+          16
+        ],
+        [
+          1235,
+          14
+        ],
+        [
+          1247,
+          21
+        ],
+        [
+          1256,
+          35
+        ],
+        [
+          1260,
+          52
+        ],
+        [
+          1255,
+          62
+        ],
+        [
+          1254,
+          76
+        ],
+        [
+          1249,
+          88
+        ],
+        [
+          1247,
+          99
+        ],
+        [
+          1191,
+          99
+        ],
+        [
+          1188,
+          85
+        ],
+        [
+          1181,
+          74
+        ],
+        [
+          1179,
+          63
+        ]
+      ],
+      "basis": "Exact V10 xyz/front/rear source coordinates, glTF Y-up/Z-front",
+      "feature_regions": [
+        {
+          "name": "shoulder_chest_band",
+          "box": [
+            1060,
+            95,
+            1390,
+            255
+          ]
+        }
+      ],
+      "depth_direction": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "landmark_origin": "Exact prior source measured face trace and landmarks from shield-face-shape/face_fit_neutral.py; other boxes are explicit diagnostic ROIs, not individual semantic landmark annotations. No calibration optimization."
+}
