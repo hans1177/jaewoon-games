@@ -39,7 +39,13 @@ UP0=np.array([[-26,383],[-60,366],[-110,345],[-155,333],[-180,362],[-197,383]],f
 def fit(L,img,fg,hair,RC):
     got=find(img,fg,hair);use=dict(BASE);sheet=bool(RC['art'].get('face_sheet'))
     if RC.get('landmarks')=='auto': use.update(got)
-    if sheet: use.update(eye=290,chin=540)
+    if sheet:
+        use.update(eye=290,chin=540);lm=cv2.GaussianBlur(img,(0,0),1.5).astype(float)@[.3,.59,.11];hs=cv2.cvtColor(img,cv2.COLOR_RGB2HSV);P_=[]
+        for sg in (1,-1):   # 눈동자 한가운데: 흰자 사이 어두운 덩어리
+            xs=382+sg*np.arange(38,118);b=(lm[284:300][:,xs]<95);q=b.sum(0)*1.
+            if q.sum()>40: P_.append((q*np.arange(38,118)).sum()/q.sum())
+        if P_: use['eye_dx']=got['eye_dx']=float(np.clip(np.mean(P_),58,90))
+        L=[(p,(fx,sx,r-(9 if p==(.025,.146,1.568) else 0))) for p,(fx,sx,r) in L]
     use.update(RC.get('anchors') or {})
     print('얼굴 자동 찾기(자동/기준):',' '.join('%s %.0f/%.0f'%(k,got.get(k,-1),BASE[k]) for k in BASE))
     EB=[(313,290,34,17),(450,290,34,17),(1222,287,26,19)]

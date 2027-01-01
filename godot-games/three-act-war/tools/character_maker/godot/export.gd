@@ -17,7 +17,7 @@ func _ready() -> void:
 	var a := []; a.resize(Mesh.ARRAY_MAX); a[0] = v; a[1] = nn; a[Mesh.ARRAY_TEX_UV] = uv; a[Mesh.ARRAY_COLOR] = cc; a[Mesh.ARRAY_INDEX] = PackedInt32Array(q.i)
 	var bo := PackedInt32Array(); for s in q.b: bo.append(maxi(0, sk.find_bone(s)))
 	a[Mesh.ARRAY_BONES] = bo; a[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(q.w)
-	var m := StandardMaterial3D.new(); m.albedo_texture = ImageTexture.create_from_image(Image.load_from_file(D + "atlas.png")); m.vertex_color_use_as_albedo = true; m.roughness = 0.9; m.metallic_specular = 0.15; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := StandardMaterial3D.new(); m.albedo_texture = ImageTexture.create_from_image(Image.load_from_file(D + "atlas.png")); m.vertex_color_use_as_albedo = true; m.roughness = 0.9; m.metallic_specular = 0.15; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5
 	var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); me.surface_set_material(0, m)
 	var rc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(D + "info.json")).rc; var plan: Dictionary = load("res://taw/toon.gd").all(H, rc, true)
 	var root := Node3D.new(); root.name = id; add_child(root); root.scale = H.scale

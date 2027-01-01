@@ -2,7 +2,7 @@ extends Node3D
 var vp: SubViewport
 var c: Camera3D
 func stage() -> void:
-	vp = SubViewport.new(); vp.size = Vector2i(480, 640); vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.msaa_3d = Viewport.MSAA_4X; vp.own_world_3d = true; add_child(vp)
+	vp = SubViewport.new(); vp.size = Vector2i(480, 640) * (int(OS.get_environment("BIG")) if OS.has_environment("BIG") else 1); vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS; vp.msaa_3d = Viewport.MSAA_4X; vp.own_world_3d = true; add_child(vp)
 	var e := WorldEnvironment.new(); e.environment = Environment.new()
 	e.environment.background_mode = 1; e.environment.background_color = Color8(158,146,142)
 	e.environment.ambient_light_source = 2; e.environment.ambient_light_color = Color(1,0.98,0.98); e.environment.ambient_light_energy = 0.38; e.environment.tonemap_mode = 0
@@ -75,9 +75,15 @@ func _ready() -> void:
 		get_tree().quit(); return
 	for a in OS.get_environment("ANIMS").split(","):
 		var q := a.split(":")
-		H.anim.play(q[0]); H.anim.seek(H.anim.current_animation_length * float(q[1]), true); H.anim.pause(); S.big(H)
+		H.anim.play(q[0]); H.anim.seek(H.anim.current_animation_length * float(q[1]), true); H.anim.pause(); S.leg(H); S.big(H)
 		await get_tree().process_frame
-		if q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
+		if q[2] == "ref":   # 원화와 겹쳐 볼 사진: 기본 자세, 원근 없음
+			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 0.62
+			var hq: Vector3 = H.skel.global_transform * H.skel.get_bone_global_rest(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, hq.y + 0.09, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
+		elif q[2] == "hand": var hp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp, 0.62, 0.06)
+		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
+		elif q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
+		elif q[2] == "zoom": var zp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), zp + Vector3(0, 0.055, 0.03), 0.62, 0.02)
 		elif q[2] == "face": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.63, 0.03), 1.25, 0.03)
 		else: await shot("s_%s" % a.replace(":", "_"), float(q[3]))
 	get_tree().quit()
