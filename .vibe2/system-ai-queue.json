@@ -467257,6 +467257,62 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-414c073df20cab2654e52048",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/scripts/career_overview.gd",
+        "godot-games/sea-ledger/scripts/craft_specialty.gd",
+        "godot-games/sea-ledger/scripts/life.gd",
+        "godot-games/sea-ledger/tools/apk_size_inventory.py",
+        "godot-games/sea-ledger/tools/birds/wildduck_pose_reset_recapture.py",
+        "godot-games/sea-ledger/tools/birds/wildduck_pose_reset_render.gd",
+        "godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_family.py",
+        "godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_motion_probe.gd",
+        "godot-games/sea-ledger/tools/shared_runtime_inventory.gd",
+        "godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
+        "qa-auto-source-head:e0f415c7d7b5a3e40bafaf21b026224e1c277f06",
+        "qa-auto-source-blob:c4b02719d76cc036e3548290e4584bd2ed8f4db9:godot-games/sea-ledger/scripts/career_overview.gd",
+        "qa-auto-source-blob:c753b38381408ac80283d60103fe31510b4a2007:godot-games/sea-ledger/scripts/craft_specialty.gd",
+        "qa-auto-source-blob:ee245b7810745d3950564e7d73aa42d735ad1ec5:godot-games/sea-ledger/scripts/life.gd",
+        "qa-auto-source-blob:f711d9a1155cec4169ff724bbd7bf3ffbf984716:godot-games/sea-ledger/tools/apk_size_inventory.py",
+        "qa-auto-source-blob:b521d924ceb13d48d215e24a6c81141de38976f6:godot-games/sea-ledger/tools/birds/wildduck_pose_reset_recapture.py",
+        "qa-auto-source-blob:7f929b2abe11664caf439c0cfe57cd1e91b61ae4:godot-games/sea-ledger/tools/birds/wildduck_pose_reset_render.gd",
+        "qa-auto-source-blob:fc339ed01dc46153b3a175f22ec882b8ab30435a:godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_family_stage.py",
+        "qa-auto-source-blob:8c5aaab17dba66915713acefc911a2983cc45413:godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_family.py",
+        "qa-auto-source-blob:df2b62bf5081c7b94888129bec282f121556857a:godot-games/sea-ledger/tools/fish/coiled_shell_cephalopod_motion_probe.gd",
+        "qa-auto-source-blob:caced144e6c64f203b3a90098bad0ba9f9cd3417:godot-games/sea-ledger/tools/shared_runtime_inventory.gd",
+        "qa-auto-source-blob:662e755cefec273e105eea348888e1d22b09e660:godot-games/sea-ledger/tools/vibe_native_visual_lane.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -469684,6 +469740,16 @@
       "runId": "52933463178",
       "head": "6cb1b64c402be87ac92c909bd4b87a066e8255b4",
       "createdAt": "2026-12-31T08:42:55.000Z"
+    },
+    {
+      "runId": "52933992167",
+      "head": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
+      "createdAt": "2026-12-31T08:46:50.000Z"
+    },
+    {
+      "runId": "52937017830",
+      "head": "e0f415c7d7b5a3e40bafaf21b026224e1c277f06",
+      "createdAt": "2026-12-31T09:09:05.000Z"
     },
     {
       "runId": "52938068732",
