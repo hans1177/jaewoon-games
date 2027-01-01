@@ -6,7 +6,7 @@ func stage() -> void:
 	var e := WorldEnvironment.new(); e.environment = Environment.new()
 	e.environment.background_mode = 1; e.environment.background_color = Color8(158,146,142)
 	e.environment.ambient_light_source = 2; e.environment.ambient_light_color = Color(1,0.98,0.98); e.environment.ambient_light_energy = 0.38; e.environment.tonemap_mode = 0
-	var sk := Sky.new(); var pm := ProceduralSkyMaterial.new(); pm.ground_bottom_color = Color(0.25,0.22,0.2); pm.ground_horizon_color = Color(0.5,0.48,0.45); pm.sky_horizon_color = Color(0.85,0.88,0.92); sk.sky_material = pm; e.environment.sky = sk; e.environment.reflected_light_source = 1
+	var sk := Sky.new(); var pm := ProceduralSkyMaterial.new(); pm.ground_bottom_color = Color(0.25,0.22,0.2); pm.ground_horizon_color = Color(0.5,0.48,0.45); pm.sky_horizon_color = Color(0.85,0.88,0.92); sk.sky_material = pm; e.environment.sky = sk; e.environment.reflected_light_source = 2 if OS.get_environment("STYLE") == "real" else 1
 	vp.add_child(e)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-42, 35, 0); s.light_energy = 0.36; s.light_color = Color(1,0.96,0.9); s.shadow_enabled = true; vp.add_child(s)
 	var r := DirectionalLight3D.new(); r.rotation_degrees = Vector3(-20, -140, 0); r.light_energy = 0.10; r.light_color = Color(0.7,0.8,1); vp.add_child(r)
@@ -15,12 +15,18 @@ func stage() -> void:
 func shot(n: String, yaw: float, at := Vector3(0,0.92,0), dist := 4.3, up := 0.25) -> void:
 	c.position = at + Vector3(sin(deg_to_rad(yaw)) * dist, up, cos(deg_to_rad(yaw)) * dist); c.look_at(at)
 	await get_tree().process_frame; await get_tree().process_frame
-	vp.get_texture().get_image().save_png(OS.get_environment("TAW") + "/out/%s.png" % n)
+	var I := vp.get_texture().get_image()
+	if OS.get_environment("STYLE") == "pixel":   # 도트: 작게 줄이고 색 수를 줄인 뒤 그대로 키운다
+		var w := I.get_width(); var h := I.get_height(); I.resize(w / 5, h / 5, Image.INTERPOLATE_LANCZOS)
+		for y in I.get_height(): for x in I.get_width(): var k := I.get_pixel(x, y); I.set_pixel(x, y, Color(roundf(k.r * 9) / 9, roundf(k.g * 9) / 9, roundf(k.b * 9) / 9))
+		I.resize(w, h, Image.INTERPOLATE_NEAREST)
+	I.save_png(OS.get_environment("TAW") + "/out/%s.png" % n)
 func _ready() -> void:
 	stage()
 	var H = load("res://scripts/human.gd").new()
 	vp.add_child(H)
 	var S = load("res://taw/soldier.gd")
+	if OS.has_environment("STYLE"): S.STYLE = OS.get_environment("STYLE")
 	if OS.has_environment("CHAR"): S.DIR = "res://taw/%s/" % OS.get_environment("CHAR")
 	S.dress(H)
 	await get_tree().process_frame

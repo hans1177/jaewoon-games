@@ -21,6 +21,14 @@ export TAW=~/taw GODOT=godot
 | `godot/toon.gd` | 모션 가공: 떨림 펴기, 과장, 힘 모으기→빠른 타격→여운, 눌림·늘어남, 발 고정. 전후를 숫자로 잰다 |
 | `atlas.py`, `godot/export.gd` | 재질 1개로 합치고 `idle walk run block hit death attack…` 이름으로 내보낸다 |
 
+## 자동 모드 (2027-01-02 03:40)
+원화 세 장만 있으면 설정 파일까지 스스로 쓴다. `$TAW` 에 `<접두어>_body.png`, `<접두어>_head.png`, `<접두어>_prop.png` 를 두고
+`python3 auto.py <이름> <표시 이름> <접두어>` → `build.sh <이름>`
+- `sheets.py` 정면·옆·뒤를 나누고 눈·턱 줄을 맞춘다 / `anchors.py` 옆모습 윤곽·귀·턱 폭·눈썹을 딴다 / `auto.py` 체격·갑옷·소매·자락·문양·무기 종류·눈동자 색을 읽는다
+- 검병·창병 원화(#23552, #23554)로 시험함. 결과: `art/review/character-maker-20270102/auto_from_art.jpg`
+- 화풍 스위치: 환경 변수 `STYLE` = `semi` `toon` `anime` `paint` `real` `lowpoly` `chibi` `pixel`
+- 아직 못 읽는 것: 누빔 겹단, 여자 몸, 말, 해골, 처음 보는 장비. 원화 규격이 다르면 실패할 수 있음
+
 ## 새로 들어간 부품 (2027-01-02 03시)
 - `cape` 망토, `helmet` 투구(`morion` `kettle` `close`, 깃털), `weapon`(`spear` `banner` `hammer`), `sword.width`, `cuirass`(`tunic` 천옷, `emblem` 문양), `hair.beard` 수염
 - `palette.hair_ramp` 머리색, `face_shape` 턱·코·얼굴 길이

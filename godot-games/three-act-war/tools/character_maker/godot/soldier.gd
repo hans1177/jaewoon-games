@@ -1,19 +1,30 @@
 extends RefCounted
 ## 삼막전쟁 방패병(반카툰): 바다의 장부 몸·동작은 그대로, 겉모습만 새로 입힌다
+static var STYLE := "semi"   # semi toon anime paint real lowpoly chibi pixel
 static var DIR := "res://taw/shield/"
 static func img(p: String) -> ImageTexture:
 	if not FileAccess.file_exists(DIR + p): return null
 	var i := Image.load_from_file(DIR + p); i.generate_mipmaps(); return ImageTexture.create_from_image(i)
-static func mat(cap: String, tint: Color, t := "", grain := 1.0, capk := 1.0, gain := 1.0, two := 0.0, back := 0.0) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://taw/paint.gdshader")
+static func mat(cap: String, tint: Color, t := "", grain := 1.0, capk := 1.0, gain := 1.0, two := 0.0, back := 0.0) -> Material:
+	if STYLE == "real" and two < 0.5:   # 실사: 진짜 금속 반사
+		var s := StandardMaterial3D.new(); s.albedo_color = tint; if t != "": s.albedo_texture = img(t)
+		if cap == "steel": s.albedo_color = Color(0.62, 0.62, 0.66); s.metallic = 0.95; s.roughness = 0.34
+		elif cap == "gold": s.albedo_color = Color(0.86, 0.60, 0.25); s.metallic = 0.95; s.roughness = 0.30
+		else: s.roughness = 0.82; s.metallic_specular = 0.3
+		if cap != "soft": s.roughness_texture = img("detail.png"); s.roughness_texture_channel = 0; s.roughness = 0.62; s.uv1_scale = Vector3.ONE * 0.6
+		s.vertex_color_use_as_albedo = false; s.cull_mode = BaseMaterial3D.CULL_DISABLED; return s
+	var m := ShaderMaterial.new(); m.shader = load("res://taw/paint.gdshader"); m.set_shader_parameter("style", {"toon": 1, "chibi": 1, "pixel": 1, "anime": 2, "paint": 3, "lowpoly": 5}.get(STYLE, 0))
 	m.set_shader_parameter("cap", img("m_%s.png" % cap)); m.set_shader_parameter("brush", img("brush.png")); m.set_shader_parameter("tint", tint)
 	if t != "": m.set_shader_parameter("tex", img(t))
+	if cap != "soft": m.set_shader_parameter("detail", img("detail.png")); m.set_shader_parameter("metal", 1.0 if cap == "steel" else 0.5)
 	m.set_shader_parameter("grain", grain); m.set_shader_parameter("capk", capk); m.set_shader_parameter("gain", gain); m.set_shader_parameter("two", two); m.set_shader_parameter("back", back)
+	if STYLE in ["toon", "chibi", "anime", "pixel"] and back < 0.5 and t != "eye.png":
+		var o := ShaderMaterial.new(); o.shader = load("res://taw/outline.gdshader"); o.set_shader_parameter("width", {"toon": 0.0055, "chibi": 0.0065, "pixel": 0.004}.get(STYLE, 0.0022)); o.set_shader_parameter("ink", Color(0.04, 0.025, 0.05) if STYLE != "anime" else Color(0.22, 0.10, 0.12)); m.next_pass = o
 	return m
+static func c8(r: int, g: int, b: int) -> Color: return Color8(r, g, b)
 static func pal(k: String) -> Color:
 	var p: Array = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).pal[k]; return Color8(int(p[0]), int(p[1]), int(p[2]))
 static func hgain() -> float: return float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("hair_gain", 1.0))
-static func c8(r: int, g: int, b: int) -> Color: return Color8(r, g, b)
 static func mats() -> Dictionary:
 	return {"cuirass": mat("soft", Color.WHITE, "cuirass.png", 0.5, 1.0, 0.95), "sh_front": mat("soft", Color.WHITE, "sh_front.png", 0.3, 0.5), "sh_back": mat("soft", Color.WHITE, "sh_back.png", 0.3, 0.5),
 		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "cape": mat("soft", pal("cape"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "plume": mat("soft", pal("plume")), "wood": mat("soft", pal("wood")), "slit": mat("soft", c8(12, 12, 18)), "flag": mat("soft", Color.WHITE, "flag.png", 0.3, 1.0, 1.0, 0.0, 1.0), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
@@ -53,5 +64,8 @@ static func dress(H) -> void:
 			var w := MeshInstance3D.new(); w.mesh = mesh("sword.json" if at.bone_name == "hand_r" else "shield.json", null, M); g.add_child(w)
 			if at.bone_name == "lowerarm_l": w.rotation = Vector3(0, 0, deg_to_rad(float(OS.get_environment("SR")) if OS.has_environment("SR") else -90.0)); w.position = Vector3(0, 0.06, 0.05)
 			else: w.rotation.y = PI * 0.5; w.position.y = 0.0
-static func big(H) -> void:   # 머리와 손을 키운다
-	for q in [["hand_r", 1.34], ["hand_l", 1.34]]: H.skel.set_bone_pose_scale(H.skel.find_bone(q[0]), Vector3.ONE * q[1])
+static func big(H) -> void:   # 손을 키운다. 꼬마 캐릭터는 머리를 키우고 다리를 줄인다
+	var L := [["hand_r", 1.34], ["hand_l", 1.34]]
+	if STYLE == "chibi": L = [["head", 2.15], ["spine_01", 0.86], ["thigh_l", 0.66], ["thigh_r", 0.66], ["hand_r", 1.5], ["hand_l", 1.5], ["upperarm_l", 0.86], ["upperarm_r", 0.86]]
+	for q in L: H.skel.set_bone_pose_scale(H.skel.find_bone(q[0]), Vector3.ONE * q[1])
+	if STYLE == "chibi": var b: int = H.skel.find_bone("pelvis"); var p: Vector3 = H.skel.get_bone_pose_position(b); if absf(p.y) > absf(p.z): H.skel.set_bone_pose_position(b, Vector3(p.x, p.y * (0.68 if p.y > 0.75 else 1.0), p.z))

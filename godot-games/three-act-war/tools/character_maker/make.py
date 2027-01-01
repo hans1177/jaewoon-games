@@ -7,6 +7,9 @@ from PIL import Image,ImageDraw,ImageFilter
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter1d
 B=pickle.load(open('body.pkl','rb')); J=B['J']
+BD={'strong':1.,'heavy':.35,**(RC.get('body') or {})}
+for n_,D_ in B.pop('D').items():
+    c_,f_,w_=B[n_];B[n_]=(c_+sum(D_[k]*v for k,v in BD.items() if k in D_),f_,w_)
 FR=RC.get('frame',1.12);KX=np.array([1/FR,1/FR,1.])
 P={}   # 재질 -> 조각들
 def nz(v): return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
@@ -87,16 +90,30 @@ def plate(G,Wr,mat,rim=.0075,thick=.006,closed=False,uv=None,rims=(1,1,1,1),rimm
         if ((V-plate.out)*N).sum()<0: F=F[:,::-1];N=-N
     ei=np.minimum(np.arange(a),a-1-np.arange(a))/(a-1);ej=np.full(b,1.) if closed else np.minimum(np.arange(b),b-1-np.arange(b))/(b-1)
     ao=np.clip(.52+np.minimum(ei[:,None]*3.2,ej[None,:]*3.6),0,1)*np.linspace(1.10,.84,a)[:,None]
-    add(mat,V,F,Wv,uv,N,col=np.repeat(ao.reshape(-1,1),3,1)); add('inner',V-N*thick,F[:,::-1],Wv,uv,-N)
+    q_=np.stack(np.meshgrid(np.full(b,.5) if closed else np.linspace(0,1,b),np.linspace(0,1,a)),-1).reshape(-1,2)
+    add(mat,V,F,Wv,uv,N,uv2=q_,col=np.repeat(ao.reshape(-1,1),3,1)); add('inner',V-N*thick,F[:,::-1],Wv,uv,-N)
     idx=lambda i,j:Wv[i*b+j]
     Ng=N.reshape(a,b,3)
     def rb(pa,nn,ii,ix): band(pa,nn,ii,ix,rim*2.7,max(.008,rim*1.05),closed and len(pa)==b,rimmat)
     if rims[0]: rb(G[0],Ng[0],G[1]-G[0],[idx(0,j) for j in range(b)])
+    if mat=='steel' and rim>.0095 and rims[1] and 'rivets' in globals(): rivets(G[-1]+Ng[-1]*(rim*1.02)+nz(G[-2]-G[-1])*rim*1.25,Ng[-1],[idx(a-1,j) for j in range(b)])
     if rims[1]: rb(G[-1],Ng[-1],G[-2]-G[-1],[idx(a-1,j) for j in range(b)])
     if not closed:
         if rims[2]: rb(G[:,0],Ng[:,0],G[:,1]-G[:,0],[idx(i,0) for i in range(a)])
         if rims[3]: rb(G[:,-1],Ng[:,-1],G[:,-2]-G[:,-1],[idx(i,b-1) for i in range(a)])
 plate.out=None
+def rivets(path,Nr,W,step=.055,r_=.0062,mat='gold'):   # 금테를 따라 못 머리
+    if LITE: return
+    path=np.asarray(path);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(path,axis=0),axis=1))];n=max(2,int(d[-1]/step));
+    for t in np.linspace(0,d[-1],n+2)[1:-1]:
+        i=int(np.argmin(abs(d-t)));dome(np.array([np.interp(t,d,path[:,k]) for k in range(3)]),nz(Nr[i]),[(r_,-.002),(r_*.9,r_*.45),(r_*.5,r_*.85),(.0003,r_)],W if isinstance(W,dict) else W[i],mat,8)
+def dome(c,nn,pr,W,mat='gold',k=20):
+    if LITE:k=8;pr=[pr[i] for i in pick(len(pr),4)]
+    e1=nz(np.cross(nn,[0,0,1.]));e2=np.cross(nn,e1);t=np.linspace(0,2*np.pi,k,endpoint=False);G=np.array([[c+nn*h+r_*(np.cos(a)*e1+np.sin(a)*e2) for a in t] for r_,h in pr])
+    for i in range(len(pr)-1):
+        v=G[i:i+2].reshape(-1,3);f=grid(2,k,True);n=vnorm(v,f)
+        if (np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])@nn).sum()<-1e-9 or (pr[i][0]==pr[i+1][0] and (n*(v-c)).sum()<0):f=f[:,::-1];n=-n
+        add(mat,v,f,W,np.zeros((2*k,2)),n,col=np.full((2*k,3),[.7,.95,.75,1.05,1.1,1.12][min(i,5)]))
 def frame(p,q,ref):
     d=nz(q-p); x=nz(ref-d*np.dot(ref,d)); return d,x,np.cross(d,x)
 def measure(names,p,q,ref,smax,S,nth=48,win=.02,rmax=.16,only=None):
@@ -153,6 +170,7 @@ if (N*rad).sum()<0: F=F[:,::-1];N=-N
 z=V[:,2]; chest=np.exp(-((z-1.33)/.085)**2); front=np.clip(-N[:,1],0,1)
 V=V+N*.021+np.stack([0*z,-front*chest*.030,0*z],1)+np.stack([np.sign(V[:,0])*np.exp(-((z-1.36)/.09)**2)*.010*abs(N[:,0]),0*z,0*z],1)
 V[:,0]*=1-.11*np.exp(-((V[:,2]-1.075)/.075)**2);V[:,1]=-.02+(V[:,1]+.02)*(1-.07*np.exp(-((V[:,2]-1.075)/.075)**2))
+V[:,1]-=.012*PARAM('cuirass','ridge',1.)*np.exp(-(V[:,0]/.030)**2)*np.clip((V[:,2]-1.04)/.08,0,1)*np.clip((1.44-V[:,2])/.06,0,1)*(V[:,1]<-.06)
 N=vnorm(V,F)
 fr=N[:,1]<0.0
 def cuv(V,isf): 
@@ -183,7 +201,7 @@ def orient(V,F,N,c):
 V_,F_,W_=simp(V_,F_,W_,1300)
 arm_=np.array([sum(v for k,v in w.items() if 'arm' in k or 'hand' in k or 'elbow' in k or 'wrist' in k) for w in W_]);cov=(arm_<.5)&(V_[:,2]>1.03)
 F_=F_[~cov[F_].any(1)];n_=vnorm(V_,F_)
-al=np.abs(V_[:,0]);fold=np.sin(al*150+V_[:,1]*60)*.0035+np.sin(al*83-V_[:,1]*90)*.003;V_=V_+n_*((.013+fold)*np.clip((arm_-.3)*2,0,1)*np.clip((.47-al)/.05,0,1))[:,None]
+al=np.abs(V_[:,0]);fold=np.sin(al*150+V_[:,1]*60)*.0035+np.sin(al*83-V_[:,1]*90)*.003;V_=V_+n_*((.013*RC.get('sleeve',1.)+fold*(.4+.6*RC.get('sleeve',1.)))*np.clip((arm_-.3)*2,0,1)*np.clip((.47-al)/.05,0,1))[:,None]
 n_=vnorm(V_,F_);add('cloth',V_,F_,W_,None,n_,col=np.repeat((.86+.16*n_[:,2:3]+fold[:,None]*22),3,1))
 V_,F_,W_=simp(*B['hose'],1100);F_=F_[(V_[:,2]>.455)[F_].all(1)];n_=vnorm(V_,F_);z_=V_[:,2];puff=np.exp(-((z_-.66)/.12)**2)*.020;fold=np.sin(z_*95+V_[:,0]*40)*.0035*np.exp(-((z_-.60)/.10)**2);V_=V_+n_*(puff+fold)[:,None]
 n_=vnorm(V_,F_);add('cloth',V_,F_,W_,None,n_,col=np.repeat((.84+.12*n_[:,2:3]+fold[:,None]*22),3,1))
@@ -214,24 +232,17 @@ if ON('tabard_front'):
         q=pl([(s_*.150,1.415),(s_*.152,1.34),(s_*.128,1.245),(s_*.098,1.185),(s_*.096,1.105)],26);q=gaussian_filter1d(q,1.0,axis=0,mode='nearest');p_,n_,w_=onf(q[:,0],q[:,1],.002);band(p_,n_,np.tile([-s_,0,0.],(len(q),1)),w_,.024,.011)
     q=pl([(-.100,1.118),(-.05,1.148),(0,1.160),(.05,1.148),(.100,1.118)],19);p_,n_,w_=onf(q[:,0],q[:,1],.003);band(p_,n_,np.tile([0,0,1.],(19,1)),w_,.024,.011)
 if ON('emblem'):
-    sc=(0,1.325);p0_,nn_,w0_=onf(0,sc[1],.0);nn_=nn_[0]
+    sc=(0,PARAM('emblem','z',1.325));ES=PARAM('emblem','size',1.);p0_,nn_,w0_=onf(0,sc[1],.0);nn_=nn_[0]
     for i in range(8):
-        a=i*np.pi/4;R1=.108 if i%2==0 else .088;dr=np.array([np.sin(a),np.cos(a)]);pr=np.array([dr[1],-dr[0]])
+        a=i*np.pi/4;R1=(.108 if i%2==0 else .088)*ES;dr=np.array([np.sin(a),np.cos(a)]);pr=np.array([dr[1],-dr[0]])
         pts=[(.020,0,.013),(.032,.0165,.004),(R1,0,.005),(.032,-.0165,.004)];Q=[onf(sc[0]+dr[0]*b_+pr[0]*c_,sc[1]+dr[1]*b_+pr[1]*c_,h_)[0][0] for b_,c_,h_ in pts];mid=onf(sc[0]+dr[0]*.040,sc[1]+dr[1]*.040,.016)[0][0]
         for t_,cc_ in (((0,1),1.08),((1,2),1.08),((2,3),.72),((3,0),.72)):
             tri=np.array([mid,Q[t_[0]],Q[t_[1]]]);n=np.cross(tri[1]-tri[0],tri[2]-tri[0]);f=[[0,1,2]] if n@nn_>0 else [[0,2,1]];add('gold',tri,f,w0_[0],np.zeros((3,2)),nz(np.tile(n*np.sign(n@nn_),(3,1))),col=np.full((3,3),cc_))
-def dome(c,nn,pr,W,mat='gold',k=20):
-    if LITE:k=8;pr=[pr[i] for i in pick(len(pr),4)]
-    e1=nz(np.cross(nn,[0,0,1.]));e2=np.cross(nn,e1);t=np.linspace(0,2*np.pi,k,endpoint=False);G=np.array([[c+nn*h+r_*(np.cos(a)*e1+np.sin(a)*e2) for a in t] for r_,h in pr])
-    for i in range(len(pr)-1):
-        v=G[i:i+2].reshape(-1,3);f=grid(2,k,True);n=vnorm(v,f)
-        if (np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])@nn).sum()<-1e-9 or (pr[i][0]==pr[i+1][0] and (n*(v-c)).sum()<0):f=f[:,::-1];n=-n
-        add(mat,v,f,W,np.zeros((2*k,2)),n,col=np.full((2*k,3),[.7,.95,.75,1.05,1.1,1.12][min(i,5)]))
 if ON('emblem'):
-    dome(p0_[0],nn_,[(.036,.002),(.036,.012),(.031,.015),(.029,.013),(.024,.022),(.013,.028),(.0004,.030)],w0_[0])
+    dome(p0_[0],nn_,[(a_*(.5+.5*ES),b_) for a_,b_ in [(.036,.002),(.036,.012),(.031,.015),(.029,.013),(.024,.022),(.013,.028),(.0004,.030)]],w0_[0])
 if ON('collar'):
     a_=np.linspace(-np.pi+.30,np.pi-.30,41);cw=(1+np.cos(a_))/2;cz=np.stack([1.452+.018*cw,1.475+.022*cw,1.505+.030*cw,1.528+.034*cw]);rr_=np.array([.094,.092,.096,.104])[:,None]*(1+.10*(1-cw))[None]
-    G=np.stack([rr_*np.sin(a_)[None],-.030+rr_*np.cos(a_)[None]*1.0,cz],-1);CoW={'neck_01':.35,'spine_03':.65};plate.out=np.array([0,-.03,1.48]);plate(G,lambda i,j:CoW,'steel',rim=.0088,rims=(0,1,1,1))
+    G=np.stack([rr_*np.sin(a_)[None],-.030+rr_*np.cos(a_)[None]*1.0,cz],-1);CoW={'neck_01':.35,'spine_03':.65};plate.out=np.array([0,-.03,1.48]);plate(G,lambda i,j:CoW,PARAM('collar','mat','steel'),rim=PARAM('collar','rim',.0088),rims=(0,1,1,1))
 # ===== 허리띠·앞자락 =====
 p0=np.array([0,-.02,1.0]);p1=np.array([0,-.02,1.1])
 S=np.linspace(-.014,.062,5); ths,R,fr0=measure(['cuirass','hose','gambeson'],p0,p1,np.array([0,-1.,0]),0,S,rmax=.26,only=['pelvis','spine_01','spine_02','thigh_l','thigh_r','hip_h_l','hip_h_r'])
@@ -268,6 +279,18 @@ if ON('tabard'):
     drape(-1)
     if not ON('cape'): drape(1)
 
+if ON('skirt'):
+    en=PARAM('skirt','end',.70);a,b=18,49;gap=PARAM('skirt','gap',.16);th=np.linspace(gap,2*np.pi-gap,b);zz=np.linspace(1.005,en,a);S=np.linspace(1.005,min(en,.6),14)
+    ths,R,fr_=measure(['hose','cuirass','gambeson'],np.array([0,-.02,0.]),np.array([0,-.02,1.]),np.array([0,-1.,0]),0,S[::-1],rmax=.34,only=['pelvis','thigh_l','thigh_r','hip_h_l','hip_h_r','spine_01']);R=np.maximum.accumulate(R[::-1],0);Rz=np.array([[np.interp(-z_,-S,c_) for z_ in zz] for c_ in R.T]).T
+    fl=np.linspace(0,1,a)[:,None]*PARAM('skirt','flare',.055)*(1005/1000-en)/.3;Rq=at(ths,Rz,th)+.024+fl+.007*np.sin(th*9)[None]*np.linspace(0,1,a)[:,None];op=(np.abs(np.cos(th/1.0))*0)
+    sgn_=np.sign(np.sin(th));dr_=.030*np.linspace(0,1,a)[:,None]**1.3*np.exp(-((np.minimum(th,2*np.pi-th)-gap)/.35)**2)[None]   # 앞 트임이 아래로 벌어진다
+    tq=th[None]+sgn_[None]*dr_*3.2;G=np.stack([Rq*np.sin(tq),-.02-Rq*np.cos(tq),np.repeat(zz[:,None],b,1)-.012*np.cos(th)[None]*0],-1);yF=float(G[:,0,1].min());yB=float(G[:,b//2,1].max())
+    wf=chain('tab_f','pelvis',[(0,-.02-Rq[int(a*t_),1],zz[int(a*t_)]) for t_ in (0,.34,.68)],(0,-.02-Rq[-1,1],en));wb=chain('tab_b','pelvis',[(0,-.02+Rq[int(a*t_),b//2],zz[int(a*t_)]) for t_ in (0,.34,.68)],(0,-.02+Rq[-1,b//2],en))
+    def sw(i,j):
+        c_=np.cos(th[j]);z_=float(G[i,j,2]);t_=i/(a-1);sd_='l' if np.sin(th[j])>0 else 'r';side=mixw({'pelvis':1.},{'thigh_'+sd_:1.},min(.75,t_*1.3));fb=wf(z_) if c_>0 else wb(z_);return mixw(side,fb,min(1.,abs(c_)**1.2*1.15))
+    plate.out=np.array([0,-.02,.8]);plate(G,sw,'tabard',rim=.0088,uv=UVsc(a,b,4,1),rims=(0,1,1,1))
+    for z0_,z1_ in PARAM('skirt','tiers',[]):   # 누빔 겹단
+        a2=6;zq=np.linspace(z0_,z1_,a2);R2=np.array([[np.interp(-q,-zz,c_) for q in zq] for c_ in Rq.T]).T+.012+np.linspace(0,.012,a2)[:,None];tq2=np.repeat(tq[:1],a2,0);G2=np.stack([R2*np.sin(tq2),-.02-R2*np.cos(tq2),np.repeat(zq[:,None],b,1)],-1);plate(G2,lambda i,j:sw(int(np.argmin(abs(zz-zq[i]))),j),'tabard',rim=.0045,uv=UVsc(a2,b,4,1),rims=(0,1,0,0),rimmat='cloth')
 # ===== 망토 =====
 if ON('cape'):
     a,b=(26,23);ln=PARAM('cape','end',.30);G=np.zeros((a,b,3));bk=CV[CN[:,1]>.2]
@@ -327,7 +350,7 @@ for sd,sx in (('l',1),('r',-1)):
             plate(G,lambda i,k:wt,mat,rim=rim,uv=UVsc(9,31,2,1),thick=.008)
             return G
         k=1.0
-        lame([(.030,.118),(.095,.126),(.160,.140)],{'upperarm_'+sd:.9,'clavicle_'+sd:.1},'blue',.0115)
+        if not PARAM('pauldron','single',False): lame([(.030,.118),(.095,.126),(.160,.140)],{'upperarm_'+sd:.9,'clavicle_'+sd:.1},'blue',.0115)
         G=lame([(x_,y_*PARAM('pauldron','size',1.0)) for x_,y_ in [(-.108,.066),(-.096,.096),(-.055,.130),(.005,.152),(.068,.170)]],{'upperarm_'+sd:.5,'clavicle_'+sd:.5},'steel',.0135)
         CW2={'upperarm_'+sd:.5,'clavicle_'+sd:.5}
         # 금 단추
@@ -338,7 +361,11 @@ for sd,sx in (('l',1),('r',-1)):
         ths,R,f2=measure(['gambeson','body'],e,wr,np.array([sx,0,.3]),0,S,rmax=.09,only=['lowerarm_'+sd,'forearm_tw_'+sd,'elbow_h_'+sd,'wrist_h_'+sd])
         t=np.linspace(0,1,10)[:,None]; R=np.maximum(R,.040)+.014+.020*(1-t)**2+.010*t**4; plate.out=(e+wr)/2
         LW={'lowerarm_'+sd:.6,'forearm_tw_'+sd:.4}
-        G=rev(e,f2,S,ths,R);plate(G,lambda i,k:LW,'steel',closed=True,rim=.0105,uv=UVsc(10,48,3,1))
+        G=rev(e,f2,S,ths,R);plate(G,lambda i,k:LW,PARAM('vambrace','mat','steel'),closed=True,rim=.0105,uv=UVsc(10,48,3,1))
+    if ON('cuff'):
+        e,wr=j('lowerarm'),j('hand');L=np.linalg.norm(wr-e);ths,R,f2=measure(['gambeson','body'],e,wr,np.array([sx,0,.3]),0,np.linspace(L*.45,L*.95,8),rmax=.09,only=['lowerarm_'+sd,'forearm_tw_'+sd,'elbow_h_'+sd,'wrist_h_'+sd]);plate.out=(e+wr)/2
+        for a_,b_ in ((.60,.86),):
+            S=np.linspace(L*a_,L*b_,5);Rq=np.stack([[np.interp(q,np.linspace(L*.45,L*.95,8),c_) for q in S] for c_ in R.T],1)+.011;plate(rev(e,f2,S,ths,Rq),lambda i,k:{'lowerarm_'+sd:.5,'forearm_tw_'+sd:.5},'blue',closed=True,rim=.0095,uv=UVsc(5,48,2,1))
     if ON('greave'):
         # ===== 정강이·무릎 =====
         kn,an=j('calf'),j('foot');L=np.linalg.norm(an-kn);S=np.linspace(.060,L-.055,14)
@@ -346,10 +373,10 @@ for sd,sx in (('l',1),('r',-1)):
         ths,R,f3=measure(['hose','boots_tall'],kn,an,np.array([0,-1.,0]),0,S,rmax=.13,only=only)
         t=np.linspace(0,1,14);plate.out=(kn+an)/2;KW={'calf_'+sd:1.}
         ab=np.abs(ths);top=.045+.060*np.clip(1-ab/1.0,0,1)+.012*(ab>1.0);S2=top[None]+(L-.022-top)[None]*t[:,None]
-        Rg=np.interp(t,[0,.28,.78,1],[.092,.090,.061,.080])[:,None]*(1+.16*np.clip(1-ab/.42,0,1))[None]*(1-.06*np.clip((ab-1.6)/1.5,0,1))[None]
+        Rg=PARAM('greave','size',1.)*np.interp(t,[0,.28,.78,1],[.092,.090,.061,.080])[:,None]*(1+.16*np.clip(1-ab/.42,0,1))[None]*(1-.06*np.clip((ab-1.6)/1.5,0,1))[None]
         d3,x3,y3=f3;G=kn+S2[...,None]*d3+Rg[...,None]*(np.cos(ths)[None,:,None]*x3+np.sin(ths)[None,:,None]*y3);plate(G,lambda i,k:KW,'steel',closed=True,rim=.0120,uv=UVsc(14,48,3,2))
         S=np.linspace(-.075,.070,11);ths,R,_=measure(['hose'],kn,an,np.array([0,-1.,0]),0,S,rmax=.13,only=['calf_'+sd,'thigh_'+sd,'knee_h_'+sd])
-        a=np.linspace(-1.25,1.25,23);S=np.linspace(-.085,.085,11);pa=1-np.abs(a)/1.25;RR=at(ths,R,a)*0+.088+.040*pa[None]*(1-np.abs(S)/.085)[:,None]+.004
+        a=np.linspace(-1.25,1.25,23);S=np.linspace(-.085,.085,11);pa=1-np.abs(a)/1.25;RR=at(ths,R,a)*0+.088*PARAM('greave','size',1.)+.040*pa[None]*(1-np.abs(S)/.085)[:,None]+.004
         S2=S[:,None]*(.42+.58*pa)[None,:]+.006;d3,x3,y3=f3
         G=kn+S2[...,None]*d3+RR[...,None]*(np.cos(a)[None,:,None]*x3+np.sin(a)[None,:,None]*y3); plate.out=kn
         plate(G,lambda i,k:{'thigh_'+sd:.5*(1-i/10)+.2,'calf_'+sd:.8-.5*(1-i/10)},'steel',rim=.0105,uv=UVsc(11,23,2,1))
@@ -443,6 +470,11 @@ if ON('sword'):
     gw_=[53,83,80,50,2];turn([1192,1230,1240,1306,1315],[50,76,74,44,1],[40,62,60,36,1],8,True)
     dump(P,OUT+'sword.json')
 WP=PARAM('weapon','kind',None)
+if WP=='art':
+    import propkit;P={};c_=RC['parts']['weapon'];V,F,UV,tex=propkit.sheet(c_['art'],c_['length'],c_.get('faces',500 if LITE else 2600) if not LITE else 420,c_);cv=propkit.cv2;cv.imwrite(OUT+'sword.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR))
+    gy=c_['grip'];V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]-(.5-gy)*c_['length']],1);N=vnorm(V,F);N*=np.sign((np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])*N[F[:,0]]).sum() or 1)
+    V2=V[F].reshape(-1,3);n=np.repeat(nz(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])),3,0);n=nz(n*.5+N[F].reshape(-1,3)*.5);F2=np.arange(len(V2)).reshape(-1,3);add('sword',V2,F2,{'x':1.},np.stack([UV[:,0],1-UV[:,1]],1)[F].reshape(-1,2),n,col=np.repeat(np.clip(.84+.24*np.abs(n[:,1:2]),.6,1.1),3,1));dump(P,OUT+'sword.json')
+    WP=None
 if WP:
     P={}
     def loft(zs,hx,hy,mat,k=4,x0=0,rot=0):
@@ -475,9 +507,9 @@ for b in (False,True):
         for o,c,t in ((.004,(74,64,76),16),(-.004,(176,166,184),9)): D.line([(X(-.24,b),Y(zz+.02+o)),(X(0,b),Y(zz-.012+o)),(X(.24,b),Y(zz+.02+o))],fill=c,width=t)
     D.line([(X(0,b),Y(1.25)),(X(0,b),Y(1.0))],fill=(196,188,204),width=12)
 blu=[(-.150,1.56),(.150,1.56),(.150,1.34),(.122,1.245),(.092,1.19),(.092,1.12),(0,1.165),(-.092,1.12),(-.092,1.19),(-.122,1.245),(-.150,1.34)]
-D.polygon([(X(x,False),Y(z)) for x,z in blu],fill=tuple(PAL['cloth']))
-bk=[(-.165,1.56),(.165,1.56),(.165,1.40),(0,1.25),(-.165,1.40)];D.polygon([(X(x,True),Y(z)) for x,z in bk],fill=tuple(PAL['cloth']));q=[(X(x,True),Y(z)) for x,z in bk]
-for t,c in ((64,(96,54,18)),(48,tuple(PAL['gold_ramp'][2])),(14,(250,196,96))): D.line(q[2:5],fill=c,width=t,joint='curve')
+if not PARAM('cuirass','steel',False): D.polygon([(X(x,False),Y(z)) for x,z in blu],fill=tuple(PAL['cloth']))
+bk=[] if PARAM('cuirass','steel',False) else [(-.165,1.56),(.165,1.56),(.165,1.40),(0,1.25),(-.165,1.40)];bk and D.polygon([(X(x,True),Y(z)) for x,z in bk],fill=tuple(PAL['cloth']));q=[(X(x,True),Y(z)) for x,z in bk]
+for t,c in () if not bk else ((64,(96,54,18)),(48,tuple(PAL['gold_ramp'][2])),(14,(250,196,96))): D.line(q[2:5],fill=c,width=t,joint='curve')
 if PARAM('cuirass','tunic',False):
     im.paste(tuple(PAL['cloth']),(0,0,w2,h2))
     for b in (False,True):
@@ -499,3 +531,5 @@ rg=np.random.default_rng(4);a=gaussian_filter1d(gaussian_filter1d(rg.normal(size
 
 json.dump({'pal':PAL,'rc':RC},open(OUT+'info.json','w'),ensure_ascii=False)
 print(RC['name'],'가벼운 모델' if LITE else '자세한 모델',sum(TOT),'면')
+
+import shutil;shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'steel_detail.png'),OUT+'detail.png')

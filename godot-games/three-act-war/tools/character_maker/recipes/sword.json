@@ -2,35 +2,48 @@
  "id": "sword",
  "name": "검병",
  "art": {
-  "body": "shield.png",
-  "face": "shield_face_neutral_reference.png",
+  "body": "sword_body.png",
+  "face_sheet": "sword_head.png",
   "front_box": [
-   110,
+   80,
    10,
-   560,
-   640
+   540,
+   940
   ]
  },
- "frame": 1.05,
+ "frame": 1.0,
  "landmarks": "auto",
  "parts": {
-  "collar": {},
-  "tabard": {},
-  "pauldron": {
-   "size": 0.82
-  },
-  "vambrace": {},
-  "greave": {},
-  "hair": {
-   "locks": true,
-   "beard": 0
-  },
   "cuirass": {
-   "tunic": true,
-   "emblem": "lion"
+   "steel": true
   },
-  "sword": {
-   "width": 0.7
+  "emblem": {
+   "z": 1.365,
+   "size": 0.62
+  },
+  "collar": {
+   "mat": "blue",
+   "rim": 0.0065
+  },
+  "skirt": {
+   "end": 0.7
+  },
+  "pauldron": {
+   "size": 0.72,
+   "single": true
+  },
+  "cuff": {},
+  "greave": {
+   "size": 0.84
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "weapon": {
+   "kind": "art",
+   "art": "sword_prop.png",
+   "length": 1.02,
+   "grip": 0.8
   }
  },
  "arms": "cutlass",
@@ -39,60 +52,15 @@
   "strength": 1.1
  },
  "palette": {
-  "cloth": [
-   44,
-   50,
-   104
-  ],
-  "cape": [
-   40,
-   46,
-   98
-  ],
-  "under": [
-   200,
-   184,
-   156
-  ],
-  "hair": [
-   255,
-   255,
-   255
-  ],
-  "hair_ramp": [
-   [
-    10,
-    9,
-    12
-   ],
-   [
-    26,
-    23,
-    28
-   ],
-   [
-    48,
-    43,
-    48
-   ],
-   [
-    78,
-    70,
-    74
-   ],
-   [
-    118,
-    108,
-    110
-   ]
+  "iris": [
+   92,
+   54,
+   30
   ]
  },
- "face_shape": {
-  "jaw": 0.84,
-  "long": 0.97,
-  "nose": 0.55,
-  "nose_wide": 0.85,
-  "brow_soft": 0.16,
-  "brow_up": 0.004
- }
+ "body": {
+  "strong": 0.45,
+  "heavy": 0.0
+ },
+ "sleeve": 0.35
 }
