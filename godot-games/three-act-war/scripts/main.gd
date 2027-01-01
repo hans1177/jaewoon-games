@@ -462,51 +462,53 @@ func _score_meter(parent:Node,tint:Color)->ProgressBar:
 func _build_battle() -> void:
 	var root := _page()
 	battle_page=root.get_parent()
-	root.add_theme_constant_override("separation",5)
+	root.add_theme_constant_override("separation",6)
+	# Compact match scoreboard. Keep all three act indicators together, without
+	# the old full-width stack of bars and stage panels.
 	var header:=HBoxContainer.new()
+	header.add_theme_constant_override("separation",10)
 	root.add_child(header)
 	var left_score:=VBoxContainer.new()
+	left_score.custom_minimum_size.x=210
 	left_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	left_score.add_theme_constant_override("separation",3)
+	left_score.add_theme_constant_override("separation",5)
 	header.add_child(left_score)
 	human_score=_label(left_score,"인간 0 | 0명",18,SIDE_COLOR[0])
 	score_bars.append(_score_meter(left_score,SIDE_COLOR[0]))
-	clock=_label(header,"1막 · 00초 / 90",24,GOLD)
+	var middle:=VBoxContainer.new()
+	middle.custom_minimum_size.x=420
+	middle.add_theme_constant_override("separation",3)
+	header.add_child(middle)
+	clock=_label(middle,"1막 · 00초 / 90",22,GOLD)
 	clock.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	var right_score:=VBoxContainer.new()
-	right_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	right_score.add_theme_constant_override("separation",3)
-	header.add_child(right_score)
-	undead_score=_label(right_score,"언데드 0 | 0명",18,SIDE_COLOR[1])
-	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-	score_bars.append(_score_meter(right_score,SIDE_COLOR[1]))
-	camera_button=_button(header,"전장 전체",_toggle_camera)
-	battle_back=_button(header,"덱 편성",_reset_battle)
-	progress=ProgressBar.new()
-	progress.max_value=90
-	progress.show_percentage=false
-	progress.custom_minimum_size.y=7
-	root.add_child(progress)
 	var stages:=HBoxContainer.new()
-	root.add_child(stages)
+	stages.add_theme_constant_override("separation",4)
+	middle.add_child(stages)
 	for i in range(3):
 		var p:=PanelContainer.new()
 		p.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		p.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
 		stages.add_child(p)
-		var l:=_label(p,"%d막 —"%(i+1),14,GOLD)
+		var l:=_label(p,"%d막 —"%(i+1),13,GOLD)
 		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		stage_stats.append(l)
 		stage_panels.append(p)
-	var center:=HBoxContainer.new()
-	center.add_theme_constant_override("separation",8)
-	center.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	root.add_child(center)
+	progress=_score_meter(middle,GOLD)
+	progress.max_value=90
+	progress.custom_minimum_size.y=4
+	var right_score:=VBoxContainer.new()
+	right_score.custom_minimum_size.x=210
+	right_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	right_score.add_theme_constant_override("separation",5)
+	header.add_child(right_score)
+	undead_score=_label(right_score,"언데드 0 | 0명",18,SIDE_COLOR[1])
+	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	score_bars.append(_score_meter(right_score,SIDE_COLOR[1]))
 	var viewport_panel:=PanelContainer.new()
 	viewport_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	viewport_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	viewport_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
-	center.add_child(viewport_panel)
+	viewport_panel.add_theme_stylebox_override("panel",_panel(Color("#132438"),Color("#55748b")))
+	root.add_child(viewport_panel)
 	arena_container=SubViewportContainer.new()
 	arena_container.stretch=true
 	arena_container.stretch_shrink=1
@@ -518,12 +520,11 @@ func _build_battle() -> void:
 	arena_container.add_child(viewport)
 	arena=ArenaView.new()
 	viewport.add_child(arena)
-	# Keep the entire horizontal width for character visibility; compact status below the arena.
 	var status_row:=HBoxContainer.new()
 	status_row.add_theme_constant_override("separation",8)
 	root.add_child(status_row)
 	result_label=_label(status_row,"전투 준비",15,GOLD)
-	_label(status_row,"· 3D 전장 / 위치 표시(모델 미연결)",12,Color("#a8b5c6"))
+	_label(status_row,"· 모델 적용 대기",12,Color("#a8b5c6"))
 	var spacer:=Control.new()
 	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	status_row.add_child(spacer)
@@ -532,42 +533,41 @@ func _build_battle() -> void:
 	log_text.clip_text=true
 	log_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	log_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-
-	var footer:=HBoxContainer.new()
-	footer.add_theme_constant_override("separation",6)
-	root.add_child(footer)
-	var card_box:=VBoxContainer.new()
-	card_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	card_box.add_theme_constant_override("separation",2)
-	footer.add_child(card_box)
+	# One command rail; five portrait-first cards remain readable without
+	# forcing a very wide crop of the original vertical card illustration.
 	var deck_header:=HBoxContainer.new()
 	deck_header.add_theme_constant_override("separation",8)
-	card_box.add_child(deck_header)
-	active_act_label=_label(deck_header,"현재 막 카드",15,GOLD)
+	root.add_child(deck_header)
+	active_act_label=_label(deck_header,"현재 막 카드",16,GOLD)
 	active_act_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for i in range(2):
 		var tab:=_button(deck_header,["내 덱","상대 덱"][i],_set_battle_deck_choice.bind(i==1))
 		tab.custom_minimum_size=Vector2(110,44)
 		battle_deck_tabs.append(tab)
+	var divider:=VSeparator.new()
+	deck_header.add_child(divider)
+	pause_button=_button(deck_header,"일시정지",_toggle_pause)
+	pause_button.custom_minimum_size.x=110
+	pause_button.disabled=true
+	speed_button=_button(deck_header,"속도 1배",_toggle_speed)
+	speed_button.custom_minimum_size.x=100
+	camera_button=_button(deck_header,"전장 전체",_toggle_camera)
+	camera_button.custom_minimum_size.x=105
+	battle_back=_button(deck_header,"덱 편성",_reset_battle)
+	battle_back.custom_minimum_size.x=100
 	var row:=HBoxContainer.new()
-	row.add_theme_constant_override("separation",5)
-	card_box.add_child(row)
+	row.add_theme_constant_override("separation",8)
+	root.add_child(row)
 	for i in range(5):
 		var tile:=CardTile.new()
-		tile.custom_minimum_size=Vector2(100,94)
+		tile.compact_battle=true
+		tile.custom_minimum_size=Vector2(150,98)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		tile.add_theme_stylebox_override("normal",_panel(Color("#203049"),GOLD))
+		tile.add_theme_stylebox_override("normal",_panel(Color("#29445f"),Color("#7391ac")))
 		row.add_child(tile)
 		tile.build()
 		active_cards.append(tile)
-	var actions:=VBoxContainer.new()
-	actions.custom_minimum_size.x=150
-	footer.add_child(actions)
-	pause_button=_button(actions,"일시정지",_toggle_pause)
-	pause_button.disabled=true
-	speed_button=_button(actions,"속도 1배",_toggle_speed)
-	_button(actions,"초기화",_reset_battle)
 	battle_page.hide()
 
 func _set_battle_deck_choice(enemy:bool)->void:
@@ -1161,7 +1161,10 @@ func _smoke() -> void:
 	_start()
 	await get_tree().process_frame
 	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
-	for tile in active_cards: valid=valid and viewport_rect.encloses(tile.get_global_rect())
+	for tile in active_cards:
+		valid=valid and viewport_rect.encloses(tile.get_global_rect()) and tile.portrait.size.y>=85 and tile.portrait.size.x>=65 and tile.portrait.size.x/tile.portrait.size.y<0.95
+		valid=valid and not tile.portrait.get_global_rect().intersects(tile.name_label.get_global_rect())
+	print("BATTLE_COMPACT_PORTRAITS=",active_cards.size()," ARENA_SIZE=",arena_container.size," PASS=",valid)
 	for tab in battle_deck_tabs:valid=valid and viewport_rect.encloses(tab.get_global_rect())
 	var deck_snapshot:Array=decks.duplicate(true)
 	var opponent_checks:=0
@@ -1175,7 +1178,7 @@ func _smoke() -> void:
 	_set_battle_deck_choice(false)
 	valid=valid and decks==deck_snapshot and opponent_checks==6
 	print("BOTH_DECKS_ALL_ACTS=",opponent_checks," IMMUTABLE=",decks==deck_snapshot," PASS=",valid)
-	valid=valid and arena_container.size.x>=1200 and viewport_rect.encloses(camera_button.get_global_rect())
+	valid=valid and arena_container.size.x>=1200 and viewport_rect.encloses(camera_button.get_global_rect()) and viewport_rect.encloses(battle_back.get_global_rect())
 	_toggle_camera()
 	valid=valid and camera_focus and arena.focus_enabled
 	_toggle_pause()
