@@ -1,0 +1,34 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/eastasia_workshop_smithy",
+  "generatorVersion": 1,
+  "tuneHash": "",
+  "revisionOf": null,
+  "bytes": 161536,
+  "triangles": 424,
+  "sourceSha256": "4b98a63c974874a186eddb110e3cb0636da566fd6310b39978afe0fea9520a8e",
+  "sha256": "4b98a63c974874a186eddb110e3cb0636da566fd6310b39978afe0fea9520a8e",
+  "sourceGitBlobSha1": "1f735d692c413621078bb87119586aa1d857e865",
+  "sourceScript": "tools/vibe_town_building.py",
+  "generatorCommit": "459b87016c9d025c06f2067520a1d895d7061dea",
+  "workflowRun": "53198733053",
+  "params": {
+    "port": "eastasia",
+    "style": "eastasia",
+    "kind": "workshop_smithy"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=building)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 424,
+    "bytes": 161536
+  }
+}
