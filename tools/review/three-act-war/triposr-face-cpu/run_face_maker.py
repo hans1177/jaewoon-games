@@ -31,8 +31,20 @@ def lock(p):
         try:yield
         finally:fcntl.flock(f.fileno(),fcntl.LOCK_UN)
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--source',type=Path);p.add_argument('--opposite-source',type=Path,required=True);p.add_argument('--cache-root',type=Path,required=True);p.add_argument('--upstream',type=Path);p.add_argument('--weights',type=Path);p.add_argument('--adopt-raw',type=Path);p.add_argument('--adopt-fourview',type=Path);p.add_argument('--no-render',action='store_true');p.add_argument('--cleanup',action='store_true');p.add_argument('--adopt-ear',type=Path);p.add_argument('--adopt-skin',type=Path);p.add_argument('--adopt-coverage',type=Path);a=p.parse_args()
-    base=Path(__file__).resolve().parent;prior=base/'run_face_fourview.py';op=a.opposite_source.resolve();require(sha(op)==OPPOSITE,'wrong opposite source; HOLD')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--source',type=Path);p.add_argument('--opposite-source',type=Path);p.add_argument('--source-root',type=Path);p.add_argument('--discover-only',action='store_true');p.add_argument('--cache-root',type=Path);p.add_argument('--upstream',type=Path);p.add_argument('--weights',type=Path);p.add_argument('--adopt-raw',type=Path);p.add_argument('--adopt-fourview',type=Path);p.add_argument('--no-render',action='store_true');p.add_argument('--cleanup',action='store_true');p.add_argument('--adopt-ear',type=Path);p.add_argument('--adopt-skin',type=Path);p.add_argument('--adopt-coverage',type=Path);a=p.parse_args()
+    base=Path(__file__).resolve().parent;prior=base/'run_face_fourview.py'
+    if a.source_root:
+        from discover_face_sources import discover
+        d=discover(a.source_root)
+        if a.discover_only:print(json.dumps(d,indent=2));return
+        require(d['status']=='READY_REQUIRED_SOURCES','source folder not ready; '+str(d['status']))
+        discovered_primary=Path(d['sources']['primary']['path']);discovered_opposite=Path(d['sources']['opposite']['path'])
+        if a.source:require(a.source.resolve()==discovered_primary,'conflicting primary source')
+        if a.opposite_source:require(a.opposite_source.resolve()==discovered_opposite,'conflicting opposite source')
+        a.source=discovered_primary;a.opposite_source=discovered_opposite
+        if not a.cache_root and os.environ.get('VIBE_FACE_CACHE_ROOT'):a.cache_root=Path(os.environ['VIBE_FACE_CACHE_ROOT'])
+    else:require(not a.discover_only,'--discover-only needs --source-root')
+    require(a.opposite_source is not None and a.cache_root is not None,'source inputs and cache root required');op=a.opposite_source.resolve();require(sha(op)==OPPOSITE,'wrong opposite source; HOLD')
     if a.source:require(sha(a.source)==PRIMARY,'wrong primary source; HOLD')
     root=a.cache_root.resolve()/('shield-'+PRIMARY[:16]+'-r256');root.mkdir(parents=True,exist_ok=True)
     with lock(root/'maker.lock'):
@@ -84,3 +96,4 @@ def main():
             if a.cleanup:cleanup_route()
         except Exception as e:write(result,{'identity':identity,'status':'HOLD','error':str(e),'visual_approval':False,'game_registration':False});raise
 if __name__=='__main__':main()
+
