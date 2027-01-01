@@ -1,0 +1,72 @@
+{
+  "status": "HOLD_PARTIAL_AUTHENTIC_SOURCE69_LEFT_CHAIN_OVERLAY_RECONSTRUCTED",
+  "source_human_sha": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+  "source_capture_sha": "7893a6e0de4433832ff7c5d31beb68bbf19c9ad1e03e7b196c9a67b9001c809c",
+  "source_shield_sha": "4fda62a9cac44cf61d0ad79b5e48143fd432c9f819b525d6e9ba1976b69b7534",
+  "review_cosmetic_shield_sha": "7be8f3b747f846aeab5bbce6424f6b58a9cc68fe66dfbf9785fc293f06abc2fc",
+  "source_capture_glb_exact_recreated_sha": "9db3d9d282342095f49074570978aa8e38465e00221a2e7ca825f0a22c15d1d4",
+  "temporary_review_capture_sha_observed_before_reset": "aec65042ced525924c5e368941f850161f1b5cb6175a5b79de4e1713b6999e99",
+  "source_wardrobe_geometry_exact": true,
+  "changed_rotations_only": [
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "upperarm_tw_l",
+    "forearm_tw_l",
+    "shoulder_h_l",
+    "elbow_h_l",
+    "wrist_h_l"
+  ],
+  "native_proof_observed_before_cloud_reset": {
+    "source69": true,
+    "clips132": true,
+    "samples211": true,
+    "native_failures": 0,
+    "shield_world_max_error": 4.7497085e-07,
+    "original_mount_exact": true,
+    "original_log_lost": true
+  },
+  "selected_path_reconstructed_and_actual_geometry_revalidated_exact": true,
+  "original_search_full_grid_lost": true,
+  "no_new_search": true,
+  "clips": {
+    "shield_guard": {
+      "frames": 121,
+      "before_total": 43910,
+      "after_total": 15190,
+      "before_peak": 410,
+      "after_peak": 146,
+      "body_before": 0,
+      "body_after": 0,
+      "max_joint_delta_deg": 61.330344935052175,
+      "max_joint_step_deg": 3.802914860513815,
+      "mean_original_left_rotation_weight": 0.39669421487603307,
+      "source_reference": [
+        "run_shield",
+        0.0
+      ],
+      "prior_small_ik_after_total": 21914
+    },
+    "shield_2": {
+      "frames": 90,
+      "before_total": 16014,
+      "after_total": 4233,
+      "before_peak": 544,
+      "after_peak": 170,
+      "body_before": 0,
+      "body_after": 0,
+      "max_joint_delta_deg": 92.34933486196326,
+      "max_joint_step_deg": 5.7517898118664785,
+      "mean_original_left_rotation_weight": 0.4652777777777778,
+      "source_reference": [
+        "run_shield",
+        0.5
+      ],
+      "prior_small_ik_after_total": 13059
+    }
+  },
+  "full_collision_free": false,
+  "visual_approval": false,
+  "game_registration": false
+}
