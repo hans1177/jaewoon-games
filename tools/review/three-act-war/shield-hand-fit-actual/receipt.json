@@ -1,0 +1,501 @@
+{
+  "fit_receipt.json": {
+    "L": {
+      "source_vertices": 1655,
+      "source_faces": 1643,
+      "joint_segment_length_ratios": {
+        "1": [
+          1.2205306183989024,
+          0.9952235011004178,
+          1.2751926746612419
+        ],
+        "2": [
+          1.1000000000000978,
+          1.0999999999999994,
+          1.1000000000000005
+        ],
+        "3": [
+          1.1000000000000003,
+          1.1000000000000005,
+          1.1
+        ],
+        "4": [
+          1.1000000000000005,
+          1.1000000000000003,
+          1.1000000000001995
+        ],
+        "5": [
+          1.2948540137550641,
+          1.1000000000000003,
+          1.0999999999999996
+        ]
+      },
+      "source_pad_radii_m": {
+        "1": 0.010579572825989515,
+        "2": 0.009215768754068362,
+        "3": 0.009715218303962757,
+        "4": 0.008734865508142977,
+        "5": 0.0063831290355580265
+      },
+      "clearance_adjusted_vertices": 17,
+      "max_clearance_mm": 2.944733577230188,
+      "rms_clearance_mm": 0.1737660125178128,
+      "grip_center": [
+        0.6025790265155794,
+        -0.019,
+        0.8540031584585085
+      ],
+      "handle_ellipse_radii_m": [
+        0.0155,
+        0.0155
+      ],
+      "max_change_from_v10_m": 0.0456589510124709
+    },
+    "R": {
+      "source_vertices": 1655,
+      "source_faces": 1643,
+      "joint_segment_length_ratios": {
+        "1": [
+          1.2205306183989018,
+          0.9952235011004195,
+          1.2751926746612336
+        ],
+        "2": [
+          1.0999999999999996,
+          1.0999999999999994,
+          1.099999999999999
+        ],
+        "3": [
+          1.1000000000000003,
+          1.1000000000000003,
+          1.1000000000000005
+        ],
+        "4": [
+          1.1000000000000003,
+          1.1000000000000005,
+          1.1000000000000005
+        ],
+        "5": [
+          1.1783770396968003,
+          1.1000000000000023,
+          1.1
+        ]
+      },
+      "source_pad_radii_m": {
+        "1": 0.01057957282598951,
+        "2": 0.009215768754068352,
+        "3": 0.009715218303962754,
+        "4": 0.008734865508142968,
+        "5": 0.006383129035558021
+      },
+      "clearance_adjusted_vertices": 46,
+      "max_clearance_mm": 5.661803709503531,
+      "rms_clearance_mm": 0.5236158944484551,
+      "grip_center": [
+        -0.6025790265155794,
+        -0.019,
+        0.8540031584585085
+      ],
+      "handle_ellipse_radii_m": [
+        0.0245,
+        0.0155
+      ],
+      "max_change_from_v10_m": 0.04701680491302387
+    }
+  },
+  "merge_receipt.json": {
+    "L": {
+      "old_triangles": 984,
+      "new_triangles": 3286,
+      "removed_degenerate": 0,
+      "nonfinite_normal": 0,
+      "new_vertex_count": 1993,
+      "skin_joint_index": 7,
+      "bounds": [
+        [
+          0.5131962299346924,
+          0.8018253445625305,
+          -0.017855515703558922
+        ],
+        [
+          0.6400313377380371,
+          0.9099730253219604,
+          0.05007389187812805
+        ]
+      ]
+    },
+    "R": {
+      "old_triangles": 985,
+      "new_triangles": 3286,
+      "removed_degenerate": 0,
+      "nonfinite_normal": 0,
+      "new_vertex_count": 1953,
+      "skin_joint_index": 10,
+      "bounds": [
+        [
+          -0.6433839201927185,
+          0.801997721195221,
+          -0.017850786447525024
+        ],
+        [
+          -0.5131962299346924,
+          0.9099730253219604,
+          0.05007389187812805
+        ]
+      ]
+    },
+    "base_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+    "candidate_sha256": "37be31f3cb3586f66fc19d965a2463892981bec4f24d8339f8e8c57e22aa71b1",
+    "exact_body_skin_animation_source_albedo": true,
+    "original_grip_meshes_exact": true,
+    "status": "HOLD visual and contact assessment pending"
+  },
+  "contact_receipt.json": {
+    "old": {
+      "idle0": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 152,
+          "vertex_near_handle_5mm": 278,
+          "self_disjoint_pairs_proxy": 63
+        },
+        "R": {
+          "grip_surface_pairs": 66,
+          "hand_faces_in_contact": 19,
+          "vertex_near_handle_2mm": 292,
+          "vertex_near_handle_5mm": 406,
+          "self_disjoint_pairs_proxy": 267
+        }
+      },
+      "walk0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 152,
+          "vertex_near_handle_5mm": 278,
+          "self_disjoint_pairs_proxy": 59
+        },
+        "R": {
+          "grip_surface_pairs": 66,
+          "hand_faces_in_contact": 19,
+          "vertex_near_handle_2mm": 292,
+          "vertex_near_handle_5mm": 406,
+          "self_disjoint_pairs_proxy": 260
+        }
+      },
+      "attack0.35": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 152,
+          "vertex_near_handle_5mm": 278,
+          "self_disjoint_pairs_proxy": 58
+        },
+        "R": {
+          "grip_surface_pairs": 66,
+          "hand_faces_in_contact": 19,
+          "vertex_near_handle_2mm": 292,
+          "vertex_near_handle_5mm": 406,
+          "self_disjoint_pairs_proxy": 261
+        }
+      },
+      "attack0.6": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 152,
+          "vertex_near_handle_5mm": 278,
+          "self_disjoint_pairs_proxy": 63
+        },
+        "R": {
+          "grip_surface_pairs": 66,
+          "hand_faces_in_contact": 19,
+          "vertex_near_handle_2mm": 292,
+          "vertex_near_handle_5mm": 406,
+          "self_disjoint_pairs_proxy": 247
+        }
+      },
+      "hit0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 152,
+          "vertex_near_handle_5mm": 278,
+          "self_disjoint_pairs_proxy": 57
+        },
+        "R": {
+          "grip_surface_pairs": 66,
+          "hand_faces_in_contact": 19,
+          "vertex_near_handle_2mm": 292,
+          "vertex_near_handle_5mm": 406,
+          "self_disjoint_pairs_proxy": 259
+        }
+      }
+    },
+    "new": {
+      "idle0": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 121,
+          "self_disjoint_pairs_proxy": 33
+        },
+        "R": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 151,
+          "self_disjoint_pairs_proxy": 41
+        }
+      },
+      "walk0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 121,
+          "self_disjoint_pairs_proxy": 25
+        },
+        "R": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 151,
+          "self_disjoint_pairs_proxy": 28
+        }
+      },
+      "attack0.35": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 121,
+          "self_disjoint_pairs_proxy": 21
+        },
+        "R": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 151,
+          "self_disjoint_pairs_proxy": 35
+        }
+      },
+      "attack0.6": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 121,
+          "self_disjoint_pairs_proxy": 17
+        },
+        "R": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 151,
+          "self_disjoint_pairs_proxy": 37
+        }
+      },
+      "hit0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 121,
+          "self_disjoint_pairs_proxy": 30
+        },
+        "R": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 0,
+          "vertex_near_handle_5mm": 151,
+          "self_disjoint_pairs_proxy": 33
+        }
+      }
+    }
+  },
+  "seating_receipt.json": {
+    "L": {
+      "actual_measured_handle_radii_m": [
+        0.014000025670368729,
+        0.013787309318780899
+      ],
+      "handle_t_bounds": -0.11000009731483908,
+      "max_movement_mm": 1.9999999999999967,
+      "changed_vertices": 205,
+      "median_movement_mm": 0.6546611379164778,
+      "geometry_scope": "same V11 seated pad vertices only"
+    },
+    "R": {
+      "actual_measured_handle_radii_m": [
+        0.02300003589221371,
+        0.014000001043081283
+      ],
+      "handle_t_bounds": -0.09600007241536253,
+      "max_movement_mm": 2.0000000000000075,
+      "changed_vertices": 229,
+      "median_movement_mm": 1.0043932642565396,
+      "geometry_scope": "same V11 seated pad vertices only"
+    }
+  },
+  "merge_seated_receipt.json": {
+    "L": {
+      "old_triangles": 984,
+      "new_triangles": 3286,
+      "removed_degenerate": 0,
+      "nonfinite_normal": 0,
+      "new_vertex_count": 1993,
+      "skin_joint_index": 7,
+      "bounds": [
+        [
+          0.5131962299346924,
+          0.8018253445625305,
+          -0.017855515703558922
+        ],
+        [
+          0.6400313377380371,
+          0.9099730253219604,
+          0.05007389187812805
+        ]
+      ]
+    },
+    "R": {
+      "old_triangles": 985,
+      "new_triangles": 3286,
+      "removed_degenerate": 0,
+      "nonfinite_normal": 0,
+      "new_vertex_count": 1959,
+      "skin_joint_index": 10,
+      "bounds": [
+        [
+          -0.6433839201927185,
+          0.801997721195221,
+          -0.017850786447525024
+        ],
+        [
+          -0.5131962299346924,
+          0.9099730253219604,
+          0.05007389187812805
+        ]
+      ]
+    },
+    "base_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+    "candidate_sha256": "83f7345a357bc35ae24994f04dd7beb090e7c667869237042d5c91ffd034f3a1",
+    "exact_body_skin_animation_source_albedo": true,
+    "original_grip_meshes_exact": true,
+    "status": "HOLD visual and contact assessment pending"
+  },
+  "contact_seated_receipt.json": {
+    "seated": {
+      "idle0": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 44,
+          "vertex_near_handle_5mm": 150,
+          "self_disjoint_pairs_proxy": 31
+        },
+        "R": {
+          "grip_surface_pairs": 4,
+          "hand_faces_in_contact": 2,
+          "vertex_near_handle_2mm": 82,
+          "vertex_near_handle_5mm": 191,
+          "self_disjoint_pairs_proxy": 41
+        }
+      },
+      "walk0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 44,
+          "vertex_near_handle_5mm": 150,
+          "self_disjoint_pairs_proxy": 23
+        },
+        "R": {
+          "grip_surface_pairs": 4,
+          "hand_faces_in_contact": 2,
+          "vertex_near_handle_2mm": 82,
+          "vertex_near_handle_5mm": 191,
+          "self_disjoint_pairs_proxy": 29
+        }
+      },
+      "attack0.35": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 44,
+          "vertex_near_handle_5mm": 150,
+          "self_disjoint_pairs_proxy": 22
+        },
+        "R": {
+          "grip_surface_pairs": 4,
+          "hand_faces_in_contact": 2,
+          "vertex_near_handle_2mm": 82,
+          "vertex_near_handle_5mm": 191,
+          "self_disjoint_pairs_proxy": 38
+        }
+      },
+      "attack0.6": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 44,
+          "vertex_near_handle_5mm": 150,
+          "self_disjoint_pairs_proxy": 17
+        },
+        "R": {
+          "grip_surface_pairs": 4,
+          "hand_faces_in_contact": 2,
+          "vertex_near_handle_2mm": 82,
+          "vertex_near_handle_5mm": 191,
+          "self_disjoint_pairs_proxy": 40
+        }
+      },
+      "hit0.25": {
+        "L": {
+          "grip_surface_pairs": 0,
+          "hand_faces_in_contact": 0,
+          "vertex_near_handle_2mm": 44,
+          "vertex_near_handle_5mm": 150,
+          "self_disjoint_pairs_proxy": 34
+        },
+        "R": {
+          "grip_surface_pairs": 4,
+          "hand_faces_in_contact": 2,
+          "vertex_near_handle_2mm": 82,
+          "vertex_near_handle_5mm": 191,
+          "self_disjoint_pairs_proxy": 31
+        }
+      }
+    }
+  },
+  "native_original_V11_only": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nNATIVE_ACTUAL meshes=31 joints=17 clips=[\"attack\", \"death\", \"hit\", \"idle\", \"walk\"] PBR surfaces=0 Original surfaces=31\n",
+  "actual_render_sha256": {
+    "old_full.png": "b4c0780de82a37a6d7f087ed38dfb3fceac09d374314390a6d4e3833f9e725a4",
+    "new_hand_L.png": "3e41a20dd696867c2d3f4977f2b0fcedb4dc7910d6d0d427134046fce1e12a0f",
+    "seated_full.png": "04a5e7657615b2e3f2fdfc48eeb6b61409466e97759c8aec47a63d52a32be266",
+    "hand_R_comparison.png": "edfc7d19662a144a0575d050d223dd4fc4565bcf2390bc07ffa4c9793173bb36",
+    "\ubc29\ud328\ubcd1_\uc190\uac00\ub77d_\uc2e4\uc81c_\uc804\ud6c4_\uac80\uc218.png": "5f01745b5946049e86a452eafd18b9e1847c7b2409f0d999f4dc65eac8ae9e5a",
+    "seated_hand_L.png": "6dbaa8541796fcc3d0544af40ad8c5894f318f3ca31828e5ed4286ecb18aa013",
+    "seated_hand_R.png": "07b1f829cc4bc315e53f469657a22c595b53493cca01d3f396eab5083d95235f",
+    "hand_L_comparison.png": "ef57321df225eab4736d1d037f904695e208e28ecd8adae20533425a6eb00043",
+    "new_full.png": "9512c53df0e96f4d17ca52094280ea574bf52616319cd250b1481f873b7fc96a",
+    "new_hand_R.png": "3a9d58a860eb68fc22f4d47968b9489faaba97b864cad427af39a7a2305d7b1f",
+    "old_hand_L.png": "8e33572e86d01fb8104c3b88b01c7c6213091e0a7d0533a7e6d7888e623601d9",
+    "old_hand_R.png": "c8232623b8e3cf30c3437d3139af10b6583458eaefcba948445ac9033db8e099"
+  },
+  "source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "script_shas": {
+    "fit_hand_v11.py": "5c804f48a3f6623155438111ecd4f75a0670f346bfbfa5691e3d19231dc7ef92",
+    "export_hand.py": "2779548e79bcebff5104e6a54ca806ffb2b00756b6005a3a628053fc76d18764",
+    "merge.py": "2303250f41b5a8f99f0540b26fcf4fd8e8e835ae5f2959aac888f9eda264d344",
+    "render_contact.py": "5a1cc79641516b2cd44d6206fde3996ad04d39ba40ac7e49460beb65fbe3eef6",
+    "seat_v11.py": "2217f83d6f464b6385182b188c91fc3efcd10e981b5928ff64b78abe66cdd282",
+    "export_seated.py": "0b9acb2c0a88ebfc382dc0bd760641bff7cd910cc065cfe253f987addd62027a",
+    "merge_seated.py": "57c5e621492987684447f831c6950e839ef80ee7e89596f3e873e86a2f421750",
+    "render_seated.py": "71b909881619e7cdc33ad6f4a75537118ea9ddbd58c5c9f15110bf827374def9"
+  },
+  "review_state": "HOLD both versions: V11 zero grip pairs but loose; seated achieves 2mm proximity, sword grip intersections reappear 4 pairs/2 faces. Actual left fingers do not fully wrap. No further reroll; no runtime approval."
+}
