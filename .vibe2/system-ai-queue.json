@@ -474784,34 +474784,99 @@
       "impactComponents": null,
       "createdAt": "2027-01-01T21:44:22.791Z",
       "updatedAt": "2027-01-01T21:44:22.791Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1ab1f86d2ae9b17152ade020",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/artcmp.py",
+        "godot-games/three-act-war/tools/character_maker/cast.py",
+        "godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "godot-games/three-act-war/tools/character_maker/head.py",
+        "godot-games/three-act-war/tools/character_maker/inspector.py",
+        "godot-games/three-act-war/tools/character_maker/make.py",
+        "godot-games/three-act-war/tools/character_maker/repair.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f9a19e1431a8f449735a8f3250afe668a46641f4",
+        "qa-auto-source-head:6ddbb2cc0aac0c3cc5f359bc362f5543541f28cf",
+        "qa-auto-source-blob:9face944cb11703e8f132e97fa081bb57bd4dff4:godot-games/three-act-war/tools/character_maker/artcmp.py",
+        "qa-auto-source-blob:beb3ef7bc248fa34b548d5eb0eb79e727b35f1f5:godot-games/three-act-war/tools/character_maker/cast.py",
+        "qa-auto-source-blob:cae3f91e0d2b003fb6dfb8b8932d3df3682759d6:godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "qa-auto-source-blob:35795e005c3e071f64b3125e31411e59bd2c8ca5:godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "qa-auto-source-blob:036697df8a568c9981317f095270ddb577865522:godot-games/three-act-war/tools/character_maker/head.py",
+        "qa-auto-source-blob:1b12aeae8edfca5cb73f272f1c4b564de594daac:godot-games/three-act-war/tools/character_maker/inspector.py",
+        "qa-auto-source-blob:e25e6a3b38c53db7483dc28ab6b60e347d34afe1:godot-games/three-act-war/tools/character_maker/make.py",
+        "qa-auto-source-blob:7980e6529afda28795c09430416ae2e12d8ad315:godot-games/three-act-war/tools/character_maker/repair.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-8b1f81aa74bcce4d2999347c",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/pelican_family_source.py",
+        "godot-games/sea-ledger/tools/birds/pelican_family_stage.py",
+        "godot-games/sea-ledger/tools/birds/pelican_motion_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:adb523ef78d685d2e997e14277bf6b988175840d",
+        "qa-auto-source-head:484c06c039f20ed27eeab9e224be7839a371da14",
+        "qa-auto-source-blob:612fce52692981b56af88329b9e2e7589d7af2e7:godot-games/sea-ledger/tools/birds/pelican_family_source.py",
+        "qa-auto-source-blob:abb27a934ac98e62672a7981d4e44d0cff6682f4:godot-games/sea-ledger/tools/birds/pelican_family_stage.py",
+        "qa-auto-source-blob:fdaf88e8e38b1a126a82186230fc574aee0d6bf4:godot-games/sea-ledger/tools/birds/pelican_motion_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51855962111",
-      "head": "8850eac3d40c794d2d4a28a49564d0bb91503f4a",
-      "createdAt": "2026-12-25T22:14:52.000Z"
-    },
-    {
-      "runId": "51858273030",
-      "head": "a727eb445e71ea350c6534ecbdd11524ea1e1f03",
-      "createdAt": "2026-12-25T22:35:02.000Z"
-    },
-    {
-      "runId": "51858833070",
-      "head": "3f321119a18f5ed50efcea1d582c15045b2f461b",
-      "createdAt": "2026-12-25T22:40:05.000Z"
-    },
-    {
-      "runId": "51859083241",
-      "head": "864d54fbc37a9ffaa22e6186b45e2b1831394dda",
-      "createdAt": "2026-12-25T22:42:15.000Z"
-    },
-    {
-      "runId": "51860584860",
-      "head": "6a1ccb1b391cebba80c44e69ad7331a2c55a351c",
-      "createdAt": "2026-12-25T22:55:42.000Z"
-    },
     {
       "runId": "51861240625",
       "head": "730ea993c6f5dbd8d4c9400f5ca85be94e204cbd",
@@ -476458,6 +476523,11 @@
       "createdAt": "2026-12-31T07:14:44.000Z"
     },
     {
+      "runId": "52922334544",
+      "head": "484c06c039f20ed27eeab9e224be7839a371da14",
+      "createdAt": "2026-12-31T07:18:11.000Z"
+    },
+    {
       "runId": "52922730489",
       "head": "8b524a190ed10d0cd01f4a9c19e171371a2d97a5",
       "createdAt": "2026-12-31T07:21:14.000Z"
@@ -476861,6 +476931,11 @@
       "runId": "53202063343",
       "head": "f9a19e1431a8f449735a8f3250afe668a46641f4",
       "createdAt": "2027-01-01T21:26:02.000Z"
+    },
+    {
+      "runId": "53211866732",
+      "head": "6ddbb2cc0aac0c3cc5f359bc362f5543541f28cf",
+      "createdAt": "2027-01-01T22:49:26.000Z"
     }
   ]
 }
