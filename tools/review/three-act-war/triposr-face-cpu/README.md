@@ -18,3 +18,19 @@ python reconstruct_face.py --source /local/shield_face_neutral_reference.png \
 `--resolution 256` increases mesh resolution. Identical source/crop/model/code/resolution and verified output/input hashes skip regeneration. A different candidate needs a new output directory. Shape is stored in model coordinates; Blender glTF orientation must be corrected for review or retargeting. No asset approval or API credentials are requested by this tool.
 
 Actual result: independent 128 crop from the approved raw reference produced 17,713 vertices / 35,422 triangles, watertight, exact GLB SHA `cffd3e9c8909f88fc617066e71ee3c6420fade09583b32541d723da8c79bba47`, 24.49s CPU in final portable call. Earlier independent replay verified byte-identical output. 256 exploratory run (same pinned model, cached latent) 73,655 vertices / 147,298 triangles, watertight. Soft-light actual render had real hair locks and clearer silhouette but still visible face texture artifacts; original source texture projected only on evidenced frontal vertices in a separate review trial. **Not commercial quality, not rigged, not game-ready.** Source-oriented atlas, face morphology, retargeting and low-poly near/far variants remain separate work.
+
+## Exact shield profile automatic correction chain
+
+`run_face_pipeline.py` composes the actual geometry adapter, lossless GLB→PLY conversion, automatic iris landmark extraction, Blender UV unwrap/repair, independent C++ triangle raster, source-visible 2048² atlas bake and four-direction actual Blender renders. `shield_face_profile.json` pins the exact proven shield source, generated geometry and landmark receipt. `multiview_stage/auto_bake.py` and sibling tools are included. This exact-profile stage is not yet a generalized unbounded portrait processor. Other sources need a separately validated profile; no silent source substitution.
+
+Use the same isolated Python environment and Blender **4.3.2** plus g++. In the command below, the stage SHA is obtained from the checked-out stage file (the pipeline records every sibling script hash and verifies the recorded bake receipt against them):
+
+```sh
+python run_face_pipeline.py --profile shield_face_profile.json \
+  --source /local/shield_face_neutral_reference.png \
+  --upstream /local/TripoSR --weights /local/weights --out /local/shield_face_auto \
+  --bake-stage multiview_stage/auto_bake.py \
+  --bake-stage-sha "$(sha256sum multiview_stage/auto_bake.py | cut -d' ' -f1)"
+```
+
+An exact 256 CPU geometry call produced the same GLB SHA `43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38` as the prior exploratory run, in 48.87s from model load through geometry export. The PLY material/geometry/face array round trip was byte-exact. Automatic front receipt SHA matched the earlier proof. Portable renderer baseline content is pinned across output directories: only the irrelevant `meshes[].extras.file_path` metadata is excluded from comparison; all JSON fields and binary payload otherwise match. Full composed run automatically reused the verified geometry and landmark cache, built the corrected 2048 atlas and all eight actual same-light before/after images. Final candidate SHA `1a2db1b604f3ab06e4c48c04a30236d004177ffdca9266561224c85668e98169`; atlas overlap 0; 77.82% occupied source coverage; remaining texels use neural color, not invented source texture. Candidate is **HOLD for visible seams and quality**, not game-approved. The second identical invocation returned `PIPELINE_CACHE_HIT` with all 16 artifacts hash checked; no rebake. The proof covers this source only; no claim of general output quality, gameplay activation, approved rig or full autonomous queue.
