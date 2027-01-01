@@ -2,6 +2,7 @@
 extends RefCounted
 
 const PATHS := {
+	"controls":"<path d='M5 3v18M12 3v18M19 3v18'/><circle cx='5' cy='8' r='2' fill='#22354a'/><circle cx='12' cy='15' r='2' fill='#22354a'/><circle cx='19' cy='10' r='2' fill='#22354a'/>",
 	"power":"<path d='M13 2 5 13h6l-1 9 9-12h-6z'/>",
 	"troops":"<circle cx='12' cy='6' r='3'/><circle cx='5' cy='9' r='2'/><circle cx='19' cy='9' r='2'/><path d='M7 21v-5a5 5 0 0 1 10 0v5M2 20v-4a4 4 0 0 1 4-4M22 20v-4a4 4 0 0 0-4-4'/>",
 	"heart":"<path d='M12 21 3.4 12a5.5 5.5 0 0 1 8.6-6.7A5.5 5.5 0 0 1 20.6 12z'/>",

@@ -62,6 +62,7 @@ jobs:
           "$GD" --headless --path "$proj" -- --smoke | tee "$proj/build/android/smoke.txt"
           grep -q 'TITLE_AND_LOADING=true LOADED=26/26' "$proj/build/android/smoke.txt"
           grep -q 'FACTION_SELECTION=true AVAILABLE=2 LOCKED=4' "$proj/build/android/smoke.txt"
+          grep -q 'DEFAULT_COLLAPSED_DRAWERS=true' "$proj/build/android/smoke.txt"
           grep -q 'FULLSCREEN_CINEMA=true VIEWPORT=(1280, 720)' "$proj/build/android/smoke.txt"
           grep -q 'BATTLE_ICON_HUD=true' "$proj/build/android/smoke.txt"
           grep -q 'RESULT_VIEW=true ACTS=3' "$proj/build/android/smoke.txt"
@@ -94,7 +95,7 @@ jobs:
           mkdir -p "$proj/build/screens"
           command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
           timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$proj" --rendering-method gl_compatibility --resolution 1280x720 -- --capture-ui "--capture-dir=$proj/build/screens" | tee "$proj/build/screens/capture.txt"
-          for p in 01_title 02_loading 03_deck 04_arena 05_catalog 06_card_detail 07_opponent_deck 08_faction 09_result 10_cinema; do test -s "$proj/build/screens/$p.png"; done
+          for p in 01_title 02_loading 03_deck 04_arena 05_catalog 06_card_detail 07_opponent_deck 08_faction 09_result 10_cinema 11_own_deck 12_controls; do test -s "$proj/build/screens/$p.png"; done
           grep -q 'RENDERED_CAPTURES=true' "$proj/build/screens/capture.txt"
       - uses: actions/upload-artifact@v4
         with:

@@ -93,6 +93,9 @@ var camera_button: Button
 var camera_focus := false
 var cinema_button: Button
 var cinema_mode:=false
+var controls_open:=false
+var controls_button: Button
+var battle_gradient: Gradient
 var battle_card_row: HBoxContainer
 var battle_status_row: HBoxContainer
 var active_cards: Array[Button]=[]
@@ -759,6 +762,7 @@ func _hud_button(b:Button)->void:
 func _cinema_veil(parent:Control)->void:
 	var gradient:=Gradient.new()
 	gradient.offsets=PackedFloat32Array([0.0,0.13,0.26,0.73,0.86,1.0])
+	battle_gradient=gradient
 	gradient.colors=PackedColorArray([Color(0.018,0.035,0.065,0.76),Color(0.018,0.035,0.065,0.45),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0.42),Color(0.018,0.035,0.065,0.73)])
 	var gradient_texture:=GradientTexture2D.new()
 	gradient_texture.gradient=gradient
@@ -875,30 +879,33 @@ func _build_battle() -> void:
 	var deck_header:=HBoxContainer.new()
 	deck_header.add_theme_constant_override("separation",8)
 	root.add_child(deck_header)
-	active_act_label=_label(deck_header,"현재 막 카드",16,GOLD)
-	active_act_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for i in range(2):
-		var tab:=_button(deck_header,["내 덱","상대 덱"][i],_set_battle_deck_choice.bind(i==1))
-		tab.custom_minimum_size=Vector2(110,44)
+		var tab:=_button(deck_header,["내 덱","상대 덱"][i],_tap_battle_deck.bind(i==1))
+		tab.custom_minimum_size=Vector2(108,44)
 		battle_deck_tabs.append(tab)
-	var divider:=VSeparator.new()
-	deck_header.add_child(divider)
+	active_act_label=_label(deck_header,"현재 막 카드",14,GOLD)
+	cinema_button=_button(deck_header,"접기",_toggle_cinema)
+	cinema_button.custom_minimum_size=Vector2(82,44)
+	_set_button_icon(cinema_button,"back","카드와 전투 기록 접기")
+	var flexible:=Control.new()
+	flexible.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	deck_header.add_child(flexible)
 	pause_button=_button(deck_header,"일시정지",_toggle_pause)
 	pause_button.text="정지"
-	pause_button.custom_minimum_size.x=110
+	pause_button.custom_minimum_size.x=88
 	pause_button.disabled=true
 	speed_button=_button(deck_header,"속도 1배",_toggle_speed)
 	speed_button.text="1배"
-	speed_button.custom_minimum_size.x=100
+	speed_button.custom_minimum_size.x=83
 	camera_button=_button(deck_header,"전장 전체",_toggle_camera)
 	camera_button.text="전체"
-	camera_button.custom_minimum_size.x=105
+	camera_button.custom_minimum_size.x=90
 	battle_back=_button(deck_header,"덱 편성",_reset_battle)
 	battle_back.custom_minimum_size.x=100
-	cinema_button=_button(deck_header,"감상",_toggle_cinema)
-	cinema_button.custom_minimum_size=Vector2(92,44)
-	_set_button_icon(cinema_button,"overview","카드와 전투 기록 숨기기")
-	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button]:_hud_button(b)
+	controls_button=_button(deck_header,"조작",_toggle_controls)
+	controls_button.custom_minimum_size=Vector2(86,44)
+	_set_button_icon(controls_button,"controls","추가 조작 펼치기")
+	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button,controls_button]:_hud_button(b)
 	var row:=HBoxContainer.new()
 	battle_card_row=row
 	row.add_theme_constant_override("separation",8)
@@ -918,12 +925,35 @@ func _build_battle() -> void:
 		node.add_theme_constant_override("outline_size",3)
 	battle_page.hide()
 
+func _set_cinema(folded:bool)->void:
+	cinema_mode=folded
+	battle_card_row.visible=not folded
+	battle_status_row.visible=not folded
+	active_act_label.visible=not folded
+	cinema_button.visible=not folded
+	battle_gradient.offsets=PackedFloat32Array([0.0,0.13,0.26,0.84,0.94,1.0] if folded else [0.0,0.13,0.26,0.73,0.86,1.0])
+	last_act=-1
+	_refresh_active_cards(mini(2,int(battle.tick*Battle.STEP/30)))
+
 func _toggle_cinema()->void:
-	cinema_mode=not cinema_mode
-	battle_card_row.visible=not cinema_mode
-	battle_status_row.visible=not cinema_mode
-	cinema_button.text="카드" if cinema_mode else "감상"
-	_set_button_icon(cinema_button,"deck" if cinema_mode else "overview","카드 표시" if cinema_mode else "카드와 전투 기록 숨기기")
+	_set_cinema(not cinema_mode)
+
+func _set_controls(open_:bool)->void:
+	controls_open=open_
+	camera_button.visible=open_
+	battle_back.visible=open_
+	controls_button.text="접기" if open_ else "조작"
+	_set_button_icon(controls_button,"back" if open_ else "controls","추가 조작 접기" if open_ else "추가 조작 펼치기")
+
+func _toggle_controls()->void:
+	_set_controls(not controls_open)
+
+func _tap_battle_deck(enemy:bool)->void:
+	var requested:=1-side if enemy else side
+	if not cinema_mode and requested==battle_deck_side:
+		_set_cinema(true)
+		return
+	_set_battle_deck_choice(enemy)
 
 
 func _set_battle_deck_choice(enemy:bool)->void:
@@ -941,7 +971,7 @@ func _refresh_active_cards(act:int)->void:
 	var relation:="내 덱" if battle_deck_side==side else "상대 덱"
 	active_act_label.text="%d막 · %s · %s"%[act+1,relation,["인간","언데드"][battle_deck_side]]
 	for i in range(2):
-		var selected_tab:bool=(i==0)==(battle_deck_side==side)
+		var selected_tab:bool=not cinema_mode and ((i==0)==(battle_deck_side==side))
 		battle_deck_tabs[i].add_theme_stylebox_override("normal",_hud_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae"),0.79 if selected_tab else 0.54))
 	for i in range(5):
 		var id:String=decks[battle_deck_side][act*5+i]
@@ -1328,6 +1358,8 @@ func _start() -> void:
 	last_act=-1
 	battle_deck_side=side
 	deck_page.hide();results_page.hide();faction_page.hide();battle_page.show()
+	_set_cinema(true)
+	_set_controls(false)
 	for i in range(3): stage_stats[i].text = "%d막  —" % (i+1)
 	log_text.text = "전투 시작"
 	result_label.text = "전투 진행 중"
@@ -1404,7 +1436,7 @@ func _toggle_speed() -> void:
 
 func _reset_battle() -> void:
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
-	if cinema_mode:_toggle_cinema()
+	_set_controls(false)
 	battle_page.hide();results_page.hide();faction_page.hide();deck_page.show()
 	battle = Battle.new()
 	arena.sync_units([])
@@ -1460,15 +1492,20 @@ func _capture_ui()->void:
 	arena._frame_camera(0.25)
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
-	ok=(await _capture_frame(folder,"04_arena")) and ok
-	_set_battle_deck_choice(true)
+	ok=(await _capture_frame(folder,"04_arena")) and ok and cinema_mode and not controls_open
+	battle_deck_tabs[0].pressed.emit()
 	await get_tree().process_frame
-	ok=(await _capture_frame(folder,"07_opponent_deck")) and ok
-	_set_battle_deck_choice(false)
-	_toggle_cinema()
+	ok=(await _capture_frame(folder,"11_own_deck")) and ok and not cinema_mode
+	battle_deck_tabs[1].pressed.emit()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"07_opponent_deck")) and ok and not cinema_mode
+	battle_deck_tabs[1].pressed.emit()
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"10_cinema")) and ok and cinema_mode and not battle_card_row.visible
-	_toggle_cinema()
+	controls_button.pressed.emit()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"12_controls")) and ok and controls_open and camera_button.visible and battle_back.visible
+	controls_button.pressed.emit()
 	for i in range(360):
 		if running:_process(0.25)
 	await get_tree().process_frame
@@ -1571,10 +1608,15 @@ func _smoke() -> void:
 	_start()
 	await get_tree().process_frame
 	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
+	valid=valid and cinema_mode and not controls_open and not battle_card_row.visible and not battle_status_row.visible and not camera_button.visible and not battle_back.visible
+	battle_deck_tabs[0].pressed.emit()
+	controls_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and not cinema_mode and controls_open and battle_card_row.visible and camera_button.visible and battle_back.visible
 	for tile in active_cards:
 		valid=valid and viewport_rect.encloses(tile.get_global_rect()) and tile.portrait.size.y>=85 and tile.portrait.size.x>=65 and tile.portrait.size.x/tile.portrait.size.y<0.95
 		valid=valid and not tile.portrait.get_global_rect().intersects(tile.name_label.get_global_rect())
-	for b in [pause_button,speed_button,camera_button,battle_back,battle_deck_tabs[0],battle_deck_tabs[1],cinema_button]:
+	for b in [pause_button,speed_button,camera_button,battle_back,battle_deck_tabs[0],battle_deck_tabs[1],cinema_button,controls_button]:
 		valid=valid and b.icon!=null and viewport_rect.encloses(b.get_global_rect())
 	for stat in [human_score,undead_score,human_troops,undead_troops]:
 		valid=valid and viewport_rect.encloses(stat.get_global_rect())
@@ -1585,6 +1627,17 @@ func _smoke() -> void:
 	_set_battle_deck_choice(true)
 	await get_tree().process_frame
 	valid=valid and not cinema_mode and battle_card_row.visible and battle_status_row.visible and arena_container.get_global_rect().is_equal_approx(viewport_rect)
+	battle_deck_tabs[1].pressed.emit()
+	await get_tree().process_frame
+	valid=valid and cinema_mode and not battle_card_row.visible
+	controls_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and not controls_open and not camera_button.visible and not battle_back.visible
+	battle_deck_tabs[0].pressed.emit()
+	controls_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and not cinema_mode and controls_open and camera_button.visible
+	print("DEFAULT_COLLAPSED_DRAWERS=",valid)
 	print("FULLSCREEN_CINEMA=",valid," VIEWPORT=",arena_container.size)
 	print("BATTLE_ICON_HUD=",valid)
 	print("BATTLE_COMPACT_PORTRAITS=",active_cards.size()," ARENA_SIZE=",arena_container.size," PASS=",valid)
