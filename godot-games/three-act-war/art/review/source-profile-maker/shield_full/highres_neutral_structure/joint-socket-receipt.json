@@ -1,0 +1,144 @@
+{
+  "status": "HOLD_USER_REJECTED_OVERALL_APPEARANCE",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "input_fit_sha256": "372322f1089125d5146271cb95c07a7f4936b716c46677a1a4e3eef6ba07a3bb",
+  "source_aperture_xy_px": [
+    [
+      275,
+      274,
+      350,
+      307
+    ],
+    [
+      415,
+      274,
+      490,
+      307
+    ]
+  ],
+  "aperture_xy_exact": true,
+  "changed_socket_vertices": 1527,
+  "full_depth_socket_vertices": 688,
+  "depth_m": -0.008085952619286015,
+  "eyes": [
+    {
+      "source_component": 2,
+      "before_anterior_x": 1245.8094222222223,
+      "after_anterior_x": 1231.0,
+      "target_x": 1231
+    },
+    {
+      "source_component": 1,
+      "before_anterior_x": 1245.8094222222223,
+      "after_anterior_x": 1231.0,
+      "target_x": 1231
+    }
+  ],
+  "geometry": {
+    "status": "HOLD_TECHNICAL_DEFORMATION",
+    "engine": "libigl 2.6.3 core ARAP spokes-and-rims",
+    "source_vertices": 4562,
+    "welded_vertices": 4562,
+    "triangles": 9056,
+    "components": [
+      {
+        "component": 0,
+        "vertices": 4418,
+        "constraint_vertices": 4418,
+        "mode": "all_vertices_constrained",
+        "constraint_residual": 0.0
+      },
+      {
+        "component": 1,
+        "vertices": 72,
+        "constraint_vertices": 72,
+        "mode": "all_vertices_constrained",
+        "constraint_residual": 0.0
+      },
+      {
+        "component": 2,
+        "vertices": 72,
+        "constraint_vertices": 72,
+        "mode": "all_vertices_constrained",
+        "constraint_residual": 0.0
+      }
+    ],
+    "boundary_vertices": 58,
+    "locked_vertices": 2891,
+    "max_displacement": 0.008085952619286019,
+    "min_area_ratio": 0.6888841665452593,
+    "max_area_ratio": 1.4545332455604643,
+    "min_rest_normal_cosine": 0.5804850971645733,
+    "source_array_sha256": {
+      "vertices": "b2577006dddb1fad470811d5421e02fd325e651683d74a987bd3bd5f95162131",
+      "faces": "8bb736b3e62c526cbef3d09d1e6a3fd76731d9eacf7dc6b8a33bec41cd1b7dcf",
+      "uv": "7bcec9b91cbd1cf28848fc027a02d41a77db34c40a8f8722d96b940e8f9501ae",
+      "joints": "a582d4609d5a499a7e5419505899fa0d100b5c1b414ee2e61d8487f809db04f7",
+      "weights": "9b05d3db5aa447fdd9416b13e60584aa4b615246f72911ed843afa39e917f513"
+    },
+    "output_position_sha256": "5d9bea4a52bb6f9102c3369c0866b11e87de04dacb995427a0174b3d167e31c3",
+    "locked_positions_exact": true,
+    "uv_joints_weights_indices_exact": true,
+    "visual_approval": false,
+    "game_registration": false,
+    "self_intersection_tested": false
+  },
+  "hair_depth_unresolved": true,
+  "lid_y_alignment_unresolved": true,
+  "visual_approval": false,
+  "game_registration": false,
+  "visual_iris_gate": {
+    "source_blue_iris_px": [
+      530,
+      493
+    ],
+    "baseline_same_camera_blue_iris_px": [
+      164,
+      158
+    ],
+    "separate_globe_regression_blue_iris_px": [
+      0,
+      0
+    ],
+    "joint_socket_blue_iris_px": [
+      158,
+      154
+    ],
+    "candidate_visibility_ratio": [
+      0.9634146341463414,
+      0.9746835443037974
+    ],
+    "threshold": "B>R+12 and B>G+8",
+    "source_roi": [
+      [
+        275,
+        272,
+        350,
+        310
+      ],
+      [
+        415,
+        272,
+        490,
+        310
+      ]
+    ],
+    "render_roi": [
+      [
+        200,
+        290,
+        270,
+        341
+      ],
+      [
+        290,
+        290,
+        358,
+        341
+      ]
+    ],
+    "result": "PASS_VISIBILITY_ONLY_NOT_VISUAL_APPROVAL"
+  },
+  "candidate_glb_sha256": "acb4c28018714c1378bd4fba2a4eff763000fa7ce042e3c0eedafdd57c5e4e9a",
+  "review_note": "Actual front/profile/threequarter render: restores iris visibility after eye-only depth movement failure. Profile globe less protruding, but hair volume, jaw, eyebrow geometry and overall appearance remain inadequate. Owner rejected initial appearance; no further approval."
+}
