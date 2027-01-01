@@ -21,133 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_9d7a034822170e9e336ce992",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10052",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "95c2e7978a62585f6e6c92c974326ec9549f5863",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10052,
-        "baseBranch": "main",
-        "headBranch": "game/ocean-tavern",
-        "baseSha": "95c2e7978a62585f6e6c92c974326ec9549f5863",
-        "headSha": "a2dc17e7b23ef4d1a965e1c5829f8be12592c494",
-        "mergeCommitSha": "a7be0fb22c8572c0cc1056118ec4df4477a0b687",
-        "mergedAt": "2026-10-24T21:19:23Z",
-        "authorLogin": "hans1177",
-        "titleHash": "93c78f259d219d8fd483e7073a1b053a2920872bba6e6278e2342b1d966ed7bc",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "game/ocean-tavern",
-        "candidateSha": "a2dc17e7b23ef4d1a965e1c5829f8be12592c494"
-      },
-      "changeStats": {
-        "changedFileCount": 8,
-        "codingRelevantFileCount": 5,
-        "addedLineCount": 120,
-        "deletedLineCount": 45,
-        "changedFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/CC0-ASSETS.md",
-          "web-games/ocean-voyage/README.md",
-          "web-games/ocean-voyage/assets/innkeepers.webp",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/engine.mjs",
-          "web-games/ocean-voyage/index.html",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10052",
-        "merge-commit:a7be0fb22c8572c0cc1056118ec4df4477a0b687",
-        "base-main:95c2e7978a62585f6e6c92c974326ec9549f5863"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_5bc8190f6fed50a87281eef7",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709620,6 +709493,134 @@
         "pull-request:23483",
         "merge-commit:29d2de07e03c562948ecf1d5de17502678d4ce54",
         "base-main:5833d6225fdc20320a2038a29d822a3b8f215512"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e73d6df8da92de9583a100df",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23484",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "29d2de07e03c562948ecf1d5de17502678d4ce54",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23484,
+        "baseBranch": "main",
+        "headBranch": "codex/three-act-war-finger-native-review-20270101",
+        "baseSha": "29d2de07e03c562948ecf1d5de17502678d4ce54",
+        "headSha": "594e43bc02cc97312266c032c26ce76d68a786d6",
+        "mergeCommitSha": "e7a7375c5d764a254c1eeb5cf9b9e6d75bfdc880",
+        "mergedAt": "2027-01-01T05:31:52Z",
+        "authorLogin": "hans1177",
+        "titleHash": "1261e4f4e42ca80214fc8b319ef2eca8b324a5f1ca23b1ccd25c0684937da2fb",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/three-act-war-finger-native-review-20270101",
+        "candidateSha": "594e43bc02cc97312266c032c26ce76d68a786d6"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 559,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "tools/review/three-act-war/finger-rig-native/README.md",
+          "tools/review/three-act-war/finger-rig-native/export_native.py",
+          "tools/review/three-act-war/finger-rig-native/extract_blender.py",
+          "tools/review/three-act-war/finger-rig-native/native/check.gd",
+          "tools/review/three-act-war/finger-rig-native/native/check24.gd",
+          "tools/review/three-act-war/finger-rig-native/native/project.godot",
+          "tools/review/three-act-war/finger-rig-native/receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "tools/review/three-act-war/finger-rig-native/README.md",
+          "tools/review/three-act-war/finger-rig-native/export_native.py",
+          "tools/review/three-act-war/finger-rig-native/extract_blender.py",
+          "tools/review/three-act-war/finger-rig-native/native/check.gd",
+          "tools/review/three-act-war/finger-rig-native/native/check24.gd",
+          "tools/review/three-act-war/finger-rig-native/native/project.godot",
+          "tools/review/three-act-war/finger-rig-native/receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23484",
+        "merge-commit:e7a7375c5d764a254c1eeb5cf9b9e6d75bfdc880",
+        "base-main:29d2de07e03c562948ecf1d5de17502678d4ce54"
       ],
       "capabilityDomains": [],
       "safety": {
