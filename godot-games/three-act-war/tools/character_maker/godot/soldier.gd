@@ -67,10 +67,13 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); out.surface_set_material(out.get_surface_count() - 1, M[k])
 	return out
 static func dress(H) -> void:
+	# castsoft: 원화를 입힌 병사의 강철 부품은 원화처럼 밝고 매끈하게
 	H.build({"arms": JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("arms", "mace"), "outfit": "soldier", "hair": "", "skin": 1, "strong": 1.0, "build": 0.35, "frame": float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("frame", 1.12)), "eye": "blue", "shape": "square", "morph": {"jaw": 0.3, "chin": 0.5, "eye_size": 0.6}, "dye": {"gambeson": Color(0.030,0.036,0.095), "doublet": Color(0.030,0.036,0.095), "hose": Color(0.028,0.032,0.080)}})
 	for k in H.parts: H.parts[k].visible = false   # 겉모습은 전부 새것, 뼈대와 동작만 원본
 	var ft: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("fit"); if ft: H.scale *= float(ft.get("scale", 1.0))
-	var sk: Skeleton3D = H.skel; var M := mats(); var ch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "chains.json"))
+	var sk: Skeleton3D = H.skel; var M := mats();
+	if JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).has("cast") and M["steel"] is ShaderMaterial: M["steel"].set_shader_parameter("metal", 0.3); M["steel"].set_shader_parameter("grain", 0.12); M["steel"].set_shader_parameter("gain", 1.16); M["steel"].set_shader_parameter("tint", Color(0.97, 0.95, 1.0))
+	var ch: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "chains.json"))
 	if FileAccess.file_exists(DIR + "joints.json"):   # 체형에 맞춰 뼈 길이를 바꾼다(회전은 그대로)
 		var jt: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "joints.json")); var G := {}
 		for b in sk.get_bone_count(): G[b] = sk.get_bone_global_rest(b)
