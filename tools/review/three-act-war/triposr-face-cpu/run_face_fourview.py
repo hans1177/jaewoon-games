@@ -23,9 +23,11 @@ def main():
     p.add_argument('--raw-mesh-glb',type=Path);p.add_argument('--existing-fourview',type=Path);p.add_argument('--source',type=Path);p.add_argument('--upstream',type=Path);p.add_argument('--weights',type=Path)
     p.add_argument('--blender',default='blender');p.add_argument('--cxx',default='g++');p.add_argument('--no-render',action='store_true');a=p.parse_args()
     base=Path(__file__).resolve().parent;stage=base/'fourview_ear';out=a.out.resolve();out.mkdir(parents=True,exist_ok=True);op=a.opposite_source.resolve();require(sha(op)==OPPOSITE,'wrong opposite source')
-    cached=bool(a.existing_fourview);require(not cached or a.raw_mesh_glb,'cache mode requires raw mesh'),require(cached or all([a.source,a.upstream,a.weights]),'fresh mode requires primary image, upstream, weights')
+    cached=bool(a.existing_fourview);require(not cached or a.raw_mesh_glb,'cache mode requires raw mesh'),require(cached or (a.source and (a.raw_mesh_glb or (a.upstream and a.weights))),'fresh mode requires primary image and exact raw mesh or upstream+weights')
     if cached:require(sha(a.raw_mesh_glb)==RAW and sha(a.existing_fourview)==FOUR,'wrong cache assets')
-    else:require(sha(a.source)==PRIMARY,'wrong primary source')
+    else:
+        require(sha(a.source)==PRIMARY,'wrong primary source')
+        if a.raw_mesh_glb:require(sha(a.raw_mesh_glb)==RAW,'wrong recovered mesh')
     require(all((stage/f).is_file() for f in STAGE_FILES),'missing 4-view stage')
     identity={'mode':'cached_fourview' if cached else 'fresh_full','opposite_sha':OPPOSITE,'raw_sha':RAW,'fourview_expected_sha':FOUR,'renderer':not a.no_render,'pipeline_sha':sha(Path(__file__)),'stage_source_sha':{f:sha(stage/f) for f in STAGE_FILES}}
     if not cached:identity.update({'primary_sha':PRIMARY,'geometry_script_sha':sha(base/'reconstruct_face.py'),'front_script_sha':sha(base/'front_landmarks.py'),'uv_stage_sha':{f:sha(base/'multiview_stage'/f) for f in UV_FILES}})
@@ -45,9 +47,11 @@ def main():
             raw=a.raw_mesh_glb.resolve();extra=['--existing-fourview',a.existing_fourview.resolve()];done.append('exact_fourview_cache')
         else:
             # Every prior stage performs the same exact-source proof used by the existing CPU maker.
-            g=out/'geometry';f=out/'front';uv=out/'uv';uv.mkdir(exist_ok=True)
-            run('geometry',[sys.executable,base/'reconstruct_face.py','--source',a.source.resolve(),'--source-sha',PRIMARY,'--crop','0','0','724','724','--upstream',a.upstream.resolve(),'--weights',a.weights.resolve(),'--out',g,'--resolution','256'])
-            raw=g/'candidate.glb';require(sha(raw)==RAW,'geometry identity changed');done.append('geometry')
+            g=out/'geometry';f=out/'front';uv=out/'uv';uv.mkdir(exist_ok=True);g.mkdir(exist_ok=True)
+            if a.raw_mesh_glb:raw=a.raw_mesh_glb.resolve();done.append('exact_raw_cache')
+            else:
+                run('geometry',[sys.executable,base/'reconstruct_face.py','--source',a.source.resolve(),'--source-sha',PRIMARY,'--crop','0','0','724','724','--upstream',a.upstream.resolve(),'--weights',a.weights.resolve(),'--out',g,'--resolution','256']);raw=g/'candidate.glb';done.append('geometry')
+            require(sha(raw)==RAW,'geometry identity changed')
             import trimesh,numpy as np
             trimesh.util.allclose=lambda a,b,atol=1e-8:float(np.ptp(a-b))<atol
             m=trimesh.load(raw,force='mesh',process=False);ply=g/'face_triposr_256.ply'
