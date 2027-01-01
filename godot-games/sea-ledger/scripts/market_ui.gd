@@ -2326,7 +2326,10 @@ func _tile(gid: String, tag: String) -> Control:
 		top.add_child(_label("×%d" % have, 14, INK))
 	var icon := TextureRect.new()
 	icon.texture = GoodIcon.texture3d(gid, port_id, (GameState.port(port_id).get("produces", []) as Array).has(gid))
-	icon.custom_minimum_size = Vector2(0, 42 if _narrow() else 68)
+	# Desktop page fitting can reduce a card below its nominal 150 px.
+	# Let the art use the remaining height after tag, name and price, not push them out.
+	icon.custom_minimum_size = Vector2(0, 42 if _narrow() else 0)
+	if not _narrow(): icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
