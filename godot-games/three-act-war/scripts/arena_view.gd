@@ -10,6 +10,13 @@ var marker_count := 0
 var floor_texture: Texture2D
 var medallion_texture: Texture2D
 var static_instances := 0
+var camera: Camera3D
+var focus_enabled := false
+var camera_center := Vector3(0,0.9,0)
+var target_center := Vector3(0,0.9,0)
+const VIEW_OFFSET := Vector3(0,18,24)
+const UNIT_HEIGHT := 2.4 # reserve space for future approved 3D models.
+
 
 func _material(color:Color,texture:Texture2D=null,uv:Vector3=Vector3.ONE)->StandardMaterial3D:
 	var m:=StandardMaterial3D.new()
@@ -66,11 +73,11 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 func _ready()->void:
 	floor_texture=load(ROOT+"stone.webp") as Texture2D
 	medallion_texture=load(ROOT+"medallion.webp") as Texture2D
-	var floor_mat:=_material(Color.WHITE,floor_texture,Vector3(6,4,1))
+	var floor_mat:=_material(Color("#c6c3b9"),floor_texture,Vector3(6,4,1))
 	var stone:=_material(Color("#948b7d"),floor_texture)
 	var trim:=_material(Color("#c3aa83"),floor_texture)
 	_plane(Vector2(34,20),Vector3(0,0,0),floor_mat)
-	_plane(Vector2(11,11),Vector3(0,0.012,0),_material(Color.WHITE,medallion_texture))
+	_plane(Vector2(11,11),Vector3(0,0.012,0),_material(Color("#c5beaa"),medallion_texture))
 	# Surrounding stepped platform and low stone parapet: all gameplay positions remain inside the open court.
 	var bases:Array[Vector3]=[]
 	var crowns:Array[Vector3]=[]
@@ -85,13 +92,27 @@ func _ready()->void:
 		for x in [-17.0,17.0]:
 			bases.append(Vector3(x,0.4,z));crowns.append(Vector3(x,0.87,z))
 	for x in [-15.0,-9.0,-3.0,3.0,9.0,15.0]:
-		for z in [-10.0,10.0]:
+		for z in [-10.0]: # tall structures only behind units, never across the near sightline.
 			towers.append(Vector3(x,1.25,z));plinths.append(Vector3(x,0.16,z));caps.append(Vector3(x,2.55,z))
 	_boxes(Vector3(1.94,0.8,0.8),bases,stone)
 	_boxes(Vector3(2.0,0.14,1.0),crowns,trim)
 	_boxes(Vector3(0.82,2.45,0.86),towers,stone)
 	_boxes(Vector3(1.28,0.24,1.3),plinths,trim)
 	_boxes(Vector3(1.2,0.22,1.2),caps,trim)
+	# Raised rear gallery accents and quiet deployment inlays, outside the simulated lanes.
+	var rear_piers:Array[Vector3]=[]
+	var rear_architraves:Array[Vector3]=[]
+	for x in [-12.0,-6.0,0.0,6.0,12.0]:
+		rear_piers.append(Vector3(x,1.8,-12.0))
+		rear_architraves.append(Vector3(x,3.7,-12.0))
+	_boxes(Vector3(1.1,3.6,1.25),rear_piers,stone)
+	_boxes(Vector3(5.9,0.38,1.1),rear_architraves,trim)
+	for side in range(2):
+		var x:float = -13.5 if side==0 else 13.5
+		var edge:=_material(Color("#344d70") if side==0 else Color("#355b58"))
+		_plane(Vector2(0.22,12),Vector3(x,0.016,0),edge)
+		_plane(Vector2(2.4,0.16),Vector3(x,0.017,-6.0),edge)
+		_plane(Vector2(2.4,0.16),Vector3(x,0.017,6.0),edge)
 	var steps:Array[Vector3]=[Vector3(-18.0,-0.16,0),Vector3(18.0,-0.16,0)]
 	_boxes(Vector3(2.0,0.30,7.0),steps,stone)
 	var env:=WorldEnvironment.new()
@@ -113,14 +134,64 @@ func _ready()->void:
 	fill.light_color=Color("#83bec4")
 	fill.light_energy=0.48
 	add_child(fill)
-	var cam:=Camera3D.new()
-	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
-	cam.size=24.0
-	cam.position=Vector3(0,20,20)
-	add_child(cam)
-	cam.look_at(Vector3(0,0,0),Vector3.UP)
-	cam.current=true
+	camera=Camera3D.new()
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.keep_aspect=Camera3D.KEEP_HEIGHT
+	camera.size=16.0
+	add_child(camera)
+	camera.current=true
+	_frame_camera(0.0)
 	for side in range(2): markers.append(_disc_batch(side))
+
+func set_focus(enabled:bool)->void:
+	focus_enabled=enabled
+	_frame_camera(0.0)
+
+func _process(delta:float)->void:
+	_frame_camera(delta)
+
+func _frame_camera(delta:float)->void:
+	if camera==null:return
+	var viewport_size:Vector2=get_viewport().get_visible_rect().size
+	var aspect:=maxf(0.5,viewport_size.x/maxf(1.0,viewport_size.y))
+	target_center=Vector3(0,0.9,0)
+	if focus_enabled and not last_positions.is_empty():
+		var lo:=Vector3(INF,0,INF)
+		var hi:=Vector3(-INF,0,-INF)
+		for p:Vector3 in last_positions.values():
+			lo.x=minf(lo.x,p.x);lo.z=minf(lo.z,p.z)
+			hi.x=maxf(hi.x,p.x);hi.z=maxf(hi.z,p.z)
+		target_center=Vector3((lo.x+hi.x)*0.5,0.9,(lo.z+hi.z)*0.5)
+	var blend:=1.0-exp(-delta*8.0)
+	camera_center=camera_center.lerp(target_center,blend)
+	if not focus_enabled:camera_center=target_center
+	camera.position=camera_center+VIEW_OFFSET
+	camera.look_at(camera_center,Vector3.UP)
+	# Full view includes the court. Focus view reserves all live units' entire model bounds,
+	# expanding immediately rather than cutting off units, then easing in.
+	var required:=maxf(14.0,35.0/aspect)
+	if focus_enabled and not last_positions.is_empty():
+		var horizontal:=0.0
+		var vertical:=0.0
+		var right:=camera.global_basis.x
+		var up:=camera.global_basis.y
+		for p:Vector3 in last_positions.values():
+			for h in [0.0,UNIT_HEIGHT]:
+				var d:=p+Vector3(0,h,0)-camera_center
+				horizontal=maxf(horizontal,absf(d.dot(right))+1.1)
+				vertical=maxf(vertical,absf(d.dot(up))+1.1)
+		required=maxf(7.8,maxf(2.0*horizontal/aspect,2.0*vertical))
+	if required>camera.size:camera.size=required
+	else:camera.size=lerpf(camera.size,required,blend)
+
+func check_camera_bounds()->bool:
+	if camera==null:return false
+	var size_:Vector2=get_viewport().get_visible_rect().size
+	var rect:=Rect2(Vector2.ZERO,size_)
+	for p:Vector3 in last_positions.values():
+		for h in [0.0,UNIT_HEIGHT]:
+			if not rect.has_point(camera.unproject_position(p+Vector3(0,h,0))):return false
+	return true
 
 func sync_units(units:Array)->void:
 	if markers.size()!=2:return
@@ -136,6 +207,7 @@ func sync_units(units:Array)->void:
 		counts[side]+=1
 	for side in range(2): markers[side].multimesh.visible_instance_count=counts[side]
 	marker_count=counts[0]+counts[1]
+	_frame_camera(0.0)
 
 func check_units(units:Array)->bool:
 	if marker_count!=units.size() or last_positions.size()!=units.size():return false

@@ -52,6 +52,8 @@ var deck_status: Label
 var battle_back: Button
 var arena: Node3D
 var arena_container: SubViewportContainer
+var camera_button: Button
+var camera_focus := false
 var active_cards: Array[Button]=[]
 var active_act_label: Label
 var last_act := -1
@@ -247,6 +249,7 @@ func _build_battle() -> void:
 	undead_score=_label(header,"언데드 0 | 0명",17,SIDE_COLOR[1])
 	undead_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	camera_button=_button(header,"전장 전체",_toggle_camera)
 	battle_back=_button(header,"덱 편성",_reset_battle)
 	progress=ProgressBar.new()
 	progress.max_value=90
@@ -275,7 +278,7 @@ func _build_battle() -> void:
 	arena_container=SubViewportContainer.new()
 	arena_container.stretch=true
 	arena_container.stretch_shrink=1
-	arena_container.custom_minimum_size=Vector2(640,235)
+	arena_container.custom_minimum_size=Vector2(640,280)
 	viewport_panel.add_child(arena_container)
 	var viewport:=SubViewport.new()
 	viewport.own_world_3d=true
@@ -283,21 +286,21 @@ func _build_battle() -> void:
 	arena_container.add_child(viewport)
 	arena=ArenaView.new()
 	viewport.add_child(arena)
-	var info:=PanelContainer.new()
-	info.custom_minimum_size.x=265
-	info.add_theme_stylebox_override("panel",_panel(PANEL))
-	center.add_child(info)
-	var box:=VBoxContainer.new()
-	box.add_theme_constant_override("separation",4)
-	info.add_child(box)
-	result_label=_label(box,"전투 준비",15,GOLD)
-	result_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	_label(box,"3D 전장 · 전술 위치 표시",13,Color("#b7c7d9"))
-	_label(box,"원형 = 실제 계산 병력 위치\n캐릭터 3D 미등록/미연결",12,Color("#a8b5c6"))
-	_label(box,"최근 기록",14,GOLD)
-	log_text=_label(box,"아직 기록 없음",13)
-	log_text.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	log_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	# Keep the entire horizontal width for character visibility; compact status below the arena.
+	var status_row:=HBoxContainer.new()
+	status_row.add_theme_constant_override("separation",8)
+	root.add_child(status_row)
+	result_label=_label(status_row,"전투 준비",15,GOLD)
+	_label(status_row,"· 3D 전장 / 위치 표시(모델 미연결)",12,Color("#a8b5c6"))
+	var spacer:=Control.new()
+	spacer.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	status_row.add_child(spacer)
+	log_text=_label(status_row,"아직 기록 없음",13)
+	log_text.custom_minimum_size.x=390
+	log_text.clip_text=true
+	log_text.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	log_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+
 	var footer:=HBoxContainer.new()
 	footer.add_theme_constant_override("separation",6)
 	root.add_child(footer)
@@ -652,12 +655,18 @@ func _update_battle() -> void:
 		if action == "": continue
 		recent.append("%02d초  %s %s" % [int(e.tick*Battle.STEP),Cards.CARDS[e.card][1],action])
 		while recent.size() > 3: recent.pop_front()
-	log_text.text = "\n".join(recent)
+	log_text.text = "  ·  ".join(recent.slice(-2))
+	log_text.tooltip_text = "\n".join(recent)
 	if battle.finished and running:
 		running = false
 		pause_button.disabled = true
 		result_label.text = "%s 승리" % battle.result().winner if battle.result().winner != "무승부" else "무승부"
 		_refresh_deck()
+
+func _toggle_camera() -> void:
+	camera_focus=not camera_focus
+	arena.set_focus(camera_focus)
+	camera_button.text="교전 확대" if camera_focus else "전장 전체"
 
 func _toggle_pause() -> void:
 	if not running: return
@@ -673,6 +682,7 @@ func _reset_battle() -> void:
 	battle_page.hide();deck_page.show()
 	battle = Battle.new()
 	arena.sync_units([])
+	if camera_focus:_toggle_camera()
 	last_act=-1
 	clock.text = "대기 · 90초"
 	progress.value = 0
@@ -745,14 +755,25 @@ func _smoke() -> void:
 	await get_tree().process_frame
 	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
 	for tile in active_cards: valid=valid and viewport_rect.encloses(tile.get_global_rect())
+	valid=valid and arena_container.size.x>=1200 and viewport_rect.encloses(camera_button.get_global_rect())
+	_toggle_camera()
+	valid=valid and camera_focus and arena.focus_enabled
 	_toggle_pause()
 	valid = valid and paused
 	_toggle_pause()
-	speed = 4
-	for i in range(30):
+	speed = 1
+	var camera_checks:=0
+	var focus_min:=INF
+	for i in range(360):
 		if not running: break
-		_process(1.0)
-		valid=valid and arena.check_units(battle.units) and viewport_rect.encloses(log_text.get_global_rect())
+		_process(0.25)
+		arena._frame_camera(0.25)
+		valid=valid and arena.check_units(battle.units) and arena.check_camera_bounds() and viewport_rect.encloses(log_text.get_global_rect())
+		camera_checks+=1
+		if camera_focus:focus_min=minf(focus_min,arena.camera.size)
+		if i==120 or i==180:_toggle_camera()
+	valid=valid and camera_checks==360 and focus_min<12.0
+	print("CAMERA_FRAME_CHECKS=",camera_checks," FOCUS_MIN=",focus_min," ARENA_WIDTH=",arena_container.size.x," PASS=",valid)
 	valid = valid and battle.finished
 	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running
 	var model_report := Models.deck_report(decks)
@@ -762,6 +783,6 @@ func _smoke() -> void:
 	await get_tree().process_frame
 	valid = valid and deck_page.visible and not battle_page.visible
 	valid=valid and arena.marker_count==0
-	print("ARENA_STATIC_INSTANCES=",arena.static_instances," MARKERS_CLEARED=",arena.marker_count==0)
+	print("ARENA_STATIC_INSTANCES=",arena.static_instances," MARKERS_CLEARED=",arena.marker_count==0," CAMERA_RESET=",not camera_focus," WIDTH=",arena_container.size.x)
 	print("RETURN_TO_DECK=", valid)
 	get_tree().quit(0 if valid else 1)
