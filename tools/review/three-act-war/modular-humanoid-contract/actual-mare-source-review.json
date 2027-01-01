@@ -1,0 +1,239 @@
+{
+  "decorative_shield": {
+    "existing_skirt_intersection": "same original brown shield and cosmetic; geometry unchanged; visual fit HOLD",
+    "native_material_override": {
+      "decorative_material_override": [
+        {
+          "decorative_albedo_restored": true,
+          "mesh": "wood",
+          "mesh_identity_exact": true,
+          "size": [
+            1024,
+            1024
+          ],
+          "source_worn_override_reproduced": true,
+          "transform_exact": true
+        },
+        {
+          "decorative_albedo_restored": true,
+          "mesh": "iron",
+          "mesh_identity_exact": true,
+          "size": [
+            1024,
+            1024
+          ],
+          "source_worn_override_reproduced": true,
+          "transform_exact": true
+        }
+      ],
+      "game_activation": false,
+      "mount_exact": true,
+      "native_raster": false,
+      "source132": true,
+      "source69": true,
+      "source_wood_blob": "fcc2f9a854fc6a697a7a4b1d4a2b2c8936c0c184",
+      "source_worn_shader_blob": "c407cddfc35524058676c014c97c206e0ad5d908",
+      "status": "HOLD_REVIEW_MATERIAL_OVERRIDE_NATIVE_PASS",
+      "wrong_hash_rejected": true
+    },
+    "original_nodes_accessors_buffer_views_bin_prefix_exact": true,
+    "original_position_normal_indices_exact": true,
+    "source_uv0_retained_uv1": true,
+    "triangles": 1968
+  },
+  "direction": "\uc774\uc0c1\ud574 \ubc14\ub2e4\uc7a5\ubd80\ub85c\ud574\uadf8\ub0e5 \u2014 use original Sea Ledger body/rig/motion, navy-gold wardrobe and decorative shield for current shield soldier; earlier hybrid152 historical HOLD; no next character until sufficient naturalness. This review is authorized source reuse, not a live copy/activation.",
+  "game_registration": false,
+  "native_body_layer": {
+    "clips": [
+      {
+        "clip": "walk_shield",
+        "failures": 0,
+        "max_overlay_rad": 0.0139994025230408,
+        "max_pose_step_rad": 0.20560510456562,
+        "native_source_speed_mps": 1.482,
+        "raw_contact_weight": 464.296583754923,
+        "raw_floor_min_m": -0.01937663555145,
+        "raw_support_slip_mps": 0.0542431834983891,
+        "runtime_contact_weight": 464.29649030047,
+        "runtime_floor_min_m": -0.01937663555145,
+        "runtime_support_slip_mps": 0.0542434171898043,
+        "sample_count": 65,
+        "source_controller_planted_frames": 0,
+        "state": "walk",
+        "travel_m": 1.60550332069397
+      },
+      {
+        "clip": "run_shield",
+        "failures": 0,
+        "max_overlay_rad": 0.0178876016288996,
+        "max_pose_step_rad": 0.279452234506607,
+        "native_source_speed_mps": 3.174,
+        "raw_contact_weight": 746.13826552253,
+        "raw_floor_min_m": -0.023636944592,
+        "raw_support_slip_mps": 0.10562616324442,
+        "runtime_contact_weight": 746.138267531257,
+        "runtime_floor_min_m": -0.02363695949316,
+        "runtime_support_slip_mps": 0.105625986245386,
+        "sample_count": 45,
+        "source_controller_planted_frames": 0,
+        "state": "run",
+        "travel_m": 2.38049268722534
+      },
+      {
+        "clip": "shield_guard",
+        "failures": 0,
+        "max_overlay_rad": 0.0151604721322656,
+        "max_pose_step_rad": 0.0065509919077158,
+        "native_source_speed_mps": 0,
+        "raw_contact_weight": 27953.9090711386,
+        "raw_floor_min_m": -0.01158605515957,
+        "raw_support_slip_mps": 0.00210565509571756,
+        "runtime_contact_weight": 27953.9090711386,
+        "runtime_floor_min_m": -0.01158605515957,
+        "runtime_support_slip_mps": 0.00210565509571756,
+        "sample_count": 121,
+        "source_controller_planted_frames": 0,
+        "state": "guard",
+        "travel_m": 0
+      },
+      {
+        "clip": "shield_2",
+        "failures": 0,
+        "max_overlay_rad": 0.0526272989809513,
+        "max_pose_step_rad": 0.325239032506943,
+        "native_source_speed_mps": 0,
+        "raw_contact_weight": 15411.6568942691,
+        "raw_floor_min_m": -0.04976614937186,
+        "raw_support_slip_mps": 0.838904856855986,
+        "runtime_contact_weight": 15411.6548373942,
+        "runtime_floor_min_m": -0.04976614937186,
+        "runtime_support_slip_mps": 0.85339140224435,
+        "sample_count": 90,
+        "source_controller_planted_frames": 0,
+        "state": "shield_2",
+        "travel_m": 0.295999974012375
+      }
+    ],
+    "dummy_mesh_cleanup_error": true,
+    "gait_git_blob": "d3df4ff3ddba03fb2e268967e7ef4ab1e24c5336",
+    "sample_count": 321,
+    "samples_by_clip": [
+      [
+        "walk_shield",
+        65
+      ],
+      [
+        "run_shield",
+        45
+      ],
+      [
+        "shield_guard",
+        121
+      ],
+      [
+        "shield_2",
+        90
+      ]
+    ],
+    "source_sha256": "03061541f67c9481e051a099a5c11f36ba390a2860311aa4b8e5e72b9ea95e5b"
+  },
+  "next_character_ready": false,
+  "original_body_structure": {
+    "clips": 132,
+    "joints": 69,
+    "mesh_records": 152,
+    "nodes": 222,
+    "visible_wardrobe_modules": [
+      "doublet",
+      "hose",
+      "boots_tall",
+      "body",
+      "eyes",
+      "lashes",
+      "brow",
+      "hair_short02",
+      "boot_strap",
+      "boot_buckle",
+      "jerkin",
+      "jerkin_trim",
+      "jerkin_skirt",
+      "buttons",
+      "belt",
+      "buckle",
+      "pouch"
+    ]
+  },
+  "production_activation": false,
+  "retained_video_sha256": "10f14ee191b90130568b9fa21463f520f510fbdc10551c87e131a7a7eb6cf8ac",
+  "sources": {
+    "body": {
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+      "path": "godot-games/sea-ledger/assets/people/human_m.glb",
+      "provenance": "Existing authorized Sea Ledger original CC0 body lineage; CMU approved/UAL CC0 motion rights retained separately, not blanket license reauthentication.",
+      "sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661"
+    },
+    "mace": {
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "7f5300500ad29dc894c95ae1ac2c429952b54209",
+      "path": "godot-games/sea-ledger/assets/people/arm_mace.glb",
+      "provenance": "Existing authorized source prop; original mesh and mount retained.",
+      "sha256": "b455faff8cfe913c1c57c6204a71d92e1bff1a395a832b1a41ca433f11c0c539"
+    },
+    "shield": {
+      "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+      "git_blob": "0f7852740dffa059fbeb501cc4a050b4ddb58400",
+      "path": "godot-games/sea-ledger/assets/people/arm_shield.glb",
+      "provenance": "Existing authorized source prop; original mesh and mount retained.",
+      "sha256": "4fda62a9cac44cf61d0ad79b5e48143fd432c9f819b525d6e9ba1976b69b7534"
+    }
+  },
+  "status": "REVIEW_ONLY_HOLD",
+  "universal_maker_verified": false,
+  "unresolved": [
+    "Exact source-native review fixture is not full game/runtime integration; prior hybrid152 historical HOLD preserved.",
+    "Original BodyLayer sampled four source motions only; 132 original clips exist but not all tested. Source walk/run/attack floor penetration and support slip persist; source planted frames zero.",
+    "Navy-gold uses source voyager geometry and tint, not new soldier armor; static guard Blender CPU approximates source shader, no native raster. Existing garment skirt intersection persists with original and decorative shield; guard/attack contact and final naturalness HOLD.",
+    "Decorative native UV and headless material override verified separately, not full game shader/raster approval.",
+    "Four motion capture video is retained known Library media; no new render. Source license metadata separately retained, not independently reauthenticated.",
+    "Current shield only; no next character/universal maker until adequate actual visual and representative motion quality."
+  ],
+  "visual_approval": false,
+  "wardrobe": {
+    "module_set": "CLOTH.voyager native original fallback modules; not original CLOTH.soldier or new armor geometry",
+    "mounts": {
+      "mace": "hand_r",
+      "shield": "lowerarm_l"
+    },
+    "native_material_override_bound": 5,
+    "source_pose_and_props_equal": true,
+    "source_shader_raster_proven": false,
+    "tints": {
+      "doublet": [
+        0.095,
+        0.18,
+        0.32
+      ],
+      "hose": [
+        0.13,
+        0.14,
+        0.17
+      ],
+      "jerkin": [
+        0.1,
+        0.155,
+        0.235
+      ],
+      "jerkin_skirt": [
+        0.1,
+        0.155,
+        0.235
+      ],
+      "jerkin_trim": [
+        0.58,
+        0.36,
+        0.13
+      ]
+    }
+  }
+}

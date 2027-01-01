@@ -1,0 +1,146 @@
+{
+  "material_class_estimates": {
+    "0": {
+      "class": "steel",
+      "roughness_estimate": 0.49,
+      "metalness_estimate": 0.82,
+      "pigment_relief_estimate_strength": 0.22,
+      "occupied_texels": 8190,
+      "source_supported_occupied_texels": 8190
+    },
+    "1": {
+      "class": "cloth",
+      "roughness_estimate": 0.91,
+      "metalness_estimate": 0,
+      "pigment_relief_estimate_strength": 0.3,
+      "occupied_texels": 45401,
+      "source_supported_occupied_texels": 45401
+    },
+    "2": {
+      "class": "gilded_metal",
+      "roughness_estimate": 0.42,
+      "metalness_estimate": 0.85,
+      "pigment_relief_estimate_strength": 0.12,
+      "occupied_texels": 35461,
+      "source_supported_occupied_texels": 35461
+    }
+  },
+  "normal_source": "estimated tangent-space low-amplitude relief from source-supported pigment high-pass only; not measured",
+  "roughness_metalness_source": "declared material class estimates; not physically measured from source image",
+  "same_chart_gradients_only": true,
+  "unsupported_normal_flat": true,
+  "normal_sha256": "013d962707704c25667e23d0ad7085af7baeec257cfb78663dbd55a533baf49f",
+  "metallic_roughness_sha256": "bdf34d8f5770e28d2021d1697c6259244f7b8295d07642cc285395e94a5c51ef",
+  "baseColor_unchanged_sha256": "f3dffa877882c9a5d655d21c5733d2796637e99d551b8d9ba02e57fe69cac172",
+  "occupied_texels": 412824,
+  "source_supported_texels": 89052,
+  "normal_nonflat_visible_texels": 77494,
+  "scope": "actual V10 armor/cloth only; material estimates class-labelled from traced visible source pixel pigment; no fake microdetail or approval",
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "source_bundle_sha256": "1e8b5c3efbfeeba087b8f329fa7215c40e9f57127ed6d8dcaaa03e07362f0b55",
+  "base_glb_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "output_glb_sha256": "d13b797ce8fa9b52c1450061eea60fa4a1f84333c8b1eb5f0bd652ca9ee6271c",
+  "base_glb_bytes": 2568532,
+  "output_glb_bytes": 2735300,
+  "original_bin_prefix_exact": true,
+  "exact_all_mesh_geometry_uv_skin_animation_accessors": true,
+  "original_albedo_bytes_exact": true,
+  "non_target_material_binding_exact": true,
+  "target_mesh_ids": [
+    2,
+    3,
+    8,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "target_mesh_names": [
+    "Bracer L",
+    "Bracer R",
+    "Chest armored tunic outer breastplate",
+    "Front fitted hip plate L0",
+    "Front fitted hip plate L1",
+    "Front fitted hip plate R0",
+    "Front fitted hip plate R1",
+    "Knee and layered greave L",
+    "Knee and layered greave R",
+    "Layered shoulder L",
+    "Layered shoulder R",
+    "Rear fitted hip plate L0",
+    "Rear fitted hip plate L1",
+    "Rear fitted hip plate R0",
+    "Rear fitted hip plate R1",
+    "Sleeved upper arm L",
+    "Sleeved upper arm R",
+    "Trousers L",
+    "Trousers R",
+    "Waist and tabard"
+  ],
+  "actual_uv_coverage_texels": 412824,
+  "unknown_all_flat_normal": true,
+  "wrap_matching_source_projection": {
+    "L": {
+      "matching_texels": 65536,
+      "total_texels": 65536
+    },
+    "R": {
+      "matching_texels": 65536,
+      "total_texels": 65536
+    }
+  },
+  "texture_map_dimensions": [
+    1536,
+    1792
+  ],
+  "scope_material_role_counts": {
+    "0": 8190,
+    "1": 45401,
+    "2": 35461
+  },
+  "game_registration": false,
+  "visual_approval": false,
+  "previous_hard_boundary_glb_sha256": "5375e4cd3aa9f924b37edbdcf667235588781eb4f01c67846b3cd485222be00e",
+  "taper_support": "inward 1\u20136 pixel smoothstep within same chart and role, never crosses unknown",
+  "strength_fraction": 0.65,
+  "relief_after_taper_nonflat_texels": 58856,
+  "normal_outside_support_flat": true,
+  "render_evidence": {
+    "full": {
+      "before_sha256": "afe70f5c03aaac2b8062a17a009ab0c40b979d7e0dcb7d6808d21a6f2b40fee0",
+      "after_sha256": "95a79507adec07d56e6bf9f8b36ad6f36b5eea5ad47726833b7d8ac2c46c6536",
+      "comparison_sha256": "5d000f9649277c2e50098db09599872560b3b683612cc01fb201203d1d33e05f",
+      "mean_absolute_RGB_8bit": 0.26866386735572784,
+      "p95_RGB_8bit": 1.0
+    },
+    "chest": {
+      "before_sha256": "5cf37850f4c3cde029f672708b9b7e453e65268bf4f6acc1874ae60a8cc53d53",
+      "after_sha256": "0f62da94059d18a5c92f4db8a50045922117eb3add9b04a3cb8377459ccd435f",
+      "comparison_sha256": "e95ff1701e63d8a40b18460ca9b69c5fd9acd40b5a04044fad09370bda6a5349",
+      "mean_absolute_RGB_8bit": 1.0469238683127573,
+      "p95_RGB_8bit": 6.0
+    }
+  },
+  "native_godot4_3": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nNATIVE_ACTUAL meshes=31 joints=17 clips=[\"attack\", \"death\", \"hit\", \"idle\", \"walk\"] PBR surfaces=20 Original surfaces=11\n",
+  "processor_script_shas": {
+    "process.py": "d93817fa5b85bf5b3a53e3b165c530692713e19a3bc888af916ef5a3ff612419",
+    "feather.py": "231de0c1c10f6debceebc67ddd4943fcc4d4d6873b0e4e6cf1088d2f0734e977",
+    "render.py": "7061e993aa7c237877d01c4ef6e62428714b6415c48a3f490a7908fe72c90978",
+    "render_feather.py": "3bc8a7652fc29e357223040dad89cd994ad5d63d53283437aad096846f455629"
+  },
+  "input_source_glb_provenance": "exact V10 reference cbc9b5... from repository-approved review source, not new art or production approved.",
+  "visual_review": "Restrained material separation, small improvement only. Source mask incomplete and original geometry/face/hand defects unchanged. Initial abrupt gold/silver highlight patches corrected by one inward taper. Visual HOLD."
+}

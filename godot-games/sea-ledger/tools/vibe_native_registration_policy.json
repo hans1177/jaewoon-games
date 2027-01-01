@@ -1,0 +1,58 @@
+{
+  "schema": "sea-ledger-native-registration-policy-v1",
+  "routes": {
+    "dolphin": "zoo_dolphin",
+    "orca": "zoo_orca",
+    "stingray": "zoo_stingray",
+    "oyster": "zoo_oyster"
+  },
+  "calibrated_profiles": {
+    "dolphin": {
+      "status": "CALIBRATED",
+      "profile_id": "dolphin-v5-creative-viewer-exact-20261229",
+      "source_mode": "linked_creative_four_view",
+      "benchmark_path": "tools/registration_evidence/dolphin_v5_creative_calibration.json",
+      "benchmark_sha256": "365bae60d8f07f27e5b3e442dda2d81592db89635c3ace98686e03a9a191c2fd",
+      "source_verifier_path": "tools/fish/dolphin_source_semantics.py",
+      "source_verifier_sha256": "4ddfb17da3816bc481d3c40c4efb29a814144738e997a0fb10d53697e629e9dc",
+      "source_semantic_evidence_path": "tools/fish/evidence/dolphin_source_semantic_receipt.json",
+      "source_semantic_evidence_sha256": "70cfa88868730fe1c64ec3401d6f2880034d03f0b935d22b114f5ab38a038c4f",
+      "required_views": [
+        "side",
+        "front",
+        "dorsal",
+        "ventral"
+      ],
+      "min_iou": {
+        "side": 0.861931,
+        "front": 0.785052,
+        "dorsal": 0.916899,
+        "ventral": 0.85
+      },
+      "max_aspect_difference": {
+        "side": 0.039638,
+        "front": 0.098713,
+        "dorsal": 0.20503,
+        "ventral": 0.2
+      },
+      "max_triangles": 10416,
+      "min_joints": 13,
+      "required_clips": [
+        "Idle",
+        "Idle_Look",
+        "Swim_Slow",
+        "Swim_Fast",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R",
+        "Feed",
+        "Alert",
+        "Flee_Start",
+        "Surface",
+        "Dive"
+      ]
+    }
+  },
+  "note": "One exact V5 dolphin creative knowledge-viewer profile calibrated from independent actual Godot 4.3 frame review and exact linked creative source evidence; candidate-specific benchmark, actual motion transfer and runtime load still mandatory. No scan/printability claim, gameplay spawn, other species or future candidate automatically approved."
+}

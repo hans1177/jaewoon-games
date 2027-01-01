@@ -1,0 +1,242 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "98104a417e103ca4ef685379327e540ef49a1b63",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "arch_cathedral",
+      "source_git_blob": "03b834caf2cba88e0637bc43e056c7a9d28453a9",
+      "source_path": "tools/cardart/references/arch_cathedral_reference.png",
+      "source_sha256": "c3581dd3fdc9ddac745671e1193f528615b19c5da40aa9fd882968244446523f",
+      "source_bytes": 3380238,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "928e0146414059f1792ab70e4a67949691790178921621d6a8778cd28391fc83",
+      "output_bytes": 56824,
+      "output_path": "assets/cards/arch_cathedral.webp",
+      "output_git_blob": "ff00523a0e44f2d1a1d14054ee29a27390869840",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_rouen_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_gothic_arch",
+      "source_git_blob": "47a06db6eafee21918fb14991bc6e7c5d82a2eb0",
+      "source_path": "tools/cardart/references/arch_gothic_arch_reference.png",
+      "source_sha256": "5c95423b04133cd0ace3d15b77f29eda3e58f7fe02d05c23e9f81b5f0e0de6df",
+      "source_bytes": 3130758,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "dd7284cd15a8532e4d11b16171a79221646e32441c02164bb64cd05d564cddcb",
+      "output_bytes": 52134,
+      "output_path": "assets/cards/arch_gothic_arch.webp",
+      "output_git_blob": "1b80985aa34210b73778b8bc375b9204be50249f",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_antwerp_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_dutch_gable",
+      "source_git_blob": "474125fe37273148398ec5c14123f6dc37605e4d",
+      "source_path": "tools/cardart/references/arch_dutch_gable_reference.png",
+      "source_sha256": "b4ef72fd11d791fcc9fcdacf88b3b1da3548a7be80adc0698c8088d3bef490e0",
+      "source_bytes": 3358227,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "79547c847aa1cc3528559a274440d3eef41968c3c1b9531b1b154116cdc2cdf9",
+      "output_bytes": 58858,
+      "output_path": "assets/cards/arch_dutch_gable.webp",
+      "output_git_blob": "0ac7b9a44290a7087c9e35cae2fe3e57fa45495f",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_amsterdam_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_windmill",
+      "source_git_blob": "83baa010e3263da1af87eca7941b9177b004c968",
+      "source_path": "tools/cardart/references/arch_windmill_reference.png",
+      "source_sha256": "62ab9fb5c8a6eaadb38e41e7f81325b4461c6fe7e80598b8ae752b7ce1fa1261",
+      "source_bytes": 3226466,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "19f19f53f5da5975f9f44326f44c1fb3970a25091d17c96708431f638f3353d7",
+      "output_bytes": 47988,
+      "output_path": "assets/cards/arch_windmill.webp",
+      "output_git_blob": "98cf4a755529cacacab27b001451f6358e538fa7",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_amsterdam_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_canal_house",
+      "source_git_blob": "f77a1d004f2233a51cf4e87c24aba668c7dce9e5",
+      "source_path": "tools/cardart/references/arch_canal_house_reference.png",
+      "source_sha256": "ba6d5b6104597309e3a62590b9acfd79511d945292b9c8c84df8b6b0a0898737",
+      "source_bytes": 3394013,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "5376f56f7ef22a3bd670663b6811af36b2f3b08b15eab4b3fce1ce852a84477e",
+      "output_bytes": 55038,
+      "output_path": "assets/cards/arch_canal_house.webp",
+      "output_git_blob": "15835cb9ddf65a5f21ec836c13ddfb8e83451e2f",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_amsterdam_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_town_hall",
+      "source_git_blob": "9f5d2ead35176593dd58b25ca3c95a52352dbf75",
+      "source_path": "tools/cardart/references/arch_town_hall_reference.png",
+      "source_sha256": "b9545a7af7ea8234a7702898852bf7fee43ffa8837bd5827e4dc54e04e226535",
+      "source_bytes": 3273467,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "b252c150a7da7b3105c3344c0ce59a258ac23ff10612a46dad229cc1789c2d0e",
+      "output_bytes": 57100,
+      "output_path": "assets/cards/arch_town_hall.webp",
+      "output_git_blob": "5816c462b023f018cd277ea2fd42bdc94e511463",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_gdansk_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "arch_stone_bridge",
+      "source_git_blob": "bbad62169af4560e1465af29db939e72b2f6641b",
+      "source_path": "tools/cardart/references/arch_stone_bridge_reference.png",
+      "source_sha256": "be12027ed3da45a57c3b401cb860520ff5184529ba8ee46a325955cfd68c61e1",
+      "source_bytes": 3440851,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "17c29acbb4d9a75fc406ef1991724ce2b1e52bffe7a7466539d6daf69da5b855",
+      "output_bytes": 62158,
+      "output_path": "assets/cards/arch_stone_bridge.webp",
+      "output_git_blob": "38842bbfbd09b572a7b65242c1a340225b9e090d",
+      "field": "Architecture",
+      "canonical_sites": [
+        "auto_architecture_hamburg_low"
+      ],
+      "subject": "Creative period-inspired architecture, not measured reconstruction or exact site assertion.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_oil_painting",
+      "source_git_blob": "6a7d35aef8f98caf087d2d4fce5f92214114f5bd",
+      "source_path": "tools/cardart/references/art_oil_painting_reference.png",
+      "source_sha256": "3d558f41b365375f8426a1e6a6dd9896d1bf8cfb54cce27bd8174a7177523d4e",
+      "source_bytes": 2994552,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "4f6c254cf649722c93661a378950025fd21c80b6b2ca885c29dad42af113e642",
+      "output_bytes": 43624,
+      "output_path": "assets/cards/art_oil_painting.webp",
+      "output_git_blob": "591614ed6977839842e59017856f9680de4436aa",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_antwerp_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_engraving",
+      "source_git_blob": "d6a35be19784bf65d61b958833810ae3f0ed8a2c",
+      "source_path": "tools/cardart/references/art_engraving_reference.png",
+      "source_sha256": "745f8f11b8a2ea9790687ffd58ef479a80ae69ed0e40fe6d7ccfcd1afa36c5ea",
+      "source_bytes": 3090216,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "4cdbada5763215a19b722c3a64b42d57ec6ea3d4f3f5e10a7d6166b3167104f5",
+      "output_bytes": 43966,
+      "output_path": "assets/cards/art_engraving.webp",
+      "output_git_blob": "131cf5b3b3b40b5de8369e44bba4845819ea3481",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_antwerp_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "art_tapestry",
+      "source_git_blob": "097fe545a7753d201579666d99764f0575890e80",
+      "source_path": "tools/cardart/references/art_tapestry_reference.png",
+      "source_sha256": "08e4366086f6b9a5123682fb5853ab73e32008c8d01a6317751f0baded01c26d",
+      "source_bytes": 3331504,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9500b6118b870862049e414dbd929fe80db0cb0c40561ba7c2642f14b4513b9c",
+      "output_bytes": 55226,
+      "output_path": "assets/cards/art_tapestry.webp",
+      "output_git_blob": "0f50cf2d05a5bff8d0be22e10b3327f94850fc5f",
+      "field": "Art",
+      "canonical_sites": [
+        "auto_art_antwerp_low"
+      ],
+      "subject": "Original creative historical art-practice illustration; no copied specific artwork or artifact claim.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

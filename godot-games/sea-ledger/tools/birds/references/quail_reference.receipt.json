@@ -1,0 +1,77 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "quail",
+  "reference": "quail_reference.png",
+  "reference_sha256": "1b53e51767673f1b525c26f6a3d2f7f7c28fc330ab65779a4993290433baac37",
+  "reference_git_blob": "d7e1dde201c048fd281bf1f91d51e59044b40192",
+  "bytes": 1956743,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "built-in OpenAI ImageGen",
+    "evidence": "Actual generated original observed and supplied for owner-requested missing bird source. Exact raw bytes retained. No model/version/generation identifier/seed asserted."
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "SOURCE_NATIVE_LAYOUT_MEASURED_NOT_ACCEPTED_BY_BAKER",
+    "coordinates": "Source native pixels, xyxy, right/bottom exclusive; diagnostic foreground bounds, not approved crop windows.",
+    "foreground_method": "Median opaque border RGB [213,209,206], four-pixel border; max channel difference >35, binary closing 3, connected components >1.5% source pixels.",
+    "panels": [
+      {
+        "view": "side_left_facing",
+        "bbox": [
+          44,
+          95,
+          819,
+          910
+        ],
+        "foreground_pixels": 254162
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1039,
+          33,
+          1275,
+          501
+        ],
+        "foreground_pixels": 61247
+      },
+      {
+        "view": "dorsal_overhead_spread",
+        "bbox": [
+          832,
+          530,
+          1501,
+          993
+        ],
+        "foreground_pixels": 126260
+      }
+    ],
+    "limit": "Complete three separate diagnostic silhouettes; dorsal right margin 35 pixels and bottom margin 31 pixels. Source proportions/hidden anatomy and semantic profile require independent validation; no fixed 768x512 crop."
+  },
+  "canonical_mapping": {
+    "runtime_key": "quail",
+    "runtime_label_ko": "자고새",
+    "runtime_asset_key": "Animals/quail",
+    "creative_reference": "Generic realistic Old World partridge aligned to two existing Korean game labels; specific species and historic distribution inferred, not asserted.",
+    "scope": "Existing four-port common hunting slot only; no new species or placement.",
+    "alternative": "Original Coturnix creative candidate preserved unmodified, exact original receipt retained outside canonical scanner in tools/birds/reference_variants/coturnix/quail_reference.png; do not attach that variant by label."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "visual_observation": "Distinct natural partridge-like silhouette, barred flanks, coherent three views with feather and toe detail. No visual or anatomical approval.",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

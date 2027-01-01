@@ -1,0 +1,116 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Jaewoon Games / ChatGPT original modeling",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "projectOriginal": true,
+  "derived": false,
+  "externalInputs": [],
+  "archiveApproved": true,
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "targetAssetKey": "Animals/zoo_swordfish",
+  "date": "2026-12-18",
+  "tool": "Blender 4.3-compatible Python modeling, hand-authored loft topology, original procedural PBR textures; Blender glTF exporter",
+  "scientificIdentity": "Xiphias gladius (adult swordfish)",
+  "referenceOnly": [
+    "https://www.fisheries.noaa.gov/species/north-atlantic-swordfish",
+    "https://www.fisheries.noaa.gov/s3/2021-07/Southwest-Region-Observer-Program-Training-Manual.pdf"
+  ],
+  "sourceSha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+  "sourceGitBlobSha1": "fec6e198e0b2e0c64188391760c96f5ec23ccbf5",
+  "sha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+  "bytes": 2387460,
+  "triangles": 2920,
+  "jointCount": 10,
+  "weightedVertices": 1773,
+  "animationCount": 5,
+  "animations": [
+    {
+      "name": "Cruise",
+      "durationSeconds": 1.2333,
+      "channels": 30
+    },
+    {
+      "name": "Burst",
+      "durationSeconds": 0.7,
+      "channels": 30
+    },
+    {
+      "name": "TurnLeft",
+      "durationSeconds": 1.4333,
+      "channels": 30
+    },
+    {
+      "name": "TurnRight",
+      "durationSeconds": 1.4333,
+      "channels": 30
+    },
+    {
+      "name": "SurfaceGlide",
+      "durationSeconds": 1.7,
+      "channels": 30
+    }
+  ],
+  "embeddedPbrMaps": [
+    {
+      "name": "body_normal",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "e5108e11e5a901c5c79e22a19afe3e0e9bfce31d041b47ac9d5963e3c8433205"
+    },
+    {
+      "name": "body_color",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "56130c26933fa8ddab60f1698c58764d366b64acacd42041fb706b6fb37b9cdb"
+    },
+    {
+      "name": "body_roughness",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "28f3ab4b7a4d399a9157bf4b058988cbc32351fc4c5ce782cf100e28337530ef"
+    }
+  ],
+  "visualReview": "Blender original still preview inspected; adult countershading, flat bill, separate dorsal and anal fins, no pelvic fins, crescent tail. Roblox native import, motion and in-game placement not reviewed.",
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "registrationApproved": true,
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "note": "Original source intake only; no registration approval or asset ID claimed.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "reviewedSha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/zoo_swordfish",
+    "sourceSha256": "739c500b3f4bc53f78551503e31130d2520389a100b2a901221eec36c9ab7c5f",
+    "sourceProofSha256": "a4980fc38a886914837494f7112f613be18e44ec2958710f5dec7330023f17c1",
+    "sourceRevision": "4bc6247206efecc7179dd155280bee998b073c23",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "ca4bf44a6a0396436ef815513614d96047d7ac672cdd214865eb6247925ff3e5",
+      "773453979899365ce5d13288f2dd7e78a976a537618240060ea1fbf366163f0a",
+      "0d2a951c5bfe86eeb43aa6c879914ce2a1adeca178a945907b1db181814187dd"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

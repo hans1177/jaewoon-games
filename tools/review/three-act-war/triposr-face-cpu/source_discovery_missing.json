@@ -1,0 +1,36 @@
+{
+  "status": "HOLD_REQUIRED_SOURCE",
+  "sources": {
+    "primary": {
+      "name": "shield_face_neutral_reference.png",
+      "expected_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+      "status": "EXACT_REQUIRED",
+      "required": true
+    },
+    "opposite": {
+      "name": "shield_face_opposite_profile_reference.png",
+      "expected_sha256": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+      "status": "MISSING",
+      "required": true
+    },
+    "front_material": {
+      "name": "shield_face_front_material_reference.png",
+      "expected_sha256": "9044801aef18f38fbfcb2c577b62f520a3959159b2974102aeb13c007c1d98eb",
+      "status": "MISSING",
+      "required": false
+    },
+    "side_material": {
+      "name": "shield_face_side_material_reference.png",
+      "expected_sha256": "39f119d1961cde584f9c24c909e821ebe6641d6988c5febbb32029ddaeb12762",
+      "status": "MISSING",
+      "required": false
+    }
+  },
+  "available_material_supplements": [],
+  "required_blockers": [
+    "opposite"
+  ],
+  "material_auto_routed": false,
+  "visual_approval": false,
+  "game_registration": false
+}

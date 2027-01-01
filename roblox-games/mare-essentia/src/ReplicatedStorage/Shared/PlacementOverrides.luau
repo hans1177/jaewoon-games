@@ -26,14 +26,14 @@ function PlacementOverrides.apply(m, ov)
 	return m
 end
 
--- [겹침·길 피하기] 자동 슬롯 모델이 다른 건물·길(이름에 Road/Street/Path)과 겹치면 주변 6스터드 안에서 비킨다.
+-- [겹침·길 피하기] 자동 슬롯 모델이 다른 건물·길(이름에 Road/Street/Path)과 겹치면 주변 후보 위치에서 비킨다.
 -- 끝까지 겹치면 제자리에 둔다(기존 배치 흐름을 깨지 않음). 결과는 속성 PlacementNudge 로 남긴다.
 local function overlapCount(m, cf, size)
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { m }
 	local n = 0
-	for _, part in workspace:GetPartBoundsInBox(cf, size * 0.8, params) do
+	for _, part in workspace:GetPartBoundsInBox(cf, size + Vector3.new(0.6, 0, 0.6), params) do
 		local isPath = string.find(part.Name, "Road", 1, true) or string.find(part.Name, "Street", 1, true) or string.find(part.Name, "Path", 1, true)
 		local l = string.lower(part.Name)
 		local flat = string.find(l, "ground", 1, true) or string.find(l, "floor", 1, true) or string.find(l, "water", 1, true)
@@ -65,7 +65,7 @@ function PlacementOverrides.avoidOverlap(m)
 	if overlapCount(m, cf, size) == 0 then return end
 	local base = m:GetPivot()
 	local best, bestN = nil, math.huge
-	for _, d in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4), Vector3.new(6, 0, 6), Vector3.new(-6, 0, -6), Vector3.new(6, 0, -6), Vector3.new(-6, 0, 6) } do
+	for _, d in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4), Vector3.new(6, 0, 6), Vector3.new(-6, 0, -6), Vector3.new(6, 0, -6), Vector3.new(-6, 0, 6), Vector3.new(9, 0, 0), Vector3.new(-9, 0, 0), Vector3.new(0, 0, 9), Vector3.new(0, 0, -9) } do
 		local n = overlapCount(m, cf + d, size)
 		if n < bestN then best, bestN = d, n end
 		if n == 0 then break end
@@ -73,6 +73,10 @@ function PlacementOverrides.avoidOverlap(m)
 	if best and bestN == 0 then
 		m:PivotTo(base + best)
 		m:SetAttribute("PlacementNudge", tostring(best))
+	else
+		-- 이동으로 해결되지 않는 독립 장식은 기존 필지의 통로와 건축 본체를 우선한다.
+		-- 구조물은 호출 단계에서 제외되므로 숨기거나 철거하지 않는다.
+		m:SetAttribute("PlacementNudge", "blocked")
 	end
 end
 

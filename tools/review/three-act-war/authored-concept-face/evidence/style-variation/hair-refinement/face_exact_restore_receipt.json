@@ -1,0 +1,91 @@
+{
+  "status": "EXACT_FACE_SERIALIZATION_REPAIR_REVIEW_HOLD",
+  "old_variant_sha256": "e446a9907ecf106251ebd8fb46513cdcd889dbb3c65393ba81a192aa53f34631",
+  "subdivision_export_sha256": "6c0cd62ed4e3b1b5a79553a61f0c9f991019f1a1e0d3d82d8d3d482df342ed8f",
+  "final_sha256": "e16182efcd4540bea994887e4ba42b8b0a9605d827802c801f44075f7391928c",
+  "changed_bytes_only_original_face_normals": 952,
+  "face_payload_proof": {
+    "SuperHero_Male": {
+      "POSITION": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "NORMAL": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0005895793437957764
+      },
+      "TEXCOORD_0": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_1": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "indices": {
+        "exact_final_payload": true
+      }
+    },
+    "Eyes": {
+      "POSITION": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "NORMAL": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0004069805145263672
+      },
+      "TEXCOORD_0": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_1": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_2": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_3": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "indices": {
+        "exact_final_payload": true
+      }
+    },
+    "Eyebrows": {
+      "POSITION": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "NORMAL": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0003731250762939453
+      },
+      "TEXCOORD_0": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_1": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_2": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "TEXCOORD_3": {
+        "exact_final_payload": true,
+        "pre_restore_max_component_delta": 0.0
+      },
+      "indices": {
+        "exact_final_payload": true
+      }
+    }
+  },
+  "unchanged_outside_face_normal_bytes": true,
+  "identical_material_json": true,
+  "limits": "Actual original face NORMAL arrays restored after Blender float conversion. Hair subdivision, material, UV, geometry, all other bytes unchanged from initial new GLB."
+}

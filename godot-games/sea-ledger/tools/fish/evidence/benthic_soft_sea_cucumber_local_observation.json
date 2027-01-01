@@ -1,0 +1,1352 @@
+{
+  "schema": "sea-ledger-benthic-soft-local-observation-v1",
+  "source_commit": "9b7ebcea761495e4de8437a5112a6cda90c7f6bf",
+  "source_sha256": "197c58bb5ff6f24f0de4c3658c1fd3a5a2b2c14e46a4006b321d9e24f985843c",
+  "local_engine": "4.8.stable.official.6b1d9928d (not target4.3)",
+  "stage_exit": 0,
+  "repeat_candidate_bytes_identical": true,
+  "correction": "Initial actual rest ray-cast found two of 76 foot tips entirely within body in both LODs. Revised tip y to exact observed source-contour position. Final both 76 feet and 9 oral root/tip attachments valid. Inverse contraction/extension amplitudes and start/stop envelope joined to exact crawl.",
+  "rows": {
+    "pc": {
+      "candidate": {
+        "file": "zoo_sea_cucumber_original.glb",
+        "sha256": "b8b0d789ab031fe1870bbdf67581b1ed31af9de5a7a4041c54f0d546ccb521c8",
+        "bytes": 1264484,
+        "triangles": 13684,
+        "joints": 32,
+        "clips": [
+          "Idle",
+          "Crawl_Slow",
+          "Crawl_Start",
+          "Crawl_Stop",
+          "Contract",
+          "Extend",
+          "Feeding_Tentacles",
+          "Rest"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 13684,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 0,
+              "triangles": 5184,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 1,
+              "triangles": 7600,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 2,
+              "triangles": 900,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-benthic-soft-candidate-v1",
+        "species": "sea_cucumber",
+        "lod": "pc",
+        "source_sha256": "197c58bb5ff6f24f0de4c3658c1fd3a5a2b2c14e46a4006b321d9e24f985843c",
+        "glb": "zoo_sea_cucumber_original.glb",
+        "glb_sha256": "b8b0d789ab031fe1870bbdf67581b1ed31af9de5a7a4041c54f0d546ccb521c8",
+        "triangles": 13684,
+        "joints": 32,
+        "clips": [
+          "Idle",
+          "Crawl_Slow",
+          "Crawl_Start",
+          "Crawl_Stop",
+          "Contract",
+          "Extend",
+          "Feeding_Tentacles",
+          "Rest"
+        ],
+        "observed_foot_peaks": [
+          [
+            147,
+            318,
+            8
+          ],
+          [
+            164,
+            312,
+            4
+          ],
+          [
+            182,
+            316,
+            7
+          ],
+          [
+            201,
+            314,
+            8
+          ],
+          [
+            231,
+            317,
+            4
+          ],
+          [
+            260,
+            311,
+            4
+          ],
+          [
+            276,
+            309,
+            5
+          ],
+          [
+            294,
+            310,
+            8
+          ],
+          [
+            327,
+            306,
+            5
+          ],
+          [
+            347,
+            308,
+            8
+          ],
+          [
+            372,
+            302,
+            10
+          ],
+          [
+            403,
+            308,
+            13
+          ],
+          [
+            427,
+            301,
+            3
+          ],
+          [
+            453,
+            310,
+            9
+          ],
+          [
+            478,
+            313,
+            11
+          ],
+          [
+            498,
+            315,
+            9
+          ],
+          [
+            533,
+            318,
+            11
+          ],
+          [
+            570,
+            318,
+            13
+          ],
+          [
+            601,
+            311,
+            4
+          ],
+          [
+            621,
+            319,
+            14
+          ],
+          [
+            642,
+            311,
+            4
+          ],
+          [
+            664,
+            317,
+            14
+          ],
+          [
+            702,
+            310,
+            10
+          ],
+          [
+            744,
+            312,
+            9
+          ],
+          [
+            764,
+            310,
+            10
+          ],
+          [
+            789,
+            311,
+            9
+          ],
+          [
+            813,
+            315,
+            12
+          ],
+          [
+            865,
+            313,
+            10
+          ],
+          [
+            884,
+            316,
+            11
+          ],
+          [
+            914,
+            313,
+            5
+          ],
+          [
+            944,
+            310,
+            10
+          ],
+          [
+            972,
+            311,
+            8
+          ],
+          [
+            993,
+            304,
+            4
+          ],
+          [
+            1026,
+            313,
+            12
+          ],
+          [
+            1071,
+            308,
+            4
+          ],
+          [
+            1107,
+            314,
+            3
+          ],
+          [
+            1136,
+            327,
+            7
+          ],
+          [
+            1157,
+            328,
+            6
+          ]
+        ],
+        "modeled_feet": 76,
+        "oral_tentacle_landmarks": [
+          [
+            [
+              586,
+              1092
+            ],
+            [
+              576,
+              1061
+            ]
+          ],
+          [
+            [
+              635,
+              1091
+            ],
+            [
+              633,
+              1055
+            ]
+          ],
+          [
+            [
+              565,
+              1107
+            ],
+            [
+              535,
+              1092
+            ]
+          ],
+          [
+            [
+              565,
+              1122
+            ],
+            [
+              514,
+              1136
+            ]
+          ],
+          [
+            [
+              589,
+              1138
+            ],
+            [
+              564,
+              1181
+            ]
+          ],
+          [
+            [
+              615,
+              1141
+            ],
+            [
+              594,
+              1210
+            ]
+          ],
+          [
+            [
+              640,
+              1139
+            ],
+            [
+              650,
+              1204
+            ]
+          ],
+          [
+            [
+              659,
+              1132
+            ],
+            [
+              689,
+              1177
+            ]
+          ],
+          [
+            [
+              668,
+              1108
+            ],
+            [
+              683,
+              1090
+            ]
+          ]
+        ],
+        "body_topology": {
+          "bodyWeldedVertices": 2594,
+          "bodyTriangles": 5184,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.0008142066071741283,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED_INTENTIONAL_APPENDAGE_ATTACHMENTS"
+        },
+        "attachment_basis": "subsurface tube-foot roots and anterior oral overlap intentional; hidden sole/rows inferred",
+        "status": "REVIEW_HOLD",
+        "limits": "Visible lateral feet peaks and oral tentacle landmarks; mirrored/inferred hidden ventral arrangement and tentacle depths not physical evidence. No feeding action or substrate travel modeled.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "attachment_check": {
+        "tube_feet": {
+          "parts": 76,
+          "root_vertices_inside_body_min": 12,
+          "tip_vertices_outside_body_min": 12,
+          "unattached_count": 0,
+          "nonprotruding_count": 0,
+          "roots": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ],
+          "tips": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ]
+        },
+        "oral_tentacles": {
+          "parts": 9,
+          "root_vertices_inside_body_min": 7,
+          "tip_vertices_outside_body_min": 12,
+          "unattached_count": 0,
+          "nonprotruding_count": 0,
+          "roots": [
+            12,
+            10,
+            12,
+            11,
+            8,
+            7,
+            7,
+            8,
+            12
+          ],
+          "tips": [
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12,
+            12
+          ]
+        },
+        "transition_max_abs_channel_delta": {
+          "Crawl_Start->Crawl_Slow": 1.3969838619232178e-8,
+          "Crawl_Slow->Crawl_Stop": 1.862645149230957e-9,
+          "Contract->Extend": 4.132622080643949e-15
+        },
+        "note": "rest actual mesh ray-cast root containment and tip protrusion plus exact GLB endpoint channel joins; intentional attachment overlaps, not manifold full solid or continuous posed contact proof"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 32,
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000359803438186646,
+            "length_span_m": 0.00247496366500854,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.089950654655695,
+            "pass": true,
+            "radial_scale_span": 0.0101885795593262
+          },
+          {
+            "clip": "Crawl_Slow",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00359999947249889,
+            "length_span_m": 0.00742480158805847,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0899999886751175,
+            "pass": true,
+            "radial_scale_span": 0.0309659838676453
+          },
+          {
+            "clip": "Crawl_Start",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00194576196372509,
+            "length_span_m": 0.00432860851287842,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.048644008114934,
+            "pass": true,
+            "radial_scale_span": 0.0211490988731384
+          },
+          {
+            "clip": "Crawl_Stop",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00194576196372509,
+            "length_span_m": 0.00432860851287842,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0486440071836114,
+            "pass": true,
+            "radial_scale_span": 0.0211490988731384
+          },
+          {
+            "clip": "Contract",
+            "endpoint_length_change_m": -0.0359988510608673,
+            "foot_local_extension_m": 0.000721322372555733,
+            "length_span_m": 0.0359988510608673,
+            "loop_endpoint_length_delta_m": 0.0359988510608673,
+            "oral_flex_rad": 0.0721324160695076,
+            "pass": true,
+            "radial_scale_span": 0.0660035610198975
+          },
+          {
+            "clip": "Extend",
+            "endpoint_length_change_m": 0.0359988510608673,
+            "foot_local_extension_m": 0.000721322372555733,
+            "length_span_m": 0.0359988510608673,
+            "loop_endpoint_length_delta_m": 0.0359988510608673,
+            "oral_flex_rad": 0.0721324160695076,
+            "pass": true,
+            "radial_scale_span": 0.0660035610198975
+          },
+          {
+            "clip": "Feeding_Tentacles",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000719435513019562,
+            "length_span_m": 0.00131994485855103,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.299765080213547,
+            "pass": true,
+            "radial_scale_span": 0.00541800260543823
+          },
+          {
+            "clip": "Rest",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000180000439286232,
+            "length_span_m": 0.000659972429275513,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0899999886751175,
+            "pass": true,
+            "radial_scale_span": 0.00270450115203857
+          }
+        ],
+        "surfaces": 3,
+        "triangles": 13684
+      }
+    },
+    "mobile": {
+      "candidate": {
+        "file": "zoo_sea_cucumber_original.glb",
+        "sha256": "80715fe08491f2b15b522094406f1072ffeecf3703c7cf6d90f3f6e4d41f13d1",
+        "bytes": 988628,
+        "triangles": 7480,
+        "joints": 32,
+        "clips": [
+          "Idle",
+          "Crawl_Slow",
+          "Crawl_Start",
+          "Crawl_Stop",
+          "Contract",
+          "Extend",
+          "Feeding_Tentacles",
+          "Rest"
+        ],
+        "topology": {
+          "method": "rest mesh triangle incidence, positions quantized to 1um; no self-intersection or volume/solid proof",
+          "triangles": 7480,
+          "welded_boundary_edges": 0,
+          "welded_nonmanifold_edges": 0,
+          "degenerate_faces": 0,
+          "invalid_or_missing_normals": 0,
+          "body_closed_verified": false,
+          "physical_printability_verified": false,
+          "primitives": [
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 0,
+              "triangles": 2040,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 1,
+              "triangles": 4864,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            },
+            {
+              "mesh": "sea_cucumber",
+              "primitive": 2,
+              "triangles": 576,
+              "welded_boundary_edges": 0,
+              "welded_nonmanifold_edges": 0,
+              "degenerate_faces": 0,
+              "invalid_or_missing_normals": 0
+            }
+          ]
+        }
+      },
+      "producer_receipt": {
+        "schema": "sea-ledger-benthic-soft-candidate-v1",
+        "species": "sea_cucumber",
+        "lod": "mobile",
+        "source_sha256": "197c58bb5ff6f24f0de4c3658c1fd3a5a2b2c14e46a4006b321d9e24f985843c",
+        "glb": "zoo_sea_cucumber_original.glb",
+        "glb_sha256": "80715fe08491f2b15b522094406f1072ffeecf3703c7cf6d90f3f6e4d41f13d1",
+        "triangles": 7480,
+        "joints": 32,
+        "clips": [
+          "Idle",
+          "Crawl_Slow",
+          "Crawl_Start",
+          "Crawl_Stop",
+          "Contract",
+          "Extend",
+          "Feeding_Tentacles",
+          "Rest"
+        ],
+        "observed_foot_peaks": [
+          [
+            147,
+            318,
+            8
+          ],
+          [
+            164,
+            312,
+            4
+          ],
+          [
+            182,
+            316,
+            7
+          ],
+          [
+            201,
+            314,
+            8
+          ],
+          [
+            231,
+            317,
+            4
+          ],
+          [
+            260,
+            311,
+            4
+          ],
+          [
+            276,
+            309,
+            5
+          ],
+          [
+            294,
+            310,
+            8
+          ],
+          [
+            327,
+            306,
+            5
+          ],
+          [
+            347,
+            308,
+            8
+          ],
+          [
+            372,
+            302,
+            10
+          ],
+          [
+            403,
+            308,
+            13
+          ],
+          [
+            427,
+            301,
+            3
+          ],
+          [
+            453,
+            310,
+            9
+          ],
+          [
+            478,
+            313,
+            11
+          ],
+          [
+            498,
+            315,
+            9
+          ],
+          [
+            533,
+            318,
+            11
+          ],
+          [
+            570,
+            318,
+            13
+          ],
+          [
+            601,
+            311,
+            4
+          ],
+          [
+            621,
+            319,
+            14
+          ],
+          [
+            642,
+            311,
+            4
+          ],
+          [
+            664,
+            317,
+            14
+          ],
+          [
+            702,
+            310,
+            10
+          ],
+          [
+            744,
+            312,
+            9
+          ],
+          [
+            764,
+            310,
+            10
+          ],
+          [
+            789,
+            311,
+            9
+          ],
+          [
+            813,
+            315,
+            12
+          ],
+          [
+            865,
+            313,
+            10
+          ],
+          [
+            884,
+            316,
+            11
+          ],
+          [
+            914,
+            313,
+            5
+          ],
+          [
+            944,
+            310,
+            10
+          ],
+          [
+            972,
+            311,
+            8
+          ],
+          [
+            993,
+            304,
+            4
+          ],
+          [
+            1026,
+            313,
+            12
+          ],
+          [
+            1071,
+            308,
+            4
+          ],
+          [
+            1107,
+            314,
+            3
+          ],
+          [
+            1136,
+            327,
+            7
+          ],
+          [
+            1157,
+            328,
+            6
+          ]
+        ],
+        "modeled_feet": 76,
+        "oral_tentacle_landmarks": [
+          [
+            [
+              586,
+              1092
+            ],
+            [
+              576,
+              1061
+            ]
+          ],
+          [
+            [
+              635,
+              1091
+            ],
+            [
+              633,
+              1055
+            ]
+          ],
+          [
+            [
+              565,
+              1107
+            ],
+            [
+              535,
+              1092
+            ]
+          ],
+          [
+            [
+              565,
+              1122
+            ],
+            [
+              514,
+              1136
+            ]
+          ],
+          [
+            [
+              589,
+              1138
+            ],
+            [
+              564,
+              1181
+            ]
+          ],
+          [
+            [
+              615,
+              1141
+            ],
+            [
+              594,
+              1210
+            ]
+          ],
+          [
+            [
+              640,
+              1139
+            ],
+            [
+              650,
+              1204
+            ]
+          ],
+          [
+            [
+              659,
+              1132
+            ],
+            [
+              689,
+              1177
+            ]
+          ],
+          [
+            [
+              668,
+              1108
+            ],
+            [
+              683,
+              1090
+            ]
+          ]
+        ],
+        "body_topology": {
+          "bodyWeldedVertices": 1022,
+          "bodyTriangles": 2040,
+          "bodyEdgeIncidenceFaults": 0,
+          "bodyWindingFaults": 0,
+          "bodyWeldedDegenerateFaces": 0,
+          "bodyConnectedComponents": 1,
+          "bodySignedVolume": 0.0008048083982430398,
+          "closedOrientedBody": true,
+          "fullModelPrintability": "NOT_EVALUATED_INTENTIONAL_APPENDAGE_ATTACHMENTS"
+        },
+        "attachment_basis": "subsurface tube-foot roots and anterior oral overlap intentional; hidden sole/rows inferred",
+        "status": "REVIEW_HOLD",
+        "limits": "Visible lateral feet peaks and oral tentacle landmarks; mirrored/inferred hidden ventral arrangement and tentacle depths not physical evidence. No feeding action or substrate travel modeled.",
+        "native_render_verified": false,
+        "visual_approval": false,
+        "production_activation": false
+      },
+      "attachment_check": {
+        "tube_feet": {
+          "parts": 76,
+          "root_vertices_inside_body_min": 10,
+          "tip_vertices_outside_body_min": 10,
+          "unattached_count": 0,
+          "nonprotruding_count": 0,
+          "roots": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "tips": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        },
+        "oral_tentacles": {
+          "parts": 9,
+          "root_vertices_inside_body_min": 6,
+          "tip_vertices_outside_body_min": 10,
+          "unattached_count": 0,
+          "nonprotruding_count": 0,
+          "roots": [
+            10,
+            9,
+            10,
+            9,
+            7,
+            6,
+            6,
+            7,
+            10
+          ],
+          "tips": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        },
+        "transition_max_abs_channel_delta": {
+          "Crawl_Start->Crawl_Slow": 1.3969838619232178e-8,
+          "Crawl_Slow->Crawl_Stop": 1.862645149230957e-9,
+          "Contract->Extend": 4.132622080643949e-15
+        },
+        "note": "rest actual mesh ray-cast root containment and tip protrusion plus exact GLB endpoint channel joins; intentional attachment overlaps, not manifold full solid or continuous posed contact proof"
+      },
+      "local_godot48_actual_motion": {
+        "bones": 32,
+        "failures": 0,
+        "rows": [
+          {
+            "clip": "Idle",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000359803438186646,
+            "length_span_m": 0.00247496366500854,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.089950654655695,
+            "pass": true,
+            "radial_scale_span": 0.0101885795593262
+          },
+          {
+            "clip": "Crawl_Slow",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00359999947249889,
+            "length_span_m": 0.00742480158805847,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0899999886751175,
+            "pass": true,
+            "radial_scale_span": 0.0309659838676453
+          },
+          {
+            "clip": "Crawl_Start",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00194576196372509,
+            "length_span_m": 0.00432860851287842,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.048644008114934,
+            "pass": true,
+            "radial_scale_span": 0.0211490988731384
+          },
+          {
+            "clip": "Crawl_Stop",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.00194576196372509,
+            "length_span_m": 0.00432860851287842,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0486440071836114,
+            "pass": true,
+            "radial_scale_span": 0.0211490988731384
+          },
+          {
+            "clip": "Contract",
+            "endpoint_length_change_m": -0.0359988510608673,
+            "foot_local_extension_m": 0.000721322372555733,
+            "length_span_m": 0.0359988510608673,
+            "loop_endpoint_length_delta_m": 0.0359988510608673,
+            "oral_flex_rad": 0.0721324160695076,
+            "pass": true,
+            "radial_scale_span": 0.0660035610198975
+          },
+          {
+            "clip": "Extend",
+            "endpoint_length_change_m": 0.0359988510608673,
+            "foot_local_extension_m": 0.000721322372555733,
+            "length_span_m": 0.0359988510608673,
+            "loop_endpoint_length_delta_m": 0.0359988510608673,
+            "oral_flex_rad": 0.0721324160695076,
+            "pass": true,
+            "radial_scale_span": 0.0660035610198975
+          },
+          {
+            "clip": "Feeding_Tentacles",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000719435513019562,
+            "length_span_m": 0.00131994485855103,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.299765080213547,
+            "pass": true,
+            "radial_scale_span": 0.00541800260543823
+          },
+          {
+            "clip": "Rest",
+            "endpoint_length_change_m": 0,
+            "foot_local_extension_m": 0.000180000439286232,
+            "length_span_m": 0.000659972429275513,
+            "loop_endpoint_length_delta_m": 0,
+            "oral_flex_rad": 0.0899999886751175,
+            "pass": true,
+            "radial_scale_span": 0.00270450115203857
+          }
+        ],
+        "surfaces": 3,
+        "triangles": 7480
+      }
+    }
+  },
+  "status": "REVIEW_HOLD",
+  "limitations": "No native target4.3 or actual visual render, no physical scan, hidden mirrored feet/ventral details inferred, no continuous posed mesh collision, substrate contact, live feeding or gameplay/registration proof",
+  "production_activation": false,
+  "visual_approval": false,
+  "native_render_verified": false
+}

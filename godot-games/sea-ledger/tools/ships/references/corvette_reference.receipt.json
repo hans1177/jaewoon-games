@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "corvette",
+  "reference": "corvette_reference.png",
+  "reference_sha256": "3867baf9e2f8b260c91c6b2584501a6ea544f57569ae5c32c798f1eff0752561",
+  "reference_git_blob": "7295d322df4e45a4a029a49cf0f1bf86ffe7a126",
+  "bytes": 2692086,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.rmg.co.uk/collections/objects/rmgc-object-66718",
+    "period_inspiration": "later European corvette-inspired decorative civilian exterior; not exact archival ship",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/corvette.glb",
+      "git_blob": "5323660fb45fb5a00a260fe13be3623b6b3f3f24",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/chesapeake_schooner.glb",
+      "git_blob": "3b88b0e0432d4a879d84b0029442ce74d7a09da7",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "No dated prototype claimed; source-only appearance. Panel separation is not measured registration."
+  },
+  "era_review": "LATER_THAN_1517_SOURCE_ONLY_HOLD",
+  "visual_observation": "Compact timber hull, three masts and cream canvas; stern cabin and ornament.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

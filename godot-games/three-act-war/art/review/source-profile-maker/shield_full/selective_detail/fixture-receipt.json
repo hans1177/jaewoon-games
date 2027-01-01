@@ -1,0 +1,130 @@
+{
+  "status": "HOLD_FIXTURE_NO_NEW_DETAIL",
+  "input_sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+  "output_sha256": "93d4df63e768df761369caff8e621e9c5de607e5dc293151732b7a84c2cbd1f8",
+  "original_binary_prefix_sha256": "fdf17ead3b4b2bf3c05d1c262b41afcf325a21f2a630bb45f8d071c7291f6510",
+  "original_binary_prefix_bytes": 2473256,
+  "original_binary_prefix_exact": true,
+  "body_meshes_unchanged": 28,
+  "targets": [
+    "CC0 fitted hand.L",
+    "CC0 fitted hand.R",
+    "CC0 fitted head"
+  ],
+  "atlas_size": [
+    1024,
+    256
+  ],
+  "atlas_png_sha256": "a6fa30a0d2fd392b84882d90271c8b231c3f156338a0eab09650be445d8ad4a3",
+  "atlas_png_bytes": 67701,
+  "uv_roundtrip_max_px": 3.0517578125e-05,
+  "fixture_crop_pixels_exact": true,
+  "chart_plan": {
+    "hand_left_front": {
+      "reference_rect": [
+        1218,
+        1024,
+        1286,
+        1122
+      ],
+      "mesh_id": 4,
+      "vertices": 381,
+      "triangles": 539,
+      "uv_mask_pixels": 1005,
+      "placement": [
+        553,
+        4
+      ],
+      "allocated_pixels": 6664
+    },
+    "hand_left_back": {
+      "reference_rect": [
+        1316,
+        1024,
+        1382,
+        1122
+      ],
+      "mesh_id": 4,
+      "vertices": 337,
+      "triangles": 445,
+      "uv_mask_pixels": 1020,
+      "placement": [
+        629,
+        4
+      ],
+      "allocated_pixels": 6468
+    },
+    "hand_right_front": {
+      "reference_rect": [
+        1120,
+        1024,
+        1187,
+        1122
+      ],
+      "mesh_id": 5,
+      "vertices": 372,
+      "triangles": 526,
+      "uv_mask_pixels": 996,
+      "placement": [
+        478,
+        4
+      ],
+      "allocated_pixels": 6566
+    },
+    "hand_right_back": {
+      "reference_rect": [
+        1414,
+        1024,
+        1482,
+        1122
+      ],
+      "mesh_id": 5,
+      "vertices": 344,
+      "triangles": 459,
+      "uv_mask_pixels": 1011,
+      "placement": [
+        703,
+        4
+      ],
+      "allocated_pixels": 6664
+    },
+    "face_front": {
+      "reference_rect": [
+        240,
+        0,
+        602,
+        128
+      ],
+      "mesh_id": 6,
+      "vertices": 1933,
+      "triangles": 2857,
+      "uv_mask_pixels": 9140,
+      "placement": [
+        4,
+        4
+      ],
+      "allocated_pixels": 46336
+    },
+    "head_back": {
+      "reference_rect": [
+        1170,
+        0,
+        1266,
+        128
+      ],
+      "mesh_id": 6,
+      "vertices": 546,
+      "triangles": 764,
+      "uv_mask_pixels": 5964,
+      "placement": [
+        374,
+        4
+      ],
+      "allocated_pixels": 12288
+    }
+  },
+  "supplement": {},
+  "visual_approval": false,
+  "game_registration": false,
+  "production_activation": false
+}

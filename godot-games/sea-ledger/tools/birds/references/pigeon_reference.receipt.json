@@ -1,0 +1,118 @@
+{
+  "schema": "sea-ledger-bird-reference-intake-v1",
+  "platform": "godot",
+  "species": "pigeon",
+  "reference": "pigeon_reference.png",
+  "reference_sha256": "4bba2b0f1850f331f36985eb869eba649b6f293b3700d0ec4d539c5482c5f462",
+  "reference_git_blob": "3f2c46360963a5ef7825330fa1d8a3a38a68f23f",
+  "bytes": 2120435,
+  "image": {
+    "format": "PNG",
+    "width": 2400,
+    "height": 2150,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original_composite",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen missing front+dorsal only, conditioned on existing exact #22260 side; no new side generation",
+    "taxon": "Columba livia adult rock pigeon",
+    "existing_game_species": "pigeon / Animals/pigeon conceptual identity / 산비둘기 / 27 configured ports",
+    "side_source": {
+      "path": "tools/beasts/ref/pigeon_side.png",
+      "commit": "d2033d76675afc39439ed466f8d53b53e9224589",
+      "source_pr": 22260,
+      "sha256": "29cc559c974bb6a11bbcb3abde194efd09e3c15dd9e7b850603c58185f31384d",
+      "git_blob": "6d3d9a1b42042eb11cf54267ecbedb7b3f9bb705",
+      "bytes": 486244,
+      "orientation": "right-facing raw original, exact bytes preserved"
+    },
+    "supplement_source": {
+      "path": "tools/birds/references/pigeon_front_dorsal_reference.png",
+      "sha256": "7dd3836cd4f64a341253a6b0ac0e05e1d296c710e902d60916539c169778caa4",
+      "git_blob": "68b063d0ba70a0c1180408f6781f28050c03144a",
+      "bytes": 1756170,
+      "orientation": "front and spread-wing dorsal, conditioned on exact prior side"
+    },
+    "assembly": {
+      "canvas": [
+        2400,
+        2150
+      ],
+      "background_rgb": [
+        200,
+        200,
+        200
+      ],
+      "side_mirror": "horizontal flip, full 1024×1024 paste at [0,500]",
+      "front_crop": [
+        0,
+        0,
+        390,
+        1024
+      ],
+      "front_paste": [
+        1320,
+        0
+      ],
+      "dorsal_crop": [
+        390,
+        0,
+        1536,
+        1024
+      ],
+      "dorsal_paste": [
+        1200,
+        1100
+      ],
+      "interpolation": "none, no resize or recolor"
+    }
+  },
+  "layout": {
+    "kind": "avian_side_front_dorsal",
+    "status": "EXISTING_READ_SOURCE_PARSER_ACCEPTED_LAYOUT_ONLY",
+    "coordinates": "composite native px bbox xyxy, diagnostics",
+    "foreground_method": "Existing turkey_native_mesh.read_source parser passes exactly three components and view order, no scientific semantic approval.",
+    "panels": [
+      {
+        "view": "side",
+        "bbox": [
+          56,
+          679,
+          968,
+          1345
+        ],
+        "pixels": 203063
+      },
+      {
+        "view": "front",
+        "bbox": [
+          1384,
+          194,
+          1688,
+          845
+        ],
+        "pixels": 113095
+      },
+      {
+        "view": "dorsal",
+        "bbox": [
+          1222,
+          1266,
+          2322,
+          1948
+        ],
+        "pixels": 292597
+      }
+    ],
+    "limit": "Different scales and poses. An independently validated species-specific profile must calibrate wing/foot/tail; do not substitute turkey or duck anatomy."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

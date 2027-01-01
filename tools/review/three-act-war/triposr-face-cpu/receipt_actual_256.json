@@ -1,0 +1,34 @@
+{
+  "key": {
+    "source_sha": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+    "crop": [
+      0,
+      0,
+      724,
+      724
+    ],
+    "weights": {
+      "model.ckpt": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+      "config.yaml": "74ca708ce086bf68e97709ea6b3d91f14717921c04691e84043f0eb8fcc68e62",
+      "dino_config.json": "b87c0270b97db085fd82cf114a761fd0f62ae7914fbd407c752a2260646b689c"
+    },
+    "upstream": "107cefdc244c39106fa830359024f6a2f1c78871",
+    "resolution": 256,
+    "adapter_sha": "c61b30003c2494852bd642864e4e6b9f073d394d5d4479007064437118fad55a"
+  },
+  "input_sha": "405b5665d0f586703e9d15fd4a9be9236a26ed17cea3c683318910d49316836d",
+  "glb_sha": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+  "foreground_bbox": [
+    148,
+    11,
+    587,
+    713
+  ],
+  "vertices": 73655,
+  "triangles": 147298,
+  "watertight": true,
+  "duration_seconds": 48.87162509699988,
+  "visual_approval": false,
+  "game_activation": false,
+  "status": "REVIEW_ONLY"
+}

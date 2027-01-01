@@ -1,0 +1,909 @@
+{
+  "schema": "sea-ledger-clove-source-local-observation-v1",
+  "profile": "exact_five_clove_source_cluster_v1",
+  "runtime_sha256": "3bd28aa0c639bfb658de9830cd575046cb8a7c1c8b7f0da1233bc7d3294afaf5",
+  "source_sha256": "a89da22dccc691e313d317dc6dc27e6e204b312589dc6ff5c57537fe14848ccf",
+  "source_receipt_sha256": "385f6b4987c5eabb2308952f91c897b975cff82a3ff1fdd39fd78ef18bee80d8",
+  "manifest_sha256": "2690f8616ace822cd9f6e249fbd4869d3d18086b30164a0187a1e8de45282358",
+  "legacy_broad_iou": 0.3145236780836714,
+  "legacy_topology": {
+    "triangles": 10000,
+    "welded_boundary_edges": 28,
+    "welded_nonmanifold_edges": 3,
+    "degenerate_faces": 0,
+    "invalid_or_missing_normals": 6
+  },
+  "source_edge_extent_px": [
+    157,
+    562
+  ],
+  "source_edge_depth_height_ratio": 0.2793594306049822,
+  "source_edge_note": "Source narrow edge panel poses differ from broad, compare only total bounding proportion, not direct orthographic silhouette approval.",
+  "canonical_limit": "Existing cloves good, Korean 정향, bot_clove_tree. Existing source supplement conditioned on exact current icon and native thumbnail; hidden ends/depth/calyx surface inferred, no botanical certification.",
+  "rows": [
+    {
+      "lod": "pc",
+      "candidate": "pc/pc.glb",
+      "sha256": "c75c1d69a6072acb7a6857c5c486c47edfdb8824d64faf1ae07f3128acc13a03",
+      "bytes": 1045596,
+      "triangles": 7560,
+      "fit_iou": 0.9080478526481117,
+      "visible_clusters": [
+        {
+          "name": "upper_left",
+          "visible_mask_rows": 29,
+          "total_rows": 42,
+          "hidden_end": true,
+          "source_stations": [
+            [
+              648,
+              572,
+              2
+            ],
+            [
+              636,
+              545,
+              11
+            ],
+            [
+              612,
+              489,
+              18
+            ],
+            [
+              575,
+              428,
+              21
+            ],
+            [
+              529,
+              361,
+              23
+            ],
+            [
+              510,
+              333,
+              34
+            ],
+            [
+              483,
+              298,
+              52
+            ],
+            [
+              475,
+              265,
+              47
+            ],
+            [
+              475,
+              232,
+              2
+            ]
+          ],
+          "depth_order_rank": -2
+        },
+        {
+          "name": "upper_center",
+          "visible_mask_rows": 42,
+          "total_rows": 42,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              669,
+              745,
+              2
+            ],
+            [
+              667,
+              708,
+              13
+            ],
+            [
+              664,
+              636,
+              20
+            ],
+            [
+              660,
+              548,
+              24
+            ],
+            [
+              659,
+              462,
+              25
+            ],
+            [
+              658,
+              383,
+              22
+            ],
+            [
+              657,
+              367,
+              32
+            ],
+            [
+              655,
+              331,
+              56
+            ],
+            [
+              654,
+              302,
+              49
+            ],
+            [
+              654,
+              274,
+              15
+            ],
+            [
+              654,
+              266,
+              2
+            ]
+          ],
+          "depth_order_rank": 1
+        },
+        {
+          "name": "upper_right",
+          "visible_mask_rows": 30,
+          "total_rows": 42,
+          "hidden_end": true,
+          "source_stations": [
+            [
+              648,
+              573,
+              2
+            ],
+            [
+              680,
+              522,
+              19
+            ],
+            [
+              719,
+              455,
+              21
+            ],
+            [
+              766,
+              382,
+              23
+            ],
+            [
+              800,
+              332,
+              31
+            ],
+            [
+              824,
+              296,
+              51
+            ],
+            [
+              827,
+              263,
+              44
+            ],
+            [
+              822,
+              232,
+              2
+            ]
+          ],
+          "depth_order_rank": -1
+        },
+        {
+          "name": "lower_left",
+          "visible_mask_rows": 41,
+          "total_rows": 42,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              748,
+              690,
+              2
+            ],
+            [
+              715,
+              672,
+              9
+            ],
+            [
+              672,
+              638,
+              13
+            ],
+            [
+              624,
+              597,
+              14
+            ],
+            [
+              577,
+              557,
+              18
+            ],
+            [
+              546,
+              533,
+              23
+            ],
+            [
+              511,
+              508,
+              43
+            ],
+            [
+              500,
+              484,
+              46
+            ],
+            [
+              484,
+              461,
+              29
+            ],
+            [
+              473,
+              451,
+              2
+            ]
+          ],
+          "depth_order_rank": 0
+        },
+        {
+          "name": "lower_right",
+          "visible_mask_rows": 41,
+          "total_rows": 42,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              526,
+              653,
+              2
+            ],
+            [
+              562,
+              630,
+              9
+            ],
+            [
+              618,
+              588,
+              15
+            ],
+            [
+              678,
+              545,
+              19
+            ],
+            [
+              739,
+              509,
+              22
+            ],
+            [
+              766,
+              494,
+              35
+            ],
+            [
+              794,
+              482,
+              47
+            ],
+            [
+              808,
+              460,
+              29
+            ],
+            [
+              814,
+              442,
+              2
+            ]
+          ],
+          "depth_order_rank": 2
+        }
+      ],
+      "actual_bounds": [
+        [
+          -0.1272064447402954,
+          -0.43530285358428955,
+          -0.3757513463497162
+        ],
+        [
+          0.13053083419799805,
+          0.47129759192466736,
+          0.41951385140419006
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 360,
+        "pairs": [
+          {
+            "buds": [
+              1,
+              2
+            ],
+            "samples": 491,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.1376292923903137
+          },
+          {
+            "buds": [
+              1,
+              3
+            ],
+            "samples": 13,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.05053528250856857
+          },
+          {
+            "buds": [
+              1,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "buds": [
+              1,
+              5
+            ],
+            "samples": 185,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.1986430454507066
+          },
+          {
+            "buds": [
+              2,
+              3
+            ],
+            "samples": 1212,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.06537249719280283
+          },
+          {
+            "buds": [
+              2,
+              4
+            ],
+            "samples": 1111,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.004990027592777406
+          },
+          {
+            "buds": [
+              2,
+              5
+            ],
+            "samples": 1570,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.0053962118401230386
+          },
+          {
+            "buds": [
+              3,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "buds": [
+              3,
+              5
+            ],
+            "samples": 1103,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.11662023191861579
+          },
+          {
+            "buds": [
+              4,
+              5
+            ],
+            "samples": 661,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.06807256701533328
+          }
+        ],
+        "total_broad_overlap_samples": 6346,
+        "sampled_interval_overlap_count": 0,
+        "note": "Conservative actual sampled depth intervals across distinct bud/stalk meshes; no continuous collision or printability proof."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 5,
+        "engine": "4.8-stable (official)",
+        "materials": 5,
+        "mesh_instances": 5,
+        "normal_surfaces": 5,
+        "pass": true,
+        "texture_sizes": [
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ],
+          [
+            768,
+            1024
+          ]
+        ],
+        "triangles": 7560,
+        "uv_surfaces": 5
+      },
+      "candidate_depth_height_ratio": 0.2842898216243454,
+      "repeat_byte_identical": true
+    },
+    {
+      "lod": "mobile",
+      "candidate": "mobile/mobile.glb",
+      "sha256": "ee6f4bb49a74d8d84039b1c39b7637288b28670912e52773770c62b4599db62f",
+      "bytes": 339116,
+      "triangles": 2400,
+      "fit_iou": 0.9049217918270412,
+      "visible_clusters": [
+        {
+          "name": "upper_left",
+          "visible_mask_rows": 16,
+          "total_rows": 24,
+          "hidden_end": true,
+          "source_stations": [
+            [
+              648,
+              572,
+              2
+            ],
+            [
+              636,
+              545,
+              11
+            ],
+            [
+              612,
+              489,
+              18
+            ],
+            [
+              575,
+              428,
+              21
+            ],
+            [
+              529,
+              361,
+              23
+            ],
+            [
+              510,
+              333,
+              34
+            ],
+            [
+              483,
+              298,
+              52
+            ],
+            [
+              475,
+              265,
+              47
+            ],
+            [
+              475,
+              232,
+              2
+            ]
+          ],
+          "depth_order_rank": -2
+        },
+        {
+          "name": "upper_center",
+          "visible_mask_rows": 24,
+          "total_rows": 24,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              669,
+              745,
+              2
+            ],
+            [
+              667,
+              708,
+              13
+            ],
+            [
+              664,
+              636,
+              20
+            ],
+            [
+              660,
+              548,
+              24
+            ],
+            [
+              659,
+              462,
+              25
+            ],
+            [
+              658,
+              383,
+              22
+            ],
+            [
+              657,
+              367,
+              32
+            ],
+            [
+              655,
+              331,
+              56
+            ],
+            [
+              654,
+              302,
+              49
+            ],
+            [
+              654,
+              274,
+              15
+            ],
+            [
+              654,
+              266,
+              2
+            ]
+          ],
+          "depth_order_rank": 1
+        },
+        {
+          "name": "upper_right",
+          "visible_mask_rows": 17,
+          "total_rows": 24,
+          "hidden_end": true,
+          "source_stations": [
+            [
+              648,
+              573,
+              2
+            ],
+            [
+              680,
+              522,
+              19
+            ],
+            [
+              719,
+              455,
+              21
+            ],
+            [
+              766,
+              382,
+              23
+            ],
+            [
+              800,
+              332,
+              31
+            ],
+            [
+              824,
+              296,
+              51
+            ],
+            [
+              827,
+              263,
+              44
+            ],
+            [
+              822,
+              232,
+              2
+            ]
+          ],
+          "depth_order_rank": -1
+        },
+        {
+          "name": "lower_left",
+          "visible_mask_rows": 23,
+          "total_rows": 24,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              748,
+              690,
+              2
+            ],
+            [
+              715,
+              672,
+              9
+            ],
+            [
+              672,
+              638,
+              13
+            ],
+            [
+              624,
+              597,
+              14
+            ],
+            [
+              577,
+              557,
+              18
+            ],
+            [
+              546,
+              533,
+              23
+            ],
+            [
+              511,
+              508,
+              43
+            ],
+            [
+              500,
+              484,
+              46
+            ],
+            [
+              484,
+              461,
+              29
+            ],
+            [
+              473,
+              451,
+              2
+            ]
+          ],
+          "depth_order_rank": 0
+        },
+        {
+          "name": "lower_right",
+          "visible_mask_rows": 23,
+          "total_rows": 24,
+          "hidden_end": false,
+          "source_stations": [
+            [
+              526,
+              653,
+              2
+            ],
+            [
+              562,
+              630,
+              9
+            ],
+            [
+              618,
+              588,
+              15
+            ],
+            [
+              678,
+              545,
+              19
+            ],
+            [
+              739,
+              509,
+              22
+            ],
+            [
+              766,
+              494,
+              35
+            ],
+            [
+              794,
+              482,
+              47
+            ],
+            [
+              808,
+              460,
+              29
+            ],
+            [
+              814,
+              442,
+              2
+            ]
+          ],
+          "depth_order_rank": 2
+        }
+      ],
+      "actual_bounds": [
+        [
+          -0.12623992562294006,
+          -0.43530285358428955,
+          -0.3739092946052551
+        ],
+        [
+          0.12933409214019775,
+          0.47129759192466736,
+          0.4193854331970215
+        ]
+      ],
+      "topology": {
+        "welded_boundary_edges": 0,
+        "welded_nonmanifold_edges": 0,
+        "degenerate_faces": 0,
+        "invalid_or_missing_normals": 0
+      },
+      "sampled_depth_proof": {
+        "sample_grid": 360,
+        "pairs": [
+          {
+            "buds": [
+              1,
+              2
+            ],
+            "samples": 461,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.13869538664136172
+          },
+          {
+            "buds": [
+              1,
+              3
+            ],
+            "samples": 14,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.05083234927464569
+          },
+          {
+            "buds": [
+              1,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "buds": [
+              1,
+              5
+            ],
+            "samples": 186,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.19900380709501847
+          },
+          {
+            "buds": [
+              2,
+              3
+            ],
+            "samples": 1186,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.06645949505550286
+          },
+          {
+            "buds": [
+              2,
+              4
+            ],
+            "samples": 1112,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.006207983604951475
+          },
+          {
+            "buds": [
+              2,
+              5
+            ],
+            "samples": 1578,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.006744639584090675
+          },
+          {
+            "buds": [
+              3,
+              4
+            ],
+            "samples": 0,
+            "overlap_count": 0,
+            "min_sampled_gap_m": null
+          },
+          {
+            "buds": [
+              3,
+              5
+            ],
+            "samples": 1090,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.11692427390606402
+          },
+          {
+            "buds": [
+              4,
+              5
+            ],
+            "samples": 652,
+            "overlap_count": 0,
+            "min_sampled_gap_m": 0.06936249073986282
+          }
+        ],
+        "total_broad_overlap_samples": 6279,
+        "sampled_interval_overlap_count": 0,
+        "note": "Conservative actual sampled depth intervals across distinct bud/stalk meshes; no continuous collision or printability proof."
+      },
+      "local_48_static_import": {
+        "albedo_surfaces": 5,
+        "engine": "4.8-stable (official)",
+        "materials": 5,
+        "mesh_instances": 5,
+        "normal_surfaces": 5,
+        "pass": true,
+        "texture_sizes": [
+          [
+            384,
+            512
+          ],
+          [
+            384,
+            512
+          ],
+          [
+            384,
+            512
+          ],
+          [
+            384,
+            512
+          ],
+          [
+            384,
+            512
+          ]
+        ],
+        "triangles": 2400,
+        "uv_surfaces": 5
+      },
+      "candidate_depth_height_ratio": 0.2819036975209746,
+      "repeat_byte_identical": true
+    }
+  ],
+  "target43": "HOLD_TARGET43_UNAVAILABLE",
+  "visual_approval": false,
+  "native_render_verified": false,
+  "production_activation": false
+}

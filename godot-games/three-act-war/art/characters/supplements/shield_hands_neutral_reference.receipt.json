@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "asset_id": "shield",
+  "type": "SOURCE_SUPPLEMENT_REVIEW_ONLY",
+  "source_file": "shield_hands_neutral_reference.png",
+  "sha256": "73d20b5a4e5526074e775e3e5ff4e2c5ac423a791ef1367a10ddc1aa4557b527",
+  "git_blob": "bb0fa0771fbb054faab3c7f0cfb7b66e038c14be",
+  "bytes": 1219795,
+  "pixel_size": [
+    1536,
+    1024
+  ],
+  "mode": "RGB",
+  "parent_source": {
+    "path": "godot-games/three-act-war/art/characters/shield.png",
+    "sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+    "git_blob": "a96d72a4869f7422f9cc6c82cbc8abb8a61f8f7f",
+    "unchanged": true
+  },
+  "generation": {
+    "tool": "ImageGen",
+    "observed_kst": "2027-01-01 15:16",
+    "authenticated_provider_model_version": null,
+    "authenticated_copyright_provenance": false
+  },
+  "owner_review": {
+    "response": "가공 디테일하게",
+    "scope": "Requested detailed processing after seeing source; not an explicit exact-source acceptance or 3D/pose/model/game approval"
+  },
+  "views": {
+    "layout": "three columns, two rows; rows do not consistently correspond to a single hand",
+    "cell_x_edges": [
+      0,
+      512,
+      1024,
+      1536
+    ],
+    "cell_y_edges": [
+      0,
+      483,
+      1024
+    ],
+    "pairing": {
+      "right": [
+        "upper-left palm, image-left thumb",
+        "lower-middle dorsal, image-right thumb"
+      ],
+      "left": [
+        "lower-left palm, image-right thumb",
+        "upper-middle dorsal, image-left thumb"
+      ],
+      "side": [
+        "upper-right, lower-right: ambiguous chirality; depth reference only"
+      ]
+    },
+    "margin_order": [
+      "left",
+      "top",
+      "right",
+      "bottom"
+    ],
+    "cell_order": [
+      "upper-left",
+      "upper-middle",
+      "upper-right",
+      "lower-left",
+      "lower-middle",
+      "lower-right"
+    ],
+    "threshold_method": "Approximate foreground RGB max-min >= 20/28. Threshold 12 includes isolated tinted background; not used as silhouette. Visible background gap y461..504 at both thresholds. Nominal y512 split would clip the second row, use observed y483 separator instead; raw image unaltered.",
+    "margins_px": {
+      "20": [
+        [
+          161,
+          12,
+          68,
+          22
+        ],
+        [
+          100,
+          12,
+          118,
+          22
+        ],
+        [
+          126,
+          11,
+          245,
+          22
+        ],
+        [
+          190,
+          22,
+          40,
+          66
+        ],
+        [
+          128,
+          22,
+          89,
+          65
+        ],
+        [
+          122,
+          22,
+          251,
+          66
+        ]
+      ],
+      "28": [
+        [
+          161,
+          12,
+          68,
+          22
+        ],
+        [
+          100,
+          12,
+          119,
+          22
+        ],
+        [
+          126,
+          11,
+          246,
+          22
+        ],
+        [
+          190,
+          22,
+          40,
+          66
+        ],
+        [
+          128,
+          22,
+          90,
+          65
+        ],
+        [
+          122,
+          22,
+          251,
+          66
+        ]
+      ]
+    },
+    "touches_cell_edge": false,
+    "visual_observation": "Six complete wrist-ended silhouettes, no visible canvas clipping. Side identity and actual camera/gesture alignment remain unverified."
+  },
+  "raw_bytes_unchanged": true,
+  "source_acceptance": "NOT_EXPLICITLY_APPROVED; OWNER_REQUESTED_PROCESSING",
+  "rigging_status": "HOLD_NOT_BAKED_FROM_SUPPLEMENT",
+  "visual_model_approval": false,
+  "game_registration": false,
+  "production_activation": false
+}

@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/south_stall_fish",
+  "bytes": 153948,
+  "triangles": 703,
+  "sourceSha256": "bb87572cd5f601acdbf9cb55b6596a1837e3220b0f712f11e91459aa7535e06c",
+  "sha256": "bb87572cd5f601acdbf9cb55b6596a1837e3220b0f712f11e91459aa7535e06c",
+  "sourceGitBlobSha1": "fba690e6a99d906ab1050b68e2f6b733373b74d3",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "dbeb12f137c8865bf92af42be89989f428b7d757",
+  "workflowRun": "local",
+  "params": {
+    "port": "south",
+    "style": "iberia",
+    "good": "fish"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 703,
+    "bytes": 153948
+  }
+}

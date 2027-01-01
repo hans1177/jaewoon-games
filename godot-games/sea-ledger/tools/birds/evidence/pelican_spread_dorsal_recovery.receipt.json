@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-bird-supplement-source-v1",
+  "platform": "godot",
+  "species": "pelican",
+  "reference": "tools/birds/supplements/pelican_spread_dorsal.png",
+  "reference_sha256": "f6feabae2d2c31c85675b18c42fde015a27f9fa05516d2ec395f084cdce97b45",
+  "reference_git_blob": "7f68172e8da69841b47878e427304b1cb4bb5522",
+  "bytes": 1568124,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen original dorsal supplement observed directly by supervising creation task; exact raw output retained without editing; no independent provider signature or model/version receipt returned.",
+    "parent_original": {
+      "path": "tools/birds/references/pelican_reference.png",
+      "sha256": "8c2a542c2655c22726850655f7fff04343240575966748287d0b2f31adf5dc4f",
+      "git_blob": "bea3227c57e29ca4b5d77062a05af808996696a5"
+    },
+    "provider_receipt_authenticated": false,
+    "owner_signed_original_claim": false,
+    "rights_independently_verified": false
+  },
+  "layout": {
+    "kind": "avian_spread_dorsal_single",
+    "orientation": "head up; tail down; complete horizontal extended wings",
+    "neutral_background_rgb": [
+      204,
+      204,
+      204
+    ],
+    "foreground_threshold": 12,
+    "component_bounds": [
+      [
+        19,
+        31,
+        1516,
+        981
+      ]
+    ],
+    "margins_LTRB": [
+      19,
+      31,
+      20,
+      43
+    ],
+    "threshold8_extent": [
+      19,
+      31,
+      1517,
+      981
+    ],
+    "raw_unchanged": true,
+    "note": "Complete connected silhouette, 19px minimum margin at threshold12; pale feather contrast varies. Long bill and gular pouch visible. Source-only construction attempt."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

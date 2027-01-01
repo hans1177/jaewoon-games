@@ -1,0 +1,152 @@
+[
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local a for i=1,8 do task.wait(0.6) a=r:InvokeServer('State',{}) if a.needsNewGame then task.wait(0.4) a=r:InvokeServer('NewGame',{nationId='england',startYear=1517}) end if a.ok and a.view then break end end task.wait(1.2) workspace:SetAttribute('DevCall','State') return 'NEWGAME ok='..tostring(a and a.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local r=RS:WaitForChild('GameAction') local note='INTRO' local a=r:InvokeServer('State',{}) local step=(a and a.view and a.view.captain and a.view.captain.step) or '?' note=note..' step='..tostring(step) if step=='name' then local x=r:InvokeServer('IntroName',{name='QA선장'}) note=note..' name='..tostring(x and x.ok) task.wait(0.3) step='companion' end if step=='companion' then local x=r:InvokeServer('IntroCompanion',{}) note=note..' comp='..tostring(x and x.ok) task.wait(0.3) step='portrait' end if step=='portrait' then local Ps=require(RS:WaitForChild('Shared'):WaitForChild('Ports')) local s2=r:InvokeServer('State',{}) local nn=s2 and s2.view and s2.view.player and s2.view.player.nation local nid='england' for id,nat in pairs(Ps.Nations) do if nat.name==nn then nid=id end end note=note..' nation='..tostring(nid) local x=r:InvokeServer('IntroPortrait',{portrait='hv2:'..nid..':01'}) if not (x and x.ok) then x=r:InvokeServer('IntroPortrait',{deferPortrait=true}) end note=note..' portrait='..tostring(x and x.ok)..' '..tostring(x and x.message) end task.wait(0.5) workspace:SetAttribute('DevCall','State') task.wait(2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local left=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextButton') and (d.Text=='장부에 올린다' or d.Text=='함께 가자' or d.Text=='이 얼굴로 그려 주세요') and d.Visible then left+=1 end end return note..' dialogsLeft='..left"
+ },
+ {
+  "type": "wait",
+  "ms": 4000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ExitTitle') task.wait(3) return 'EXIT '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction'):InvokeServer('QAOriginStage',{origin='merchant'}) return 'STAGE '..tostring(r and r.message)"
+ },
+ {
+  "type": "wait",
+  "ms": 3000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','Tab:quest') task.wait(2.5) local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and (g.Name:find('Title') or g.Name:find('Nation') or g.Name:find('Create')) then g.Enabled=false n+=1 end end return 'TITLE_CLOSED '..n..' '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local g=r:InvokeServer('QAGrant',{}) local a=r:InvokeServer('BuyHome',{typeId='timber_house'}) local b=r:InvokeServer('InstallHomeFacility',{facilityId='garden'}) local c=r:InvokeServer('InstallHomeFacility',{facilityId='kitchen'}) local d=r:InvokeServer('InstallHomeFacility',{facilityId='map_table'}) return 'HOME buy='..tostring(a and a.ok)..' '..tostring(a and a.message)..' garden='..tostring(b and b.ok)..' kitchen='..tostring(c and c.ok)..' map='..tostring(d and d.ok)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local r=game:GetService('ReplicatedStorage'):WaitForChild('GameAction') local s=r:InvokeServer('State',{}) local h=s and s.view and s.view.homes local n=h and h.here and #h.here.facilities or -1 return 'HOMEVIEW here='..tostring(h and h.here and h.here.name)..' fac='..n..' decor='..tostring(h and h.here and #h.here.decor)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','CaptainPage:gear') task.wait(3) return 'GEARPAGE '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local lib=RS:WaitForChild('MareAssets',20) local an=lib and lib:WaitForChild('Animals',20) local m=an and an:WaitForChild('companion_mastiff',45) local mo=lib and lib:FindFirstChild('Monsters') local r=lib and lib:FindFirstChild('Relics') return 'SHELF mastiff='..tostring(m~=nil)..' kraken='..tostring(mo and mo:FindFirstChild('kraken')~=nil)..' hourglass='..tostring(r and r:FindFirstChild('hourglass')~=nil)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "home_a"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,700) end task.wait(0.8) return 'SCROLL1'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "home_b"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,1500) end task.wait(0.8) return 'SCROLL2'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "home_c"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local best for _,d in pg:GetDescendants() do if d:IsA('ScrollingFrame') and d.Visible and d.AbsoluteSize.Y>200 and (not best or d.AbsoluteSize.Y>best.AbsoluteSize.Y) then best=d end end if best then best.CanvasPosition=Vector2.new(0,99999) end task.wait(0.8) return 'SCROLL3'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "home_d"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) workspace:SetAttribute('DevCall','StoryJournal:pt_titian_1') task.wait(3) return 'SJ patron '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "patron_journal"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','ResetUI') task.wait(1.5) workspace:SetAttribute('DevCall','StoryJournal:hm_noble_1') task.wait(3) return 'SJ home '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local pg=game.Players.LocalPlayer.PlayerGui local n=0 for _=1,8 do local hit=false for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and (d.Text:find('의뢰 완료',1,true) or d.Text:find('보상',1,true) and d.Text:find('확인',1,true)) then local sg=d:FindFirstAncestorWhichIsA('ScreenGui') if sg and sg.Name~='MareEssentiaGui' then sg:Destroy() n+=1 hit=true break end local fr=d:FindFirstAncestorWhichIsA('Frame') local top=fr while top and top.Parent and top.Parent:IsA('GuiObject') do top=top.Parent end if top then top.Visible=false n+=1 hit=true break end end end if not hit then break end task.wait(0.2) end return 'POPUPS closed='..n"
+ },
+ {
+  "type": "capture",
+  "name": "home_journal"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCall','CaptainPage:gear') task.wait(2) local pg=game.Players.LocalPlayer.PlayerGui local hit for _,d in ipairs(pg:GetDescendants()) do if d:IsA('TextLabel') and d.Visible and d.Text:find('항해 모래시계',1,true) then hit=d break end end if hit then local sf=hit:FindFirstAncestorWhichIsA('ScrollingFrame') if sf then sf.CanvasPosition=Vector2.new(0, math.max(0, hit.AbsolutePosition.Y-sf.AbsolutePosition.Y+sf.CanvasPosition.Y-30)) end end task.wait(2) local icons=0 for _,d in ipairs(pg:GetDescendants()) do if d:IsA('ViewportFrame') and d.Name=='RowIcon' then icons+=1 end end return 'GEARICON hit='..tostring(hit~=nil)..' rowIcons='..icons"
+ },
+ {
+  "type": "capture",
+  "name": "gear_icons"
+ }
+]

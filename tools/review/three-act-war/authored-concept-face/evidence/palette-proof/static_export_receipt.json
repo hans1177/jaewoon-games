@@ -1,0 +1,40 @@
+{
+  "status": "STATIC_GLTF_REIMPORT_PROOF",
+  "engine": "Blender 4.3.2 glTF importer",
+  "input_sha256": "ba397012024e18e9422af23844b7cd66f91361ff8b60c0c3d48c92ca1ae014ac",
+  "surfaces": {
+    "SuperHero_Male": {
+      "triangles": 2852,
+      "expected_triangles": 2852,
+      "oriented_triangle_multiset_diff": 0,
+      "max_position_component_error_m": 5.907928457560274e-08,
+      "max_uv0_component_error": 4.999923697290853e-09,
+      "material": "Skin_ContinuousSourcePalette",
+      "embedded_image_dims": []
+    },
+    "Eyes": {
+      "triangles": 768,
+      "expected_triangles": 768,
+      "oriented_triangle_multiset_diff": 0,
+      "max_position_component_error_m": 4.9982261662862015e-09,
+      "max_uv0_component_error": 4.9928283729627765e-09,
+      "material": "Eyes_AuthoredAnalyticIris",
+      "embedded_image_dims": [
+        [
+          512,
+          512
+        ]
+      ]
+    },
+    "Eyebrows": {
+      "triangles": 984,
+      "expected_triangles": 984,
+      "oriented_triangle_multiset_diff": 0,
+      "max_position_component_error_m": 4.998779390419372e-09,
+      "max_uv0_component_error": 4.992446900331515e-09,
+      "material": "Brow_Lash_SourcePalette",
+      "embedded_image_dims": []
+    }
+  },
+  "limits": "Static isolated mesh, world geometry/UV0 triangle verified within 2e-6 float-serialization tolerance. No gameplay, rig, target Godot4.3 proof."
+}

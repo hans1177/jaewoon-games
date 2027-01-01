@@ -6,101 +6,56 @@
 
 local N = {}
 
-local function seedOf(id: string): number
-	local h = 0
-	for i = 1, #id do h = (h * 31 + string.byte(id, i)) % 1000003 end
-	return h
-end
-local function pick(list, s: number, salt: number)
-	return list[((s + salt * 7) % #list) + 1]
-end
-local function fill(t: string, ctx): string
-	return (string.gsub(t, "{(%w+)}", function(k) return tostring(ctx[k] or "") end))
+-- Journal prose can describe recorded actions, not invented weather, conversations, or detours.
+local actions = {
+	deliver = "맡은 물품을 목적지에 넘기고 이 의뢰를 마쳤다.",
+	discover_card = "의뢰에 적힌 발견을 확인하고 기록으로 남겼다.",
+	discover = "요청받은 발견을 모아 의뢰를 마쳤다.",
+	card = "이 의뢰에 필요했던 지식을 확인해 보고했다.",
+	visit = "의뢰에서 정한 장소에 도착했다.",
+	choice = "이 일에서 내 몫의 결정을 내렸다.",
+}
+function N.discoveryEssay(card)
+	local first = card and card.provenance
+	if not first then return nil end
+	local name = tostring(card.name or "발견물")
+	local place = first.site or (first.port ~= "위치 미상" and first.port or nil)
+	local when = if first.day then "항해 " .. tostring(first.day) .. "일째, " else ""
+	local where = if place then place .. "에서 " else ""
+	local reason = first.reason or "이 발견을 내 항해 기록에 남겼다."
+	local lead = when .. where .. "「" .. name .. "」의 기록을 남겼다."
+	if first.quest then lead ..= " 관련 의뢰는 「" .. first.quest .. "」였다." end
+	if first.person then lead ..= " 이 지식을 전해 준 사람은 " .. first.person .. "였다." end
+	return lead .. " " .. reason
 end
 
--- 장면 여는 문장
-N.OPEN_PORT = {
-	"{port}의 부두에는 그날도 짐 내리는 소리가 그치지 않았다.",
-	"갈매기 울음이 {port}의 붉은 지붕 위를 맴돌았다.",
-	"{port}에 닻을 내린 것은 해가 기울 무렵이었다. 젖은 밧줄 냄새와 타르 냄새가 뒤섞여 있었다.",
-	"새벽 안개가 {port}의 돛대 숲을 천천히 삼키고 있었다.",
-	"{port}의 장터는 흥정하는 목소리로 들끓었다. 그 소란 한가운데에 이야기가 숨어 있었다.",
-	"바람이 바뀌던 날, {port}의 선술집 문이 삐걱 열렸다.",
-}
-N.OPEN_SEA = {
-	"바다는 그날따라 낮게 숨을 쉬었다.",
-	"뱃머리가 파도를 가를 때마다 차가운 물보라가 갑판을 적셨다.",
-	"수평선 끝에서 구름이 무겁게 몰려오고 있었다.",
-	"별이 하나둘 돋아날 무렵, 선실 등불 아래에서 지도가 다시 펼쳐졌다.",
-}
-N.PROBLEM = { "소문은 이랬다. {problem}", "사람들은 수군거렸다. {problem}", "일의 시작은 이랬다. {problem}" }
-N.SPEAK = {
-	"{role} {speaker}의 목소리가 낮게 깔렸다.",
-	"{role} {speaker}의 눈빛이 흔들렸다. 잠시 뒤 입을 열었다.",
-	"{speaker}의 손끝이 탁자를 두드렸다. {role}다운 말투였다.",
-	"그때 {role} {speaker}의 말이 정적을 깼다.",
-}
-N.CAUSE = { "그러나 알고 보니 까닭은 따로 있었다. {cause}", "실마리를 따라가자 진실이 드러났다. {cause}", "겉으로 보이는 것이 전부는 아니었다. {cause}" }
-N.ACT = {
-	deliver = { "{captain} 선장은 짐칸 깊숙이 {good} 짐을 싣고 돛을 올렸다.", "{captain} 선장의 배는 {good} 짐으로 무겁게 가라앉은 채 항구를 떠났다." },
-	discover_card = { "{captain} 선장은 일행과 함께 그곳을 직접 뒤지기로 했다. 등불이 젖은 돌벽을 비추었다.", "흙과 바위 틈에서, 오래 묻혀 있던 흔적이 하나씩 모습을 드러냈다." },
-	discover = { "{captain} 선장은 낯선 땅에 첫발을 디뎠다. 발밑의 모래가 아직 따뜻했다." },
-	war_clear = { "북소리가 울리고 포문이 열렸다. 화약 연기가 바다를 덮었다.", "포연이 걷히기까지 긴 시간이 흘렀다. 갑판 위엔 숨소리만 남았다." },
-	win = { "칼이 부딪히는 소리가 갑판을 울렸다.", "짧고도 긴 싸움이었다." },
-	choice = { "{captain} 선장은 오래 망설였다. 어느 쪽을 택하든, 누군가는 울게 될 터였다.", "선택의 순간이었다. 바람조차 숨을 죽였다." },
-}
-N.CHOSE = { "그리고 마침내 결정을 내렸다 — {label}.", "선장은 고개를 들었다. “{label}.”" }
-N.AFTER = { "그 뒤로, {result}", "세월이 흐른 뒤에도 사람들은 그날을 이야기했다. {result}", "그 결과는 이랬다. {result}" }
-N.BRIDGE = {
-	"하지만 이야기는 거기서 끝나지 않았다.",
-	"바다는 다음 이야기를 이미 준비하고 있었다.",
-	"한숨 돌릴 틈도 없이, 새로운 소식이 날아들었다.",
-	"그렇게 한 장이 넘어갔다.",
-}
-
--- q: 퀘스트 자료, ctx: { port, good, captain, hook, ending, choiceLabel, choiceResult, last }
--- 반환: { {kind=..., text=...}, ... } kind = heading|text|quote|choice|ending|bridge
 function N.questScene(q, index: number, ctx)
-	local s = seedOf(tostring(q.id or q.name or index))
 	local out = {}
 	local function add(kind, text)
 		if text and text ~= "" then table.insert(out, { kind = kind, text = text }) end
 	end
-	local c = {
-		port = ctx.port, good = ctx.good or "물건", captain = ctx.captain or "",
-		speaker = q.speaker, role = q.speakerRole or "", problem = q.problem, cause = q.cause, result = q.result,
-		label = ctx.choiceLabel,
-	}
 	add("heading", string.format("%d. %s", index, tostring(q.name or "")))
-	add("text", fill(if ctx.port then pick(N.OPEN_PORT, s, 1) else pick(N.OPEN_SEA, s, 1), c))
-	if q.problem then add("text", fill(pick(N.PROBLEM, s, 2), c)) end
+	local hook = ctx.hook and string.gsub(ctx.hook, "^제%d+장%. ", "") or nil
+	if hook and hook ~= q.problem then add("text", "의뢰를 받았을 때, 내 앞에 놓인 일은 이랬다. " .. hook)
+	elseif q.problem then add("text", "내가 풀어야 했던 문제는 이랬다. " .. q.problem) end
 	if q.speaker and q.line then
-		add("text", (string.gsub(fill(pick(N.SPEAK, s, 3), c), "^ ", "")))
-		add("quote", "“" .. tostring(q.line) .. "”")
+		add("quote", q.speaker .. "의 말이 기억난다. “" .. tostring(q.line) .. "”")
 	end
-	local hook = ctx.hook and (string.gsub(ctx.hook, "^제%d+장%. ", "")) or nil
-	if hook and hook ~= q.problem then add("text", hook) end
-	if q.cause then add("text", fill(pick(N.CAUSE, s, 4), c)) end
-	local acts = N.ACT[q.kind or ""]
-	if acts then add("text", (string.gsub(fill(pick(acts, s, 5), c), "^ 선장", "선장"))) end
+	if q.cause then add("text", "그 일의 까닭은 이랬다. " .. q.cause) end
+	add("text", actions[q.kind or ""] or "이 의뢰를 끝내고 그 결과를 일지에 남겼다.")
 	if ctx.choiceLabel then
-		add("choice", fill(pick(N.CHOSE, s, 6), c) .. (if ctx.choiceResult then " " .. ctx.choiceResult else ""))
+		add("choice", "내가 고른 답은 ‘" .. ctx.choiceLabel .. "’였다." .. (if ctx.choiceResult then " " .. ctx.choiceResult else ""))
 	end
-	if ctx.ending and ctx.ending ~= "" then add("ending", ctx.ending) end
-	if q.result then add("text", fill(pick(N.AFTER, s, 7), c)) end
-	if not ctx.last then add("bridge", pick(N.BRIDGE, s, 8)) end
+	add("ending", ctx.ending)
+	if q.result and q.result ~= ctx.ending then add("text", "이 일을 마친 뒤의 기록이다. " .. q.result) end
 	return out
 end
 
--- 장 머리말·맺음말
 function N.chapterOpen(title: string, count: number, firstPort: string?): string
-	if firstPort then
-		return string.format("이것은 %s에서 시작된 이야기다. 모두 %d개의 장면으로 남았다.", firstPort, count)
-	end
-	return string.format("이것은 바다 위에서 시작된 이야기다. 모두 %d개의 장면으로 남았다.", count)
+	return if firstPort then "「" .. title .. "」의 기록에 " .. firstPort .. "의 이름이 남아 있다." else "「" .. title .. "」에 내가 마친 일들을 모았다."
 end
 function N.chapterClose(title: string): string
-	return "— " .. title .. " · 끝 —"
+	return "— " .. title .. " · 내 항해 기록 —"
 end
 
 -- 자동 읽기: 글자 수(태그 제외)와 속도(글자/초)로 읽는 시간

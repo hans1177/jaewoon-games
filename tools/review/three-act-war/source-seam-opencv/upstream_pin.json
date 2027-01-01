@@ -1,0 +1,27 @@
+{
+  "upstream_repository": "https://github.com/opencv/opencv",
+  "upstream_version": "4.13.0",
+  "upstream_release_tag_commit": "fe38fc608f6acb8b68953438a62305d8318f4fcd",
+  "upstream_release_tag_object": "2e1f8da65e4f9fa1a98423e6ac223187438a4db8",
+  "upstream_license": "Apache-2.0",
+  "upstream_license_url": "https://github.com/opencv/opencv/blob/4.13.0/LICENSE",
+  "official_api": "https://docs.opencv.org/4.13.0/d4/d69/classcv_1_1detail_1_1FeatherBlender.html",
+  "actual_wheel": {
+    "distribution": "opencv-python-headless",
+    "version": "4.13.0.92",
+    "platform": "Linux x86_64 CPython abi3",
+    "filename": "opencv_python_headless-4.13.0.92-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "0525a3d2c0b46c611e2130b5fdebc94cf404845d8fa64d2f3a3b679572a5bd22",
+    "url": "https://files.pythonhosted.org/packages/92/ce/bd17ff5772938267fd49716e94ca24f616ff4cb1ff4c6be13085108037be/opencv_python_headless-4.13.0.92-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "pypi": "https://pypi.org/project/opencv-python-headless/4.13.0.92/",
+    "actual_build_version_control": "4.13.0-1-gb4c5ec4042",
+    "note": "Wheel exact SHA verified against official PyPI JSON, reported build short commit is not the release tag; no source-build equivalence or signed provenance claim. Local optional package only."
+  },
+  "packaging_license": "MIT (opencv-python packaging scripts); OpenCV core Apache-2.0; wheel includes third-party notices/license files.",
+  "wheel_packaging_license_sha256": "09d719058e782ac7bc71ba21c944e1136cde2bb957c0e888121f0218d6b5f02c",
+  "wheel_third_party_notices_sha256": "0e8fac55c2f5bff939c1e7aae1fa2799e1cece5fd0857d8e5fafeb46562aafc9",
+  "distribution": "no wheel, external source copies, third-party binaries or licenses vendored into this review branch; retain upstream notices when obtaining wheel.",
+  "verification": "SYNTHETIC_FIXTURE_ONLY",
+  "visual_approval": false,
+  "game_registration": false
+}

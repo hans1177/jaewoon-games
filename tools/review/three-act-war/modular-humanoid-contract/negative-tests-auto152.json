@@ -1,0 +1,26 @@
+{
+  "tamper-auto152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "summary missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "cross-auto152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "missing-auto152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": "HOLD_NO_MEANINGFUL_VISUAL_IMPROVEMENT",
+  "actual_cpu_same_camera": true,
+  "before_sha256": "7e4c63f44f5a7ba4a681d1aa425ece783b18817f8e48c06a53d5d62cc178ee98",
+  "after_sha256": "c5a1f35966742efc231589ff7a84a18630f4f2c0477762b51fd45dfe6b0c6b4f",
+  "eye_roi_mean_absolute_rgb_difference": 3.358354011579818,
+  "whole_image_mean_absolute_rgb_difference": 0.03462691326530612,
+  "observation": "Minor actual highlight changes only. Existing baked iris overlaps surrounding skin and eye. Protected neutral source geometry visibly fails hair/skull silhouette (angular collapsed top/temples), not validated appearance. Do not promote. No user screenshot delivered. Future topology must protect outer silhouette as well as expression support. No new texture/painting."
+}

@@ -1,0 +1,53 @@
+{
+  "status": "STYLIZED_VARIATION_VISUAL_REVIEW_HOLD",
+  "palette_input_glb_sha256": "ba397012024e18e9422af23844b7cd66f91361ff8b60c0c3d48c92ca1ae014ac",
+  "exact_hair_sha256": "a31340dc686be5988e221029ce70ac069086a3e2fd9d653e09e1158a9b3ed6b1",
+  "output_glb_sha256": "e446a9907ecf106251ebd8fb46513cdcd889dbb3c65393ba81a192aa53f34631",
+  "hair_palette_srgb": [
+    98.0,
+    58.0,
+    42.0
+  ],
+  "audit": {
+    "skin": {
+      "changed_vertices": 250,
+      "max_displacement_m": 0.008944271909923144,
+      "area_ratio_min": 0.6252344308816168,
+      "area_ratio_max": 1.0397442899052818,
+      "min_rest_normal_cosine": 0.8761325736741139,
+      "triangles": 2852
+    },
+    "brows": {
+      "changed_vertices": 486,
+      "max_displacement_m": 0.0028025386241768936,
+      "area_ratio_min": 0.6635968461757442,
+      "area_ratio_max": 1.2162085082707081,
+      "min_rest_normal_cosine": 0.8300902904114562,
+      "triangles": 984
+    },
+    "brow_welded_component_sizes": [
+      243,
+      36,
+      243,
+      36
+    ],
+    "lash_vertices_exact": true,
+    "hair_pairs": {
+      "SuperHero_Male": 292,
+      "Eyes": 0,
+      "Eyebrows": 0
+    },
+    "head_eye_pairs": 190,
+    "head_brow_pairs": 454,
+    "eye_brow_pairs": 0
+  },
+  "all_original_face_uv_layers_and_triangle_indices_exact": true,
+  "eye_positions_exact": true,
+  "limits": "Static review only; modular hair scalp intersections measured; no live activation.",
+  "render_engine": "Blender 4.3.2 Cycles CPU 48 samples actual static GLB reimport",
+  "render_hashes": {
+    "front": "23dc30495c65f1becf8cc320cb62cc56f5b77b3b51c387db725a70da43f90d60",
+    "threequarter": "9067e4171ecaed1971108e5e9a62a7a86834cbfcf49053746dce2f8f0c5610e9",
+    "side": "31a24aee315257babdd8aade38ead80dfdc2ff10a67525e0a75ac284b9acd296"
+  }
+}

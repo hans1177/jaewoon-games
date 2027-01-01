@@ -1,0 +1,62 @@
+{
+  "schema": "sea-ledger-bird-folded-supplement-v1",
+  "platform": "godot",
+  "species": "cormorant",
+  "reference": "cormorant_folded_side_front.png",
+  "reference_sha256": "eaa56b2b570190938d3601fdf6014bef639d8d663f7fcbeba314a071601c93b1",
+  "reference_git_blob": "828e206cc7730d94fee715c16cf8279ba2477ca1",
+  "bytes": 1595497,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "parent_reference_sha256": "1140416be42a9ae7566e943ae7df1f753bb3eb6df7199d2065c9c50987d72d25",
+  "parent_reference_git_blob": "fefbe8dfaf13041b338e3fa4aa90326afa2dc3e6",
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, generated original supplement conditioned on exact original cormorant_reference.png; no authenticated provider model/version or generation ID asserted.",
+    "parent_reference_path": "tools/birds/references/cormorant_reference.png",
+    "canonical_knowledge_card": "zoo_cormorant",
+    "use": "Resting closed-wing side/front body calibration only; preserve the old open dorsal wing/tail source."
+  },
+  "layout": {
+    "kind": "avian_folded_side_front",
+    "status": "SOURCE_NATIVE_COMPONENTS_MEASURED; independent maker validation required",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive",
+    "foreground_method": "Opaque neutral border RGB median [195,194,194]; max channel difference >12, 3 closing iterations, component >1.5% image.",
+    "panels": [
+      {
+        "view": "side_left_facing_folded",
+        "bbox": [
+          99,
+          129,
+          943,
+          882
+        ],
+        "foreground_pixels": 171210
+      },
+      {
+        "view": "front_folded",
+        "bbox": [
+          1059,
+          124,
+          1405,
+          884
+        ],
+        "foreground_pixels": 127291
+      }
+    ],
+    "limit": "Visible folded plumage, neck, hook and web rays; concealed lateral depth/toe joints/underside inferred. No visual or live approval."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}

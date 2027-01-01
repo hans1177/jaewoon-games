@@ -1,0 +1,26 @@
+{
+  "base_sha256": "8de05a784482e9431363fe371324c727fc1a079d8686d6584855504e3827cef2",
+  "candidate_sha256": "b7e1f9a0645301282888c76c71b257023edf4815ca24af0c25f114330d5288ab",
+  "only_weight_accessors_changed": [
+    {
+      "mesh": 18,
+      "name": "Layered shoulder L",
+      "joint": 5,
+      "weights_changed_vertices": 83,
+      "weight_before_sha256": "937b34a22f4f743f2198ae52044e8bfcb88bf1cf8aae23be3dc80223e9043972",
+      "weight_after_sha256": "c0b24c5de9f729b802dcdc2631e5483b4897e70471d7e50972f4eb369765a3a5"
+    },
+    {
+      "mesh": 19,
+      "name": "Layered shoulder R",
+      "joint": 8,
+      "weights_changed_vertices": 83,
+      "weight_before_sha256": "937b34a22f4f743f2198ae52044e8bfcb88bf1cf8aae23be3dc80223e9043972",
+      "weight_after_sha256": "c0b24c5de9f729b802dcdc2631e5483b4897e70471d7e50972f4eb369765a3a5"
+    }
+  ],
+  "original_binary_prefix_exact": true,
+  "all_146_motion_curves_exact": true,
+  "all_other_meshes_nodes_skins_materials_exact": true,
+  "review_only": true
+}

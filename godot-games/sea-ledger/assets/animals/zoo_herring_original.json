@@ -1,0 +1,48 @@
+{
+  "species": "Clupea harengus (Atlantic herring)",
+  "sourceReferenceSha256": "45d45805e353bd40bd7ee924379520970f52aa80e4f95361b3bf9f4957ec8d2c",
+  "sourceReferenceLibrary": "libfile_0f8b11ed498c8191a09e7739bac8a358",
+  "created": "Godot-only independently lofted body, own fin mesh, photographic reference bake and custom swimmer rig/motions",
+  "license": "PROJECT_ORIGINAL_ART",
+  "aiDisclosure": "Generated reference art; independently written modeling/baking/animation code; Steam AI disclosure required",
+  "noRobloxSource": true,
+  "triangles": 2194,
+  "meshes": 1,
+  "materialSurfaces": 3,
+  "sourceMeshParts": 10,
+  "bones": 14,
+  "clips": [
+    "Idle",
+    "Idle_Look",
+    "Swim_Slow",
+    "Swim_Fast",
+    "Swim_Start",
+    "Swim_Stop",
+    "Turn_L",
+    "Turn_R",
+    "Feed",
+    "Alert",
+    "Flee_Start",
+    "Surface",
+    "Dive"
+  ],
+  "bodyTexture": "1024x512 circumferential side/top bake",
+  "finTexture": "1024x418 nearest-filled side projection",
+  "normalTexture": "512x256 band-limited source scale detail",
+  "status": "REVIEW_ONLY",
+  "numericRepair": {
+    "degenerate_faces_removed": 0,
+    "nonunit_weight_rows_normalized": 0,
+    "zero_weight_joint_indices_cleaned": 0,
+    "invalid_normals_recomputed": 0
+  },
+  "motionRecipe": {
+    "fps": 30,
+    "axialStiffnessPower": 1.4,
+    "swimSlowSeconds": 1.2,
+    "swimFastSeconds": 0.8,
+    "source": "own parametric bone rotations; runtime displacement not implied"
+  },
+  "glbSha256": "b514ee42f5031199be00ddfde671b046a9ff7d5c3ac7b8968fd9d2389b9fd250",
+  "bytes": 697240
+}

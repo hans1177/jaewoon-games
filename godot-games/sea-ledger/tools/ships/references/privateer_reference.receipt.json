@@ -1,0 +1,68 @@
+{
+  "schema": "sea-ledger-ship-reference-intake-v1",
+  "platform": "godot",
+  "canonical_ship_id": "privateer",
+  "reference": "privateer_reference.png",
+  "reference_sha256": "9dc8951b088f16585fcd8b9feaf4628039b354ddda3bff4e0cca637e1e8ed7af",
+  "reference_git_blob": "0920b1747380f7c187e771a186b3e01f0462a77d",
+  "bytes": 2233472,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, independent decorative game art; no external image, Roblox asset or existing model used as image source.",
+    "historical_text_reference": "https://www.cambridge.org/core/books/abs/world-of-the-medieval-shipmaster/shipmaster-at-sea-seamanship/6D8F8A4FA8FA25680DBF61CFAEFA9A73",
+    "period_inspiration": "early Tudor merchant sailing appearance, broad early sixteenth-century inspiration",
+    "exact_archival_ship": false
+  },
+  "current_game_identity": {
+    "roster": "data/ports.json Ships",
+    "current_route_owner": "scripts/ship_feel.gd STAND_IN",
+    "existing_legacy_model": {
+      "path": "assets/ships/privateer.glb",
+      "git_blob": "ff39280951cb6eecae3ea7ed8dd9458519794997",
+      "used_as_image_source": false
+    },
+    "current_surrogate_model": {
+      "path": "assets/ships/atlantic_brigantine.glb",
+      "git_blob": "f66fdf756e32fd9ef4594fcb98dfd52e53991b2c",
+      "used_as_image_source": false
+    },
+    "keep_existing": true
+  },
+  "layout": {
+    "kind": "decorative_broadside_quarter_elevated_views",
+    "panels": [
+      {
+        "view": "broadside",
+        "region": "upper left"
+      },
+      {
+        "view": "quarter",
+        "region": "upper right"
+      },
+      {
+        "view": "elevated_oblique",
+        "region": "bottom"
+      }
+    ],
+    "status": "VISUAL_INSPECTION_ONLY_NOT_TECHNICAL_PLAN",
+    "notes": "Privateer is a role rather than definitive hull classification. Current canonical type assignment not independently proven, source deliberately non-armed appearance only."
+  },
+  "era_review": "ROLE_NOT_SHIP_TYPE_HOLD",
+  "visual_observation": "Compact high-sided merchant vessel with square and triangular canvas silhouettes; restrained wooden raised aft works.",
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false,
+  "chronology_activation": false
+}

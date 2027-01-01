@@ -1,0 +1,238 @@
+{
+  "schema": "sea-ledger-vibe-specialist-repair-fixture-v1",
+  "adapter_sha256": "6696f5356b7f4a7d60fc06c6d4f55a4efc2db56ffd30305ce3dc7ac0947f363e",
+  "source_fixture": "actual previously rejected manta PC/mobile GLBs from #22764 and exact committed source original; archived actual review evidence exact hash pinned; V2 recipe candidate frozen draft not main",
+  "actual_pc": {
+    "schema": "sea-ledger-vibe-specialist-repair-v1",
+    "status": "MEASURED_IMPROVEMENT_HOLD",
+    "reason": "MANTA_SOURCE_MASK_GAP_BRIDGE",
+    "attempt": 1,
+    "lod": "pc",
+    "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+    "prior_glb_sha256": "346e03cbd742d0531e357768f7d08cbf50ee410190d11448a2b9a41f119afdf0",
+    "candidate_glb_sha256": "7f69bac4dfdb8662323710796b8fe83f53074d4f63d3c07cd65719510e9d97e2",
+    "recipe_sha256": "892df13705f69b6854def325404ce9ca7682012501bd37763ae9e6b033fb32dc",
+    "native_evidence_sha256": "603e71f26d9bd0c940768e882584d78fa1dfdeed59b00af8f3bd3cc078802795",
+    "before": {
+      "triangles": 12176,
+      "vertices": 6219,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "bones": 20,
+      "clips": [
+        "Alert",
+        "Dive",
+        "Feed",
+        "Flee_Start",
+        "Idle",
+        "Idle_Look",
+        "Surface",
+        "Swim_Fast",
+        "Swim_Slow",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R"
+      ],
+      "file_bytes": 2201324,
+      "source_gap_pixels": 29554,
+      "gap_filled_pixels": 29525,
+      "dorsal_iou": 0.8463891280060074,
+      "source_cover": 0.9854355474997335,
+      "outside_source_pixels": 38520
+    },
+    "after": {
+      "triangles": 17952,
+      "vertices": 10216,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "bones": 20,
+      "clips": [
+        "Alert",
+        "Dive",
+        "Feed",
+        "Flee_Start",
+        "Idle",
+        "Idle_Look",
+        "Surface",
+        "Swim_Fast",
+        "Swim_Slow",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R"
+      ],
+      "file_bytes": 2443824,
+      "source_gap_pixels": 29554,
+      "gap_filled_pixels": 2438,
+      "dorsal_iou": 0.9564981575787687,
+      "source_cover": 0.9852777481607847,
+      "outside_source_pixels": 7055
+    },
+    "checks": {
+      "same_exact_source": true,
+      "changed_candidate_bytes": true,
+      "target_gap_pixels_decrease_at_least_80pct": true,
+      "dorsal_iou_nonregression": true,
+      "source_cover_loss_at_most_point_one_percentage_point": true,
+      "outside_source_nonregression": true,
+      "closed_parts_skin_no_measured_regression": true,
+      "exact_candidate_identity": true,
+      "recipe_specific_geometry_budget": true,
+      "byte_identical_archived_native_evidence": true
+    },
+    "native_evidence": "reused exact byte-identical previously actually tested Godot4.3 GLB; no new native playback run",
+    "unresolved": {
+      "MANTA_WING_ROOT_VISUAL_JOIN": "needs independent surface-continuity and native rendered view evidence",
+      "MANTA_SIDE_UV_TEETH": "needs measured atlas-side seam repair and rendered proof",
+      "MANTA_UNOBSERVED_VENTRAL": "needs actual underside reference; no invented hidden anatomy",
+      "MANTA_ORAL_INTERIOR_UNVERIFIED": "needs appropriate reference/visual check"
+    },
+    "candidate_disposition": "retain in isolated candidate stage only",
+    "native_render_verified": false,
+    "visual_approval": false,
+    "production_activation": false,
+    "physical_device_performance_verified": false
+  },
+  "actual_mobile": {
+    "schema": "sea-ledger-vibe-specialist-repair-v1",
+    "status": "MEASURED_IMPROVEMENT_HOLD",
+    "reason": "MANTA_SOURCE_MASK_GAP_BRIDGE",
+    "attempt": 1,
+    "lod": "mobile",
+    "source_sha256": "0bda211125c75e19a3407dab9b2992a10da4b9c97033353838be829174f07667",
+    "prior_glb_sha256": "667de46a40868a675216a01a91dfee3f835d4a748555e7e9cd7998e618efbe25",
+    "candidate_glb_sha256": "ecae1031484e3496ef0057a347cefb8cf58c318e87cd1a06b1a79b1fba67debb",
+    "recipe_sha256": "892df13705f69b6854def325404ce9ca7682012501bd37763ae9e6b033fb32dc",
+    "native_evidence_sha256": "603e71f26d9bd0c940768e882584d78fa1dfdeed59b00af8f3bd3cc078802795",
+    "before": {
+      "triangles": 4824,
+      "vertices": 2499,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "bones": 20,
+      "clips": [
+        "Alert",
+        "Dive",
+        "Feed",
+        "Flee_Start",
+        "Idle",
+        "Idle_Look",
+        "Surface",
+        "Swim_Fast",
+        "Swim_Slow",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R"
+      ],
+      "file_bytes": 1963760,
+      "source_gap_pixels": 29554,
+      "gap_filled_pixels": 29525,
+      "dorsal_iou": 0.8464032057786064,
+      "source_cover": 0.9854952553577141,
+      "outside_source_pixels": 38532
+    },
+    "after": {
+      "triangles": 7048,
+      "vertices": 4284,
+      "weight_sum_max_error": 1.1920928955078125e-07,
+      "bones": 20,
+      "clips": [
+        "Alert",
+        "Dive",
+        "Feed",
+        "Flee_Start",
+        "Idle",
+        "Idle_Look",
+        "Surface",
+        "Swim_Fast",
+        "Swim_Slow",
+        "Swim_Start",
+        "Swim_Stop",
+        "Turn_L",
+        "Turn_R"
+      ],
+      "file_bytes": 2069924,
+      "source_gap_pixels": 29554,
+      "gap_filled_pixels": 2438,
+      "dorsal_iou": 0.9566596282035358,
+      "source_cover": 0.9854440771937307,
+      "outside_source_pixels": 7055
+    },
+    "checks": {
+      "same_exact_source": true,
+      "changed_candidate_bytes": true,
+      "target_gap_pixels_decrease_at_least_80pct": true,
+      "dorsal_iou_nonregression": true,
+      "source_cover_loss_at_most_point_one_percentage_point": true,
+      "outside_source_nonregression": true,
+      "closed_parts_skin_no_measured_regression": true,
+      "exact_candidate_identity": true,
+      "recipe_specific_geometry_budget": true,
+      "byte_identical_archived_native_evidence": true
+    },
+    "native_evidence": "reused exact byte-identical previously actually tested Godot4.3 GLB; no new native playback run",
+    "unresolved": {
+      "MANTA_WING_ROOT_VISUAL_JOIN": "needs independent surface-continuity and native rendered view evidence",
+      "MANTA_SIDE_UV_TEETH": "needs measured atlas-side seam repair and rendered proof",
+      "MANTA_UNOBSERVED_VENTRAL": "needs actual underside reference; no invented hidden anatomy",
+      "MANTA_ORAL_INTERIOR_UNVERIFIED": "needs appropriate reference/visual check"
+    },
+    "candidate_disposition": "retain in isolated candidate stage only",
+    "native_render_verified": false,
+    "visual_approval": false,
+    "production_activation": false,
+    "physical_device_performance_verified": false
+  },
+  "negative_cases": [
+    {
+      "case": "existing attempt destination",
+      "reason": "ATTEMPT_DESTINATION_ALREADY_EXISTS_NO_RETRY",
+      "no_new_output": true
+    },
+    {
+      "case": "already attempted lineage",
+      "reason": "AUTO_REPAIR_LINEAGE_LIMIT_RETAIN_CANDIDATE",
+      "no_new_output": true
+    },
+    {
+      "case": "unknown defect",
+      "reason": "UNKNOWN_MEASURED_FAILURE_NO_RETRY",
+      "no_new_output": true
+    },
+    {
+      "case": "unresolved visual root join",
+      "reason": "NO_PROVEN_REPAIR_RECIPE",
+      "no_new_output": true
+    },
+    {
+      "case": "changed/superseded existing candidate",
+      "reason": "REPAIR_INPUT_OR_EXECUTION_NOT_VERIFIED",
+      "no_new_output": true
+    },
+    {
+      "case": "wrong exact source",
+      "reason": "REPAIR_INPUT_OR_EXECUTION_NOT_VERIFIED",
+      "no_new_output": true
+    },
+    {
+      "case": "wrong proof receipt",
+      "reason": "REPAIR_INPUT_OR_EXECUTION_NOT_VERIFIED",
+      "no_new_output": true
+    },
+    {
+      "case": "missing exact recipe stack",
+      "reason": "REPAIR_INPUT_OR_EXECUTION_NOT_VERIFIED",
+      "no_new_output": true
+    },
+    {
+      "case": "write into recipe dir",
+      "reason": "EXTERNAL_CANDIDATE_OUTPUT_REQUIRED",
+      "no_new_output": true
+    }
+  ],
+  "prior_original_preserved": true,
+  "actual_native_rerun": false,
+  "native_reuse_condition": "only identical generated GLB SHA to frozen actual native4.3 evidence; not an engine rerun",
+  "visual_approval": false,
+  "production_activation": false,
+  "adapter_version_note": "PC actual run before added output-path/race guard and AUTO_MEASURED default, same repair production and comparison implementation. Mobile actual run and all nine negative controls use final adapter SHA. PC was not regenerated a second time."
+}

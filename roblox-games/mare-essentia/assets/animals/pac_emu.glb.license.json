@@ -1,0 +1,82 @@
+{
+  "targetAssetKey": "Animals/pac_emu",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-14",
+  "tool": "Python anatomical loft modeling, procedural feather PBR atlas, shared project BIRD rig and motions",
+  "derived": true,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "originalFiles": [
+    {
+      "path": "zoo_ostrich.glb",
+      "sha256": "9413902f5fc082d348f15cda0758128b4661bb980e5b95342968fbd53a3916e7",
+      "license": "PROJECT_ORIGINAL_ART",
+      "use": "shared rig and motion only, new mesh and textures"
+    }
+  ],
+  "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+  "sourceGitBlobSha1": "2302f9ebe662075eb413128da83ef006afb665e9",
+  "bytes": 3698460,
+  "triangles": 2212,
+  "rigBones": 24,
+  "animations": [
+    "Idle",
+    "Idle_Look",
+    "Walk",
+    "Run",
+    "Graze",
+    "Peck",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Threat",
+    "Groom",
+    "Attack",
+    "Hit",
+    "Death"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "APPROVED_SOURCE_VISUAL_FIT",
+  "registrationApproved": true,
+  "visualQualityApproved": true,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Independent emu anatomy with three forward toes, brown plumage, bluish neck, short wings; no flight clip. Draft, motion foot contact and species fidelity not yet validated; existing external candidate preserved.",
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "reviewedSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "targetAssetKey": "Animals/pac_emu",
+    "sourceSha256": "436c471fa1cc55c6a44d5c75f7398a55624e9277cbe4fcd68f48710d311eacf5",
+    "sourceProofSha256": "694e630bc7cda93cac2ec3667ab3d57c701d40bf7bec8c7b6794fff5756b90fd",
+    "sourceRevision": "6f4ae2401bebc409e864224537236e392a013b53",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "965d761a3bbd7662c32fbc0ef0d27420d90b5d868115d144f6d33f72b3471098",
+      "d2dc7c324270be338227198899d4c83d753cb0c7e4b68004a78fe2abeab3c92f",
+      "f89dcb6dbca9dc0db8991419edbf68063ff3114f2cec73f7378b6120bcc4b54c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

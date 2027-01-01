@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/istanbul_stall_coffee",
+  "bytes": 146764,
+  "triangles": 938,
+  "sourceSha256": "d12548c65682490d29c82d73a457fc3c39b1a75efa2bdd858a77a02e87fdf324",
+  "sha256": "d12548c65682490d29c82d73a457fc3c39b1a75efa2bdd858a77a02e87fdf324",
+  "sourceGitBlobSha1": "3eefe99d7dacd8477b9fcdb7d9e2bb2e2ae9a770",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "istanbul",
+    "style": "ottoman",
+    "good": "coffee"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 938,
+    "bytes": 146764
+  }
+}

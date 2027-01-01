@@ -1,0 +1,56 @@
+{
+  "targetAssetKey": "Animals/am_beaver",
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia project (ChatGPT-assisted original production)",
+  "source": "owner-directed-original-production",
+  "ownerDirective": "2026-12-14",
+  "date": "2026-12-15",
+  "tool": "Python anatomical loft, project QUAD rig adaptation, procedural PBR and glTF export",
+  "derived": false,
+  "projectOriginal": true,
+  "externalInputs": [],
+  "sourceSha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+  "sha256": "76bb6b35c6721ac3e9464d2fbed847d32a072e6fccb00ffa0d213585da257be9",
+  "sourceGitBlobSha1": "8d8ce76d1fec9411ac7337e2c5c1b99404f2fb92",
+  "bytes": 3257192,
+  "triangles": 2008,
+  "rigBones": 31,
+  "animations": [
+    "Walk",
+    "Trot",
+    "Idle",
+    "Idle_Look",
+    "Sniff",
+    "Drink",
+    "Alert",
+    "Flee_Start",
+    "Hit",
+    "Death",
+    "Swim",
+    "Dive",
+    "Gnaw",
+    "Tail_Slap",
+    "Carry_Branch"
+  ],
+  "textureDimensions": [
+    1024,
+    1024
+  ],
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "archiveApproved": true,
+  "intakeMode": "OWNER_AUTHORIZED_PUBLIC_REVIEW",
+  "notes": "Castor canadensis original draft; new anatomy, texture atlas and five action curves; internal brown_bear QUAD hierarchy and selected motion curves adapted. Teeth, tail paddle and webbed hind-foot profile represented; skin weighting mostly rigid per ring; foot planting, surface joins, visual fit, runtime and clip quality not verified. Private archive only. Existing held third-party beaver not used.",
+  "projectInternalInputs": [
+    {
+      "file": "brown_bear.glb",
+      "sha256": "1e05833a4f8f1477440e52dc7cda4c3282be65792cdd1cbf73e69f0c66c4208e"
+    }
+  ],
+  "priorIntakeMode": "PRIVATE_ARCHIVE_ONLY",
+  "publicReviewOwnerDirective": "2026-12-20",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true
+}

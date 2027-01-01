@@ -1,0 +1,137 @@
+{
+  "schema": "mare-field-backdrop-cc0-derivative-source-v1",
+  "author": "재운게임즈 / Mare Essentia environment adaptation; Kenney (registered parent meshes)",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "date": "2026-12-14",
+  "sourceRevision": "c8067feb35c233bea3787cc960dce457ac8928ac",
+  "targetAssetKey": "Terrain/field_london_tower",
+  "siteId": "london_tower",
+  "sourceFormat": "glTF 2.0 binary (GLB)",
+  "derived": true,
+  "originalFiles": [
+    {
+      "key": "Castle/wall-half",
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/wall-half.glb",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c17ed148fa31a37c61f6ce69c56d798ed26ec96902e7dfb9e9e70508c8b6421e",
+      "gitBlobSha1": "68fc92ed02866f4860b1618cf0d7e96ef74bf9ac",
+      "assetId": "138135298070535",
+      "sourceBytes": 19684,
+      "trianglesUsedPerInstance": 126
+    },
+    {
+      "key": "Terrain/river-stone-bank",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/river-stone-bank.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "06e40c741da37f02070a9aca75e3ecb1051b3726dda4d5d4d1e3618abb4600de",
+      "gitBlobSha1": "79414938bd35db23d41657dba528725131bf198a",
+      "assetId": "98642627174148",
+      "sourceBytes": 8884,
+      "trianglesUsedPerInstance": 26
+    },
+    {
+      "key": "Terrain/tree-oak",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-oak.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "d7fd8773674928c50c11b66d12c636d49bdcc15a8b1c7fbb98e6f63a3439a3f3",
+      "gitBlobSha1": "b136723ada4b5574b71f727120ab21fa579bf2fb",
+      "assetId": "133516372829432",
+      "sourceBytes": 14644,
+      "trianglesUsedPerInstance": 196
+    }
+  ],
+  "modification": "Remodeled three segments of Kenney castle wall-half to form a short unarmed Thames-side curtain. Cropped exact geometry of river-stone-bank to its stone faces and set two resized stones along the tide margin. Two scaled and rematerialized tree-oak silhouettes anchor the shore. Authored the White Tower-inspired broad keep, four mixed corner turrets, fitted slit windows, curved tidal bank and low stone landing, and three varied riverside slate and timber frontages. PBR maps are authored in-project. This is a visual distant site backdrop, not a geographically exact reconstruction. No Tower Bridge, armory furnishings, visible weapons, characters, inscriptions or copied historical imagery.",
+  "historicalReferences": [
+    {
+      "name": "UNESCO World Heritage Centre, Tower of London",
+      "url": "https://whc.unesco.org/en/list/488/",
+      "role": "White Tower is the landscape centre and the Thames is its strategic river frontage. Descriptive reference only."
+    },
+    {
+      "name": "Historic Royal Palaces, Astronomy at the Top of the White Tower",
+      "url": "https://www.hrp.org.uk/blog/astronomy-at-the-top-of-the-white-tower/",
+      "role": "Keep silhouette, small windows and the round northeast corner turret. No photos, maps or protected reconstructed geometry copied."
+    }
+  ],
+  "definitiveGameBrief": "https://github.com/hans1177/jaewoon-games/blob/c8067feb35c233bea3787cc960dce457ac8928ac/roblox-games/mare-essentia/docs/battle_backdrops/field/london.md",
+  "bytes": 636088,
+  "sourceSizeBytes": 636088,
+  "sha256": "c433eb0ff34ef0d820d98b8ec7a31e3d74f24460a64aebe590cec5ec4178eeb2",
+  "sourceSha256": "c433eb0ff34ef0d820d98b8ec7a31e3d74f24460a64aebe590cec5ec4178eeb2",
+  "sourceGitBlobSha1": "f4ac12a27e2c46665f5340f23e6b754971824e7c",
+  "sourceMetrics": {
+    "triangleCount": 3162,
+    "meshObjects": 9,
+    "meshRoleTriangles": {
+      "Loam backdrop": 230,
+      "Foreshore natural edge": 190,
+      "Thames tidal ribbon": 92,
+      "Quay and dock steps": 156,
+      "Enclosure and gatehouse": 697,
+      "White Tower keep": 589,
+      "White Tower four turrets": 396,
+      "Riverside roofs": 378,
+      "Native oak landscape": 434
+    },
+    "materials": 17,
+    "embeddedImageCount": 22,
+    "pbrMaterialsWithNormalMaps": 7,
+    "embeddedMapSize": "128x128; RGB authored albedo and normal maps, data roughness packed in GLB",
+    "mobileTriangleBudget": 3300,
+    "boundsBlenderUnits": [
+      [
+        -27,
+        -21.302541732788086,
+        0.07100000232458115
+      ],
+      [
+        27,
+        20.950000762939453,
+        12.729999542236328
+      ]
+    ],
+    "dimensionsBlenderUnits": {
+      "width": 54,
+      "depth": 42.253,
+      "height": 12.659
+    }
+  },
+  "sourceReview": {
+    "tool": "Blender 4.3.2 / actual GLB reimport and Cycles CPU rendering",
+    "sourceVisualObservation": "LOCAL_TWO_ANGLE_OBSERVED_ONLY",
+    "reimportMeshCount": 9,
+    "reimportTriangles": 3162,
+    "observed": [
+      "Pale main keep and three square plus one rounded corner structure distinct from lower gray curtain.",
+      "Front and oblique view read the curve of the tidal bank, quay stone and stairs, and brick or timber fronts with dark gabled slate silhouettes.",
+      "Removed checkerboard patches and matched the terrain and shore mesh boundary before this export."
+    ],
+    "frames": [
+      {
+        "view": "elevated Thames / Tower three-quarter",
+        "bytes": 39851,
+        "sha256": "37e752c943fab4ba2ef8beca2f56b948f68d7749bba708780cfdbe40ba1a36f9"
+      },
+      {
+        "view": "low Thames frontage and stairs",
+        "bytes": 31460,
+        "sha256": "a0a6d7a5aa9198b6d2ab4416a320a9b832dc1268bdf991c11053c607c780ffe8"
+      }
+    ]
+  },
+  "scope": "Visual distant land scenery only. Y-up, front faces -Z, centered shore origin. No collision proxy, game navigation, quest progress, field routing, native camera, audio, actors or visual approval data in the file.",
+  "registrationStatus": "SOURCE_ONLY_PENDING_VISUAL_REVIEW",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "usePermissionGranted": false,
+  "nativeRuntimeVerified": false
+}

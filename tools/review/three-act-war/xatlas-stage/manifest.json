@@ -1,0 +1,43 @@
+{
+  "review_status": "NON_MAIN_OPTIONAL_STAGE_HOLD_NO_GAME_REGISTRATION",
+  "upstream": {
+    "repository": "https://github.com/jpcy/xatlas",
+    "commit": "f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "license": "MIT",
+    "copyright": "2018-2020 Jonathan Young",
+    "exact_files": {
+      "LICENSE": {
+        "git": "7af8b33238802fccddb9b24de9229d2bc95c7032",
+        "sha256": "2c16d5b1c2808277fe975b4f70f0fd9afc9b3bcf04e6c676665a82cb2d5579e3"
+      },
+      "xatlas.h": {
+        "git": "d66a96db21dee5f326ab4d60eb20eb8b1aac7e2d",
+        "sha256": "e7675335ad8ab1c1cc9060ad153cf6b8ba2ee914282044eb5f02c49590218fbd"
+      },
+      "xatlas.cpp": {
+        "git": "5c5c57ecabbdf5fa8f95c7c5890b5b55b2911c9a",
+        "sha256": "0ed0283aad005c94738cb0cc4612dba264379d29dea5b3c9b242f2d4752d5df4"
+      },
+      "xatlas_c.h": {
+        "git": "b87edd41193e1d4d815e4069d7bacc0c86b1448e",
+        "sha256": "3aef0438ca395a7c4c215de9fe40460a4530d19654bd21a3f849c76775fbc972"
+      }
+    },
+    "license_url": "https://github.com/jpcy/xatlas/blob/f700c7790aaa030e794b52ba7791a05c085faf0c/LICENSE",
+    "source_subset_only": true
+  },
+  "native_build": {
+    "compiler": "c++ Debian14.2.0-19 14.2.0",
+    "command": "c++ -std=c++17 -O2 -pthread -Ivendor/xatlas xatlas_stage.cpp vendor/xatlas/xatlas.cpp -o xatlas_stage",
+    "local_binary_sha256": "d1fdcd4afbad2e462b7733f1571309fde3ba8e7ee67f5c4e54e952b4d6eb6cbf",
+    "wrapper_sha256": "e32f05b63395e9c581a5dd1d4d83504720841d4ba2cc8d3d5e2606ac09c0bb0b",
+    "binary_committed": false,
+    "smoke_test": "PASS optional local exact index remap + valid UV + truncated-input rejection"
+  },
+  "actual_helmet_proof": "proof/proof.json",
+  "raw_proof_binary_or_texture_committed": false,
+  "asset_status": "component geometry visual quality HOLD",
+  "base_main": "de2d831639463491354c1c8af082a356b27e5b79",
+  "central_roadmap_version": 619,
+  "central_roadmap_sha256": "44622dc25ee4ba502fd1afa05f057f53f631a2d38e7cc53ca5a18bf0e01c4264"
+}

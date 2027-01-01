@@ -1,0 +1,71 @@
+{
+  "status": "HOLD_SOURCE_EYE_MATERIAL_TECHNICAL_ONLY",
+  "input_sha256": "82a8bd7690c333e51b23b324f1c15eb2ea39bc244468b0a9b3fa199bcd5ecd2d",
+  "output_sha256": "a65056ab53e0528d5e015804fc2ec47f075ab4f0fd6e63521e8734c4ed457dc1",
+  "source_lineage_sha256": "dfa93afd06993549d6cf5f74497bcb480045d8d79dc6a6c66ac0012d7649ce63",
+  "source_base_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "head_primitives_before": 1,
+  "head_primitives_after": 3,
+  "head_total_vertices_exact": 2341,
+  "head_triangles_exact": 3980,
+  "source_vertex_attribute_bytes_preserved_by_subset": true,
+  "oriented_triangles_exact": true,
+  "base_binary_prefix_exact": true,
+  "original_skin_nodes_animations_exact": true,
+  "original_images_textures_exact": true,
+  "nonhead_meshes_exact": 30,
+  "parts": {
+    "skin": {
+      "vertices": 2157,
+      "unique_positions": 1880,
+      "triangles": 3700,
+      "roughness": 0.72,
+      "material_index": 0
+    },
+    "helper-r-eye": {
+      "vertices": 92,
+      "unique_positions": 72,
+      "triangles": 140,
+      "roughness": 0.28,
+      "material_index": 1
+    },
+    "helper-l-eye": {
+      "vertices": 92,
+      "unique_positions": 72,
+      "triangles": 140,
+      "roughness": 0.28,
+      "material_index": 2
+    }
+  },
+  "source_iris_uv_overlap": {
+    "helper-r-eye": {
+      "roi": [
+        304,
+        52,
+        319,
+        67
+      ],
+      "blue_heuristic_pixels": 17,
+      "globe_blue_pixels": 17,
+      "skin_blue_pixels": 13,
+      "shared_blue_pixels": 13,
+      "shared_uv_footprint_pixels": 115
+    },
+    "helper-l-eye": {
+      "roi": [
+        332,
+        52,
+        347,
+        67
+      ],
+      "blue_heuristic_pixels": 5,
+      "globe_blue_pixels": 5,
+      "skin_blue_pixels": 5,
+      "shared_blue_pixels": 5,
+      "shared_uv_footprint_pixels": 115
+    }
+  },
+  "measure_note": "UV triangle raster footprint and blue-color heuristic are not visibility/iris segmentation proof. No iris/gaze painting or generated detail. Standard dielectric PBR roughness only.",
+  "visual_approval": false,
+  "game_registration": false
+}

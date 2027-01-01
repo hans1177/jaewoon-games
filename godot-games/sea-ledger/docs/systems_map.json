@@ -1,0 +1,362 @@
+{
+ "note": "속 시스템 연계표(2026-12-27). status ok=스팀판에 있음 part=일부 no=아직. links 의 on=실제로 이어짐",
+ "nodes": {
+  "card": {
+   "name": "지식 카드",
+   "info": "975장 · 탐험으로 발견",
+   "status": "ok",
+   "column": "모으기"
+  },
+  "report": {
+   "name": "학자에게 보고",
+   "info": "시험 치고 명성",
+   "status": "ok",
+   "column": "모으기"
+  },
+  "under": {
+   "name": "카드 이해",
+   "info": "테이블 놀이로",
+   "status": "ok",
+   "column": "모으기"
+  },
+  "album": {
+   "name": "대륙 화첩",
+   "info": "219장 모으기",
+   "status": "ok",
+   "column": "모으기"
+  },
+  "people": {
+   "name": "인물·역사 사건",
+   "info": "",
+   "status": "ok",
+   "column": "모으기"
+  },
+  "tree": {
+   "name": "학문 나무",
+   "info": "59과목 · 925칸",
+   "status": "ok",
+   "column": "배우기"
+  },
+  "fuse": {
+   "name": "융합 연구",
+   "info": "서재에서 두 학문을 합침",
+   "status": "part",
+   "column": "배우기"
+  },
+  "fx": {
+   "name": "지식의 효과",
+   "info": "글만 있고 실제로 안 걸림",
+   "status": "part",
+   "column": "배우기"
+  },
+  "era": {
+   "name": "시대 5단계",
+   "info": "르네상스 → …",
+   "status": "ok",
+   "column": "배우기"
+  },
+  "tech": {
+   "name": "기술 연구",
+   "info": "증기 펌프 등 6",
+   "status": "no",
+   "column": "배우기"
+  },
+  "fac": {
+   "name": "학문 시설",
+   "info": "59과목 × 4단계",
+   "status": "no",
+   "column": "사람"
+  },
+  "job": {
+   "name": "새 직업",
+   "info": "시설이 서면 생김",
+   "status": "no",
+   "column": "사람"
+  },
+  "res": {
+   "name": "주민 직업",
+   "info": "56종 · 자료와 몸짓까지",
+   "status": "part",
+   "column": "사람"
+  },
+  "spec": {
+   "name": "전문 분야",
+   "info": "15가지",
+   "status": "no",
+   "column": "사람"
+  },
+  "comp": {
+   "name": "동료",
+   "info": "6자리 직책",
+   "status": "ok",
+   "column": "사람"
+  },
+  "inv": {
+   "name": "항구 투자",
+   "info": "발전도 1~5",
+   "status": "ok",
+   "column": "항구·건물"
+  },
+  "build": {
+   "name": "경제 건물",
+   "info": "96채 · 의식주·산업·신앙",
+   "status": "no",
+   "column": "항구·건물"
+  },
+  "work": {
+   "name": "나라 사업 공사장",
+   "info": "비계 → 완공",
+   "status": "ok",
+   "column": "항구·건물"
+  },
+  "order": {
+   "name": "치안·순찰",
+   "info": "",
+   "status": "ok",
+   "column": "항구·건물"
+  },
+  "home": {
+   "name": "집·시설",
+   "info": "3채 × 시설 9",
+   "status": "no",
+   "column": "항구·건물"
+  },
+  "price": {
+   "name": "시세·재고·관세",
+   "info": "",
+   "status": "ok",
+   "column": "경제"
+  },
+  "sim": {
+   "name": "마을 경제 시뮬",
+   "info": "인구·식량·물가·호황",
+   "status": "no",
+   "column": "경제"
+  },
+  "prod": {
+   "name": "생산 사슬",
+   "info": "공정 33 중 28",
+   "status": "part",
+   "column": "경제"
+  },
+  "world": {
+   "name": "재해와 행운",
+   "info": "58가지",
+   "status": "no",
+   "column": "경제"
+  },
+  "bank": {
+   "name": "은행·보험",
+   "info": "",
+   "status": "no",
+   "column": "경제"
+  },
+  "trade": {
+   "name": "교역 이익",
+   "info": "",
+   "status": "ok",
+   "column": "결과"
+  },
+  "ship": {
+   "name": "배 개조·선단",
+   "info": "",
+   "status": "ok",
+   "column": "결과"
+  },
+  "sea": {
+   "name": "해전·전쟁",
+   "info": "",
+   "status": "ok",
+   "column": "결과"
+  },
+  "land": {
+   "name": "지상전·탐험",
+   "info": "",
+   "status": "ok",
+   "column": "결과"
+  },
+  "story": {
+   "name": "이야기·의뢰",
+   "info": "",
+   "status": "ok",
+   "column": "결과"
+  }
+ },
+ "links": [
+  {
+   "from": "card",
+   "to": "tree",
+   "on": true
+  },
+  {
+   "from": "card",
+   "to": "report",
+   "on": true
+  },
+  {
+   "from": "under",
+   "to": "tree",
+   "on": true
+  },
+  {
+   "from": "report",
+   "to": "tree",
+   "on": true
+  },
+  {
+   "from": "album",
+   "to": "era",
+   "on": false
+  },
+  {
+   "from": "tree",
+   "to": "fuse",
+   "on": true
+  },
+  {
+   "from": "tree",
+   "to": "fx",
+   "on": false
+  },
+  {
+   "from": "tree",
+   "to": "era",
+   "on": true
+  },
+  {
+   "from": "tree",
+   "to": "fac",
+   "on": false
+  },
+  {
+   "from": "fx",
+   "to": "trade",
+   "on": false
+  },
+  {
+   "from": "fx",
+   "to": "sea",
+   "on": false
+  },
+  {
+   "from": "tech",
+   "to": "ship",
+   "on": false
+  },
+  {
+   "from": "fuse",
+   "to": "tech",
+   "on": false
+  },
+  {
+   "from": "fac",
+   "to": "job",
+   "on": false
+  },
+  {
+   "from": "job",
+   "to": "res",
+   "on": false
+  },
+  {
+   "from": "fac",
+   "to": "build",
+   "on": false
+  },
+  {
+   "from": "inv",
+   "to": "build",
+   "on": false
+  },
+  {
+   "from": "inv",
+   "to": "price",
+   "on": true
+  },
+  {
+   "from": "res",
+   "to": "build",
+   "on": false
+  },
+  {
+   "from": "build",
+   "to": "sim",
+   "on": false
+  },
+  {
+   "from": "sim",
+   "to": "price",
+   "on": false
+  },
+  {
+   "from": "work",
+   "to": "inv",
+   "on": true
+  },
+  {
+   "from": "order",
+   "to": "price",
+   "on": true
+  },
+  {
+   "from": "world",
+   "to": "sim",
+   "on": false
+  },
+  {
+   "from": "people",
+   "to": "world",
+   "on": false
+  },
+  {
+   "from": "prod",
+   "to": "trade",
+   "on": true
+  },
+  {
+   "from": "build",
+   "to": "prod",
+   "on": false
+  },
+  {
+   "from": "price",
+   "to": "trade",
+   "on": true
+  },
+  {
+   "from": "comp",
+   "to": "sea",
+   "on": true
+  },
+  {
+   "from": "comp",
+   "to": "ship",
+   "on": true
+  },
+  {
+   "from": "spec",
+   "to": "trade",
+   "on": false
+  },
+  {
+   "from": "home",
+   "to": "bank",
+   "on": false
+  },
+  {
+   "from": "order",
+   "to": "story",
+   "on": true
+  },
+  {
+   "from": "people",
+   "to": "story",
+   "on": true
+  },
+  {
+   "from": "card",
+   "to": "land",
+   "on": true
+  }
+ ]
+}

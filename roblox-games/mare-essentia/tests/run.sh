@@ -20,11 +20,21 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     case "$changed" in
       roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau)
         scene_changed=1;;
-      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json) ;;
+      # 기존 촬영 명령만 수정된 경우에도 장면 검사 경로에서 구문 및 관련 회귀를 실행한다.
+      roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json)
+        scene_changed=1;;
+      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs|qa/mare-resident-routes-animals.test.mjs) ;;
       *) scope_safe=0; break;;
     esac
   done < "$scope_file"
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+  # 백과 출처와 수집기만 바뀐 경우.
+  wiki_source=roblox-games/mare-essentia/tools/encyclopedia-wiki-sources.json
+  wiki_script=roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py
+  wiki_changes="$(LC_ALL=C sort "$scope_file")"
+  if [[ "$wiki_changes" == "$wiki_script"$'\n'"$wiki_source" || "$wiki_changes" == "$wiki_source" || "$wiki_changes" == "$wiki_script" ]]; then
+    qa_scope=encyclopedia_content
+  fi
   # 순수 원화 제작 문서만 바뀌면 게임 실행과 무관하다. 혼합/미확인 변경은 전체 검사.
   docs_only=1
   while IFS= read -r changed || [[ -n "$changed" ]]; do
@@ -73,6 +83,38 @@ except (OSError, ValueError, subprocess.CalledProcessError):
     sys.exit(1)
 PY
   then qa_scope=map_ui; fi
+  # 등록기와 등록 지시서만 변경된 정확한 PR: 기존 등록기·보안 검증은 유지하고 게임 전체 로직은 반복하지 않는다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     [[ "$wiki_changes" == $'roblox-games/mare-essentia/docs/RULES.md\ntools/mare-essentia-upload-assets.mjs' ||
+        "$wiki_changes" == 'tools/mare-essentia-upload-assets.mjs' ||
+        "$wiki_changes" == $'qa/mare-dropbox-inbox.test.mjs\nroblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == $'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md\ntools/devloop/dropbox_inbox.py' ||
+        "$wiki_changes" == 'tools/devloop/dropbox_inbox.py' ]]; then
+    qa_scope=asset_registration
+  fi
+  # 카드 원화와 기존 입고 장부만 변경되면 기존 자산 검사만 실행한다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     grep -Eq '^roblox-games/mare-essentia/assets/cardart/[a-zA-Z0-9_-]+\.(png|jpe?g)$' "$scope_file" &&
+     ! grep -Evq '^roblox-games/mare-essentia/(assets/(cardart/[a-zA-Z0-9_-]+\.(png|jpe?g)(\.license\.json)?|APPROVED_IMAGES\.json|SOURCES\.md|dropbox-imported\.json)|docs/assets/dropbox_inbox_report\.md)$' "$scope_file"; then
+    qa_scope=asset_registration
+  fi
+  # 보류 동물 원본의 기존 모델·증빙 쌍과 자산 지시서만 수정한 PR은 기존 자산 등록 검사로 분류한다.
+  # 워크플로가 검증한 수정(M) 파일 목록만 사용한다. 혼합·누락·신규·삭제는 기존 전체 범위로 남긴다.
+  if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     grep -Fxq 'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md' "$scope_file" &&
+     grep -Eq '^roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb$' "$scope_file" &&
+     ! grep -Evq '^roblox-games/mare-essentia/(assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb(\.license\.json)?|docs/ASSET_MANAGEMENT\.md)$' "$scope_file"; then
+    held_pairs_only=1
+    while IFS= read -r changed || [[ -n "$changed" ]]; do
+      case "$changed" in
+        *.glb)
+          grep -Fxq -- "$changed.license.json" "$scope_file" || { held_pairs_only=0; break; };;
+        *.glb.license.json)
+          grep -Fxq -- "${changed%.license.json}" "$scope_file" || { held_pairs_only=0; break; };;
+      esac
+    done < "$scope_file"
+    if (( held_pairs_only )); then qa_scope=asset_registration; fi
+  fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
@@ -81,12 +123,100 @@ PY
     qa_scope=asset_metadata
   fi
 fi
+# [비공개 복장 제작] 실제 게임/등록/공용 학습 코드가 불변인 정확한 가공기 단독 수정.
+# 변경 범위가 불명확하거나 삭제·신규·혼합 변경이면 원래 검사 범위를 유지한다.
+if [[ -n "$scope_file" && -s "$scope_file" ]] &&
+   [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py ]] &&
+   [[ "${GITHUB_EVENT_NAME:-}" == pull_request || "${GITHUB_EVENT_NAME:-}" == push ]] &&
+   [[ -n "${GITHUB_EVENT_PATH:-}" && -f "$GITHUB_EVENT_PATH" ]] &&
+   python3 - "$ROOT" <<'PY'
+import json, os, pathlib, re, subprocess, sys
+root = pathlib.Path(sys.argv[1])
+file = 'roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/fit.py'
+def git(*args):
+    return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.DEVNULL).decode().strip()
+try:
+    event = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text(encoding='utf-8'))
+    if os.environ['GITHUB_EVENT_NAME'] == 'pull_request':
+        pr = event['pull_request']
+        base, head = pr['base']['sha'], pr['head']['sha']
+        if pr['base']['ref'] != 'main' or not all(re.fullmatch(r'[0-9a-f]{40}', x) for x in (base, head)):
+            raise ValueError('unknown PR scope')
+        if git('rev-parse', 'HEAD^1') != base or git('rev-parse', 'HEAD^2') != head:
+            raise ValueError('unverified merge parents')
+    else:
+        base, head = event['before'], event['after']
+        if event['ref'] != 'refs/heads/main' or not all(re.fullmatch(r'[0-9a-f]{40}', x) for x in (base, head)):
+            raise ValueError('unknown push scope')
+        if git('rev-parse', 'HEAD') != head or git('rev-parse', 'HEAD^1') != base:
+            raise ValueError('unverified push parents')
+    if git('diff', '--no-ext-diff', '--no-renames', '--name-status', base, 'HEAD', '--') != 'M\t' + file:
+        raise ValueError('not private wardrobe authoring only')
+except (KeyError, OSError, ValueError, TypeError, subprocess.CalledProcessError):
+    sys.exit(1)
+PY
+then
+  qa_scope=wardrobe_authoring
+fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
+
+# 기존 로직 검사 단계에서 가공기 구문만 확인한다. 실제 가공·보안·권리·착용 검증은 기존 책임 실행기가 유지한다.
+if [[ "$qa_scope" == wardrobe_authoring && "${1:-}" == "" ]]; then
+  git -C "$ROOT" diff --check HEAD^1 HEAD --
+  python3 - "$ROOT/docs/production/rouen-wardrobe-v1/fit.py" <<'PY'
+import ast, pathlib, sys
+ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))
+PY
+  echo "MARE_DEVELOPMENT_QA_SCOPE=wardrobe_authoring"
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+  exit 0
+fi
+
 # 문서만 변경된 정확한 PR은 기존 보안/전체 공통 검사에 맡기고 Luau 시뮬레이션을 반복하지 않는다.
 if [[ "$qa_scope" == art_docs && "${1:-}" == "" ]]; then
   git -C "$ROOT" diff --check HEAD^1 HEAD --
   echo "MARE_DEVELOPMENT_QA_SCOPE=art_docs"
   echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+  exit 0
+fi
+
+if [[ "$qa_scope" == encyclopedia_content && "${1:-}" == "" ]]; then
+  git -C "$ROOT" diff --check HEAD^1 HEAD --
+  python3 - "$ROOT" <<'PY'
+import ast, json, pathlib, re, subprocess, sys
+root = pathlib.Path(sys.argv[1])
+script = root / "tools/encyclopedia-wiki-bake.py"
+ast.parse(script.read_text(encoding="utf-8"))
+def unique(pairs):
+    result = {}
+    for key, title in pairs:
+        if key in result or not re.fullmatch(r"[a-z][a-z0-9_]*", key):
+            raise ValueError("invalid or duplicate encyclopedia card ID: " + key)
+        if not isinstance(title, str) or not title.strip() or len(title) > 160 or re.search(r"[\x00-\x1f|#<>]", title):
+            raise ValueError("invalid encyclopedia title: " + key)
+        result[key] = title
+    return result
+mapping = json.loads((root / "tools/encyclopedia-wiki-sources.json").read_text(encoding="utf-8"), object_pairs_hook=unique)
+catalog = json.loads(subprocess.check_output([sys.executable, str(script), "--catalog-report"], encoding="utf-8"))
+knowledge = (root / "src/ReplicatedStorage/Shared/KnowledgeCards.luau").read_text(encoding="utf-8")
+known = set(re.findall(r'^\s*\{\s*"([a-z][a-z0-9_]*)",\s*"[^"]+",\s*"[A-Za-z]+"', knowledge.split("\nlocal Articles:", 1)[0], re.M))
+fiction = {card["id"] for card in catalog["game_fiction"]}
+invalid = mapping.keys() - known | mapping.keys() & fiction
+if invalid or not catalog["total"]:
+    raise ValueError("invalid encyclopedia source keys: " + ", ".join(sorted(invalid)))
+print("MARE_ENCYCLOPEDIA_SOURCE_CONTRACT=PASS")
+PY
+  echo "MARE_DEVELOPMENT_QA_SCOPE=encyclopedia_content"
+  exit 0
+fi
+
+# 등록 도구 변경은 기존 Vibe QA의 JavaScript 구문·등록기 회귀와 보안 검사 대상이다.
+# 이 실행기는 기존 자산 장부 검사만 수행하며 변경되지 않은 Luau 게임 로직은 실행하지 않는다.
+if [[ "$qa_scope" == asset_registration && "${1:-}" == "" ]]; then
+  echo "MARE_DEVELOPMENT_QA_SCOPE=asset_registration"
+  echo "== 에셋 등록 검사 =="
+  python3 "$ROOT/tools/devloop/asset_check.py" "$ROOT"
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_LOGIC"
   exit 0
 fi
 
@@ -98,7 +228,7 @@ cp "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$TMP/Shared/"
 cp "$ROOT"/src/ServerScriptService/Services/*.luau "$TMP/Services/"
 cp "$ROOT"/tests/*.luau "$TMP/"
 # Roblox 엔진 전용 장면과 카드 UI는 CLI 타입 검사 대상에서 제외한다.
-rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau
+rm -f "$TMP"/Shared/PortScene.luau "$TMP"/Shared/VoyageScene.luau "$TMP"/Shared/FieldScene.luau "$TMP"/Shared/CommonVFX.luau "$TMP"/Shared/CommonMotion.luau "$TMP"/Shared/FieldMotion.luau "$TMP"/Shared/FieldMonsterVisual.luau "$TMP"/Shared/Pose.luau "$TMP"/Shared/Flags.luau "$TMP"/Shared/NavalBattle.luau "$TMP"/Shared/Sfx.luau "$TMP"/Shared/CardGallery.luau "$TMP"/Shared/DeckBuilder.luau "$TMP"/Shared/PortCultures.luau "$TMP"/Shared/CardSymbols.luau "$TMP"/Shared/CardTheme.luau "$TMP"/Shared/DiscoveryStage.luau "$TMP"/Shared/PlacementOverrides.luau "$TMP"/Shared/BattleButtonFx.luau "$TMP"/Shared/DevChecks.luau "$TMP"/Shared/ShipRefitMount.luau "$TMP"/Shared/HuntShootScene.luau "$TMP"/Shared/FishDeckScene.luau "$TMP"/Shared/LifeCatchPresentation.luau "$TMP"/Shared/WorkshopCraftScene.luau "$TMP"/Shared/CookPotScene.luau "$TMP"/Shared/RecipeRevealFx.luau "$TMP"/Shared/FarmChoreScene.luau "$TMP"/Shared/AnimalAnimator.luau "$TMP"/Shared/LifeSuccessFx.luau "$TMP"/Shared/ShipRegionStyle.luau
 
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$TMP"/Shared/*.luau "$TMP"/Services/*.luau
 
@@ -271,6 +401,10 @@ with tempfile.TemporaryDirectory() as tmp:
     # 기존 런던 회귀에 전체 항구의 실제 입고 선별과 부분 성공을 추가한다.
     docs = root / "docs"
     (docs / "ports").mkdir(parents=True)
+    # Keep the synthetic registrar root aligned with the exact Town scope inputs.
+    (docs / "residents").mkdir()
+    (docs / "residents/OUTFIT_SPEC.md").write_text("| iberia | test culture |\n", encoding="utf-8")
+    (docs / "ports/CULTURE_SET.md").write_text("| `bld_well` | test Town slot |\n", encoding="utf-8")
     (docs / "port_asset_prompts.csv").write_text(
         "port_id,port,asset_id\namsterdam,Amsterdam,amsterdam_house_2\n", encoding="utf-8")
     (docs / "ports/amsterdam.md").write_text(
@@ -399,7 +533,7 @@ if 'MareModelGeometryAuditState' not in loader or 'MareModelGeometryAudit' not i
     raise SystemExit("MARE_MODEL_GEOMETRY_AUDIT_RESULT_MISSING")
 # [R15 보정] 기존 관절을 중복 생성하지 않으면서 부족한 관절과 180도 뒤집힌 팔을 복구한다.
 pose = (root / "src/ReplicatedStorage/Shared/Pose.luau").read_text(encoding="utf-8")
-if 'if joints < 15 and humanoid then' not in pose:
+if 'if joints < 15 and humanoid and not hasNativeConstraints then' not in pose:
     raise SystemExit("MARE_R15_INCOMPLETE_JOINT_REPAIR_REQUIRED")
 if 'and not p1:FindFirstChild(link[1]) then' not in pose:
     raise SystemExit("MARE_R15_EXISTING_JOINT_MUST_BE_PRESERVED")
@@ -424,6 +558,11 @@ beard_start = pose.index("local NPC_BEARD_FIT = {")
 beard_end = pose.index("local NPC_CULTURE_BEARD = {", beard_start)
 beard_fit = pose[beard_start:beard_end]
 prelude = '''
+-- Use the production headwear visibility rule in this isolated Pose excerpt.
+local Pose = {ResidentHeadwear = require("./Shared/ResidentHeadwear")(
+    {new = function(x, y, z) return {X = x, Y = y, Z = z} end},
+    {fromRGB = function(r, g, b) return {R = r / 255, G = g / 255, B = b / 255} end}
+)}
 local function slot(name, transparency, localTransparency)
     local part = {Transparency = transparency, LocalTransparencyModifier = localTransparency}
     function part:IsA(kind) return kind == "BasePart" end
@@ -481,7 +620,14 @@ if command -v "$COMPILE" >/dev/null 2>&1 || [ -x "$COMPILE" ]; then
 fi
 echo "== 256색 자산 금지 =="
 # 2026-11-24 오너 지시: 256색(팔레트·감색) 원화·UI 자산 등록 금지. 옛 자산은 docs/assets/legacy_256color.txt 교체 대상.
-if [[ "$qa_scope" == scene ]]; then
+if [[ "${GITHUB_EVENT_NAME:-}" == pull_request && -n "${GITHUB_SHA:-}" &&
+      "$(git -C "$ROOT" rev-parse HEAD)" == "$GITHUB_SHA" ]] &&
+   git -C "$ROOT" rev-parse --verify 'HEAD^2' >/dev/null 2>&1 &&
+   git -C "$ROOT" diff --quiet HEAD^1 HEAD -- \
+     ':(top,glob,icase)**/*.png' ':(top,glob,icase)**/*.jpg' ':(top,glob,icase)**/*.jpeg' \
+     ':(top)roblox-games/mare-essentia/assets-registered.json' \
+     ':(top)roblox-games/mare-essentia/docs/assets/legacy_256color.txt' \
+     ':(top)tools/devloop/asset_color_check.py'; then
   echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR:FULL_MAIN_OR_RELEASE"
 elif python3 -c "import PIL" >/dev/null 2>&1; then
   python3 "$ROOT/../../tools/devloop/asset_color_check.py" "$ROOT"
@@ -567,7 +713,9 @@ run_logic_case() {
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
-if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
+# [검사 최소화 2026-12-22 오너 "필수만, 가볍고 빠르게"] PR에서는 58개국·화면 4분할 장시간 시뮬레이션을 빼고
+# 빠른 로직 검사만 돈다. 전수 시뮬레이션은 main 병합(push) 때 한 번 돈다.
+if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata || "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
@@ -656,6 +804,8 @@ if (( final_failed != 0 )); then exit 1; fi
 echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"
 (cd "$TMP" && "$LUAU" cultures.test.luau)
+echo "== 백과 채우기 검사 =="
+(cd "$TMP" && "$LUAU" knowledge_wiki_gpt.test.luau)
 
 if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; then
   echo "MARE_QA_DEFERRED=UNCHANGED_PORT_SMOKE:FULL_MAIN_OR_RELEASE"
@@ -663,7 +813,7 @@ if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/R
 fi
 echo "== 항구 스모크 빌드 =="
 SM="$TMP/smoke"; mkdir -p "$SM"
-cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,Voyage,Ships,ProductionChains,ResidentLife}.luau "$SM/"
+cp "$ROOT"/src/ReplicatedStorage/Shared/{Ports,AssetIds,PortBuildings,PortBuildingFinish,PortFacilityFacade,OfficialAdvancedRig,Voyage,Ships,ProductionChains,ResidentLife,CityInvestmentPresentation,NationAttire,ResidentSpeechNation}.luau "$SM/"
 { cat "$ROOT/tests/smoke_prelude.luau"; sed 1d "$ROOT"/src/ReplicatedStorage/Shared/PortIdentity.luau; } > "$SM/PortIdentity.luau"
 sed -i -E 's/require\(script\.Parent\.([A-Za-z0-9]+)\)/require(".\/\1")/g' "$SM"/Ports.luau
 cp "$ROOT"/tests/mockstate.luau "$ROOT"/tests/smoke_portscene.luau "$SM/"
@@ -683,6 +833,11 @@ left, right = source.index(start), source.index(end)
 if left >= right:
     raise SystemExit("PORT_SMOKE_POSE_SOURCE_ORDER_INVALID")
 quality = source[left:right]
+# PortScene also uses the production shoe-country resolver. Its port catalogue
+# already exists in the smoke workspace; only rewrite the Roblox module locator.
+shoe_start = source.index("function Pose.residentExactShoeNation(")
+shoe_end = source.index("\nend", shoe_start) + len("\nend")
+shoe_nation = source[shoe_start:shoe_end].replace('require(script.Parent.Ports)', 'require("./Ports")')
 for name in ("nextVisualTier", "visualTier", "visualScale"):
     if quality.count("function Pose." + name + "(") != 1:
         raise SystemExit("PORT_SMOKE_POSE_CONTRACT_MISSING:" + name)
@@ -701,7 +856,7 @@ local game = { GetService = function(_, name)
     }
 end }
 """
-Path(sys.argv[2]).write_text(prefix + quality + "\nreturn Pose\n", encoding="utf-8")
+Path(sys.argv[2]).write_text(prefix + quality + "\n" + shoe_nation + "\nreturn Pose\n", encoding="utf-8")
 PY
 { cat "$ROOT/tests/smoke_prelude.luau"; sed -E 's/require\(script\.Parent:WaitForChild\("([A-Za-z0-9]+)"\)\)/require(".\/\1")/g' "$ROOT"/src/ReplicatedStorage/Shared/PortScene.luau; } > "$SM/PortScene.luau"
 (cd "$SM" && "$LUAU" smoke_portscene.luau)

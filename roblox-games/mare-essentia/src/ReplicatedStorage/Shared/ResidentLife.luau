@@ -93,7 +93,7 @@ local function pickFrom(list: { string }, n: number): string
 end
 
 -- 씨앗(정수)으로 한 사람의 고정 프로필을 만든다
-function L.profile(seed: number, job: string, cultureKey: string?, female: boolean?, lvl: number?)
+function L.profile(seed: number, job: string, cultureKey: string?, female: boolean?, lvl: number?, chosenSubjob: any?, resolvedSubjob: boolean?)
 	local s = math.abs(math.floor(seed))
 	local names = NAMES[cultureKey or "north"] or NAMES.north
 	local pool = if female then names.f else names.m
@@ -119,7 +119,7 @@ function L.profile(seed: number, job: string, cultureKey: string?, female: boole
 		culture = cultureKey or "north",
 		family = L.FAMILY and L.FAMILY[(s // 17) % 5 + 1] or "혼자 삶",
 		lvl = lvl or 1,
-		sub = L.subjob and L.subjob(job, lvl or 1, s) or nil,
+		sub = if resolvedSubjob == true then chosenSubjob else chosenSubjob or (L.subjob and L.subjob(job, lvl or 1, s) or nil),
 		seed = s,
 	}
 	-- 세부 직업이 있으면 이름과 오늘 목표를 그 일에 맞춘다
@@ -690,6 +690,88 @@ function L.subjob(job: string, lvl: number, seed: number)
 	end
 	return weighted[(seed // 19) % #weighted + 1]
 end
+-- Existing approved worksite roles constrain specialist occupations; local baseline trades
+-- can still work at the ordinary dock/market/home. Same seed and unchanged set => same subjob.
+function L.subjobForWorksites(job: string, lvl: number, seed: number, worksites)
+	if not worksites then return L.subjob(job, lvl, seed) end
+	local list = L.SUBJOBS[job]
+	if not list then return nil end
+	local weighted = {}
+	for _, sj in list do
+		if sj.lvl <= lvl and (sj.lvl == 1 or worksites[WORKPLACE_ROLES[sj.id]] == true) then
+			for _ = 1, (if sj.lvl >= lvl - 1 then 2 else 1) do table.insert(weighted, sj) end
+		end
+	end
+	if #weighted == 0 then return nil end
+	return weighted[(math.abs(math.floor(seed)) // 19) % #weighted + 1]
+end
+
+-- Appearance only: existing Pose aliases select a proven role-specific approved kit.
+-- The 56 identifiers are the live SUBJOBS above, never additional economic job keys.
+-- Outer palette remains national; the selected class and subdued trade dye are visual only.
+local JOB_APPEARANCE = {
+	grocer={"merchant","merchant","wood"}, baker={"baker","farmer","flour"},
+	butcher={"craftsman","farmer","clay"}, innkeeper={"merchant","merchant","wood"},
+	spice={"merchant","merchant","ochre"}, cloth={"merchant","merchant","indigo"},
+	banker={"banker","merchant","charcoal"}, jeweler={"merchant","merchant","wine"},
+	carpenter={"carpenter","farmer","wood"}, smith={"smith","farmer","charcoal"},
+	potter={"craftsman","farmer","clay"}, weaver={"tailor","farmer","flour"},
+	cooper={"carpenter","farmer","wood"}, tailor={"tailor","craftsman","indigo"},
+	cobbler={"craftsman","farmer","leather"}, glass={"craftsman","craftsman","ash"},
+	printer={"craftsman","craftsman","charcoal"}, clock={"craftsman","craftsman","indigo"},
+	farmer={"farmer","farmer","earth"}, shepherd={"herder","farmer","flour"},
+	miller={"laborer","farmer","flour"}, beekeeper={"farmer","farmer","ochre"},
+	vintner={"farmer","farmer","wine"}, gardener={"farmer","farmer","olive"},
+	fisher={"fisher","farmer","indigo"}, oyster={"fisher","farmer","ash"},
+	netmaker={"sailor","farmer","flour"}, salter={"fisher","farmer","clay"},
+	deckhand={"sailor","farmer","indigo"}, ropemaker={"craftsman","farmer","leather"},
+	shipwright={"shipwright","farmer","wood"}, navigator={"boatswain","merchant","indigo"},
+	sailmaker={"tailor","farmer","flour"}, cartographer={"clerk","merchant","ash"},
+	porter={"docker","farmer","earth"}, water={"laborer","farmer","ash"},
+	washer={"laborer","farmer","flour"}, mason={"construction_worker","farmer","ash"},
+	carter={"docker","farmer","leather"}, lamplighter={"laborer","farmer","charcoal"},
+	watchman={"guard","farmer","charcoal"}, gatekeeper={"guard","farmer","leather"},
+	musketeer={"guard","farmer","indigo"}, officer={"guard","official","wine"},
+	clerk={"clerk","farmer","ash"}, tax={"official","official","charcoal"},
+	harbor={"official","official","indigo"}, notary={"clerk","merchant","wood"},
+	judge={"official","official","wine"}, priest={"clergy","farmer","charcoal"},
+	teacher={"teacher","farmer","ash"}, healer={"teacher","merchant","olive"},
+	apothecary={"merchant","merchant","ochre"}, scholar={"teacher","merchant","indigo"},
+	painter={"craftsman","craftsman","clay"}, musician={"merchant","farmer","wine"},
+}
+local JOB_DYES = {
+	wood={124,91,63}, flour={181,170,145}, clay={128,83,61}, indigo={64,88,113},
+	ochre={143,111,58}, charcoal={79,76,73}, wine={113,64,63}, leather={98,75,53},
+	ash={128,127,118}, earth={111,95,70}, olive={91,105,67},
+}
+local BASE_APPEARANCE = {
+	merchant={"merchant","merchant","wood"}, craftsman={"craftsman","farmer","wood"},
+	farmer={"farmer","farmer","earth"}, fisher={"fisher","farmer","indigo"},
+	sailor={"sailor","farmer","indigo"}, laborer={"laborer","farmer","earth"},
+	guard={"guard","farmer","charcoal"}, official={"official","official","charcoal"},
+	clergy={"clergy","farmer","charcoal"},
+}
+local APPEARANCE_ACTOR = {
+	merchant="Rogue", banker="Mage", official="Mage", clerk="Mage", teacher="Mage", clergy="Mage",
+	guard="Knight", farmer="Barbarian", herder="Barbarian", fisher="Barbarian",
+	sailor="Barbarian", boatswain="Barbarian", laborer="Rogue", docker="Rogue",
+	construction_worker="Barbarian", craftsman="Barbarian", carpenter="Barbarian",
+	smith="Barbarian", tailor="Barbarian", baker="Barbarian", shipwright="Barbarian",
+}
+-- The visible roster remains bounded by true employed counts. At early stages prioritize
+-- ordinary dock/field/workshop workers; larger ports include administration and learning earlier.
+function L.scheduledJobOrder(stage: number)
+	if stage <= 1 then return {"fisher","laborer","sailor","craftsman","farmer","merchant","guard","official","clergy"} end
+	if stage <= 2 then return {"fisher","craftsman","merchant","laborer","sailor","guard","farmer","official","clergy"} end
+	return {"fisher","craftsman","merchant","official","sailor","clergy","laborer","guard","farmer"}
+end
+function L.jobAppearance(job: string, subjob)
+	local row = subjob and JOB_APPEARANCE[subjob.id] or BASE_APPEARANCE[job]
+	if not row then return nil end
+	return { profession=row[1], paletteProfession=row[2], dye=JOB_DYES[row[3]],
+		role=APPEARANCE_ACTOR[row[1]], key=row[3], subjobId=subjob and subjob.id or nil }
+end
+
 function L.subjobCount(lvl: number): number
 	local n = 0
 	for _, list in L.SUBJOBS do
@@ -852,11 +934,15 @@ L.SPEECH_EVENT = {
 L.SPEECH_KINDS = { gossip = true, talk = true, listen = true, bargain = true, offer = true, receive = true, wave = true, cheer = true, pray = true, teach = true, serve = true, yawn = true }
 
 -- 지금 동작에 맞는 한마디(없으면 nil). slot 으로 고정 선택(같은 순간엔 같은 말).
-function L.speechLine(p, routine: string, kind: string?, event: string?, slot: number): string?
+-- nationPool: 나라별 대사(ResidentSpeechNation[나라]). 있으면 절반쯤 그 나라 말을 쓴다.
+function L.speechLine(p, routine: string, kind: string?, event: string?, slot: number, nationPool: any?): string?
 	if not kind or not L.SPEECH_KINDS[kind] then return nil end
 	local s = (p and p.seed or 0) + slot * 7
 	local pool
-	if event and L.SPEECH_EVENT[event] and (kind == "cheer" or kind == "talk" or kind == "wave") and s % 2 == 0 then
+	local own = if type(nationPool) == "table" then nationPool[kind] else nil
+	if type(own) == "table" and #own > 0 and s % 2 == 1 then
+		pool = own
+	elseif event and L.SPEECH_EVENT[event] and (kind == "cheer" or kind == "talk" or kind == "wave") and s % 2 == 0 then
 		pool = L.SPEECH_EVENT[event]
 	elseif L.SPEECH_ROUTINE[routine] and s % 3 == 0 then
 		pool = L.SPEECH_ROUTINE[routine]

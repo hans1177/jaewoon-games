@@ -1,0 +1,20 @@
+[
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Server",
+  "code": "local people=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('People',20)\nlocal out={}\nfor _,n in {'captain_source_edo_m','captain_source_joseon_m','captain_source_joseon_f'} do\n local m=people and people:FindFirstChild(n)\n if not m then table.insert(out,n..'=MISSING') else\n  local c={mesh=0,tex=0,bone=0,motor=0,acc=0,wrap=0,hum=0,sa=0}\n  local names={}\n  for _,d in m:GetDescendants() do\n   if d:IsA('MeshPart') then c.mesh+=1 if d.TextureID~='' then c.tex+=1 end if #names<14 then table.insert(names,d.Name) end\n   elseif d:IsA('Bone') then c.bone+=1 elseif d:IsA('Motor6D') then c.motor+=1\n   elseif d:IsA('Accessory') then c.acc+=1 elseif d:IsA('WrapLayer') then c.wrap+=1\n   elseif d:IsA('Humanoid') then c.hum+=1 elseif d:IsA('SurfaceAppearance') then c.sa+=1 end\n  end\n  local ok,sz=pcall(function() return m:GetExtentsSize() end)\n  table.insert(out,string.format('%s mesh=%d tex=%d bone=%d motor=%d acc=%d wrap=%d hum=%d sa=%d size=%s conv=%s names=%s',n,c.mesh,c.tex,c.bone,c.motor,c.acc,c.wrap,c.hum,c.sa,ok and tostring(sz) or '?',tostring(m:GetAttribute('MareWearableConversion')),table.concat(names,',')))\n end\nend\nreturn 'JOSEON_PROBE '..table.concat(out,' || ')"
+ },
+ {
+  "type": "wait",
+  "ms": 15000
+ },
+ {
+  "type": "luau",
+  "ctx": "Server",
+  "code": "local people=game:GetService('ReplicatedStorage'):WaitForChild('MareAssets'):WaitForChild('People',20)\nlocal out={}\nfor _,n in {'captain_source_edo_m','captain_source_joseon_m','captain_source_joseon_f'} do\n local m=people and people:FindFirstChild(n)\n if not m then table.insert(out,n..'=MISSING') else\n  local c={mesh=0,tex=0,bone=0,motor=0,acc=0,wrap=0,hum=0,sa=0}\n  local names={}\n  for _,d in m:GetDescendants() do\n   if d:IsA('MeshPart') then c.mesh+=1 if d.TextureID~='' then c.tex+=1 end if #names<14 then table.insert(names,d.Name) end\n   elseif d:IsA('Bone') then c.bone+=1 elseif d:IsA('Motor6D') then c.motor+=1\n   elseif d:IsA('Accessory') then c.acc+=1 elseif d:IsA('WrapLayer') then c.wrap+=1\n   elseif d:IsA('Humanoid') then c.hum+=1 elseif d:IsA('SurfaceAppearance') then c.sa+=1 end\n  end\n  local ok,sz=pcall(function() return m:GetExtentsSize() end)\n  table.insert(out,string.format('%s mesh=%d tex=%d bone=%d motor=%d acc=%d wrap=%d hum=%d sa=%d size=%s conv=%s names=%s',n,c.mesh,c.tex,c.bone,c.motor,c.acc,c.wrap,c.hum,c.sa,ok and tostring(sz) or '?',tostring(m:GetAttribute('MareWearableConversion')),table.concat(names,',')))\n end\nend\nreturn 'JOSEON_PROBE '..table.concat(out,' || ')"
+ }
+]

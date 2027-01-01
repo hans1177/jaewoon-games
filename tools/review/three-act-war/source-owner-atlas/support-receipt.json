@@ -1,0 +1,104 @@
+{
+  "actual_blending_invoked": false,
+  "atlas_sha256": "d6258cf6c243ca7c6612cda709cc6f31be00a4c1074608bb0d549a9b653a5783",
+  "base_atlas_modified": false,
+  "bundles": {
+    "side_primary": {
+      "bundle_sha256": "a9c47c05e0d9084a6248f9dd190a2f13f748bed01b3c89e8419aa12f82c64a95",
+      "coordinates_sha256": "e2988f44c951b711bd2e6d08c52b52dd0a42eb9f07969adb2dae3d31b932d1b0",
+      "counts": {
+        "dual_support": 0,
+        "eye_component_locked": 8598,
+        "front_brow": 1731,
+        "front_eye": 1074,
+        "front_feature_base_exact": 12,
+        "front_feature_base_mismatch": 3275,
+        "front_lip": 482,
+        "front_support": 4752,
+        "same_semantic_skin_dual_support_unlocked": 0,
+        "side_support": 764
+      }
+    },
+    "side_sensitivity": {
+      "bundle_sha256": "2d4aff4aff7f53fe4c89db08c409107ccbe5fef8cfc6bd42d072a5e744b9160e",
+      "coordinates_sha256": "e7b58aeb8e0cf1704cd3049e708f74eaa35bdce2bd47eec97a63224dce77f663",
+      "counts": {
+        "dual_support": 196,
+        "eye_component_locked": 8598,
+        "front_brow": 1731,
+        "front_eye": 1074,
+        "front_feature_base_exact": 12,
+        "front_feature_base_mismatch": 3275,
+        "front_lip": 482,
+        "front_support": 4752,
+        "same_semantic_skin_dual_support_unlocked": 196,
+        "side_support": 1132
+      }
+    }
+  },
+  "candidate_sha256": "504d159c4c844f20dfe44b17255bcde73536dc0dfb980cd1c3533d5cb7c3dd5c",
+  "game_registration": false,
+  "geometry_loader_sha256": "40b6f7d8f40e8c85ddf393d2cc433d482b9185319179694a6343fdb7eb7fa0e6",
+  "limits": [
+    "Polygons manually inspected on exact source at magnified pixel-grid; conservative one-pixel erosion, not an independent authenticated semantic segmentation.",
+    "Side projection offset768 vs diagnostic750 and scar correspondence ambiguous; do not treat side as approved semantic view.",
+    "No source pixels outside manually traced visible polygons. No nearest padding, interpolation or hidden surface fill.",
+    "Raw nearest source pixels and full scene depth-buffer same-triangle/normal threshold are conservative technical support only; not physical calibrated source camera.",
+    "Existing base atlas is immutable; front source ownership mismatches are report-only. No actual seam blend unless independently reviewed semantic masks and correspondence available."
+  ],
+  "production_activation": false,
+  "profile_sha256": "a5b1cc9b0dce7c00702ac343149571303a975bc44aad39b14d63993badefd300",
+  "scope": "ACTUAL_EXISTING_SOURCE_SUPPORT_AUDIT_ONLY",
+  "semantic_mask_status": "UNVERIFIED_SIDE_CORRESPONDENCE_HOLD",
+  "skin_overlap_both_side_hypotheses": 0,
+  "source_sha256": "a664ea43d382de96130c06fcef975fcd5dd842d87d8a211c19726c1d486f45f6",
+  "status": "HOLD_AMBIGUOUS_SIDE_CORRESPONDENCE_AND_FRONT_OWNERSHIP",
+  "tool_sha256": "a7dfe490880a79d0b57ad383cfb930b6193fb4aeda0dfd9891b16a97da221550",
+  "uv_ambiguous_overlap": 3,
+  "uv_occupied": 340139,
+  "uv_unique_valid": 340136,
+  "uvat_sha256": "02ca6dd85fea9244b301b63ae45bd2af661c0f46d08d26f3c95e1d22b21ce40d",
+  "view_counts": {
+    "front": {
+      "depth_and_facing": 66741,
+      "manual_source_role_pixels": {
+        "brow": 187,
+        "cheek": 79,
+        "eye": 163,
+        "forehead": 84,
+        "lip": 64
+      },
+      "projected_in_bounds": 340136,
+      "same_head_triangle_depth_visible": 70863,
+      "traced_raw_visible_support": 4752
+    },
+    "side_primary": {
+      "depth_and_facing": 73261,
+      "manual_source_role_pixels": {
+        "brow": 0,
+        "cheek": 55,
+        "eye": 0,
+        "forehead": 28,
+        "lip": 0
+      },
+      "projected_in_bounds": 340136,
+      "same_head_triangle_depth_visible": 78628,
+      "traced_raw_visible_support": 764
+    },
+    "side_sensitivity": {
+      "depth_and_facing": 73261,
+      "manual_source_role_pixels": {
+        "brow": 0,
+        "cheek": 55,
+        "eye": 0,
+        "forehead": 28,
+        "lip": 0
+      },
+      "projected_in_bounds": 340136,
+      "same_head_triangle_depth_visible": 78628,
+      "traced_raw_visible_support": 1132
+    }
+  },
+  "visual_approval": false,
+  "xatlas_sha256": "6e86a84423dac1bc45787340c4e6602cca2e0f47edbcb59d947e91953b243f56"
+}

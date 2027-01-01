@@ -1,0 +1,253 @@
+{
+  "schema": "sea-ledger-knowledge-card-originals-v1",
+  "platform": "godot",
+  "canonical_route": "scripts/explore.gd::art (assets/cards/<id>.webp)",
+  "canonical_catalog": "data/explore.json",
+  "source_origin": "generated_original",
+  "generator": "Built-in OpenAI ImageGen; original naturalistic game illustration, no external image or Roblox source.",
+  "source_archive_commit": "dfa1018e32a61e9d63ae04aa3d263cde71bef4b3",
+  "source_archive_runtime_import": false,
+  "source_format": "PNG RGB exact original; dimensions per record",
+  "runtime_format": "358x512 RGB opaque WebP, center crop without aspect distortion, quality 85",
+  "runtime_placements_unchanged": true,
+  "card_data_unchanged": true,
+  "quest_conditions_unchanged": true,
+  "chronology_availability_changed": false,
+  "geometry_produced": false,
+  "native_render_verified": false,
+  "production_activation": false,
+  "visual_approval": false,
+  "records": [
+    {
+      "id": "geo_south_china_sea",
+      "source_git_blob": "fc721f9475bc91ffc0215a8f45faced60caa8959",
+      "source_path": "tools/cardart/references/geo_south_china_sea_reference.png",
+      "source_sha256": "62a1470160a1d88dd930ff6b7bc8cd356322b6a83fbd17f5d481258c1255d719",
+      "source_bytes": 3297060,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c58eebb7d1dc59418d5c1c2e40ee7f3af09d4d45d18e6a41e5a932bf5e0c63cd",
+      "output_bytes": 66270,
+      "output_path": "assets/cards/geo_south_china_sea.webp",
+      "output_git_blob": "e2f06b13c6653c2c525a72b44775eede1d6e9849",
+      "field": "Geography",
+      "canonical_sites": [
+        "manila_galleon",
+        "amoy_harbor",
+        "typhoon_sea"
+      ],
+      "subject": "Representative natural coastal/volcanic region, not measured exact geographic reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "site_alhambra",
+      "source_git_blob": "5c0c2b1b1723cdb7651ea9650a6da96098914eb6",
+      "source_path": "tools/cardart/references/site_alhambra_reference.png",
+      "source_sha256": "1f23d89ea4d38c7d785023d259a1a4a534d6281dc60b4b2dbf62294a23751ab1",
+      "source_bytes": 3448240,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "c6f3ea1b625be20846c6b55f28d862a1fdf7eed924dd1597658a1cdb518b4a8d",
+      "output_bytes": 64558,
+      "output_path": "assets/cards/site_alhambra.webp",
+      "output_git_blob": "4628e095cc5b09797d611912875af5bb635f2c77",
+      "field": "Site",
+      "canonical_sites": [
+        "seville_alhambra",
+        "malaga_alcazaba"
+      ],
+      "subject": "Creative period-inspired Alhambra exterior; not measured historical reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_sundial",
+      "source_git_blob": "b0ab041bdc112640a8d786a58691b92e4be4ee42",
+      "source_path": "tools/cardart/references/relic_sundial_reference.png",
+      "source_sha256": "dabc3f2d70d7b0e827ae5244f9834138af0b0cbc609296e808755dd3bc5d06d5",
+      "source_bytes": 2781019,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "670d08a2b5a33a065489b0599ceb100d95e63fdd03a11c304f00396347aec0cb",
+      "output_bytes": 38578,
+      "output_path": "assets/cards/relic_sundial.webp",
+      "output_git_blob": "0cf97321d481a31b55db987fad5dd1a802f90efe",
+      "field": "Relic",
+      "canonical_sites": [
+        "seville_alhambra",
+        "smyrna_bazaar"
+      ],
+      "subject": "Decorative historical-inspired timepiece; no measured gnomon accuracy or actual historic artifact asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_etna",
+      "source_git_blob": "500aeef5c574cfe2cce8e6592111a3f89f2aae21",
+      "source_path": "tools/cardart/references/geo_etna_reference.png",
+      "source_sha256": "6d01d7d5025f20683191367e2e7998360e18c6bceeec23a36da44b549a5a83ff",
+      "source_bytes": 2985704,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "320448e5e793d8a437f15f479e627bf9886ad25fcb819d1d436963794415e963",
+      "output_bytes": 48396,
+      "output_path": "assets/cards/geo_etna.webp",
+      "output_git_blob": "d02c39ef9fd319868482b677eaf498b08144e0df",
+      "field": "Geography",
+      "canonical_sites": [
+        "palermo_etna2",
+        "messina_strait"
+      ],
+      "subject": "Representative natural coastal/volcanic region, not measured exact geographic reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_laterite",
+      "source_git_blob": "832dec640a5491036d3eae9648b0d7d3a33814b2",
+      "source_path": "tools/cardart/references/min_laterite_reference.png",
+      "source_sha256": "8eabd6777b910daffcdff746dd8f936f8ea72030e2973aae6ccd0667939c3195",
+      "source_bytes": 3519975,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "8bf6ed2d89d824a72bc466da718038693304c311cb8f7097c0f483b12421ec22",
+      "output_bytes": 69958,
+      "output_path": "assets/cards/min_laterite.webp",
+      "output_git_blob": "3cb1965645c0339da7cc6793963b665eb0fe6bc9",
+      "field": "Mineral",
+      "canonical_sites": [
+        "safi_potters",
+        "freetown_peninsula"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "bot_oil_palm",
+      "source_git_blob": "c7e19e106b074307278a3cf048f13a14686eaafc",
+      "source_path": "tools/cardart/references/bot_oil_palm_reference.png",
+      "source_sha256": "a9a379ba5f66ced2891ce19c47326b3a6d6becda27596cedbf34570589909ab3",
+      "source_bytes": 3344229,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "3034616deb533119bc8682287bfcbd71caab3e7b602cfa5bd823aba8c6700001",
+      "output_bytes": 73144,
+      "output_path": "assets/cards/bot_oil_palm.webp",
+      "output_git_blob": "be2f3a75c0b3bb3e85eae619ea30026d55a244ea",
+      "field": "Botany",
+      "canonical_sites": [
+        "elmina_goldfields",
+        "ouidah_forest"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_guinea_gulf",
+      "source_git_blob": "dcfc8c34fbd1f12cb3136d71d5d2c1794c9b111d",
+      "source_path": "tools/cardart/references/geo_guinea_gulf_reference.png",
+      "source_sha256": "c03466435b0f23faf6537127149f671035a26b5470456b155257cc6024d36432",
+      "source_bytes": 3120824,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "79bbff62c61961697b51460fac8ea26aa6f58eb6f190e71e72adbe48d51a0da5",
+      "output_bytes": 59876,
+      "output_path": "assets/cards/geo_guinea_gulf.webp",
+      "output_git_blob": "8bc1b6f4b9dc180672f219b07186e6603a5bb7a4",
+      "field": "Geography",
+      "canonical_sites": [
+        "luanda_coast",
+        "cape_coast_castle"
+      ],
+      "subject": "Representative natural coastal/volcanic region, not measured exact geographic reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "geo_mozambique_channel",
+      "source_git_blob": "ed6235da41cc854a4294cd836ee51266f325f82d",
+      "source_path": "tools/cardart/references/geo_mozambique_channel_reference.png",
+      "source_sha256": "ad2ebcc035f7856fd781f637ba491ebef2715ffec9f9d3e7091c5eee4e4ce90f",
+      "source_bytes": 3349376,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "9499ddb15ce23790acf7acf0500cfe464ecf8c43d9a01f87153285ed07557acf",
+      "output_bytes": 64332,
+      "output_path": "assets/cards/geo_mozambique_channel.webp",
+      "output_git_blob": "a4fa9238bb4941024d42e4d9ba51a5ddfd3e6d7d",
+      "field": "Geography",
+      "canonical_sites": [
+        "mozambique_island",
+        "louis_dodo"
+      ],
+      "subject": "Representative natural coastal/volcanic region, not measured exact geographic reconstruction.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "min_lapis",
+      "source_git_blob": "7ccf365ae62b9f36c731bfb4791319ba0f1f8b71",
+      "source_path": "tools/cardart/references/min_lapis_reference.png",
+      "source_sha256": "efd429ff25ab886a4c6b08dd335f484d51bd854983374d27c39728da92de97be",
+      "source_bytes": 3184627,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "70aa7a78748788d55b8c4ddf2b23b844b638bfc530f8fa6b973233848d6f2bac",
+      "output_bytes": 61428,
+      "output_path": "assets/cards/min_lapis.webp",
+      "output_git_blob": "437e3d093b0dfc31c9627ed5ad14e679fb07f092",
+      "field": "Mineral",
+      "canonical_sites": [
+        "mocha_coffee",
+        "bandar_hormuz"
+      ],
+      "subject": "Representative natural subject, no exact site reconstruction asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    },
+    {
+      "id": "relic_kente",
+      "source_git_blob": "52c616807986dfd5792491494c59c35f0196ccc4",
+      "source_path": "tools/cardart/references/relic_kente_reference.png",
+      "source_sha256": "d98f5045e3de7706cbfde13867af5a7239d7a476441ad4c0fad86c0726d612af",
+      "source_bytes": 3367249,
+      "source_size": [
+        1049,
+        1499
+      ],
+      "output_sha256": "2d9c9f4a3ec7567ddf59b479379cdf2896f6fac7667db5563c52d562f3a3cc92",
+      "output_bytes": 62880,
+      "output_path": "assets/cards/relic_kente.webp",
+      "output_git_blob": "b396d1984d6b8dcd94cf91c2a7c54279793edc1f",
+      "field": "Relic",
+      "canonical_sites": [
+        "lagos_lagoon",
+        "lagos_benin_road"
+      ],
+      "subject": "Creative narrow-strip West African woven textile inspired by kente tradition; no exact period or royal artifact asserted.",
+      "art_review": "VISUALLY_INSPECTED_CONVERTED_CARD",
+      "status": "DIRECT2D_PENDING_MERGE_AND_NATIVE_RENDER"
+    }
+  ]
+}

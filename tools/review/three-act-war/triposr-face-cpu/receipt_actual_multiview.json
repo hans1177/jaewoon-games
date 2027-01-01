@@ -1,0 +1,99 @@
+{
+  "status": "HOLD_SOURCE_COVERAGE_AND_VISUAL_REVIEW",
+  "original_geometry_sha256": "5956e2bdc5abc3ee5e6a1f62b0140bf35501f9715b89e257ed0dd2b8c21a629c",
+  "source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "output_sha256": "1a2db1b604f3ab06e4c48c04a30236d004177ffdca9266561224c85668e98169",
+  "source_vertices": 73655,
+  "triangles": 147298,
+  "uv_vertices": 101893,
+  "charts": 4418,
+  "uv_method": "Blender 4.3.2 smart UV, independent overlap raster",
+  "raster_stats": {
+    "view0": 272820,
+    "view1": 297243,
+    "view2": 271951,
+    "atlas": 0
+  },
+  "atlas_size": [
+    2048,
+    2048
+  ],
+  "occupied_atlas_pixels": 401822,
+  "chart_match_fraction": 1.0,
+  "source_view_support_px": [
+    137304,
+    107813,
+    136057
+  ],
+  "unsupported_texels_preserve_neural_rgb": 89110,
+  "front_features_px": 12052,
+  "front_face_visibility_priority": true,
+  "review_sampler": "linear_no_mipmap (not mobile policy)",
+  "cross_semantic_mix_rejected_samples": 6864,
+  "island_padding_px": 437482,
+  "source_projection_views": [
+    {
+      "view": 0,
+      "source_bounds_px": [
+        148,
+        11,
+        586,
+        712
+      ],
+      "foreground_iou": 0.9548529546039362,
+      "source_mask_px": 234596,
+      "projected_px": 236418
+    },
+    {
+      "view": 1,
+      "source_bounds_px": [
+        60,
+        14,
+        584,
+        712
+      ],
+      "foreground_iou": 0.8650782666709251,
+      "source_mask_px": 258359,
+      "projected_px": 267207
+    },
+    {
+      "view": 2,
+      "source_bounds_px": [
+        134,
+        11,
+        575,
+        709
+      ],
+      "foreground_iou": 0.9571672453943497,
+      "source_mask_px": 237468,
+      "projected_px": 234863
+    }
+  ],
+  "original_triangle_position_order_exact": true,
+  "hidden_opposite_view_not_invented": true,
+  "normal_geometry_unchanged": true,
+  "visual_approval": false,
+  "game_registration": false,
+  "front_receipt_sha256": "d156c6a3e62c024fc6f961fd185087e16de8c890bfc7ff4faac84aa1b24f10e2",
+  "stage_source_sha256": {
+    "prepare_uv.py": "20e971075f3076c30af430341b28ff1936efc91b39802e697fb6178c4f71941b",
+    "blender_exact_uv.py": "42d31acd81b57646a05fd8b5c4d8428fe4139c7bb444ea697c5b7010527e5238",
+    "repair_tiny_uv.py": "f3169fbde0c1d5473733483b46c4413c373161dd8e9c6abdf0c7b2061be49561",
+    "repair_uv_overlap.py": "af687d44c6d6d3bae67b76721ae6930034d44abeea0fdae22141632038656599",
+    "raster.cpp": "9946cb94d19d0cee64e4d4805a92a841b41dcfeaa03bc754ad180b3523f91d38",
+    "multiview_bake.py": "8da5d3a9bf6c094b56d4696fe76e2244e43f005255525726a7120f37ad8850d1",
+    "render_compare.py": "3218389959f33c2bfd458ac05bbc3822443962cdccd46e84f054609bacf39edf"
+  },
+  "atlas_sha256": "95b4d8c3aa7cb72620f9ecf72b8e41a5975c620c3a893e06fa9a9176949c0f0d",
+  "source_coverage_review_only": 0.7782351389421187,
+  "actual_render_sha256": {
+    "baseline_00.png": "c3580430ebbd64a4c59977caaa6492f986bf4a104d2d501696fee004d66cbb62",
+    "baseline_01.png": "7ddafa969ee481efd1e9a5b05d2972635bd647361a97b4f6dc13e873ef860a47",
+    "baseline_02.png": "7309d384d193482374783618231fc20a9a3f09d5479a22e3fba96111bd5e60f9",
+    "baseline_03.png": "1612b338b4ae3824fd51b727a597da865a9c980f99f1b4d7137b7a6acfb7bb5a",
+    "candidate_00.png": "a1a2a9269b97da98bdfb1d55edf35b60583ce4059ed807747e344ffcbc0d7f95",
+    "candidate_01.png": "a13dbb80f819ce2a5576facfe48d81261573576738b97cf8ddfbd6799aeaaac5",
+    "candidate_02.png": "1e1f4a45c17b023bc8debce0181e7701aaf0f24c41ef4732928f601385a6970b",
+    "candidate_03.png": "f25a66c18923bb89af6f86ba76e4171983f26473a4834b69b208b4f05ded02ac"
+  }
+}

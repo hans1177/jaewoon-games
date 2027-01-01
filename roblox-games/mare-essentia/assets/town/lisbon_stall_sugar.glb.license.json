@@ -1,0 +1,31 @@
+{
+  "source": "vibe-town-prop-generator",
+  "author": "Mare Essentia project original (vibe town generator)",
+  "ownerDirective": "2026-12-21-vibe-town-generator",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": false,
+  "registrationStatus": "OWNER_APPROVED_REGISTRATION",
+  "commercialUseAllowed": true,
+  "externalSources": [],
+  "targetAssetKey": "Town/lisbon_stall_sugar",
+  "bytes": 140308,
+  "triangles": 529,
+  "sourceSha256": "b932a15de29db2ae34cb1b1d918174b0871467423fff7b502a8a207e0b5c32aa",
+  "sha256": "b932a15de29db2ae34cb1b1d918174b0871467423fff7b502a8a207e0b5c32aa",
+  "sourceGitBlobSha1": "fe19e5a237ed1f3157b1d7b8bbb35476c577b353",
+  "sourceScript": "tools/vibe_town_stall.py",
+  "generatorCommit": "3befff09cb65f0bee566a29346be134d8be8c6f1",
+  "workflowRun": "local",
+  "params": {
+    "port": "lisbon",
+    "style": "iberia",
+    "good": "sugar"
+  },
+  "prompt": "docs/port_asset_prompts.csv (category=goods)",
+  "automatedQa": {
+    "result": "PASS",
+    "triangles": 529,
+    "bytes": 140308
+  }
+}

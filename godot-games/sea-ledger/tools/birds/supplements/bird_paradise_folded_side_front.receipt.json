@@ -1,0 +1,80 @@
+{
+  "schema": "sea-ledger-bird-folded-supplement-v1",
+  "platform": "godot",
+  "species": "bird_paradise",
+  "reference": "bird_paradise_folded_side_front.png",
+  "reference_sha256": "3b268a5b878c11c705528fdf69028522aa4fbe7f90568dff136f0f49844576bb",
+  "reference_git_blob": "743e32e6d70dd74816da5c351b5e43dc20dc1fd7",
+  "bytes": 1561929,
+  "image": {
+    "format": "PNG",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha": false
+  },
+  "parent_reference_sha256": "92929560b50b57a2851be9a7684f362e27381d102c79f1c54363bfd6f451b476",
+  "parent_reference_git_blob": "73c470b2b33133d741d4921118e9ceeb22ae87a0",
+  "reference_origin": "generated_original",
+  "provenance": {
+    "generator": "Built-in OpenAI ImageGen, one new original supplement explicitly conditioned on exact parent bird_paradise_reference.png. No authenticated provider model/version or generation ID asserted.",
+    "parent_reference_path": "tools/birds/references/bird_paradise_reference.png",
+    "parent_reference_receipt_git_blob": "77a783377fc47a2160dbf6e3b9df4b17d0e3c74c",
+    "canonical_knowledge_card": "zoo_bird_paradise",
+    "use": "Folded standing body side/front calibration; preserve existing spread-wing dorsal source and original tail/plume evidence. No native bake or gameplay approval."
+  },
+  "layout": {
+    "kind": "avian_folded_side_front",
+    "status": "SOURCE_NATIVE_COMPONENTS_MEASURED; independent maker validation required",
+    "coordinates": "source-native bbox xyxy right/bottom exclusive",
+    "foreground_method": "Opaque neutral border median RGB [189,189,188]; max channel distance >12, no closing, connected component >2000 pixels; threshold8 retained as fine-plume margin observation.",
+    "panels": [
+      {
+        "view": "side_left_facing_folded",
+        "bbox": [
+          70,
+          210,
+          998,
+          716
+        ],
+        "foreground_pixels": 135409
+      },
+      {
+        "view": "front_folded",
+        "bbox": [
+          1092,
+          163,
+          1423,
+          870
+        ],
+        "foreground_pixels": 96975
+      }
+    ],
+    "threshold8_major_component_bboxes": [
+      [
+        70,
+        210,
+        999,
+        717
+      ],
+      [
+        1090,
+        163,
+        1423,
+        871
+      ]
+    ],
+    "threshold8_outer_min_margin_px": 70,
+    "threshold8_panel_horizontal_gap_px": 91,
+    "edge_foreground_pixels": 0,
+    "limit": "Two whole standing silhouettes show folded feathers, matching yellow crown/green throat/chestnut body and ornamental golden flank plumes, two thin curved dark tail wires and complete feet. Fine individual plume geometry, concealed depth, wing roots and physical underside are not verified; independent species-specific maker and rig required."
+  },
+  "reference_review": "SOURCE_AVAILABLE_HOLD",
+  "status": "SOURCE_ONLY_HOLD",
+  "source_semantics_verified": false,
+  "geometry_produced": false,
+  "rig_generated": false,
+  "native_render_verified": false,
+  "visual_approval": false,
+  "production_activation": false
+}
