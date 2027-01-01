@@ -21,124 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_a5e84913e6cb9f71872ec711",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10118",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "a757eadbad30396b4c3aa2297e794b1d5b0fd973",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10118,
-        "baseBranch": "main",
-        "headBranch": "fix/roblox-repair-contract",
-        "baseSha": "a757eadbad30396b4c3aa2297e794b1d5b0fd973",
-        "headSha": "6eaba3e9b6d4aceff4ec9c4694b0e31c0ea6fe27",
-        "mergeCommitSha": "5ee2b078de4f5e1365ea7135de9faa663fe9926e",
-        "mergedAt": "2026-10-25T06:29:53Z",
-        "authorLogin": "hans1177",
-        "titleHash": "34dec5f331a9f7304242551941fec0bebdd0125bda5047ca4c1aee063ccbaf69",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/roblox-repair-contract",
-        "candidateSha": "6eaba3e9b6d4aceff4ec9c4694b0e31c0ea6fe27"
-      },
-      "changeStats": {
-        "changedFileCount": 2,
-        "codingRelevantFileCount": 2,
-        "addedLineCount": 3,
-        "deletedLineCount": 0,
-        "changedFiles": [
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/vibe2-auto-planner.test.mjs",
-          "tools/vibe2-auto-planner.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10118",
-        "merge-commit:5ee2b078de4f5e1365ea7135de9faa663fe9926e",
-        "base-main:a757eadbad30396b4c3aa2297e794b1d5b0fd973"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_6acaff591b30426803f302f5",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709698,6 +709580,130 @@
         "pull-request:23506",
         "merge-commit:31e01d53e0740308dd0b5672dfa85528f5ba5be6",
         "base-main:594752b077e45fbb6ad0f4e49feef7e31aaae0ba"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0f95cb40a11c59da49663981",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23507",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "31e01d53e0740308dd0b5672dfa85528f5ba5be6",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23507,
+        "baseBranch": "main",
+        "headBranch": "codex/three-act-war-shield-one-contact-review-20270101",
+        "baseSha": "31e01d53e0740308dd0b5672dfa85528f5ba5be6",
+        "headSha": "267ea2cb41f251acd622a28a504f959663c40278",
+        "mergeCommitSha": "65f793fdd3513212583d3358c65698db4612b789",
+        "mergedAt": "2027-01-01T06:08:43Z",
+        "authorLogin": "hans1177",
+        "titleHash": "7c266d053043d389f648e2c1a84416309a3f590ea11324f750aabb67e3ec8fc4",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/three-act-war-shield-one-contact-review-20270101",
+        "candidateSha": "267ea2cb41f251acd622a28a504f959663c40278"
+      },
+      "changeStats": {
+        "changedFileCount": 5,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 73,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "tools/review/three-act-war/shield-one-contact/README.md",
+          "tools/review/three-act-war/shield-one-contact/audit_contact.py",
+          "tools/review/three-act-war/shield-one-contact/native/project.godot",
+          "tools/review/three-act-war/shield-one-contact/native/proof.gd",
+          "tools/review/three-act-war/shield-one-contact/receipt.json"
+        ],
+        "codingRelevantFiles": [
+          "tools/review/three-act-war/shield-one-contact/README.md",
+          "tools/review/three-act-war/shield-one-contact/audit_contact.py",
+          "tools/review/three-act-war/shield-one-contact/native/project.godot",
+          "tools/review/three-act-war/shield-one-contact/native/proof.gd",
+          "tools/review/three-act-war/shield-one-contact/receipt.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23507",
+        "merge-commit:65f793fdd3513212583d3358c65698db4612b789",
+        "base-main:31e01d53e0740308dd0b5672dfa85528f5ba5be6"
       ],
       "capabilityDomains": [],
       "safety": {
