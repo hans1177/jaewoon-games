@@ -468755,54 +468755,87 @@
       "learningCandidate": true,
       "createdAt": "2027-01-01T05:56:02.621Z",
       "updatedAt": "2027-01-01T05:56:02.621Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1a5c68734c3d620415a382d5",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/mare-finger-overlay/audit.py",
+        "tools/review/three-act-war/mare-finger-overlay/native/proof.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b476f18fb4f7bfef173b7d54ac87bd071dc825f7",
+        "qa-auto-source-head:594752b077e45fbb6ad0f4e49feef7e31aaae0ba",
+        "qa-auto-source-blob:71829903a0f59911c8970e63fb95870b118be5f1:tools/review/three-act-war/mare-finger-overlay/audit.py",
+        "qa-auto-source-blob:62f6389187566f9622da3bdd419e7a205de6e5d3:tools/review/three-act-war/mare-finger-overlay/native/proof.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-483885b3d9720a2083185024",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/turkey_retry_budget.py",
+        "godot-games/sea-ledger/tools/char_handoff.py",
+        "godot-games/sea-ledger/tools/turkey_intake.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:a9b4449ba5a7041955022756af5431daa5d73e7d",
+        "qa-auto-source-head:32ff240a06a4bc7b5598100705c11d6065c154ae",
+        "qa-auto-source-blob:94dcde51b6a0c2ac2f1ae9b63b842045bae43e72:godot-games/sea-ledger/tools/birds/turkey_retry_budget.py",
+        "qa-auto-source-blob:afebd5c1894b77d1a59d12d7673bd21fa3e2ca29:godot-games/sea-ledger/tools/char_handoff.py",
+        "qa-auto-source-blob:c896905c3feb11cd1bc76848bc8a8bc564ae1887:godot-games/sea-ledger/tools/turkey_intake.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51736438485",
-      "head": "01aed7d8b35d793ff68b157849f005f1a6fd39ac",
-      "createdAt": "2026-12-25T06:03:30.000Z"
-    },
-    {
-      "runId": "51736606645",
-      "head": "68955dc4da814c799a533b4505b0832c1bca4337",
-      "createdAt": "2026-12-25T06:04:51.000Z"
-    },
-    {
-      "runId": "51736811340",
-      "head": "cdae7e24f60744f292239e6c18437b69a9e4d641",
-      "createdAt": "2026-12-25T06:06:24.000Z"
-    },
-    {
-      "runId": "51737140360",
-      "head": "3ce3b4c7c816808baee3a357942d46ab91a3c5e4",
-      "createdAt": "2026-12-25T06:08:56.000Z"
-    },
-    {
-      "runId": "51737359288",
-      "head": "a2b0d30fa3e81a5fbfe935bc7681dc171faef5c8",
-      "createdAt": "2026-12-25T06:10:34.000Z"
-    },
-    {
-      "runId": "51737445428",
-      "head": "3b40820e1f3b47ce883f505da8d1a14ed105d387",
-      "createdAt": "2026-12-25T06:11:13.000Z"
-    },
-    {
-      "runId": "51737589436",
-      "head": "6b5a1541c8c9b7fee95ad699f0c23303dbb86070",
-      "createdAt": "2026-12-25T06:12:20.000Z"
-    },
-    {
-      "runId": "51737829377",
-      "head": "52275082a441fed7ff261978872c8b953c11d68c",
-      "createdAt": "2026-12-25T06:14:13.000Z"
-    },
-    {
-      "runId": "51737878220",
-      "head": "ff8505db2d34f2db91621733fb0adac9aea34d5f",
-      "createdAt": "2026-12-25T06:14:36.000Z"
-    },
     {
       "runId": "51738091620",
       "head": "948ad204755149eed872be4c911d8e4419aed872",
@@ -470864,6 +470897,11 @@
       "createdAt": "2026-12-31T05:59:46.000Z"
     },
     {
+      "runId": "52914649648",
+      "head": "32ff240a06a4bc7b5598100705c11d6065c154ae",
+      "createdAt": "2026-12-31T06:17:24.000Z"
+    },
+    {
       "runId": "52916136845",
       "head": "45e7d720a69e730366fea24ff38ba6e76ba50279",
       "createdAt": "2026-12-31T06:29:28.000Z"
@@ -471092,6 +471130,11 @@
       "runId": "53095211077",
       "head": "60eec68171a97177c96b3b37be3d9011ee89fa47",
       "createdAt": "2027-01-01T05:34:36.000Z"
+    },
+    {
+      "runId": "53098251684",
+      "head": "594752b077e45fbb6ad0f4e49feef7e31aaae0ba",
+      "createdAt": "2027-01-01T06:05:12.000Z"
     }
   ]
 }
