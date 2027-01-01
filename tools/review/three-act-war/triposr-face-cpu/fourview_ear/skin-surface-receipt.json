@@ -1,0 +1,41 @@
+{
+  "status": "HOLD_SKIN_SURFACE_VISUAL_REVIEW",
+  "base_sha256": "9462a00e33353ef14f6e84bbcff0566fc0644fa5cda204f01399b075eb744342",
+  "raw_geometry_sha256": "43860d098fc5b9215eeae39b7c2b6149f269e1ede89023a4fa52efd04fed8f38",
+  "primary_source_sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+  "opposite_source_sha256": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68",
+  "output_sha256": "6e8290d0981003072d38993a43c8cd97203dc1202f9a18b458fa12ffa63224e1",
+  "source_skin_vertices_supported": 2537,
+  "unchanged_vertices": 71118,
+  "actual_changed_position_vertices": 2536,
+  "actual_changed_normal_vertices": 2537,
+  "max_displacement_world": 0.00230000470764935,
+  "geometry_amplitude_factor": 1.0,
+  "minimum_triangle_area_ratio": 0.6703109148223806,
+  "max_triangle_area_ratio": 1.7643288322676072,
+  "minimum_original_normal_cosine": 0.40920205348223426,
+  "local_normal_laplacian_rms_before": 0.00031302004936151206,
+  "local_normal_laplacian_rms_after": 0.00015356721996795386,
+  "neighbor_normal_variation_before": 0.005855300929397345,
+  "neighbor_normal_variation_after": 0.002919746795669198,
+  "silhouette_locks": 3859,
+  "fragile_topology_vertex_locks": 9789,
+  "geometry_position_stage_status": "PASS_LOCAL_GEOMETRY",
+  "actual_source_silhouette_gate": [
+    {
+      "view": 0,
+      "silhouette_changed_pixels": 0,
+      "ratio": 0.0
+    },
+    {
+      "view": 1,
+      "silhouette_changed_pixels": 9,
+      "ratio": 1.413776148968022e-05
+    }
+  ],
+  "protected_hair_eyes_lips_brows_jaw_ears_source_roi_excluded": true,
+  "original_uv_index_texture_bytes_exact": true,
+  "triangles": 147298,
+  "visual_approval": false,
+  "game_registration": false
+}
