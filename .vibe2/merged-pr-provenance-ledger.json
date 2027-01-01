@@ -21,126 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_85e859d7b089bb23c8325c83",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10115",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "fea4d76500287583cbf88db5e1979bef038611d5",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10115,
-        "baseBranch": "main",
-        "headBranch": "fix/ocean-voyage-chart-helm-20261025",
-        "baseSha": "fea4d76500287583cbf88db5e1979bef038611d5",
-        "headSha": "2ae2f97828f69e6856c75a9e904d2f1bb2d4b7d6",
-        "mergeCommitSha": "a757eadbad30396b4c3aa2297e794b1d5b0fd973",
-        "mergedAt": "2026-10-25T06:23:34Z",
-        "authorLogin": "hans1177",
-        "titleHash": "e50f505b5c4f70c57189f8c116914e1c5ef3ba1f89c7319a3e1add8958a788ca",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "fix/ocean-voyage-chart-helm-20261025",
-        "candidateSha": "2ae2f97828f69e6856c75a9e904d2f1bb2d4b7d6"
-      },
-      "changeStats": {
-        "changedFileCount": 3,
-        "codingRelevantFileCount": 3,
-        "addedLineCount": 55,
-        "deletedLineCount": 6,
-        "changedFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "codingRelevantFiles": [
-          "qa/ocean-voyage.test.mjs",
-          "web-games/ocean-voyage/main.mjs",
-          "web-games/ocean-voyage/ocean3d.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10115",
-        "merge-commit:a757eadbad30396b4c3aa2297e794b1d5b0fd973",
-        "base-main:fea4d76500287583cbf88db5e1979bef038611d5"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_a5e84913e6cb9f71872ec711",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -709696,6 +709576,128 @@
         "pull-request:23505",
         "merge-commit:594752b077e45fbb6ad0f4e49feef7e31aaae0ba",
         "base-main:b476f18fb4f7bfef173b7d54ac87bd071dc825f7"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_9d420f98146272e4fb08464f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23506",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "594752b077e45fbb6ad0f4e49feef7e31aaae0ba",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23506,
+        "baseBranch": "main",
+        "headBranch": "codex/three-act-war-all132-mare-motion-review-20270101",
+        "baseSha": "594752b077e45fbb6ad0f4e49feef7e31aaae0ba",
+        "headSha": "774db8159fd11861c73d8ac1200c15171773c890",
+        "mergeCommitSha": "31e01d53e0740308dd0b5672dfa85528f5ba5be6",
+        "mergedAt": "2027-01-01T06:06:08Z",
+        "authorLogin": "hans1177",
+        "titleHash": "8e848ad75b74524b0f5714854d43758c9053a24b486b8d6ad6b6bd4aa7d5eef5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "codex/three-act-war-all132-mare-motion-review-20270101",
+        "candidateSha": "774db8159fd11861c73d8ac1200c15171773c890"
+      },
+      "changeStats": {
+        "changedFileCount": 5,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 2202,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/ALL_132_MOTION_REVIEW.md",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/batch_mare_library.py",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/mare_all132_manifest.json",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/native_all_mare.gd",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/select_batch_motion.py"
+        ],
+        "codingRelevantFiles": [
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/batch_mare_library.py",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/mare_all132_manifest.json",
+          "godot-games/three-act-war/tools/mare_walk_retarget_review/select_batch_motion.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23506",
+        "merge-commit:31e01d53e0740308dd0b5672dfa85528f5ba5be6",
+        "base-main:594752b077e45fbb6ad0f4e49feef7e31aaae0ba"
       ],
       "capabilityDomains": [],
       "safety": {
