@@ -66,11 +66,46 @@
         "review_sha256": "8b4b96a3e5ac685c8698703fd6e80a4933ea2f03886256aaf19eb89548a0ae5b",
         "reason": "weapon/shield contact and stance not accepted"
       }
+    },
+    "sword_only": {
+      "walk": {
+        "source_clip": "walk_blade",
+        "frames": 33,
+        "duration": 1.0833289623260498,
+        "provenance": "CMU male 07_01, Mare blade variant",
+        "status": "HOLD_NOT_CONVERTED",
+        "prior_review": {
+          "source_clip": "walk",
+          "target_clip": "mare_walk_review",
+          "status": "REVIEW_NATIVE_PASS_VISUAL_HOLD",
+          "target_profile": "bones_stocky_mobile"
+        }
+      }
     }
   },
   "policy": {
     "missing_shoulder_and_finger_joints": "PARTIAL_REVIEW_ONLY",
     "unknown_equipment": "HOLD_NO_GENERIC_FALLBACK",
     "approve_visual_and_runtime_before_activation": true
+  },
+  "additional_review_targets": {
+    "bones_stocky_mobile": {
+      "source_sha256": "36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c",
+      "bones": 19,
+      "physical_left_suffix": "_R",
+      "physical_right_suffix": "_L",
+      "retain_clips": [
+        "Idle",
+        "Walk",
+        "Attack",
+        "Hit",
+        "Death"
+      ],
+      "review_clip": "mare_walk_review",
+      "review_sha256": "f664d0412d0eb18d3f2fe4d3e6eb0c10a0c76603bde5d4fc44154004e78c36a6",
+      "source_clip": "walk",
+      "status": "REVIEW_NATIVE_PASS_VISUAL_HOLD",
+      "production_activation": false
+    }
   }
 }
