@@ -47,6 +47,19 @@ var deck_page: Control
 var battle_page: Control
 var selected_tile: Button
 var art_cache: Dictionary = {}
+var faction_page: Control
+var faction_buttons: Array[Button]=[]
+var faction_locked: Array[Button]=[]
+var faction_art: Array[TextureRect]=[]
+var results_page: Control
+var final_title: Label
+var final_summary: Label
+var final_scores: Array[Label]=[]
+var final_alive: Array[Label]=[]
+var final_stages: Array[Label]=[]
+var final_rematch: Button
+var final_deck: Button
+var final_factions: Button
 var title_page: Control
 var loading_page: Control
 var title_start: Button
@@ -171,7 +184,7 @@ func _build() -> void:
 	root.add_child(header)
 	_label(header,"삼막전쟁",20,GOLD)
 	_label(header,"덱 편성",20)
-	_button(header,"메인",_show_title)
+	_button(header,"진영",_show_factions)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(gap)
@@ -277,6 +290,8 @@ func _build() -> void:
 	_build_card_detail()
 	_build_title()
 	_build_loading()
+	_build_factions()
+	_build_results()
 
 func _menu_background(parent:Control)->TextureRect:
 	var picture:=TextureRect.new()
@@ -390,6 +405,7 @@ func _build_loading()->void:
 func _show_title()->void:
 	if running or loading:return
 	deck_page.hide(); battle_page.hide(); catalog_page.hide(); card_detail_page.hide()
+	faction_page.hide(); results_page.hide()
 	loading_page.hide()
 	title_page.show()
 
@@ -442,7 +458,196 @@ func _poll_loading()->void:
 		return
 	_refresh_deck()
 	loading_page.hide()
+	_show_factions()
+
+func _build_factions()->void:
+	var root:=_page()
+	faction_page=root.get_parent()
+	var header:=HBoxContainer.new()
+	root.add_child(header)
+	_label(header,"삼막전쟁 · 진영 선택",26,GOLD)
+	var gap:=Control.new()
+	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(gap)
+	_button(header,"메인",_show_title)
+	_label(root,"전장에 함께할 진영을 선택하세요",18,Color("#dce5ef"))
+	var choices:=HBoxContainer.new()
+	choices.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	choices.add_theme_constant_override("separation",12)
+	root.add_child(choices)
+	for f in range(2):
+		var pane:=PanelContainer.new()
+		pane.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		pane.add_theme_stylebox_override("panel",_panel(Color("#29445f") if f==0 else Color("#244945"),SIDE_COLOR[f]))
+		choices.add_child(pane)
+		var row:=HBoxContainer.new()
+		row.add_theme_constant_override("separation",14)
+		pane.add_child(row)
+		var art:=TextureRect.new()
+		art.custom_minimum_size=Vector2(220,300)
+		art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		row.add_child(art)
+		faction_art.append(art)
+		var box:=VBoxContainer.new()
+		box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation",10)
+		row.add_child(box)
+		var top:=Control.new()
+		top.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		box.add_child(top)
+		_label(box,["인간","언데드"][f],36,SIDE_COLOR[f])
+		_label(box,["수호 · 지휘 · 치유","부활 · 역병 · 영혼"][f],18,GOLD)
+		var desc:=_label(box,["방패병의 수호와 사제의 치유로 전열을 유지합니다.","쓰러진 병력을 부활시키고 독으로 적을 압박합니다."][f],17)
+		desc.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var count:=0
+		for id in Cards.CARDS:
+			if Cards.CARDS[id][0]==f and int(Cards.CARDS[id][4])>0:count+=1
+		_label(box,"%d종 유닛 · 15장 기본 덱"%count,15,Color("#c7d6e4"))
+		var choose:=_button(box,"진영 선택",_select_faction.bind(f))
+		choose.custom_minimum_size.y=58
+		choose.add_theme_stylebox_override("normal",_panel(Color("#345f83") if f==0 else Color("#326b60"),SIDE_COLOR[f]))
+		faction_buttons.append(choose)
+		var bottom:=Control.new()
+		bottom.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		box.add_child(bottom)
+	var locked:=HBoxContainer.new()
+	locked.add_theme_constant_override("separation",8)
+	root.add_child(locked)
+	for name_ in ["엘프","드워프","야수","악마"]:
+		var disabled:=_button(locked,name_+" · 준비 중",func():pass)
+		disabled.disabled=true
+		disabled.custom_minimum_size.y=62
+		disabled.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		disabled.add_theme_stylebox_override("disabled",_panel(Color("#22364c"),Color("#57687a")))
+		faction_locked.append(disabled)
+	_label(root,"현재 인간·언데드 전투 가능 · 나머지 네 진영은 개발 예정",14,Color("#a8b5c6"))
+	faction_page.hide()
+
+func _show_factions()->void:
+	if running or loading:return
+	title_page.hide();loading_page.hide();deck_page.hide();battle_page.hide()
+	catalog_page.hide();card_detail_page.hide();results_page.hide()
+	for f in range(2):
+		faction_art[f].texture=_card_art(["leon","morden"][f])
+	faction_page.show()
+
+func _select_faction(f:int)->void:
+	if running or loading or f not in [0,1]:return
+	_switch_side(f)
+	faction_page.hide()
 	deck_page.show()
+
+func _build_results()->void:
+	var root:=_page()
+	results_page=root.get_parent()
+	var header:=HBoxContainer.new()
+	root.add_child(header)
+	_label(header,"삼막전쟁 · 전투 결과",26,GOLD)
+	var header_space:=Control.new()
+	header_space.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(header_space)
+	_label(header,"90초 자동전투",16,Color("#a8b5c6"))
+	var body:=HBoxContainer.new()
+	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",12)
+	root.add_child(body)
+	var left:=VBoxContainer.new()
+	left.custom_minimum_size.x=450
+	left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio=0.85
+	left.add_theme_constant_override("separation",8)
+	body.add_child(left)
+	var outcome:=PanelContainer.new()
+	outcome.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	outcome.add_theme_stylebox_override("panel",_panel(Color("#32465d"),GOLD))
+	left.add_child(outcome)
+	var outcome_box:=VBoxContainer.new()
+	outcome.add_child(outcome_box)
+	final_title=_label(outcome_box,"전투 종료",32,GOLD)
+	final_title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	final_summary=_label(outcome_box,"",16)
+	final_summary.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var scores:=HBoxContainer.new()
+	scores.add_theme_constant_override("separation",12)
+	left.add_child(scores)
+	for f in range(2):
+		var pane:=PanelContainer.new()
+		pane.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		pane.add_theme_stylebox_override("panel",_panel(Color("#29445f") if f==0 else Color("#234840"),SIDE_COLOR[f]))
+		scores.add_child(pane)
+		var box:=VBoxContainer.new()
+		pane.add_child(box)
+		var name_:=_label(box,["인간","언데드"][f],20,SIDE_COLOR[f])
+		name_.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var score_:=_label(box,"",28)
+		score_.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		final_scores.append(score_)
+		var alive_:=_label(box,"",15,Color("#d1deeb"))
+		alive_.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		final_alive.append(alive_)
+	var board:=PanelContainer.new()
+	board.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	board.size_flags_stretch_ratio=1.15
+	board.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	board.add_theme_stylebox_override("panel",_panel(PANEL,Color("#7391ac")))
+	body.add_child(board)
+	var record:=VBoxContainer.new()
+	record.add_theme_constant_override("separation",6)
+	board.add_child(record)
+	_label(record,"막별 전력 기록",19,GOLD)
+	var stage_row:=VBoxContainer.new()
+	stage_row.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	stage_row.add_theme_constant_override("separation",8)
+	record.add_child(stage_row)
+	for i in range(3):
+		var stage:=PanelContainer.new()
+		stage.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		stage.add_theme_stylebox_override("panel",_panel(Color("#304c67"),Color("#627f97")))
+		stage_row.add_child(stage)
+		var label_:=_label(stage,"",18)
+		label_.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		label_.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		final_stages.append(label_)
+	_label(record,"전력 = 생존 병력 체력 + 보호막의 절반",14,Color("#b9c8d7"))
+	var actions:=HBoxContainer.new()
+	actions.add_theme_constant_override("separation",10)
+	root.add_child(actions)
+	final_factions=_button(actions,"진영 선택",_result_to_factions)
+	final_deck=_button(actions,"덱 편성",_reset_battle)
+	final_rematch=_button(actions,"다시 전투",_rematch)
+	for b in [final_factions,final_deck,final_rematch]:
+		b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y=58
+	_primary(final_rematch)
+	results_page.hide()
+
+func _show_results()->void:
+	if not battle.finished or battle.stages.size()!=3:return
+	var report:=battle.result()
+	var winner:String=report.winner
+	var player:String=["인간","언데드"][side]
+	final_title.text="무승부" if winner=="무승부" else ("승리" if winner==player else "패배")
+	final_title.add_theme_color_override("font_color",GOLD if winner==player or winner=="무승부" else Color("#f1b2a5"))
+	final_summary.text="%s 진영 · %s · %d초 종료"%[player,"무승부" if winner=="무승부" else winner+" 승리",int(report.seconds)]
+	var vals: Array=[report.human,report.undead]
+	for f in range(2):
+		final_scores[f].text="전력 %.0f"%vals[f]
+		final_alive[f].text="생존 %d명"%battle.alive(f).size()
+	for i in range(3):
+		var st:Dictionary=report.stages[i]
+		final_stages[i].text="%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f"%[i+1,st.human,st.undead]
+	battle_page.hide()
+	results_page.show()
+
+func _result_to_factions()->void:
+	_reset_battle()
+	_show_factions()
+
+func _rematch()->void:
+	_reset_battle()
+	_start()
 
 func _score_meter(parent:Node,tint:Color)->ProgressBar:
 	var m:=ProgressBar.new()
@@ -473,7 +678,7 @@ func _build_battle() -> void:
 	left_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	left_score.add_theme_constant_override("separation",5)
 	header.add_child(left_score)
-	human_score=_label(left_score,"인간 0 | 0명",18,SIDE_COLOR[0])
+	human_score=_label(left_score,"인간 전력 0 · 병력 0명",18,SIDE_COLOR[0])
 	score_bars.append(_score_meter(left_score,SIDE_COLOR[0]))
 	var middle:=VBoxContainer.new()
 	middle.custom_minimum_size.x=420
@@ -501,7 +706,7 @@ func _build_battle() -> void:
 	right_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	right_score.add_theme_constant_override("separation",5)
 	header.add_child(right_score)
-	undead_score=_label(right_score,"언데드 0 | 0명",18,SIDE_COLOR[1])
+	undead_score=_label(right_score,"언데드 전력 0 · 병력 0명",18,SIDE_COLOR[1])
 	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 	score_bars.append(_score_meter(right_score,SIDE_COLOR[1]))
 	var viewport_panel:=PanelContainer.new()
@@ -949,7 +1154,7 @@ func _start() -> void:
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	last_act=-1
 	battle_deck_side=side
-	deck_page.hide();battle_page.show()
+	deck_page.hide();results_page.hide();faction_page.hide();battle_page.show()
 	for i in range(3): stage_stats[i].text = "%d막  —" % (i+1)
 	log_text.text = "전투 시작"
 	result_label.text = "전투 진행 중"
@@ -977,8 +1182,8 @@ func _update_battle() -> void:
 	progress.value = sec
 	arena.sync_units(battle.units)
 	_refresh_active_cards(mini(2,int(sec/30)))
-	human_score.text = "인간  %.0f  |  %d명" % [battle.score(0),battle.alive(0).size()]
-	undead_score.text = "언데드  %.0f  |  %d명" % [battle.score(1),battle.alive(1).size()]
+	human_score.text = "인간 전력 %.0f · 병력 %d명" % [battle.score(0),battle.alive(0).size()]
+	undead_score.text = "언데드 전력 %.0f · 병력 %d명" % [battle.score(1),battle.alive(1).size()]
 	var reference:=maxf(1.0,maxf(battle.score(0),battle.score(1)))
 	for i in range(2): score_bars[i].value=100.0*battle.score(i)/reference
 	var active_stage:=mini(2,int(sec/30))
@@ -1003,6 +1208,7 @@ func _update_battle() -> void:
 		pause_button.disabled = true
 		result_label.text = "%s 승리" % battle.result().winner if battle.result().winner != "무승부" else "무승부"
 		_refresh_deck()
+		_show_results()
 
 func _toggle_camera() -> void:
 	camera_focus=not camera_focus
@@ -1020,7 +1226,7 @@ func _toggle_speed() -> void:
 
 func _reset_battle() -> void:
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
-	battle_page.hide();deck_page.show()
+	battle_page.hide();results_page.hide();faction_page.hide();deck_page.show()
 	battle = Battle.new()
 	arena.sync_units([])
 	if camera_focus:_toggle_camera()
@@ -1029,8 +1235,8 @@ func _reset_battle() -> void:
 	active_card_ids.clear()
 	clock.text = "대기 · 90초"
 	progress.value = 0
-	human_score.text = "인간  0  |  0명"
-	undead_score.text = "언데드  0  |  0명"
+	human_score.text = "인간 전력 0 · 병력 0명"
+	undead_score.text = "언데드 전력 0 · 병력 0명"
 	for i in range(3): stage_stats[i].text = "%d막  —" % (i+1)
 	result_label.text = "전투 시작을 누르면 자동 계산"
 	log_text.text = "아직 기록 없음"
@@ -1054,6 +1260,10 @@ func _capture_ui()->void:
 	ok=(await _capture_frame(folder,"02_loading")) and ok and loading_page.visible
 	await get_tree().process_frame
 	while loading:await get_tree().process_frame
+	ok=ok and faction_page.visible
+	ok=(await _capture_frame(folder,"08_faction")) and ok
+	_select_faction(0)
+	await get_tree().process_frame
 	ok=ok and deck_page.visible
 	ok=(await _capture_frame(folder,"03_deck")) and ok
 	_open_catalog()
@@ -1074,6 +1284,11 @@ func _capture_ui()->void:
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"07_opponent_deck")) and ok
 	_set_battle_deck_choice(false)
+	for i in range(360):
+		if running:_process(0.25)
+	await get_tree().process_frame
+	ok=ok and results_page.visible and battle.finished
+	ok=(await _capture_frame(folder,"09_result")) and ok
 	print("RENDERED_CAPTURES=",ok)
 	get_tree().quit(0 if ok else 1)
 
@@ -1086,15 +1301,25 @@ func _smoke() -> void:
 	while loading and waits<600:
 		await get_tree().process_frame
 		waits+=1
-	valid=valid and not loading and load_done==Cards.CARDS.size() and load_failed.is_empty() and deck_page.visible and not loading_page.visible
+	valid=valid and not loading and load_done==Cards.CARDS.size() and load_failed.is_empty() and faction_page.visible and not loading_page.visible
 	print("TITLE_AND_LOADING=",valid," LOADED=",load_done,"/",load_total," STATUS_FRAMES=",load_screen_frames)
+	var layout_rect:=get_viewport_rect()
+	for b in faction_buttons:valid=valid and layout_rect.encloses(b.get_global_rect())
+	for art in faction_art:valid=valid and art.texture!=null and layout_rect.encloses(art.get_global_rect())
+	for b in faction_locked:valid=valid and layout_rect.encloses(b.get_global_rect()) and b.disabled
+	faction_buttons[1].pressed.emit()
+	valid=valid and deck_page.visible and side==1 and not faction_page.visible
 	_show_title()
 	valid=valid and title_page.visible and not deck_page.visible
 	title_start.pressed.emit()
 	while loading and waits<700:
 		await get_tree().process_frame
 		waits+=1
-	valid=valid and deck_page.visible and slots.size() == 15 and not start_button.disabled
+	valid=valid and faction_page.visible and not loading_page.visible
+	faction_buttons[0].pressed.emit()
+	await get_tree().process_frame
+	valid=valid and deck_page.visible and side==0 and slots.size() == 15 and not start_button.disabled
+	print("FACTION_SELECTION=",valid," AVAILABLE=",faction_buttons.size()," LOCKED=",faction_locked.size())
 	var viewport_rect := get_viewport_rect()
 	for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 	valid = valid and viewport_rect.encloses(start_button.get_global_rect())
@@ -1199,12 +1424,34 @@ func _smoke() -> void:
 	print("CAMERA_FRAME_CHECKS=",camera_checks," FOCUS_MIN=",focus_min," ARENA_WIDTH=",arena_container.size.x," PASS=",valid)
 	valid = valid and battle.finished
 	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running
+	await get_tree().process_frame
+	var report:=battle.result()
+	valid=valid and results_page.visible and not battle_page.visible and final_scores[0].text=="전력 %.0f"%report.human and final_scores[1].text=="전력 %.0f"%report.undead
+	for i in range(3):
+		var st:Dictionary=report.stages[i]
+		valid=valid and final_stages[i].text=="%d막  ·  인간 전력 %.0f  :  언데드 전력 %.0f"%[i+1,st.human,st.undead] and viewport_rect.encloses(final_stages[i].get_global_rect())
+	for b in [final_rematch,final_deck,final_factions]:valid=valid and viewport_rect.encloses(b.get_global_rect())
+	print("RESULT_VIEW=",valid," ACTS=",report.stages.size()," FINAL=",final_title.text," REMATCH=",final_rematch.get_global_rect())
+	var final_decks:=decks.duplicate(true)
+	final_rematch.pressed.emit()
+	valid=valid and running and battle_page.visible and not results_page.visible and battle.tick==0 and decks==final_decks
+	for i in range(360):
+		if running:_process(0.25)
+	valid=valid and results_page.visible and battle.finished
+	final_factions.pressed.emit()
+	valid=valid and faction_page.visible and not running and not results_page.visible and decks==final_decks
+	faction_buttons[side].pressed.emit()
+	_start()
+	for i in range(360):
+		if running:_process(0.25)
+	valid=valid and results_page.visible and battle.finished
+	print("RESULT_NAVIGATION=",valid," DECKS_PRESERVED=",decks==final_decks)
 	var model_report := Models.deck_report(decks)
 	valid = valid and model_report.total > 0 and model_report.ready + model_report.missing.size() == model_report.total
 	print("삼막 UI 확인: 카드 선택=",card_set_count," 슬롯=",slots.size()," 막=",battle.stages.size()," 결과=",battle.result().winner," 모델=",model_report.ready,"/",model_report.total," 검증=",valid)
-	_reset_battle()
+	final_deck.pressed.emit()
 	await get_tree().process_frame
-	valid = valid and deck_page.visible and not battle_page.visible
+	valid = valid and deck_page.visible and not battle_page.visible and not results_page.visible
 	valid=valid and arena.marker_count==0
 	print("ARENA_STATIC_INSTANCES=",arena.static_instances," MARKERS_CLEARED=",arena.marker_count==0," CAMERA_RESET=",not camera_focus," WIDTH=",arena_container.size.x)
 	print("RETURN_TO_DECK=", valid)
