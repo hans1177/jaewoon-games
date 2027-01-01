@@ -192,13 +192,17 @@ def glb(geo, texture, profile):
     js+=b' '*((-len(js))%4);b.extend(b'\0'*((-len(b))%4))
     return struct.pack('<4sII',b'glTF',2,12+8+len(js)+8+len(b))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(b),b'BIN\0')+b
 
-def execute(source,profile_path,out,meshopt=None,xatlas=None):
+def execute(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None):
     with exclusive_output(out):
-        return execute_locked(source,profile_path,out,meshopt,xatlas)
+        return execute_locked(source,profile_path,out,meshopt,xatlas,blender,godot)
 
-def execute_locked(source,profile_path,out,meshopt=None,xatlas=None):
+def execute_locked(source,profile_path,out,meshopt=None,xatlas=None,blender=None,godot=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
+    if p['adapter']=='full_humanoid_shield_v10':
+        if xatlas is not None:raise ValueError('exact source-bound humanoid UV layout; generic xatlas replacement unsupported')
+        from shield_full_adapter import execute_full
+        return execute_full(source,profile_path,out,p,meshopt,blender,godot,(bind_output,dump))
     if p['adapter']!='three_view_profile_closed_shell':raise ValueError('unsupported component adapter; no fallback')
     if set(p['masks'])!={'front','side','rear'} or not (0<p['pixels_per_m']<=10000):raise ValueError('invalid three-view calibration')
     if len(p['view_centers_px'])!=3 or not 0<=p['sample_rows'][0]<p['sample_rows'][1]<=p['source_size_px'][1] or p['sample_rows'][2]<=0:raise ValueError('invalid visible slice bounds')
@@ -311,6 +315,8 @@ if __name__=='__main__':
     a.add_argument('--xatlas-build-receipt',type=pathlib.Path)
     a.add_argument('--meshopt-script',type=pathlib.Path)
     a.add_argument('--meshopt-library',type=pathlib.Path)
+    a.add_argument('--blender',type=pathlib.Path,help='actual Blender 4.3.2 for explicit full-humanoid recipe')
+    a.add_argument('--godot',type=pathlib.Path,help='optional native Godot4.3 full-humanoid evidence')
     args=a.parse_args()
     if bool(args.meshopt_script)!=bool(args.meshopt_library):a.error('supply both meshopt script and library')
     tool=(args.meshopt_script.resolve(),args.meshopt_library.resolve()) if args.meshopt_script else None
@@ -318,6 +324,6 @@ if __name__=='__main__':
         a.error('xatlas source root and receipt require explicit xatlas executable')
     xa=(args.xatlas_bin.resolve(),args.xatlas_source_root.resolve() if args.xatlas_source_root else None,
         args.xatlas_build_receipt.resolve() if args.xatlas_build_receipt else None) if args.xatlas_bin else None
-    try:execute(args.source,args.profile,args.out,tool,xa)
+    try:execute(args.source,args.profile,args.out,tool,xa,args.blender,args.godot)
     except BusyOutput as exc:print(str(exc),file=sys.stderr);sys.exit(75)
     except ValueError as exc:print(str(exc),file=sys.stderr);sys.exit(2)
