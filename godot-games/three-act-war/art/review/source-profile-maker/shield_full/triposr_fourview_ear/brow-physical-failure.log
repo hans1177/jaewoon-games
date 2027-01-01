@@ -1,0 +1,9 @@
+RASTER_OK 724x724 overlapping_hits=272810
+BROW_GEOMETRY_GATE 1.0 447 0.004276569370295063 363.60355522952443 -0.999114609949303
+BROW_GEOMETRY_GATE 0.75 275 0.062053900726972346 278.69480210453474 -0.9983371144782893
+BROW_GEOMETRY_GATE 0.5 141 0.034528176232159404 189.96540665250313 -0.9777672668808894
+Traceback (most recent call last):
+  File "/workspace/scratch/dbeb5ea28591/ear-local-review/brow-physical/align_physical_brow.py", line 109, in <module>
+    pathlib.Path('brow-geometry-failure.json').write_text(json.dumps(failure,indent=2));raise ValueError('bounded physical contour cannot pass strict raw neural topology gate')
+                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: bounded physical contour cannot pass strict raw neural topology gate
