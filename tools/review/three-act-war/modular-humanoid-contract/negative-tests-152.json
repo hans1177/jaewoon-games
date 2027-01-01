@@ -1,0 +1,34 @@
+{
+  "tamper-152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "auto_summary missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "missing-152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "stance_archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "cross-152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "152 model missing/hash mismatch",
+      "visual_approval": false
+    }
+  },
+  "cross-receipt-152.json": {
+    "exit": 2,
+    "result": {
+      "status": "REJECT_MISSING_OR_MISMATCHED_EVIDENCE",
+      "reason": "stance_archive missing/hash mismatch",
+      "visual_approval": false
+    }
+  }
+}
