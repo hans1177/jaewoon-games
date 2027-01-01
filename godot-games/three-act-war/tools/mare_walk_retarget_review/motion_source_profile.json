@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_MARE_DEFAULT_NO_RUNTIME_ACTIVATION",
+  "default_source": "sea_ledger_existing_motion_only",
+  "fallback": "HOLD_NO_GENERIC_OR_FABRICATED_MOTION",
+  "source": {
+    "path": "godot-games/sea-ledger/assets/people/human_m.glb",
+    "commit": "d9af454616c1ac863c36fd4b9af9c01cd6184065",
+    "git_blob": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "sha256": "072e0568d275b5a418134dad2644c7778e2803e86d2daa590b1bc1f1e6f33661",
+    "bones": 69,
+    "clips": 132,
+    "provenance": {
+      "cmu": "https://mocap.cs.cmu.edu/",
+      "ual": "https://quaternius.com/packs/universalanimationlibrary.html",
+      "source_maker": "godot-games/sea-ledger/tools/people/human.py",
+      "source_fight": "godot-games/sea-ledger/tools/people/fight.py"
+    },
+    "scope": "motion only (no source meshes/materials/textures)"
+  },
+  "target": {
+    "profile": "shield_v10",
+    "base_sha256": "d949e908a2aac6f9ccc81815173a201853a23c77a66b8e0da5f09bae00e0cd7b",
+    "bones": 17,
+    "retain_clips": [
+      "idle",
+      "walk",
+      "attack",
+      "hit",
+      "death",
+      "mare_walk_review"
+    ],
+    "production_activation": false
+  },
+  "equipment_routes": {
+    "shield_sword": {
+      "walk": {
+        "source_clip": "walk_shield",
+        "frames": 33,
+        "duration": 1.0833289623260498,
+        "provenance": "CMU male 07_01, equipment-specific Mare variant",
+        "status": "HOLD_NOT_CONVERTED",
+        "prior_approved_comparison": {
+          "source_clip": "walk",
+          "target_clip": "mare_walk_review",
+          "status": "USER_LIKED_VISUAL_REVIEW_ONLY"
+        }
+      },
+      "run": {
+        "source_clip": "run_shield",
+        "frames": 23,
+        "duration": 0.7499970197677612,
+        "provenance": "CMU male 35_17, equipment-specific Mare variant",
+        "status": "REVIEW_NATIVE_PASS_VISUAL_HOLD",
+        "review_clip": "mare_run_shield_review",
+        "review_sha256": "4a599834f3706d2c36fec6e927c17575dacb65960181a077a1a619d8e758ecac",
+        "reason": "shield orientation and body contact not accepted"
+      },
+      "attack": {
+        "source_clip": "shield_1",
+        "frames": 79,
+        "duration": 1.2999999523162842,
+        "provenance": "Mare shield-family one-hand sword and shield animation assembled via CC0 Quaternius UAL; source fight.py",
+        "status": "REVIEW_NATIVE_PASS_VISUAL_HOLD",
+        "review_clip": "mare_shield_1_review",
+        "review_sha256": "8b4b96a3e5ac685c8698703fd6e80a4933ea2f03886256aaf19eb89548a0ae5b",
+        "reason": "weapon/shield contact and stance not accepted"
+      }
+    }
+  },
+  "policy": {
+    "missing_shoulder_and_finger_joints": "PARTIAL_REVIEW_ONLY",
+    "unknown_equipment": "HOLD_NO_GENERIC_FALLBACK",
+    "approve_visual_and_runtime_before_activation": true
+  }
+}
