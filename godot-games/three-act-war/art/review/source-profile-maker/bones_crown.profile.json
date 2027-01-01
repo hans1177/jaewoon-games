@@ -1,0 +1,19 @@
+{
+  "asset_id":"bones",
+  "component":"helmet_visible_crown",
+  "adapter":"three_view_profile_closed_shell",
+  "source_sha256":"4c239446c0ac78c0559ec06b209ec760ad6cea5746263ec3b04e7ce3acdcd4fd",
+  "source_size_px":[1536,1024],
+  "rigid_joint":"head",
+  "pixels_per_m":317,
+  "floor_px":817,
+  "view_centers_px":[302,780,1232],
+  "sample_rows":[14,87,2],
+  "masks":{
+    "front":[[302,9],[320,19],[337,32],[349,45],[356,58],[366,75],[371,86],[229,86],[233,74],[243,55],[260,35],[278,19]],
+    "side":[[780,12],[805,17],[826,27],[841,24],[853,58],[866,75],[873,86],[705,86],[704,70],[705,56],[699,49],[701,40],[716,28],[744,17],[765,12]],
+    "rear":[[1232,9],[1254,22],[1271,34],[1289,52],[1300,75],[1304,86],[1161,86],[1164,72],[1174,53],[1190,32],[1209,19]]
+  },
+  "material":{"metallic_factor":0.5,"roughness_factor":0.7,"basis":"authored review estimates, not measured PBR"},
+  "lod":{"pc":{"rings":24,"sides":32,"texture_px":512},"mobile":{"rings":16,"sides":20,"texture_px":256}}
+}
