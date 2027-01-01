@@ -473708,6 +473708,46 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:sea-ledger"
+    },
+    {
+      "id": "sys-qa-source-sync-eb7c0d217a7bf7128dec8d53",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/godot/crowd.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/props.gd",
+        "godot-games/three-act-war/tools/character_maker/props.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4b1c60e9b181c6872984d3cb314ab4647d211031",
+        "qa-auto-source-head:155996acadad76d88413e2ed70c1996afcaba63e",
+        "qa-auto-source-blob:ecff1c128423469fb793e67f5dfbbcb809212aab:godot-games/three-act-war/tools/character_maker/godot/crowd.gd",
+        "qa-auto-source-blob:d288681fe8ca8e629726c2b283573fa91698a8b3:godot-games/three-act-war/tools/character_maker/godot/props.gd",
+        "qa-auto-source-blob:c48a6667de83c9c6e027b0046fb0cf28313fc32e:godot-games/three-act-war/tools/character_maker/props.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -475730,6 +475770,16 @@
       "runId": "53176862229",
       "head": "4b1c60e9b181c6872984d3cb314ab4647d211031",
       "createdAt": "2027-01-01T17:57:54.000Z"
+    },
+    {
+      "runId": "53177334896",
+      "head": "155996acadad76d88413e2ed70c1996afcaba63e",
+      "createdAt": "2027-01-01T18:01:45.000Z"
+    },
+    {
+      "runId": "53178954143",
+      "head": "b43d9ea540534f1808771c0e8bf4c320129ac468",
+      "createdAt": "2027-01-01T18:14:56.000Z"
     },
     {
       "runId": "53179848923",
