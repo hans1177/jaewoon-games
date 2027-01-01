@@ -1,0 +1,32 @@
+{
+  "L": {
+    "controls": 48,
+    "tps_smoothing": 0.008,
+    "determinant_min": 0.07120492150106683,
+    "nonpositive_vertices": 0,
+    "silhouette_iou": {
+      "L_palm": 0.8957750835821962,
+      "L_dorsal": 0.8967547838660401
+    },
+    "depth_scale": 0.65,
+    "palm_facing_sign": -1,
+    "basis_det": 0.9999999999999999,
+    "max_displacement_mm": 25.64179652828786,
+    "source_side_identity": "ambiguous, no side map"
+  },
+  "R": {
+    "controls": 48,
+    "tps_smoothing": 0.008,
+    "determinant_min": 0.06919900199071155,
+    "nonpositive_vertices": 0,
+    "silhouette_iou": {
+      "R_palm": 0.8989536192323349,
+      "R_dorsal": 0.8912242141172699
+    },
+    "depth_scale": 0.65,
+    "palm_facing_sign": -1,
+    "basis_det": -0.9999999999999999,
+    "max_displacement_mm": 25.80803986558658,
+    "source_side_identity": "ambiguous, no side map"
+  }
+}
