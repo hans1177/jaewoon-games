@@ -6,6 +6,7 @@ for unsupported body/armor geometry. Output is a source-derived component,
 not a complete character or a production-ready rig.
 """
 import argparse, hashlib, io, json, math, pathlib, struct
+import subprocess, sys, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator
@@ -110,9 +111,13 @@ def glb(geo, texture, profile):
     # Compute area-weighted normals, weld the duplicate UV seam for shading only.
     a=v[f]; nface=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); n=np.zeros_like(v)
     for k in range(3):np.add.at(n,f[:,k],nface)
-    for i in range(geo['rings']):
-        j=i*(geo['sides']+1);k=j+geo['sides'];n[j]=n[k]=n[j]+n[k]
+    if 'normals' not in geo:
+        for i in range(geo['rings']):
+            j=i*(geo['sides']+1);k=j+geo['sides'];n[j]=n[k]=n[j]+n[k]
     n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-10)
+    if 'normals' in geo:
+        # exact xatlas xref remapped original normals, then same coordinate conversion
+        n=np.asarray(geo['normals'],np.float32)[:,[0,2,1]]*np.array([1,1,-1],np.float32)
     uv=np.asarray(geo['uv'],np.float32)
     joints=np.zeros((len(v),4),np.uint16)
     weights=np.zeros((len(v),4),np.float32);weights[:,0]=1.
@@ -147,10 +152,15 @@ def glb(geo, texture, profile):
     js+=b' '*((-len(js))%4);b.extend(b'\0'*((-len(b))%4))
     return struct.pack('<4sII',b'glTF',2,12+8+len(js)+8+len(b))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(b),b'BIN\0')+b
 
-def execute(source,profile_path,out):
+def execute(source,profile_path,out,meshopt=None,xatlas=None):
     p=json.loads(profile_path.read_text());source_sha=sha(source)
     if source_sha!=p['source_sha256']: raise ValueError('source hash differs from traced profile; new profile required')
     if p['adapter']!='three_view_profile_closed_shell':raise ValueError('unsupported component adapter; no fallback')
+    if set(p['masks'])!={'front','side','rear'} or not (0<p['pixels_per_m']<=10000):raise ValueError('invalid three-view calibration')
+    if len(p['view_centers_px'])!=3 or not 0<=p['sample_rows'][0]<p['sample_rows'][1]<=p['source_size_px'][1] or p['sample_rows'][2]<=0:raise ValueError('invalid visible slice bounds')
+    if not p['lod'] or not set(p['lod'])<={'pc','mobile'}:raise ValueError('supported review LODs are pc/mobile')
+    for spec in p['lod'].values():
+        if not (3<=spec['rings']<=128 and 8<=spec['sides']<=128 and 64<=spec['texture_px']<=2048):raise ValueError('component review LOD exceeds bounded profile')
     im=Image.open(source)
     if list(im.size)!=p['source_size_px']:raise ValueError('source dimensions changed')
     # No source model approval; no automatically inferred full character.
@@ -182,10 +192,78 @@ def execute(source,profile_path,out):
         result['stages'][lod+'/geometry']['triangles']=len(geo['triangles'])
         result['stages'][lod+'/rig_export']['joints']=1
         result['stages'][lod+'/rig_export']['motion_clips']=0
+    if xatlas is not None:
+        import upstream_atlas
+        tool_id={'upstream_commit':upstream_atlas.UPSTREAM,'license':'MIT','tool_sha256':sha(xatlas),'adapter_sha256':sha(upstream_atlas.__file__)}
+        for lod in p['lod']:
+            g=out/(lod+'.geometry.json')
+            xg=out/(lod+'.xatlas.geometry.json');packed=out/(lod+'.xatlas.packed.bin')
+            tex=out/(lod+'.xatlas.basecolor.png');receipt=out/(lod+'.xatlas.material.json')
+            model=out/(lod+'.xatlas.glb')
+            def unwrap():
+                result_geometry,chart_image=upstream_atlas.unwrap(json.loads(g.read_text()),xatlas,out)
+                dump(xg,result_geometry);packed.write_bytes(chart_image.astype('<u4').tobytes())
+            def bake():
+                result_geometry=json.loads(xg.read_text());a=result_geometry['atlas']
+                atlas_image=np.frombuffer(packed.read_bytes(),dtype='<u4').reshape(a['height'],a['width'])
+                image,evidence=upstream_atlas.bake(result_geometry,p,im,atlas_image)
+                image.save(tex);dump(receipt,evidence)
+            try:
+                stage(lod+'/xatlas_unwrap',unwrap,[sha(g),tool_id],[xg.name,packed.name])
+                stage(lod+'/xatlas_material',bake,[sha(xg),sha(packed),tool_id],[tex.name,receipt.name])
+                stage(lod+'/xatlas_rig_export',lambda:model.write_bytes(glb(json.loads(xg.read_text()),tex,p)),[sha(xg),sha(tex),tool_id],[model.name])
+                result['stages'][lod+'/xatlas_unwrap']['upstream']=tool_id
+                result['stages'][lod+'/xatlas_unwrap']['atlas']=json.loads(xg.read_text())['atlas']
+                result['stages'][lod+'/xatlas_material']['material_evidence']=json.loads(receipt.read_text())
+            except (ValueError,subprocess.TimeoutExpired,subprocess.CalledProcessError,OSError) as exc:
+                result['stages'][lod+'/xatlas_hold']={'state':'HOLD_UNSUPPORTED_OR_FAILED','upstream':tool_id,'reason':str(exc)[-1500:]}
+                notices.append(lod+'/xatlas: HOLD')
+    if meshopt is not None:
+        script, library=meshopt
+        pin='9e1f07b159d3cb777f1c67ed31fc11fd117986f4'
+        tool_id={'upstream_commit':pin,'license':'MIT','adapter_sha256':sha(script),'library_sha256':sha(library),'pin_manifest_sha256':sha(script.with_name('upstream_pin.json')),'build_receipt_sha256':sha(library.with_name(library.name+'.build.json'))}
+        for lod in p['lod']:
+            if xatlas is not None and lod+'/xatlas_rig_export' not in result['stages']:
+                result['stages'][lod+'/meshopt']={'state':'HOLD_XATLAS_UPSTREAM','upstream':tool_id}
+                notices.append(lod+'/meshopt: HOLD')
+                continue
+            src_glb=out/(lod+'.xatlas.glb') if xatlas is not None else out/(lod+'.glb')
+            dest=out/(lod+'.meshopt.glb')
+            report=out/(lod+'.meshopt.receipt.json')
+            def optimize():
+                # Existing independently implemented producer. All original bytes
+                # preserved; tool requires new filenames. Replace only own
+                # review artifact after exact receipt verification.
+                with tempfile.TemporaryDirectory(dir=out) as tmp:
+                    output=pathlib.Path(tmp)/dest.name
+                    evidence=pathlib.Path(tmp)/report.name
+                    proc=subprocess.run([sys.executable,str(script),str(src_glb),str(output),'--library',str(library),'--report',str(evidence)],capture_output=True,text=True,timeout=60)
+                    if proc.returncode: raise ValueError('meshoptimizer rejected incompatible input or verified build; exit='+str(proc.returncode))
+                    r=json.loads(evidence.read_text())
+                    if (r.get('upstream_commit')!=pin or r.get('license')!='MIT' or r.get('status')!='REVIEW_ONLY_NO_REGISTRATION'
+                        or r.get('input_sha256')!=sha(src_glb) or r.get('output_sha256')!=sha(output)
+                        or r.get('adapter_sha256')!=tool_id['adapter_sha256'] or r.get('library_sha256')!=tool_id['library_sha256']
+                        or r.get('source_pin_manifest_sha256')!=tool_id['pin_manifest_sha256']
+                        or not r.get('equivalence') or set(r['equivalence'].values())!={'EXACT'}):
+                        raise ValueError('exact upstream evidence mismatch')
+                    output.replace(dest);evidence.replace(report)
+            name=lod+'/meshopt'
+            try:
+                stage(name,optimize,[sha(src_glb),tool_id],[dest.name,report.name])
+                result['stages'][name]['upstream']=tool_id
+            except (ValueError,subprocess.TimeoutExpired,OSError) as exc:
+                result['stages'][name]={'state':'HOLD_UNSUPPORTED_OR_FAILED','upstream':tool_id,'reason':str(exc)[-1500:]}
+                notices.append(name+': HOLD')
     dump(manifest_path,result)
     print('\n'.join(notices));print('VISUAL_HOLD; no registry/game writes')
     return result
 
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--source',type=pathlib.Path,required=True);a.add_argument('--profile',type=pathlib.Path,required=True);a.add_argument('--out',type=pathlib.Path,required=True)
-    args=a.parse_args();execute(args.source,args.profile,args.out)
+    a.add_argument('--xatlas-bin',type=pathlib.Path)
+    a.add_argument('--meshopt-script',type=pathlib.Path)
+    a.add_argument('--meshopt-library',type=pathlib.Path)
+    args=a.parse_args()
+    if bool(args.meshopt_script)!=bool(args.meshopt_library):a.error('supply both meshopt script and library')
+    tool=(args.meshopt_script.resolve(),args.meshopt_library.resolve()) if args.meshopt_script else None
+    execute(args.source,args.profile,args.out,tool,args.xatlas_bin.resolve() if args.xatlas_bin else None)
