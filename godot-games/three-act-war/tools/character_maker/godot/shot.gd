@@ -80,11 +80,16 @@ func _ready() -> void:
 		if q[2] == "ref":   # 원화와 겹쳐 볼 사진: 기본 자세, 원근 없음
 			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 0.62
 			var hq: Vector3 = H.skel.global_transform * H.skel.get_bone_global_rest(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, hq.y + 0.09, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
+		elif q[2] == "art":   # 원화와 같은 크기·같은 자리: 부위 = 높이(원화 줄)와 폭. art:각도:가운데줄:세로줄수
+			H.anim.stop(); H.skel.reset_bone_poses(); H.skel.force_update_all_bone_transforms(); var ci: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(S.DIR + "view.json")); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = float(q[5]) / float(ci.sc) * H.scale.y
+			var yy: float = ((float(ci.y1) - float(q[4])) / float(ci.sc) + float(ci.yb)) * H.scale.y; await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, yy, 0), 3.0, 0.0); c.projection = Camera3D.PROJECTION_PERSPECTIVE
 		elif q[2] == "hand": var hp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp, 0.62, 0.06)
 		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
 		elif q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
 		elif q[2] == "zoom": var zp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), zp + Vector3(0, 0.055, 0.03), 0.62, 0.02)
 		elif q[2] == "neck": var np: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("neck_01")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), np + Vector3(0, -0.06, 0.0), 1.05, 0.28)
+		elif q[2] == "leg": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.38, 0.03), 1.55, 0.18)
+		elif q[2] == "cuff": var cp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("hand_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), cp, 0.75, 0.08)
 		elif q[2] == "face": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.63, 0.03), 1.25, 0.03)
 		else: await shot("s_%s" % a.replace(":", "_"), float(q[3]))
 	get_tree().quit()

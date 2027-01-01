@@ -31,7 +31,7 @@ static func mats() -> Dictionary:
 		"steel": mat("steel", Color.WHITE, "", 0.45, 1.0, 0.95), "cape": mat("soft", pal("cape"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "plume": mat("soft", pal("plume")), "wood": mat("soft", pal("wood")), "slit": mat("soft", c8(12, 12, 18)), "flag": mat("soft", Color.WHITE, "flag.png", 0.3, 1.0, 1.0, 0.0, 1.0), "sword": mat("soft", Color.WHITE, "sword.png", 0.0, 0.45, 0.80), "blade": mat("steel", Color.WHITE, "", 0.6, 1.0, 1.25), "gold": mat("gold", Color.WHITE, "", 0.4, 1.0, 0.92),
 		"blue": mat("soft", pal("cloth")), "tabard": mat("soft", pal("cloth"), "", 0.35, 1.0, 1.0, 0.0, 1.0), "cloth": mat("soft", pal("under"), "", 0.25), "leather": mat("soft", c8(104, 66, 52)), "leather2": mat("soft", c8(74, 46, 38)), "grip": mat("soft", c8(50, 58, 124)),
 		"boot": mat("soft", c8(122, 82, 66)), "sole": mat("soft", c8(74, 48, 40)), "skin": mat("soft", c8(222, 146, 104), "", 0.3, 1.0, 0.9), "hand": mat("soft", Color.WHITE, "hand.png", 0.0, 0.5, 0.92), "face": mat("soft", Color.WHITE, "face.png", 0.0, 0.18, 0.88, 1.0, 2.0), "eye": mat("soft", Color.WHITE, "eye.png", 0.0, 0.0), "brow": mat("soft", Color.WHITE, "brow.png", 0.0, 0.3),
-		"hair": mat("soft", pal("hair"), "hair.png", 0.0, 0.55, 1.1 * hgain()), "lock": mat("soft", pal("hair"), "strand.png", 0.0, 0.8, 1.2 * hgain())}
+		"hair": mat("soft", pal("hair"), "hair.png", 0.0, 0.38, 0.98 * hgain()), "lock": mat("soft", pal("hair"), "strand.png", 0.0, 0.8, 1.2 * hgain())}
 static func lining(M: Dictionary) -> Material:
 	var m: Material = M["cloth"].duplicate(); var cc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).get("cast", {})
 	if m is ShaderMaterial:
@@ -43,7 +43,7 @@ static func arted(k: String, M: Dictionary) -> Material:   # 원화 그림을 �
 	var m: Material = M.get(k, M["cloth"]).duplicate()
 	if m is ShaderMaterial:
 		if not ART or ART.get_meta("dir", "") != DIR: ART = img("art.png"); ART.set_meta("dir", DIR)
-		m.set_shader_parameter("art", ART); m.set_shader_parameter("arton", 1.0); m.set_shader_parameter("tex", null)
+		m.set_shader_parameter("art", ART); m.set_shader_parameter("arton", 1.0); m.set_shader_parameter("artcut", 1.0 if k == "cuirass" else 0.0); m.set_shader_parameter("tex", null)
 		var cc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).get("cast", {})
 		if cc.has(k): m.set_shader_parameter("tint", Color8(int(cc[k][0]), int(cc[k][1]), int(cc[k][2]))); m.set_shader_parameter("cap", img("m_soft.png"))
 		elif k == "cuirass": m.set_shader_parameter("tint", Color8(138, 131, 146))

@@ -275,8 +275,8 @@ if ON('emblem'):
 if ON('emblem'):
     dome(p0_[0],nn_,[(a_*(.5+.5*ES),b_) for a_,b_ in [(.036,.002),(.036,.012),(.031,.015),(.029,.013),(.024,.022),(.013,.028),(.0004,.030)]],w0_[0])
 if ON('collar'):
-    a_=np.linspace(-np.pi+.30,np.pi-.30,41);cw=(1+np.cos(a_))/2;cz=np.stack([1.452+.018*cw,1.475+.022*cw,1.505+.030*cw,1.528+.034*cw]);rr_=np.array([.094,.092,.096,.104])[:,None]*(1+.10*(1-cw))[None]
-    G=np.stack([rr_*np.sin(a_)[None],-.030+rr_*np.cos(a_)[None]*1.0,cz],-1);CoW={'neck_01':.35,'spine_03':.65};plate.out=np.array([0,-.03,1.48]);plate(G,lambda i,j:CoW,PARAM('collar','mat','steel'),rim=PARAM('collar','rim',.0088),rims=(0,1,1,1))
+    a_=np.linspace(-np.pi+.30,np.pi-.30,61);cw=(1+np.cos(a_))/2;tt9=np.linspace(0,1,14 if not LITE else 5)[:,None];cz=1.452+.076*tt9+(.018+.016*tt9)*cw[None];rr_=(.094+.010*tt9**2)*(1+.10*(1-cw))[None]
+    G=np.stack([rr_*np.sin(a_)[None],-.030+rr_*np.cos(a_)[None]*1.0,cz],-1);CoW={'neck_01':.35,'spine_03':.65};plate.out=np.array([0,-.03,1.48]);plate(G,lambda i,j:CoW,PARAM('collar','mat','steel'),rim=PARAM('collar','rim',.0088)*(.72 if RC['art'].get('face_sheet') else 1),rims=(0,1,1,1))
 # ===== 허리띠·앞자락 =====
 p0=np.array([0,-.02,1.0]);p1=np.array([0,-.02,1.1])
 S=np.linspace(-.014,.062,5); ths,R,fr0=measure(['cuirass','hose','gambeson'],p0,p1,np.array([0,-1.,0]),0,S,rmax=.26,only=['pelvis','spine_01','spine_02','thigh_l','thigh_r','hip_h_l','hip_h_r'])
@@ -294,7 +294,8 @@ def box(c,h,mat,W,bev=.3):
     fl=((V2.reshape(-1,3,3).mean(1)-c)*n).sum(1)<0;F2[fl]=F2[fl][:,::-1]
     add(mat,V2,F2,W)
 pw={'pelvis':.6,'spine_01':.4}
-box([0,yf-.008,1.024],[.054,.013,.049],'gold',pw);box([0,yf-.0165,1.024],[.034,.0115,.029],'leather2',pw);box([-.020,yf-.024,1.024],[.022,.007,.006],'gold',pw);box([.072,yf-.012,.975],[.020,.009,.062],'leather',pw);box([.066,yf-.014,1.026],[.026,.010,.030],'leather',pw)
+box([0,yf-.008,1.024],[.054,.013,.049],'gold',pw);box([0,yf-.0165,1.024],[.034,.0115,.029],'leather2',pw);box([-.020,yf-.024,1.024],[.022,.007,.006],'gold',pw);
+if not RC['art'].get('face_sheet'): box([.072,yf-.012,.975],[.020,.009,.062],'leather',pw);box([.066,yf-.014,1.026],[.026,.010,.030],'leather',pw)
 body=np.concatenate([B[n][0] for n in ('hose','gambeson')])
 def drape(sg):
     a,b=16,13;G=np.zeros((a,b,3))
@@ -385,7 +386,7 @@ for sd,sx in (('l',1),('r',-1)):
             return G
         k=1.0
         if not PARAM('pauldron','single',False): lame([(.030,.118),(.095,.126),(.160,.140)],{'upperarm_'+sd:.9,'clavicle_'+sd:.1},'blue',.0115)
-        G=lame([(x_,y_*PARAM('pauldron','size',1.0)) for x_,y_ in [(-.108,.066),(-.096,.096),(-.055,.130),(.005,.152),(.068,.170)]],{'upperarm_'+sd:.5,'clavicle_'+sd:.5},'steel',.0135)
+        G=lame([(x_,y_*PARAM('pauldron','size',1.0)) for x_,y_ in ([(-.108,.066),(-.096,.096),(-.055,.130),(.005,.152),(.068,.170)] if not RC['art'].get('face_sheet') else [(-.098,.080),(-.078,.110),(-.035,.140),(.025,.157),(.088,.160)])],{'upperarm_'+sd:.5,'clavicle_'+sd:.5},'steel',.0135 if not RC['art'].get('face_sheet') else .0092)
         CW2={'upperarm_'+sd:.5,'clavicle_'+sd:.5}
         # 금 단추
         front=min((G[7,2],G[7,28]),key=lambda v:v[1]);nn=nz(front-sh+np.array([-sx*.03,-.06,0]));dome(front-nn*.004,nn,[(.040,-.01),(.040,.010),(.033,.014),(.022,.013),(.019,.022),(.010,.029),(.0004,.031)],CW2)

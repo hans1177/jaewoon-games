@@ -16,6 +16,7 @@ uniform float metal = 0.0;      // 1 = 강철(홈·긁힘), 0.5 = 금
 uniform vec3 shade : source_color = vec3(0.45, 0.40, 0.55);
 uniform sampler2D art : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cut = 0.0;     // 1 = 그림의 투명한 곳을 오려낸다(머리카락)
+uniform float artcut = 0.0;  // 1 = 원화의 투명한 자리(목둘레 안쪽)를 오려낸다
 uniform float arton = 0.0;   // 1 = 원화 그림을 입힌 조각
 varying vec3 vc;
 varying vec3 op;
@@ -46,6 +47,7 @@ void fragment() {
 	c *= mix(vec3(1.0), cp, ck);
 	float b = (texture(brush, UV * (style == 3 ? 0.9 : 0.55)).r - 0.5) * g;
 	c *= mix(ao * ao, ao, style == 0 || style == 3 ? 0.4 : 1.0) * (1.0 + b * 0.9) * k * gain;
+	if (artcut > 0.5 && vc.r > 0.45 && texture(art, UV).a < 0.5) discard;
 	if (arton > 0.5) {   // 원화: 앞뒤 그림과 옆 그림을 면 방향으로 섞고, 빛은 살짝만 더한다
 		vec3 a = mix(texture(art, UV2).rgb, texture(art, UV).rgb, smoothstep(0.40, 0.60, vc.r));
 		c = mix(c, a * 0.95 * mix(vec3(1.0), cp, metal > 0.1 ? 0.22 : 0.12), smoothstep(0.25, 0.75, vc.b));
