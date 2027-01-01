@@ -1,0 +1,103 @@
+{
+  "status": "HIGH_RES_NEUTRAL_HAND_REVIEW_HOLD_ARTIFACT_LOST_AFTER_CLOUD_RESET",
+  "source": "godot-games/three-act-war/art/characters/supplements/shield_hands_neutral_reference.png",
+  "source_sha": "73d20b5a4e5526074e775e3e5ff4e2c5ac423a791ef1367a10ddc1aa4557b527",
+  "input_scaffold_sha": "2fe26ab324f2b39f9033ae5241b48d2b5d5e15d4072ab9b4982c6a18e01a2753",
+  "fit": {
+    "L": {
+      "controls": 48,
+      "tps_smoothing": 0.008,
+      "projected_triangle_sign_changes": 1,
+      "warp_determinant_min": 0.07120492150106683,
+      "warp_nonpositive_vertices": 0,
+      "silhouette_iou": {
+        "palm": 0.8957750835821962,
+        "dorsal": 0.8967547838660401
+      },
+      "max_displacement_mm": 25.64179652828786
+    },
+    "R": {
+      "controls": 48,
+      "tps_smoothing": 0.008,
+      "projected_triangle_sign_changes": 1,
+      "warp_determinant_min": 0.06919900199071155,
+      "warp_nonpositive_vertices": 0,
+      "silhouette_iou": {
+        "palm": 0.8989536192323349,
+        "dorsal": 0.8912242141172699
+      },
+      "max_displacement_mm": 25.80803986558658
+    },
+    "depth_scale": 0.65,
+    "side_identity": "ambiguous; no side projection, whole envelope approximation only"
+  },
+  "bake": {
+    "L": {
+      "vertices": 1655,
+      "triangles": 3286,
+      "export_vertices": 2322,
+      "atlas": [
+        864,
+        864
+      ],
+      "charts": 46,
+      "source_supported_texels": 256840,
+      "occupied_texels": 262919,
+      "edge_overlap_pixels": 2,
+      "texture_sha": "5de49dfe4ac315a7e642ae43b39eff86825deaf1a69a83b454fd068ed64fca27"
+    },
+    "R": {
+      "vertices": 1655,
+      "triangles": 3286,
+      "export_vertices": 2426,
+      "atlas": [
+        896,
+        896
+      ],
+      "charts": 57,
+      "source_supported_texels": 261476,
+      "occupied_texels": 267810,
+      "edge_overlap_pixels": 8,
+      "texture_sha": "4cfd152f5632d8a44d2958bcc2e822ec4098d8d160ed22493189cf7f9456ab77"
+    },
+    "exact_xatlas_binary_sha": "e958738386f8f9f1066dc9b14fb33a43358c7b3641542ae6e420fabf259459ab",
+    "output_sha": "80caea2a25bc7a423c2c4b2f4b110e8f8d1894fa693584721ff75bc645536a0f",
+    "body_31_meshes_skin_17_nodes_five_clips_exact": true,
+    "technical_digit_clips_rebased_rest_deltas": true,
+    "new_digit_joint_count": 32,
+    "original_binary_prefix_exact": true
+  },
+  "native": {
+    "version": "4.3.stable.official.77dcf97d8",
+    "joints": 49,
+    "original_body_samples": 425,
+    "original_body_global_pose_delta": 0,
+    "body_rest_delta": 0,
+    "independent_index_L_mm": 36.21039912105,
+    "independent_index_R_mm": 0,
+    "body_delta": 0,
+    "clips": [
+      "attack",
+      "death",
+      "finger_curl_review",
+      "finger_index_left_review",
+      "hit",
+      "idle",
+      "walk"
+    ],
+    "native_raster": false
+  },
+  "render": {
+    "method": "Blender 4.3.2 CPU; same camera previous neutral / source fit; actual partial before/after only. Exposure severe and visible web/side seams. No further visual approval.",
+    "before_sha": "4bf3c9caf90f851395bd8344eb88ffe62732d0a059077e157e67d6b66508257d",
+    "after_sha": "c3571623905e5ebbd2bd7e9dac433383d7c5a1fb645d26c4acdf2fd1fb6b3586",
+    "comparison_sha": "474f647ff3407eb436a195912deb2f069a43fc157665098fd310a005191691b2"
+  },
+  "source_code_retained": false,
+  "glb_retained": false,
+  "native_receipt_file_retained": false,
+  "reason": "Cloud transport reset after successful native test, before source/GLB archival; surviving two palm renders. Metrics from actual tool outputs, not reconstructed artifact. High-res source archived on main #23516. Do not claim retrievable GLB or rerun equivalence.",
+  "weapon_grip": "HOLD neutral source no equipment contact",
+  "game_registration": false,
+  "visual_approval": false
+}
