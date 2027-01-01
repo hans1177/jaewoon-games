@@ -1,0 +1,65 @@
+{
+  "asset_id": "shield_face_side_material_reference",
+  "status": "SOURCE_ONLY_REVIEW_HOLD",
+  "source_sha256": "39f119d1961cde584f9c24c909e821ebe6641d6988c5febbb32029ddaeb12762",
+  "git_blob": "764d995b602553a4dfd5483e105dc38562fb3190",
+  "width": 1774,
+  "height": 887,
+  "mode": "RGB",
+  "bytes": 2024101,
+  "source_parents": [
+    {
+      "sha256": "92b1b9d8d768269bf1f5ca1abe4abd64afcc21c41dfdff54ed468737e22eb4cd",
+      "profile_crop": [
+        724,
+        0,
+        724,
+        724
+      ]
+    },
+    {
+      "sha256": "37d3eff986a6b8f531e7193e6a55f484e0380ddaabc624c809c1e1291c43ea68"
+    },
+    {
+      "sha256": "9044801aef18f38fbfcb2c577b62f520a3959159b2974102aeb13c007c1d98eb",
+      "purpose": "front material tone reference"
+    }
+  ],
+  "views": [
+    {
+      "crop": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "direction": "nose-right",
+      "foreground_margins_px": [
+        85,
+        28,
+        167,
+        19
+      ]
+    },
+    {
+      "crop": [
+        887,
+        0,
+        887,
+        887
+      ],
+      "direction": "nose-left",
+      "foreground_margins_px": [
+        175,
+        19,
+        82,
+        19
+      ]
+    }
+  ],
+  "generation": "AI-generated source-conditioned bilateral profile material supplement; lower apparent shading, not true measured albedo or geometry",
+  "provider_model_version_authenticated": false,
+  "review_notes": "Distinct source-facing panels, full margins and recognizable identity, some remaining source shadows and variation. Use only for supplemental source-visible material calibration; original facial geometry and design unchanged. Exact alignment/quality pending.",
+  "visual_approval": false,
+  "game_activation": false
+}
