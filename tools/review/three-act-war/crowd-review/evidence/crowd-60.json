@@ -1,0 +1,69 @@
+{
+  "actors_with_changed_authored_pose": 60,
+  "actual_player_advances": 7200,
+  "animation_tick_usec": 40592,
+  "engine": "4.3-stable (official)",
+  "fixed_dt": 0.0166666666666667,
+  "game_registration": false,
+  "gpu_raster": false,
+  "instance_init_usec": 87351,
+  "instance_joints": 1080,
+  "instance_triangles": 802230,
+  "mesh_nodes": 960,
+  "mobile_fps_measured": false,
+  "peak_process_rss_kib": -1,
+  "production_activation": false,
+  "project_sha256": "8d8750cfa1c82b1ee699edc1275e37cc555df291d97a35d979c5797f5c9f4946",
+  "runner": {
+    "cpu_system_seconds": 0.205001,
+    "cpu_user_seconds": 0.503335,
+    "godot_binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+    "measurement_scope": "one subprocess, includes import and cleanup; no raster or real GPU/mobile FPS",
+    "peak_child_rss_kib_linux": 116772,
+    "stderr": "",
+    "wall_seconds": 0.7327295570000842
+  },
+  "scene_import_usec": 281723,
+  "script_sha256": "281b13b42c821ecc0f1c0f1df1f30acdb53ec6c1bf01cc8ad9797510ce41c127",
+  "source_assets": [
+    {
+      "asset": "bones",
+      "clips": [
+        "attack",
+        "death",
+        "hit",
+        "idle",
+        "walk"
+      ],
+      "instances": 30,
+      "joints": 19,
+      "mesh_nodes": 1,
+      "sha256": "36b7fefd6fe319acaec347b6e8714833b8bdd8fca45087354d1a9086b902412c",
+      "surfaces": 9,
+      "triangles": 14463
+    },
+    {
+      "asset": "shield",
+      "clips": [
+        "attack",
+        "death",
+        "hit",
+        "idle",
+        "walk"
+      ],
+      "instances": 30,
+      "joints": 17,
+      "mesh_nodes": 31,
+      "sha256": "cbc9b5b14059bd1d34ab3bbb154f101e1ed5bb2714e9774cbf4587279d1390a8",
+      "surfaces": 31,
+      "triangles": 12278
+    }
+  ],
+  "status": "REVIEW_CPU_SCENE_TREE_ONLY",
+  "steps": 120,
+  "unique_animation_players": 60,
+  "unique_shared_mesh_resources": 32,
+  "unique_skeletons": 60,
+  "units": 60,
+  "visual_approval": false
+}
