@@ -6,9 +6,9 @@ const Battle = preload("res://scripts/battle.gd")
 const Models = preload("res://scripts/models.gd")
 const CardTile = preload("res://scripts/card_tile.gd")
 const ArenaView = preload("res://scripts/arena_view.gd")
-const GOLD := Color("#d9b678")
-const INK := Color("#0d1622")
-const PANEL := Color("#17222f")
+const GOLD := Color("#f4c975")
+const INK := Color("#192d46")
+const PANEL := Color("#28425c")
 const CARD_ART_ROOT := "res://assets/card_art/"
 const ROLE := {"tank":"방어", "spear":"창병", "ranged":"원거리", "melee":"근접", "heal":"치유", "command":"지휘", "charge":"돌격", "plague":"역병", "soul":"영혼", "raise":"소환", "shield":"보호막", "boost":"강화", "blast":"광역 피해", "poison":"독", "cleanse":"정화", "revive":"부활"}
 const SIDE_COLOR := [Color("#85adff"), Color("#6cdcc4")]
@@ -108,14 +108,14 @@ func _ready() -> void:
 	if "--smoke" in OS.get_cmdline_user_args(): call_deferred("_smoke")
 	elif "--capture-ui" in OS.get_cmdline_user_args(): call_deferred("_capture_ui")
 
-func _panel(bg: Color, edge: Color = Color("#786044")) -> StyleBoxFlat:
+func _panel(bg: Color, edge: Color = Color("#8298ae")) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
 	style.border_color = edge
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.shadow_color=Color(0,0,0,0.35)
-	style.shadow_size=3
+	style.set_corner_radius_all(10)
+	style.shadow_color=Color(0.03,0.08,0.16,0.26)
+	style.shadow_size=2
 	style.shadow_offset=Vector2(0,2)
 	style.content_margin_left = 10
 	style.content_margin_right = 10
@@ -136,16 +136,16 @@ func _button(parent: Node, value: String, callback: Callable) -> Button:
 	b.text = value
 	b.custom_minimum_size = Vector2(0, 44)
 	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_stylebox_override("normal", _panel(Color("#20354e")))
-	b.add_theme_stylebox_override("hover", _panel(Color("#2c4964"),GOLD))
-	b.add_theme_stylebox_override("pressed", _panel(Color("#263c52"),GOLD))
+	b.add_theme_stylebox_override("normal", _panel(Color("#345c83")))
+	b.add_theme_stylebox_override("hover", _panel(Color("#4876a0"),GOLD))
+	b.add_theme_stylebox_override("pressed", _panel(Color("#285078"),GOLD))
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
 
 func _primary(b: Button) -> void:
-	b.add_theme_stylebox_override("normal", _panel(Color("#755728"), GOLD))
-	b.add_theme_stylebox_override("hover", _panel(Color("#947038"), Color("#f4d69a")))
+	b.add_theme_stylebox_override("normal", _panel(Color("#b47d36"), GOLD))
+	b.add_theme_stylebox_override("hover", _panel(Color("#cf994a"), Color("#f4d69a")))
 
 func _page() -> VBoxContainer:
 	var page := MarginContainer.new()
@@ -169,7 +169,7 @@ func _build() -> void:
 	header.custom_minimum_size.y = 48
 	header.add_theme_constant_override("separation",10)
 	root.add_child(header)
-	_label(header,"삼막전쟁",24,GOLD)
+	_label(header,"삼막전쟁",20,GOLD)
 	_label(header,"덱 편성",20)
 	_button(header,"메인",_show_title)
 	var gap := Control.new()
@@ -200,22 +200,22 @@ func _build() -> void:
 		left.add_child(row)
 		var act_box:=PanelContainer.new()
 		act_box.custom_minimum_size.x=110
-		act_box.add_theme_stylebox_override("panel",_panel(Color("#213049"),Color("#957447")))
+		act_box.add_theme_stylebox_override("panel",_panel(Color("#315474"),Color("#d5ba7e")))
 		row.add_child(act_box)
 		var badge_center:=CenterContainer.new()
 		act_box.add_child(badge_center)
 		var badge_column:=VBoxContainer.new()
-		badge_column.add_theme_constant_override("separation",6)
+		badge_column.add_theme_constant_override("separation",3)
 		badge_center.add_child(badge_column)
-		var act_number:=_label(badge_column,"%d막"%(act+1),24,GOLD)
+		var act_number:=_label(badge_column,"%d막"%(act+1),18,GOLD)
 		act_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		var act_label:=_label(badge_column,["전열 구축","전력 증강","결전"][act],17,Color("#f7e8cd"))
+		var act_label:=_label(badge_column,["전열 구축","전력 증강","결전"][act],15,Color("#fff1d6"))
 		act_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		var mark:=TextureRect.new()
 		mark.texture=load("res://assets/ui/act_%s.svg"%["one","two","three"][act]) as Texture2D
 		mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		mark.custom_minimum_size=Vector2(44,44)
+		mark.custom_minimum_size=Vector2(32,32)
 		badge_column.add_child(mark)
 
 		for k in range(5):
@@ -241,7 +241,7 @@ func _build() -> void:
 	selected_tile.custom_minimum_size=Vector2(0,138)
 	selected_tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	selected_tile.pressed.connect(func(): _open_card_detail(str(decks[side][selected]), "deck"))
-	selected_tile.add_theme_stylebox_override("normal",_panel(Color("#18283d"),GOLD))
+	selected_tile.add_theme_stylebox_override("normal",_panel(Color("#2b4865"),GOLD))
 	right.add_child(selected_tile)
 	selected_tile.build()
 	card_role=_label(right,"",14,GOLD)
@@ -270,7 +270,7 @@ func _build() -> void:
 	model_status.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	start_button=_button(footer,"전투 시작",_start)
 	start_button.custom_minimum_size.x=248
-	start_button.add_theme_font_size_override("font_size",20)
+	start_button.add_theme_font_size_override("font_size",18)
 	_primary(start_button)
 	_build_battle()
 	_build_catalog()
@@ -362,7 +362,7 @@ func _build_loading()->void:
 	var pane:=PanelContainer.new()
 	pane.position=Vector2(245,492)
 	pane.custom_minimum_size=Vector2(790,170)
-	pane.add_theme_stylebox_override("panel",_panel(Color("#121e30"),GOLD))
+	pane.add_theme_stylebox_override("panel",_panel(Color("#263e58"),GOLD))
 	loading_page.add_child(pane)
 	var box:=VBoxContainer.new()
 	box.add_theme_constant_override("separation",10)
@@ -585,7 +585,7 @@ func _refresh_active_cards(act:int)->void:
 	active_act_label.text="%d막 · %s · %s"%[act+1,relation,["인간","언데드"][battle_deck_side]]
 	for i in range(2):
 		var selected_tab:bool=(i==0)==(battle_deck_side==side)
-		battle_deck_tabs[i].add_theme_stylebox_override("normal",_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#786044")))
+		battle_deck_tabs[i].add_theme_stylebox_override("normal",_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae")))
 	for i in range(5):
 		var id:String=decks[battle_deck_side][act*5+i]
 		active_card_ids.append(id)
@@ -627,8 +627,8 @@ func _build_catalog() -> void:
 		tile.custom_minimum_size = Vector2(160,220)
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		tile.size_flags_vertical=Control.SIZE_EXPAND_FILL
-		tile.add_theme_stylebox_override("normal",_panel(Color("#18283d"),Color("#786044")))
-		tile.add_theme_stylebox_override("hover",_panel(Color("#314563"),GOLD))
+		tile.add_theme_stylebox_override("normal",_panel(Color("#2b4865"),Color("#8298ae")))
+		tile.add_theme_stylebox_override("hover",_panel(Color("#4978a0"),GOLD))
 		grid.add_child(tile)
 		tile.build()
 		tile.pressed.connect(_catalog_select.bind(i))
@@ -673,7 +673,7 @@ func _build_card_detail() -> void:
 	model_panel.custom_minimum_size.x=300
 	model_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	model_panel.size_flags_stretch_ratio=1.0
-	model_panel.add_theme_stylebox_override("panel",_panel(Color("#152231"),GOLD))
+	model_panel.add_theme_stylebox_override("panel",_panel(Color("#2a425a"),GOLD))
 	cols.add_child(model_panel)
 	var model_box:=VBoxContainer.new()
 	model_box.add_theme_constant_override("separation",8)
@@ -682,7 +682,7 @@ func _build_card_detail() -> void:
 	model_heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var stage:=PanelContainer.new()
 	stage.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	stage.add_theme_stylebox_override("panel",_panel(Color("#0e1725"),Color("#53677b")))
+	stage.add_theme_stylebox_override("panel",_panel(Color("#23384e"),Color("#53677b")))
 	model_box.add_child(stage)
 	var center:=CenterContainer.new()
 	stage.add_child(center)
@@ -722,7 +722,7 @@ func _build_card_detail() -> void:
 	detail_role=_label(box,"",14,Color("#b7c7d9"))
 	detail_cost=_label(box,"",17,GOLD)
 	var stat_panel:=PanelContainer.new()
-	stat_panel.add_theme_stylebox_override("panel",_panel(Color("#202e43"),Color("#715c46")))
+	stat_panel.add_theme_stylebox_override("panel",_panel(Color("#34516c"),Color("#715c46")))
 	box.add_child(stat_panel)
 	var stat_box:=VBoxContainer.new()
 	stat_panel.add_child(stat_box)
@@ -730,7 +730,7 @@ func _build_card_detail() -> void:
 	detail_stats=_label(stat_box,"",17)
 	detail_stats.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var effect_panel:=PanelContainer.new()
-	effect_panel.add_theme_stylebox_override("panel",_panel(Color("#202e43"),Color("#715c46")))
+	effect_panel.add_theme_stylebox_override("panel",_panel(Color("#34516c"),Color("#715c46")))
 	box.add_child(effect_panel)
 	var effect_box:=VBoxContainer.new()
 	effect_panel.add_child(effect_box)
@@ -913,7 +913,7 @@ func _refresh_deck() -> void:
 		if c[0] == Cards.NEUTRAL: neutral += 1
 		slots[i].set_card(c,_role_text(c),_card_art(id),SIDE_COLOR[side])
 		slots[i].disabled = running
-		slots[i].add_theme_stylebox_override("normal", _panel(Color("#1d2a3d") if i != selected else Color("#314563"), GOLD if i == selected else Color("#786044")))
+		slots[i].add_theme_stylebox_override("normal", _panel(Color("#2b4660") if i != selected else Color("#4978a0"), GOLD if i == selected else Color("#8298ae")))
 		slots[i].add_theme_stylebox_override("hover",_panel(Color("#293f57"),GOLD))
 	for i in range(2):
 		side_buttons[i].disabled = running
@@ -984,7 +984,7 @@ func _update_battle() -> void:
 	var active_stage:=mini(2,int(sec/30))
 	for i in range(3):
 		var is_active:=i==active_stage
-		stage_panels[i].add_theme_stylebox_override("panel",_panel(Color("#6d5028") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#786044")))
+		stage_panels[i].add_theme_stylebox_override("panel",_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae")))
 		stage_stats[i].text="%d막 · %s"%[i+1,"진행" if is_active else "대기"]
 	for i in range(battle.stages.size()):
 		var s: Dictionary = battle.stages[i]
@@ -1098,6 +1098,7 @@ func _smoke() -> void:
 	var viewport_rect := get_viewport_rect()
 	for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 	valid = valid and viewport_rect.encloses(start_button.get_global_rect())
+	print("DECK_START_BOUNDS=",start_button.get_global_rect()," VIEWPORT=",viewport_rect," FIT=",viewport_rect.encloses(start_button.get_global_rect()))
 	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(picker.get_global_rect())
 	var card_set_count:=0
 	for faction in range(2):
