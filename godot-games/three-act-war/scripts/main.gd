@@ -35,6 +35,8 @@ var clock: Label
 var human_score: Label
 var undead_score: Label
 var stage_stats: Array[Label] = []
+var stage_panels: Array[PanelContainer] = []
+var score_bars: Array[ProgressBar] = []
 var log_text: Label
 var progress: ProgressBar
 var result_label: Label
@@ -89,6 +91,9 @@ var detail_stats: Label
 var detail_effect: Label
 var detail_model: Label
 var detail_art_notice: Label
+var detail_replace_button: Button
+var detail_replace_status: Label
+var detail_motion_strip: HBoxContainer
 
 func _ready() -> void:
 	var ui_theme := Theme.new()
@@ -105,7 +110,10 @@ func _panel(bg: Color, edge: Color = Color("#786044")) -> StyleBoxFlat:
 	style.bg_color = bg
 	style.border_color = edge
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(7)
+	style.set_corner_radius_all(6)
+	style.shadow_color=Color(0,0,0,0.35)
+	style.shadow_size=3
+	style.shadow_offset=Vector2(0,2)
 	style.content_margin_left = 10
 	style.content_margin_right = 10
 	style.content_margin_top = 6
@@ -123,8 +131,8 @@ func _label(parent: Node, value: String, size: int = 20, tint: Color = Color("#e
 func _button(parent: Node, value: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = value
-	b.custom_minimum_size = Vector2(0, 42)
-	b.add_theme_font_size_override("font_size", 15)
+	b.custom_minimum_size = Vector2(0, 44)
+	b.add_theme_font_size_override("font_size", 16)
 	b.add_theme_stylebox_override("normal", _panel(Color("#20354e")))
 	b.add_theme_stylebox_override("hover", _panel(Color("#2c4964"),GOLD))
 	b.add_theme_stylebox_override("pressed", _panel(Color("#263c52"),GOLD))
@@ -191,10 +199,22 @@ func _build() -> void:
 		act_box.custom_minimum_size.x=110
 		act_box.add_theme_stylebox_override("panel",_panel(Color("#213049"),Color("#957447")))
 		row.add_child(act_box)
-		var act_label:=_label(act_box,"%d막
-%s"%[act+1,["전열 구축","전력 증강","결전"][act]],18,GOLD)
+		var badge_center:=CenterContainer.new()
+		act_box.add_child(badge_center)
+		var badge_column:=VBoxContainer.new()
+		badge_column.add_theme_constant_override("separation",6)
+		badge_center.add_child(badge_column)
+		var act_number:=_label(badge_column,"%d막"%(act+1),24,GOLD)
+		act_number.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var act_label:=_label(badge_column,["전열 구축","전력 증강","결전"][act],17,Color("#f7e8cd"))
 		act_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		act_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		var mark:=TextureRect.new()
+		mark.texture=load("res://assets/ui/act_%s.svg"%["one","two","three"][act]) as Texture2D
+		mark.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		mark.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		mark.custom_minimum_size=Vector2(44,44)
+		badge_column.add_child(mark)
+
 		for k in range(5):
 			var slot := CardTile.new()
 			slot.custom_minimum_size=Vector2(102,120)
@@ -246,7 +266,8 @@ func _build() -> void:
 	model_status=_label(footer,"",14,Color("#a8b5c6"))
 	model_status.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	start_button=_button(footer,"전투 시작",_start)
-	start_button.custom_minimum_size.x=240
+	start_button.custom_minimum_size.x=248
+	start_button.add_theme_font_size_override("font_size",20)
 	_primary(start_button)
 	_build_battle()
 	_build_catalog()
@@ -264,64 +285,91 @@ func _menu_background(parent:Control)->TextureRect:
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return picture
 
+func _menu_veil(parent:Control,vertical:bool)->void:
+	var g:=Gradient.new()
+	g.offsets=PackedFloat32Array([0.0,0.42,0.76,1.0])
+	if vertical:
+		g.colors=PackedColorArray([Color(0.03,0.06,0.1,0.08),Color(0.03,0.06,0.1,0.12),Color(0.03,0.06,0.1,0.60),Color(0.03,0.06,0.1,0.85)])
+	else:
+		g.colors=PackedColorArray([Color(0.02,0.04,0.08,0.65),Color(0.02,0.04,0.08,0.40),Color(0.02,0.04,0.08,0.06),Color(0.02,0.04,0.08,0.03)])
+	var tex:=GradientTexture2D.new()
+	tex.gradient=g
+	tex.width=256
+	tex.height=256
+	tex.fill_from=Vector2(0.5,0.0) if vertical else Vector2(0,0.5)
+	tex.fill_to=Vector2(0.5,1.0) if vertical else Vector2(1,0.5)
+	var veil:=TextureRect.new()
+	veil.texture=tex
+	veil.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	parent.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 func _build_title()->void:
 	title_page=Control.new()
 	add_child(title_page)
 	title_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	title_background=_menu_background(title_page)
-	var shade:=ColorRect.new()
-	shade.color=Color(0.03,0.07,0.12,0.32)
-	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	title_page.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_veil(title_page,false)
 	var left:=VBoxContainer.new()
-	left.position=Vector2(60,156)
-	left.custom_minimum_size.x=410
+	left.position=Vector2(62,102)
+	left.custom_minimum_size.x=430
 	left.add_theme_constant_override("separation",12)
 	title_page.add_child(left)
-	_label(left,"THREE  ACT  WAR",22,GOLD)
-	_label(left,"삼막전쟁",66,Color("#f8e7c6"))
+	var insignia:=TextureRect.new()
+	insignia.texture=load("res://assets/menu/icon.svg") as Texture2D
+	insignia.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	insignia.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	insignia.custom_minimum_size=Vector2(76,76)
+	insignia.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	left.add_child(insignia)
+	_label(left,"THREE ACT WAR",19,GOLD)
+	var game_logo:=_label(left,"삼막전쟁",74,Color("#f8e7c6"))
+	game_logo.add_theme_color_override("font_shadow_color",Color("#1b1310"))
+	game_logo.add_theme_constant_override("shadow_offset_x",2)
+	game_logo.add_theme_constant_override("shadow_offset_y",4)
+	game_logo.add_theme_color_override("font_outline_color",Color("#6b462a"))
+	game_logo.add_theme_constant_override("outline_size",3)
 	var line:=ColorRect.new()
 	line.color=GOLD
 	line.custom_minimum_size=Vector2(380,2)
 	left.add_child(line)
 	_label(left,"세 번의 전장, 하나의 승리",22,Color("#efe7d8"))
-	_label(left,"15장 편성 · 90초 자동 전투",17,Color("#c7d4e6"))
+	_label(left,"15장 편성 · 90초 자동 전투",18,Color("#dbe6f3"))
 	var gap:=Control.new()
-	gap.custom_minimum_size.y=22
+	gap.custom_minimum_size.y=16
 	left.add_child(gap)
 	title_start=_button(left,"게임 시작",_begin_loading)
-	title_start.custom_minimum_size=Vector2(340,62)
-	title_start.add_theme_font_size_override("font_size",23)
-	_primary(title_start)
-	_label(left,"개발 중인 테스트 버전",13,Color("#b9c6d5"))
-	var footer:=_label(title_page,"삼막전쟁  /  오프라인 전투 프로토타입",13,Color("#e0d5bf"))
-	footer.position=Vector2(60,668)
+	title_start.custom_minimum_size=Vector2(340,66)
+	title_start.add_theme_font_size_override("font_size",24)
+	title_start.add_theme_color_override("font_color",Color("#21190e"))
+	title_start.add_theme_color_override("font_hover_color",Color("#21190e"))
+	title_start.add_theme_stylebox_override("normal",_panel(Color("#d4a75d"),Color("#ffedb1")))
+	title_start.add_theme_stylebox_override("hover",_panel(Color("#edc57f"),Color("#ffedb1")))
+	_label(left,"개발 중인 테스트 버전",14,Color("#d9e2ef"))
+	var footer:=_label(title_page,"삼막전쟁  /  오프라인 전투 프로토타입",14,Color("#e0d5bf"))
+	footer.position=Vector2(62,668)
 
 func _build_loading()->void:
 	loading_page=Control.new()
 	add_child(loading_page)
 	loading_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_background(loading_page)
-	var shade:=ColorRect.new()
-	shade.color=Color(0.025,0.045,0.075,0.72)
-	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	loading_page.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_menu_veil(loading_page,true)
 	var pane:=PanelContainer.new()
-	pane.position=Vector2(280,520)
-	pane.custom_minimum_size=Vector2(720,136)
+	pane.position=Vector2(245,492)
+	pane.custom_minimum_size=Vector2(790,170)
 	pane.add_theme_stylebox_override("panel",_panel(Color("#121e30"),GOLD))
 	loading_page.add_child(pane)
 	var box:=VBoxContainer.new()
-	box.add_theme_constant_override("separation",8)
+	box.add_theme_constant_override("separation",10)
 	pane.add_child(box)
-	var heading:=_label(box,"전장을 준비합니다",22,GOLD)
+	var heading:=_label(box,"전장을 준비합니다",24,GOLD)
 	heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	load_status=_label(box,"카드 리소스 불러오는 중",16)
+	load_status=_label(box,"카드 리소스 불러오는 중",18)
 	load_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	load_bar=ProgressBar.new()
-	load_bar.custom_minimum_size.y=20
+	load_bar.custom_minimum_size.y=24
 	load_bar.show_percentage=false
 	load_bar.max_value=Cards.CARDS.size()
 	var fill:=StyleBoxFlat.new()
@@ -330,6 +378,8 @@ func _build_loading()->void:
 	load_bar.add_theme_stylebox_override("fill",fill)
 	load_bar.add_theme_stylebox_override("background",_panel(Color("#26354a"),Color("#53677c")))
 	box.add_child(load_bar)
+	var tip:=_label(box,"3막마다 편성한 5장의 카드가 전장에 투입됩니다.",16,Color("#c5d2e4"))
+	tip.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	load_retry=_button(box,"다시 시도",_begin_loading)
 	load_retry.hide()
 	loading_page.hide()
@@ -362,7 +412,7 @@ func _begin_loading()->void:
 		if request==OK:load_pending[id]=path
 		else:load_failed.append(id)
 	load_bar.value=load_done
-	load_status.text="카드 준비 %d / %d"%[load_done,load_total]
+	load_status.text="카드 준비 %d / %d    ·    %d%%"%[load_done,load_total,int(100.0*load_done/maxi(1,load_total))]
 
 func _poll_loading()->void:
 	# Each iteration samples native asynchronous resource status, not a timer-based percentage.
@@ -380,7 +430,7 @@ func _poll_loading()->void:
 		else:load_failed.append(id)
 		load_pending.erase(id)
 	load_bar.value=load_done
-	load_status.text="카드 준비 %d / %d"%[load_done,load_total]
+	load_status.text="카드 준비 %d / %d    ·    %d%%"%[load_done,load_total,int(100.0*load_done/maxi(1,load_total))]
 	if not load_pending.is_empty() or load_screen_frames<2:return
 	loading=false
 	if not load_failed.is_empty():
@@ -391,19 +441,42 @@ func _poll_loading()->void:
 	loading_page.hide()
 	deck_page.show()
 
+func _score_meter(parent:Node,tint:Color)->ProgressBar:
+	var m:=ProgressBar.new()
+	m.show_percentage=false
+	m.custom_minimum_size.y=8
+	var fill:=StyleBoxFlat.new()
+	fill.bg_color=tint
+	fill.set_corner_radius_all(3)
+	m.add_theme_stylebox_override("fill",fill)
+	var track:=StyleBoxFlat.new()
+	track.bg_color=Color("#27394d")
+	track.set_corner_radius_all(3)
+	m.add_theme_stylebox_override("background",track)
+	parent.add_child(m)
+	return m
+
 func _build_battle() -> void:
 	var root := _page()
 	battle_page=root.get_parent()
 	root.add_theme_constant_override("separation",5)
 	var header:=HBoxContainer.new()
 	root.add_child(header)
-	human_score=_label(header,"인간 0 | 0명",17,SIDE_COLOR[0])
-	human_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	clock=_label(header,"1막 · 00초 / 90",21,GOLD)
+	var left_score:=VBoxContainer.new()
+	left_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	left_score.add_theme_constant_override("separation",3)
+	header.add_child(left_score)
+	human_score=_label(left_score,"인간 0 | 0명",18,SIDE_COLOR[0])
+	score_bars.append(_score_meter(left_score,SIDE_COLOR[0]))
+	clock=_label(header,"1막 · 00초 / 90",24,GOLD)
 	clock.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	undead_score=_label(header,"언데드 0 | 0명",17,SIDE_COLOR[1])
-	undead_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var right_score:=VBoxContainer.new()
+	right_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	right_score.add_theme_constant_override("separation",3)
+	header.add_child(right_score)
+	undead_score=_label(right_score,"언데드 0 | 0명",18,SIDE_COLOR[1])
 	undead_score.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+	score_bars.append(_score_meter(right_score,SIDE_COLOR[1]))
 	camera_button=_button(header,"전장 전체",_toggle_camera)
 	battle_back=_button(header,"덱 편성",_reset_battle)
 	progress=ProgressBar.new()
@@ -421,6 +494,7 @@ func _build_battle() -> void:
 		var l:=_label(p,"%d막 —"%(i+1),14,GOLD)
 		l.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		stage_stats.append(l)
+		stage_panels.append(p)
 	var center:=HBoxContainer.new()
 	center.add_theme_constant_override("separation",8)
 	center.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -553,9 +627,9 @@ func _build_card_detail() -> void:
 	cols.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	root.add_child(cols)
 	var art_panel:=PanelContainer.new()
-	art_panel.custom_minimum_size.x=420
+	art_panel.custom_minimum_size.x=315
 	art_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	art_panel.size_flags_stretch_ratio=0.8
+	art_panel.size_flags_stretch_ratio=0.82
 	art_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
 	cols.add_child(art_panel)
 	var art_box:=VBoxContainer.new()
@@ -566,8 +640,53 @@ func _build_card_detail() -> void:
 	detail_portrait.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	art_box.add_child(detail_portrait)
 	detail_art_notice=_label(art_box,"",13,Color("#a8b5c6"))
+	detail_art_notice.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail_art_notice.custom_minimum_size.y=38
 	detail_art_notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	# The approved visual layout has a central live model preview. Until Claude's
+	# approved models arrive, reserve the space and clearly label it as unavailable.
+	var model_panel:=PanelContainer.new()
+	model_panel.custom_minimum_size.x=300
+	model_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	model_panel.size_flags_stretch_ratio=1.0
+	model_panel.add_theme_stylebox_override("panel",_panel(Color("#152231"),GOLD))
+	cols.add_child(model_panel)
+	var model_box:=VBoxContainer.new()
+	model_box.add_theme_constant_override("separation",8)
+	model_panel.add_child(model_box)
+	var model_heading:=_label(model_box,"3D 캐릭터 미리보기",19,GOLD)
+	model_heading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var stage:=PanelContainer.new()
+	stage.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	stage.add_theme_stylebox_override("panel",_panel(Color("#0e1725"),Color("#53677b")))
+	model_box.add_child(stage)
+	var center:=CenterContainer.new()
+	stage.add_child(center)
+	var empty:=VBoxContainer.new()
+	empty.custom_minimum_size.x=245
+	empty.add_theme_constant_override("separation",12)
+	center.add_child(empty)
+	var emblem:=TextureRect.new()
+	emblem.texture=load("res://assets/menu/icon.svg") as Texture2D
+	emblem.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	emblem.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.custom_minimum_size=Vector2(90,90)
+	emblem.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+	emblem.modulate=Color(1,1,1,0.55)
+	empty.add_child(emblem)
+	detail_model=_label(empty,"",16,Color("#c8d5e4"))
+	detail_model.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail_model.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	detail_motion_strip=HBoxContainer.new()
+	detail_motion_strip.add_theme_constant_override("separation",4)
+	model_box.add_child(detail_motion_strip)
+	for caption in ["기본 동작","공격 모션","방어 모션"]:
+		var motion:=_button(detail_motion_strip,caption,func():pass)
+		motion.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		motion.add_theme_font_size_override("font_size",13)
+		motion.disabled=true
 	var info_panel:=PanelContainer.new()
+	info_panel.custom_minimum_size.x=375
 	info_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	info_panel.size_flags_stretch_ratio=1.2
 	info_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
@@ -575,7 +694,7 @@ func _build_card_detail() -> void:
 	var box:=VBoxContainer.new()
 	box.add_theme_constant_override("separation",7)
 	info_panel.add_child(box)
-	detail_title=_label(box,"",23,GOLD)
+	detail_title=_label(box,"",30,GOLD)
 	detail_role=_label(box,"",14,Color("#b7c7d9"))
 	detail_cost=_label(box,"",17,GOLD)
 	var stat_panel:=PanelContainer.new()
@@ -584,24 +703,25 @@ func _build_card_detail() -> void:
 	var stat_box:=VBoxContainer.new()
 	stat_panel.add_child(stat_box)
 	_label(stat_box,"기본 능력치",14,GOLD)
-	detail_stats=_label(stat_box,"",15)
+	detail_stats=_label(stat_box,"",17)
+	detail_stats.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var effect_panel:=PanelContainer.new()
 	effect_panel.add_theme_stylebox_override("panel",_panel(Color("#202e43"),Color("#715c46")))
 	box.add_child(effect_panel)
 	var effect_box:=VBoxContainer.new()
 	effect_panel.add_child(effect_box)
 	_label(effect_box,"현재 구현 효과",14,GOLD)
-	detail_effect=_label(effect_box,"",15)
+	detail_effect=_label(effect_box,"",17)
 	detail_effect.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var model_panel:=PanelContainer.new()
-	model_panel.add_theme_stylebox_override("panel",_panel(Color("#1a293a")))
-	model_panel.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	box.add_child(model_panel)
-	var model_box:=VBoxContainer.new()
-	model_panel.add_child(model_box)
-	_label(model_box,"3D 캐릭터",14,GOLD)
-	detail_model=_label(model_box,"",14,Color("#b7c7d9"))
-	detail_model.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var filler:=Control.new()
+	filler.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	box.add_child(filler)
+	detail_replace_status=_label(box,"",15,Color("#c8d5e4"))
+	detail_replace_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail_replace_button=_button(box,"선택 슬롯 교체",_apply_detail_to_deck)
+	detail_replace_button.custom_minimum_size.y=56
+	detail_replace_button.add_theme_font_size_override("font_size",19)
+	_primary(detail_replace_button)
 	card_detail_page.hide()
 
 func _open_catalog() -> void:
@@ -652,15 +772,46 @@ func _open_card_detail(id:String, source:String)->void:
 	detail_effect.text=_effect(c)
 	if int(c[4])==0:
 		detail_stats.text="주문 카드 · 직접 출전 병력 없음"
-		detail_model.text="주문은 캐릭터 3D 모델 대상이 아닙니다."
+		detail_model.text="주문 카드
+별도 출전 캐릭터 없음"
+		detail_motion_strip.hide()
 	else:
 		detail_stats.text="병력 %d명 · 체력 %.1f · 공격 %.1f\n사거리 %.1fm · 공격 간격 %.1f초"%[int(c[4]),float(c[5]),float(c[6]),float(c[7]),float(c[8])]
 		var report:=Models.inspect(id)
-		detail_model.text="%s\n실제 외형·모션 승인과 3D 미리보기는 별도 검증."% str(report.reason)
+		detail_model.text="%s\n실제 외형·모션 승인 대기"%str(report.reason)
+		detail_motion_strip.show()
+	_refresh_detail_replace()
 	deck_page.hide()
 	catalog_page.hide()
 	battle_page.hide()
 	card_detail_page.show()
+
+func _refresh_detail_replace()->void:
+	if detail_id.is_empty() or not Cards.CARDS.has(detail_id):return
+	var c:Array=Cards.CARDS[detail_id]
+	var candidate:Array=decks[side].duplicate()
+	candidate[selected]=detail_id
+	var reason:=Cards.validate(candidate,side)
+	var compatible:=int(c[0])==side or int(c[0])==Cards.NEUTRAL
+	detail_replace_button.disabled=not compatible or not reason.is_empty() or decks[side][selected]==detail_id
+	if not compatible:
+		detail_replace_status.text="현재 덱과 진영이 다릅니다."
+	elif not reason.is_empty():
+		detail_replace_status.text=reason
+	elif decks[side][selected]==detail_id:
+		detail_replace_status.text="이미 선택 슬롯에 있는 카드"
+	else:
+		detail_replace_status.text="%d막 · %d번 슬롯 교체 가능"%[int(selected/5)+1,selected%5+1]
+
+func _apply_detail_to_deck()->void:
+	if detail_replace_button.disabled or running:return
+	var candidate:Array=decks[side].duplicate()
+	candidate[selected]=detail_id
+	if Cards.validate(candidate,side)!="":return
+	decks[side]=candidate
+	_refresh_deck()
+	_refresh_detail_replace()
+	_close_card_detail()
 
 func _close_card_detail()->void:
 	card_detail_page.hide()
@@ -803,6 +954,13 @@ func _update_battle() -> void:
 	_refresh_active_cards(mini(2,int(sec/30)))
 	human_score.text = "인간  %.0f  |  %d명" % [battle.score(0),battle.alive(0).size()]
 	undead_score.text = "언데드  %.0f  |  %d명" % [battle.score(1),battle.alive(1).size()]
+	var reference:=maxf(1.0,maxf(battle.score(0),battle.score(1)))
+	for i in range(2): score_bars[i].value=100.0*battle.score(i)/reference
+	var active_stage:=mini(2,int(sec/30))
+	for i in range(3):
+		var is_active:=i==active_stage
+		stage_panels[i].add_theme_stylebox_override("panel",_panel(Color("#6d5028") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#786044")))
+		stage_stats[i].text="%d막 · %s"%[i+1,"진행" if is_active else "대기"]
 	for i in range(battle.stages.size()):
 		var s: Dictionary = battle.stages[i]
 		stage_stats[i].text = "%d막  %.0f : %.0f" % [i+1,s.human,s.undead]
@@ -871,6 +1029,14 @@ func _capture_ui()->void:
 	while loading:await get_tree().process_frame
 	ok=ok and deck_page.visible
 	ok=(await _capture_frame(folder,"03_deck")) and ok
+	_open_catalog()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"05_catalog")) and ok
+	_catalog_select(0)
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"06_card_detail")) and ok
+	_close_card_detail()
+	_close_catalog()
 	_start()
 	for i in range(12):_process(0.25)
 	arena._frame_camera(0.25)
@@ -932,7 +1098,7 @@ func _smoke() -> void:
 			var id:String=catalog_ids[i]
 			_catalog_select(i)
 			await get_tree().process_frame
-			valid=valid and card_detail_page.visible and detail_id==id and detail_title.text==Cards.CARDS[id][1] and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect()) and viewport_rect.encloses(detail_stats.get_global_rect())
+			valid=valid and card_detail_page.visible and detail_id==id and detail_title.text==Cards.CARDS[id][1] and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect()) and viewport_rect.encloses(detail_stats.get_global_rect()) and viewport_rect.encloses(detail_replace_button.get_global_rect())
 			seen[id]=true
 			detail_checks+=1
 			_close_card_detail()
