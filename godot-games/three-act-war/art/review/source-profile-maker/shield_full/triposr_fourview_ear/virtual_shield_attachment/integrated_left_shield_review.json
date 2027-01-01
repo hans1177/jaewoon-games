@@ -1,0 +1,68 @@
+{
+  "status": "HOLD_VISUAL_INTEGRATED_BOTH_GRIP_AND_LEFT_SHIELD_REVIEW",
+  "base_sha256": "3c1c2b11f6bdc1aecc3e5cb3c58b79abea02fedb02c2b9376af12098d148371b",
+  "output_sha256": "76f3113dd84afec729bb9e554fb1decc43543a748483defa994c540d6a7bf089",
+  "original_139_animations_exact": true,
+  "all_original_body_digit_curves_and_BIN_exact": true,
+  "added_auxiliary_joints": [
+    87,
+    88
+  ],
+  "existing_body_digit_bones_exact": true,
+  "shield_geometry_position_normal_uv_index_arrays_exact": true,
+  "gear_only_skin_joint_remaps": [
+    9,
+    20
+  ],
+  "changed_review_clips": [
+    "mare_walk_shield_both_grip_review",
+    "mare_run_shield_both_grip_review",
+    "mare_shield_2_both_grip_review"
+  ],
+  "reports": [
+    {
+      "name": "mare_walk_shield_both_grip_review",
+      "frames": 33,
+      "up_dot_world_y_min": 0.989431020548231,
+      "outward_dot_min": 0.1299584183720703,
+      "front_dot_min": 0.1899419640166878,
+      "grip_tangent_abs_max": 1.1102230246251565e-16,
+      "hand_seat_error_max_m": 3.002224531865041e-16,
+      "plate_frame_rotation_max_deg": 3.3726274366995272
+    },
+    {
+      "name": "mare_run_shield_both_grip_review",
+      "frames": 23,
+      "up_dot_world_y_min": 0.9894310175763726,
+      "outward_dot_min": 0.059416059477806614,
+      "front_dot_min": 0.06903102240805675,
+      "grip_tangent_abs_max": 1.1102230246251565e-16,
+      "hand_seat_error_max_m": 2.618455766672135e-16,
+      "plate_frame_rotation_max_deg": 6.5645618686952805
+    },
+    {
+      "name": "mare_shield_2_both_grip_review",
+      "frames": 91,
+      "up_dot_world_y_min": 0.6017569069039976,
+      "outward_dot_min": 0.3765643297541937,
+      "front_dot_min": 0.20859056052943745,
+      "grip_tangent_abs_max": 1.6653345369377348e-16,
+      "hand_seat_error_max_m": 2.482534153247273e-16,
+      "plate_frame_rotation_max_deg": 18.308954426336367
+    }
+  ],
+  "source_palm_seat_rest": [
+    0.57074823,
+    0.81789092,
+    0.02702287
+  ],
+  "source_palm_grip_axis_rest": [
+    0.8977614305139932,
+    0.3083530101765406,
+    0.31455180018008955
+  ],
+  "source_author_stance_commit": "d9af4546",
+  "source_forearm_orientation_conflict": "exact source normal near parallel to palm axis; visual upright, grip seating and character outward prioritized; source-normal equivalence not claimed",
+  "visual_approval": false,
+  "game_registration": false
+}
