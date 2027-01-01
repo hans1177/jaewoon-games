@@ -62,6 +62,7 @@ jobs:
           "$GD" --headless --path "$proj" -- --smoke | tee "$proj/build/android/smoke.txt"
           grep -q 'TITLE_AND_LOADING=true LOADED=26/26' "$proj/build/android/smoke.txt"
           grep -q 'FACTION_SELECTION=true AVAILABLE=2 LOCKED=4' "$proj/build/android/smoke.txt"
+          grep -q 'BATTLE_ICON_HUD=true' "$proj/build/android/smoke.txt"
           grep -q 'RESULT_VIEW=true ACTS=3' "$proj/build/android/smoke.txt"
           grep -q 'RESULT_NAVIGATION=true DECKS_PRESERVED=true' "$proj/build/android/smoke.txt"
           grep -q 'RETURN_TO_DECK=true' "$proj/build/android/smoke.txt"
