@@ -84,6 +84,7 @@ func _ready() -> void:
 		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
 		elif q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
 		elif q[2] == "zoom": var zp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), zp + Vector3(0, 0.055, 0.03), 0.62, 0.02)
+		elif q[2] == "neck": var np: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("neck_01")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), np + Vector3(0, -0.06, 0.0), 1.05, 0.28)
 		elif q[2] == "face": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.63, 0.03), 1.25, 0.03)
 		else: await shot("s_%s" % a.replace(":", "_"), float(q[3]))
 	get_tree().quit()
