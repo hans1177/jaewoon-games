@@ -1,0 +1,26 @@
+{
+  "name": "libigl",
+  "binding_version": "2.6.3",
+  "license": "MPL-2.0",
+  "binding_repo": "https://github.com/libigl/libigl-python-bindings",
+  "binding_tag": "2.6.3",
+  "binding_commit": "1336e57322356b6b7fa66119bccd658c6a127cdf",
+  "binding_arap_git_blob": "f1db78b12dd1c9d6e987c3e180333fd832958abb",
+  "binding_cmake_git_blob": "9ebcd4b7a715d18fbffaa07b8fb8bad75afbb974",
+  "core_repo": "https://github.com/libigl/libigl",
+  "core_commit": "f68f01c23ac82351e2543ce8c529b6d4c89fdf16",
+  "core_arap_h_blob": "fa99f19e79fbf7ffa7aae4731673a0e89f317cac",
+  "core_arap_cpp_blob": "98ba929ebc16db7ad86fc50987e8c9d9270d1cfc",
+  "mpl_git_blob": "14e2f777f6c395e7e04ab4aa306bbcc4b0c1120e",
+  "wheel_url": "https://files.pythonhosted.org/packages/f6/c2/8641402402fbfa553c51615825434802de9c3b60b2580acdaad5312af396/libigl-2.6.3-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "wheel_sha256": "4a1d28aebfeb8b232a58943b1af318ec61a1fff7650a9d25a1396ba8fa1ef6d6",
+  "pypi_release_json": "https://pypi.org/pypi/libigl/2.6.3/json",
+  "pypi_release_json_observed_sha256": "f4de5643b5f416b7801b28448ff37d3d1e7ee2184cc98752564bcd99f01bbdad",
+  "core_binary_sha256": "9ea8002055d490a125652091a7391cbe1f22b642798ab1bb966ee4e4f5a73387",
+  "dependencies": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "note": "Actual official published wheel SHA matched official JSON; source tag declares exact core commit. No independent reproducible build or attestation assumed. Wheel and binary not distributed in this repo/APK. Only MPL core extracted; optional GPL/restricted/CGAL omitted."
+}
