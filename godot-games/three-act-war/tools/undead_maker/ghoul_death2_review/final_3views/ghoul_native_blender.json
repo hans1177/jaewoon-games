@@ -1,0 +1,29 @@
+{
+  "actual_armature_counts": [
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "ghoul",
+      15553
+    ],
+    [
+      "Icosphere",
+      80
+    ]
+  ],
+  "frames": {
+    "death2": {
+      "frame": 55.19999694824219,
+      "actions": {
+        "ghoul_ground_correction": "death2_ghoul_ground_correction",
+        "human": "death2_human"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}
