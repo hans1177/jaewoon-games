@@ -1,0 +1,155 @@
+{
+  "input_git_blob": "21798accefc5833b1b3c47aac30570b382b3ef68",
+  "output_git_blob": "d4238aa9d12657c96a9fcd00953d16b6d66937c3",
+  "output_sha256": "28ad622a323ed8479a14863b0839e9933f20946c11a0dab7adee6cd864fd8613",
+  "source_profile": {
+    "front_rows": {
+      "260": {
+        "foreground_width_px": 107,
+        "bbox_width_px": 131,
+        "foreground_width_m_at_torso_scale": 0.37127390764718626
+      },
+      "290": {
+        "foreground_width_px": 106,
+        "bbox_width_px": 117,
+        "foreground_width_m_at_torso_scale": 0.3678040580430069
+      },
+      "320": {
+        "foreground_width_px": 123,
+        "bbox_width_px": 131,
+        "foreground_width_m_at_torso_scale": 0.42679150131405524
+      },
+      "350": {
+        "foreground_width_px": 149,
+        "bbox_width_px": 172,
+        "foreground_width_m_at_torso_scale": 0.5170075910227173
+      }
+    },
+    "side_perpendicular_cuts": {
+      "933,330": {
+        "foreground_width_px": 195,
+        "foreground_width_m_at_torso_scale": 0.6766206728149656
+      },
+      "978,277": {
+        "foreground_width_px": 160,
+        "foreground_width_m_at_torso_scale": 0.5551759366686897
+      },
+      "1015,235": {
+        "foreground_width_px": 136,
+        "foreground_width_m_at_torso_scale": 0.47189954616838625
+      }
+    },
+    "torso_scale_px_per_m": 288.19692899529
+  },
+  "lateral_strength": 0.7,
+  "sagittal_depth_strength": 0.31,
+  "old_sections": {
+    "1.7": {
+      "front_width_m": 0.5731241703033447,
+      "side_depth_m": 0.4065868556499481,
+      "vertices_at_cut": 152
+    },
+    "1.8": {
+      "front_width_m": 0.4665774703025818,
+      "side_depth_m": 0.4412803053855896,
+      "vertices_at_cut": 176
+    },
+    "1.9": {
+      "front_width_m": 0.2330230474472046,
+      "side_depth_m": 0.4481644630432129,
+      "vertices_at_cut": 196
+    },
+    "2.0": {
+      "front_width_m": 0.20019617676734924,
+      "side_depth_m": 0.36745935678482056,
+      "vertices_at_cut": 188
+    },
+    "2.08": {
+      "front_width_m": 0.24432730674743652,
+      "side_depth_m": 0.3200792074203491,
+      "vertices_at_cut": 140
+    },
+    "2.15": {
+      "front_width_m": 0.2758719325065613,
+      "side_depth_m": 0.26465559005737305,
+      "vertices_at_cut": 124
+    }
+  },
+  "new_sections": {
+    "1.7": {
+      "front_width_m": 0.5829899238666829,
+      "side_depth_m": 0.4086594933951949,
+      "vertices_at_cut": 152
+    },
+    "1.8": {
+      "front_width_m": 0.5271295521126331,
+      "side_depth_m": 0.44444877433504715,
+      "vertices_at_cut": 174
+    },
+    "1.9": {
+      "front_width_m": 0.34394813374667654,
+      "side_depth_m": 0.5012392295821402,
+      "vertices_at_cut": 196
+    },
+    "2.0": {
+      "front_width_m": 0.33131872413812075,
+      "side_depth_m": 0.3491868507110951,
+      "vertices_at_cut": 174
+    },
+    "2.08": {
+      "front_width_m": 0.2837215977283994,
+      "side_depth_m": 0.33399475220024955,
+      "vertices_at_cut": 136
+    },
+    "2.15": {
+      "front_width_m": 0.28214077553226113,
+      "side_depth_m": 0.26763390388487796,
+      "vertices_at_cut": 124
+    }
+  },
+  "old_perpendicular_sections": {
+    "0.2": {
+      "front_width_m": 0.24831669542896762,
+      "sagittal_depth_m": 0.28125100428563865
+    },
+    "0.5": {
+      "front_width_m": 0.21161064337773033,
+      "sagittal_depth_m": 0.2401513495329008
+    },
+    "0.8": {
+      "front_width_m": 0.19203083190554263,
+      "sagittal_depth_m": 0.22520738445041
+    }
+  },
+  "new_perpendicular_sections": {
+    "0.2": {
+      "front_width_m": 0.33689930038064364,
+      "sagittal_depth_m": 0.32199846022428025
+    },
+    "0.5": {
+      "front_width_m": 0.34902223951458794,
+      "sagittal_depth_m": 0.2929988495021467
+    },
+    "0.8": {
+      "front_width_m": 0.2938489669299271,
+      "sagittal_depth_m": 0.26091342667414175
+    }
+  },
+  "mesh_changes": {
+    "body": {
+      "moved_vertices": 724,
+      "max_move_m": 0.07761153104724353,
+      "jacobian_min": 0.46411780198717073,
+      "unchanged_head_vertices": 177,
+      "unchanged_lower_body_vertices": 3818
+    },
+    "source_tack": {
+      "moved_vertices": 353,
+      "max_move_m": 0.09065336931970491,
+      "jacobian_min": 0.6410493861196107,
+      "unchanged_head_vertices": 244,
+      "unchanged_lower_body_vertices": 532
+    }
+  },
+  "note": "Source cross-sections are pixel-mask measured, not universal detector. Body side depth horizontal slice vs source perpendicular cut only approximate; thickness strength bounded."
+}

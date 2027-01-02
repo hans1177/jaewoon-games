@@ -1,3 +1,41 @@
+# 삼막전쟁 말 제작기 V6 — 경기병마 목 단면 국소 보강
+
+**TECHNICAL PASS / VISUAL REVIEW HOLD / 해골마 정확히 보존 / 게임·런타임 미연결.** 사용자 요청: 목이 너무 가늘어 보이므로 실제 원화 기준으로 중간 목 근육 볼륨과 하부-어깨 연결을 국소 보강. 기존 V5 앞다리 교정의 애니메이션 및 skin/UV/indices/관절/rest를 유지한다. 해골마 GLB 바이트는 그대로.
+
+## 제작기 재현
+
+```sh
+# 전체 생산 파이프라인에 V5 앞다리 + V6 목 보강 선택:
+python run_maker.py --repo /path/to/jaewoon-games --godot /path/to/Godot_v4.3 --neck-v6
+# exact V5 cavalry를 previous/cavalry_mount.glb에 넣고 기존 knight를 유지한 경우:
+python neck_refine.py
+python neck_qa.py
+python neck_forehoof_audit.py
+python audit_native_lods.py --godot /path/to/Godot_v4.3
+/path/to/Godot_v4.3 --headless --path . --script native_test.gd
+blender -b -t 4 --python render_mounts.py -- cavalry
+blender -b -t 4 --python render_neck_comparison.py
+python compose_neck.py
+blender -b -t 4 --python check_ground.py
+python saddle_contact.py
+```
+
+V5 exact Git blob `21798accefc5833b1b3c47aac30570b382b3ef68`; V6 `d4238aa9d12657c96a9fcd00953d16b6d66937c3`, SHA256 28ad622a323ed8479a14863b0839e9933f20946c11a0dab7adee6cd864fd8613. Knight `7ca1f79076a603dbabd21afb343c1ec54b06cc19` 유지. 11,723면, 39 관절명, 20 clip, 단일 2048² texture/material. 기존 V5 모든 animation channel/keys(앞다리 교정 16개 포함) 바이트 동일, rest/skin/weights/UV/indices 동일. 기존 head/poll y≥2.18 및 lower body y<1.48 위치/법선 유지. 몸체 neck region 724 정점 및 관련 source_tack neck region 353 정점만 국소 위치/법선 변경. 원화 측정 기반 제한된 비대칭 없는 근육 단면과 mane/rein 표면의 additive body-displacement 적용. 원화나 head/ear를 새로 그리지 않았다.
+
+## 실제 단면 비교
+
+- 원화 정면 mid-neck foreground106px, 동일 torso scale 약288px/m에서 .368m. 실제 목 가운데 neck1/2 수직 단면: front V5 .212→V6 .349m (+65%), sagittal .240→.293m (+22%). lower cut .248→.337m, upper cut .192→.294m. 상부 poll 근접 horizontal y2.15 .276→.282m (+2%); 실제 y1.8 하부 목 .467→.527m(+13%)로 어깨 연결을 과도하게 부풀리지 않았다.
+- 실제 idle/walk/run 24 key sample mid-neck body band 폭 .2156…2164→.3513…3527m. neck-rest Jacobian 양수, normal unit, nonzero area. 원화 측면의 perpendicular 단면과 GLB 실제 단면은 해당 landmark 기반 비교이며 원화 정확히 복제했다고 주장하지 않는다.
+- V5 front-leg carpus additional weight-only 두 후보를 실제 strain 검사한 결과, run 압축은 줄었지만 walk severe compression/stretched samples가 늘어 **둘 다 거절**. V6는 V5 skin bytes 유지. `carpus_trial_rejection.json`에 실제 비교 수치, rejected 모델은 배포하지 않는다.
+- 몸통 내부 rein vertex ray test max 8개 (V5/V6 동일); bridle nearest-surface median gap 15.25…15.67mm (V5/V6 동일). 의도된 접촉과 기존 문제는 남아 있으며 완전 관통 승인 아님. 새로 증가한 점 없음. 안장실측 edge 56×24 max median6.75→4.54mm, max edge17.61→15.91mm, saddle marker .237mm 동일.
+- 실제 source/V5/V6 539 key+midpoint forehoof 재검증: V5 대비 각 forehoof 최저값 및 global minimum 모두 0m 차이, torso occupancy L/R0, 새 hover/침투 0. V5 부드러운 gallop steps 값 유지.
+- Godot4.3 native source-relative unaffected rotations 0, 실제 LOD 9/7 levels, nonfinite warning 0, bad index 0. 정확한 V6 재실행 GLB/receipt byte-exact. Blender4.3 실제 V6 9 frames 및 V5/V6 closeups·posed neck comparison.
+- 상용 원화와 비교하면 목 깊이/갈기 표현의 차이는 남아 있고 V5 carpus 피부 crease 잔존. **상용 visual approval HOLD**. 게임 등록/병합/APK 없음.
+
+### V6 증거
+`output/neck_refine.json`, `neck_qa.json`, `v6_forehoof_reaudit.json`, `carpus_trial_rejection.json`; `cavalry_neck_comparison.jpg` source/V5/V6 front/side, `cavalry_neck_pose_compare.jpg` idle/walk/run, `cavalry_motion_contact.jpg` V6 actual9 views. V5 앞다리 close-up/temporal과 quantitative 보고서는 역사적 V5 proof로 아래 보존. 기존 인간 10종 audit와 해골마는 변경하지 않음.
+
+---
 # 삼막전쟁 말 제작기 V5 — 경기병마 앞다리 국소 교정
 
 **TECHNICAL PASS / VISUAL REVIEW HOLD / knight 모델 byte-exact / 게임·런타임·APK 미연결.** 기존 V4 제작기 및 원화 5종을 보존한다. 기존 V4의 앞다리 움직임을 실제 Sea Ledger 원본과 비교한 결과, 원본 carpus가 walk 시 −40° 과신전, run 시 ±180° 과접힘, elbow −106°로 접혀 앞발이 몸통 안으로 들어가는 현상이 확인됐다. V5는 경기병마 한 종에만 대응한다.
