@@ -1,0 +1,120 @@
+{
+  "schema": "triwar.role_visual_prop_source_receipt.v1",
+  "status": "SOURCE_ONLY_SPECIALIST_MAKER_REQUIRED",
+  "role": "archer",
+  "source": "Original built-in image generation conditioned on matching existing project art; authenticated model/version unavailable.",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "95b61563e3b893bf3a54b00866a0bfef0403f1ad",
+    "card": "e41ce4e76e5811011ca55c563d7d2249f6cc27f2"
+  },
+  "notes": [
+    "Fictional decorative game prop visual sheets, no real-world engineering or dimensions. All exact 1536×1024 RGB. Front/right separated views. Approximate bounds using per-half RGB contrast screen; image visual verification completed, native 3D and attachment fit pending.",
+    "Full silhouettes visible; outer margin 17–25 px so maker should honor explicit bounds. Narrow details and holes need specialist review. Quiver empty, individual decorative arrow separate. No generic blade for ranged/heal roles. No animation/rig or game activation."
+  ],
+  "files": [
+    {
+      "path": "archer-v1/archer_arrow.png",
+      "name": "archer_arrow.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 881843,
+      "sha256": "a90805239d80ccc0bd2795049f0e8776016077a3cc707ea862050205431c9429",
+      "git_blob": "1bcd1b3cf7ff6f651d53f5810322831d941d3eb9",
+      "bounds": [
+        [
+          474,
+          21,
+          583,
+          983
+        ],
+        [
+          985,
+          20,
+          1024,
+          983
+        ]
+      ],
+      "view_heights": [
+        962,
+        963
+      ],
+      "height_spread_pct": 0.104,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 20,
+      "view_gap_px": 402
+    },
+    {
+      "path": "archer-v1/archer_bow.png",
+      "name": "archer_bow.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 918365,
+      "sha256": "52881472ac4dac7ebaa6d225b94cdcf6cbe40fe5739574427b8f78a91de58ea1",
+      "git_blob": "ae735ea676a17476f7d96342504d1810fec76868",
+      "bounds": [
+        [
+          413,
+          19,
+          594,
+          983
+        ],
+        [
+          1034,
+          19,
+          1088,
+          983
+        ]
+      ],
+      "view_heights": [
+        964,
+        964
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 19,
+      "view_gap_px": 440
+    },
+    {
+      "path": "archer-v1/archer_quiver.png",
+      "name": "archer_quiver.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 1179606,
+      "sha256": "e895fbac339c3faf3efedde9c437d464aef4fd077233d183e46349ac2f7ac9d2",
+      "git_blob": "40992e1cf34b6e36d8fb02234310faaff34b2073",
+      "bounds": [
+        [
+          303,
+          18,
+          633,
+          942
+        ],
+        [
+          978,
+          17,
+          1203,
+          942
+        ]
+      ],
+      "view_heights": [
+        924,
+        925
+      ],
+      "height_spread_pct": 0.108,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 17,
+      "view_gap_px": 345
+    }
+  ],
+  "game_activation": false
+}
