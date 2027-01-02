@@ -1,0 +1,100 @@
+{
+  "source_key": "longbow_archer",
+  "official_name": "장궁병",
+  "kind": "body 3-view maker original",
+  "provider": "Built-in ChatGPT ImageGen original creation; exact authenticated model receipt unavailable; no third-party game assets",
+  "prompt": "Use case: stylized-concept. Production orthographic character turnaround reference for Three Act War, original high-quality semi-realistic stylized 3D-cartoon model concept (NOT finished card illustration). ONE adult elven character, same exact anatomy/clothing/materials/face/hair and proportions from three angles; landscape 1536x1024 canvas, exactly THREE large equally spaced isolated full body views in left-to-right sequence: front (facing directly camera), right side profile (nose points right, nearer arm down by side and hands not overlapped on torso), back (facing away). All three on identical horizontal sole baseline, same height and camera orthographic scale, feet flat, no perspective. FRONT and BACK use same relaxed A-pose 35 degrees arms apart and legs shoulder-width, hands visibly separated from torso with clear fingers. Hair not obscuring ear and jaw, realistic adult head about 1/7 character height. Solid uniform neutral LIGHT gray #dedede background (no gradients, no ground plane, no shadows), visible empty gray gutters between silhouettes, no objects anywhere but character. NO held equipment, no weapons, no bow, no shields, no separate prop drawings, no labels, no words, no frames, no floor. Maker-friendly distinct armor boundaries, matched three views, clean edges, no clutter, no translucent effects or particle effects. Elf faction colors deep forest green and silver, accents varied by role, pointed elf ears unmistakable. Full boots and hair visible with at least 45 pixel edge safety radius. Role: Adult female lean elf, light brown skin, platinum-silver swept short ponytail high tied and away from shoulders, alert wide almond green eyes, dark woodland green fitted hoodless short coat over brown leather light armor, silver leaf clasp, asymmetric olive shoulder strap with no quiver attached, slim gray-green trousers and light flexible dark flat boots, simple archery bracers, distinct silhouette no bulky armor.",
+  "raw_png": {
+    "id": "longbow_archer",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1343705,
+    "sha256": "c58b9c0d245b1013198ccd54dc8a12d358cda36b707d160eca56e0751accc954",
+    "git_blob_calculated": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+    "bg": [
+      220,
+      220,
+      220
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              91,
+              11,
+              539,
+              994
+            ],
+            "area": 153969
+          },
+          {
+            "bounds": [
+              651,
+              7,
+              842,
+              993
+            ],
+            "area": 100789
+          },
+          {
+            "bounds": [
+              998,
+              14,
+              1439,
+              994
+            ],
+            "area": 153544
+          }
+        ],
+        "gaps": [
+          112,
+          156
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 7
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              91,
+              11,
+              539,
+              993
+            ],
+            "area": 153127
+          },
+          {
+            "bounds": [
+              651,
+              11,
+              842,
+              993
+            ],
+            "area": 99922
+          },
+          {
+            "bounds": [
+              998,
+              14,
+              1439,
+              994
+            ],
+            "area": 152658
+          }
+        ],
+        "gaps": [
+          112,
+          156
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 3
+      }
+    }
+  },
+  "visual": "Three views front/side pointing right/back, same neutral pose and baseline, no props/labels/frame. Same outfit/head identity visually coherent. Narrow top margin warning; use measured component bounding boxes not fixed 512px crops. Independent source QA only, no actual maker activation."
+}

@@ -1,0 +1,776 @@
+{
+  "schema_version": 1,
+  "scope": "elf production reference source inventory only: 35 official named unit targets (20 regular,10 elite,5 hero) + 3 external leaders; no special cards",
+  "plan": {
+    "path": "godot-games/three-act-war/GAME_DESIGN.md",
+    "git_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "base": "64b1c25b97b94164faefe7ada36f8da7459d5640"
+  },
+  "counts": {
+    "planned": {
+      "regular": 20,
+      "elite": 10,
+      "hero": 5,
+      "leader": 3,
+      "total": 38
+    },
+    "generated_body": 4,
+    "generated_head": 0,
+    "generated_props": 0,
+    "game_activation": 0
+  },
+  "priority_candidate_note": "10 named human-like units are proposed source production order only; no runtime card registrations or final roster approval. Specialist mount/spirit/guardian designs stay on their own maker routes. Never substitute generic blade for no weapon or bow/shield/staff.",
+  "source_inventory_check": {
+    "main": "No elf path in main art/characters or maker-input listing.",
+    "open_leader_PRs": [
+      23678,
+      23681
+    ],
+    "existing_concepts": "Open PRs are human/undead only. Official historical 9-leader image listed in plan; Library metadata found but access limited. Owner explicit 01:36 KST authorizes new original elf leaders; do not claim exact archive matching.",
+    "scope": "Existing exact source assets kept unchanged; distinct role source keys only."
+  },
+  "qa_method": "PIL 13.0.0 and SciPy 1.17.0 / numpy2.3.5 native PNG verify; RGB median top/bottom border, abs RGB sum cut30 &42, binary open 3×3 and close5×5, 8-connectivity largest 3, front/side/rear visual validation. Independent parser approximation, not actual CV2 sheets.py/head normalize or 3D approval. Bounds are pixel XYXY-exclusive; use actual components, not fixed columns. Narrow top margins remain review warning.",
+  "entries": [
+    {
+      "source_key": "forest_swordsman",
+      "official_name": "숲의 검사",
+      "category": "일반",
+      "design_effect": "표식 피해",
+      "body_family": "humanoid",
+      "gear_candidate": "blade",
+      "priority_candidate": 1,
+      "body": {
+        "path": "forest_swordsman/forest_swordsman_body.png",
+        "receipt": "forest_swordsman/body_receipt.json",
+        "git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+        "sha256": "9b1c642e7e1ebef172a1c1924cc5976889f68515b0fdeb9a34c122073d6e8553",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "dual_blade",
+      "official_name": "쌍검병",
+      "category": "일반",
+      "design_effect": "연속 공격",
+      "body_family": "humanoid",
+      "gear_candidate": "pair of short swords",
+      "priority_candidate": 5,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "thorn_spearman",
+      "official_name": "가시창병",
+      "category": "일반",
+      "design_effect": "속박",
+      "body_family": "humanoid",
+      "gear_candidate": "thorn spear",
+      "priority_candidate": 4,
+      "body": {
+        "path": "thorn_spearman/thorn_spearman_body.png",
+        "receipt": "thorn_spearman/body_receipt.json",
+        "git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
+        "sha256": "56192b0e27849a52c3902978576af5b82bdb3475698fa725080045b5954ef4b0",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_shield_guard",
+      "official_name": "숲의 방패병",
+      "category": "일반",
+      "design_effect": "보호막",
+      "body_family": "humanoid",
+      "gear_candidate": "shield plus weapon subject to director",
+      "priority_candidate": 2,
+      "body": {
+        "path": "forest_shield_guard/forest_shield_guard_body.png",
+        "receipt": "forest_shield_guard/body_receipt.json",
+        "git_blob": "1d842ce86ece46a899ed81ab6015aae2fd58a4a1",
+        "sha256": "363e0050f00a1cc34a45ae967cfe078538e4c8ea787a8566ce73a56d6ddb83e2",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "longbow_archer",
+      "official_name": "장궁병",
+      "category": "일반",
+      "design_effect": "표식 사격",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 3,
+      "body": {
+        "path": "longbow_archer/longbow_archer_body.png",
+        "receipt": "longbow_archer/body_receipt.json",
+        "git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+        "sha256": "c58b9c0d245b1013198ccd54dc8a12d358cda36b707d160eca56e0751accc954",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "poison_archer",
+      "official_name": "독화살 궁수",
+      "category": "일반",
+      "design_effect": "독",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 6,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_archer",
+      "official_name": "달빛궁수",
+      "category": "일반",
+      "design_effect": "관통",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 7,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "hawk_archer",
+      "official_name": "매의 궁수",
+      "category": "일반",
+      "design_effect": "대공",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "shadow_tracker",
+      "official_name": "그림자 추적자",
+      "category": "일반",
+      "design_effect": "은신",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": 8,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_scout",
+      "official_name": "숲의 척후병",
+      "category": "일반",
+      "design_effect": "표식",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": 9,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "dagger_assassin",
+      "official_name": "단검 암살자",
+      "category": "일반",
+      "design_effect": "저체력 추적",
+      "body_family": "humanoid",
+      "gear_candidate": "dagger",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "deer_cavalry",
+      "official_name": "사슴기병",
+      "category": "일반",
+      "design_effect": "거리 확보",
+      "body_family": "mounted humanoid; separate deer specialist",
+      "gear_candidate": "tack rider weapon separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "wolf_cavalry",
+      "official_name": "늑대기병",
+      "category": "일반",
+      "design_effect": "기습",
+      "body_family": "mounted humanoid; separate wolf specialist",
+      "gear_candidate": "tack rider weapon separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "druid",
+      "official_name": "드루이드",
+      "category": "일반",
+      "design_effect": "회복",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": 10,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "wind_caster",
+      "official_name": "바람술사",
+      "category": "일반",
+      "design_effect": "투사체 방해",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "thorn_caster",
+      "official_name": "가시술사",
+      "category": "일반",
+      "design_effect": "덩굴",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "spirit_caster",
+      "official_name": "정령술사",
+      "category": "일반",
+      "design_effect": "소환",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_fairy",
+      "official_name": "숲의 요정",
+      "category": "일반",
+      "design_effect": "정화",
+      "body_family": "flying small humanoid concept requires wing specialist",
+      "gear_candidate": "specialist wings and prop if confirmed",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "tree_spirit",
+      "official_name": "나무정령",
+      "category": "일반",
+      "design_effect": "방어",
+      "body_family": "nonhuman tree specialist",
+      "gear_candidate": "design topology separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_priest",
+      "official_name": "달빛사제",
+      "category": "일반",
+      "design_effect": "은신 보호",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "silver_guards",
+      "official_name": "은빛근위대",
+      "category": "정예",
+      "design_effect": "회피 반격",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_snipers",
+      "official_name": "달빛저격대",
+      "category": "정예",
+      "design_effect": "표식 치명타",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "shadow_dancer",
+      "official_name": "그림자 무희",
+      "category": "정예",
+      "design_effect": "연속 공격",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_giant",
+      "official_name": "숲의 거인",
+      "category": "정예",
+      "design_effect": "광역 속박",
+      "body_family": "large humanoid specialist",
+      "gear_candidate": "design topology separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "ancient_guardian",
+      "official_name": "고대수호자",
+      "category": "정예",
+      "design_effect": "보호막",
+      "body_family": "specialist form not specified by plan",
+      "gear_candidate": "await director body-family",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "storm_spirit",
+      "official_name": "폭풍정령",
+      "category": "정예",
+      "design_effect": "번개",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "fire_spirit",
+      "official_name": "화염정령",
+      "category": "정예",
+      "design_effect": "화염",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "frost_spirit",
+      "official_name": "서리정령",
+      "category": "정예",
+      "design_effect": "둔화",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "venom_mist_tracker",
+      "official_name": "독안개 추적자",
+      "category": "정예",
+      "design_effect": "은신·독",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "griffin_rider",
+      "official_name": "그리핀 기수",
+      "category": "정예",
+      "design_effect": "비행 돌격",
+      "body_family": "mounted humanoid; separate flying griffin specialist",
+      "gear_candidate": "tack rider mount separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "silva",
+      "official_name": "달빛궁수 실바",
+      "category": "영웅",
+      "design_effect": "연쇄 사격",
+      "body_family": "humanoid",
+      "gear_candidate": "hero bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "kael",
+      "official_name": "그림자검객 카엘",
+      "category": "영웅",
+      "design_effect": "암살",
+      "body_family": "humanoid",
+      "gear_candidate": "hero blade",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "elon",
+      "official_name": "대드루이드 엘론",
+      "category": "영웅",
+      "design_effect": "수호자 소환",
+      "body_family": "humanoid",
+      "gear_candidate": "hero staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "aria",
+      "official_name": "정령여왕 아리아",
+      "category": "영웅",
+      "design_effect": "속성 정령",
+      "body_family": "humanoid concept distinct from leader queen",
+      "gear_candidate": "hero staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "ruen",
+      "official_name": "세계수 수호자 루엔",
+      "category": "영웅",
+      "design_effect": "회복·속박",
+      "body_family": "specialist form not specified by plan",
+      "gear_candidate": "await director body-family",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "leader_forest_hunter",
+      "official_name": "숲의 사냥꾼",
+      "category": "리더",
+      "design_effect": "표식·정밀 공격 주제(수치 미확정)",
+      "body_family": "humanoid leader",
+      "gear_candidate": "leader bow arrow quiver and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+    },
+    {
+      "source_key": "leader_shadow_lord",
+      "official_name": "그림자 군주",
+      "category": "리더",
+      "design_effect": "은신 주제(수치 미확정)",
+      "body_family": "humanoid leader",
+      "gear_candidate": "leader blade and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+    },
+    {
+      "source_key": "leader_spirit_queen",
+      "official_name": "정령 여왕",
+      "category": "리더",
+      "design_effect": "정령 주제(수치 미확정)",
+      "body_family": "humanoid female leader",
+      "gear_candidate": "leader ceremonial staff and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID."
+    }
+  ]
+}

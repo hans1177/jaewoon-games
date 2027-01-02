@@ -1,0 +1,100 @@
+{
+  "source_key": "forest_swordsman",
+  "official_name": "숲의 검사",
+  "kind": "body 3-view maker original",
+  "provider": "Built-in ChatGPT ImageGen original creation; exact authenticated model receipt unavailable; no third-party game assets",
+  "prompt": "Use case: stylized-concept. Production orthographic character turnaround reference for Three Act War, original high-quality semi-realistic stylized 3D-cartoon model concept (NOT finished card illustration). ONE adult elven character, same exact anatomy/clothing/materials/face/hair and proportions from three angles; landscape 1536x1024 canvas, exactly THREE large equally spaced isolated full body views in left-to-right sequence: front (facing directly camera), right side profile (nose points right, nearer arm down by side and hands not overlapped on torso), back (facing away). All three on identical horizontal sole baseline, same height and camera orthographic scale, feet flat, no perspective. FRONT and BACK use same relaxed A-pose 35 degrees arms apart and legs shoulder-width, hands visibly separated from torso with clear fingers. Hair not obscuring ear and jaw, realistic adult head about 1/7 character height. Solid uniform neutral LIGHT gray #dedede background (no gradients, no ground plane, no shadows), visible empty gray gutters between silhouettes, no objects anywhere but character. NO held equipment, no weapons, no bow, no shields, no separate prop drawings, no labels, no words, no frames, no floor. Maker-friendly distinct armor boundaries, matched three views, clean edges, no clutter, no translucent effects or particle effects. Elf faction colors deep forest green and silver, accents varied by role, pointed elf ears unmistakable. Full boots and hair visible with at least 45 pixel edge safety radius. Role: Adult male athletic slender northern forest elf, fair warm skin, ash-brown short swept hair, distinctive two side strands, clear neutral stern eyes, green fitted tunic, silver leaf pattern leather-reinforced breastplate, asymmetrical but slim shoulder plates matching all views, dark olive trousers, silver vambraces and tall dark leather boots. Sword-themed silhouette through waist scabbard strap only (no physical scabbard/sword), no cape.",
+  "raw_png": {
+    "id": "forest_swordsman",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1708103,
+    "sha256": "9b1c642e7e1ebef172a1c1924cc5976889f68515b0fdeb9a34c122073d6e8553",
+    "git_blob_calculated": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+    "bg": [
+      218,
+      218,
+      218
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              53,
+              13,
+              538,
+              969
+            ],
+            "area": 163740
+          },
+          {
+            "bounds": [
+              684,
+              15,
+              833,
+              969
+            ],
+            "area": 95434
+          },
+          {
+            "bounds": [
+              997,
+              13,
+              1482,
+              969
+            ],
+            "area": 164683
+          }
+        ],
+        "gaps": [
+          146,
+          164
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 2
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              53,
+              13,
+              538,
+              969
+            ],
+            "area": 162779
+          },
+          {
+            "bounds": [
+              684,
+              15,
+              833,
+              968
+            ],
+            "area": 94899
+          },
+          {
+            "bounds": [
+              998,
+              13,
+              1482,
+              969
+            ],
+            "area": 164105
+          }
+        ],
+        "gaps": [
+          146,
+          165
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 2
+      }
+    }
+  },
+  "visual": "Three views front/side pointing right/back, same neutral pose and baseline, no props/labels/frame. Same outfit/head identity visually coherent. Narrow top margin warning; use measured component bounding boxes not fixed 512px crops. Independent source QA only, no actual maker activation."
+}
