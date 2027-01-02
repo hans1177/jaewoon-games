@@ -1,0 +1,186 @@
+{
+  "hz": 60,
+  "scope": "emitted GLB weighted world-space surface vertices; nearest vertex proxy not signed collision; foot floor is lower sole proxy, death body separate",
+  "clips": {
+    "idle": {
+      "source_keys_exact": true,
+      "samples": 313,
+      "mm": {
+        "body_floor": {
+          "min": 3.9855606142062814,
+          "max": 4.0000001224892925
+        },
+        "feet_floor": {
+          "min": 3.9855606142062814,
+          "max": 4.0000001224892925
+        },
+        "coat_floor": {
+          "min": 402.57829745102333,
+          "max": 414.01302753685974
+        },
+        "prop_floor": {
+          "min": 857.0250218888036,
+          "max": 864.9919158939749
+        },
+        "grip_nearest": {
+          "min": 26.47276655905353,
+          "max": 26.472766559054595
+        },
+        "coat_root_max_nearest": {
+          "min": 26.88483476075584,
+          "max": 43.19959748931043
+        }
+      }
+    },
+    "walk": {
+      "source_keys_exact": true,
+      "samples": 76,
+      "mm": {
+        "body_floor": {
+          "min": 2.283350284707046,
+          "max": 4.3766360774543935
+        },
+        "feet_floor": {
+          "min": 2.283350284707046,
+          "max": 4.3766360774543935
+        },
+        "coat_floor": {
+          "min": 406.2570268467272,
+          "max": 423.86400254078774
+        },
+        "prop_floor": {
+          "min": 813.216788908786,
+          "max": 849.6877427349287
+        },
+        "grip_nearest": {
+          "min": 26.472766559053742,
+          "max": 26.472766559054545
+        },
+        "coat_root_max_nearest": {
+          "min": 25.42947034384216,
+          "max": 33.50275560395232
+        }
+      }
+    },
+    "run": {
+      "source_keys_exact": true,
+      "samples": 45,
+      "mm": {
+        "body_floor": {
+          "min": 0.7056223307396747,
+          "max": 5.907873881438
+        },
+        "feet_floor": {
+          "min": 0.7056223307396747,
+          "max": 5.907873881438
+        },
+        "coat_floor": {
+          "min": 382.6691798380162,
+          "max": 440.29933876116775
+        },
+        "prop_floor": {
+          "min": 804.909686334047,
+          "max": 847.4264464914843
+        },
+        "grip_nearest": {
+          "min": 26.47276655905365,
+          "max": 26.472766559054577
+        },
+        "coat_root_max_nearest": {
+          "min": 40.111634797036125,
+          "max": 46.29026887860632
+        }
+      }
+    },
+    "attack": {
+      "source_keys_exact": true,
+      "samples": 76,
+      "mm": {
+        "body_floor": {
+          "min": 3.9938221720070928,
+          "max": 4.000864150743421
+        },
+        "feet_floor": {
+          "min": 3.9938221720070928,
+          "max": 4.000864150743421
+        },
+        "coat_floor": {
+          "min": 400.1911128320669,
+          "max": 405.98132759405325
+        },
+        "prop_floor": {
+          "min": 818.3349343199013,
+          "max": 967.7304351254596
+        },
+        "grip_nearest": {
+          "min": 26.47276655905374,
+          "max": 26.472766559054612
+        },
+        "coat_root_max_nearest": {
+          "min": 21.341803755888932,
+          "max": 25.45130442290768
+        }
+      }
+    },
+    "hit": {
+      "source_keys_exact": true,
+      "samples": 44,
+      "mm": {
+        "body_floor": {
+          "min": 1.6435893270770399,
+          "max": 6.6568140436749355
+        },
+        "feet_floor": {
+          "min": 1.6435893270770399,
+          "max": 6.6568140436749355
+        },
+        "coat_floor": {
+          "min": 349.45009445413945,
+          "max": 432.65072597036135
+        },
+        "prop_floor": {
+          "min": 639.3855674046666,
+          "max": 697.6839933528656
+        },
+        "grip_nearest": {
+          "min": 26.472766559053987,
+          "max": 26.472766559054282
+        },
+        "coat_root_max_nearest": {
+          "min": 22.233392685569473,
+          "max": 55.44404106550633
+        }
+      }
+    },
+    "death": {
+      "source_keys_exact": true,
+      "samples": 116,
+      "mm": {
+        "body_floor": {
+          "min": -24.878486206615854,
+          "max": 23.91182278249888
+        },
+        "feet_floor": {
+          "min": -0.5348776809821904,
+          "max": 373.6727734784436
+        },
+        "coat_floor": {
+          "min": 2.9631661210660876,
+          "max": 435.82335555199387
+        },
+        "prop_floor": {
+          "min": 122.01205639309055,
+          "max": 794.4389208287188
+        },
+        "grip_nearest": {
+          "min": 26.472766559053596,
+          "max": 26.472766559054392
+        },
+        "coat_root_max_nearest": {
+          "min": 21.31458705924095,
+          "max": 54.669768760551584
+        }
+      }
+    }
+  }
+}

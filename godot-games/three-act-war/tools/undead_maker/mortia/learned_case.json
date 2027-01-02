@@ -1,0 +1,54 @@
+{
+  "case": "mortia_body_v2",
+  "status": "structural_native_pass_visual_hold",
+  "source": "approved #23707; original female source rig",
+  "reused": [
+    "source semantic masks",
+    "inward nearest fill",
+    "closed split coat 13mm",
+    "original female hands",
+    "source exact animation curves",
+    "region-specific floor"
+  ],
+  "failure_before": [
+    "flat bright texture",
+    "camera cropping scepter"
+  ],
+  "bounded_correction": [
+    "neutral sheet gray exclusion inside region masks",
+    "source tabard projection",
+    "frame bounds corrected"
+  ],
+  "outcome": {
+    "triangles": 14639,
+    "materials": 1,
+    "atlas": 2048,
+    "joints": 69,
+    "sourceClipsExact": 6,
+    "nativeGodot": "4.3 PASS",
+    "checker": "PASS",
+    "samples60Hz": 670,
+    "walkFloorMm": [
+      2.28,
+      4.38
+    ],
+    "runFloorMm": [
+      0.71,
+      5.91
+    ],
+    "deathBodyFloorMm": [
+      -24.88,
+      23.91
+    ],
+    "gripNearestMm": 26.47,
+    "coatRootNearestMaxMm": 55.44
+  },
+  "remaining": [
+    "source visual fidelity/cloth flatness",
+    "grip partial contact proxy",
+    "death floor penetration",
+    "coat root attachment",
+    "director face/hair/coronet and death-effect spell"
+  ],
+  "not_game_activated": true
+}
