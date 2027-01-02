@@ -2206,7 +2206,7 @@ func _smoke() -> void:
 		if battle_subtitle.visible:
 			valid=valid and not battle_subtitle.text.is_empty() and subtitle_until>battle.tick*Battle.STEP and battle_subtitle.modulate.a>=0 and battle_subtitle.modulate.a<=1
 		camera_checks+=1
-		if camera_focus:focus_min=minf(focus_min,arena.camera.size)
+		if camera_focus:focus_min=minf(focus_min,arena.view_size)
 		if i==120 or i==180:_toggle_camera()
 	valid=valid and camera_checks==360 and focus_min<12.0 and subtitle_stages.size()==3
 	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/3 PASS=",valid)

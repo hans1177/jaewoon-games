@@ -6,6 +6,7 @@
 | `sword.glb` | `art/review/character-maker-20270102/lite/a_sword_cast.glb` | 마감 84점(기준 70), 구조 검수 통과 |
 | `bones.glb` | `tools/undead_maker/structural_review/bones_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 | `bone_archer.glb` | `tools/undead_maker/structural_review/bone_archer_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
+| `bone_shield.glb` | `tools/undead_maker/bone_shield/output/bone_shield.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 
-- 만드는 법: `tools/character_maker/game_models.py`. 해골검병·해골궁수의 `hit` `death` 는 같은 뼈대인 검병·궁수에서 옮겼다
+- 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
 - 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
