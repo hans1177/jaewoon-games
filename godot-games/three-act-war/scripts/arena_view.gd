@@ -23,7 +23,8 @@ const UNIT_HEIGHT := 2.4 # every approved 3D model is fitted inside this height.
 const MODEL_HEIGHT := 2.15
 const RIDER_TORSO := 0.355 # head-to-pelvis length relative to MODEL_HEIGHT on the shared skeleton
 const STEP := 0.25 # matches battle.gd fixed step
-const LOOPS := ["idle","walk","run"]
+const LOOPS := ["idle","walk","run","ready"]
+const READY_RANGE := 6.5 # 적이 이만큼 가까우면 몸을 낮춰 전투 준비 자세를 잡는다
 const BODY_GAP := 1.0
 const SPREAD_MAX := 1.1 # visual offset only
 var pace := 1.0 # battle speed; 0 while paused
@@ -31,7 +32,9 @@ var model_scenes: Dictionary = {} # card id -> PackedScene, or null when no appr
 var model_scales: Dictionary = {}
 var actors: Dictionary = {} # unit id -> actor state
 const Fx = preload("res://scripts/battle_fx.gd")
-const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.34,"death2":0.36,"death3":0.34,"death4":0.32,"knockdown":0.20,"getup":0.22,"parry":0.12,"counter":0.16,"clash":0.18,"stagger":0.14,"roll":0.14,"slip":0.14}
+const Skills = preload("res://scripts/skill_stage.gd")
+var skills: RefCounted
+const BLEND := {"idle":0.42,"ready":0.45,"victory":0.40,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.34,"death2":0.36,"death3":0.34,"death4":0.32,"knockdown":0.20,"getup":0.22,"parry":0.12,"counter":0.16,"clash":0.18,"stagger":0.14,"roll":0.14,"slip":0.14}
 const SWINGS := ["attack","attack2","attack3"]
 # 쓰러지는 모습: 무엇에 맞았는지에 따라 고른다. 모델에 그 동작이 없으면 death 를 쓴다
 const DEATHS := {"charge":["death","death4"],"fire":["death","death4"],"ranged":["death2","death3"],"melee":["death4","death2","death","death3"]}
@@ -99,6 +102,7 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 func _ready()->void:
 	fx=Fx.new()
 	add_child(fx)
+	skills=Skills.new(fx)
 	floor_texture=load(ROOT+"floor.webp") as Texture2D
 	medallion_texture=load(ROOT+"crest.webp") as Texture2D
 	court=Court.new() # 승인된 배경 원화를 입체로 비춘 투기장
@@ -182,7 +186,7 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 	var meshes:=node.find_children("*","MeshInstance3D",true,false)
 	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
 	node.rotation.y=facing
-	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"cause":"melee","blow":Vector3.ZERO,"air":0.0,"lift":0.0,"gone":0.0,"next":"","hero":0,"back":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"cause":"melee","blow":Vector3.ZERO,"air":0.0,"lift":0.0,"gone":0.0,"next":"","alert":-1.0,"tempo":randf_range(0.82,1.16),"cheer":-1.0,"hero":0,"back":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
 	if actor.rise>0.0: # 되살아난 병사는 땅에서 일어난다
 		fx.ring(node.position,Color(0.3,1.0,0.86,0.9),2.6,1.1);fx.beam(node.position,Color(0.3,1.0,0.86,0.45),1.3,1.2);fx.dust(node.position,1.4)
 	elif int(u.side)==1:fx.mist(node.position,Color(0.30,0.62,0.55,0.38),2.4,2.2) # 언데드는 안개 속에서 나온다
@@ -202,9 +206,7 @@ func _hero_enter(a:Dictionary)->void:
 	m.albedo_texture=fx.art("sigil_human" if a.side==0 else "sigil_undead",fx._halo());m.albedo_color=Color(1,1,1,0.30)
 	q.size=Vector2(2.3,2.3);q.material=m;aura.mesh=q;aura.position.y=0.04;aura.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	(a.node as Node3D).add_child(aura)
-	if a.card=="leon":fx.rise_art("leon_crest",a.at+Vector3(0,4.0,0),2.3,1.7)
-	elif a.card=="morden":fx.rise_art("morden_crown",a.at+Vector3(0,3.1,0),2.2,1.7)
-	fx.beam(a.at,Color(TINTS[a.side],0.45),2.4,1.5)
+	_skill("enter+"+str(a.card),{"mid":a.at,"hero":a.at,"who":a,"side":int(a.side)})
 
 func _hero(side:int,card:String)->Dictionary:
 	for a:Dictionary in actors.values():
@@ -352,7 +354,7 @@ func _clear_actors()->void:
 	for a:Dictionary in actors.values():
 		if not a.is_empty():a.node.queue_free()
 	for a in fallen:a.node.queue_free()
-	actors.clear();fallen.clear();clashes.clear();slow=0.0;tempo=1.0
+	actors.clear();fallen.clear();clashes.clear();skills.clear();slow=0.0;tempo=1.0
 	fx.clear();shake=0.0
 	court.set_act(0,true)
 	seen_events=0;beat=0.0;lines=[-12.0,12.0];rally=[0.0,0.0]
@@ -482,7 +484,7 @@ func _land(a:Dictionary,target:int,dir:Vector3)->void:
 	if a.card=="ghoul":fx.flash_art("claw",spot,1.7,0.34,a.side==1)
 	elif heavy or a.state=="counter":fx.flash_art("slash_human" if a.side==0 else "slash_undead",spot,2.3,0.30,a.side==1,0.7)
 	if a.hero==2:
-		a.hero=3;fx.sigil(Vector3(at.x,0,at.z),0,6.0,1.3);fx.burst(Vector3(at.x,0,at.z),Color("#ffd27a"),12)
+		a.hero=3;_skill("strike+leon",{"mid":at,"hero":Vector3(at.x,0,at.z),"who":a,"side":int(a.side)})
 	if heavy:
 		shake=maxf(shake,1.0);fx.dust(Vector3(at.x,0,at.z),1.6)
 	if heavy and a.combo<=int(a.id)%3+1: # 첫 돌격은 대열을 뚫는다
@@ -654,13 +656,12 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 			a.facing=atan2(-gap.x,-gap.z) if back else atan2(gap.x,gap.z) # 물러설 때는 적을 본 채 뒷걸음
 			want=clampf(far_*1.9,0.75,1.5 if back else (7.0 if a.role=="charge" else 4.4))
 			if far_<2.4 and a.state!="run" and a.role!="charge":want=minf(want,float(weapon_info[a.card].gait.walk)*1.3) # 몇 걸음 거리는 걸어서 간다
-		elif a.strike<0.0 and a.state=="idle":
+		elif a.strike<0.0 and a.state in ["idle","ready"]:
 			a.facing=(PI*0.5 if a.side==0 else -PI*0.5+sin(float(a.id)*2.3)*0.35)
 		a.speed=move_toward(a.speed,want,(9.0 if want>float(a.speed) else 14.0)*d)
 		if moving:a.at+=gap.normalized()*minf(float(a.speed)*d,far_)
 		if a.hero==1 and a.card=="leon" and a.state=="run": # 첫 돌진에 금빛 사자가 함께 달린다
-			a.hero=2;fx.follow_art("leon_lion",a,Vector3(1.0 if a.side==0 else -1.0,1.5,0.7),4.6,1.5,a.side==1,0.75)
-			fx.follow_art("leon_trail",a,Vector3(-3.0 if a.side==0 else 3.0,0.5,0.2),5.0,1.5,a.side==1,0.8)
+			a.hero=2;_skill("charge+leon",{"mid":a.at,"hero":a.at,"who":a,"side":int(a.side)})
 		if a.rise>0.0:a.rise=maxf(0.0,a.rise-d/1.1)
 	var reach:=0.0
 	if a.strike>=0.0: # 뒤로 당겼다가(준비) 파고들며 베고, 천천히 제자리로
@@ -701,14 +702,38 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 	if a.state=="knockdown" and a.busy<=0.0: # 넘어진 뒤에는 반드시 일어난다
 		fx.dust(a.at,1.2);_play(a,"getup",0.0,1.15);return
 	if a.state in FLOORED and a.busy>0.0:return
+	if a.cheer>=0.0 and a.busy<=0.0 and not moving:
+		a.cheer-=d
+		if a.cheer<0.0:
+			_play(a,"victory",0.0,float(a.tempo));a.cheer=randf_range(0.3,1.2);return
 	if a.busy<=0.0 or (moving and a.busy<0.2 and a.state in ["hit","block"]):
 		if not moving and a.role=="spear" and (a.anim as AnimationPlayer).has_animation("block") and _charger_near(a):
 			_play(a,"block",0.0,0.7);return
 		var gait:Dictionary=weapon_info[a.card].gait
 		var quick:bool=float(a.speed)>(float(gait.walk)*1.25 if a.state=="run" else float(gait.walk)*1.55) and not a.back
-		_play(a,("run" if quick else "walk") if moving else "idle")
+		_play(a,("run" if quick else "walk") if moving else _stance(a,d))
 		if moving:a.rate=clampf(float(a.speed)/maxf(0.3,float(gait["run" if quick else "walk"])),0.55,1.9)*(-1.0 if a.back else 1.0) # 걸음 빠르기를 실제 발 움직임에 맞춘다
-		else:a.rate=1.0
+		else:a.rate=float(a.tempo) # 숨 쉬는 박자가 사람마다 다르다
+
+# 서 있는 모습: 적이 멀면 편하게, 가까우면 준비 자세. 신호가 번지듯 앞줄부터 차례로 몸을 낮춘다
+func _stance(a:Dictionary,d:float)->String:
+	if not (a.anim as AnimationPlayer).has_animation("ready"):return "idle"
+	var near:=INF
+	for foe:Dictionary in actors.values():
+		if not foe.is_empty() and foe.side!=a.side:near=minf(near,a.at.distance_to(foe.at))
+	near-=3.0 if a.ranged else (1.8 if a.role=="spear" else 0.0) # 뒷줄도 앞줄과 함께 자세를 잡는다
+	if near>READY_RANGE+(1.5 if a.state=="ready" else 0.0):
+		a.alert=-1.0;return "idle"
+	if a.alert<0.0:a.alert=0.06*absf(a.at.x-float(lines[a.side]))*2.0+fposmod(float(a.id)*0.137,0.35)
+	if a.alert>0.0:
+		a.alert=maxf(0.0,a.alert-maxf(d,0.016))
+		return "ready" if a.state=="ready" else "idle"
+	return "ready"
+
+# 전투가 끝나면 이긴 쪽이 차례로 무기를 들어 올린다
+func celebrate(side:int)->void:
+	for a:Dictionary in actors.values():
+		if not a.is_empty() and int(a.side)==side and (a.anim as AnimationPlayer).has_animation("victory"):a.cheer=randf_range(0.1,0.9)
 
 func _charger_near(a:Dictionary)->bool:
 	for foe:Dictionary in actors.values():
@@ -735,20 +760,12 @@ func _spots(side:int,units:Array,limit:int)->Array[Vector3]:
 	return out
 
 func _cast(card:String,side:int,units:Array)->void:
-	var gold:=Color(1.0,0.82,0.45,0.9)
 	var own:=_spots(side,units,14)
 	var foes:=_spots(1-side,units,14)
 	var mid:=Vector3.ZERO
 	for p in own:mid+=p/maxf(1.0,own.size())
 	match card:
-		"order": # 총공격: 금빛 물결이 퍼지고 모두 앞으로 몰아친다
-			fx.sigil(mid,0,8.5,1.8);fx.ring(mid,Color(gold,0.45),13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
-			for p in own:fx.ring(p,gold,1.9,1.5)
-		"bless": # 신성축복: 병사마다 빛이 내려온다
-			fx.sigil(mid,0,8.5,2.0)
-			for p in own:fx.beam(p,Color(1.0,0.90,0.62,0.45),1.25,1.5);fx.flash_art("dome",p+Vector3(0,1.0,0),2.5,1.7,false,0.5)
-		"cleanse":
-			for p in own:fx.beam(p,Color(0.75,1.0,0.95,0.5),0.9,1.0)
+		"order":rally[side]=1.6 # 총공격: 모두 앞으로 몰아친다
 		"fire": # 화염구: 하늘에서 떨어져 터진다
 			if not foes.is_empty():
 				var to:Vector3=foes[0]
@@ -761,13 +778,18 @@ func _cast(card:String,side:int,units:Array)->void:
 		"mist": # 부패의 안개: 적의 발밑에 깔린다
 			for p in foes:
 				for k in range(2):fx.mist(p+Vector3(randf_range(-0.8,0.8),0,randf_range(-0.8,0.8)),Color(0.45,0.85,0.45,0.42),3.0,4.5)
-		"revive":
-			var king:=_hero(side,"morden")
-			if not king.is_empty(): # 모르덴이 지팡이로 땅을 짚으면 땅이 갈라지고 영혼의 손이 솟는다
-				slow=maxf(slow,0.7);shake=maxf(shake,0.9);king.strike=-1.0;king.busy=0.0;_play(king,"attack",0.0,0.9)
-				fx.decal("morden_crack",king.at,13.0,2.6);fx.rise_art("morden_crown",king.at+Vector3(0,3.0,0),2.0,1.8)
-				for k in range(mini(own.size(),6)):fx.rise_art("morden_hand",own[k]+Vector3(randf_range(-0.5,0.5),0.7,randf_range(-0.5,0.5)),1.7,1.5,0.15+k*0.09)
-			fx.sigil(mid,1,9.0,2.4);fx.ring(mid,Color(0.3,1.0,0.86,0.4),9.0,1.3)
+	var place:={"mid":mid,"own":own,"foes":foes,"side":side}
+	for name_:String in HEROES: # 함께 쓰면 더 커지는 기술: 표에 "카드+영웅" 이 있으면 같이 보여 준다
+		var h:=_hero(side,name_)
+		if not h.is_empty() and skills.has(card+"+"+name_):_skill(card+"+"+name_,place.merged({"hero":h.at,"who":h}),h)
+	_skill(card,place)
+
+func _skill(key:String,place:Dictionary,who:={})->void:
+	var page:Dictionary=skills.play(key,place)
+	if page.is_empty():return
+	slow=maxf(slow,float(page.get("느림",0.0)));shake=maxf(shake,float(page.get("흔들림",0.0)))
+	if not who.is_empty() and page.has("몸짓") and (who.anim as AnimationPlayer).has_animation(str(page["몸짓"])):
+		who.strike=-1.0;who.busy=0.0;_play(who,str(page["몸짓"]),0.0,0.9)
 
 func set_act(act:int)->void:
 	court.set_act(act)
@@ -786,7 +808,7 @@ func _process(delta:float)->void:
 	_animate_actors(delta)
 	beat+=delta*pace
 	for i in range(2):rally[i]=maxf(0.0,rally[i]-delta*pace)
-	fx.tick(delta*pace)
+	skills.tick(delta*pace);fx.tick(delta*pace)
 	court.tick(delta,view_size)
 	var sky:Array=SKIES[court.act]
 	var k:=1.0-exp(-delta*1.4)

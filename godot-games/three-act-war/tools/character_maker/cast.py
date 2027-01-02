@@ -44,6 +44,11 @@ def plug(q):   # 배경과 색이 비슷한 강철이 구멍으로 뚫린 곳 �
         if st[i,4]<m.sum()*.03: m[l==i]=True
     return (*q[:4],m)
 FG=[plug(q) for q in FG];y0,y1=FG[0][1],FG[0][3]
+SCL=RC['art'].get('side_clear');DXA=0;IM0=im.copy()
+if SCL and os.path.exists(SCL):   # 팔 없는 옆 그림: 몸통·치마는 이 그림으로, 팔은 원래 옆 그림으로 칠한다(원래 옆 그림은 오른쪽에 덧붙여 둔다)
+    cl_=cv2.cvtColor(cv2.imread(SCL),cv2.COLOR_BGR2RGB);assert cl_.shape==im.shape,'팔 없는 옆 그림 크기가 다름';f2=plug(sheets.split(cl_)[0][1]);xa_,xb_=max(FG[0][2]+2,FG[1][0]-30),min(FG[2][0]-2,FG[1][2]+30);crop_=im[:,xa_:xb_].copy();im=im.copy();im[:,xa_:xb_]=cl_[:,xa_:xb_];ms_=f2[4].copy();ms_[:,:xa_]=False;ms_[:,xb_:]=False
+    arm_=FG[1][4][:,xa_:xb_].copy();FG[1]=(*FG[1][:4],ms_);DXA=WW-xa_;im=np.hstack([im,crop_]);IM0=np.hstack([IM0,crop_]);WW=im.shape[1];FG=[(*q[:4],np.hstack([q[4],np.zeros((H,WW-q[4].shape[1]),bool)])) for q in FG];ARMK=np.hstack([np.zeros((H,WW-arm_.shape[1]),bool),arm_]);print('팔 없는 옆 그림 사용')
+else: SCL=None;ARMK=np.zeros((H,WW),bool)
 def cen(m,y0,y1): r=m[int(y0+.36*(y1-y0)):int(y0+.44*(y1-y0))];x=np.where(r.sum(0)>r.shape[0]*.5)[0];return x
 def torso(m): x=cen(m,y0,y1);mid=(m.any(0).nonzero()[0][[0,-1]]).mean();g=np.split(x,np.where(np.diff(x)>2)[0]+1);g=min(g,key=lambda q:abs((q[0]+q[-1])/2-mid));return (g[0]+g[-1])/2
 cf,cb=torso(FG[0][4]),torso(FG[2][4])
@@ -157,14 +162,16 @@ for i in PIECE: HARD[i]=True
 for _,_,a_ in GROUP: HARD[a_]=True
 HARD|=(M=='cuirass')&(V[:,1]>J['neck_01'][1]-.075)
 LA0=cv2.cvtColor(cv2.GaussianBlur(im,(0,0),.8),cv2.COLOR_RGB2LAB).astype(float)
-_s=np.hypot(LA0[...,1]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,1]),LA0[...,2]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,2]))<20;_s&=FG[1][4];_s[:int(y0+.30*(y1-y0))]=False;_s[int(y0+.68*(y1-y0)):]=False;_s=cv2.morphologyEx(_s.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));n__,l__,st__,_=cv2.connectedComponentsWithStats(_s);HAND=np.zeros((H,WW),np.uint8)
+LAS=LA0 if not SCL else cv2.cvtColor(cv2.GaussianBlur(IM0,(0,0),.8),cv2.COLOR_RGB2LAB).astype(float)
+_s=np.hypot(LAS[...,1]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,1]),LAS[...,2]-float(cv2.cvtColor(np.uint8([[PAL['skin']]]),cv2.COLOR_RGB2LAB)[0,0,2]))<20;_s[:,:FG[1][0]]=False;_s[:,FG[1][2]:]=False;_s&=(FG[1][4]|bool(SCL));_s[:int(y0+.30*(y1-y0))]=False;_s[int(y0+.68*(y1-y0)):]=False;_s=cv2.morphologyEx(_s.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5)));n__,l__,st__,_=cv2.connectedComponentsWithStats(_s);HAND=np.zeros((H,WW),np.uint8)
 for i in range(1,n__):
     if st__[i,4]>.002*(y1-y0)**2: HAND|=(l__==i).astype(np.uint8)
 HAND0=HAND.copy()
+if SCL: HAND[:]=0
 if HAND.any():
     hy,hx_=np.where(HAND>0);hc9=np.array([hx_.mean(),hy.min()+.25*np.ptp(hy)]);sj=J['upperarm_r'];sp9=np.array([CS+sj[2]*FR*SC,y1-(sj[1]-YB)*SC]);cv2.line(HAND,tuple(int(x) for x in sp9+[0,.05*(y1-y0)]),tuple(int(x) for x in hc9),1,int(.050*(y1-y0)))
 HAND=cv2.dilate(HAND,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
-RB9=H
+RB9=0 if SCL else H
 if HAND.any():   # 옆 원화: 늘어뜨린 손을 지우고 양옆 천 무늬를 이어 그린다(치마 단·주름이 끊기지 않게)
     rb9=int(y1-(J['pelvis'][1]+.10-YB)*SC);hm9=cv2.dilate((HAND>0).astype(np.uint8),np.ones((3,3)))>0;ht9=np.where(HAND0.any(1))[0];ht9=int(ht9[0]+.25*np.ptp(ht9));sk9_=cv2.dilate(HAND0,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(17,17)))>0;hm9[ht9:]=sk9_[ht9:];pv9=None;RB9=rb9;art=im.astype(float);a0_=art.copy();fill9=np.zeros((H,WW),bool)
     GO9=(a0_[...,0]>135)&(a0_[...,0]-a0_[...,2]>55)&(a0_[...,1]>85)   # 가로 금단(치맛단)은 이어 그리고, 세로 금단은 번지지 않게 뺀다
@@ -457,6 +464,7 @@ if not LITE:
 UP=2 if not LITE else 1;big=[]
 art=im.copy().astype(np.uint8);allm=np.zeros((H,WW),bool)
 for q_ in FG: allm|=q_[4]
+allm=allm|ARMK
 er=cv2.erode(allm.astype(np.uint8),np.ones((3,3)))>0;ii=edt(~er,return_distances=False,return_indices=True);art=art[ii[0],ii[1]]
 NP8='sl/taw/%s/neck.npz'%RC['id']
 if os.path.exists(NP8) and not C_.get('chest_loft') and any(k_=='collar' for k_,_,_ in GROUP):   # 목둘레에 그려진 금테는 지우고 바로 아래 강철을 이어 그린다(입체 금테와 두 겹으로 보이지 않게)
@@ -1181,6 +1189,7 @@ def armloft():   # 팔 새로 세우기: 팔이 몸에서 떨어지는 줄부터
         side=np.clip((np.abs(np.sin(th))[None]*((np.sin(th)*g)>0)[None]-.62)/.16,0,1);TT=1-side*(np.maximum(ks,1.) if C_.get('arm_side') else ks)[:,None]
         if C_.get('arm_side') and HAND.any() | HAND0.any():   # 옆 그림에서 손을 지운 자리에는 옷감이 그려져 있다: 그 줄은 앞 그림을 쓴다
             hz_=cv2.dilate((HAND0>0).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(49,49)))>0;hz_[:int(y0+.42*HT)]=False;hb_=hz_[rs_.round().astype(int).clip(0,H-1),us_.round().astype(int).clip(0,WW-1)]&(side>0);rb_=gaussian_filter1d(hb_.any(1).astype(float),1.5,mode='nearest')[:,None];TT=np.maximum(TT,np.clip(rb_*1.6,0,1))
+        us_=us_+DXA
            # 팔 바깥 옆면은 옆 그림으로(앞 그림이 늘어져 줄무늬가 지지 않게)
         gs=lambda x:smp(GL[...,None],x.ravel(),ry.ravel()).reshape(NA,NB);P=P+N_*(.0030*gaussian_filter1d(np.where(fr,gs(uf),gs(ub)),.8,axis=1,mode='wrap'))[...,None];N_=nrm(P)
         cap=lambda k,f_,d_:np.stack([xc[k]+(P[k,:,0]-xc[k])*f_,P[k,:,1]+d_,zc[k]+(P[k,:,2]-zc[k])*f_],-1)[None];A_=lambda x:np.concatenate([x[:1],x,x[-1:]]);P=np.concatenate([cap(0,.85,.010),P,cap(-1,.72,.006)]);N_=A_(N_);ry,uf,ub,fr,us_,TT,rs_=map(A_,(ry,uf,ub,fr,us_,TT,rs_));na=NA+2;ao=np.ones((na,NB));ao[-1]=.35

@@ -123,10 +123,10 @@ func flash_art(name_:String,at:Vector3,size:float,life:float,flip:=false,alpha:=
 	s.flip_h=flip
 	items.append({"kind":"card","node":s,"at":at,"age":0.0,"life":life,"size":size,"alpha":alpha})
 
-func rise_art(name_:String,at:Vector3,size:float,life:float,wait:=0.0)->void: # 땅에서 솟았다가 사라지는 그림(영혼의 손·왕관 불꽃)
+func rise_art(name_:String,at:Vector3,size:float,life:float,wait:=0.0,alpha:=0.9)->void: # 땅에서 솟았다가 사라지는 그림(영혼의 손·왕관 불꽃)
 	var tex:=art(name_,null)
 	if tex==null or items.size()>=MAX_ITEMS:return
-	items.append({"kind":"rise","node":_sprite(tex,Color(1,1,1,0.0),true),"at":at,"age":-wait,"life":life,"size":size})
+	items.append({"kind":"rise","node":_sprite(tex,Color(1,1,1,0.0),true),"at":at,"age":-wait,"life":life,"size":size,"alpha":alpha})
 
 func decal(name_:String,at:Vector3,size:float,life:float,color:=Color(1,1,1,0.95))->void: # 바닥에 번지는 그림(갈라진 땅)
 	var tex:=art(name_,null)
@@ -274,7 +274,7 @@ func tick(d:float)->void:
 			"rise":
 				node.visible=e.age>0.0
 				node.position=e.at+Vector3(0,lerpf(-0.45,0.35,smoothstep(0.0,0.5,t))*float(e.size)*0.5,0);node.scale=Vector3.ONE*float(e.size)
-				_fade(node,0.9*smoothstep(0.0,0.25,t)*(1.0-smoothstep(0.6,1.0,t)))
+				_fade(node,float(e.alpha)*smoothstep(0.0,0.25,t)*(1.0-smoothstep(0.6,1.0,t)))
 			"decal":
 				node.scale=Vector3.ONE*lerpf(0.25,1.0,smoothstep(0.0,0.4,t))
 				(e.mat as StandardMaterial3D).albedo_color.a=float(e.alpha)*(1.0-smoothstep(0.55,1.0,t))

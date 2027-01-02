@@ -1830,12 +1830,18 @@ func _update_battle() -> void:
 	log_text.text = "  ·  ".join(recent.slice(-2))
 	log_text.tooltip_text = "\n".join(recent)
 	if battle.finished and running:
+		var won:String=battle.result().winner
+		if won!="무승부":arena.celebrate(0 if won=="인간" else 1)
 		sfx_preview.stop_fx()
 		running = false
 		pause_button.disabled = true
 		result_label.text = tr("%s 승리") % tr(battle.result().winner) if battle.result().winner != "무승부" else tr("무승부")
 		_refresh_deck()
-		_show_results()
+		if "--smoke" in OS.get_cmdline_user_args():_show_results()
+		else: # 이긴 쪽이 환호하는 모습을 잠깐 보여 준 뒤 결과 화면을 연다
+			var done:=battle
+			get_tree().create_timer(2.8).timeout.connect(func()->void:
+				if battle==done and battle.finished and not running:_show_results())
 
 func _toggle_camera() -> void:
 	camera_focus=not camera_focus
