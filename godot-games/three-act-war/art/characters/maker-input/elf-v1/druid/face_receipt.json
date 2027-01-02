@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "source_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_druid.png",
+    "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/elf_druid_face.png",
+    "git_blob": "75523c0fac7ec1dd8e3fd1aea4df146a0485f5d2",
+    "id": "druid",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 2016906,
+    "sha256": "2d25140f21acedf36f6574c313be485968b02488d841ea964b898459422f59f8",
+    "bg": [
+      142,
+      141,
+      140
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            41,
+            181,
+            495,
+            808
+          ],
+          [
+            515,
+            190,
+            1007,
+            802
+          ],
+          [
+            1044,
+            185,
+            1501,
+            808
+          ]
+        ],
+        "gaps": [
+          20,
+          37
+        ],
+        "baseline": 6
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            41,
+            181,
+            495,
+            808
+          ],
+          [
+            515,
+            190,
+            1007,
+            802
+          ],
+          [
+            1044,
+            185,
+            1501,
+            808
+          ]
+        ],
+        "gaps": [
+          20,
+          37
+        ],
+        "baseline": 6
+      }
+    ]
+  },
+  "imagegen_prompt": "Create only an individual head technical turnaround for the exact matching character in the provided reference artwork: adult mature man with tan skin, prominent dark eyebrows, long dark red-brown wavy shoulder-length hair, short beard and exposed long pointed ears, olive green wrapped scarf collar (the specific forest druid reference). Do not combine or borrow identity from any other character. Original existing source is authoritative; zoom that exact face, hair, skin tone, elf ear shape, eyebrows, eye color, hairstyle, facial expression and neck/costume collar. Three equal-sized distinct orthographic head-and-neck views face forward (left), exact right profile facing right (center), back of head (right). No shoulders except small necessary base of exact same collar, do not include weapon/body. Even lighting, no shadows on a uniform middle neutral gray RGB145 backdrop, no text, no panel border. Full hair, ear tips and collar visible with generous margin. Maintain exact face identity in front/profile; natural realistic semi-cartoon game 3D style, neutral expression; not chibi, no make-up variation, no new decorations. 1536x1024 landscape. This is a maker input head sheet only.",
+  "visual_review": "Actual three views reviewed. Front/right-profile/rear, visible pointed ears, hair and collar match source identity by visual comparison. Exact hidden geometry and neck anchor fit not verified; no game activation.",
+  "limitations": "Middle-gray backdrop as requested. Independent 2D thresholds and component boxes; native maker head normalization/neck ratio QA pending. No claim exact face-pixel identity because this is an enlarged generated reference."
+}

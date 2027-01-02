@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "source_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_dagger_assassin.png",
+    "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/elf_dagger_assassin_face.png",
+    "git_blob": "c410f54b5f160eadc330f2087e887595fa52f1de",
+    "id": "assassin",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1805016,
+    "sha256": "a92886969d0e47023d602e9ac3c92b1da262f495cefe1c4ede75cbba00bf2b64",
+    "bg": [
+      132,
+      131,
+      130
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            54,
+            158,
+            488,
+            793
+          ],
+          [
+            535,
+            166,
+            999,
+            792
+          ],
+          [
+            1064,
+            160,
+            1491,
+            777
+          ]
+        ],
+        "gaps": [
+          47,
+          65
+        ],
+        "baseline": 16
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            54,
+            158,
+            488,
+            793
+          ],
+          [
+            535,
+            166,
+            999,
+            792
+          ],
+          [
+            1064,
+            160,
+            1491,
+            777
+          ]
+        ],
+        "gaps": [
+          47,
+          65
+        ],
+        "baseline": 16
+      }
+    ]
+  },
+  "imagegen_prompt": "Create only an individual head technical turnaround for the exact matching character in the provided reference artwork: adult woman deep olive skin, short jet black asymmetrical sweeping hair, darkest pointed collar with narrow silver borders, brown amber eyes, one ear partially hidden by asymmetrical hair, other exposed (the specific stealth assassin reference). Do not combine or borrow identity from any other character. Original existing source is authoritative; zoom that exact face, hair, skin tone, elf ear shape, eyebrows, eye color, hairstyle, facial expression and neck/costume collar. Three equal-sized distinct orthographic head-and-neck views face forward (left), exact right profile facing right (center), back of head (right). No shoulders except small necessary base of exact same collar, do not include weapon/body. Even lighting, no shadows on a uniform middle neutral gray RGB145 backdrop, no text, no panel border. Full hair, ear tips and collar visible with generous margin. Maintain exact face identity in front/profile; natural realistic semi-cartoon game 3D style, neutral expression; not chibi, no make-up variation, no new decorations. 1536x1024 landscape. This is a maker input head sheet only.",
+  "visual_review": "Actual three views reviewed. Front/right-profile/rear, visible pointed ears, hair and collar match source identity by visual comparison. Exact hidden geometry and neck anchor fit not verified; no game activation.",
+  "limitations": "Middle-gray backdrop as requested. Independent 2D thresholds and component boxes; native maker head normalization/neck ratio QA pending. No claim exact face-pixel identity because this is an enlarged generated reference."
+}

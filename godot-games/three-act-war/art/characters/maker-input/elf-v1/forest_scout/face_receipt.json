@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_comments": [
+    8314213474,
+    8314261947
+  ],
+  "source_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_forest_scout.png",
+    "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+    "ref": "a9235ff689420f8ab93ab4745239047032c09330",
+    "source_pr": 23695
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/elf_forest_scout_face.png",
+    "git_blob": "c6ebf463f8ffba7eed575391d04382959735a01e",
+    "id": "scout",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1957285,
+    "sha256": "842b356c9510ea8793ec2f2e6a2c411a166d47568ae324d0da7c9c4d9527e967",
+    "bg": [
+      135,
+      135,
+      134
+    ],
+    "tests": [
+      {
+        "threshold": 30,
+        "boxes": [
+          [
+            66,
+            176,
+            489,
+            841
+          ],
+          [
+            544,
+            181,
+            998,
+            831
+          ],
+          [
+            1059,
+            169,
+            1487,
+            837
+          ]
+        ],
+        "gaps": [
+          55,
+          61
+        ],
+        "baseline": 10
+      },
+      {
+        "threshold": 42,
+        "boxes": [
+          [
+            66,
+            176,
+            489,
+            841
+          ],
+          [
+            544,
+            181,
+            998,
+            831
+          ],
+          [
+            1059,
+            170,
+            1487,
+            837
+          ]
+        ],
+        "gaps": [
+          55,
+          61
+        ],
+        "baseline": 10
+      }
+    ]
+  },
+  "imagegen_prompt": "Create only an individual head technical turnaround for the exact matching character in the provided reference artwork: slender adult male elf copper-red short tousled hair, freckles, green eyes and ruddy skin, bare long pointed ears, russet scarf at collar (the specific redheaded male scout reference). Do not combine or borrow identity from any other character. Original existing source is authoritative; zoom that exact face, hair, skin tone, elf ear shape, eyebrows, eye color, hairstyle, facial expression and neck/costume collar. Three equal-sized distinct orthographic head-and-neck views face forward (left), exact right profile facing right (center), back of head (right). No shoulders except small necessary base of exact same collar, do not include weapon/body. Even lighting, no shadows on a uniform middle neutral gray RGB145 backdrop, no text, no panel border. Full hair, ear tips and collar visible with generous margin. Maintain exact face identity in front/profile; natural realistic semi-cartoon game 3D style, neutral expression; not chibi, no make-up variation, no new decorations. 1536x1024 landscape. This is a maker input head sheet only.",
+  "visual_review": "Actual three views reviewed. Front/right-profile/rear, visible pointed ears, hair and collar match source identity by visual comparison. Exact hidden geometry and neck anchor fit not verified; no game activation.",
+  "limitations": "Middle-gray backdrop as requested. Independent 2D thresholds and component boxes; native maker head normalization/neck ratio QA pending. No claim exact face-pixel identity because this is an enlarged generated reference."
+}
