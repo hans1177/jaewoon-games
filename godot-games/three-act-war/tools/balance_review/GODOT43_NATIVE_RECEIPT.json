@@ -1,0 +1,38 @@
+{
+  "native_engine": "Godot 4.3.stable.official.77dcf97d8",
+  "official_asset": "https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip",
+  "asset_id": 186100020,
+  "zip_bytes": 50276070,
+  "zip_sha256": "7de56444b130b10af84d19c7e0cf63cf9e9937ee4ba94364c3b7dd114253ca21",
+  "binary_sha256": "6e100966e49c69a2d4c163673f606eec1bafe54b4c6170eec5a6a2ee50756ddd",
+  "comparison_engine": "Godot 4.8.stable.official.6b1d9928d",
+  "cases": [
+    {
+      "name": "affinity",
+      "trials": 270,
+      "raw_rows_43_and_48_sha256": "71494d8af155bfb8fc6b4edfac239085e9f01cc32955ee6d6eddf291060f832f",
+      "exact_byte_compare": true,
+      "log_43_sha256": "cff9e8edb4a233ab8ee9e354c51c4ad5c6f6dc6b456ce1e4a1fa058f42a11214",
+      "exit": 0
+    },
+    {
+      "name": "cohesion_holdout",
+      "trials": 810,
+      "raw_rows_43_and_48_sha256": "e6b59b556871fb114881c2263df90b59d4e4e298dcbb04665e2af4effbabe831",
+      "exact_byte_compare": true,
+      "log_43_sha256": "a369eb9a179eb876a8aea1e0f5cb50fef2fee6bd3601355549291938a70095a1",
+      "exit": 0
+    },
+    {
+      "name": "retreat",
+      "trials": 360,
+      "raw_rows_43_and_48_sha256": "2a41049c708719c17d02e993a31fd147347f34161c93609f345364d876e95b2f",
+      "exact_byte_compare": true,
+      "log_43_sha256": "51e646051e7446cb0e9aa4ab9931f7c9b586aa9fccca5ad076f6e8d66b3c0db4",
+      "exit": 0
+    }
+  ],
+  "total_trials": 1440,
+  "invariant_failures": 0,
+  "limits": "Actual headless isolated code test; same seeds and candidate files, zero mismatch. Cross-engine reproducibility not proof of game runtime integration, device/UI, full 6 faction balance, or final numeric approval. This is repeat verification, not additional independent sample."
+}
