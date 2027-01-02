@@ -1,0 +1,45 @@
+{
+  "slot": "mace",
+  "role": "ironwall",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "aed892c36aa2abdebf3ecbbe96da92ac7536d74c",
+    "sha256": "b87fe5de222e9ddf8d43fbabf5dee8c86a48158cd7e5b0296aaae7c652fa8225",
+    "bytes": 1265082,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, fictional game prop",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest connected foreground components threshold20 versus border median",
+    "bounds_xyxy_inclusive": [
+      [
+        208,
+        26,
+        485,
+        987
+      ],
+      [
+        694,
+        26,
+        850,
+        987
+      ],
+      [
+        1049,
+        26,
+        1325,
+        987
+      ]
+    ],
+    "notes": "all visibly complete, smaller than 40px outer margins, no clipping; use bounds not fixed third split; maker parser not certified"
+  },
+  "notes": "Inferred unseen visual faces from approved design. Actual source scaling, attachment and collision validation separate."
+}

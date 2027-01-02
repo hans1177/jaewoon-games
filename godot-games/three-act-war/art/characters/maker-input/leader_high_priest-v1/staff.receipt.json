@@ -1,0 +1,45 @@
+{
+  "slot": "staff",
+  "role": "high_priest",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "9fc9a7f1bfe24a40f366e41d166c6669b6b49198",
+    "sha256": "658b4f44d76bff3828cdfcff29dbc985434d75c796db8d5c23ff582fda316663",
+    "bytes": 1101842,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, fictional game prop",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest connected foreground components threshold20 versus border median",
+    "bounds_xyxy_inclusive": [
+      [
+        267,
+        17,
+        506,
+        993
+      ],
+      [
+        735,
+        17,
+        796,
+        993
+      ],
+      [
+        1028,
+        17,
+        1266,
+        993
+      ]
+    ],
+    "notes": "all visibly complete, smaller than 40px outer margins, no clipping; use bounds not fixed third split; maker parser not certified"
+  },
+  "notes": "Inferred unseen visual faces from approved design. Actual source scaling, attachment and collision validation separate."
+}

@@ -1,0 +1,45 @@
+{
+  "slot": "sword",
+  "role": "marshal",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "621c2635ad186347e088d46e419a87e12bd9f39e",
+    "sha256": "74d1338e9ea34dab40749419dbf2b50a8e05ff80489bf5efdeb31e2878a1710b",
+    "bytes": 919943,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_concept_git_blob": "4946d897e0282f3e80cb7870a86cd98896660bc3",
+  "generation": "ImageGen reference-conditioned, fictional game prop",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest connected foreground components threshold20 versus border median",
+    "bounds_xyxy_inclusive": [
+      [
+        243,
+        16,
+        476,
+        1007
+      ],
+      [
+        737,
+        16,
+        798,
+        1007
+      ],
+      [
+        1059,
+        16,
+        1292,
+        1007
+      ]
+    ],
+    "notes": "all visibly complete, smaller than 40px outer margins, no clipping; use bounds not fixed third split; maker parser not certified"
+  },
+  "notes": "Inferred unseen visual faces from approved design. Actual source scaling, attachment and collision validation separate."
+}
