@@ -1,0 +1,104 @@
+{
+  "schema": "triwar.model_case_learning.v1",
+  "status": "REVIEW_HOLD",
+  "case": "standard V1→V2 flag/body projection + topology",
+  "candidate_git": "297e32c16328252b0baf10abb0e9c048e4e06377",
+  "candidate_sha256": "4d3ce0cbd176b097d65cd49bf4248a385a82bc9249a7fba2b10350da855c59de",
+  "scope": "학습 증빙 only; 모델/제작기/게임 변경 없음",
+  "cause": "원래 높은 깃발이 몸에 가까워 정면 얼굴을 가리고, 봉 segmentation 끝 조각이 분리되며 바닥 관통 발생. 실제 mesh proximity와 camera projection은 별개.",
+  "worked_method": "hand_r actual source grip 축 유지, flag 높이와 orientation 조절, shaft segmentation 연결 및 degenerate 정리. 출처 있는 양면 깃발/봉 art와 기존 사람 몸 보호.",
+  "before_after": {
+    "idle_flag_bottom_min_mm": {
+      "before": 1308.1,
+      "after": 2348.8308946613042
+    },
+    "detached_fragments": {
+      "before": 2,
+      "after": 0
+    },
+    "degenerate_after": 0,
+    "lod_warning_after": 0,
+    "triangles_after": 15721,
+    "source_7clips_exact": true,
+    "source_axis_deg": 4.592301568596015
+  },
+  "measure_all_427_sample_rows": {
+    "attack": {
+      "samples": 61,
+      "min_sole_mm": -50.131472055300584,
+      "min_pole_mm": 0.7883948003233054,
+      "min_flag_mm": 140.43501997287234,
+      "min_flag_body_nearest_mm": 488.76257038519515,
+      "max_grip_hand_nearest_mm": 3.2567173808715775
+    },
+    "block": {
+      "samples": 61,
+      "min_sole_mm": -19.350205382422455,
+      "min_pole_mm": 406.78788455764237,
+      "min_flag_mm": 1170.6155988155688,
+      "min_flag_body_nearest_mm": 749.6746539473428,
+      "max_grip_hand_nearest_mm": 3.16799336069651
+    },
+    "hit": {
+      "samples": 61,
+      "min_sole_mm": -21.788197923206653,
+      "min_pole_mm": 450.4254209757018,
+      "min_flag_mm": 832.5595746334502,
+      "min_flag_body_nearest_mm": 738.78539634466,
+      "max_grip_hand_nearest_mm": 3.2235031153850557
+    },
+    "idle": {
+      "samples": 61,
+      "min_sole_mm": -8.590191996005416,
+      "min_pole_mm": 526.7886321575556,
+      "min_flag_mm": 2348.8308946613042,
+      "min_flag_body_nearest_mm": 649.8621511436871,
+      "max_grip_hand_nearest_mm": 3.2321240599991405
+    },
+    "run": {
+      "samples": 61,
+      "min_sole_mm": -30.688287995336367,
+      "min_pole_mm": 448.28161154546933,
+      "min_flag_mm": 2197.624811916677,
+      "min_flag_body_nearest_mm": 572.2849061264436,
+      "max_grip_hand_nearest_mm": 3.3500946562766805
+    },
+    "walk": {
+      "samples": 61,
+      "min_sole_mm": -23.37378165153739,
+      "min_pole_mm": 490.02234062920814,
+      "min_flag_mm": 2284.123034533373,
+      "min_flag_body_nearest_mm": 612.8314851468501,
+      "max_grip_hand_nearest_mm": 3.2960158784803806
+    },
+    "death": {
+      "samples": 61,
+      "min_sole_mm": -39.19970622649883,
+      "min_pole_mm": -42.76069705940111,
+      "min_flag_mm": 5.07815084461305,
+      "min_flag_body_nearest_mm": 374.30846133793165,
+      "max_grip_hand_nearest_mm": 2.4154806767863133
+    }
+  },
+  "limitations": [
+    "idle/walk/run 얼굴 가림 개선, hit frontal projection 일부 가림 지속. 가까운 vertex 374mm 이상이라고 모든 camera 가림 해결은 아님.",
+    "봉과 천 rigid hand_r, 독립 flutter/기수 명령 제스처 미지원. 기존 spear thrust를 실제 command로 오인 금지.",
+    "죽음 pole floor -42.761mm, 원본 sole clip별 관통 idle −8.590/walk −23.374/run −30.688/attack −50.131/block −19.350/hit −21.788/death −39.200mm. 발 접지 PASS 아님.",
+    "실제 head hair crown 회색 배경 contamination·forehead stripe·목 seam 시각 HOLD. 색상/texture 보정은 다음 감독 승인 이후만."
+  ],
+  "next_check": "원화 semantic interior/머리 mask 확인(learned_undead SEMANTIC_TEXTURE_INTERIOR). grip 거리+projected face visibility 및 flag/body floor regional samples 동시에 확인; 구조/native PASS와 시각/HOLD 구분.",
+  "evidence": [
+    {
+      "pr": 23746,
+      "head": "90946d48a15e28184cfb7ed7e7556ec2c74dc70e",
+      "path": "godot-games/three-act-war/tools/undead_maker/standard/README.md",
+      "blob": "ebbe5dccf37876780c53420880950aefc7417a01"
+    },
+    {
+      "pr": 23746,
+      "head": "90946d48a15e28184cfb7ed7e7556ec2c74dc70e",
+      "path": "godot-games/three-act-war/tools/undead_maker/standard/output/standard_receipt.json",
+      "blob": "0fb3c887308e00e2a9c1f56326a91c8a7088ce22"
+    }
+  ]
+}

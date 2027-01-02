@@ -1,0 +1,3963 @@
+{
+  "git_sources": {
+    "standard.png": "be33a2682b4cd55628737375114621502d0e9fe4",
+    "standard_face.png": "ef8ef6a65c9c6b201901dfa28c6ff30e984c0613",
+    "standard_pole.png": "d3de86f94cba1958e8cae3ea1d85364cdf320e6d",
+    "standard_banner.png": "8e82c64353dd9b7158d662d83cf49fd3724f777d",
+    "standard.webp": "ae50a7ec2c89ad2b06e277eb7a2a149f7ad99eb3",
+    "standard_body_side_clear_v2.png": "2e36e6b29e5e988e1c92ac74811278d45d58c4cf",
+    "spear.glb": "b40676112887d1eb881668ca331fb411ec9a3b33",
+    "sword.glb": "22fe89b4076d48dcc45f714741d22c5c2921fbf4"
+  },
+  "blob": "297e32c16328252b0baf10abb0e9c048e4e06377",
+  "sha256": "4d3ce0cbd176b097d65cd49bf4248a385a82bc9249a7fba2b10350da855c59de",
+  "triangles": 15721,
+  "groups": {
+    "head": 3441,
+    "hair": 2999,
+    "pole": 1504,
+    "body": 4981,
+    "boots": 1091,
+    "flag": 888,
+    "hands": 817
+  },
+  "bones": 75,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "all_existing_nonprop_geometry_and_weights_preserved": true,
+  "source_clip_names": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "block",
+    "hit",
+    "death"
+  ],
+  "motion_origin": "actual main spear GLB exact channels; pole-oriented idle/walk/run; attack/block/hit/death original source not dedicated standard gestures",
+  "flag": "closed curved 9mm cloth, exact approved source front/rear, five pole loops; rigid hand_r coupling",
+  "grip_rest": [
+    -0.4847231623027066,
+    1.3529450872898048,
+    0.3054953770139597
+  ],
+  "source_axis_deg": 4.592301568596015,
+  "motion": {
+    "attack": {
+      "duration": 1.5333333015441895,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -13.948235903088284,
+          "pole_floor_mm": 672.7777547475423,
+          "flag_floor_mm": 923.6393323053562,
+          "flag_body_nearest_mm": 753.2606584300804,
+          "pole_body_nearest_mm": 6.844046532514237,
+          "grip_to_hand_nearest_mm": 3.146629596743007
+        },
+        {
+          "time": 0.02555555502573649,
+          "sole_floor_mm": -12.2657480092256,
+          "pole_floor_mm": 661.7239119802883,
+          "flag_floor_mm": 947.1530283050356,
+          "flag_body_nearest_mm": 751.5501180628072,
+          "pole_body_nearest_mm": 6.727571990160371,
+          "grip_to_hand_nearest_mm": 3.147928539799425
+        },
+        {
+          "time": 0.05111111005147298,
+          "sole_floor_mm": -11.092258975130134,
+          "pole_floor_mm": 635.9809495034497,
+          "flag_floor_mm": 991.2238951169797,
+          "flag_body_nearest_mm": 749.6561406317919,
+          "pole_body_nearest_mm": 5.298752416528869,
+          "grip_to_hand_nearest_mm": 3.1523044455740696
+        },
+        {
+          "time": 0.07666666507720947,
+          "sole_floor_mm": -10.470890521331418,
+          "pole_floor_mm": 589.852795892532,
+          "flag_floor_mm": 1064.3853618550816,
+          "flag_body_nearest_mm": 747.0570970407155,
+          "pole_body_nearest_mm": 6.088402172708299,
+          "grip_to_hand_nearest_mm": 3.159785381614431
+        },
+        {
+          "time": 0.10222222010294596,
+          "sole_floor_mm": -10.384814501043278,
+          "pole_floor_mm": 527.3168244769962,
+          "flag_floor_mm": 1157.159718287832,
+          "flag_body_nearest_mm": 736.3389748968664,
+          "pole_body_nearest_mm": 6.5228953161516525,
+          "grip_to_hand_nearest_mm": 3.1687631414853823
+        },
+        {
+          "time": 0.12777777512868244,
+          "sole_floor_mm": -12.360324241672153,
+          "pole_floor_mm": 455.21635444017363,
+          "flag_floor_mm": 1257.959296469313,
+          "flag_body_nearest_mm": 695.9124771702543,
+          "pole_body_nearest_mm": 2.8128822959782114,
+          "grip_to_hand_nearest_mm": 3.173817305564736
+        },
+        {
+          "time": 0.15333333015441894,
+          "sole_floor_mm": -15.113666181037647,
+          "pole_floor_mm": 379.66811590403836,
+          "flag_floor_mm": 1360.1252495567028,
+          "flag_body_nearest_mm": 650.9691011839806,
+          "pole_body_nearest_mm": 5.3145365935293105,
+          "grip_to_hand_nearest_mm": 3.163663527043709
+        },
+        {
+          "time": 0.17888888518015544,
+          "sole_floor_mm": -17.772170693448068,
+          "pole_floor_mm": 312.5586524635963,
+          "flag_floor_mm": 1456.9486971862955,
+          "flag_body_nearest_mm": 599.1541797290622,
+          "pole_body_nearest_mm": 7.803002696523228,
+          "grip_to_hand_nearest_mm": 3.1334265123889917
+        },
+        {
+          "time": 0.20444444020589192,
+          "sole_floor_mm": -19.50264072449219,
+          "pole_floor_mm": 269.18296020509837,
+          "flag_floor_mm": 1527.044212457633,
+          "flag_body_nearest_mm": 545.2519240980184,
+          "pole_body_nearest_mm": 5.437330597191503,
+          "grip_to_hand_nearest_mm": 3.1051207340556064
+        },
+        {
+          "time": 0.2299999952316284,
+          "sole_floor_mm": -22.37384466803482,
+          "pole_floor_mm": 264.9250255470558,
+          "flag_floor_mm": 1535.2159322838409,
+          "flag_body_nearest_mm": 502.1974369635599,
+          "pole_body_nearest_mm": 7.9749134352216595,
+          "grip_to_hand_nearest_mm": 3.0946627625121383
+        },
+        {
+          "time": 0.25555555025736487,
+          "sole_floor_mm": -27.930232652027268,
+          "pole_floor_mm": 323.8707338520654,
+          "flag_floor_mm": 1465.7245360715665,
+          "flag_body_nearest_mm": 488.76257038519515,
+          "pole_body_nearest_mm": 7.1958748998651805,
+          "grip_to_hand_nearest_mm": 3.1098730951266367
+        },
+        {
+          "time": 0.2811111052831014,
+          "sole_floor_mm": -33.85290347909522,
+          "pole_floor_mm": 454.8768794074168,
+          "flag_floor_mm": 1350.1174749357147,
+          "flag_body_nearest_mm": 508.9021688606199,
+          "pole_body_nearest_mm": 8.99232200117734,
+          "grip_to_hand_nearest_mm": 3.1379461184757136
+        },
+        {
+          "time": 0.3066666603088379,
+          "sole_floor_mm": -40.0806616774555,
+          "pole_floor_mm": 638.0756829890724,
+          "flag_floor_mm": 1269.4823773289206,
+          "flag_body_nearest_mm": 560.1899953874006,
+          "pole_body_nearest_mm": 6.4032651147995905,
+          "grip_to_hand_nearest_mm": 3.1538073073044863
+        },
+        {
+          "time": 0.33222221533457436,
+          "sole_floor_mm": -45.22557394166341,
+          "pole_floor_mm": 787.1784985293863,
+          "flag_floor_mm": 1317.266543197357,
+          "flag_body_nearest_mm": 627.6505234130766,
+          "pole_body_nearest_mm": 7.8008772360803444,
+          "grip_to_hand_nearest_mm": 3.1542336731683953
+        },
+        {
+          "time": 0.3577777703603109,
+          "sole_floor_mm": -48.912518617459284,
+          "pole_floor_mm": 803.8753916366547,
+          "flag_floor_mm": 1498.2199901642896,
+          "flag_body_nearest_mm": 718.2939499156722,
+          "pole_body_nearest_mm": 5.963709330706035,
+          "grip_to_hand_nearest_mm": 3.15833127756509
+        },
+        {
+          "time": 0.38333332538604736,
+          "sole_floor_mm": -50.131472055300584,
+          "pole_floor_mm": 659.6277247964333,
+          "flag_floor_mm": 1698.7829447085037,
+          "flag_body_nearest_mm": 851.8779816557379,
+          "pole_body_nearest_mm": 6.959948592460393,
+          "grip_to_hand_nearest_mm": 3.1697992562145565
+        },
+        {
+          "time": 0.40888888041178384,
+          "sole_floor_mm": -48.23526290422013,
+          "pole_floor_mm": 379.1779131491685,
+          "flag_floor_mm": 1786.2882298994741,
+          "flag_body_nearest_mm": 1003.5185308803311,
+          "pole_body_nearest_mm": 6.886120023252803,
+          "grip_to_hand_nearest_mm": 3.157324297092661
+        },
+        {
+          "time": 0.4344444354375203,
+          "sole_floor_mm": -42.79732116917098,
+          "pole_floor_mm": 154.46852822954781,
+          "flag_floor_mm": 1627.3695111442578,
+          "flag_body_nearest_mm": 1025.0509285531343,
+          "pole_body_nearest_mm": 3.37014148027187,
+          "grip_to_hand_nearest_mm": 3.125821035267822
+        },
+        {
+          "time": 0.4599999904632568,
+          "sole_floor_mm": -36.978640989630996,
+          "pole_floor_mm": 138.47808090308456,
+          "flag_floor_mm": 1288.3923505026353,
+          "flag_body_nearest_mm": 1026.1390129382894,
+          "pole_body_nearest_mm": 4.03931765370459,
+          "grip_to_hand_nearest_mm": 3.1581331143861173
+        },
+        {
+          "time": 0.4855555454889933,
+          "sole_floor_mm": -30.936744958311696,
+          "pole_floor_mm": 267.53575240379854,
+          "flag_floor_mm": 913.1753551861157,
+          "flag_body_nearest_mm": 1017.6897652557195,
+          "pole_body_nearest_mm": 2.0314237962092863,
+          "grip_to_hand_nearest_mm": 3.1337815268548987
+        },
+        {
+          "time": 0.5111111005147297,
+          "sole_floor_mm": -25.50473062910376,
+          "pole_floor_mm": 414.3500101174373,
+          "flag_floor_mm": 537.3226091594018,
+          "flag_body_nearest_mm": 1008.1896003951414,
+          "pole_body_nearest_mm": 13.233583044620081,
+          "grip_to_hand_nearest_mm": 3.1141101077597733
+        },
+        {
+          "time": 0.5366666555404663,
+          "sole_floor_mm": -21.1786145694467,
+          "pole_floor_mm": 378.6281143962422,
+          "flag_floor_mm": 334.3400973415296,
+          "flag_body_nearest_mm": 1004.0014636491563,
+          "pole_body_nearest_mm": 7.801698445667365,
+          "grip_to_hand_nearest_mm": 3.110456501053306
+        },
+        {
+          "time": 0.5622222105662028,
+          "sole_floor_mm": -18.18411631511616,
+          "pole_floor_mm": 215.11638413644096,
+          "flag_floor_mm": 242.96619239409156,
+          "flag_body_nearest_mm": 1003.473391867858,
+          "pole_body_nearest_mm": 7.224627517279946,
+          "grip_to_hand_nearest_mm": 3.110982570242065
+        },
+        {
+          "time": 0.5877777655919393,
+          "sole_floor_mm": -16.177821746577983,
+          "pole_floor_mm": 135.4330434576072,
+          "flag_floor_mm": 175.02622425889138,
+          "flag_body_nearest_mm": 1004.0480128529721,
+          "pole_body_nearest_mm": 5.748376982011084,
+          "grip_to_hand_nearest_mm": 3.1116243582166816
+        },
+        {
+          "time": 0.6133333206176758,
+          "sole_floor_mm": -15.71894155516562,
+          "pole_floor_mm": 100.2163368388056,
+          "flag_floor_mm": 144.90813794146806,
+          "flag_body_nearest_mm": 1004.5213380852671,
+          "pole_body_nearest_mm": 2.290435662501597,
+          "grip_to_hand_nearest_mm": 3.111228811945795
+        },
+        {
+          "time": 0.6388888756434122,
+          "sole_floor_mm": -15.510501723374617,
+          "pole_floor_mm": 93.7966180228864,
+          "flag_floor_mm": 140.43501997287234,
+          "flag_body_nearest_mm": 1004.7291347373122,
+          "pole_body_nearest_mm": 4.185563547405014,
+          "grip_to_hand_nearest_mm": 3.1100531263640385
+        },
+        {
+          "time": 0.6644444306691487,
+          "sole_floor_mm": -15.350698511304778,
+          "pole_floor_mm": 112.09552240684518,
+          "flag_floor_mm": 159.01327105532604,
+          "flag_body_nearest_mm": 1004.7909798005614,
+          "pole_body_nearest_mm": 3.89629985430159,
+          "grip_to_hand_nearest_mm": 3.1083544717432927
+        },
+        {
+          "time": 0.6899999856948852,
+          "sole_floor_mm": -15.203570097042023,
+          "pole_floor_mm": 166.21167618189037,
+          "flag_floor_mm": 211.78942216025055,
+          "flag_body_nearest_mm": 1004.9147783996895,
+          "pole_body_nearest_mm": 10.733359474864244,
+          "grip_to_hand_nearest_mm": 3.10609664389774
+        },
+        {
+          "time": 0.7155555407206218,
+          "sole_floor_mm": -15.087742378655099,
+          "pole_floor_mm": 270.091656633793,
+          "flag_floor_mm": 289.8696992613869,
+          "flag_body_nearest_mm": 1005.5005169519793,
+          "pole_body_nearest_mm": 11.412795530832035,
+          "grip_to_hand_nearest_mm": 3.1034060365463083
+        },
+        {
+          "time": 0.7411110957463583,
+          "sole_floor_mm": -15.074239082863771,
+          "pole_floor_mm": 467.43742758792627,
+          "flag_floor_mm": 408.34481345267545,
+          "flag_body_nearest_mm": 1006.9243085621846,
+          "pole_body_nearest_mm": 8.95783006600101,
+          "grip_to_hand_nearest_mm": 3.100645876350319
+        },
+        {
+          "time": 0.7666666507720947,
+          "sole_floor_mm": -15.176633818495425,
+          "pole_floor_mm": 452.3684049739387,
+          "flag_floor_mm": 601.9637192360747,
+          "flag_body_nearest_mm": 1010.6899422915925,
+          "pole_body_nearest_mm": 10.103279050521598,
+          "grip_to_hand_nearest_mm": 3.1007685547327926
+        },
+        {
+          "time": 0.7922222057978312,
+          "sole_floor_mm": -15.44572182237527,
+          "pole_floor_mm": 316.43514871002077,
+          "flag_floor_mm": 918.3468502036416,
+          "flag_body_nearest_mm": 958.6015944546294,
+          "pole_body_nearest_mm": 8.340277690856942,
+          "grip_to_hand_nearest_mm": 3.1117374897568264
+        },
+        {
+          "time": 0.8177777608235677,
+          "sole_floor_mm": -15.862234865607231,
+          "pole_floor_mm": 154.87511100114327,
+          "flag_floor_mm": 1328.501772657419,
+          "flag_body_nearest_mm": 883.3331920165052,
+          "pole_body_nearest_mm": 7.290977195452962,
+          "grip_to_hand_nearest_mm": 3.1468755894638845
+        },
+        {
+          "time": 0.8433333158493042,
+          "sole_floor_mm": -16.471561399919246,
+          "pole_floor_mm": 24.458547620470505,
+          "flag_floor_mm": 1722.0587789216277,
+          "flag_body_nearest_mm": 793.3125689719067,
+          "pole_body_nearest_mm": 2.837580404379762,
+          "grip_to_hand_nearest_mm": 3.2077326278586145
+        },
+        {
+          "time": 0.8688888708750406,
+          "sole_floor_mm": -17.262969436915572,
+          "pole_floor_mm": 0.7883948003233054,
+          "flag_floor_mm": 1803.534868434539,
+          "flag_body_nearest_mm": 735.92084131162,
+          "pole_body_nearest_mm": 3.6786585631980757,
+          "grip_to_hand_nearest_mm": 3.2567173808715775
+        },
+        {
+          "time": 0.8944444259007771,
+          "sole_floor_mm": -18.27129944882075,
+          "pole_floor_mm": 95.52367785895244,
+          "flag_floor_mm": 1625.5028528292307,
+          "flag_body_nearest_mm": 727.5769678493838,
+          "pole_body_nearest_mm": 9.29454135000463,
+          "grip_to_hand_nearest_mm": 3.2530198494348044
+        },
+        {
+          "time": 0.9199999809265136,
+          "sole_floor_mm": -19.46392042016245,
+          "pole_floor_mm": 243.7490698860969,
+          "flag_floor_mm": 1176.992794600271,
+          "flag_body_nearest_mm": 650.7104051993483,
+          "pole_body_nearest_mm": 6.892072055324835,
+          "grip_to_hand_nearest_mm": 3.20084205694043
+        },
+        {
+          "time": 0.9455555359522502,
+          "sole_floor_mm": -20.802929404149253,
+          "pole_floor_mm": 379.9176348367601,
+          "flag_floor_mm": 795.4903271902796,
+          "flag_body_nearest_mm": 650.6910647037018,
+          "pole_body_nearest_mm": 8.107073535075317,
+          "grip_to_hand_nearest_mm": 3.1378778727366785
+        },
+        {
+          "time": 0.9711110909779866,
+          "sole_floor_mm": -22.191294923189428,
+          "pole_floor_mm": 470.0483969732143,
+          "flag_floor_mm": 558.9815920960874,
+          "flag_body_nearest_mm": 675.7749550261318,
+          "pole_body_nearest_mm": 9.226890016564223,
+          "grip_to_hand_nearest_mm": 3.0888764308553323
+        },
+        {
+          "time": 0.9966666460037231,
+          "sole_floor_mm": -23.493570345963366,
+          "pole_floor_mm": 487.712019585388,
+          "flag_floor_mm": 462.72103087779215,
+          "flag_body_nearest_mm": 665.0261330300323,
+          "pole_body_nearest_mm": 4.051114286045044,
+          "grip_to_hand_nearest_mm": 3.0574960178944366
+        },
+        {
+          "time": 1.0222222010294595,
+          "sole_floor_mm": -24.48593914804658,
+          "pole_floor_mm": 503.6536206778597,
+          "flag_floor_mm": 463.9163717478614,
+          "flag_body_nearest_mm": 666.9713542514694,
+          "pole_body_nearest_mm": 4.048264442271146,
+          "grip_to_hand_nearest_mm": 3.046358295539795
+        },
+        {
+          "time": 1.0477777560551962,
+          "sole_floor_mm": -25.09329139024967,
+          "pole_floor_mm": 542.8134070288759,
+          "flag_floor_mm": 510.1216784142161,
+          "flag_body_nearest_mm": 667.8924039253477,
+          "pole_body_nearest_mm": 3.137619533886584,
+          "grip_to_hand_nearest_mm": 3.0432515936558477
+        },
+        {
+          "time": 1.0733333110809327,
+          "sole_floor_mm": -25.481506535159436,
+          "pole_floor_mm": 567.4241439245303,
+          "flag_floor_mm": 566.22403341678,
+          "flag_body_nearest_mm": 641.8582271450282,
+          "pole_body_nearest_mm": 4.695622322228987,
+          "grip_to_hand_nearest_mm": 3.039745727321008
+        },
+        {
+          "time": 1.0988888661066691,
+          "sole_floor_mm": -25.323864332446128,
+          "pole_floor_mm": 613.7369418356132,
+          "flag_floor_mm": 605.4134534009493,
+          "flag_body_nearest_mm": 625.9581218675194,
+          "pole_body_nearest_mm": 9.10869172390576,
+          "grip_to_hand_nearest_mm": 3.0347720271144736
+        },
+        {
+          "time": 1.1244444211324056,
+          "sole_floor_mm": -24.867609478213073,
+          "pole_floor_mm": 668.9438601294628,
+          "flag_floor_mm": 633.3815190030558,
+          "flag_body_nearest_mm": 625.5683517636644,
+          "pole_body_nearest_mm": 8.954800045685094,
+          "grip_to_hand_nearest_mm": 3.030763564684447
+        },
+        {
+          "time": 1.149999976158142,
+          "sole_floor_mm": -23.651226751966146,
+          "pole_floor_mm": 723.1590082093608,
+          "flag_floor_mm": 656.6136638281857,
+          "flag_body_nearest_mm": 646.7645177986308,
+          "pole_body_nearest_mm": 8.884555675075323,
+          "grip_to_hand_nearest_mm": 3.028568062756555
+        },
+        {
+          "time": 1.1755555311838786,
+          "sole_floor_mm": -22.204530081593937,
+          "pole_floor_mm": 759.7861112567548,
+          "flag_floor_mm": 689.5593537029047,
+          "flag_body_nearest_mm": 675.6686896240276,
+          "pole_body_nearest_mm": 5.130494295302353,
+          "grip_to_hand_nearest_mm": 3.031754851500866
+        },
+        {
+          "time": 1.201111086209615,
+          "sole_floor_mm": -20.169265947173674,
+          "pole_floor_mm": 777.6894932134213,
+          "flag_floor_mm": 726.9236662097609,
+          "flag_body_nearest_mm": 695.4533793822196,
+          "pole_body_nearest_mm": 2.8804161344259844,
+          "grip_to_hand_nearest_mm": 3.0445667301196875
+        },
+        {
+          "time": 1.2266666412353515,
+          "sole_floor_mm": -18.35268101698528,
+          "pole_floor_mm": 781.4281412731104,
+          "flag_floor_mm": 770.6021333727862,
+          "flag_body_nearest_mm": 736.8971140231675,
+          "pole_body_nearest_mm": 2.6923994882272053,
+          "grip_to_hand_nearest_mm": 3.058810455025566
+        },
+        {
+          "time": 1.252222196261088,
+          "sole_floor_mm": -16.729486314440543,
+          "pole_floor_mm": 778.9292055705918,
+          "flag_floor_mm": 813.5858415107173,
+          "flag_body_nearest_mm": 772.1406330842228,
+          "pole_body_nearest_mm": 3.805566057106632,
+          "grip_to_hand_nearest_mm": 3.0726918658094555
+        },
+        {
+          "time": 1.2777777512868245,
+          "sole_floor_mm": -15.671488040502068,
+          "pole_floor_mm": 773.4134826392748,
+          "flag_floor_mm": 852.05594330104,
+          "flag_body_nearest_mm": 782.5705401187557,
+          "pole_body_nearest_mm": 5.052016472419777,
+          "grip_to_hand_nearest_mm": 3.084959723157635
+        },
+        {
+          "time": 1.303333306312561,
+          "sole_floor_mm": -15.065984435695169,
+          "pole_floor_mm": 767.7566939964883,
+          "flag_floor_mm": 884.1258056850754,
+          "flag_body_nearest_mm": 791.5837441808454,
+          "pole_body_nearest_mm": 6.2256568770331135,
+          "grip_to_hand_nearest_mm": 3.094629038848601
+        },
+        {
+          "time": 1.3288888613382974,
+          "sole_floor_mm": -14.88976760432785,
+          "pole_floor_mm": 762.82308500622,
+          "flag_floor_mm": 909.1461786691664,
+          "flag_body_nearest_mm": 798.8908134323684,
+          "pole_body_nearest_mm": 7.257058128487181,
+          "grip_to_hand_nearest_mm": 3.1010684463277194
+        },
+        {
+          "time": 1.354444416364034,
+          "sole_floor_mm": -14.951018351650289,
+          "pole_floor_mm": 758.9748470401792,
+          "flag_floor_mm": 927.5970358136611,
+          "flag_body_nearest_mm": 804.0303636895721,
+          "pole_body_nearest_mm": 7.665290469811697,
+          "grip_to_hand_nearest_mm": 3.1047875164251604
+        },
+        {
+          "time": 1.3799999713897704,
+          "sole_floor_mm": -15.115925545711669,
+          "pole_floor_mm": 756.0792929809436,
+          "flag_floor_mm": 940.1524176661095,
+          "flag_body_nearest_mm": 807.0453614940241,
+          "pole_body_nearest_mm": 7.486772952440621,
+          "grip_to_hand_nearest_mm": 3.1067723032897336
+        },
+        {
+          "time": 1.4055555264155069,
+          "sole_floor_mm": -15.280286759735487,
+          "pole_floor_mm": 753.8833074787351,
+          "flag_floor_mm": 947.797083208982,
+          "flag_body_nearest_mm": 808.4937276161661,
+          "pole_body_nearest_mm": 7.503437609703335,
+          "grip_to_hand_nearest_mm": 3.108056760000052
+        },
+        {
+          "time": 1.4311110814412435,
+          "sole_floor_mm": -15.405434752243577,
+          "pole_floor_mm": 752.1399049279357,
+          "flag_floor_mm": 952.0264125909987,
+          "flag_body_nearest_mm": 809.7707829082736,
+          "pole_body_nearest_mm": 7.509365627685955,
+          "grip_to_hand_nearest_mm": 3.1091902234419626
+        },
+        {
+          "time": 1.45666663646698,
+          "sole_floor_mm": -15.502637673559558,
+          "pole_floor_mm": 750.7236175085244,
+          "flag_floor_mm": 954.212987778386,
+          "flag_body_nearest_mm": 811.0537958853124,
+          "pole_body_nearest_mm": 7.511112938859471,
+          "grip_to_hand_nearest_mm": 3.1102239170702393
+        },
+        {
+          "time": 1.4822221914927165,
+          "sole_floor_mm": -15.565905396658017,
+          "pole_floor_mm": 749.6880582496548,
+          "flag_floor_mm": 955.094121430443,
+          "flag_body_nearest_mm": 812.4572697666613,
+          "pole_body_nearest_mm": 7.519670212618091,
+          "grip_to_hand_nearest_mm": 3.110986134133325
+        },
+        {
+          "time": 1.507777746518453,
+          "sole_floor_mm": -15.60119245531309,
+          "pole_floor_mm": 749.0366325636828,
+          "flag_floor_mm": 955.3028672541382,
+          "flag_body_nearest_mm": 814.0456292627742,
+          "pole_body_nearest_mm": 7.530542909413149,
+          "grip_to_hand_nearest_mm": 3.1112583693055407
+        },
+        {
+          "time": 1.5333333015441895,
+          "sole_floor_mm": -15.625274282839944,
+          "pole_floor_mm": 748.7896466313434,
+          "flag_floor_mm": 955.5385905997883,
+          "flag_body_nearest_mm": 815.6309012673388,
+          "pole_body_nearest_mm": 7.547036811473255,
+          "grip_to_hand_nearest_mm": 3.110667747255933
+        }
+      ],
+      "min_sole_floor_mm": -50.131472055300584,
+      "min_pole_floor_mm": 0.7883948003233054,
+      "min_flag_floor_mm": 140.43501997287234,
+      "min_flag_body_nearest_mm": 488.76257038519515,
+      "max_grip_nearest_mm": 3.2567173808715775
+    },
+    "block": {
+      "duration": 0.800000011920929,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -9.654687557159408,
+          "pole_floor_mm": 511.63615544097564,
+          "flag_floor_mm": 1474.5544418331588,
+          "flag_body_nearest_mm": 783.6248759006396,
+          "pole_body_nearest_mm": 4.682559230419299,
+          "grip_to_hand_nearest_mm": 3.145173560716091
+        },
+        {
+          "time": 0.013333333532015483,
+          "sole_floor_mm": -11.440390306479406,
+          "pole_floor_mm": 503.0788798700475,
+          "flag_floor_mm": 1503.3139710416285,
+          "flag_body_nearest_mm": 767.0106831544373,
+          "pole_body_nearest_mm": 8.511371236542372,
+          "grip_to_hand_nearest_mm": 3.1510654469711326
+        },
+        {
+          "time": 0.026666667064030966,
+          "sole_floor_mm": -12.648057796629807,
+          "pole_floor_mm": 494.33104164493835,
+          "flag_floor_mm": 1508.4934743106921,
+          "flag_body_nearest_mm": 756.1854065088752,
+          "pole_body_nearest_mm": 6.352829148646619,
+          "grip_to_hand_nearest_mm": 3.155250486499568
+        },
+        {
+          "time": 0.04000000059604645,
+          "sole_floor_mm": -13.58323903401843,
+          "pole_floor_mm": 486.74902465244975,
+          "flag_floor_mm": 1494.0142504441174,
+          "flag_body_nearest_mm": 750.4939095971916,
+          "pole_body_nearest_mm": 7.729258845652884,
+          "grip_to_hand_nearest_mm": 3.1562661948463315
+        },
+        {
+          "time": 0.05333333412806193,
+          "sole_floor_mm": -14.400950075401688,
+          "pole_floor_mm": 480.91869608332985,
+          "flag_floor_mm": 1463.81337032856,
+          "flag_body_nearest_mm": 749.6746539473428,
+          "pole_body_nearest_mm": 8.194948089987456,
+          "grip_to_hand_nearest_mm": 3.1545063123377513
+        },
+        {
+          "time": 0.06666666766007742,
+          "sole_floor_mm": -15.189374778748123,
+          "pole_floor_mm": 477.24634215857253,
+          "flag_floor_mm": 1421.7959884962256,
+          "flag_body_nearest_mm": 750.9512458173965,
+          "pole_body_nearest_mm": 5.529336050315146,
+          "grip_to_hand_nearest_mm": 3.1513892087566626
+        },
+        {
+          "time": 0.0800000011920929,
+          "sole_floor_mm": -16.294054223319986,
+          "pole_floor_mm": 477.5958398001382,
+          "flag_floor_mm": 1380.675937883723,
+          "flag_body_nearest_mm": 753.8573219669985,
+          "pole_body_nearest_mm": 5.773747328250758,
+          "grip_to_hand_nearest_mm": 3.1500436116626354
+        },
+        {
+          "time": 0.09333333472410837,
+          "sole_floor_mm": -17.34979263312138,
+          "pole_floor_mm": 480.48632414953573,
+          "flag_floor_mm": 1344.5074022170686,
+          "flag_body_nearest_mm": 757.7726760993338,
+          "pole_body_nearest_mm": 7.1353026740134435,
+          "grip_to_hand_nearest_mm": 3.150218109348432
+        },
+        {
+          "time": 0.10666666825612386,
+          "sole_floor_mm": -18.20382630359634,
+          "pole_floor_mm": 483.7667766564171,
+          "flag_floor_mm": 1311.2020278601383,
+          "flag_body_nearest_mm": 762.6691462830433,
+          "pole_body_nearest_mm": 6.220047718088797,
+          "grip_to_hand_nearest_mm": 3.1508969973875023
+        },
+        {
+          "time": 0.12000000178813935,
+          "sole_floor_mm": -18.7948643754269,
+          "pole_floor_mm": 485.89005048608726,
+          "flag_floor_mm": 1279.916101839291,
+          "flag_body_nearest_mm": 768.7732383674718,
+          "pole_body_nearest_mm": 6.260528756599615,
+          "grip_to_hand_nearest_mm": 3.1516108511629115
+        },
+        {
+          "time": 0.13333333532015484,
+          "sole_floor_mm": -19.158830714334243,
+          "pole_floor_mm": 485.73186131431964,
+          "flag_floor_mm": 1251.0546683226892,
+          "flag_body_nearest_mm": 775.9676934133133,
+          "pole_body_nearest_mm": 7.4069310559357655,
+          "grip_to_hand_nearest_mm": 3.1523010331760353
+        },
+        {
+          "time": 0.1466666688521703,
+          "sole_floor_mm": -19.350205382422455,
+          "pole_floor_mm": 482.21996087690457,
+          "flag_floor_mm": 1225.5782407974789,
+          "flag_body_nearest_mm": 783.9489304142122,
+          "pole_body_nearest_mm": 8.898917712245492,
+          "grip_to_hand_nearest_mm": 3.152897436224837
+        },
+        {
+          "time": 0.1600000023841858,
+          "sole_floor_mm": -19.347016157924983,
+          "pole_floor_mm": 476.0607668205156,
+          "flag_floor_mm": 1204.1617848654519,
+          "flag_body_nearest_mm": 792.0476050801839,
+          "pole_body_nearest_mm": 9.330297406573878,
+          "grip_to_hand_nearest_mm": 3.153331904889006
+        },
+        {
+          "time": 0.1733333359162013,
+          "sole_floor_mm": -19.251237722127197,
+          "pole_floor_mm": 469.1434141004779,
+          "flag_floor_mm": 1190.4038251228774,
+          "flag_body_nearest_mm": 798.7457583000967,
+          "pole_body_nearest_mm": 7.401925795882426,
+          "grip_to_hand_nearest_mm": 3.1535690580714983
+        },
+        {
+          "time": 0.18666666944821675,
+          "sole_floor_mm": -19.103037239902747,
+          "pole_floor_mm": 461.95163919076475,
+          "flag_floor_mm": 1183.7422019587966,
+          "flag_body_nearest_mm": 803.7906567055562,
+          "pole_body_nearest_mm": 5.946249791572742,
+          "grip_to_hand_nearest_mm": 3.153626565218634
+        },
+        {
+          "time": 0.20000000298023224,
+          "sole_floor_mm": -18.87938697126106,
+          "pole_floor_mm": 453.6340180420948,
+          "flag_floor_mm": 1179.8881809361746,
+          "flag_body_nearest_mm": 808.2462179356536,
+          "pole_body_nearest_mm": 4.903352865425815,
+          "grip_to_hand_nearest_mm": 3.153700575166089
+        },
+        {
+          "time": 0.21333333651224773,
+          "sole_floor_mm": -18.610868153092284,
+          "pole_floor_mm": 444.5261218285188,
+          "flag_floor_mm": 1176.944611121983,
+          "flag_body_nearest_mm": 812.3027424747728,
+          "pole_body_nearest_mm": 4.220459010777973,
+          "grip_to_hand_nearest_mm": 3.1538622164569285
+        },
+        {
+          "time": 0.22666667004426322,
+          "sole_floor_mm": -18.306299478067164,
+          "pole_floor_mm": 435.523550672231,
+          "flag_floor_mm": 1174.6818037078299,
+          "flag_body_nearest_mm": 815.7344847805525,
+          "pole_body_nearest_mm": 3.762590261471354,
+          "grip_to_hand_nearest_mm": 3.154081523572397
+        },
+        {
+          "time": 0.2400000035762787,
+          "sole_floor_mm": -17.991809461923566,
+          "pole_floor_mm": 427.13162569891426,
+          "flag_floor_mm": 1172.861513424293,
+          "flag_body_nearest_mm": 818.4335384486179,
+          "pole_body_nearest_mm": 3.4659646894898892,
+          "grip_to_hand_nearest_mm": 3.1543364092850177
+        },
+        {
+          "time": 0.2533333371082942,
+          "sole_floor_mm": -17.687630880485823,
+          "pole_floor_mm": 419.7694737689461,
+          "flag_floor_mm": 1171.456289367763,
+          "flag_body_nearest_mm": 820.3990651461785,
+          "pole_body_nearest_mm": 3.27699846242266,
+          "grip_to_hand_nearest_mm": 3.1546048401389415
+        },
+        {
+          "time": 0.2666666706403097,
+          "sole_floor_mm": -17.408916412556227,
+          "pole_floor_mm": 413.77437842609567,
+          "flag_floor_mm": 1170.6155988155688,
+          "flag_body_nearest_mm": 821.829177064879,
+          "pole_body_nearest_mm": 3.1571382651649604,
+          "grip_to_hand_nearest_mm": 3.1548786937449123
+        },
+        {
+          "time": 0.2800000041723251,
+          "sole_floor_mm": -17.178014743555202,
+          "pole_floor_mm": 409.8605309063764,
+          "flag_floor_mm": 1170.7105491276532,
+          "flag_body_nearest_mm": 822.5206442345346,
+          "pole_body_nearest_mm": 3.085747884166301,
+          "grip_to_hand_nearest_mm": 3.155156019439139
+        },
+        {
+          "time": 0.2933333377043406,
+          "sole_floor_mm": -16.979655889152735,
+          "pole_floor_mm": 407.5511912984968,
+          "flag_floor_mm": 1171.6659345651153,
+          "flag_body_nearest_mm": 822.7066292226672,
+          "pole_body_nearest_mm": 3.040741685413189,
+          "grip_to_hand_nearest_mm": 3.155455349027802
+        },
+        {
+          "time": 0.3066666712363561,
+          "sole_floor_mm": -16.81416854233596,
+          "pole_floor_mm": 406.78788455764237,
+          "flag_floor_mm": 1173.5362241664236,
+          "flag_body_nearest_mm": 822.4334886670708,
+          "pole_body_nearest_mm": 3.009235408675873,
+          "grip_to_hand_nearest_mm": 3.1557886704299114
+        },
+        {
+          "time": 0.3200000047683716,
+          "sole_floor_mm": -16.679562607230213,
+          "pole_floor_mm": 407.47641684406955,
+          "flag_floor_mm": 1176.346195244714,
+          "flag_body_nearest_mm": 821.7602268644148,
+          "pole_body_nearest_mm": 2.981128853535943,
+          "grip_to_hand_nearest_mm": 3.156166847427222
+        },
+        {
+          "time": 0.3333333383003871,
+          "sole_floor_mm": -16.572199855335555,
+          "pole_floor_mm": 409.49099252510956,
+          "flag_floor_mm": 1180.0851785684206,
+          "flag_body_nearest_mm": 820.7583137956656,
+          "pole_body_nearest_mm": 2.94732250464924,
+          "grip_to_hand_nearest_mm": 3.1565977817135646
+        },
+        {
+          "time": 0.3466666718324026,
+          "sole_floor_mm": -16.494437581552322,
+          "pole_floor_mm": 412.96628550579106,
+          "flag_floor_mm": 1185.071085722555,
+          "flag_body_nearest_mm": 819.430285517091,
+          "pole_body_nearest_mm": 2.886238113462375,
+          "grip_to_hand_nearest_mm": 3.157108435242026
+        },
+        {
+          "time": 0.36000000536441806,
+          "sole_floor_mm": -16.434497983770182,
+          "pole_floor_mm": 417.3072123796847,
+          "flag_floor_mm": 1190.9502827258614,
+          "flag_body_nearest_mm": 817.9426963720126,
+          "pole_body_nearest_mm": 2.7891144159773265,
+          "grip_to_hand_nearest_mm": 3.157693354635101
+        },
+        {
+          "time": 0.3733333388964335,
+          "sole_floor_mm": -16.39036444799256,
+          "pole_floor_mm": 422.34113568587594,
+          "flag_floor_mm": 1197.6729271062204,
+          "flag_body_nearest_mm": 816.3423396941267,
+          "pole_body_nearest_mm": 2.645821543837548,
+          "grip_to_hand_nearest_mm": 3.1583546264413784
+        },
+        {
+          "time": 0.386666672428449,
+          "sole_floor_mm": -16.360410461265733,
+          "pole_floor_mm": 427.8897139929012,
+          "flag_floor_mm": 1205.184511030411,
+          "flag_body_nearest_mm": 814.6712216133532,
+          "pole_body_nearest_mm": 2.447654656461785,
+          "grip_to_hand_nearest_mm": 3.15909259086067
+        },
+        {
+          "time": 0.4000000059604645,
+          "sole_floor_mm": -16.34351034554412,
+          "pole_floor_mm": 433.766873837675,
+          "flag_floor_mm": 1213.3879773479737,
+          "flag_body_nearest_mm": 812.9661457991598,
+          "pole_body_nearest_mm": 2.1885233053701953,
+          "grip_to_hand_nearest_mm": 3.1599063838570576
+        },
+        {
+          "time": 0.41333333949247997,
+          "sole_floor_mm": -16.346584474162796,
+          "pole_floor_mm": 439.68253542100854,
+          "flag_floor_mm": 1222.3048560733462,
+          "flag_body_nearest_mm": 811.2915117061272,
+          "pole_body_nearest_mm": 1.8428443225445357,
+          "grip_to_hand_nearest_mm": 3.16079206542544
+        },
+        {
+          "time": 0.42666667302449546,
+          "sole_floor_mm": -16.3648506670368,
+          "pole_floor_mm": 445.3206447884882,
+          "flag_floor_mm": 1231.5631302622774,
+          "flag_body_nearest_mm": 809.7115018235373,
+          "pole_body_nearest_mm": 1.4630947911984624,
+          "grip_to_hand_nearest_mm": 3.161709502994587
+        },
+        {
+          "time": 0.44000000655651095,
+          "sole_floor_mm": -16.399465439764747,
+          "pole_floor_mm": 450.46996583808095,
+          "flag_floor_mm": 1241.0026008864338,
+          "flag_body_nearest_mm": 808.2651518155525,
+          "pole_body_nearest_mm": 1.1615511804980327,
+          "grip_to_hand_nearest_mm": 3.1626352496584786
+        },
+        {
+          "time": 0.45333334008852644,
+          "sole_floor_mm": -16.451527054572626,
+          "pole_floor_mm": 454.9286797968258,
+          "flag_floor_mm": 1250.464752268714,
+          "flag_body_nearest_mm": 806.9877656305017,
+          "pole_body_nearest_mm": 1.214767239699151,
+          "grip_to_hand_nearest_mm": 3.163546122492438
+        },
+        {
+          "time": 0.4666666736205419,
+          "sole_floor_mm": -16.521919283376974,
+          "pole_floor_mm": 458.50917633915054,
+          "flag_floor_mm": 1259.7896950643394,
+          "flag_body_nearest_mm": 805.9123657943275,
+          "pole_body_nearest_mm": 1.7710254902073161,
+          "grip_to_hand_nearest_mm": 3.1644197082122267
+        },
+        {
+          "time": 0.4800000071525574,
+          "sole_floor_mm": -16.627107576692076,
+          "pole_floor_mm": 460.72622231127457,
+          "flag_floor_mm": 1268.6227238752683,
+          "flag_body_nearest_mm": 805.1446480200594,
+          "pole_body_nearest_mm": 2.7378097789520472,
+          "grip_to_hand_nearest_mm": 3.1652112606937375
+        },
+        {
+          "time": 0.49333334068457285,
+          "sole_floor_mm": -16.755786287142946,
+          "pole_floor_mm": 461.80487127969394,
+          "flag_floor_mm": 1276.951580860993,
+          "flag_body_nearest_mm": 804.6166741414155,
+          "pole_body_nearest_mm": 3.821366390797903,
+          "grip_to_hand_nearest_mm": 3.165944547925092
+        },
+        {
+          "time": 0.5066666742165884,
+          "sole_floor_mm": -16.90615421292673,
+          "pole_floor_mm": 461.7649089536565,
+          "flag_floor_mm": 1284.7178566828798,
+          "flag_body_nearest_mm": 804.3235815850147,
+          "pole_body_nearest_mm": 4.7700191676580825,
+          "grip_to_hand_nearest_mm": 3.1666200563508555
+        },
+        {
+          "time": 0.5200000077486039,
+          "sole_floor_mm": -17.074509298077245,
+          "pole_floor_mm": 460.6734307211323,
+          "flag_floor_mm": 1291.8673247518773,
+          "flag_body_nearest_mm": 804.262007076914,
+          "pole_body_nearest_mm": 5.9535833214198295,
+          "grip_to_hand_nearest_mm": 3.1672244500889613
+        },
+        {
+          "time": 0.5333333412806194,
+          "sole_floor_mm": -17.254913137926998,
+          "pole_floor_mm": 458.6502610127685,
+          "flag_floor_mm": 1298.35074830653,
+          "flag_body_nearest_mm": 804.4294343695611,
+          "pole_body_nearest_mm": 4.446923876383542,
+          "grip_to_hand_nearest_mm": 3.1677223576036
+        },
+        {
+          "time": 0.5466666748126348,
+          "sole_floor_mm": -17.45987639331265,
+          "pole_floor_mm": 455.68676625201977,
+          "flag_floor_mm": 1303.738729060402,
+          "flag_body_nearest_mm": 804.6441905151407,
+          "pole_body_nearest_mm": 2.4338024169898436,
+          "grip_to_hand_nearest_mm": 3.16799336069651
+        },
+        {
+          "time": 0.5600000083446502,
+          "sole_floor_mm": -17.65948982572962,
+          "pole_floor_mm": 452.2896927899095,
+          "flag_floor_mm": 1308.2694146451436,
+          "flag_body_nearest_mm": 804.9684399914667,
+          "pole_body_nearest_mm": 2.1766999592512875,
+          "grip_to_hand_nearest_mm": 3.1679509226341556
+        },
+        {
+          "time": 0.5733333418766657,
+          "sole_floor_mm": -17.841040862706997,
+          "pole_floor_mm": 448.7189038378193,
+          "flag_floor_mm": 1312.107574981447,
+          "flag_body_nearest_mm": 804.3924742876923,
+          "pole_body_nearest_mm": 4.566085785764593,
+          "grip_to_hand_nearest_mm": 3.167470812989197
+        },
+        {
+          "time": 0.5866666754086812,
+          "sole_floor_mm": -17.990566340596953,
+          "pole_floor_mm": 445.2651887102299,
+          "flag_floor_mm": 1315.3663615894927,
+          "flag_body_nearest_mm": 803.8465770168353,
+          "pole_body_nearest_mm": 7.701495518153373,
+          "grip_to_hand_nearest_mm": 3.1664338546216846
+        },
+        {
+          "time": 0.6000000089406967,
+          "sole_floor_mm": -18.09357036340299,
+          "pole_floor_mm": 442.2427166629396,
+          "flag_floor_mm": 1318.2051752602,
+          "flag_body_nearest_mm": 803.3202752212554,
+          "pole_body_nearest_mm": 7.517474242868614,
+          "grip_to_hand_nearest_mm": 3.1647429786341483
+        },
+        {
+          "time": 0.6133333424727122,
+          "sole_floor_mm": -18.166323323732346,
+          "pole_floor_mm": 439.9584665999394,
+          "flag_floor_mm": 1320.915017754681,
+          "flag_body_nearest_mm": 802.7175164633555,
+          "pole_body_nearest_mm": 7.77007570100043,
+          "grip_to_hand_nearest_mm": 3.1623214016794545
+        },
+        {
+          "time": 0.6266666760047277,
+          "sole_floor_mm": -18.176093150880504,
+          "pole_floor_mm": 438.7766521998074,
+          "flag_floor_mm": 1323.9745526558916,
+          "flag_body_nearest_mm": 802.0547664137575,
+          "pole_body_nearest_mm": 9.848627498311236,
+          "grip_to_hand_nearest_mm": 3.159296581344062
+        },
+        {
+          "time": 0.6400000095367432,
+          "sole_floor_mm": -18.115229809311842,
+          "pole_floor_mm": 438.947006125836,
+          "flag_floor_mm": 1327.6509618226335,
+          "flag_body_nearest_mm": 801.3359497474611,
+          "pole_body_nearest_mm": 7.944427443152555,
+          "grip_to_hand_nearest_mm": 3.1557657191044974
+        },
+        {
+          "time": 0.6533333430687587,
+          "sole_floor_mm": -17.978940081036846,
+          "pole_floor_mm": 440.65841451383017,
+          "flag_floor_mm": 1332.164223370035,
+          "flag_body_nearest_mm": 800.2647443134896,
+          "pole_body_nearest_mm": 7.84708000476117,
+          "grip_to_hand_nearest_mm": 3.1518678616627214
+        },
+        {
+          "time": 0.6666666766007742,
+          "sole_floor_mm": -17.766340582582632,
+          "pole_floor_mm": 444.01768231552916,
+          "flag_floor_mm": 1337.6895595529063,
+          "flag_body_nearest_mm": 799.1797710833052,
+          "pole_body_nearest_mm": 8.75242440457985,
+          "grip_to_hand_nearest_mm": 3.1477801829886465
+        },
+        {
+          "time": 0.6800000101327897,
+          "sole_floor_mm": -17.520563727163417,
+          "pole_floor_mm": 448.93528108430127,
+          "flag_floor_mm": 1344.7229679827963,
+          "flag_body_nearest_mm": 797.865795974004,
+          "pole_body_nearest_mm": 5.406655617223492,
+          "grip_to_hand_nearest_mm": 3.1438864816123693
+        },
+        {
+          "time": 0.6933333436648051,
+          "sole_floor_mm": -17.208496297200103,
+          "pole_floor_mm": 455.30661424098673,
+          "flag_floor_mm": 1352.8877815915612,
+          "flag_body_nearest_mm": 796.5597933128691,
+          "pole_body_nearest_mm": 4.013731140918132,
+          "grip_to_hand_nearest_mm": 3.140286852300795
+        },
+        {
+          "time": 0.7066666771968206,
+          "sole_floor_mm": -16.81345492975211,
+          "pole_floor_mm": 462.98816483509376,
+          "flag_floor_mm": 1361.6255497554853,
+          "flag_body_nearest_mm": 795.2129056616179,
+          "pole_body_nearest_mm": 6.121144481570843,
+          "grip_to_hand_nearest_mm": 3.1369998838159407
+        },
+        {
+          "time": 0.7200000107288361,
+          "sole_floor_mm": -16.35115087958648,
+          "pole_floor_mm": 470.81556713663866,
+          "flag_floor_mm": 1370.8775674287015,
+          "flag_body_nearest_mm": 793.125942760605,
+          "pole_body_nearest_mm": 6.8905836471485795,
+          "grip_to_hand_nearest_mm": 3.1341746558944372
+        },
+        {
+          "time": 0.7333333442608516,
+          "sole_floor_mm": -15.874689207956337,
+          "pole_floor_mm": 479.45277332104297,
+          "flag_floor_mm": 1381.2536142440244,
+          "flag_body_nearest_mm": 791.4181628975915,
+          "pole_body_nearest_mm": 7.441615286666922,
+          "grip_to_hand_nearest_mm": 3.1320960658329744
+        },
+        {
+          "time": 0.746666677792867,
+          "sole_floor_mm": -15.501531030172094,
+          "pole_floor_mm": 488.1265762425551,
+          "flag_floor_mm": 1393.273097892153,
+          "flag_body_nearest_mm": 789.99969590303,
+          "pole_body_nearest_mm": 9.069782775501542,
+          "grip_to_hand_nearest_mm": 3.1311344935200105
+        },
+        {
+          "time": 0.7600000113248825,
+          "sole_floor_mm": -15.133696323547833,
+          "pole_floor_mm": 496.6177481639308,
+          "flag_floor_mm": 1406.3685876623974,
+          "flag_body_nearest_mm": 788.4022431224677,
+          "pole_body_nearest_mm": 2.6016782748742235,
+          "grip_to_hand_nearest_mm": 3.1310376651877565
+        },
+        {
+          "time": 0.773333344856898,
+          "sole_floor_mm": -14.84070403609038,
+          "pole_floor_mm": 504.6355115909289,
+          "flag_floor_mm": 1420.5320587630279,
+          "flag_body_nearest_mm": 786.3443587019482,
+          "pole_body_nearest_mm": 11.122352052039687,
+          "grip_to_hand_nearest_mm": 3.1317206174734666
+        },
+        {
+          "time": 0.7866666783889135,
+          "sole_floor_mm": -14.62107156179058,
+          "pole_floor_mm": 511.61134451368673,
+          "flag_floor_mm": 1434.7049798529797,
+          "flag_body_nearest_mm": 784.6913004340137,
+          "pole_body_nearest_mm": 10.332949266487024,
+          "grip_to_hand_nearest_mm": 3.1334658443739754
+        },
+        {
+          "time": 0.800000011920929,
+          "sole_floor_mm": -14.407220663756982,
+          "pole_floor_mm": 516.6859505964713,
+          "flag_floor_mm": 1446.6942021501063,
+          "flag_body_nearest_mm": 783.8916842596458,
+          "pole_body_nearest_mm": 6.484781010338617,
+          "grip_to_hand_nearest_mm": 3.136913758244565
+        }
+      ],
+      "min_sole_floor_mm": -19.350205382422455,
+      "min_pole_floor_mm": 406.78788455764237,
+      "min_flag_floor_mm": 1170.6155988155688,
+      "min_flag_body_nearest_mm": 749.6746539473428,
+      "max_grip_nearest_mm": 3.16799336069651
+    },
+    "hit": {
+      "duration": 0.7166666388511658,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -9.019304706672877,
+          "pole_floor_mm": 452.793423278388,
+          "flag_floor_mm": 1614.2194232025088,
+          "flag_body_nearest_mm": 751.5727914662145,
+          "pole_body_nearest_mm": 4.2272701057491435,
+          "grip_to_hand_nearest_mm": 3.1710242460537397
+        },
+        {
+          "time": 0.011944443980852763,
+          "sole_floor_mm": -11.34677674317031,
+          "pole_floor_mm": 464.99074807902707,
+          "flag_floor_mm": 1689.3309106237202,
+          "flag_body_nearest_mm": 742.4030306022431,
+          "pole_body_nearest_mm": 8.028464120954292,
+          "grip_to_hand_nearest_mm": 3.189854971102693
+        },
+        {
+          "time": 0.023888887961705525,
+          "sole_floor_mm": -13.784186139407053,
+          "pole_floor_mm": 472.5933386669661,
+          "flag_floor_mm": 1743.7711399740447,
+          "flag_body_nearest_mm": 738.78539634466,
+          "pole_body_nearest_mm": 8.592763902557378,
+          "grip_to_hand_nearest_mm": 3.205426885436321
+        },
+        {
+          "time": 0.03583333194255829,
+          "sole_floor_mm": -16.29737119788198,
+          "pole_floor_mm": 476.0326551215881,
+          "flag_floor_mm": 1781.2485543932335,
+          "flag_body_nearest_mm": 740.818515914835,
+          "pole_body_nearest_mm": 5.626528439891429,
+          "grip_to_hand_nearest_mm": 3.2153350368712976
+        },
+        {
+          "time": 0.04777777592341105,
+          "sole_floor_mm": -19.302713652903126,
+          "pole_floor_mm": 476.72948513133304,
+          "flag_floor_mm": 1806.6636668741612,
+          "flag_body_nearest_mm": 748.4562007232913,
+          "pole_body_nearest_mm": 5.092894212059223,
+          "grip_to_hand_nearest_mm": 3.22015403406223
+        },
+        {
+          "time": 0.05972221990426381,
+          "sole_floor_mm": -20.85764790032304,
+          "pole_floor_mm": 476.758978562169,
+          "flag_floor_mm": 1825.2086610927854,
+          "flag_body_nearest_mm": 758.184562100083,
+          "pole_body_nearest_mm": 9.155539126079766,
+          "grip_to_hand_nearest_mm": 3.2226520357465813
+        },
+        {
+          "time": 0.07166666388511658,
+          "sole_floor_mm": -21.606747010288068,
+          "pole_floor_mm": 476.35943019461337,
+          "flag_floor_mm": 1838.6589252692984,
+          "flag_body_nearest_mm": 770.6073179313775,
+          "pole_body_nearest_mm": 3.3228167161755593,
+          "grip_to_hand_nearest_mm": 3.2235031153850557
+        },
+        {
+          "time": 0.08361110786596934,
+          "sole_floor_mm": -21.788197923206653,
+          "pole_floor_mm": 475.8510833993963,
+          "flag_floor_mm": 1846.9706160706698,
+          "flag_body_nearest_mm": 785.815112679314,
+          "pole_body_nearest_mm": 6.020642160379919,
+          "grip_to_hand_nearest_mm": 3.2227214105828534
+        },
+        {
+          "time": 0.0955555518468221,
+          "sole_floor_mm": -21.660152431639126,
+          "pole_floor_mm": 475.76011519168316,
+          "flag_floor_mm": 1847.3596903979744,
+          "flag_body_nearest_mm": 803.0879464536375,
+          "pole_body_nearest_mm": 4.165821819577786,
+          "grip_to_hand_nearest_mm": 3.219596218668061
+        },
+        {
+          "time": 0.10749999582767486,
+          "sole_floor_mm": -20.846190372827994,
+          "pole_floor_mm": 474.3741793922159,
+          "flag_floor_mm": 1838.9130648163084,
+          "flag_body_nearest_mm": 819.3200990811254,
+          "pole_body_nearest_mm": 2.701111754610673,
+          "grip_to_hand_nearest_mm": 3.2126917255586753
+        },
+        {
+          "time": 0.11944443980852762,
+          "sole_floor_mm": -19.471680968879447,
+          "pole_floor_mm": 472.3221844407388,
+          "flag_floor_mm": 1822.1403387846383,
+          "flag_body_nearest_mm": 828.4916186373506,
+          "pole_body_nearest_mm": 6.611628271300315,
+          "grip_to_hand_nearest_mm": 3.2030527756755744
+        },
+        {
+          "time": 0.13138888378938038,
+          "sole_floor_mm": -17.89024617611542,
+          "pole_floor_mm": 470.4087914164482,
+          "flag_floor_mm": 1795.0786748384774,
+          "flag_body_nearest_mm": 840.2140053570612,
+          "pole_body_nearest_mm": 4.620956889739158,
+          "grip_to_hand_nearest_mm": 3.1912610804509494
+        },
+        {
+          "time": 0.14333332777023317,
+          "sole_floor_mm": -16.330725342684254,
+          "pole_floor_mm": 470.21098050912633,
+          "flag_floor_mm": 1762.2126156479208,
+          "flag_body_nearest_mm": 852.9671454938118,
+          "pole_body_nearest_mm": 4.20862060782998,
+          "grip_to_hand_nearest_mm": 3.180126155776847
+        },
+        {
+          "time": 0.15527777175108592,
+          "sole_floor_mm": -14.684711014187744,
+          "pole_floor_mm": 471.72399458740165,
+          "flag_floor_mm": 1726.1091354506268,
+          "flag_body_nearest_mm": 866.2870924692753,
+          "pole_body_nearest_mm": 5.223443533010401,
+          "grip_to_hand_nearest_mm": 3.1704056004639667
+        },
+        {
+          "time": 0.16722221573193868,
+          "sole_floor_mm": -13.046035545924655,
+          "pole_floor_mm": 474.7560389192852,
+          "flag_floor_mm": 1687.0775400324903,
+          "flag_body_nearest_mm": 879.6991515591174,
+          "pole_body_nearest_mm": 6.2730837124709,
+          "grip_to_hand_nearest_mm": 3.1621820815830164
+        },
+        {
+          "time": 0.17916665971279144,
+          "sole_floor_mm": -11.751524959550993,
+          "pole_floor_mm": 480.19282731463886,
+          "flag_floor_mm": 1644.2928998949749,
+          "flag_body_nearest_mm": 889.5166419714308,
+          "pole_body_nearest_mm": 6.521385166291902,
+          "grip_to_hand_nearest_mm": 3.1552322905611536
+        },
+        {
+          "time": 0.1911111036936442,
+          "sole_floor_mm": -10.552401663336784,
+          "pole_floor_mm": 487.6616329681488,
+          "flag_floor_mm": 1599.4427245508095,
+          "flag_body_nearest_mm": 896.661927009042,
+          "pole_body_nearest_mm": 7.28332570328511,
+          "grip_to_hand_nearest_mm": 3.1493401702059
+        },
+        {
+          "time": 0.20305554767449696,
+          "sole_floor_mm": -9.699813972222422,
+          "pole_floor_mm": 497.0749055879744,
+          "flag_floor_mm": 1552.7594639243187,
+          "flag_body_nearest_mm": 903.2537048770627,
+          "pole_body_nearest_mm": 8.17742341542734,
+          "grip_to_hand_nearest_mm": 3.1442128161633898
+        },
+        {
+          "time": 0.21499999165534972,
+          "sole_floor_mm": -9.123799018897493,
+          "pole_floor_mm": 508.53846735167826,
+          "flag_floor_mm": 1504.0655874935308,
+          "flag_body_nearest_mm": 909.3672205678714,
+          "pole_body_nearest_mm": 8.963920917284792,
+          "grip_to_hand_nearest_mm": 3.1394866692916974
+        },
+        {
+          "time": 0.22694443563620248,
+          "sole_floor_mm": -8.699663636839482,
+          "pole_floor_mm": 521.8286970903652,
+          "flag_floor_mm": 1453.6417356071634,
+          "flag_body_nearest_mm": 915.2264108661292,
+          "pole_body_nearest_mm": 9.559165274411622,
+          "grip_to_hand_nearest_mm": 3.1349852141709538
+        },
+        {
+          "time": 0.23888887961705524,
+          "sole_floor_mm": -8.325511781350551,
+          "pole_floor_mm": 536.5483044502862,
+          "flag_floor_mm": 1402.4075147500014,
+          "flag_body_nearest_mm": 921.0596361359886,
+          "pole_body_nearest_mm": 10.029888271037315,
+          "grip_to_hand_nearest_mm": 3.130758013307169
+        },
+        {
+          "time": 0.250833323597908,
+          "sole_floor_mm": -8.00871536526218,
+          "pole_floor_mm": 552.5832306348365,
+          "flag_floor_mm": 1350.593149056955,
+          "flag_body_nearest_mm": 926.6564830489662,
+          "pole_body_nearest_mm": 10.143362318212018,
+          "grip_to_hand_nearest_mm": 3.1267547921877874
+        },
+        {
+          "time": 0.26277776757876076,
+          "sole_floor_mm": -7.77333769498186,
+          "pole_floor_mm": 569.5816294507086,
+          "flag_floor_mm": 1298.8566802053285,
+          "flag_body_nearest_mm": 926.1901644543441,
+          "pole_body_nearest_mm": 10.16490030302932,
+          "grip_to_hand_nearest_mm": 3.1230223081366906
+        },
+        {
+          "time": 0.2747222115596135,
+          "sole_floor_mm": -7.553142462459025,
+          "pole_floor_mm": 587.1840194465105,
+          "flag_floor_mm": 1247.9478225551572,
+          "flag_body_nearest_mm": 926.1286953922969,
+          "pole_body_nearest_mm": 10.194661618772434,
+          "grip_to_hand_nearest_mm": 3.1197100498789485
+        },
+        {
+          "time": 0.28666665554046633,
+          "sole_floor_mm": -7.345683569646596,
+          "pole_floor_mm": 605.2103504849547,
+          "flag_floor_mm": 1198.1492534468161,
+          "flag_body_nearest_mm": 926.4612726951082,
+          "pole_body_nearest_mm": 10.226800684792831,
+          "grip_to_hand_nearest_mm": 3.116834176033356
+        },
+        {
+          "time": 0.2986110995213191,
+          "sole_floor_mm": -7.154973707642076,
+          "pole_floor_mm": 623.1046535970844,
+          "flag_floor_mm": 1150.1540231807962,
+          "flag_body_nearest_mm": 927.2235231064041,
+          "pole_body_nearest_mm": 10.258899854156155,
+          "grip_to_hand_nearest_mm": 3.1144408641266823
+        },
+        {
+          "time": 0.31055554350217185,
+          "sole_floor_mm": -6.981176722991369,
+          "pole_floor_mm": 639.8096541095772,
+          "flag_floor_mm": 1105.2322461202677,
+          "flag_body_nearest_mm": 928.4928412625976,
+          "pole_body_nearest_mm": 10.288185226172827,
+          "grip_to_hand_nearest_mm": 3.1126422805133718
+        },
+        {
+          "time": 0.3224999874830246,
+          "sole_floor_mm": -6.823943950702245,
+          "pole_floor_mm": 655.930769854191,
+          "flag_floor_mm": 1062.8560821389556,
+          "flag_body_nearest_mm": 930.1677596425897,
+          "pole_body_nearest_mm": 10.28196656084043,
+          "grip_to_hand_nearest_mm": 3.1113665218365183
+        },
+        {
+          "time": 0.33444443146387737,
+          "sole_floor_mm": -6.689302489011742,
+          "pole_floor_mm": 671.2374658822612,
+          "flag_floor_mm": 1023.1729366290036,
+          "flag_body_nearest_mm": 932.2234599181511,
+          "pole_body_nearest_mm": 10.01564726687858,
+          "grip_to_hand_nearest_mm": 3.1105995274198315
+        },
+        {
+          "time": 0.3463888754447301,
+          "sole_floor_mm": -6.60505206433408,
+          "pole_floor_mm": 684.6055460902894,
+          "flag_floor_mm": 987.8599867940871,
+          "flag_body_nearest_mm": 934.764033487611,
+          "pole_body_nearest_mm": 9.643394703030927,
+          "grip_to_hand_nearest_mm": 3.1105123128952186
+        },
+        {
+          "time": 0.3583333194255829,
+          "sole_floor_mm": -6.581722744734187,
+          "pole_floor_mm": 696.1559190276973,
+          "flag_floor_mm": 956.1458649796548,
+          "flag_body_nearest_mm": 937.0533955222496,
+          "pole_body_nearest_mm": 9.181346664543968,
+          "grip_to_hand_nearest_mm": 3.1110649157750254
+        },
+        {
+          "time": 0.37027776340643564,
+          "sole_floor_mm": -6.615977945596277,
+          "pole_floor_mm": 705.9540386347114,
+          "flag_floor_mm": 927.583955123221,
+          "flag_body_nearest_mm": 937.7632597753574,
+          "pole_body_nearest_mm": 8.649417431190765,
+          "grip_to_hand_nearest_mm": 3.1121988685888926
+        },
+        {
+          "time": 0.3822222073872884,
+          "sole_floor_mm": -6.719282984780065,
+          "pole_floor_mm": 713.5041160572724,
+          "flag_floor_mm": 902.659915774034,
+          "flag_body_nearest_mm": 938.1820764662901,
+          "pole_body_nearest_mm": 8.051566321779973,
+          "grip_to_hand_nearest_mm": 3.1139897692312397
+        },
+        {
+          "time": 0.39416665136814116,
+          "sole_floor_mm": -6.954653589659987,
+          "pole_floor_mm": 717.8266884913047,
+          "flag_floor_mm": 882.4179900206145,
+          "flag_body_nearest_mm": 938.203423269454,
+          "pole_body_nearest_mm": 7.393841944082595,
+          "grip_to_hand_nearest_mm": 3.1166534760283184
+        },
+        {
+          "time": 0.4061110953489939,
+          "sole_floor_mm": -7.265021221800911,
+          "pole_floor_mm": 719.9147245977732,
+          "flag_floor_mm": 865.2740920026205,
+          "flag_body_nearest_mm": 939.8173952773016,
+          "pole_body_nearest_mm": 6.827289947403652,
+          "grip_to_hand_nearest_mm": 3.1199037860607435
+        },
+        {
+          "time": 0.4180555393298467,
+          "sole_floor_mm": -8.119536393989046,
+          "pole_floor_mm": 719.7621795234865,
+          "flag_floor_mm": 851.2041067311704,
+          "flag_body_nearest_mm": 943.0196506973587,
+          "pole_body_nearest_mm": 6.514412680271498,
+          "grip_to_hand_nearest_mm": 3.123707890392198
+        },
+        {
+          "time": 0.42999998331069944,
+          "sole_floor_mm": -9.203235193972592,
+          "pole_floor_mm": 716.3663392753319,
+          "flag_floor_mm": 841.5645498989587,
+          "flag_body_nearest_mm": 948.4074556730794,
+          "pole_body_nearest_mm": 5.59989872972093,
+          "grip_to_hand_nearest_mm": 3.128228055795867
+        },
+        {
+          "time": 0.4419444272915522,
+          "sole_floor_mm": -10.403872712622153,
+          "pole_floor_mm": 710.478080171322,
+          "flag_floor_mm": 835.5332196348559,
+          "flag_body_nearest_mm": 955.358591751905,
+          "pole_body_nearest_mm": 4.320139098287429,
+          "grip_to_hand_nearest_mm": 3.133195372923723
+        },
+        {
+          "time": 0.45388887127240496,
+          "sole_floor_mm": -11.623903516782775,
+          "pole_floor_mm": 702.6787565110902,
+          "flag_floor_mm": 832.5595746334502,
+          "flag_body_nearest_mm": 963.9170602691452,
+          "pole_body_nearest_mm": 3.2502009032915757,
+          "grip_to_hand_nearest_mm": 3.138446371531795
+        },
+        {
+          "time": 0.4658333152532577,
+          "sole_floor_mm": -12.855451444037282,
+          "pole_floor_mm": 692.9092590912909,
+          "flag_floor_mm": 833.027979151685,
+          "flag_body_nearest_mm": 974.2089749548192,
+          "pole_body_nearest_mm": 2.985465567075058,
+          "grip_to_hand_nearest_mm": 3.1439255135035555
+        },
+        {
+          "time": 0.4777777592341105,
+          "sole_floor_mm": -14.193352140870811,
+          "pole_floor_mm": 680.6983252461077,
+          "flag_floor_mm": 838.2641724041548,
+          "flag_body_nearest_mm": 985.7386260142656,
+          "pole_body_nearest_mm": 4.03798491832774,
+          "grip_to_hand_nearest_mm": 3.149455650527852
+        },
+        {
+          "time": 0.4897222032149633,
+          "sole_floor_mm": -15.428522532675633,
+          "pole_floor_mm": 667.3668333728003,
+          "flag_floor_mm": 846.7104157480106,
+          "flag_body_nearest_mm": 992.6670608619181,
+          "pole_body_nearest_mm": 5.916288512291131,
+          "grip_to_hand_nearest_mm": 3.1548305321579346
+        },
+        {
+          "time": 0.501666647195816,
+          "sole_floor_mm": -16.521691287410984,
+          "pole_floor_mm": 653.1327658130558,
+          "flag_floor_mm": 858.4296262032904,
+          "flag_body_nearest_mm": 988.9141275206098,
+          "pole_body_nearest_mm": 4.926122091766788,
+          "grip_to_hand_nearest_mm": 3.159958466984868
+        },
+        {
+          "time": 0.5136110911766688,
+          "sole_floor_mm": -17.561722216151928,
+          "pole_floor_mm": 637.7243848230112,
+          "flag_floor_mm": 874.731719256887,
+          "flag_body_nearest_mm": 981.9051755029398,
+          "pole_body_nearest_mm": 3.622954772621998,
+          "grip_to_hand_nearest_mm": 3.1645467604287036
+        },
+        {
+          "time": 0.5255555351575215,
+          "sole_floor_mm": -18.458953537821376,
+          "pole_floor_mm": 621.8365718820637,
+          "flag_floor_mm": 895.0083214115435,
+          "flag_body_nearest_mm": 974.0448313847862,
+          "pole_body_nearest_mm": 5.7328815391414985,
+          "grip_to_hand_nearest_mm": 3.1684049513897703
+        },
+        {
+          "time": 0.5374999791383743,
+          "sole_floor_mm": -19.130304566160813,
+          "pole_floor_mm": 605.9790452191552,
+          "flag_floor_mm": 918.5781854773077,
+          "flag_body_nearest_mm": 965.6767156036051,
+          "pole_body_nearest_mm": 6.035177526532292,
+          "grip_to_hand_nearest_mm": 3.1715050103592963
+        },
+        {
+          "time": 0.549444423119227,
+          "sole_floor_mm": -19.59039103247396,
+          "pole_floor_mm": 590.2677832444645,
+          "flag_floor_mm": 945.6593301797502,
+          "flag_body_nearest_mm": 956.8269191815423,
+          "pole_body_nearest_mm": 2.9340617682422665,
+          "grip_to_hand_nearest_mm": 3.173703486844934
+        },
+        {
+          "time": 0.5613888671000798,
+          "sole_floor_mm": -19.95443588337247,
+          "pole_floor_mm": 574.7522149126876,
+          "flag_floor_mm": 977.3114052907055,
+          "flag_body_nearest_mm": 947.2298739883987,
+          "pole_body_nearest_mm": 4.269355998342217,
+          "grip_to_hand_nearest_mm": 3.174510843491704
+        },
+        {
+          "time": 0.5733333110809327,
+          "sole_floor_mm": -20.084728374044783,
+          "pole_floor_mm": 559.9837351534946,
+          "flag_floor_mm": 1011.8344769740677,
+          "flag_body_nearest_mm": 929.6589704041429,
+          "pole_body_nearest_mm": 7.14959389919694,
+          "grip_to_hand_nearest_mm": 3.1742876772831514
+        },
+        {
+          "time": 0.5852777550617854,
+          "sole_floor_mm": -20.001413695618027,
+          "pole_floor_mm": 546.0094915162877,
+          "flag_floor_mm": 1049.1270282834207,
+          "flag_body_nearest_mm": 911.1618546424809,
+          "pole_body_nearest_mm": 6.506974020012535,
+          "grip_to_hand_nearest_mm": 3.173096643857393
+        },
+        {
+          "time": 0.5972221990426382,
+          "sole_floor_mm": -19.80703809226994,
+          "pole_floor_mm": 532.5720666918392,
+          "flag_floor_mm": 1089.5996175317478,
+          "flag_body_nearest_mm": 892.3724745095593,
+          "pole_body_nearest_mm": 8.392137057006375,
+          "grip_to_hand_nearest_mm": 3.170771039371664
+        },
+        {
+          "time": 0.6091666430234909,
+          "sole_floor_mm": -19.489975497211116,
+          "pole_floor_mm": 519.9484171068568,
+          "flag_floor_mm": 1132.3867171891422,
+          "flag_body_nearest_mm": 873.8430043188393,
+          "pole_body_nearest_mm": 9.417037458589938,
+          "grip_to_hand_nearest_mm": 3.1676575119509267
+        },
+        {
+          "time": 0.6211110870043437,
+          "sole_floor_mm": -18.975238956025052,
+          "pole_floor_mm": 508.2983759770252,
+          "flag_floor_mm": 1176.844056571901,
+          "flag_body_nearest_mm": 856.0443644268221,
+          "pole_body_nearest_mm": 5.631060725410875,
+          "grip_to_hand_nearest_mm": 3.1642235492862216
+        },
+        {
+          "time": 0.6330555309851964,
+          "sole_floor_mm": -18.255416175530925,
+          "pole_floor_mm": 497.58862808465796,
+          "flag_floor_mm": 1222.7993897699587,
+          "flag_body_nearest_mm": 839.2728036263093,
+          "pole_body_nearest_mm": 1.938946128727853,
+          "grip_to_hand_nearest_mm": 3.160731755434316
+        },
+        {
+          "time": 0.6449999749660492,
+          "sole_floor_mm": -17.55348552379389,
+          "pole_floor_mm": 487.91366193913575,
+          "flag_floor_mm": 1270.0920859805399,
+          "flag_body_nearest_mm": 823.2358125115752,
+          "pole_body_nearest_mm": 2.370367965271197,
+          "grip_to_hand_nearest_mm": 3.157403316411096
+        },
+        {
+          "time": 0.6569444189469019,
+          "sole_floor_mm": -16.757184122982363,
+          "pole_floor_mm": 479.1103496812649,
+          "flag_floor_mm": 1317.571654384937,
+          "flag_body_nearest_mm": 807.5572417832122,
+          "pole_body_nearest_mm": 5.7071471176493604,
+          "grip_to_hand_nearest_mm": 3.1548121161282836
+        },
+        {
+          "time": 0.6688888629277547,
+          "sole_floor_mm": -15.9148721985704,
+          "pole_floor_mm": 471.1343269065512,
+          "flag_floor_mm": 1364.8270860238379,
+          "flag_body_nearest_mm": 793.9439784162922,
+          "pole_body_nearest_mm": 7.4916866083804425,
+          "grip_to_hand_nearest_mm": 3.1531594636441946
+        },
+        {
+          "time": 0.6808333069086074,
+          "sole_floor_mm": -15.158173821677712,
+          "pole_floor_mm": 464.16068897936725,
+          "flag_floor_mm": 1410.668769877985,
+          "flag_body_nearest_mm": 782.6860808548834,
+          "pole_body_nearest_mm": 6.33190517973108,
+          "grip_to_hand_nearest_mm": 3.1525882712693276
+        },
+        {
+          "time": 0.6927777508894603,
+          "sole_floor_mm": -14.403652949046306,
+          "pole_floor_mm": 458.2803701652215,
+          "flag_floor_mm": 1454.0334157257082,
+          "flag_body_nearest_mm": 773.7800705309255,
+          "pole_body_nearest_mm": 5.900738623731906,
+          "grip_to_hand_nearest_mm": 3.1531367064231812
+        },
+        {
+          "time": 0.704722194870313,
+          "sole_floor_mm": -13.972656038433257,
+          "pole_floor_mm": 453.6125182503432,
+          "flag_floor_mm": 1497.3560218948103,
+          "flag_body_nearest_mm": 766.1555919221994,
+          "pole_body_nearest_mm": 6.080513708535194,
+          "grip_to_hand_nearest_mm": 3.154877525533054
+        },
+        {
+          "time": 0.7166666388511658,
+          "sole_floor_mm": -14.078158959534921,
+          "pole_floor_mm": 450.4254209757018,
+          "flag_floor_mm": 1541.6951701713683,
+          "flag_body_nearest_mm": 759.8293353819726,
+          "pole_body_nearest_mm": 6.115087058647847,
+          "grip_to_hand_nearest_mm": 3.158442867586395
+        }
+      ],
+      "min_sole_floor_mm": -21.788197923206653,
+      "min_pole_floor_mm": 450.4254209757018,
+      "min_flag_floor_mm": 832.5595746334502,
+      "min_flag_body_nearest_mm": 738.78539634466,
+      "max_grip_nearest_mm": 3.2235031153850557
+    },
+    "idle": {
+      "duration": 4.516666889190674,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -8.281419628165649,
+          "pole_floor_mm": 531.7883504597229,
+          "flag_floor_mm": 2353.826525440362,
+          "flag_body_nearest_mm": 657.3305119489758,
+          "pole_body_nearest_mm": 10.029442527488625,
+          "grip_to_hand_nearest_mm": 3.231065593534219
+        },
+        {
+          "time": 0.07527778148651124,
+          "sole_floor_mm": -8.305090585247026,
+          "pole_floor_mm": 532.8893659603566,
+          "flag_floor_mm": 2354.6721226435566,
+          "flag_body_nearest_mm": 659.0014620346336,
+          "pole_body_nearest_mm": 9.92417620359431,
+          "grip_to_hand_nearest_mm": 3.2306496934381914
+        },
+        {
+          "time": 0.15055556297302247,
+          "sole_floor_mm": -8.285555935139403,
+          "pole_floor_mm": 533.9534857307353,
+          "flag_floor_mm": 2355.8404815238496,
+          "flag_body_nearest_mm": 660.4860164683411,
+          "pole_body_nearest_mm": 9.6562571444235,
+          "grip_to_hand_nearest_mm": 3.230753912065931
+        },
+        {
+          "time": 0.2258333444595337,
+          "sole_floor_mm": -8.27869985043124,
+          "pole_floor_mm": 535.0888384262925,
+          "flag_floor_mm": 2357.0800142293438,
+          "flag_body_nearest_mm": 661.8961526237981,
+          "pole_body_nearest_mm": 9.544247390414776,
+          "grip_to_hand_nearest_mm": 3.230796641419119
+        },
+        {
+          "time": 0.30111112594604494,
+          "sole_floor_mm": -8.304377778223303,
+          "pole_floor_mm": 536.2598179052108,
+          "flag_floor_mm": 2358.271185134686,
+          "flag_body_nearest_mm": 663.2590366615498,
+          "pole_body_nearest_mm": 9.624538698269696,
+          "grip_to_hand_nearest_mm": 3.2308179442576734
+        },
+        {
+          "time": 0.37638890743255615,
+          "sole_floor_mm": -8.279405611289405,
+          "pole_floor_mm": 537.391934456073,
+          "flag_floor_mm": 2359.6832500043115,
+          "flag_body_nearest_mm": 664.5063365477783,
+          "pole_body_nearest_mm": 9.759882556058646,
+          "grip_to_hand_nearest_mm": 3.2313164975792836
+        },
+        {
+          "time": 0.4516666889190674,
+          "sole_floor_mm": -8.205344262540576,
+          "pole_floor_mm": 538.1990424158769,
+          "flag_floor_mm": 2360.796650500092,
+          "flag_body_nearest_mm": 665.6079076424326,
+          "pole_body_nearest_mm": 9.900385090511092,
+          "grip_to_hand_nearest_mm": 3.2318088619672443
+        },
+        {
+          "time": 0.5269444704055787,
+          "sole_floor_mm": -8.079597117724482,
+          "pole_floor_mm": 538.6188664624661,
+          "flag_floor_mm": 2361.2916960861908,
+          "flag_body_nearest_mm": 666.4495709363265,
+          "pole_body_nearest_mm": 10.023429971464159,
+          "grip_to_hand_nearest_mm": 3.2318791921264745
+        },
+        {
+          "time": 0.6022222518920899,
+          "sole_floor_mm": -8.036091987136391,
+          "pole_floor_mm": 538.9122851492866,
+          "flag_floor_mm": 2361.543667956697,
+          "flag_body_nearest_mm": 666.9692585833897,
+          "pole_body_nearest_mm": 10.108925094822382,
+          "grip_to_hand_nearest_mm": 3.2317555284822186
+        },
+        {
+          "time": 0.6775000333786011,
+          "sole_floor_mm": -8.082126448478514,
+          "pole_floor_mm": 539.2396104704655,
+          "flag_floor_mm": 2361.442556465792,
+          "flag_body_nearest_mm": 667.139557048285,
+          "pole_body_nearest_mm": 10.135104108804828,
+          "grip_to_hand_nearest_mm": 3.2310532153615537
+        },
+        {
+          "time": 0.7527778148651123,
+          "sole_floor_mm": -8.13405073654611,
+          "pole_floor_mm": 539.1596472391143,
+          "flag_floor_mm": 2361.0692485205404,
+          "flag_body_nearest_mm": 667.0337156595518,
+          "pole_body_nearest_mm": 10.147934105894155,
+          "grip_to_hand_nearest_mm": 3.2306132694975296
+        },
+        {
+          "time": 0.8280555963516236,
+          "sole_floor_mm": -8.176401379479138,
+          "pole_floor_mm": 538.5129820145538,
+          "flag_floor_mm": 2361.023852809491,
+          "flag_body_nearest_mm": 666.8157961956248,
+          "pole_body_nearest_mm": 10.15887737421314,
+          "grip_to_hand_nearest_mm": 3.231596991063654
+        },
+        {
+          "time": 0.9033333778381348,
+          "sole_floor_mm": -8.078621850021094,
+          "pole_floor_mm": 537.5975362259879,
+          "flag_floor_mm": 2360.3807190718326,
+          "flag_body_nearest_mm": 666.2495275232018,
+          "pole_body_nearest_mm": 10.159542087782999,
+          "grip_to_hand_nearest_mm": 3.2320792935787828
+        },
+        {
+          "time": 0.978611159324646,
+          "sole_floor_mm": -7.967428561015408,
+          "pole_floor_mm": 536.6828275757704,
+          "flag_floor_mm": 2358.96751704358,
+          "flag_body_nearest_mm": 665.1629736547941,
+          "pole_body_nearest_mm": 10.137577034386092,
+          "grip_to_hand_nearest_mm": 3.231368283258514
+        },
+        {
+          "time": 1.0538889408111574,
+          "sole_floor_mm": -7.991562864960531,
+          "pole_floor_mm": 535.6741746681753,
+          "flag_floor_mm": 2357.777466304468,
+          "flag_body_nearest_mm": 663.8464611023733,
+          "pole_body_nearest_mm": 10.114267393046207,
+          "grip_to_hand_nearest_mm": 3.231131853744506
+        },
+        {
+          "time": 1.1291667222976685,
+          "sole_floor_mm": -8.026205153256763,
+          "pole_floor_mm": 534.2592189550186,
+          "flag_floor_mm": 2356.2926459302466,
+          "flag_body_nearest_mm": 662.4002788488497,
+          "pole_body_nearest_mm": 10.097165346689858,
+          "grip_to_hand_nearest_mm": 3.2310766790618697
+        },
+        {
+          "time": 1.2044445037841798,
+          "sole_floor_mm": -8.035389004633629,
+          "pole_floor_mm": 532.6315838488772,
+          "flag_floor_mm": 2354.636395393676,
+          "flag_body_nearest_mm": 661.049508652059,
+          "pole_body_nearest_mm": 10.083827986642005,
+          "grip_to_hand_nearest_mm": 3.2311263990965453
+        },
+        {
+          "time": 1.279722285270691,
+          "sole_floor_mm": -8.023858640414577,
+          "pole_floor_mm": 531.3062516228374,
+          "flag_floor_mm": 2353.3484976285026,
+          "flag_body_nearest_mm": 659.80486120233,
+          "pole_body_nearest_mm": 10.07619704131777,
+          "grip_to_hand_nearest_mm": 3.231278448694841
+        },
+        {
+          "time": 1.3550000667572022,
+          "sole_floor_mm": -8.016584948810225,
+          "pole_floor_mm": 530.3386141734992,
+          "flag_floor_mm": 2352.3646500888963,
+          "flag_body_nearest_mm": 658.6151949689246,
+          "pole_body_nearest_mm": 10.082973024623225,
+          "grip_to_hand_nearest_mm": 3.2312673934091687
+        },
+        {
+          "time": 1.4302778482437135,
+          "sole_floor_mm": -8.010012369342348,
+          "pole_floor_mm": 529.4183937998156,
+          "flag_floor_mm": 2351.322010603216,
+          "flag_body_nearest_mm": 657.6588178090318,
+          "pole_body_nearest_mm": 10.10855197943553,
+          "grip_to_hand_nearest_mm": 3.2310006334237626
+        },
+        {
+          "time": 1.5055556297302246,
+          "sole_floor_mm": -8.107548629809505,
+          "pole_floor_mm": 528.6531696005247,
+          "flag_floor_mm": 2350.4231185907247,
+          "flag_body_nearest_mm": 657.0584604541624,
+          "pole_body_nearest_mm": 10.137447922235014,
+          "grip_to_hand_nearest_mm": 3.2307793853787357
+        },
+        {
+          "time": 1.580833411216736,
+          "sole_floor_mm": -8.190957361628655,
+          "pole_floor_mm": 528.4052922320847,
+          "flag_floor_mm": 2350.1875721448478,
+          "flag_body_nearest_mm": 656.848420297193,
+          "pole_body_nearest_mm": 10.158472465320108,
+          "grip_to_hand_nearest_mm": 3.2308746349413293
+        },
+        {
+          "time": 1.6561111927032472,
+          "sole_floor_mm": -8.133652486801205,
+          "pole_floor_mm": 528.4900006504761,
+          "flag_floor_mm": 2350.2811479323123,
+          "flag_body_nearest_mm": 657.0629258143911,
+          "pole_body_nearest_mm": 10.175197553942294,
+          "grip_to_hand_nearest_mm": 3.230990454578196
+        },
+        {
+          "time": 1.7313889741897583,
+          "sole_floor_mm": -8.137110644594422,
+          "pole_floor_mm": 528.5712183373798,
+          "flag_floor_mm": 2350.294785935928,
+          "flag_body_nearest_mm": 657.5403308947967,
+          "pole_body_nearest_mm": 10.191169206583623,
+          "grip_to_hand_nearest_mm": 3.2310000173271876
+        },
+        {
+          "time": 1.8066667556762697,
+          "sole_floor_mm": -8.164937385538744,
+          "pole_floor_mm": 528.7409547076833,
+          "flag_floor_mm": 2350.500948590133,
+          "flag_body_nearest_mm": 658.2855372865334,
+          "pole_body_nearest_mm": 10.208659721244056,
+          "grip_to_hand_nearest_mm": 3.2310759418963464
+        },
+        {
+          "time": 1.881944537162781,
+          "sole_floor_mm": -8.189033510318744,
+          "pole_floor_mm": 529.0423713421866,
+          "flag_floor_mm": 2350.5398232669813,
+          "flag_body_nearest_mm": 659.4835979800515,
+          "pole_body_nearest_mm": 10.230655188407958,
+          "grip_to_hand_nearest_mm": 3.230538123182928
+        },
+        {
+          "time": 1.957222318649292,
+          "sole_floor_mm": -8.27612077160282,
+          "pole_floor_mm": 529.7890538405791,
+          "flag_floor_mm": 2351.4055777420895,
+          "flag_body_nearest_mm": 661.3469829531733,
+          "pole_body_nearest_mm": 10.26425096275351,
+          "grip_to_hand_nearest_mm": 3.2306021017653483
+        },
+        {
+          "time": 2.0325001001358034,
+          "sole_floor_mm": -8.330286434332818,
+          "pole_floor_mm": 531.081211879104,
+          "flag_floor_mm": 2353.001364511556,
+          "flag_body_nearest_mm": 663.5949280879067,
+          "pole_body_nearest_mm": 10.305129591134925,
+          "grip_to_hand_nearest_mm": 3.2310112905021895
+        },
+        {
+          "time": 2.1077778816223147,
+          "sole_floor_mm": -8.315607437552314,
+          "pole_floor_mm": 532.767753110418,
+          "flag_floor_mm": 2354.883857835011,
+          "flag_body_nearest_mm": 665.9153154092465,
+          "pole_body_nearest_mm": 10.342519269712708,
+          "grip_to_hand_nearest_mm": 3.2312908443959816
+        },
+        {
+          "time": 2.183055663108826,
+          "sole_floor_mm": -8.38739085028802,
+          "pole_floor_mm": 534.4216686462893,
+          "flag_floor_mm": 2356.51081982816,
+          "flag_body_nearest_mm": 668.1935773067553,
+          "pole_body_nearest_mm": 10.378559405349627,
+          "grip_to_hand_nearest_mm": 3.2312094750308793
+        },
+        {
+          "time": 2.258333444595337,
+          "sole_floor_mm": -8.447583375825307,
+          "pole_floor_mm": 535.8246388674743,
+          "flag_floor_mm": 2357.869950537988,
+          "flag_body_nearest_mm": 670.3549343765122,
+          "pole_body_nearest_mm": 10.412929159169316,
+          "grip_to_hand_nearest_mm": 3.2310727868846367
+        },
+        {
+          "time": 2.3336112260818482,
+          "sole_floor_mm": -8.446431043884363,
+          "pole_floor_mm": 537.0398144664103,
+          "flag_floor_mm": 2359.127431072075,
+          "flag_body_nearest_mm": 672.3381969287307,
+          "pole_body_nearest_mm": 10.440970961957905,
+          "grip_to_hand_nearest_mm": 3.23108041648836
+        },
+        {
+          "time": 2.4088890075683596,
+          "sole_floor_mm": -8.415373255476363,
+          "pole_floor_mm": 538.1956385458993,
+          "flag_floor_mm": 2360.30560906628,
+          "flag_body_nearest_mm": 674.2029165819367,
+          "pole_body_nearest_mm": 10.453124511849664,
+          "grip_to_hand_nearest_mm": 3.2311025984801494
+        },
+        {
+          "time": 2.484166789054871,
+          "sole_floor_mm": -8.412674904000525,
+          "pole_floor_mm": 539.0742470383283,
+          "flag_floor_mm": 2361.1334568863017,
+          "flag_body_nearest_mm": 675.9043834671331,
+          "pole_body_nearest_mm": 10.451759759104206,
+          "grip_to_hand_nearest_mm": 3.231077577457658
+        },
+        {
+          "time": 2.559444570541382,
+          "sole_floor_mm": -8.501268280400692,
+          "pole_floor_mm": 539.6941863810127,
+          "flag_floor_mm": 2361.7128782822024,
+          "flag_body_nearest_mm": 677.2331958523323,
+          "pole_body_nearest_mm": 10.449178526305817,
+          "grip_to_hand_nearest_mm": 3.2310514447583873
+        },
+        {
+          "time": 2.634722352027893,
+          "sole_floor_mm": -8.556480226150484,
+          "pole_floor_mm": 540.3705318475506,
+          "flag_floor_mm": 2362.459731276208,
+          "flag_body_nearest_mm": 678.3163822986145,
+          "pole_body_nearest_mm": 10.473006936047359,
+          "grip_to_hand_nearest_mm": 3.2310844380024886
+        },
+        {
+          "time": 2.7100001335144044,
+          "sole_floor_mm": -8.590191996005416,
+          "pole_floor_mm": 541.0799565037528,
+          "flag_floor_mm": 2363.2307645664,
+          "flag_body_nearest_mm": 679.3902816727901,
+          "pole_body_nearest_mm": 10.520929917206127,
+          "grip_to_hand_nearest_mm": 3.2311383330759273
+        },
+        {
+          "time": 2.7852779150009157,
+          "sole_floor_mm": -8.563854702744123,
+          "pole_floor_mm": 541.5290335067481,
+          "flag_floor_mm": 2363.7026488636366,
+          "flag_body_nearest_mm": 680.0820863826837,
+          "pole_body_nearest_mm": 10.499830200111171,
+          "grip_to_hand_nearest_mm": 3.231187085870445
+        },
+        {
+          "time": 2.860555696487427,
+          "sole_floor_mm": -8.47218632702243,
+          "pole_floor_mm": 541.4053827568101,
+          "flag_floor_mm": 2363.6427247394213,
+          "flag_body_nearest_mm": 679.8737062549094,
+          "pole_body_nearest_mm": 10.406343403604467,
+          "grip_to_hand_nearest_mm": 3.2312352307528025
+        },
+        {
+          "time": 2.9358334779739383,
+          "sole_floor_mm": -8.505690454902979,
+          "pole_floor_mm": 540.8909373092279,
+          "flag_floor_mm": 2363.161414532584,
+          "flag_body_nearest_mm": 678.9532552552669,
+          "pole_body_nearest_mm": 10.340624393364768,
+          "grip_to_hand_nearest_mm": 3.2312721675025173
+        },
+        {
+          "time": 3.011111259460449,
+          "sole_floor_mm": -8.533245514203495,
+          "pole_floor_mm": 540.107890481395,
+          "flag_floor_mm": 2362.187887781226,
+          "flag_body_nearest_mm": 677.498307590152,
+          "pole_body_nearest_mm": 10.293769297987021,
+          "grip_to_hand_nearest_mm": 3.2310092167251727
+        },
+        {
+          "time": 3.0863890409469605,
+          "sole_floor_mm": -8.485812286969605,
+          "pole_floor_mm": 538.9840252235216,
+          "flag_floor_mm": 2360.733352248601,
+          "flag_body_nearest_mm": 675.4992456108953,
+          "pole_body_nearest_mm": 10.246871868933262,
+          "grip_to_hand_nearest_mm": 3.230460514252875
+        },
+        {
+          "time": 3.161666822433472,
+          "sole_floor_mm": -8.465280620531985,
+          "pole_floor_mm": 538.0121214532059,
+          "flag_floor_mm": 2360.2811351719406,
+          "flag_body_nearest_mm": 673.3514438009689,
+          "pole_body_nearest_mm": 10.210670102372367,
+          "grip_to_hand_nearest_mm": 3.2312749195645187
+        },
+        {
+          "time": 3.236944603919983,
+          "sole_floor_mm": -8.445386856455661,
+          "pole_floor_mm": 537.045363123856,
+          "flag_floor_mm": 2359.756805621211,
+          "flag_body_nearest_mm": 670.7627740172223,
+          "pole_body_nearest_mm": 10.162855478385875,
+          "grip_to_hand_nearest_mm": 3.231980523981578
+        },
+        {
+          "time": 3.3122223854064945,
+          "sole_floor_mm": -8.395460367032463,
+          "pole_floor_mm": 535.7134838421202,
+          "flag_floor_mm": 2358.524129530542,
+          "flag_body_nearest_mm": 667.8031884919483,
+          "pole_body_nearest_mm": 10.114772241286163,
+          "grip_to_hand_nearest_mm": 3.2321240599991405
+        },
+        {
+          "time": 3.387500166893006,
+          "sole_floor_mm": -8.318514913777157,
+          "pole_floor_mm": 533.7282734635156,
+          "flag_floor_mm": 2355.827181293341,
+          "flag_body_nearest_mm": 664.8666883092914,
+          "pole_body_nearest_mm": 10.067298493578754,
+          "grip_to_hand_nearest_mm": 3.231088058716175
+        },
+        {
+          "time": 3.4627779483795167,
+          "sole_floor_mm": -8.270645937082046,
+          "pole_floor_mm": 532.0388485567261,
+          "flag_floor_mm": 2354.055915100032,
+          "flag_body_nearest_mm": 662.4411034290737,
+          "pole_body_nearest_mm": 10.032789823759801,
+          "grip_to_hand_nearest_mm": 3.231055404672487
+        },
+        {
+          "time": 3.538055729866028,
+          "sole_floor_mm": -8.192050403040103,
+          "pole_floor_mm": 531.0226778293107,
+          "flag_floor_mm": 2353.2542485877384,
+          "flag_body_nearest_mm": 660.3734371819282,
+          "pole_body_nearest_mm": 10.0112831875154,
+          "grip_to_hand_nearest_mm": 3.2315415716255416
+        },
+        {
+          "time": 3.6133335113525393,
+          "sole_floor_mm": -8.123709233115191,
+          "pole_floor_mm": 530.0662447849423,
+          "flag_floor_mm": 2352.218666962513,
+          "flag_body_nearest_mm": 658.0858094744158,
+          "pole_body_nearest_mm": 9.980215308074849,
+          "grip_to_hand_nearest_mm": 3.2316287996071287
+        },
+        {
+          "time": 3.6886112928390506,
+          "sole_floor_mm": -8.144153130116633,
+          "pole_floor_mm": 528.8801549027971,
+          "flag_floor_mm": 2351.0743348118244,
+          "flag_body_nearest_mm": 655.7547147091171,
+          "pole_body_nearest_mm": 9.98134046181783,
+          "grip_to_hand_nearest_mm": 3.2316487600529045
+        },
+        {
+          "time": 3.763889074325562,
+          "sole_floor_mm": -8.170729419934128,
+          "pole_floor_mm": 527.6815030186021,
+          "flag_floor_mm": 2349.8788613182214,
+          "flag_body_nearest_mm": 654.0408877445792,
+          "pole_body_nearest_mm": 10.001020935502192,
+          "grip_to_hand_nearest_mm": 3.2315587453297066
+        },
+        {
+          "time": 3.839166855812073,
+          "sole_floor_mm": -8.134268084824164,
+          "pole_floor_mm": 526.7897030347743,
+          "flag_floor_mm": 2348.8447823704737,
+          "flag_body_nearest_mm": 652.6831167739459,
+          "pole_body_nearest_mm": 9.973284924171772,
+          "grip_to_hand_nearest_mm": 3.2314054409722006
+        },
+        {
+          "time": 3.914444637298584,
+          "sole_floor_mm": -8.04171558856663,
+          "pole_floor_mm": 526.7886321575556,
+          "flag_floor_mm": 2348.8308946613042,
+          "flag_body_nearest_mm": 651.3690996480615,
+          "pole_body_nearest_mm": 9.90935821877023,
+          "grip_to_hand_nearest_mm": 3.231444678300108
+        },
+        {
+          "time": 3.9897224187850955,
+          "sole_floor_mm": -8.058279356994365,
+          "pole_floor_mm": 527.341873895193,
+          "flag_floor_mm": 2349.500075409087,
+          "flag_body_nearest_mm": 650.3243206960377,
+          "pole_body_nearest_mm": 9.863653553926442,
+          "grip_to_hand_nearest_mm": 3.2315578502491302
+        },
+        {
+          "time": 4.065000200271607,
+          "sole_floor_mm": -8.117691999290678,
+          "pole_floor_mm": 527.7745992990262,
+          "flag_floor_mm": 2349.955471198795,
+          "flag_body_nearest_mm": 649.8621511436871,
+          "pole_body_nearest_mm": 9.872174651486906,
+          "grip_to_hand_nearest_mm": 3.2314489194125473
+        },
+        {
+          "time": 4.140277981758118,
+          "sole_floor_mm": -8.162478721534372,
+          "pole_floor_mm": 528.2255036253493,
+          "flag_floor_mm": 2350.577078505001,
+          "flag_body_nearest_mm": 650.153448040447,
+          "pole_body_nearest_mm": 9.923988445674732,
+          "grip_to_hand_nearest_mm": 3.2316400618781937
+        },
+        {
+          "time": 4.215555763244629,
+          "sole_floor_mm": -8.197480293504071,
+          "pole_floor_mm": 528.408757765761,
+          "flag_floor_mm": 2350.8211997022363,
+          "flag_body_nearest_mm": 650.9463155924933,
+          "pole_body_nearest_mm": 9.979258414030733,
+          "grip_to_hand_nearest_mm": 3.2317702482320882
+        },
+        {
+          "time": 4.29083354473114,
+          "sole_floor_mm": -8.260933157196636,
+          "pole_floor_mm": 528.3648737927214,
+          "flag_floor_mm": 2350.6913826666823,
+          "flag_body_nearest_mm": 652.1850348233935,
+          "pole_body_nearest_mm": 10.03049951882091,
+          "grip_to_hand_nearest_mm": 3.2316457046344547
+        },
+        {
+          "time": 4.366111326217652,
+          "sole_floor_mm": -8.264534433430025,
+          "pole_floor_mm": 528.9986755676341,
+          "flag_floor_mm": 2351.308269685004,
+          "flag_body_nearest_mm": 653.8884634661613,
+          "pole_body_nearest_mm": 10.06203872863924,
+          "grip_to_hand_nearest_mm": 3.2315948915330885
+        },
+        {
+          "time": 4.441389107704163,
+          "sole_floor_mm": -8.250847885956738,
+          "pole_floor_mm": 530.3845929288993,
+          "flag_floor_mm": 2352.669426709083,
+          "flag_body_nearest_mm": 655.6456810934877,
+          "pole_body_nearest_mm": 10.049862389895198,
+          "grip_to_hand_nearest_mm": 3.231511406820355
+        },
+        {
+          "time": 4.516666889190674,
+          "sole_floor_mm": -8.281419628165656,
+          "pole_floor_mm": 531.7883504597228,
+          "flag_floor_mm": 2353.8265254403623,
+          "flag_body_nearest_mm": 657.3305119489764,
+          "pole_body_nearest_mm": 10.029442527488516,
+          "grip_to_hand_nearest_mm": 3.2310655935340287
+        }
+      ],
+      "min_sole_floor_mm": -8.590191996005416,
+      "min_pole_floor_mm": 526.7886321575556,
+      "min_flag_floor_mm": 2348.8308946613042,
+      "min_flag_body_nearest_mm": 649.8621511436871,
+      "max_grip_nearest_mm": 3.2321240599991405
+    },
+    "run": {
+      "duration": 0.75,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -23.090731881994717,
+          "pole_floor_mm": 492.6378694918589,
+          "flag_floor_mm": 2362.5518307150555,
+          "flag_body_nearest_mm": 644.1078490280212,
+          "pole_body_nearest_mm": 12.029163637029438,
+          "grip_to_hand_nearest_mm": 3.308401473099646
+        },
+        {
+          "time": 0.0125,
+          "sole_floor_mm": -17.71552711343515,
+          "pole_floor_mm": 502.4248369967452,
+          "flag_floor_mm": 2382.6902201621106,
+          "flag_body_nearest_mm": 650.491415703251,
+          "pole_body_nearest_mm": 11.842653895073585,
+          "grip_to_hand_nearest_mm": 3.3250868906806255
+        },
+        {
+          "time": 0.025,
+          "sole_floor_mm": -10.36658196343554,
+          "pole_floor_mm": 512.0507542287406,
+          "flag_floor_mm": 2400.1677602496998,
+          "flag_body_nearest_mm": 656.0124515695832,
+          "pole_body_nearest_mm": 11.69146645504129,
+          "grip_to_hand_nearest_mm": 3.3378495491597544
+        },
+        {
+          "time": 0.037500000000000006,
+          "sole_floor_mm": -1.0178760163548697,
+          "pole_floor_mm": 521.1938353185526,
+          "flag_floor_mm": 2414.438082072738,
+          "flag_body_nearest_mm": 660.0753333745886,
+          "pole_body_nearest_mm": 11.552196898522041,
+          "grip_to_hand_nearest_mm": 3.346309312973297
+        },
+        {
+          "time": 0.05,
+          "sole_floor_mm": 10.24454934091911,
+          "pole_floor_mm": 529.5384860759859,
+          "flag_floor_mm": 2425.0137394471453,
+          "flag_body_nearest_mm": 663.0478550554022,
+          "pole_body_nearest_mm": 11.404641353301034,
+          "grip_to_hand_nearest_mm": 3.3500946562766805
+        },
+        {
+          "time": 0.0625,
+          "sole_floor_mm": 22.935218008453425,
+          "pole_floor_mm": 536.0014477688673,
+          "flag_floor_mm": 2429.1816460002133,
+          "flag_body_nearest_mm": 664.2521539799012,
+          "pole_body_nearest_mm": 11.207514308266932,
+          "grip_to_hand_nearest_mm": 3.346572372096502
+        },
+        {
+          "time": 0.07500000000000001,
+          "sole_floor_mm": 29.623507789467414,
+          "pole_floor_mm": 540.8766112927141,
+          "flag_floor_mm": 2428.93284113843,
+          "flag_body_nearest_mm": 664.3738190132483,
+          "pole_body_nearest_mm": 10.98600790680444,
+          "grip_to_hand_nearest_mm": 3.3384804439793925
+        },
+        {
+          "time": 0.08750000000000001,
+          "sole_floor_mm": 28.79945062925298,
+          "pole_floor_mm": 544.0543999305771,
+          "flag_floor_mm": 2424.336141746129,
+          "flag_body_nearest_mm": 663.4648040452278,
+          "pole_body_nearest_mm": 10.736330815832822,
+          "grip_to_hand_nearest_mm": 3.3261656880735777
+        },
+        {
+          "time": 0.1,
+          "sole_floor_mm": 29.99193625190243,
+          "pole_floor_mm": 545.4515436422563,
+          "flag_floor_mm": 2415.4810943087905,
+          "flag_body_nearest_mm": 661.5687176245724,
+          "pole_body_nearest_mm": 10.457468310629464,
+          "grip_to_hand_nearest_mm": 3.3100027643714784
+        },
+        {
+          "time": 0.1125,
+          "sole_floor_mm": 31.7995240157386,
+          "pole_floor_mm": 544.1773539435985,
+          "flag_floor_mm": 2400.975671961304,
+          "flag_body_nearest_mm": 658.0199174154899,
+          "pole_body_nearest_mm": 10.146556699716795,
+          "grip_to_hand_nearest_mm": 3.2894192847145627
+        },
+        {
+          "time": 0.125,
+          "sole_floor_mm": 31.07961455475712,
+          "pole_floor_mm": 541.2095189375254,
+          "flag_floor_mm": 2383.428147740295,
+          "flag_body_nearest_mm": 653.8519610063469,
+          "pole_body_nearest_mm": 9.829906629392209,
+          "grip_to_hand_nearest_mm": 3.267047447377795
+        },
+        {
+          "time": 0.1375,
+          "sole_floor_mm": 30.84009828006448,
+          "pole_floor_mm": 536.6750941059826,
+          "flag_floor_mm": 2363.28265049118,
+          "flag_body_nearest_mm": 649.1648842214648,
+          "pole_body_nearest_mm": 9.516777589816003,
+          "grip_to_hand_nearest_mm": 3.243483138779952
+        },
+        {
+          "time": 0.15000000000000002,
+          "sole_floor_mm": 28.670557178651272,
+          "pole_floor_mm": 530.7037897085576,
+          "flag_floor_mm": 2340.993732362335,
+          "flag_body_nearest_mm": 644.058732940105,
+          "pole_body_nearest_mm": 9.221280439427526,
+          "grip_to_hand_nearest_mm": 3.2193118640124956
+        },
+        {
+          "time": 0.1625,
+          "sole_floor_mm": 24.452927288091065,
+          "pole_floor_mm": 523.0333820980225,
+          "flag_floor_mm": 2317.1749260275274,
+          "flag_body_nearest_mm": 638.5940645528401,
+          "pole_body_nearest_mm": 8.976697819357446,
+          "grip_to_hand_nearest_mm": 3.1959670881067983
+        },
+        {
+          "time": 0.17500000000000002,
+          "sole_floor_mm": 19.5405522824013,
+          "pole_floor_mm": 514.6431598491323,
+          "flag_floor_mm": 2293.5377571026256,
+          "flag_body_nearest_mm": 633.1286542189579,
+          "pole_body_nearest_mm": 8.801559457563556,
+          "grip_to_hand_nearest_mm": 3.1744845948100133
+        },
+        {
+          "time": 0.1875,
+          "sole_floor_mm": 13.814703849922713,
+          "pole_floor_mm": 505.74885314641415,
+          "flag_floor_mm": 2270.6825368749246,
+          "flag_body_nearest_mm": 627.7525920068878,
+          "pole_body_nearest_mm": 8.720901005731578,
+          "grip_to_hand_nearest_mm": 3.1553734206263595
+        },
+        {
+          "time": 0.2,
+          "sole_floor_mm": 7.367966845700111,
+          "pole_floor_mm": 496.54991812275244,
+          "flag_floor_mm": 2249.2048357294498,
+          "flag_body_nearest_mm": 622.5632330012354,
+          "pole_body_nearest_mm": 8.761611043092069,
+          "grip_to_hand_nearest_mm": 3.139112849412406
+        },
+        {
+          "time": 0.21250000000000002,
+          "sole_floor_mm": 0.2621078729427434,
+          "pole_floor_mm": 487.448162641149,
+          "flag_floor_mm": 2231.339810730753,
+          "flag_body_nearest_mm": 617.8369714746724,
+          "pole_body_nearest_mm": 8.972671928821306,
+          "grip_to_hand_nearest_mm": 3.1282366344774912
+        },
+        {
+          "time": 0.225,
+          "sole_floor_mm": -6.541334922870151,
+          "pole_floor_mm": 478.8084935245135,
+          "flag_floor_mm": 2216.7526327881133,
+          "flag_body_nearest_mm": 613.5999036523019,
+          "pole_body_nearest_mm": 9.346954394729838,
+          "grip_to_hand_nearest_mm": 3.121478671962589
+        },
+        {
+          "time": 0.23750000000000002,
+          "sole_floor_mm": -12.642776172336696,
+          "pole_floor_mm": 470.77595300594004,
+          "flag_floor_mm": 2205.745948018263,
+          "flag_body_nearest_mm": 609.930707713466,
+          "pole_body_nearest_mm": 9.890268391689261,
+          "grip_to_hand_nearest_mm": 3.118869421542751
+        },
+        {
+          "time": 0.25,
+          "sole_floor_mm": -17.663316189809223,
+          "pole_floor_mm": 463.49831750451074,
+          "flag_floor_mm": 2198.6302309565244,
+          "flag_body_nearest_mm": 606.9240663013388,
+          "pole_body_nearest_mm": 10.315257418538158,
+          "grip_to_hand_nearest_mm": 3.1204525241572125
+        },
+        {
+          "time": 0.2625,
+          "sole_floor_mm": -21.646278517332043,
+          "pole_floor_mm": 457.742841211872,
+          "flag_floor_mm": 2197.624811916677,
+          "flag_body_nearest_mm": 604.6109673009196,
+          "pole_body_nearest_mm": 9.545086814509057,
+          "grip_to_hand_nearest_mm": 3.128112611461685
+        },
+        {
+          "time": 0.275,
+          "sole_floor_mm": -25.460996385391606,
+          "pole_floor_mm": 453.2252992393269,
+          "flag_floor_mm": 2200.7981618457848,
+          "flag_body_nearest_mm": 602.6892452778667,
+          "pole_body_nearest_mm": 9.038418192577446,
+          "grip_to_hand_nearest_mm": 3.1394140155284367
+        },
+        {
+          "time": 0.28750000000000003,
+          "sole_floor_mm": -27.916364779980523,
+          "pole_floor_mm": 450.03325494127216,
+          "flag_floor_mm": 2208.0377105660955,
+          "flag_body_nearest_mm": 601.6494442725976,
+          "pole_body_nearest_mm": 8.889302599299251,
+          "grip_to_hand_nearest_mm": 3.1540477702982606
+        },
+        {
+          "time": 0.30000000000000004,
+          "sole_floor_mm": -29.051854685550854,
+          "pole_floor_mm": 448.28161154546933,
+          "flag_floor_mm": 2219.2371976137415,
+          "flag_body_nearest_mm": 601.5499544405515,
+          "pole_body_nearest_mm": 9.154408855939556,
+          "grip_to_hand_nearest_mm": 3.171748217855655
+        },
+        {
+          "time": 0.3125,
+          "sole_floor_mm": -29.188116931070276,
+          "pole_floor_mm": 448.76882221918885,
+          "flag_floor_mm": 2235.3182836025226,
+          "flag_body_nearest_mm": 602.1200704347337,
+          "pole_body_nearest_mm": 9.831733079164232,
+          "grip_to_hand_nearest_mm": 3.192824630943368
+        },
+        {
+          "time": 0.325,
+          "sole_floor_mm": -28.23100267286899,
+          "pole_floor_mm": 450.829690409177,
+          "flag_floor_mm": 2254.0382719243867,
+          "flag_body_nearest_mm": 602.3774313473508,
+          "pole_body_nearest_mm": 9.694586349018179,
+          "grip_to_hand_nearest_mm": 3.2152300662235334
+        },
+        {
+          "time": 0.3375,
+          "sole_floor_mm": -26.12156848412324,
+          "pole_floor_mm": 454.4779684774605,
+          "flag_floor_mm": 2274.919338536097,
+          "flag_body_nearest_mm": 603.2941690424025,
+          "pole_body_nearest_mm": 8.519110150432443,
+          "grip_to_hand_nearest_mm": 3.2384693239699893
+        },
+        {
+          "time": 0.35000000000000003,
+          "sole_floor_mm": -22.749570919001954,
+          "pole_floor_mm": 459.72213084336937,
+          "flag_floor_mm": 2297.454384366812,
+          "flag_body_nearest_mm": 604.7816034104219,
+          "pole_body_nearest_mm": 6.932789292487878,
+          "grip_to_hand_nearest_mm": 3.2620160136536516
+        },
+        {
+          "time": 0.36250000000000004,
+          "sole_floor_mm": -20.387064216697183,
+          "pole_floor_mm": 466.7833447577813,
+          "flag_floor_mm": 2320.4333897227743,
+          "flag_body_nearest_mm": 606.4632630811901,
+          "pole_body_nearest_mm": 5.699976527310626,
+          "grip_to_hand_nearest_mm": 3.283981441196804
+        },
+        {
+          "time": 0.375,
+          "sole_floor_mm": -17.09722873737459,
+          "pole_floor_mm": 474.9136884008794,
+          "flag_floor_mm": 2342.7116313562406,
+          "flag_body_nearest_mm": 608.2259807196895,
+          "pole_body_nearest_mm": 4.965954446782715,
+          "grip_to_hand_nearest_mm": 3.3038627720645803
+        },
+        {
+          "time": 0.3875,
+          "sole_floor_mm": -12.100940738829298,
+          "pole_floor_mm": 483.9055918474937,
+          "flag_floor_mm": 2363.682986852264,
+          "flag_body_nearest_mm": 609.8878660870548,
+          "pole_body_nearest_mm": 4.84989500121338,
+          "grip_to_hand_nearest_mm": 3.3211038518798555
+        },
+        {
+          "time": 0.4,
+          "sole_floor_mm": -5.232238537483061,
+          "pole_floor_mm": 493.5064492551886,
+          "flag_floor_mm": 2382.7204660245775,
+          "flag_body_nearest_mm": 611.255842324004,
+          "pole_body_nearest_mm": 5.282062433398241,
+          "grip_to_hand_nearest_mm": 3.3351103022367425
+        },
+        {
+          "time": 0.41250000000000003,
+          "sole_floor_mm": 2.752858430961819,
+          "pole_floor_mm": 502.95586137688474,
+          "flag_floor_mm": 2397.148198724116,
+          "flag_body_nearest_mm": 611.6909957638991,
+          "pole_body_nearest_mm": 6.00457487965175,
+          "grip_to_hand_nearest_mm": 3.342894421375446
+        },
+        {
+          "time": 0.42500000000000004,
+          "sole_floor_mm": 12.3968127372006,
+          "pole_floor_mm": 511.9376761394364,
+          "flag_floor_mm": 2407.9200963587787,
+          "flag_body_nearest_mm": 611.4608028624249,
+          "pole_body_nearest_mm": 6.817717800554507,
+          "grip_to_hand_nearest_mm": 3.3461886937635823
+        },
+        {
+          "time": 0.4375,
+          "sole_floor_mm": 22.875350999943546,
+          "pole_floor_mm": 520.1396896575034,
+          "flag_floor_mm": 2414.838281451882,
+          "flag_body_nearest_mm": 610.4951156243443,
+          "pole_body_nearest_mm": 6.932632389710939,
+          "grip_to_hand_nearest_mm": 3.344904904638411
+        },
+        {
+          "time": 0.45,
+          "sole_floor_mm": 27.97091969975593,
+          "pole_floor_mm": 527.247916178175,
+          "flag_floor_mm": 2417.6681447870506,
+          "flag_body_nearest_mm": 608.7437922417027,
+          "pole_body_nearest_mm": 6.342314965200111,
+          "grip_to_hand_nearest_mm": 3.338980391836647
+        },
+        {
+          "time": 0.4625,
+          "sole_floor_mm": 25.40597114429023,
+          "pole_floor_mm": 532.0703759084811,
+          "flag_floor_mm": 2414.3340813012737,
+          "flag_body_nearest_mm": 605.901303330258,
+          "pole_body_nearest_mm": 5.975336823428277,
+          "grip_to_hand_nearest_mm": 3.3267347853976377
+        },
+        {
+          "time": 0.47500000000000003,
+          "sole_floor_mm": 24.99179304586496,
+          "pole_floor_mm": 535.1436246677248,
+          "flag_floor_mm": 2407.1257015909755,
+          "flag_body_nearest_mm": 602.4778142851496,
+          "pole_body_nearest_mm": 5.751829480549553,
+          "grip_to_hand_nearest_mm": 3.310918585073912
+        },
+        {
+          "time": 0.48750000000000004,
+          "sole_floor_mm": 26.215381696439948,
+          "pole_floor_mm": 536.3833193344058,
+          "flag_floor_mm": 2396.2801446125886,
+          "flag_body_nearest_mm": 598.5653722848922,
+          "pole_body_nearest_mm": 4.66420514027718,
+          "grip_to_hand_nearest_mm": 3.2919940658366333
+        },
+        {
+          "time": 0.5,
+          "sole_floor_mm": 28.380516195717075,
+          "pole_floor_mm": 535.7381700145554,
+          "flag_floor_mm": 2382.0542559069427,
+          "flag_body_nearest_mm": 594.2708952459651,
+          "pole_body_nearest_mm": 4.273045590802355,
+          "grip_to_hand_nearest_mm": 3.2704507860123653
+        },
+        {
+          "time": 0.5125000000000001,
+          "sole_floor_mm": 26.036922482909993,
+          "pole_floor_mm": 532.4031451705955,
+          "flag_floor_mm": 2363.8636392654507,
+          "flag_body_nearest_mm": 589.7601506791518,
+          "pole_body_nearest_mm": 3.9844445791603933,
+          "grip_to_hand_nearest_mm": 3.2466239153987364
+        },
+        {
+          "time": 0.525,
+          "sole_floor_mm": 23.25865187455592,
+          "pole_floor_mm": 527.4947205947807,
+          "flag_floor_mm": 2343.9619800790565,
+          "flag_body_nearest_mm": 585.3794759166656,
+          "pole_body_nearest_mm": 4.863586626587409,
+          "grip_to_hand_nearest_mm": 3.2225188656129164
+        },
+        {
+          "time": 0.5375,
+          "sole_floor_mm": 19.835345716770966,
+          "pole_floor_mm": 521.2161301713134,
+          "flag_floor_mm": 2322.9185441129944,
+          "flag_body_nearest_mm": 581.2802528456269,
+          "pole_body_nearest_mm": 7.048114798728264,
+          "grip_to_hand_nearest_mm": 3.1988198035516313
+        },
+        {
+          "time": 0.55,
+          "sole_floor_mm": 15.057918047181943,
+          "pole_floor_mm": 513.782811409771,
+          "flag_floor_mm": 2301.309069150426,
+          "flag_body_nearest_mm": 577.6156389652566,
+          "pole_body_nearest_mm": 7.551969710389127,
+          "grip_to_hand_nearest_mm": 3.1761985207615218
+        },
+        {
+          "time": 0.5625,
+          "sole_floor_mm": 9.000413474211156,
+          "pole_floor_mm": 505.2289696727569,
+          "flag_floor_mm": 2280.5501480975927,
+          "flag_body_nearest_mm": 574.9225031422009,
+          "pole_body_nearest_mm": 6.824661761443758,
+          "grip_to_hand_nearest_mm": 3.1569223600995024
+        },
+        {
+          "time": 0.5750000000000001,
+          "sole_floor_mm": 2.432544180041199,
+          "pole_floor_mm": 496.46601436231913,
+          "flag_floor_mm": 2261.5334360783154,
+          "flag_body_nearest_mm": 573.1220295671448,
+          "pole_body_nearest_mm": 6.17395149907228,
+          "grip_to_hand_nearest_mm": 3.1409920770303303
+        },
+        {
+          "time": 0.5875,
+          "sole_floor_mm": -4.359641903334335,
+          "pole_floor_mm": 487.75676114990296,
+          "flag_floor_mm": 2244.7456589301887,
+          "flag_body_nearest_mm": 572.2849061264436,
+          "pole_body_nearest_mm": 5.755322961860026,
+          "grip_to_hand_nearest_mm": 3.1287307839740404
+        },
+        {
+          "time": 0.6000000000000001,
+          "sole_floor_mm": -10.999548298622056,
+          "pole_floor_mm": 479.35647909524124,
+          "flag_floor_mm": 2230.674534932486,
+          "flag_body_nearest_mm": 572.4758619551704,
+          "pole_body_nearest_mm": 5.754030044156299,
+          "grip_to_hand_nearest_mm": 3.1204338352882433
+        },
+        {
+          "time": 0.6125,
+          "sole_floor_mm": -17.154006575965592,
+          "pole_floor_mm": 471.91961046995567,
+          "flag_floor_mm": 2221.686000003561,
+          "flag_body_nearest_mm": 574.2081506197773,
+          "pole_body_nearest_mm": 6.312028083509686,
+          "grip_to_hand_nearest_mm": 3.118652521293526
+        },
+        {
+          "time": 0.625,
+          "sole_floor_mm": -22.628287339695476,
+          "pole_floor_mm": 465.59009035236096,
+          "flag_floor_mm": 2216.608130837261,
+          "flag_body_nearest_mm": 576.9946959331608,
+          "pole_body_nearest_mm": 7.3993194594060085,
+          "grip_to_hand_nearest_mm": 3.121210584033902
+        },
+        {
+          "time": 0.6375000000000001,
+          "sole_floor_mm": -26.785296531380634,
+          "pole_floor_mm": 460.52521610042294,
+          "flag_floor_mm": 2215.532810633473,
+          "flag_body_nearest_mm": 580.7937797625297,
+          "pole_body_nearest_mm": 8.877877850614304,
+          "grip_to_hand_nearest_mm": 3.127912953885621
+        },
+        {
+          "time": 0.65,
+          "sole_floor_mm": -29.441148558901673,
+          "pole_floor_mm": 456.8828704769148,
+          "flag_floor_mm": 2218.536012358455,
+          "flag_body_nearest_mm": 585.5705265336933,
+          "pole_body_nearest_mm": 9.612468580790079,
+          "grip_to_hand_nearest_mm": 3.1385963159664243
+        },
+        {
+          "time": 0.6625000000000001,
+          "sole_floor_mm": -30.528215012007102,
+          "pole_floor_mm": 455.45738946609646,
+          "flag_floor_mm": 2227.2216268676057,
+          "flag_body_nearest_mm": 591.5045746805605,
+          "pole_body_nearest_mm": 9.592645303206618,
+          "grip_to_hand_nearest_mm": 3.1545125992879313
+        },
+        {
+          "time": 0.675,
+          "sole_floor_mm": -30.14455062146075,
+          "pole_floor_mm": 455.75729132839825,
+          "flag_floor_mm": 2239.4747376117157,
+          "flag_body_nearest_mm": 598.1130504676926,
+          "pole_body_nearest_mm": 8.971718133516891,
+          "grip_to_hand_nearest_mm": 3.1731477220786566
+        },
+        {
+          "time": 0.6875,
+          "sole_floor_mm": -30.340652864172263,
+          "pole_floor_mm": 457.79832219012076,
+          "flag_floor_mm": 2255.002801989129,
+          "flag_body_nearest_mm": 605.313302666676,
+          "pole_body_nearest_mm": 8.836179689783538,
+          "grip_to_hand_nearest_mm": 3.194088849381226
+        },
+        {
+          "time": 0.7000000000000001,
+          "sole_floor_mm": -30.688287995336367,
+          "pole_floor_mm": 461.58568202219425,
+          "flag_floor_mm": 2273.498544076433,
+          "flag_body_nearest_mm": 613.0211092158344,
+          "pole_body_nearest_mm": 9.181710041747433,
+          "grip_to_hand_nearest_mm": 3.2169328506254846
+        },
+        {
+          "time": 0.7125,
+          "sole_floor_mm": -30.495460591180834,
+          "pole_floor_mm": 467.53539910920773,
+          "flag_floor_mm": 2294.8146404603895,
+          "flag_body_nearest_mm": 620.9482351197853,
+          "pole_body_nearest_mm": 9.892651251609195,
+          "grip_to_hand_nearest_mm": 3.240933123697992
+        },
+        {
+          "time": 0.7250000000000001,
+          "sole_floor_mm": -29.305079791586376,
+          "pole_floor_mm": 474.84047660661986,
+          "flag_floor_mm": 2317.1820160478014,
+          "flag_body_nearest_mm": 628.8722956831062,
+          "pole_body_nearest_mm": 10.839441064752739,
+          "grip_to_hand_nearest_mm": 3.2646006375586873
+        },
+        {
+          "time": 0.7375,
+          "sole_floor_mm": -26.912306564287928,
+          "pole_floor_mm": 483.2872674339003,
+          "flag_floor_mm": 2339.978232413346,
+          "flag_body_nearest_mm": 636.6472110353324,
+          "pole_body_nearest_mm": 11.906640044710432,
+          "grip_to_hand_nearest_mm": 3.287310646281794
+        },
+        {
+          "time": 0.75,
+          "sole_floor_mm": -23.090731881995016,
+          "pole_floor_mm": 492.6378694918586,
+          "flag_floor_mm": 2362.5518307150555,
+          "flag_body_nearest_mm": 644.1078490280222,
+          "pole_body_nearest_mm": 12.029163637029415,
+          "grip_to_hand_nearest_mm": 3.308401473099887
+        }
+      ],
+      "min_sole_floor_mm": -30.688287995336367,
+      "min_pole_floor_mm": 448.28161154546933,
+      "min_flag_floor_mm": 2197.624811916677,
+      "min_flag_body_nearest_mm": 572.2849061264436,
+      "max_grip_nearest_mm": 3.3500946562766805
+    },
+    "walk": {
+      "duration": 1.0833333730697632,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -17.395968331987145,
+          "pole_floor_mm": 524.655651447191,
+          "flag_floor_mm": 2370.3522320117477,
+          "flag_body_nearest_mm": 638.4383852582909,
+          "pole_body_nearest_mm": 12.82027802828143,
+          "grip_to_hand_nearest_mm": 3.2723894259197155
+        },
+        {
+          "time": 0.018055556217829387,
+          "sole_floor_mm": -16.17923919068362,
+          "pole_floor_mm": 524.781339499796,
+          "flag_floor_mm": 2360.2940343366345,
+          "flag_body_nearest_mm": 638.0950472316048,
+          "pole_body_nearest_mm": 12.732551505837115,
+          "grip_to_hand_nearest_mm": 3.257925177205148
+        },
+        {
+          "time": 0.036111112435658774,
+          "sole_floor_mm": -14.836340578243206,
+          "pole_floor_mm": 524.0881282651978,
+          "flag_floor_mm": 2348.9458440151757,
+          "flag_body_nearest_mm": 637.4879855026286,
+          "pole_body_nearest_mm": 12.63603204068982,
+          "grip_to_hand_nearest_mm": 3.24277714493386
+        },
+        {
+          "time": 0.05416666865348816,
+          "sole_floor_mm": -13.400503771847788,
+          "pole_floor_mm": 522.8639798843109,
+          "flag_floor_mm": 2337.732262364476,
+          "flag_body_nearest_mm": 636.3467385466797,
+          "pole_body_nearest_mm": 12.543338597005084,
+          "grip_to_hand_nearest_mm": 3.2285682297433493
+        },
+        {
+          "time": 0.07222222487131755,
+          "sole_floor_mm": -11.880343835524041,
+          "pole_floor_mm": 521.389437699466,
+          "flag_floor_mm": 2327.8358905066802,
+          "flag_body_nearest_mm": 635.3379540917973,
+          "pole_body_nearest_mm": 12.465144036476367,
+          "grip_to_hand_nearest_mm": 3.216552379099679
+        },
+        {
+          "time": 0.09027778108914694,
+          "sole_floor_mm": -10.24362548665804,
+          "pole_floor_mm": 519.8553336980821,
+          "flag_floor_mm": 2319.90476735253,
+          "flag_body_nearest_mm": 634.5117027869968,
+          "pole_body_nearest_mm": 12.408886663468206,
+          "grip_to_hand_nearest_mm": 3.207333196073527
+        },
+        {
+          "time": 0.10833333730697632,
+          "sole_floor_mm": -8.454746051689831,
+          "pole_floor_mm": 518.3351056717573,
+          "flag_floor_mm": 2314.0042502018996,
+          "flag_body_nearest_mm": 633.8479427278146,
+          "pole_body_nearest_mm": 12.378670557739557,
+          "grip_to_hand_nearest_mm": 3.2008593883929324
+        },
+        {
+          "time": 0.1263888935248057,
+          "sole_floor_mm": -6.7481976138466795,
+          "pole_floor_mm": 516.7918735073913,
+          "flag_floor_mm": 2309.7106698687917,
+          "flag_body_nearest_mm": 633.273195790717,
+          "pole_body_nearest_mm": 12.375676124904189,
+          "grip_to_hand_nearest_mm": 3.19656175596389
+        },
+        {
+          "time": 0.1444444497426351,
+          "sole_floor_mm": -4.686140655639493,
+          "pole_floor_mm": 515.1263002159974,
+          "flag_floor_mm": 2306.3649176448,
+          "flag_body_nearest_mm": 632.6943393829386,
+          "pole_body_nearest_mm": 12.39892445016648,
+          "grip_to_hand_nearest_mm": 3.1936490336579437
+        },
+        {
+          "time": 0.1625000059604645,
+          "sole_floor_mm": -2.1436154674879804,
+          "pole_floor_mm": 513.2325674357038,
+          "flag_floor_mm": 2303.3390690168103,
+          "flag_body_nearest_mm": 632.0328213654096,
+          "pole_body_nearest_mm": 12.445955871606042,
+          "grip_to_hand_nearest_mm": 3.1914039000767565
+        },
+        {
+          "time": 0.18055556217829388,
+          "sole_floor_mm": 1.0074350488524368,
+          "pole_floor_mm": 511.0345916423682,
+          "flag_floor_mm": 2300.1946658871934,
+          "flag_body_nearest_mm": 631.2447160691394,
+          "pole_body_nearest_mm": 12.513254955474434,
+          "grip_to_hand_nearest_mm": 3.189350403152319
+        },
+        {
+          "time": 0.19861111839612325,
+          "sole_floor_mm": 4.893594040926513,
+          "pole_floor_mm": 508.5063933319791,
+          "flag_floor_mm": 2296.753447685108,
+          "flag_body_nearest_mm": 630.3304632886325,
+          "pole_body_nearest_mm": 12.59663131384701,
+          "grip_to_hand_nearest_mm": 3.18732154815
+        },
+        {
+          "time": 0.21666667461395264,
+          "sole_floor_mm": 1.3721028379093114,
+          "pole_floor_mm": 505.6716159264002,
+          "flag_floor_mm": 2293.0628456328222,
+          "flag_body_nearest_mm": 629.3294264785566,
+          "pole_body_nearest_mm": 12.691513399444064,
+          "grip_to_hand_nearest_mm": 3.185406103773608
+        },
+        {
+          "time": 0.23472223083178204,
+          "sole_floor_mm": -1.851493453550193,
+          "pole_floor_mm": 502.6008984708217,
+          "flag_floor_mm": 2289.4117095357365,
+          "flag_body_nearest_mm": 628.3011618625513,
+          "pole_body_nearest_mm": 12.79352650741336,
+          "grip_to_hand_nearest_mm": 3.183985338399244
+        },
+        {
+          "time": 0.2527777870496114,
+          "sole_floor_mm": -3.45673034420943,
+          "pole_floor_mm": 499.4646114035607,
+          "flag_floor_mm": 2286.287235150783,
+          "flag_body_nearest_mm": 627.3667966680298,
+          "pole_body_nearest_mm": 12.89814051864306,
+          "grip_to_hand_nearest_mm": 3.183564144593901
+        },
+        {
+          "time": 0.2708333432674408,
+          "sole_floor_mm": -4.454481806379778,
+          "pole_floor_mm": 496.467286770674,
+          "flag_floor_mm": 2284.325412345501,
+          "flag_body_nearest_mm": 626.67569362685,
+          "pole_body_nearest_mm": 13.002355355797238,
+          "grip_to_hand_nearest_mm": 3.1848189241997904
+        },
+        {
+          "time": 0.2888888994852702,
+          "sole_floor_mm": -5.676461761525934,
+          "pole_floor_mm": 493.8302442547996,
+          "flag_floor_mm": 2284.123034533373,
+          "flag_body_nearest_mm": 626.3393661048987,
+          "pole_body_nearest_mm": 13.103474884926753,
+          "grip_to_hand_nearest_mm": 3.188331777413806
+        },
+        {
+          "time": 0.3069444557030996,
+          "sole_floor_mm": -7.581925172594789,
+          "pole_floor_mm": 491.7679365649508,
+          "flag_floor_mm": 2286.135740364521,
+          "flag_body_nearest_mm": 626.4298043111078,
+          "pole_body_nearest_mm": 13.198702887683947,
+          "grip_to_hand_nearest_mm": 3.194468208552819
+        },
+        {
+          "time": 0.325000011920929,
+          "sole_floor_mm": -10.145969046165312,
+          "pole_floor_mm": 490.45779033906666,
+          "flag_floor_mm": 2290.5593880890106,
+          "flag_body_nearest_mm": 626.9583522077482,
+          "pole_body_nearest_mm": 13.284701630067191,
+          "grip_to_hand_nearest_mm": 3.203240510662052
+        },
+        {
+          "time": 0.34305556813875837,
+          "sole_floor_mm": -12.914905812932767,
+          "pole_floor_mm": 490.02234062920814,
+          "flag_floor_mm": 2297.285546960028,
+          "flag_body_nearest_mm": 627.8719247118804,
+          "pole_body_nearest_mm": 13.357516809074843,
+          "grip_to_hand_nearest_mm": 3.214268249021289
+        },
+        {
+          "time": 0.36111112435658776,
+          "sole_floor_mm": -15.2416777596161,
+          "pole_floor_mm": 490.54302246840297,
+          "flag_floor_mm": 2306.019465009279,
+          "flag_body_nearest_mm": 629.0810391266971,
+          "pole_body_nearest_mm": 13.413210311000451,
+          "grip_to_hand_nearest_mm": 3.2269413610759847
+        },
+        {
+          "time": 0.3791666805744171,
+          "sole_floor_mm": -16.594366870358645,
+          "pole_floor_mm": 492.0640013204464,
+          "flag_floor_mm": 2316.3688194970905,
+          "flag_body_nearest_mm": 630.4848698777066,
+          "pole_body_nearest_mm": 13.448556661929052,
+          "grip_to_hand_nearest_mm": 3.2405558249873425
+        },
+        {
+          "time": 0.3972222367922465,
+          "sole_floor_mm": -17.453856133292213,
+          "pole_floor_mm": 494.57155738971767,
+          "flag_floor_mm": 2327.8196192053174,
+          "flag_body_nearest_mm": 631.9757469754669,
+          "pole_body_nearest_mm": 13.46141769776632,
+          "grip_to_hand_nearest_mm": 3.2543153261449764
+        },
+        {
+          "time": 0.4152777930100759,
+          "sole_floor_mm": -17.908758807047036,
+          "pole_floor_mm": 497.98452779896274,
+          "flag_floor_mm": 2339.761458524712,
+          "flag_body_nearest_mm": 633.4484067618541,
+          "pole_body_nearest_mm": 13.451134385052066,
+          "grip_to_hand_nearest_mm": 3.2673897232992584
+        },
+        {
+          "time": 0.4333333492279053,
+          "sole_floor_mm": -17.572185300493647,
+          "pole_floor_mm": 502.13157266020426,
+          "flag_floor_mm": 2351.4360124153104,
+          "flag_body_nearest_mm": 634.7742951894651,
+          "pole_body_nearest_mm": 13.418413955118679,
+          "grip_to_hand_nearest_mm": 3.2788753749116903
+        },
+        {
+          "time": 0.4513889054457347,
+          "sole_floor_mm": -16.904706066225476,
+          "pole_floor_mm": 506.74815130850106,
+          "flag_floor_mm": 2361.7861108219627,
+          "flag_body_nearest_mm": 635.7841134742533,
+          "pole_body_nearest_mm": 13.363667853193535,
+          "grip_to_hand_nearest_mm": 3.287573422902933
+        },
+        {
+          "time": 0.46944446166356407,
+          "sole_floor_mm": -16.15634744476907,
+          "pole_floor_mm": 511.4526811174842,
+          "flag_floor_mm": 2369.9783786037115,
+          "flag_body_nearest_mm": 636.4171608938776,
+          "pole_body_nearest_mm": 13.291180617501254,
+          "grip_to_hand_nearest_mm": 3.292810028576125
+        },
+        {
+          "time": 0.48750001788139347,
+          "sole_floor_mm": -15.42766248684628,
+          "pole_floor_mm": 515.8653698130724,
+          "flag_floor_mm": 2375.192819345531,
+          "flag_body_nearest_mm": 636.5796325847564,
+          "pole_body_nearest_mm": 13.203640664783226,
+          "grip_to_hand_nearest_mm": 3.293935769055725
+        },
+        {
+          "time": 0.5055555740992228,
+          "sole_floor_mm": -14.68872991714587,
+          "pole_floor_mm": 519.6269979266749,
+          "flag_floor_mm": 2376.8650986983557,
+          "flag_body_nearest_mm": 636.2150195937229,
+          "pole_body_nearest_mm": 13.103574955656839,
+          "grip_to_hand_nearest_mm": 3.2906554648892166
+        },
+        {
+          "time": 0.5236111303170522,
+          "sole_floor_mm": -13.85975693685916,
+          "pole_floor_mm": 522.4510161153356,
+          "flag_floor_mm": 2374.8018423051276,
+          "flag_body_nearest_mm": 635.0262614662643,
+          "pole_body_nearest_mm": 12.993256230321359,
+          "grip_to_hand_nearest_mm": 3.2831185080782967
+        },
+        {
+          "time": 0.5416666865348816,
+          "sole_floor_mm": -12.880544679166078,
+          "pole_floor_mm": 524.1768689366178,
+          "flag_floor_mm": 2369.290876124865,
+          "flag_body_nearest_mm": 633.1576893128305,
+          "pole_body_nearest_mm": 12.874979953344651,
+          "grip_to_hand_nearest_mm": 3.2720012766557987
+        },
+        {
+          "time": 0.559722242752711,
+          "sole_floor_mm": -11.739384293638814,
+          "pole_floor_mm": 524.7994416989312,
+          "flag_floor_mm": 2361.1152526736637,
+          "flag_body_nearest_mm": 630.9763542513799,
+          "pole_body_nearest_mm": 12.751387579826819,
+          "grip_to_hand_nearest_mm": 3.258482014536625
+        },
+        {
+          "time": 0.5777777989705404,
+          "sole_floor_mm": -10.463082381455477,
+          "pole_floor_mm": 524.4626637637587,
+          "flag_floor_mm": 2351.443855415473,
+          "flag_body_nearest_mm": 628.6599713192061,
+          "pole_body_nearest_mm": 12.625608862280417,
+          "grip_to_hand_nearest_mm": 3.2440859085199767
+        },
+        {
+          "time": 0.5958333551883698,
+          "sole_floor_mm": -9.086714242345986,
+          "pole_floor_mm": 523.4015596681512,
+          "flag_floor_mm": 2341.54535797266,
+          "flag_body_nearest_mm": 626.3906737381525,
+          "pole_body_nearest_mm": 12.500901082227085,
+          "grip_to_hand_nearest_mm": 3.230346273899507
+        },
+        {
+          "time": 0.6138889114061992,
+          "sole_floor_mm": -7.624156871742768,
+          "pole_floor_mm": 521.8702045404926,
+          "flag_floor_mm": 2332.4945610011073,
+          "flag_body_nearest_mm": 624.3143972680396,
+          "pole_body_nearest_mm": 12.380155580315288,
+          "grip_to_hand_nearest_mm": 3.2184796252730865
+        },
+        {
+          "time": 0.6319444676240286,
+          "sole_floor_mm": -6.050112581127712,
+          "pole_floor_mm": 520.0765807597081,
+          "flag_floor_mm": 2324.9452926660097,
+          "flag_body_nearest_mm": 622.5114052965752,
+          "pole_body_nearest_mm": 12.26546131371259,
+          "grip_to_hand_nearest_mm": 3.209152030752031
+        },
+        {
+          "time": 0.650000023841858,
+          "sole_floor_mm": -4.2974308214418775,
+          "pole_floor_mm": 518.1473410087909,
+          "flag_floor_mm": 2319.0569342801286,
+          "flag_body_nearest_mm": 620.9898497001035,
+          "pole_body_nearest_mm": 12.157979610799403,
+          "grip_to_hand_nearest_mm": 3.202428153867676
+        },
+        {
+          "time": 0.6680555800596873,
+          "sole_floor_mm": -2.286574572735206,
+          "pole_floor_mm": 516.0957027813398,
+          "flag_floor_mm": 2314.580738005524,
+          "flag_body_nearest_mm": 619.7038418902663,
+          "pole_body_nearest_mm": 12.058458436781011,
+          "grip_to_hand_nearest_mm": 3.197948040180173
+        },
+        {
+          "time": 0.6861111362775167,
+          "sole_floor_mm": 0.14659839572642164,
+          "pole_floor_mm": 513.9254007131891,
+          "flag_floor_mm": 2310.898320376956,
+          "flag_body_nearest_mm": 618.5522678416214,
+          "pole_body_nearest_mm": 11.966702456531793,
+          "grip_to_hand_nearest_mm": 3.1948225231969314
+        },
+        {
+          "time": 0.7041666924953461,
+          "sole_floor_mm": 2.4475291311109175,
+          "pole_floor_mm": 511.60574636342847,
+          "flag_floor_mm": 2307.51072024815,
+          "flag_body_nearest_mm": 617.4632302705254,
+          "pole_body_nearest_mm": 11.883189750207645,
+          "grip_to_hand_nearest_mm": 3.1923913032367652
+        },
+        {
+          "time": 0.7222222487131755,
+          "sole_floor_mm": 4.565045262916318,
+          "pole_floor_mm": 509.12396411538066,
+          "flag_floor_mm": 2304.092505609617,
+          "flag_body_nearest_mm": 616.39933998783,
+          "pole_body_nearest_mm": 11.80904947485038,
+          "grip_to_hand_nearest_mm": 3.190221282085041
+        },
+        {
+          "time": 0.7402778049310048,
+          "sole_floor_mm": 4.806795441782266,
+          "pole_floor_mm": 506.49601828218294,
+          "flag_floor_mm": 2300.539679490378,
+          "flag_body_nearest_mm": 615.3652306447176,
+          "pole_body_nearest_mm": 11.746108777060984,
+          "grip_to_hand_nearest_mm": 3.1881599516618144
+        },
+        {
+          "time": 0.7583333611488342,
+          "sole_floor_mm": -0.21884493757040602,
+          "pole_floor_mm": 503.7667136250374,
+          "flag_floor_mm": 2296.9060258581376,
+          "flag_body_nearest_mm": 614.4026821187712,
+          "pole_body_nearest_mm": 11.696748235524707,
+          "grip_to_hand_nearest_mm": 3.1863016477118036
+        },
+        {
+          "time": 0.7763889173666636,
+          "sole_floor_mm": -4.398851757678027,
+          "pole_floor_mm": 501.01552722550366,
+          "flag_floor_mm": 2293.506598253759,
+          "flag_body_nearest_mm": 613.5875899044404,
+          "pole_body_nearest_mm": 11.663821508135308,
+          "grip_to_hand_nearest_mm": 3.18496812313037
+        },
+        {
+          "time": 0.794444473584493,
+          "sole_floor_mm": -6.7358089243833295,
+          "pole_floor_mm": 498.36164889040856,
+          "flag_floor_mm": 2290.8180230331545,
+          "flag_body_nearest_mm": 613.024555071101,
+          "pole_body_nearest_mm": 11.650527084453422,
+          "grip_to_hand_nearest_mm": 3.18467636900162
+        },
+        {
+          "time": 0.8125000298023224,
+          "sole_floor_mm": -8.21354193790233,
+          "pole_floor_mm": 495.9566832484003,
+          "flag_floor_mm": 2289.3978075166383,
+          "flag_body_nearest_mm": 612.8314851468501,
+          "pole_body_nearest_mm": 11.660063511092577,
+          "grip_to_hand_nearest_mm": 3.186041827644003
+        },
+        {
+          "time": 0.8305555860201518,
+          "sole_floor_mm": -9.627464496652804,
+          "pole_floor_mm": 493.96745571036683,
+          "flag_floor_mm": 2289.7896789660376,
+          "flag_body_nearest_mm": 613.1166468521739,
+          "pole_body_nearest_mm": 11.695086623285782,
+          "grip_to_hand_nearest_mm": 3.1896358993729486
+        },
+        {
+          "time": 0.8486111422379812,
+          "sole_floor_mm": -11.429844001489469,
+          "pole_floor_mm": 492.55845527790973,
+          "flag_floor_mm": 2292.4210938079486,
+          "flag_body_nearest_mm": 613.9569697991598,
+          "pole_body_nearest_mm": 11.757130055543099,
+          "grip_to_hand_nearest_mm": 3.195855690266633
+        },
+        {
+          "time": 0.8666666984558106,
+          "sole_floor_mm": -13.650998243253303,
+          "pole_floor_mm": 491.85637862126487,
+          "flag_floor_mm": 2297.4370376191196,
+          "flag_body_nearest_mm": 615.3657251476911,
+          "pole_body_nearest_mm": 11.845776749234403,
+          "grip_to_hand_nearest_mm": 3.2047210276966527
+        },
+        {
+          "time": 0.88472225467364,
+          "sole_floor_mm": -15.947165214038606,
+          "pole_floor_mm": 492.01386041040917,
+          "flag_floor_mm": 2304.8658761639463,
+          "flag_body_nearest_mm": 617.3281523299534,
+          "pole_body_nearest_mm": 11.959661857254988,
+          "grip_to_hand_nearest_mm": 3.216034575737318
+        },
+        {
+          "time": 0.9027778108914694,
+          "sole_floor_mm": -18.81895223479742,
+          "pole_floor_mm": 493.02631108464135,
+          "flag_floor_mm": 2314.1936868344574,
+          "flag_body_nearest_mm": 619.7064519208512,
+          "pole_body_nearest_mm": 12.092414543562324,
+          "grip_to_hand_nearest_mm": 3.2289999726624408
+        },
+        {
+          "time": 0.9208333671092988,
+          "sole_floor_mm": -21.471699880257404,
+          "pole_floor_mm": 494.9085932465952,
+          "flag_floor_mm": 2324.9522211358585,
+          "flag_body_nearest_mm": 622.3774983788546,
+          "pole_body_nearest_mm": 12.237693575257047,
+          "grip_to_hand_nearest_mm": 3.2428672216293735
+        },
+        {
+          "time": 0.9388889233271281,
+          "sole_floor_mm": -22.96826565250809,
+          "pole_floor_mm": 497.63086156469967,
+          "flag_floor_mm": 2336.5789827340836,
+          "flag_body_nearest_mm": 625.2062877187741,
+          "pole_body_nearest_mm": 12.387919838238938,
+          "grip_to_hand_nearest_mm": 3.2568130575744885
+        },
+        {
+          "time": 0.9569444795449575,
+          "sole_floor_mm": -23.37378165153739,
+          "pole_floor_mm": 501.0965255371449,
+          "flag_floor_mm": 2348.3360092559483,
+          "flag_body_nearest_mm": 628.0494203799639,
+          "pole_body_nearest_mm": 12.534519945295296,
+          "grip_to_hand_nearest_mm": 3.2699395106239977
+        },
+        {
+          "time": 0.9750000357627869,
+          "sole_floor_mm": -22.99654022864475,
+          "pole_floor_mm": 505.1315326402801,
+          "flag_floor_mm": 2359.4837903246416,
+          "flag_body_nearest_mm": 630.7634616718611,
+          "pole_body_nearest_mm": 12.668383089745777,
+          "grip_to_hand_nearest_mm": 3.2813113676614614
+        },
+        {
+          "time": 0.9930555919806163,
+          "sole_floor_mm": -22.211485494739627,
+          "pole_floor_mm": 509.47956595621946,
+          "flag_floor_mm": 2369.1584772669503,
+          "flag_body_nearest_mm": 633.2101035802152,
+          "pole_body_nearest_mm": 12.780418388809693,
+          "grip_to_hand_nearest_mm": 3.2899846051788133
+        },
+        {
+          "time": 1.0111111481984456,
+          "sole_floor_mm": -21.305041154768695,
+          "pole_floor_mm": 513.8211341765115,
+          "flag_floor_mm": 2376.477330268399,
+          "flag_body_nearest_mm": 635.2692531124643,
+          "pole_body_nearest_mm": 12.862493793198013,
+          "grip_to_hand_nearest_mm": 3.2951081793744788
+        },
+        {
+          "time": 1.0291667044162751,
+          "sole_floor_mm": -20.4042469638301,
+          "pole_floor_mm": 517.8029823759293,
+          "flag_floor_mm": 2380.637234512479,
+          "flag_body_nearest_mm": 636.8478592104663,
+          "pole_body_nearest_mm": 12.908451167368936,
+          "grip_to_hand_nearest_mm": 3.2960158784803806
+        },
+        {
+          "time": 1.0472222606341044,
+          "sole_floor_mm": -19.498627766027386,
+          "pole_floor_mm": 521.0895984065955,
+          "flag_floor_mm": 2381.0620449734847,
+          "flag_body_nearest_mm": 637.8938333607775,
+          "pole_body_nearest_mm": 12.915287943899052,
+          "grip_to_hand_nearest_mm": 3.292369996488815
+        },
+        {
+          "time": 1.065277816851934,
+          "sole_floor_mm": -18.515953841771363,
+          "pole_floor_mm": 523.4162575611263,
+          "flag_floor_mm": 2377.530209577139,
+          "flag_body_nearest_mm": 638.4038074088827,
+          "pole_body_nearest_mm": 12.884017214453499,
+          "grip_to_hand_nearest_mm": 3.2842668288823167
+        },
+        {
+          "time": 1.0833333730697632,
+          "sole_floor_mm": -17.395968331987394,
+          "pole_floor_mm": 524.655651447191,
+          "flag_floor_mm": 2370.352232011748,
+          "flag_body_nearest_mm": 638.4383852582915,
+          "pole_body_nearest_mm": 12.820278028281708,
+          "grip_to_hand_nearest_mm": 3.272389425919714
+        }
+      ],
+      "min_sole_floor_mm": -23.37378165153739,
+      "min_pole_floor_mm": 490.02234062920814,
+      "min_flag_floor_mm": 2284.123034533373,
+      "min_flag_body_nearest_mm": 612.8314851468501,
+      "max_grip_nearest_mm": 3.2960158784803806
+    },
+    "death": {
+      "duration": 2.0436975955963135,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": 0.11485750410477301,
+          "pole_floor_mm": 753.3351884381751,
+          "flag_floor_mm": 1708.250087723981,
+          "flag_body_nearest_mm": 462.7968254923604,
+          "pole_body_nearest_mm": 9.24063417244233,
+          "grip_to_hand_nearest_mm": 2.370909094153301
+        },
+        {
+          "time": 0.034061626593271895,
+          "sole_floor_mm": 6.241433955163144,
+          "pole_floor_mm": 758.7337777880969,
+          "flag_floor_mm": 1643.0463426645292,
+          "flag_body_nearest_mm": 458.34329361620564,
+          "pole_body_nearest_mm": 7.627306745281347,
+          "grip_to_hand_nearest_mm": 2.3672564972225807
+        },
+        {
+          "time": 0.06812325318654379,
+          "sole_floor_mm": 11.54886949510174,
+          "pole_floor_mm": 761.6310896482646,
+          "flag_floor_mm": 1578.4087419929779,
+          "flag_body_nearest_mm": 455.5394508100346,
+          "pole_body_nearest_mm": 7.502857238993173,
+          "grip_to_hand_nearest_mm": 2.363071812503864
+        },
+        {
+          "time": 0.10218487977981569,
+          "sole_floor_mm": 14.789226200340222,
+          "pole_floor_mm": 760.276137019464,
+          "flag_floor_mm": 1528.5538680423085,
+          "flag_body_nearest_mm": 450.6258746003261,
+          "pole_body_nearest_mm": 7.998355534146548,
+          "grip_to_hand_nearest_mm": 2.3596396654495377
+        },
+        {
+          "time": 0.13624650637308758,
+          "sole_floor_mm": 15.068757972402462,
+          "pole_floor_mm": 755.8529039266181,
+          "flag_floor_mm": 1494.0848453743815,
+          "flag_body_nearest_mm": 437.0680822360533,
+          "pole_body_nearest_mm": 7.514478606803843,
+          "grip_to_hand_nearest_mm": 2.3572907754701857
+        },
+        {
+          "time": 0.17030813296635947,
+          "sole_floor_mm": 10.974445947368995,
+          "pole_floor_mm": 749.3479490534022,
+          "flag_floor_mm": 1464.6835375963146,
+          "flag_body_nearest_mm": 424.2796722029463,
+          "pole_body_nearest_mm": 6.778056423820428,
+          "grip_to_hand_nearest_mm": 2.355570208836752
+        },
+        {
+          "time": 0.20436975955963138,
+          "sole_floor_mm": 2.5861595074473316,
+          "pole_floor_mm": 740.9586910157631,
+          "flag_floor_mm": 1428.2966178153558,
+          "flag_body_nearest_mm": 405.049466930445,
+          "pole_body_nearest_mm": 6.427214751455267,
+          "grip_to_hand_nearest_mm": 2.3538197364711655
+        },
+        {
+          "time": 0.23843138615290327,
+          "sole_floor_mm": -8.426070620069279,
+          "pole_floor_mm": 730.1540897291853,
+          "flag_floor_mm": 1379.7937366709102,
+          "flag_body_nearest_mm": 389.4842838502608,
+          "pole_body_nearest_mm": 4.6209183106626455,
+          "grip_to_hand_nearest_mm": 2.3517731795735504
+        },
+        {
+          "time": 0.27249301274617516,
+          "sole_floor_mm": -19.402380572745457,
+          "pole_floor_mm": 716.7312215735444,
+          "flag_floor_mm": 1322.697225212771,
+          "flag_body_nearest_mm": 380.26186902569765,
+          "pole_body_nearest_mm": 4.845235147990253,
+          "grip_to_hand_nearest_mm": 2.349661565133486
+        },
+        {
+          "time": 0.30655463933944704,
+          "sole_floor_mm": -27.675528054181026,
+          "pole_floor_mm": 701.2189402983236,
+          "flag_floor_mm": 1265.9792700731412,
+          "flag_body_nearest_mm": 375.37788192985215,
+          "pole_body_nearest_mm": 5.47859823444989,
+          "grip_to_hand_nearest_mm": 2.3479857933545127
+        },
+        {
+          "time": 0.34061626593271893,
+          "sole_floor_mm": -31.967296358508875,
+          "pole_floor_mm": 683.6158843621587,
+          "flag_floor_mm": 1219.1709136943,
+          "flag_body_nearest_mm": 374.30846133793165,
+          "pole_body_nearest_mm": 4.97205393069809,
+          "grip_to_hand_nearest_mm": 2.3472840454609014
+        },
+        {
+          "time": 0.3746778925259908,
+          "sole_floor_mm": -33.19598513720316,
+          "pole_floor_mm": 662.0763856072924,
+          "flag_floor_mm": 1188.6699051902629,
+          "flag_body_nearest_mm": 376.6461816446966,
+          "pole_body_nearest_mm": 4.529455406037118,
+          "grip_to_hand_nearest_mm": 2.3480321635497665
+        },
+        {
+          "time": 0.40873951911926276,
+          "sole_floor_mm": -33.29060649755124,
+          "pole_floor_mm": 633.9910530255681,
+          "flag_floor_mm": 1177.2731219063442,
+          "flag_body_nearest_mm": 381.4921464561734,
+          "pole_body_nearest_mm": 4.0966908498766195,
+          "grip_to_hand_nearest_mm": 2.3506245590972243
+        },
+        {
+          "time": 0.44280114571253465,
+          "sole_floor_mm": -33.45582297178079,
+          "pole_floor_mm": 598.1902556422464,
+          "flag_floor_mm": 1185.249196635829,
+          "flag_body_nearest_mm": 388.90666612079195,
+          "pole_body_nearest_mm": 3.826845111114117,
+          "grip_to_hand_nearest_mm": 2.3553228403432063
+        },
+        {
+          "time": 0.47686277230580654,
+          "sole_floor_mm": -33.74579325408887,
+          "pole_floor_mm": 555.6313372478887,
+          "flag_floor_mm": 1210.6086107421788,
+          "flag_body_nearest_mm": 397.8300850216243,
+          "pole_body_nearest_mm": 3.9657494658418053,
+          "grip_to_hand_nearest_mm": 2.3621197778395198
+        },
+        {
+          "time": 0.5109243988990784,
+          "sole_floor_mm": -34.0264564987361,
+          "pole_floor_mm": 507.21791631922355,
+          "flag_floor_mm": 1248.640782765872,
+          "flag_body_nearest_mm": 396.9217398794282,
+          "pole_body_nearest_mm": 4.5147064132745145,
+          "grip_to_hand_nearest_mm": 2.3706026995976988
+        },
+        {
+          "time": 0.5449860254923503,
+          "sole_floor_mm": -33.677023189973326,
+          "pole_floor_mm": 455.1919035275134,
+          "flag_floor_mm": 1294.0040022544965,
+          "flag_body_nearest_mm": 391.7606654416128,
+          "pole_body_nearest_mm": 5.132488856094435,
+          "grip_to_hand_nearest_mm": 2.379985198283361
+        },
+        {
+          "time": 0.5790476520856223,
+          "sole_floor_mm": -30.5303569964314,
+          "pole_floor_mm": 401.98543986334147,
+          "flag_floor_mm": 1340.5341515960374,
+          "flag_body_nearest_mm": 385.93320455956297,
+          "pole_body_nearest_mm": 5.426349383071524,
+          "grip_to_hand_nearest_mm": 2.389356269656666
+        },
+        {
+          "time": 0.6131092786788941,
+          "sole_floor_mm": -28.069934253198316,
+          "pole_floor_mm": 349.5257241545992,
+          "flag_floor_mm": 1383.652538391058,
+          "flag_body_nearest_mm": 384.57015625905166,
+          "pole_body_nearest_mm": 5.220646055773824,
+          "grip_to_hand_nearest_mm": 2.397986987993253
+        },
+        {
+          "time": 0.647170905272166,
+          "sole_floor_mm": -33.20083992108855,
+          "pole_floor_mm": 301.1836984611146,
+          "flag_floor_mm": 1422.0576166231576,
+          "flag_body_nearest_mm": 394.6733577380658,
+          "pole_body_nearest_mm": 3.7724085768117708,
+          "grip_to_hand_nearest_mm": 2.405477439727174
+        },
+        {
+          "time": 0.6812325318654379,
+          "sole_floor_mm": -37.544769145278146,
+          "pole_floor_mm": 262.3433291165944,
+          "flag_floor_mm": 1457.2303275401491,
+          "flag_body_nearest_mm": 413.80689894457674,
+          "pole_body_nearest_mm": 4.206089909162185,
+          "grip_to_hand_nearest_mm": 2.411561489736844
+        },
+        {
+          "time": 0.7152941584587098,
+          "sole_floor_mm": -39.19970622649883,
+          "pole_floor_mm": 238.87698831614367,
+          "flag_floor_mm": 1461.0332821977986,
+          "flag_body_nearest_mm": 445.04159727401304,
+          "pole_body_nearest_mm": 4.30624498268846,
+          "grip_to_hand_nearest_mm": 2.4154806767863133
+        },
+        {
+          "time": 0.7493557850519816,
+          "sole_floor_mm": -34.4893154476123,
+          "pole_floor_mm": 239.3401643797039,
+          "flag_floor_mm": 1450.6612862562063,
+          "flag_body_nearest_mm": 479.1157540187761,
+          "pole_body_nearest_mm": 4.351598864001161,
+          "grip_to_hand_nearest_mm": 2.4153480099975533
+        },
+        {
+          "time": 0.7834174116452536,
+          "sole_floor_mm": -17.376724426859504,
+          "pole_floor_mm": 271.40517360386275,
+          "flag_floor_mm": 1415.0614680461704,
+          "flag_body_nearest_mm": 506.527529640992,
+          "pole_body_nearest_mm": 1.3797782475207643,
+          "grip_to_hand_nearest_mm": 2.4085367105145923
+        },
+        {
+          "time": 0.8174790382385255,
+          "sole_floor_mm": 16.221263684108923,
+          "pole_floor_mm": 335.5605142417175,
+          "flag_floor_mm": 1340.3175515582939,
+          "flag_body_nearest_mm": 527.5919843614413,
+          "pole_body_nearest_mm": 6.857634755462307,
+          "grip_to_hand_nearest_mm": 2.3935007281351814
+        },
+        {
+          "time": 0.8515406648317974,
+          "sole_floor_mm": 64.2728919191914,
+          "pole_floor_mm": 418.9194730539034,
+          "flag_floor_mm": 1210.054060958405,
+          "flag_body_nearest_mm": 542.5225599432681,
+          "pole_body_nearest_mm": 4.318454852274293,
+          "grip_to_hand_nearest_mm": 2.371655474847291
+        },
+        {
+          "time": 0.8856022914250693,
+          "sole_floor_mm": 121.32063351905484,
+          "pole_floor_mm": 503.61578093357105,
+          "flag_floor_mm": 973.7890190254896,
+          "flag_body_nearest_mm": 555.0609069532709,
+          "pole_body_nearest_mm": 3.386644131933671,
+          "grip_to_hand_nearest_mm": 2.34805464647582
+        },
+        {
+          "time": 0.9196639180183411,
+          "sole_floor_mm": 186.24364667739445,
+          "pole_floor_mm": 556.2377164926568,
+          "flag_floor_mm": 700.1632797410174,
+          "flag_body_nearest_mm": 563.1436129854586,
+          "pole_body_nearest_mm": 1.5966938951219911,
+          "grip_to_hand_nearest_mm": 2.329972266583543
+        },
+        {
+          "time": 0.9537255446116131,
+          "sole_floor_mm": 233.01817526413802,
+          "pole_floor_mm": 349.6559050092729,
+          "flag_floor_mm": 408.77843177971016,
+          "flag_body_nearest_mm": 562.4977585678756,
+          "pole_body_nearest_mm": 4.72210371967045,
+          "grip_to_hand_nearest_mm": 2.3218579199075116
+        },
+        {
+          "time": 0.9877871712048849,
+          "sole_floor_mm": 257.04280670501646,
+          "pole_floor_mm": 118.67273526135303,
+          "flag_floor_mm": 187.78371579281617,
+          "flag_body_nearest_mm": 559.2314494816038,
+          "pole_body_nearest_mm": 6.72217804081453,
+          "grip_to_hand_nearest_mm": 2.321111762629679
+        },
+        {
+          "time": 1.0218487977981567,
+          "sole_floor_mm": 255.49985865614832,
+          "pole_floor_mm": 23.212287155353284,
+          "flag_floor_mm": 90.56986996290495,
+          "flag_body_nearest_mm": 554.005550511594,
+          "pole_body_nearest_mm": 6.867640792132562,
+          "grip_to_hand_nearest_mm": 2.3220636490121582
+        },
+        {
+          "time": 1.0559104243914288,
+          "sole_floor_mm": 231.714536504648,
+          "pole_floor_mm": 28.168126901437773,
+          "flag_floor_mm": 45.87357048718022,
+          "flag_body_nearest_mm": 547.9117167673242,
+          "pole_body_nearest_mm": 5.6829028467414515,
+          "grip_to_hand_nearest_mm": 2.322139962540377
+        },
+        {
+          "time": 1.0899720509847006,
+          "sole_floor_mm": 192.07050226665115,
+          "pole_floor_mm": 75.58217190880123,
+          "flag_floor_mm": 36.973818149487855,
+          "flag_body_nearest_mm": 542.684176656307,
+          "pole_body_nearest_mm": 3.8881240637092014,
+          "grip_to_hand_nearest_mm": 2.321703044643734
+        },
+        {
+          "time": 1.1240336775779725,
+          "sole_floor_mm": 144.5106111433014,
+          "pole_floor_mm": 48.74144820926607,
+          "flag_floor_mm": 41.920608930594796,
+          "flag_body_nearest_mm": 540.5158787599136,
+          "pole_body_nearest_mm": 2.759080456226482,
+          "grip_to_hand_nearest_mm": 2.321373106245314
+        },
+        {
+          "time": 1.1580953041712445,
+          "sole_floor_mm": 97.75288164505075,
+          "pole_floor_mm": 7.6487125066990735,
+          "flag_floor_mm": 44.283450982071756,
+          "flag_body_nearest_mm": 540.0322553432253,
+          "pole_body_nearest_mm": 3.2899328013439155,
+          "grip_to_hand_nearest_mm": 2.3212619782700425
+        },
+        {
+          "time": 1.1921569307645163,
+          "sole_floor_mm": 59.033026985976875,
+          "pole_floor_mm": -14.504413483440892,
+          "flag_floor_mm": 39.85807844241896,
+          "flag_body_nearest_mm": 538.5681671638957,
+          "pole_body_nearest_mm": 4.955809261742652,
+          "grip_to_hand_nearest_mm": 2.3213049293374732
+        },
+        {
+          "time": 1.2262185573577882,
+          "sole_floor_mm": 31.70507380584464,
+          "pole_floor_mm": -25.63379398009158,
+          "flag_floor_mm": 31.138125747451227,
+          "flag_body_nearest_mm": 528.1093605633323,
+          "pole_body_nearest_mm": 6.728197929353749,
+          "grip_to_hand_nearest_mm": 2.3214446101496358
+        },
+        {
+          "time": 1.26028018395106,
+          "sole_floor_mm": 15.005693884603904,
+          "pole_floor_mm": -31.66049453681008,
+          "flag_floor_mm": 22.105517016832053,
+          "flag_body_nearest_mm": 518.7506225764554,
+          "pole_body_nearest_mm": 6.951414357298863,
+          "grip_to_hand_nearest_mm": 2.321618905282843
+        },
+        {
+          "time": 1.294341810544332,
+          "sole_floor_mm": 5.948441795234627,
+          "pole_floor_mm": -35.59096790686267,
+          "flag_floor_mm": 15.358569271356037,
+          "flag_body_nearest_mm": 510.9960757196709,
+          "pole_body_nearest_mm": 6.567029342843825,
+          "grip_to_hand_nearest_mm": 2.321765054980811
+        },
+        {
+          "time": 1.328403437137604,
+          "sole_floor_mm": 1.4651446298616644,
+          "pole_floor_mm": -38.34347445105013,
+          "flag_floor_mm": 11.510842831703894,
+          "flag_body_nearest_mm": 505.21699636728465,
+          "pole_body_nearest_mm": 6.045380358237804,
+          "grip_to_hand_nearest_mm": 2.321853347606398
+        },
+        {
+          "time": 1.3624650637308757,
+          "sole_floor_mm": -0.5918680332618609,
+          "pole_floor_mm": -40.00296604961628,
+          "flag_floor_mm": 9.813301975181599,
+          "flag_body_nearest_mm": 501.35470141891693,
+          "pole_body_nearest_mm": 5.77078889148629,
+          "grip_to_hand_nearest_mm": 2.321892168458798
+        },
+        {
+          "time": 1.3965266903241478,
+          "sole_floor_mm": -1.4619252364436175,
+          "pole_floor_mm": -40.70620331032004,
+          "flag_floor_mm": 9.100442269452946,
+          "flag_body_nearest_mm": 499.0385005738913,
+          "pole_body_nearest_mm": 5.633212786101568,
+          "grip_to_hand_nearest_mm": 2.3219049965831218
+        },
+        {
+          "time": 1.4305883169174196,
+          "sole_floor_mm": -1.815811517641569,
+          "pole_floor_mm": -40.86540503944591,
+          "flag_floor_mm": 8.506340989137495,
+          "flag_body_nearest_mm": 497.7487614631834,
+          "pole_body_nearest_mm": 5.568002190672751,
+          "grip_to_hand_nearest_mm": 2.321910355526378
+        },
+        {
+          "time": 1.4646499435106914,
+          "sole_floor_mm": -1.9694814548086303,
+          "pole_floor_mm": -40.90831174511867,
+          "flag_floor_mm": 7.7398468048319735,
+          "flag_body_nearest_mm": 497.0486965928809,
+          "pole_body_nearest_mm": 5.539728269991168,
+          "grip_to_hand_nearest_mm": 2.321915311974917
+        },
+        {
+          "time": 1.4987115701039633,
+          "sole_floor_mm": -2.0514164736980254,
+          "pole_floor_mm": -41.08068370746365,
+          "flag_floor_mm": 6.894017162880628,
+          "flag_body_nearest_mm": 496.63795407369463,
+          "pole_body_nearest_mm": 5.5286414728366475,
+          "grip_to_hand_nearest_mm": 2.321919987317924
+        },
+        {
+          "time": 1.5327731966972353,
+          "sole_floor_mm": -2.0945666018237774,
+          "pole_floor_mm": -41.41028497422927,
+          "flag_floor_mm": 6.164937288841155,
+          "flag_body_nearest_mm": 496.35278168940306,
+          "pole_body_nearest_mm": 5.524725097237339,
+          "grip_to_hand_nearest_mm": 2.321922782767233
+        },
+        {
+          "time": 1.5668348232905072,
+          "sole_floor_mm": -2.102601031088336,
+          "pole_floor_mm": -41.80210904857573,
+          "flag_floor_mm": 5.665318120574692,
+          "flag_body_nearest_mm": 496.12536737453445,
+          "pole_body_nearest_mm": 5.52349416450333,
+          "grip_to_hand_nearest_mm": 2.3219231830420286
+        },
+        {
+          "time": 1.600896449883779,
+          "sole_floor_mm": -2.0808756480103496,
+          "pole_floor_mm": -42.152137208014025,
+          "flag_floor_mm": 5.389243339484762,
+          "flag_body_nearest_mm": 495.9369880225212,
+          "pole_body_nearest_mm": 5.52316549097204,
+          "grip_to_hand_nearest_mm": 2.321921954387402
+        },
+        {
+          "time": 1.634958076477051,
+          "sole_floor_mm": -2.039751796758249,
+          "pole_floor_mm": -42.40489753265797,
+          "flag_floor_mm": 5.266719482345916,
+          "flag_body_nearest_mm": 495.7838962278301,
+          "pole_body_nearest_mm": 5.523097519648642,
+          "grip_to_hand_nearest_mm": 2.3219202389129414
+        },
+        {
+          "time": 1.6690197030703229,
+          "sole_floor_mm": -1.988308492834684,
+          "pole_floor_mm": -42.557103119595155,
+          "flag_floor_mm": 5.223316756992724,
+          "flag_body_nearest_mm": 495.6619352623492,
+          "pole_body_nearest_mm": 5.5230908925849125,
+          "grip_to_hand_nearest_mm": 2.3219188239144337
+        },
+        {
+          "time": 1.7030813296635947,
+          "sole_floor_mm": -1.9324443039261952,
+          "pole_floor_mm": -42.634148747823005,
+          "flag_floor_mm": 5.209364856578413,
+          "flag_body_nearest_mm": 495.5635751552302,
+          "pole_body_nearest_mm": 5.5230906115423135,
+          "grip_to_hand_nearest_mm": 2.321917973369883
+        },
+        {
+          "time": 1.7371429562568665,
+          "sole_floor_mm": -1.874784584337319,
+          "pole_floor_mm": -42.6671831579688,
+          "flag_floor_mm": 5.199473973198865,
+          "flag_body_nearest_mm": 495.4806775531122,
+          "pole_body_nearest_mm": 5.523088337964118,
+          "grip_to_hand_nearest_mm": 2.3219176301083637
+        },
+        {
+          "time": 1.7712045828501386,
+          "sole_floor_mm": -1.8166755666107481,
+          "pole_floor_mm": -42.68031638545089,
+          "flag_floor_mm": 5.1844423626901115,
+          "flag_body_nearest_mm": 495.4071895808741,
+          "pole_body_nearest_mm": 5.523086733950132,
+          "grip_to_hand_nearest_mm": 2.321917626092034
+        },
+        {
+          "time": 1.8052662094434104,
+          "sole_floor_mm": -1.7592951141828794,
+          "pole_floor_mm": -42.68845165325674,
+          "flag_floor_mm": 5.163298769724323,
+          "flag_body_nearest_mm": 495.3400643093775,
+          "pole_body_nearest_mm": 5.523085836494382,
+          "grip_to_hand_nearest_mm": 2.321917793045747
+        },
+        {
+          "time": 1.8393278360366823,
+          "sole_floor_mm": -1.705241386747991,
+          "pole_floor_mm": -42.69909411106732,
+          "flag_floor_mm": 5.139421635106833,
+          "flag_body_nearest_mm": 495.27938681277135,
+          "pole_body_nearest_mm": 5.523086039612117,
+          "grip_to_hand_nearest_mm": 2.321917986595207
+        },
+        {
+          "time": 1.873389462629954,
+          "sole_floor_mm": -1.659114616512719,
+          "pole_floor_mm": -42.71427476882228,
+          "flag_floor_mm": 5.117548322694843,
+          "flag_body_nearest_mm": 495.227964668413,
+          "pole_body_nearest_mm": 5.523087068160242,
+          "grip_to_hand_nearest_mm": 2.3219181041184096
+        },
+        {
+          "time": 1.9074510892232261,
+          "sole_floor_mm": -1.6272954885995505,
+          "pole_floor_mm": -42.73160379095076,
+          "flag_floor_mm": 5.100827327659263,
+          "flag_body_nearest_mm": 495.1906201256791,
+          "pole_body_nearest_mm": 5.523088280422574,
+          "grip_to_hand_nearest_mm": 2.321918121139546
+        },
+        {
+          "time": 1.941512715816498,
+          "sole_floor_mm": -1.6129981640661262,
+          "pole_floor_mm": -42.746397724813924,
+          "flag_floor_mm": 5.089511209391828,
+          "flag_body_nearest_mm": 495.17002403486083,
+          "pole_body_nearest_mm": 5.52308909415336,
+          "grip_to_hand_nearest_mm": 2.321918088666888
+        },
+        {
+          "time": 1.9755743424097698,
+          "sole_floor_mm": -1.6107230306201814,
+          "pole_floor_mm": -42.75643731137657,
+          "flag_floor_mm": 5.081849021858376,
+          "flag_body_nearest_mm": 495.1618201080249,
+          "pole_body_nearest_mm": 5.523089465459612,
+          "grip_to_hand_nearest_mm": 2.3219180625464833
+        },
+        {
+          "time": 2.0096359690030416,
+          "sole_floor_mm": -1.6123338210818905,
+          "pole_floor_mm": -42.76007651029812,
+          "flag_floor_mm": 5.078784724162011,
+          "flag_body_nearest_mm": 495.16058045767744,
+          "pole_body_nearest_mm": 5.523089534257313,
+          "grip_to_hand_nearest_mm": 2.321918055784173
+        },
+        {
+          "time": 2.0436975955963135,
+          "sole_floor_mm": -1.612853170697287,
+          "pole_floor_mm": -42.76069705940111,
+          "flag_floor_mm": 5.07815084461305,
+          "flag_body_nearest_mm": 495.16049154985865,
+          "pole_body_nearest_mm": 5.523089537453238,
+          "grip_to_hand_nearest_mm": 2.321918056042901
+        }
+      ],
+      "min_sole_floor_mm": -39.19970622649883,
+      "min_pole_floor_mm": -42.76069705940111,
+      "min_flag_floor_mm": 5.07815084461305,
+      "min_flag_body_nearest_mm": 374.30846133793165,
+      "max_grip_nearest_mm": 2.4154806767863133
+    }
+  },
+  "measurement_limit": "Nearest vertices proxy, not signed collision."
+}
