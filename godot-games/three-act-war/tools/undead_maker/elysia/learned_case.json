@@ -1,0 +1,49 @@
+{
+  "case": "elysia_body_v2",
+  "status": "native_structure_pass_visual_LOD_hold",
+  "source": "director exact approved #23707 unarmed female",
+  "failures_before": [
+    "greave metric unit-axis error",
+    "wrong gold swatch blue",
+    "LOD simplifier warning"
+  ],
+  "bounded_correction": [
+    "normalized calf length fractions",
+    "source gold trim",
+    "blue coat x projection correction",
+    "remove micro solar rays represented in source motif"
+  ],
+  "outcome": {
+    "triangles": 13715,
+    "atlas": 2048,
+    "materials": 1,
+    "bones": 69,
+    "sourceClipsExact": 7,
+    "sourceChannelsPerClip": 39,
+    "independentSamples": 765,
+    "native": "4.3 PASS playback",
+    "checker": "PASS",
+    "lodWarning": 1,
+    "idleWristMaxDegrees": {
+      "left": 14.733,
+      "right": 11.247
+    },
+    "coatRootNearestMm": 20.42,
+    "deathBodyCoatFloorMinMm": -22.38
+  },
+  "remaining": [
+    "side source glove occlusion baked",
+    "coat front motif compressed, source silhouette remains simplified",
+    "LOD simplifier warning",
+    "death penetration",
+    "advanced hit/block source wrist extreme; director motion work",
+    "director head hair/final support animation"
+  ],
+  "safety": "no weapon invented, no game activation",
+  "reusable": [
+    "same spine weight overlap coat root",
+    "normalized-length region dimension",
+    "source chart semantic mask explicit occluder exclusion next revision",
+    "idle wrist measurement only"
+  ]
+}

@@ -1,0 +1,2435 @@
+{
+  "source_git": {
+    "body.png": "b6cdf5b6daeeca31b1ede4f67472791754aaf1ec",
+    "head.png": "f766b338597f8ce1e9892dfa9ed8c24e57bc93cb",
+    "human_f.glb": "2b7e3ff5c5d743969c423d7745b479117c9f2201"
+  },
+  "candidate_git": "21415d8dca0a934b5fef8a164f2e9272e7b804b5",
+  "candidate_sha256": "ae40a43589d42ad93fc7236953daab42e11f3d233985cdb0b2b34b6e25763232",
+  "triangles": 13715,
+  "groups": {
+    "boot_sole": 96,
+    "boots": 240,
+    "bracer_edge": 192,
+    "bracers": 224,
+    "closed_coat": 616,
+    "coat_silver_edges": 500,
+    "collar": 240,
+    "collar_trim": 250,
+    "gem": 448,
+    "greave_edge": 96,
+    "greaves": 224,
+    "head_placeholder": 1421,
+    "shoulder_edge": 240,
+    "shoulders": 192,
+    "sleeves": 288,
+    "source_hands": 6820,
+    "torso_armor": 392,
+    "trousers": 336,
+    "waist_point": 80,
+    "waist_root": 192,
+    "waist_trim": 628
+  },
+  "removed_degenerate": 0,
+  "original_69_nodes_rest_IBM_exact": true,
+  "source_hand_triangles": 6820,
+  "head_placeholder_only": true,
+  "atlas": 2048,
+  "semantic_mask_pixels": {
+    "chest0": 23530,
+    "chest2": 22609,
+    "coat0l": 14711,
+    "coat0r": 14667,
+    "coat2l": 21591,
+    "coat2r": 21270,
+    "coat_side": 38948,
+    "shoulder": 2372,
+    "shoulder_side": 4099,
+    "bracer": 1928,
+    "greave": 5347,
+    "metal": 350,
+    "metal2": 264,
+    "cloth": 299,
+    "teal": 195,
+    "trim": 136,
+    "leather": 286,
+    "pants": 667,
+    "skin": 180,
+    "dark": 189,
+    "boots": 352,
+    "gem": 288,
+    "edge": 136,
+    "eye": 40
+  },
+  "gear": "unarmed exact approved source, no fabricated staff",
+  "motion": {
+    "idle": {
+      "source": "idle",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 5.191646099090576,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.314060082339
+        },
+        {
+          "t": 0.03327978402376175,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.3166784853751
+        },
+        {
+          "t": 0.0665595680475235,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.26539310615203
+        },
+        {
+          "t": 0.09983934462070465,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.17945084254274
+        },
+        {
+          "t": 0.133119136095047,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.0799543625236
+        },
+        {
+          "t": 0.16639891266822815,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.0141494237066
+        },
+        {
+          "t": 0.1996786892414093,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.96818997697795
+        },
+        {
+          "t": 0.23295848071575165,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.93780775302474
+        },
+        {
+          "t": 0.266238272190094,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.9478112347916
+        },
+        {
+          "t": 0.29951804876327515,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.934526240514
+        },
+        {
+          "t": 0.3327978253364563,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.8161672007641
+        },
+        {
+          "t": 0.36607760190963745,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.817378515102
+        },
+        {
+          "t": 0.3993573784828186,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.90252974920855
+        },
+        {
+          "t": 0.43263718485832214,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.99477742531906
+        },
+        {
+          "t": 0.4659169614315033,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.1359928397187
+        },
+        {
+          "t": 0.49919673800468445,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.4266244519787
+        },
+        {
+          "t": 0.532476544380188,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.89134618942774
+        },
+        {
+          "t": 0.5657563209533691,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.56603344967743
+        },
+        {
+          "t": 0.5990360975265503,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.5055960472726
+        },
+        {
+          "t": 0.6323158740997314,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.6906719618662
+        },
+        {
+          "t": 0.6655956506729126,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.9748802311184
+        },
+        {
+          "t": 0.6988754272460938,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.29341594775036
+        },
+        {
+          "t": 0.7321552038192749,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 411.46592700231025
+        },
+        {
+          "t": 0.765434980392456,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.3650084398143
+        },
+        {
+          "t": 0.7987147569656372,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.01337807064806
+        },
+        {
+          "t": 0.8319945931434631,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.5197469026959
+        },
+        {
+          "t": 0.8652743697166443,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.9287905413286
+        },
+        {
+          "t": 0.8985541462898254,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.359147302314
+        },
+        {
+          "t": 0.9318339228630066,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.6121487422475
+        },
+        {
+          "t": 0.9651136994361877,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.4588297868617
+        },
+        {
+          "t": 0.9983934760093689,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.16048228788907
+        },
+        {
+          "t": 1.0316733121871948,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.9895140533465
+        },
+        {
+          "t": 1.064953088760376,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.8878873808516
+        },
+        {
+          "t": 1.0982328653335571,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.91154740207384
+        },
+        {
+          "t": 1.1315126419067383,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.93291235669153
+        },
+        {
+          "t": 1.1647924184799194,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.05953418803574
+        },
+        {
+          "t": 1.1980721950531006,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.3069792540549
+        },
+        {
+          "t": 1.2313519716262817,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.3730824958207
+        },
+        {
+          "t": 1.264631748199463,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.22542486821106
+        },
+        {
+          "t": 1.297911524772644,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.25282627052604
+        },
+        {
+          "t": 1.3311913013458252,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.39367730187405
+        },
+        {
+          "t": 1.3644710779190063,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 411.6543029765868
+        },
+        {
+          "t": 1.3977508544921875,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 411.14659733374685
+        },
+        {
+          "t": 1.4310306310653687,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.884220778732
+        },
+        {
+          "t": 1.4643104076385498,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.75085049392504
+        },
+        {
+          "t": 1.497590184211731,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.71490471285506
+        },
+        {
+          "t": 1.530869960784912,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.72869603079346
+        },
+        {
+          "t": 1.5641497373580933,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.7282174423045
+        },
+        {
+          "t": 1.5974295139312744,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.7407762319911
+        },
+        {
+          "t": 1.6307094097137451,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.6460622970882
+        },
+        {
+          "t": 1.6639891862869263,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.47084259418915
+        },
+        {
+          "t": 1.6972689628601074,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.2110302430109
+        },
+        {
+          "t": 1.7305487394332886,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.9707174611175
+        },
+        {
+          "t": 1.7638285160064697,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.81052491487605
+        },
+        {
+          "t": 1.7971082925796509,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.66261524223404
+        },
+        {
+          "t": 1.830388069152832,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.4637741013671
+        },
+        {
+          "t": 1.8636678457260132,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.23887664370756
+        },
+        {
+          "t": 1.8969476222991943,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.0469290195072
+        },
+        {
+          "t": 1.9302273988723755,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.8031214003989
+        },
+        {
+          "t": 1.9635071754455566,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.62364638857673
+        },
+        {
+          "t": 1.9967869520187378,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.50685867500016
+        },
+        {
+          "t": 2.030066728591919,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.46095185487974
+        },
+        {
+          "t": 2.0633466243743896,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.5797924789649
+        },
+        {
+          "t": 2.0966262817382812,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.71674575766684
+        },
+        {
+          "t": 2.129906177520752,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.7184898526372
+        },
+        {
+          "t": 2.1631858348846436,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.58724643409045
+        },
+        {
+          "t": 2.1964657306671143,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.5548058996357
+        },
+        {
+          "t": 2.229745388031006,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.860207188505
+        },
+        {
+          "t": 2.2630252838134766,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.87427226843596
+        },
+        {
+          "t": 2.296304941177368,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.9924682929019
+        },
+        {
+          "t": 2.329584836959839,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.365949718615
+        },
+        {
+          "t": 2.3628644943237305,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.7176716660559
+        },
+        {
+          "t": 2.396144390106201,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.67257560955784
+        },
+        {
+          "t": 2.4294240474700928,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.58049740555276
+        },
+        {
+          "t": 2.4627039432525635,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.80649430133684
+        },
+        {
+          "t": 2.495983600616455,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.1332479431364
+        },
+        {
+          "t": 2.529263496398926,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.7209848403053
+        },
+        {
+          "t": 2.5625431537628174,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.64508182608904
+        },
+        {
+          "t": 2.595823049545288,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.87645693625547
+        },
+        {
+          "t": 2.629102945327759,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.77002215015807
+        },
+        {
+          "t": 2.6623826026916504,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.0333160716682
+        },
+        {
+          "t": 2.695662498474121,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.58055040499863
+        },
+        {
+          "t": 2.7289421558380127,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.363789836588
+        },
+        {
+          "t": 2.7622220516204834,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 416.1642371877747
+        },
+        {
+          "t": 2.795501708984375,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.9807589496195
+        },
+        {
+          "t": 2.8287816047668457,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.841299360746
+        },
+        {
+          "t": 2.8620612621307373,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.7197678959479
+        },
+        {
+          "t": 2.895341157913208,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.55571675964023
+        },
+        {
+          "t": 2.9286208152770996,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.39241868339076
+        },
+        {
+          "t": 2.9619007110595703,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.2200544772039
+        },
+        {
+          "t": 2.995180368423462,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.0196543221576
+        },
+        {
+          "t": 3.0284602642059326,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.8672817662336
+        },
+        {
+          "t": 3.061739921569824,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.76308096607954
+        },
+        {
+          "t": 3.095019817352295,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.7432147015331
+        },
+        {
+          "t": 3.1282994747161865,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.6900715619908
+        },
+        {
+          "t": 3.1615793704986572,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.55271911266675
+        },
+        {
+          "t": 3.194859027862549,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.36232980020907
+        },
+        {
+          "t": 3.2281389236450195,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.1785575902911
+        },
+        {
+          "t": 3.2614188194274902,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.03849492751226
+        },
+        {
+          "t": 3.294698476791382,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.75934775223084
+        },
+        {
+          "t": 3.3279783725738525,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.2180891586483
+        },
+        {
+          "t": 3.361258029937744,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.4300089806521
+        },
+        {
+          "t": 3.394537925720215,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 411.3473174653688
+        },
+        {
+          "t": 3.4278175830841064,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.240122104446
+        },
+        {
+          "t": 3.461097478866577,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.3382564134881
+        },
+        {
+          "t": 3.4943771362304688,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.67990900036506
+        },
+        {
+          "t": 3.5276570320129395,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.2448829269502
+        },
+        {
+          "t": 3.560936689376831,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.1744318210228
+        },
+        {
+          "t": 3.5942165851593018,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.2626774771996
+        },
+        {
+          "t": 3.6274962425231934,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.59851279339017
+        },
+        {
+          "t": 3.660776138305664,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.01881550666604
+        },
+        {
+          "t": 3.6940557956695557,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.29914157007534
+        },
+        {
+          "t": 3.7273356914520264,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.4875963784724
+        },
+        {
+          "t": 3.760615348815918,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.5491560465271
+        },
+        {
+          "t": 3.7938952445983887,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.49575133423787
+        },
+        {
+          "t": 3.8271749019622803,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.3446972454162
+        },
+        {
+          "t": 3.860454797744751,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.19976129496297
+        },
+        {
+          "t": 3.8937346935272217,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.1268353397944
+        },
+        {
+          "t": 3.9270143508911133,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.16002215938306
+        },
+        {
+          "t": 3.960294246673584,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.2679757896086
+        },
+        {
+          "t": 3.9935739040374756,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.42065270047317
+        },
+        {
+          "t": 4.026853561401367,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.5438461331494
+        },
+        {
+          "t": 4.060133457183838,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.6214084747049
+        },
+        {
+          "t": 4.093413352966309,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.62861172379087
+        },
+        {
+          "t": 4.126693248748779,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.5518702759342
+        },
+        {
+          "t": 4.159972667694092,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.42797304420657
+        },
+        {
+          "t": 4.1932525634765625,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.2831333790522
+        },
+        {
+          "t": 4.226532459259033,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.1832892227284
+        },
+        {
+          "t": 4.259812355041504,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.15601849793467
+        },
+        {
+          "t": 4.293091773986816,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.2143424543561
+        },
+        {
+          "t": 4.326371669769287,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.2146022075611
+        },
+        {
+          "t": 4.359651565551758,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.32783990516066
+        },
+        {
+          "t": 4.3929314613342285,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.3377423409876
+        },
+        {
+          "t": 4.426210880279541,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.3063286124444
+        },
+        {
+          "t": 4.459490776062012,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.27188686674987
+        },
+        {
+          "t": 4.492770671844482,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.13104690294034
+        },
+        {
+          "t": 4.526050567626953,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.9095949445549
+        },
+        {
+          "t": 4.559330463409424,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.64244172995
+        },
+        {
+          "t": 4.592609882354736,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.31670312975336
+        },
+        {
+          "t": 4.625889778137207,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.00867615669324
+        },
+        {
+          "t": 4.659169673919678,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.6155825369344
+        },
+        {
+          "t": 4.692449569702148,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.1909944214919
+        },
+        {
+          "t": 4.725728988647461,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.7743468316216
+        },
+        {
+          "t": 4.759008884429932,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.4572945978787
+        },
+        {
+          "t": 4.792288780212402,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.2225945301527
+        },
+        {
+          "t": 4.825568675994873,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.061602178203
+        },
+        {
+          "t": 4.8588480949401855,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.8421474837102
+        },
+        {
+          "t": 4.892127990722656,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.5887616066187
+        },
+        {
+          "t": 4.925407886505127,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.35400602298466
+        },
+        {
+          "t": 4.958687782287598,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.06077737217146
+        },
+        {
+          "t": 4.99196720123291,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.7975640426149
+        },
+        {
+          "t": 5.025247097015381,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.5465939229623
+        },
+        {
+          "t": 5.058526992797852,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.3903622692928
+        },
+        {
+          "t": 5.091806888580322,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.30473549294516
+        },
+        {
+          "t": 5.125086307525635,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.2827210166265
+        },
+        {
+          "t": 5.1583662033081055,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.2594130866459
+        },
+        {
+          "t": 5.191646099090576,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.30401140028806
+        }
+      ]
+    },
+    "walk": {
+      "source": "walk",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 1.2499949932098389,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 400.8698166473499
+        },
+        {
+          "t": 0.033783648163080215,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.00424522517886
+        },
+        {
+          "t": 0.06756729632616043,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.0794975544957
+        },
+        {
+          "t": 0.10135094821453094,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 411.96475313488173
+        },
+        {
+          "t": 0.13513459265232086,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.0446986650573
+        },
+        {
+          "t": 0.16891823709011078,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.1617148282388
+        },
+        {
+          "t": 0.2027018964290619,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 408.5020942474851
+        },
+        {
+          "t": 0.2364855408668518,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.1890374199664
+        },
+        {
+          "t": 0.2702691853046417,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.893497009654
+        },
+        {
+          "t": 0.30405282974243164,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 424.2834702508617
+        },
+        {
+          "t": 0.33783647418022156,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 425.057931624981
+        },
+        {
+          "t": 0.3716201186180115,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 425.5515523155914
+        },
+        {
+          "t": 0.4054037928581238,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 425.24678500951615
+        },
+        {
+          "t": 0.4391874372959137,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 423.26648962811794
+        },
+        {
+          "t": 0.4729710817337036,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.67083785488416
+        },
+        {
+          "t": 0.5067547559738159,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.6771378086281
+        },
+        {
+          "t": 0.5405383706092834,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.68075477331115
+        },
+        {
+          "t": 0.5743220448493958,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 403.50520945336876
+        },
+        {
+          "t": 0.6081056594848633,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 404.5673701952892
+        },
+        {
+          "t": 0.6418893337249756,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 402.75231822643565
+        },
+        {
+          "t": 0.6756729483604431,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 406.9661749040993
+        },
+        {
+          "t": 0.7094566226005554,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.431823717292
+        },
+        {
+          "t": 0.743240237236023,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.5161766285729
+        },
+        {
+          "t": 0.7770239114761353,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.3526290657114
+        },
+        {
+          "t": 0.8108075857162476,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.22771619528356
+        },
+        {
+          "t": 0.8445912003517151,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 409.85831446212137
+        },
+        {
+          "t": 0.8783748745918274,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.48596514067447
+        },
+        {
+          "t": 0.9121584892272949,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 421.3799758424935
+        },
+        {
+          "t": 0.9459421634674072,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 422.81031555149747
+        },
+        {
+          "t": 0.9797257781028748,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 424.4507683430155
+        },
+        {
+          "t": 1.0135095119476318,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 424.87106932967157
+        },
+        {
+          "t": 1.0472930669784546,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 423.86243399111964
+        },
+        {
+          "t": 1.081076741218567,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 421.8336130229525
+        },
+        {
+          "t": 1.1148604154586792,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.2165842318604
+        },
+        {
+          "t": 1.1486440896987915,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.88094950505257
+        },
+        {
+          "t": 1.1824276447296143,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 407.8696085182307
+        },
+        {
+          "t": 1.2162113189697266,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 405.2991307264615
+        },
+        {
+          "t": 1.2499949932098389,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 400.8698166473499
+        }
+      ]
+    },
+    "run": {
+      "source": "run",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 0.7333304286003113,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 393.0899945274477
+        },
+        {
+          "t": 0.033333200961351395,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.37830482624247
+        },
+        {
+          "t": 0.06666640192270279,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 433.4152108185976
+        },
+        {
+          "t": 0.09999960660934448,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 425.14534598021476
+        },
+        {
+          "t": 0.13333280384540558,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 414.6956397365512
+        },
+        {
+          "t": 0.16666600108146667,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 390.6925126270736
+        },
+        {
+          "t": 0.19999921321868896,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 397.6666420200511
+        },
+        {
+          "t": 0.23333241045475006,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.54253665346465
+        },
+        {
+          "t": 0.26666560769081116,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.26038143481435
+        },
+        {
+          "t": 0.29999881982803345,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 400.9342982846214
+        },
+        {
+          "t": 0.33333200216293335,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 389.59698835770257
+        },
+        {
+          "t": 0.36666521430015564,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 393.08999452744746
+        },
+        {
+          "t": 0.39999842643737793,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.3783269834108
+        },
+        {
+          "t": 0.43333160877227783,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 433.41521081859753
+        },
+        {
+          "t": 0.4666648209095001,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 425.145337124594
+        },
+        {
+          "t": 0.4999980330467224,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 414.69562283999284
+        },
+        {
+          "t": 0.5333312153816223,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 390.6925126270737
+        },
+        {
+          "t": 0.5666643977165222,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 4.0000000000000036,
+          "coat_floor_mm": 397.6666328557385
+        },
+        {
+          "t": 0.5999976396560669,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.54255915919487
+        },
+        {
+          "t": 0.6333308219909668,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.26038143481446
+        },
+        {
+          "t": 0.6666640043258667,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 400.9343055939826
+        },
+        {
+          "t": 0.6999972462654114,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 389.59699744572976
+        },
+        {
+          "t": 0.7333304286003113,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 393.0899945274476
+        }
+      ]
+    },
+    "attack": {
+      "source": "give",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 2.0,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.4506834439288
+        },
+        {
+          "t": 0.03333333507180214,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.3430002721132
+        },
+        {
+          "t": 0.06666667014360428,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.04213361951565
+        },
+        {
+          "t": 0.10000000149011612,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.58090749552247
+        },
+        {
+          "t": 0.13333334028720856,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.98865812332747
+        },
+        {
+          "t": 0.1666666716337204,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.29733279688077
+        },
+        {
+          "t": 0.20000000298023224,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 417.5308479254591
+        },
+        {
+          "t": 0.23333333432674408,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 416.7385590074542
+        },
+        {
+          "t": 0.2666666805744171,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.93942605098397
+        },
+        {
+          "t": 0.30000001192092896,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.1524029667216
+        },
+        {
+          "t": 0.3333333432674408,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.4307630837374
+        },
+        {
+          "t": 0.36666667461395264,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.78648187462164
+        },
+        {
+          "t": 0.4000000059604645,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.23125153323275
+        },
+        {
+          "t": 0.4333333373069763,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.818924030225
+        },
+        {
+          "t": 0.46666666865348816,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.5628723955547
+        },
+        {
+          "t": 0.5,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.48445007319333
+        },
+        {
+          "t": 0.5333333611488342,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.5996385667252
+        },
+        {
+          "t": 0.5666666626930237,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.888063863316
+        },
+        {
+          "t": 0.6000000238418579,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.32396574886667
+        },
+        {
+          "t": 0.6333333253860474,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.8850613096594
+        },
+        {
+          "t": 0.6666666865348816,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 414.5587100385421
+        },
+        {
+          "t": 0.699999988079071,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.2896876123216
+        },
+        {
+          "t": 0.7333333492279053,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 416.06721614168373
+        },
+        {
+          "t": 0.7666666507720947,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 416.8763510976642
+        },
+        {
+          "t": 0.800000011920929,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 417.66844762213157
+        },
+        {
+          "t": 0.8333333134651184,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.4243821152023
+        },
+        {
+          "t": 0.8666666746139526,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.11431503704574
+        },
+        {
+          "t": 0.8999999761581421,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.71823004359356
+        },
+        {
+          "t": 0.9333333373069763,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.1830929423079
+        },
+        {
+          "t": 0.9666666388511658,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.4857900150599
+        },
+        {
+          "t": 1.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5938463943946
+        },
+        {
+          "t": 1.0333333015441895,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5932228254468
+        },
+        {
+          "t": 1.0666667222976685,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5920404383898
+        },
+        {
+          "t": 1.100000023841858,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.589962204305
+        },
+        {
+          "t": 1.1333333253860474,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5868258922344
+        },
+        {
+          "t": 1.1666666269302368,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.58229381435456
+        },
+        {
+          "t": 1.2000000476837158,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.57702773345045
+        },
+        {
+          "t": 1.2333333492279053,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.57157918751125
+        },
+        {
+          "t": 1.2666666507720947,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5673417800221
+        },
+        {
+          "t": 1.2999999523162842,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.56494869004234
+        },
+        {
+          "t": 1.3333333730697632,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.56569442531674
+        },
+        {
+          "t": 1.3666666746139526,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5689358509186
+        },
+        {
+          "t": 1.399999976158142,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.57484278672354
+        },
+        {
+          "t": 1.4333332777023315,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5819897092808
+        },
+        {
+          "t": 1.4666666984558105,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5894327376234
+        },
+        {
+          "t": 1.5,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5951193084663
+        },
+        {
+          "t": 1.5333333015441895,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5972544122816
+        },
+        {
+          "t": 1.5666667222976685,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.59395475053384
+        },
+        {
+          "t": 1.600000023841858,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.58560832244126
+        },
+        {
+          "t": 1.6333333253860474,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5741530576076
+        },
+        {
+          "t": 1.6666666269302368,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.56012819690454
+        },
+        {
+          "t": 1.7000000476837158,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.54448189194585
+        },
+        {
+          "t": 1.7333333492279053,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.5284795910376
+        },
+        {
+          "t": 1.7666666507720947,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.51244759291166
+        },
+        {
+          "t": 1.7999999523162842,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.49685596904834
+        },
+        {
+          "t": 1.8333333730697632,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.48318307364553
+        },
+        {
+          "t": 1.8666666746139526,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.47140536779347
+        },
+        {
+          "t": 1.899999976158142,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.4622806882333
+        },
+        {
+          "t": 1.9333332777023315,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.4559482486497
+        },
+        {
+          "t": 1.9666666984558105,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.45209348642686
+        },
+        {
+          "t": 2.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.450683443929
+        }
+      ]
+    },
+    "hit": {
+      "source": "hit",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 0.7166666388511658,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 302.79423530635813
+        },
+        {
+          "t": 0.03412698209285736,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 312.160431911811
+        },
+        {
+          "t": 0.06825396418571472,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 356.2864814632206
+        },
+        {
+          "t": 0.10238094627857208,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 396.19192142932087
+        },
+        {
+          "t": 0.13650792837142944,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.9816686198283
+        },
+        {
+          "t": 0.1706349104642868,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 412.18466963389324
+        },
+        {
+          "t": 0.20476189255714417,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 413.64135567620104
+        },
+        {
+          "t": 0.23888887465000153,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 415.28045478899077
+        },
+        {
+          "t": 0.2730158567428589,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 416.9612262279264
+        },
+        {
+          "t": 0.30714285373687744,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 418.5071167357063
+        },
+        {
+          "t": 0.3412698209285736,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 419.6986452319033
+        },
+        {
+          "t": 0.37539681792259216,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.3091330621143
+        },
+        {
+          "t": 0.40952378511428833,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 420.14837274009966
+        },
+        {
+          "t": 0.4436507821083069,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 417.28286836493476
+        },
+        {
+          "t": 0.47777774930000305,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 410.78002693855547
+        },
+        {
+          "t": 0.5119047164916992,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 400.1416802293704
+        },
+        {
+          "t": 0.5460317134857178,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 385.48861620711125
+        },
+        {
+          "t": 0.5801587104797363,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 367.96738575257444
+        },
+        {
+          "t": 0.6142857074737549,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 349.2664287463193
+        },
+        {
+          "t": 0.6484126448631287,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 331.35160669980365
+        },
+        {
+          "t": 0.6825396418571472,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 319.5384635467653
+        },
+        {
+          "t": 0.7166666388511658,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 316.4166529648306
+        }
+      ]
+    },
+    "death": {
+      "source": "die_back",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 1.9166666269302368,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 304.67703524651836
+        },
+        {
+          "t": 0.033625729382038116,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 321.2142977518774
+        },
+        {
+          "t": 0.06725145876407623,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 382.3318048796364
+        },
+        {
+          "t": 0.10087718814611435,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 394.8918979537368
+        },
+        {
+          "t": 0.13450291752815247,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 374.57908718061714
+        },
+        {
+          "t": 0.16812865436077118,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 353.5703138656076
+        },
+        {
+          "t": 0.2017543762922287,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 335.2290653469214
+        },
+        {
+          "t": 0.2353801131248474,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 318.879994114196
+        },
+        {
+          "t": 0.26900583505630493,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 304.60522639402893
+        },
+        {
+          "t": 0.30263158679008484,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 292.45288297200557
+        },
+        {
+          "t": 0.33625730872154236,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 282.84663780466923
+        },
+        {
+          "t": 0.3698830306529999,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 275.73108605619143
+        },
+        {
+          "t": 0.4035087525844574,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 271.1958972934976
+        },
+        {
+          "t": 0.4371345043182373,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 268.4257981084956
+        },
+        {
+          "t": 0.4707602262496948,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 265.8830988052807
+        },
+        {
+          "t": 0.5043859481811523,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 262.0014923285541
+        },
+        {
+          "t": 0.5380116701126099,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 255.55482642967797
+        },
+        {
+          "t": 0.5716373920440674,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 245.60238680649573
+        },
+        {
+          "t": 0.6052631735801697,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 230.15553382129565
+        },
+        {
+          "t": 0.6388888955116272,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 208.03388130614857
+        },
+        {
+          "t": 0.6725146174430847,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 186.85549322741076
+        },
+        {
+          "t": 0.7061403393745422,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 137.99065235983932
+        },
+        {
+          "t": 0.7397660613059998,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 48.3681661500793
+        },
+        {
+          "t": 0.7733917832374573,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 61.84148098686792,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 0.8070175051689148,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 79.00870250558908,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 0.8406432867050171,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 139.1225135951783,
+          "coat_floor_mm": 12.776131562732537
+        },
+        {
+          "t": 0.8742690086364746,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 195.62817298021156,
+          "coat_floor_mm": 29.797419638472945
+        },
+        {
+          "t": 0.9078947305679321,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 236.34955850124445,
+          "coat_floor_mm": 31.967940203370905
+        },
+        {
+          "t": 0.9415204524993896,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 269.6902547247686,
+          "coat_floor_mm": 24.366992948357787
+        },
+        {
+          "t": 0.9751461744308472,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 304.23975271074494,
+          "coat_floor_mm": 16.8421906244639
+        },
+        {
+          "t": 1.0087718963623047,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 340.861623576318,
+          "coat_floor_mm": 11.348307401811235
+        },
+        {
+          "t": 1.0423976182937622,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 352.7239108497627,
+          "coat_floor_mm": 8.545083310755095
+        },
+        {
+          "t": 1.0760233402252197,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 300.43346661617716,
+          "coat_floor_mm": 7.892177861350873
+        },
+        {
+          "t": 1.1096490621566772,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 184.9458810035421,
+          "coat_floor_mm": 8.921973152348203
+        },
+        {
+          "t": 1.1432747840881348,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 90.14353443175267,
+          "coat_floor_mm": 8.83875153577203
+        },
+        {
+          "t": 1.1769005060195923,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 89.01760397365902,
+          "coat_floor_mm": 7.481097195083511
+        },
+        {
+          "t": 1.2105263471603394,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 83.18932301725471,
+          "coat_floor_mm": 6.2697094603577845
+        },
+        {
+          "t": 1.2441520690917969,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 72.97775028262322,
+          "coat_floor_mm": 5.644463088248855
+        },
+        {
+          "t": 1.2777777910232544,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 71.21320354593357,
+          "coat_floor_mm": 5.169920789682453
+        },
+        {
+          "t": 1.311403512954712,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 70.36737321646225,
+          "coat_floor_mm": 4.64026983363567
+        },
+        {
+          "t": 1.3450292348861694,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 68.3113522063781,
+          "coat_floor_mm": 4.171088160137081
+        },
+        {
+          "t": 1.378654956817627,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 66.80147387007331,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 1.4122806787490845,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.5689571001414,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.445906400680542,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 66.37967238467719,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 1.4795321226119995,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 66.25115811193629,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 1.513157844543457,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 66.18954645596061,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 1.5467835664749146,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.580409288406372,
+          "body_floor_mm": 3.9999999999999964,
+          "feet_floor_mm": 66.17619919859486,
+          "coat_floor_mm": 3.9999999999999964
+        },
+        {
+          "t": 1.6140350103378296,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.647660732269287,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.6812865734100342,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.7149122953414917,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.7485380172729492,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.7821637392044067,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.8157894611358643,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.8494151830673218,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.8830409049987793,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        },
+        {
+          "t": 1.9166666269302368,
+          "body_floor_mm": 4.0000000000000036,
+          "feet_floor_mm": 66.17619919859489,
+          "coat_floor_mm": 4.0000000000000036
+        }
+      ]
+    },
+    "block": {
+      "source": "block",
+      "source_channels": 39,
+      "source_keys_exact": true,
+      "added_static_digit_tracks": 0,
+      "duration": 0.800000011920929,
+      "samples": [
+        {
+          "t": 0.0,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 303.3343683282214
+        },
+        {
+          "t": 0.03333333507180214,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 311.83158215964477
+        },
+        {
+          "t": 0.06666667014360428,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 339.3759206619881
+        },
+        {
+          "t": 0.10000000149011612,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 292.7682960667169
+        },
+        {
+          "t": 0.13333334028720856,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 245.24699577553804
+        },
+        {
+          "t": 0.1666666716337204,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 234.34808249125857
+        },
+        {
+          "t": 0.20000000298023224,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 227.4092732087521
+        },
+        {
+          "t": 0.23333333432674408,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 222.205867315183
+        },
+        {
+          "t": 0.2666666805744171,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 218.91365004796248
+        },
+        {
+          "t": 0.30000001192092896,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 218.34240444758055
+        },
+        {
+          "t": 0.3333333432674408,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 218.83491149700424
+        },
+        {
+          "t": 0.36666667461395264,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 220.40486182180013
+        },
+        {
+          "t": 0.4000000059604645,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 222.83710079531681
+        },
+        {
+          "t": 0.4333333373069763,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 226.08779165554952
+        },
+        {
+          "t": 0.46666666865348816,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 230.3358047332139
+        },
+        {
+          "t": 0.5,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 235.58165564089327
+        },
+        {
+          "t": 0.5333333611488342,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 236.25517021299564
+        },
+        {
+          "t": 0.5666666626930237,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 241.2068950586399
+        },
+        {
+          "t": 0.6000000238418579,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 250.06516324288162
+        },
+        {
+          "t": 0.6333333253860474,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 261.7396954145285
+        },
+        {
+          "t": 0.6666666865348816,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 274.9798635444404
+        },
+        {
+          "t": 0.699999988079071,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 288.3963238517174
+        },
+        {
+          "t": 0.7333333492279053,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 300.5217753325859
+        },
+        {
+          "t": 0.7666666507720947,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 309.79811599094495
+        },
+        {
+          "t": 0.800000011920929,
+          "body_floor_mm": 4.0,
+          "feet_floor_mm": 4.0,
+          "coat_floor_mm": 314.5556950377808
+        }
+      ]
+    }
+  },
+  "limitations": "Female source rig and all exact source curves retained; body-only ground parent added. Attack is source give gesture provisional support only, not a verified heal. Source unarmed body review only; director owns face/hair and final motions."
+}
