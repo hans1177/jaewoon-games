@@ -31,7 +31,7 @@ var side_buttons: Array[Button] = []
 var status: Label
 var model_status: Label
 var detail: Label
-var picker: OptionButton
+var replace_button: Button
 var start_button: Button
 var pause_button: Button
 var speed_button: Button
@@ -115,6 +115,9 @@ var card_detail_page: Control
 var catalog_tiles: Array[Button] = []
 var catalog_tabs: Array[Button] = []
 var catalog_count: Label
+var catalog_title: Label
+var catalog_footer: Label
+var catalog_replace_mode := false
 var catalog_filter := 0
 var catalog_ids: Array[String] = []
 var detail_source := "deck"
@@ -360,12 +363,11 @@ func _build() -> void:
 	card_effect.custom_minimum_size.y=42
 	detail=_label(right,"",14,Color("#a8b5c6"))
 	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	_label(right,"선택 슬롯 카드 교체",13,GOLD)
-	picker=OptionButton.new()
-	picker.custom_minimum_size.y=38
-	picker.add_theme_font_size_override("font_size",14)
-	picker.item_selected.connect(_replace)
-	right.add_child(picker)
+	replace_button=_button(right,"선택 슬롯 교체",_open_replacement)
+	replace_button.custom_minimum_size.y=54
+	_set_button_icon(replace_button,"swap","선택 슬롯 카드 교체")
+	replace_button.add_theme_font_size_override("font_size",18)
+	_primary(replace_button)
 	var edit:=HBoxContainer.new()
 	right.add_child(edit)
 	swap_button=_button(edit,"순서 교환",_begin_swap)
@@ -1051,7 +1053,7 @@ func _build_catalog() -> void:
 	catalog_page = root.get_parent()
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	_label(header,"삼막전쟁 · 카드 도감",25,GOLD)
+	catalog_title=_label(header,"삼막전쟁 · 카드 도감",25,GOLD)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(gap)
@@ -1087,7 +1089,7 @@ func _build_catalog() -> void:
 		tile.build()
 		tile.pressed.connect(_catalog_select.bind(i))
 		catalog_tiles.append(tile)
-	_label(root,"카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안",15,Color("#a8b5c6"))
+	catalog_footer=_label(root,"카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안",15,Color("#a8b5c6"))
 	catalog_page.hide()
 
 func _build_card_detail() -> void:
@@ -1212,8 +1214,21 @@ func _build_card_detail() -> void:
 	_primary(detail_replace_button)
 	card_detail_page.hide()
 
+func _open_replacement() -> void:
+	if running: return
+	_show_catalog(true)
+
 func _open_catalog() -> void:
 	if running: return
+	_show_catalog(false)
+
+func _show_catalog(replace:bool) -> void:
+	catalog_replace_mode=replace
+	catalog_title.text=tr("선택 슬롯 카드 교체") if replace else tr("삼막전쟁 · 카드 도감")
+	for i in range(2):
+		catalog_tabs[i].visible=not replace or i==side
+	catalog_tabs[2].text=tr("주문") if replace else tr("주문 전체")
+	catalog_footer.text=("카드를 누르면 교체 · 편성 화면에서 언제든 수정 가능" if current_locale=="ko" else tr("선택 슬롯 교체")) if replace else tr("카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안")
 	deck_page.hide()
 	battle_page.hide()
 	card_detail_page.hide()
@@ -1221,14 +1236,17 @@ func _open_catalog() -> void:
 	_filter_catalog(side)
 
 func _filter_catalog(which: int) -> void:
+	if catalog_replace_mode and which<2 and which!=side:return
 	catalog_filter=which
-	catalog_grid.columns=3 if which==2 else 5
-	catalog_grid.custom_minimum_size=Vector2(540 if which==2 else 900,474)
+	catalog_grid.columns=(4 if catalog_replace_mode else 3) if which==2 else 5
+	catalog_grid.custom_minimum_size=Vector2((720 if catalog_replace_mode else 540) if which==2 else 900,474)
 	catalog_ids.clear()
 	for id in Cards.CARDS:
 		var c: Array=Cards.CARDS[id]
+		if catalog_replace_mode and int(c[0])!=side and int(c[0])!=Cards.NEUTRAL:continue
 		if (which == 2 and int(c[4]) == 0) or (which < 2 and int(c[0]) == which and int(c[4]) > 0): catalog_ids.append(id)
-	catalog_count.text=tr("%d종 / 전체 %d종")%[catalog_ids.size(),Cards.CARDS.size()]
+	var active:Array=Cards.CARDS[decks[side][selected]]
+	catalog_count.text=(tr("%d막")%(int(selected/5)+1)+" · "+str(selected%5+1)+"  |  "+tr(str(active[1]))) if catalog_replace_mode else tr("%d종 / 전체 %d종")%[catalog_ids.size(),Cards.CARDS.size()]
 	for i in range(catalog_tabs.size()): catalog_tabs[i].modulate=GOLD if i==which else Color.WHITE
 	for i in range(catalog_tiles.size()):
 		var tile=catalog_tiles[i]
@@ -1238,9 +1256,16 @@ func _filter_catalog(which: int) -> void:
 			var c:Array=Cards.CARDS[id]
 			var tint:Color=GOLD if int(c[0])<0 else SIDE_COLOR[int(c[0])]
 			tile.set_card(c,_role_text(c),_card_art(id),tint)
+			var is_current:bool=catalog_replace_mode and id==decks[side][selected]
+			tile.add_theme_stylebox_override("normal",_panel(Color("#4978a0") if is_current else Color("#2b4865"),GOLD if is_current else Color("#8298ae")))
 
 func _catalog_select(i: int)->void:
-	if i>=0 and i<catalog_ids.size(): _open_card_detail(catalog_ids[i],"catalog")
+	if i<0 or i>=catalog_ids.size():return
+	if catalog_replace_mode:
+		_replace_card_id(catalog_ids[i])
+		_close_catalog()
+	else:
+		_open_card_detail(catalog_ids[i],"catalog")
 
 func _close_catalog()->void:
 	catalog_page.hide()
@@ -1367,9 +1392,11 @@ func _begin_swap() -> void:
 	swap_from = selected if swap_from == -1 else -1
 	_refresh_deck()
 
-func _replace(index: int) -> void:
-	if running or index < 0: return
-	decks[side][selected] = picker.get_item_metadata(index)
+func _replace_card_id(id:String) -> void:
+	if running or not Cards.CARDS.has(id): return
+	var owner:int=Cards.CARDS[id][0]
+	if owner!=side and owner!=Cards.NEUTRAL:return
+	decks[side][selected] = id
 	_save_deck_draft()
 	swap_from = -1
 	_refresh_deck()
@@ -1414,14 +1441,7 @@ func _refresh_deck() -> void:
 	var opposite_error := Cards.validate(decks[1-side],1-side)
 	if error.is_empty() and not opposite_error.is_empty():
 		detail.text = tr("상대 덱") + ": " + tr(opposite_error)
-	picker.clear()
-	for id in Cards.CARDS:
-		var c: Array = Cards.CARDS[id]
-		if c[0] != side and c[0] != Cards.NEUTRAL: continue
-		picker.add_item("%s · %d" % [tr(str(c[1])),c[2]])
-		picker.set_item_metadata(picker.item_count-1,id)
-		if id == decks[side][selected]: picker.select(picker.item_count-1)
-	picker.disabled = running
+	replace_button.disabled=running
 	swap_button.text = tr("교환할 슬롯 선택") if swap_from >= 0 else tr("순서 교환")
 	swap_button.disabled = running
 	reset_deck_button.disabled = running
@@ -1558,6 +1578,13 @@ func _capture_ui()->void:
 	await get_tree().process_frame
 	ok=ok and deck_page.visible
 	ok=(await _capture_frame(folder,"03_deck")) and ok
+	replace_button.pressed.emit()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"13_replace_units")) and ok and catalog_replace_mode and catalog_page.visible
+	_filter_catalog(2)
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"14_replace_spells")) and ok and catalog_ids.size()==4
+	_close_catalog()
 	_open_catalog()
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"05_catalog")) and ok
@@ -1640,14 +1667,14 @@ func _smoke() -> void:
 	for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 	valid = valid and viewport_rect.encloses(start_button.get_global_rect())
 	print("DECK_START_BOUNDS=",start_button.get_global_rect()," VIEWPORT=",viewport_rect," FIT=",viewport_rect.encloses(start_button.get_global_rect()))
-	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(picker.get_global_rect())
+	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect())
 	var card_set_count:=0
 	for faction in range(2):
 		_switch_side(faction)
 		for i in range(15):
 			_select_slot(i)
 			await get_tree().process_frame
-			valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(picker.get_global_rect()) and viewport_rect.encloses(start_button.get_global_rect())
+			valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect()) and viewport_rect.encloses(start_button.get_global_rect())
 			for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 			card_set_count += 1
 	_switch_side(0)
@@ -1692,8 +1719,19 @@ func _smoke() -> void:
 	valid = valid and decks[0][1] == old
 	_reset_deck()
 	_select_slot(0)
-	for i in range(picker.item_count):
-		if picker.get_item_metadata(i) == "leon": _replace(i); break
+	replace_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and catalog_replace_mode and catalog_page.visible and catalog_tabs[0].visible and not catalog_tabs[1].visible and catalog_ids.size()==10
+	_filter_catalog(2)
+	await get_tree().process_frame
+	valid=valid and catalog_ids.size()==4 and catalog_ids.has("bless") and catalog_ids.has("fire") and not catalog_ids.has("revive")
+	for i in range(catalog_ids.size()):valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
+	_filter_catalog(0)
+	await get_tree().process_frame
+	for i in range(catalog_ids.size()):valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
+	catalog_tiles[catalog_ids.find("leon")].pressed.emit()
+	valid=valid and deck_page.visible and decks[0][0]=="leon"
+	print("VISUAL_CARD_REPLACEMENT=",valid)
 	valid = valid and start_button.disabled and Cards.validate(decks[0],0) != ""
 	_reset_deck()
 	valid = valid and not start_button.disabled

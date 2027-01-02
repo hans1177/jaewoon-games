@@ -24,10 +24,9 @@ func _run() -> void:
 		ok = ok and ui.decks[0][1] == "sword" and Store.load_draft().get("decks",[]) == ui.decks
 		ui._switch_side(1)
 		ui._select_slot(0)
-		for i in range(ui.picker.item_count):
-			if ui.picker.get_item_metadata(i) == "morden":
-				ui._replace(i)
-				break
+		ui.replace_button.pressed.emit()
+		ok=ok and ui.catalog_replace_mode and ui.catalog_ids.has("morden") and not ui.catalog_ids.has("leon")
+		ui.catalog_tiles[ui.catalog_ids.find("morden")].pressed.emit()
 		ok = ok and not Cards.validate(ui.decks[1],1).is_empty()
 	else:
 		ok = ok and ui.decks[0][0] == "spear" and ui.decks[0][1] == "sword" and ui.decks[1][0] == "morden" and ui.side == 1
