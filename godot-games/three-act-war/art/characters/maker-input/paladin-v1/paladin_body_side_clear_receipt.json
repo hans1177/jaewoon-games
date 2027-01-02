@@ -1,0 +1,109 @@
+{
+  "schema": "triwar.side-clear-source.v1",
+  "role": "paladin",
+  "source_path": "godot-games/three-act-war/art/characters/paladin.png",
+  "path": "godot-games/three-act-war/art/characters/maker-input/paladin-v1/paladin_body_side_clear.png",
+  "supervisor_comment": 8313182387,
+  "source_exact": true,
+  "qa": {
+    "source": {
+      "sha256": "abe3db9b3bd9d2728698671a4b23c23037adeaf1d610ff15d79acd4cd99670f7",
+      "git_blob": "ef0c95f0d847bff77d12a16a7a5046549d814177",
+      "bytes": 1935751
+    },
+    "generated": {
+      "sha256": "47a91828f8a84c07f5b86e6e14fb8b0f361e37e5b292faf285f9e2cadfd37f15",
+      "git_blob": "1e517a2f6052689ceec5a14e53253e9e2de8edc3",
+      "bytes": 2041484
+    },
+    "final": {
+      "sha256": "6d975a7639e2bb15052dab0aeb47eb7d78768c71f0f8fbada53d4d6ffada1373",
+      "git_blob": "943cfa8f506f686927420c51074bcd42c1ad8284",
+      "bytes": 1677951
+    },
+    "base64_len": 2237268,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "mask_polygon": [
+      [
+        630,
+        305
+      ],
+      [
+        687,
+        305
+      ],
+      [
+        697,
+        303
+      ],
+      [
+        705,
+        298
+      ],
+      [
+        717,
+        291
+      ],
+      [
+        730,
+        289
+      ],
+      [
+        745,
+        288
+      ],
+      [
+        760,
+        290
+      ],
+      [
+        775,
+        296
+      ],
+      [
+        789,
+        302
+      ],
+      [
+        805,
+        304
+      ],
+      [
+        855,
+        304
+      ],
+      [
+        855,
+        609
+      ],
+      [
+        630,
+        609
+      ]
+    ],
+    "mask_bounds": [
+      630,
+      288,
+      856,
+      610
+    ],
+    "mask_pixels": 70086,
+    "changed_pixels": 46827,
+    "outside_mask_diff": 0,
+    "front_diff": 0,
+    "rear_diff": 0,
+    "head_diff": 0,
+    "lower_leg_diff": 0,
+    "skin_proxy_before": 1419,
+    "skin_proxy_after": 1266
+  },
+  "method": "Imagegen edit sole exact original as source. Composite defined side-local occlusion and necessary adjoining seam region only, preserving exact original RGB outside polygon. 5px inward feather and lower cloth fade to prevent abrupt seam; backdrop preserved where both see backdrop, newly revealed backdrop sampled adjacent original. Original lower shoulder tier fell off generated candidate, restored by exact original composite before mask boundary. Lower cloth gradient feather through y609 to avoid visible seam; exact original below y609.",
+  "visual": "Distinct silver side cuirass with gold curve, brown belt, upper silver waist plate and long cream layered cloth gold edging, original navy sun tabard. Both shoulder tiers retained, slight shoulder-chest meeting inferred; no middle arm/hand.",
+  "limitations": "Hidden regions inferred, not observed. Side seam region includes adjacent visible material; exact all-pixel semantic pauldron boundary not measured, head and other views and lower legs exact as recorded. Skin color proxy counts gold fabric/metal and is not valid semantic hand detector; visual verified. No native maker score claim.",
+  "generated_prompt": "Surgical technical image edit of only middle SIDE VIEW of this exact royal paladin 3-view image. Remove ONLY the visible side arm, ivory sleeve, silver gold-edged forearm plate and armored hand below its shoulder pauldron. Reveal clothing directly behind it, matching visible FRONT/REAR exactly: silver fitted side cuirass with curved gold trim, dark brown waist belt and same heights, upper silver waist armor with gold edges, layered long cream ivory cloth panels with gold trim over ivory trousers and existing narrow navy front sun tabard, no extra plates or dark blank areas. Match all existing edges, heights and colors, use the original exact 1536×1024 positions and scale. Keep middle side head, hair/beard, neck and large silver sun-star shoulder armor intact. Keep middle side legs, knee guards, boots untouched, no newly invented clothes. Keep left front and right rear views exactly as supplied. No text, no props, no new design, no changes outside center arm and reconstructed occluded clothes. This is an arm-omitted clothing reference, no arm or hand visible only in side view. Same original gray background, same orthographic angle.",
+  "status": "SOURCE_REVIEW_ONLY"
+}
