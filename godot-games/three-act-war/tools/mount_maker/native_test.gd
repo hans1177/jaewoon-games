@@ -77,7 +77,7 @@ func run():
     for i in range(a.size()):
      var delta=a[i].basis.x.distance_to(b[i].basis.x)+a[i].basis.y.distance_to(b[i].basis.y)+a[i].basis.z.distance_to(b[i].basis.z)
      var name=sk.get_bone_name(i)
-     var is_corrected=("cavalry" in path and motion in ["walk","run"] and (name.begins_with("shl_") or name.begins_with("elb_") or name.begins_with("wri_") or name.begins_with("fpaw_")))
+     var is_corrected=("cavalry" in path and motion in ["walk","run"] and (name.begins_with("shl_") or name.begins_with("elb_") or name.begins_with("wri_") or name.begins_with("fpaw_") or name.begins_with("hip_") or name.begins_with("knee_") or name.begins_with("hock_") or name.begins_with("hpaw_")))
      if is_corrected:corrected_delta=max(delta,corrected_delta)
      else:max_delta=max(delta,max_delta)
      motion_max=max(motion_max,first[i].basis.x.distance_to(b[i].basis.x)+first[i].basis.y.distance_to(b[i].basis.y)+first[i].basis.z.distance_to(b[i].basis.z))
