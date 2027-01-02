@@ -69,3 +69,4 @@ static func validate(deck: Array, faction: int) -> String:
 			units = 0
 	if total > LIMIT or neutral > 5: return "편성 비용 또는 중립 제한 초과"
 	return ""
+
