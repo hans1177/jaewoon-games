@@ -1,0 +1,107 @@
+{
+  "source_key": "leader_forest_hunter",
+  "kind": "same-leader three-view head reference; no runtime",
+  "body_parent": {
+    "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+    "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_receipt.json",
+    "git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+    "sha256": "a5fca056dbffe84e2341f725fe7e0c3eb9cf71c0959064851b149b6bff606faf"
+  },
+  "raw_png": {
+    "id": "leader_forest_hunter_head",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1899087,
+    "sha256": "1601e64755be02f58ce2c00b42657954b8bdfce1689d0f8e2803f49a3ab6a569",
+    "git_blob_calculated": "7e49d160d170fccf4927653977ad580ffc33ac16",
+    "bg": [
+      173,
+      173,
+      173
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              53,
+              189,
+              460,
+              789
+            ],
+            "area": 161016
+          },
+          {
+            "bounds": [
+              513,
+              194,
+              1009,
+              783
+            ],
+            "area": 193620
+          },
+          {
+            "bounds": [
+              1097,
+              187,
+              1498,
+              726
+            ],
+            "area": 147186
+          }
+        ],
+        "gaps": [
+          53,
+          88
+        ],
+        "baseline_spread": 63,
+        "head_top_spread": 7
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              54,
+              189,
+              460,
+              789
+            ],
+            "area": 160731
+          },
+          {
+            "bounds": [
+              513,
+              194,
+              1009,
+              783
+            ],
+            "area": 193213
+          },
+          {
+            "bounds": [
+              1097,
+              187,
+              1498,
+              726
+            ],
+            "area": 146877
+          }
+        ],
+        "gaps": [
+          53,
+          88
+        ],
+        "baseline_spread": 63,
+        "head_top_spread": 7
+      }
+    }
+  },
+  "prompt": "Generate a new exact same character HEAD reference crop/turnaround from the single input full-body forest hunter leader reference. 1536×1024 landscape, left head frontal, center right side profile facing right, right rear. The same mature male elf face, warm medium skin, close-trim copper beard, distinctive long nose, amber eyes, brows, pointed ears, copper brown combed back low knot and exact tiny silver leaf clasp at knot as body; not an older man, not a different elf. Include only head and neck with exact dark olive cloth open standing collar, narrow brown edging and tiny matching pale embroidered leaf near upper collar; no shoulder leaf mantle in this cropped view. Neutral expression. Same scale and hair silhouette from all three angles, ears fully exposed, nose, eyes and chin natural. Gray uniform solid background, no gradient, no shadow, no inset or additional object, no text or labels, blank gray gutters between head silhouettes, generous edge margin. Authentic semi-real 3D-cartoon production maker reference, not card illustration; preserve identity, no additional accessories.",
+  "source": "Original head derived with single exact body reference in built-in ImageGen; exact model receipt unavailable",
+  "visual": "Body matched warm skin/amber eyes, copper beard and low knot silver leaf clasp, olive open standing collar. Rear collar crop terminates higher than frontal front-opening collar (63px). Retarget neck cut by anchors, not bounding bottom.",
+  "qa": "Independent 3 silhouette RGB parser threshold30/42 (not actual maker CV2/eyes/chin solver); same identity visually compared, uncut head. No 3D output, approval pending."
+}
