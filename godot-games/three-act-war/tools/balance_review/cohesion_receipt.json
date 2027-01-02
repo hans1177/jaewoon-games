@@ -1,0 +1,404 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "candidate_git": "d2ea00449cf62fae8b25ddbf3b781fb4bc2c2ece",
+  "candidate_sha256": "2cf70826417255484ba9ff1fc43e5e2c7583e915a1ccc5fa90ff38c737ae1d36",
+  "harness_git": "e39506475d0b847a5235d0f48ac378d855b92ba2",
+  "harness_sha256": "f3eddf55467ea19033381bef78281bd797e82781de3d0416eded1a26f90b9fd3",
+  "log_sha256": "2e93537ac0dbffbc11fea7f4d3a3a34124ec73ce393ae28ff9daa130191b53a5",
+  "rows_sha256": "9aed1a8b7fd3d68e3c9ee9517e9ebe854fa9b1d46f16d2406e7fe6b3b212adac",
+  "rows_bytes": 155365,
+  "base_hp_atk_unchanged": true,
+  "parameters": "Human cohesion when 2 other allies within4m: direct damage additional mitigation .1 or .2, only if damage after existing mitigation >.5 raw, floor .5 raw; poison/spells bypass. Strict undead revive cost4 cap2/act; milder cost3 cap3. User plan role-based faction identity. All test values.",
+  "result": {
+    "cases": 90,
+    "control_mismatch": 0,
+    "invariant_failures": [],
+    "seed": 20270106,
+    "summaries": {
+      "cohesion10": {
+        "act_wins": [
+          49,
+          41,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            14,
+            16,
+            0
+          ],
+          "80": [
+            18,
+            12,
+            0
+          ],
+          "85": [
+            15,
+            15,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          7,
+          7
+        ],
+        "effects": {
+          "cohesion_guard": 5937,
+          "leader_passive_heal": 609,
+          "morden_group_revive": 7,
+          "shield_cover": 38,
+          "soul_collected": 185,
+          "spell": 943,
+          "sword_cooperate": 310
+        },
+        "first_loss_h_u": [
+          41,
+          49
+        ],
+        "first_two_decided": 75,
+        "matchup": {
+          "high_priest__arch_necro": [
+            7,
+            3,
+            0
+          ],
+          "high_priest__immortal": [
+            4,
+            6,
+            0
+          ],
+          "high_priest__plague": [
+            7,
+            3,
+            0
+          ],
+          "ironwall__arch_necro": [
+            6,
+            4,
+            0
+          ],
+          "ironwall__immortal": [
+            6,
+            4,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            4,
+            6,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 179,
+        "wins": [
+          47,
+          43,
+          0
+        ]
+      },
+      "cohesion20": {
+        "act_wins": [
+          55,
+          35,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            17,
+            13,
+            0
+          ],
+          "80": [
+            20,
+            10,
+            0
+          ],
+          "85": [
+            19,
+            11,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          8,
+          5
+        ],
+        "effects": {
+          "cohesion_guard": 6173,
+          "leader_passive_heal": 642,
+          "morden_group_revive": 6,
+          "shield_cover": 56,
+          "soul_collected": 192,
+          "spell": 948,
+          "sword_cooperate": 339
+        },
+        "first_loss_h_u": [
+          38,
+          52
+        ],
+        "first_two_decided": 75,
+        "matchup": {
+          "high_priest__arch_necro": [
+            7,
+            3,
+            0
+          ],
+          "high_priest__immortal": [
+            7,
+            3,
+            0
+          ],
+          "high_priest__plague": [
+            7,
+            3,
+            0
+          ],
+          "ironwall__arch_necro": [
+            8,
+            2,
+            0
+          ],
+          "ironwall__immortal": [
+            6,
+            4,
+            0
+          ],
+          "ironwall__plague": [
+            5,
+            5,
+            0
+          ],
+          "marshal__arch_necro": [
+            6,
+            4,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 181,
+        "wins": [
+          56,
+          34,
+          0
+        ]
+      },
+      "cohesion20_milder": {
+        "act_wins": [
+          51,
+          39,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            16,
+            14,
+            0
+          ],
+          "80": [
+            19,
+            11,
+            0
+          ],
+          "85": [
+            15,
+            15,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          7,
+          7
+        ],
+        "effects": {
+          "cohesion_guard": 6220,
+          "leader_passive_heal": 633,
+          "morden_group_revive": 12,
+          "shield_cover": 64,
+          "soul_collected": 179,
+          "spell": 961,
+          "sword_cooperate": 409
+        },
+        "first_loss_h_u": [
+          39,
+          51
+        ],
+        "first_two_decided": 72,
+        "matchup": {
+          "high_priest__arch_necro": [
+            6,
+            4,
+            0
+          ],
+          "high_priest__immortal": [
+            7,
+            3,
+            0
+          ],
+          "high_priest__plague": [
+            6,
+            4,
+            0
+          ],
+          "ironwall__arch_necro": [
+            7,
+            3,
+            0
+          ],
+          "ironwall__immortal": [
+            5,
+            5,
+            0
+          ],
+          "ironwall__plague": [
+            4,
+            6,
+            0
+          ],
+          "marshal__arch_necro": [
+            5,
+            5,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 244,
+        "wins": [
+          50,
+          40,
+          0
+        ]
+      },
+      "control": {
+        "act_wins": [
+          46,
+          44,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            12,
+            18,
+            0
+          ],
+          "80": [
+            19,
+            11,
+            0
+          ],
+          "85": [
+            12,
+            18,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          7,
+          9
+        ],
+        "effects": {
+          "leader_passive_heal": 590,
+          "morden_group_revive": 7,
+          "shield_cover": 42,
+          "soul_collected": 175,
+          "spell": 931,
+          "sword_cooperate": 300
+        },
+        "first_loss_h_u": [
+          42,
+          48
+        ],
+        "first_two_decided": 72,
+        "matchup": {
+          "high_priest__arch_necro": [
+            7,
+            3,
+            0
+          ],
+          "high_priest__immortal": [
+            4,
+            6,
+            0
+          ],
+          "high_priest__plague": [
+            4,
+            6,
+            0
+          ],
+          "ironwall__arch_necro": [
+            5,
+            5,
+            0
+          ],
+          "ironwall__immortal": [
+            6,
+            4,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            4,
+            6,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 172,
+        "wins": [
+          43,
+          47,
+          0
+        ]
+      }
+    }
+  },
+  "limits": [
+    "90 expanded-pool equal cost deck pairs with new seed, 4 paired modes, 10 cases per leader matchup. Holdout needed, no all-six faction conclusion.",
+    "Game/4.3/mobile not activated."
+  ]
+}
