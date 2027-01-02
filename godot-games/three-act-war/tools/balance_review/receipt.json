@@ -1,0 +1,56 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "source_blobs": {
+    "cards": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "battle": "d00ce5076bd2b0c61105f742c7cc8f8e77f412ca",
+    "simulate": "775511dcb639ddc538cc8eb567de634c7f2fd30c"
+  },
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "harness_sha256": "322c45df4b8829caaf5a9eba7cdbd4817ba753b143a4840c2cd78e2d9fce38f9",
+  "raw_rows_sha256": "e94ceb26a57517e835c9dea7d977b26c3d927a0ff1e964adb6916264b0daf07e",
+  "raw_rows_bytes": 493545,
+  "log_sha256": "e8744a4b10b9beb5397ae4d1036af8d53537b46942702fefea1ebec7121b049d",
+  "result": {
+    "avg_stage_h_minus_u": [
+      -238.5135034,
+      -695.1564808,
+      -1346.1894768
+    ],
+    "event_counts_by_side": [
+      {
+        "death": 21380,
+        "expire": 263,
+        "heal": 3580,
+        "spell": 3737
+      },
+      {
+        "death": 15191,
+        "expire": 400,
+        "revive": 4569,
+        "spell": 3600
+      }
+    ],
+    "games": 1000,
+    "human_cost": 79,
+    "invalid": 0,
+    "max_peak": 32,
+    "seed": 20270102,
+    "undead_cost": 81,
+    "wins_h_u_tie": [
+      151,
+      849,
+      0
+    ]
+  },
+  "human_win_rate": 0.151,
+  "human_wilson_95": [
+    0.13014576187205482,
+    0.1745254133412458
+  ],
+  "limits": [
+    "Fixed default card multiset, uniformly shuffled within legal validation; budget 79 versus 81, not cost matched.",
+    "No leaders, 26 present cards only, no A/B implementation, no mirrored match (current begin hardcodes factions).",
+    "Actual 4.8 headless, target 4.3 still needs independent confirmation.",
+    "No runtime code, UI, balance values or game release changed."
+  ]
+}
