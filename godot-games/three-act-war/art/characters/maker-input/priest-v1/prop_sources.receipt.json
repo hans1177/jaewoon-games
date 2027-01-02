@@ -1,0 +1,52 @@
+{
+  "schema": "triwar.role_visual_prop_source_receipt.v1",
+  "status": "SOURCE_ONLY_SPECIALIST_MAKER_REQUIRED",
+  "role": "priest",
+  "source": "Original built-in image generation conditioned on matching existing project art; authenticated model/version unavailable.",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "reference_git_blobs": {
+    "body": "81db8679dbff3e1af3e8b9789f74885083b58636",
+    "card": "6206986c484e37b0eabfc9affbbe7f51020a6e3f"
+  },
+  "notes": [
+    "Fictional decorative game prop visual sheets, no real-world engineering or dimensions. All exact 1536×1024 RGB. Front/right separated views. Approximate bounds using per-half RGB contrast screen; image visual verification completed, native 3D and attachment fit pending.",
+    "Full silhouettes visible; outer margin 17–25 px so maker should honor explicit bounds. Narrow details and holes need specialist review. Quiver empty, individual decorative arrow separate. No generic blade for ranged/heal roles. No animation/rig or game activation."
+  ],
+  "files": [
+    {
+      "path": "priest-v1/priest_staff.png",
+      "name": "priest_staff.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "bytes": 912522,
+      "sha256": "6d2b9766e34adb156b2f6919dcd60cf972582b540bf7cf3700f7155749b51344",
+      "git_blob": "f1190921c20379b8c14ecf1e0ace440d95decc09",
+      "bounds": [
+        [
+          376,
+          25,
+          663,
+          994
+        ],
+        [
+          980,
+          25,
+          1039,
+          994
+        ]
+      ],
+      "view_heights": [
+        969,
+        969
+      ],
+      "height_spread_pct": 0,
+      "baseline_spread_px": 0,
+      "outer_margin_px": 25,
+      "view_gap_px": 317
+    }
+  ],
+  "game_activation": false
+}
