@@ -48,7 +48,7 @@ func pool_for(core:Array,side:int,banned:String="")->Array:
 		if int(c[0]) in [side,Cards.NEUTRAL]:
 			for i in range((1 if int(c[2])>=7 else 2)-core.count(id)):pool.append(id)
 	return pool
-func arch_deck(core:Array,side:int,budget:int,rng:RandomNumberGenerator,banned:String="",reserve_neutral:bool=false)->Array:
+func arch_deck(core:Array,side:int,budget:int,rng:RandomNumberGenerator,banned:String="",reserve_neutral:bool=false,reserve_unit:bool=false)->Array:
 	var key:=str(side)+":"+JSON.stringify(core)+":"+banned
 	var need:=15-core.size()
 	var sum_need:=budget-cost(core)
@@ -87,9 +87,11 @@ func arch_deck(core:Array,side:int,budget:int,rng:RandomNumberGenerator,banned:S
 		var legal:=shuffle_valid(picked,side,rng)
 		if not legal.is_empty():
 			var neutral_count:=0
+			var unit_count:=0
 			for item in legal:
 				if int(Cards.CARDS[item][0])==Cards.NEUTRAL:neutral_count+=1
-			if not reserve_neutral or neutral_count<5:return legal
+				if int(Cards.CARDS[item][4])>0:unit_count+=1
+			if (not reserve_neutral or neutral_count<5) and (not reserve_unit or unit_count>=7):return legal
 	return []
 func legal_budget(core:Array,side:int,banned:String="")->Dictionary:
 	var need:=15-core.size()
@@ -130,8 +132,9 @@ func make_fixture(id:int,n:int,seed:int)->Dictionary:
 	for i in range(n):
 		var budget:int=budgets[i%budgets.size()]
 		var reserve_neutral:bool=side>=0 and int(Cards.CARDS[on][0])==Cards.NEUTRAL and int(Cards.CARDS[off][0])!=Cards.NEUTRAL
-		var h:=arch_deck(hc,0,budget,rng,on if side==0 else "",reserve_neutral and side==0)
-		var u:=arch_deck(uc,1,budget,rng,on if side==1 else "",reserve_neutral and side==1)
+		var reserve_unit:bool=side>=0 and int(Cards.CARDS[off][4])>0 and int(Cards.CARDS[on][4])==0
+		var h:=arch_deck(hc,0,budget,rng,on if side==0 else "",reserve_neutral and side==0,reserve_unit and side==0)
+		var u:=arch_deck(uc,1,budget,rng,on if side==1 else "",reserve_neutral and side==1,reserve_unit and side==1)
 		if h.is_empty() or u.is_empty():return {"error":"unreachable "+str(id)+" "+str(i)}
 		if Cards.validate(h,0)!="" or Cards.validate(u,1)!="" or cost(h)!=budget or cost(u)!=budget:return {"error":"bad fixture"}
 		var hh:=h.duplicate();var uu:=u.duplicate();var slot:=-1
