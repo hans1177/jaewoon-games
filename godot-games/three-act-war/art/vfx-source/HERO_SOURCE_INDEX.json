@@ -187,7 +187,190 @@
       "border24_max": 0,
       "bright_area_gt15": 36792,
       "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/morden_crown.png",
+      "design": "A small ghostly open silhouette of a dark fantasy pointed crown formed by thin luminous turquoise spectral lines, three teal transparent flame wisps curling upward from crown tips, dark/open interior and tiny restrained magic motes. No physical head, no skull, no human figure, no solid metal object, no letters. Visible as a compact hovering hero magic emblem, bottom crown shape, flames above. 15% black margin and centered square.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "morden_crown",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "887e73718678fa28e109a4fd98da7f421502da2a078f11d528920228bb4d9c24",
+        "git_blob": "38a837d12143920ff98cc52093f34eb646f1f0ce",
+        "bytes": 457398
+      },
+      "source_bounds_gt4": [
+        243,
+        106,
+        1002,
+        968
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "47adf7dc8fc98ee45ad526a944b3d6dc8b37628dac6a9f1ade1e0effff300173",
+        "git_blob": "5d00187ad9944ee291a214035982397168da0bdd",
+        "bytes": 75671
+      },
+      "base64_len": 100896,
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "uniform_resize": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.4082934609250399,
+      "bounds": [
+        100,
+        43,
+        408,
+        394
+      ],
+      "min_margin": 43,
+      "border24_max": 0,
+      "bright_area_gt15": 35688,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/morden_crack.png",
+      "design": "Perfectly top-down orthographic overhead magical fissure ground texture on pitch black void, branching irregular thin teal luminous cracks radiating outward from a subtle central point, with a few near-black charcoal rock fragments bounded by the cracks. No floor plane or gray rectangle, no huge circular border or skull/runes, no smoke and no molten lava background. Restrained line-based cracks, teal ghost light in fissures only, shape roughly radial but asymmetrical, sparse tiny branches. 15% black outer margins and centered square. Intended to appear projected on a battle ground not cover entire battlefield.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "morden_crack",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "24584fcab211dae2731532cf3aca27a99202d975130d4142be32a473d9d17ff9",
+        "git_blob": "e6b4bd35427a4f7b68eaac42cb841950dfce5e5e",
+        "bytes": 342308
+      },
+      "source_bounds_gt4": [
+        193,
+        172,
+        1060,
+        1073
+      ],
+      "final_size": [
+        1024,
+        1024
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "2e4dadd3fa9b83946ec7bf2ab23c1cd276babd40617f71f3dcb2c5d34e3bf90f",
+        "git_blob": "1b7b307076f6cd6a151f0a604235808c5b95909c",
+        "bytes": 183117
+      },
+      "base64_len": 244156,
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "uniform_resize": [
+        1024,
+        1024
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.8165869218500797,
+      "bounds": [
+        157,
+        141,
+        864,
+        876
+      ],
+      "min_margin": 141,
+      "border24_max": 0,
+      "bright_area_gt15": 66077,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/morden_hand.png",
+      "design": "One ghostly translucent skeletal HAND-shaped teal spirit rising vertically, five recognizable delicate fingers extended upward in a slightly relaxed reaching silhouette, stylized luminous outline and simple glowing finger joint lines, tapered ghost flame wisp at the wrist dissolving downwards, no actual bone texture or flesh, no physical corpse, no gore nor horror realism. The hand looks like pure ethereal magic with empty dark regions between fingers, restrained cyan-green light, single shape centered and 15% black margins, square canvas.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "morden_hand",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "81132f776c4da76036cebfededf2b4d6f1f9750c3b3e6d77d36675c0e5726f0c",
+        "git_blob": "ac22845353de2ae278d2355764727a47cd4f9600",
+        "bytes": 446176
+      },
+      "source_bounds_gt4": [
+        350,
+        73,
+        921,
+        1174
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "1c30d093d6db28223b820e96e16e016cca35012ba7e3e5ea4392020e7801664c",
+        "git_blob": "fe07f2b91d3fe6af489d39eed6f71afb15070202",
+        "bytes": 78370
+      },
+      "base64_len": 104496,
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "uniform_resize": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.4082934609250399,
+      "bounds": [
+        143,
+        30,
+        375,
+        479
+      ],
+      "min_margin": 30,
+      "border24_max": 0,
+      "bright_area_gt15": 39243,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
     }
   ],
-  "provenance": "Original generated artwork, exact source and normalized hashes, generator authenticated model ID unavailable. Normalized decoded actual PNGs verified against GitHub blob SHA; native performance and blend not tested."
+  "provenance": "Original generated artwork, exact source and normalized hashes, generator authenticated model ID unavailable. Normalized decoded actual PNGs verified against GitHub blob SHA; native performance and blend not tested.",
+  "counts": {
+    "planned": 6,
+    "generated": 6,
+    "decoded_png_verified": 6,
+    "native_verified": 0,
+    "game_activation": 0
+  },
+  "qa_summary": "6 RGB PNGs decoded and visual reviewed, exact Git blobs match calculated bytes. All 24px exterior strips #000000, smallest actual nonzero margin25px. Leon lion right-facing four paws, narrow trail (only black rows cropped, uniform scale), shield emblem differs from general ground circle. Morden crown three wisps, asymmetrical overhead fissure, one five-digit spirit hand with no flesh/blood. Use restrained short overlays; runtime alpha/intensity/size/timing belong to director. Morden resurrection VFX actual event-only, no fake summon or new card.",
+  "total_png_bytes": 536103
 }
