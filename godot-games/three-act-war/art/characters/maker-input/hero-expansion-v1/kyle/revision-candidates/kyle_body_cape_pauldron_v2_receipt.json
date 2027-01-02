@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "source_id": "kyle",
+  "display_name_ko": "왕국수호자 카일",
+  "status": "ONE_SOURCE_BODY_CANDIDATE_DIRECTOR_REVIEW_ONLY",
+  "requested_revision": {
+    "director_comment": 8312708478,
+    "changes": [
+      "short royal blue cape ending at waist/upper hip",
+      "one moderately enlarged anatomical right shoulder pauldron (front viewer-left, right-facing side visible, rear viewer-right)"
+    ],
+    "all_other_source_assets_preserved": true
+  },
+  "parent_body": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/hero-expansion-v1/kyle/body.png",
+    "git_blob_sha": "7d0f89bd38263c10e1275647022eaa213a0885b0",
+    "sha256": "dd0b338274e29ba9d195194f3243359f288e01893c5573a02b576ae13d106e11",
+    "parent_commit": "e3ad8748d6221441681c73bf613d414b8c72d8f2"
+  },
+  "parent_head": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/hero-expansion-v1/kyle/head.png",
+    "git_blob_sha": "c72ae79a223b76b945dd253cd6cd2d4a2e6bcca4",
+    "unchanged": true
+  },
+  "candidate": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/hero-expansion-v1/kyle/revision-candidates/kyle_body_cape_pauldron_v2.png",
+    "git_blob_sha": "8b7da9c61624e3a7adc2dfd5b3fc6394c9259b67",
+    "sha256": "8ef5e100fbb525748701a54200cfd19807f2fa96b7fa651ac342ddb15bf907ad",
+    "bytes": 1776653,
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "views": [
+      "front",
+      "strict right-facing side",
+      "rear"
+    ]
+  },
+  "prompt": "Edit the supplied exact approved Kyle (왕국수호자 카일) original three-view full-body maker-input turnaround. Produce exactly ONE alternate body candidate, no redesign. Change ONLY two requested features: (1) add a SHORT royal-blue cape from shoulder/back clasp line to waist or upper hip, visible clearly in rear and side, subtle existing gold edge matching his navy blue hip sash; the cape hangs BEHIND torso, does not obscure front chest or hands, remains short so legs and lower armor are unchanged; (2) enlarge ONLY his ANATOMICAL RIGHT shoulder pauldron (front view on viewer's LEFT, middle right-facing profile showing the same larger shoulder, rear view on viewer's RIGHT) moderately about 30% beyond original, silver plate and same narrow gold trim, a second modest layered plate on that one shoulder, retaining the other shoulder's original smaller compact shape. Make asymmetry obvious and dignified, not giant armor or toy. Preserve ALL other original Kyle identity: exactly same youthful adult face, swept dark brown hair, natural adult athletic physique and head-to-body proportions, same silver breastplate gold heraldic ornament, navy quilted underarmor, gloves, forearm plates, belt, blue hip sash, trousers, shin plates, boots, colors and details. Hands EMPTY in the original relaxed A pose, retain normal proper fingers and forearm shape; NO weapon, shield or new ornament. Preserve original neutral straight stance/foot spacing and matching orthographic camera: three isolated views precisely front, right-facing side, direct rear. 1536×1024 landscape, exact same scale and common feet baseline, enough blank margins all sides, all three full bodies completely visible, separate silhouettes and gaps. Keep uniform medium-gray background, no ground, cast shadow, text, borders, watermark, effects or perspective. Premium semi-realistic stylized cartoon as approved original. This is cape+single pauldron silhouette review only; no separate prop sheet. Do not modify anything else.",
+  "generation": "Original ImageGen image-to-image reference candidate, used exact approved source body as visual input. The returned image was preserved byte-for-byte. No exact authenticated model/version receipt. Original files not modified; candidate is visually identity-preserving rather than pixel-exact outside changes.",
+  "visual_review": {
+    "pass": "Actual original and candidate viewed. Young clean-shaven swept brown hair and adult proportions retained visually; familiar silver/navy armor, gold chest ornament, gloves, empty hands, feet/boots, trousers and hip sash retained. Cape visibly blue and waist-length in side/rear, front edges visible behind torso. Enlarged right shoulder asymmetry present front and rear as requested, side shows matching stacked plate. Arm gaps and rear cape silhouette readable, no overlap between views, no shadows/text/crops.",
+    "caveat": "Generated candidate has small rendering/detail differences (including face/hair pixel values); use original accepted head source and keep accepted original body as fallback. Cape is proposed body silhouette only; do not assume skinned separate cape already exists. Accepted actual 3D garment fit and shoulder movement remain unverified."
+  },
+  "pixel_verification": {
+    "original": {
+      "id": "original",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "format": "PNG",
+      "sha256": "dd0b338274e29ba9d195194f3243359f288e01893c5573a02b576ae13d106e11",
+      "bytes": 1825797,
+      "background": [
+        175,
+        174,
+        174
+      ],
+      "thresholds": {
+        "12": {
+          "major_components": [
+            [
+              50,
+              19,
+              535,
+              950,
+              162161
+            ],
+            [
+              667,
+              19,
+              839,
+              950,
+              98228
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              163000
+            ]
+          ],
+          "margins_LTRB": [
+            50,
+            19,
+            53,
+            74
+          ],
+          "gaps": [
+            132,
+            162
+          ],
+          "baseline_span": 1,
+          "secondary_components_ge100px": 0
+        },
+        "18": {
+          "major_components": [
+            [
+              50,
+              19,
+              535,
+              949,
+              159092
+            ],
+            [
+              667,
+              19,
+              838,
+              949,
+              96045
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              160177
+            ]
+          ],
+          "margins_LTRB": [
+            50,
+            19,
+            53,
+            75
+          ],
+          "gaps": [
+            132,
+            163
+          ],
+          "baseline_span": 0,
+          "secondary_components_ge100px": 0
+        },
+        "24": {
+          "major_components": [
+            [
+              50,
+              19,
+              534,
+              949,
+              156173
+            ],
+            [
+              668,
+              19,
+              838,
+              949,
+              93858
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              157553
+            ]
+          ],
+          "margins_LTRB": [
+            50,
+            19,
+            53,
+            75
+          ],
+          "gaps": [
+            134,
+            163
+          ],
+          "baseline_span": 0,
+          "secondary_components_ge100px": 0
+        }
+      }
+    },
+    "candidate": {
+      "id": "candidate",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "format": "PNG",
+      "sha256": "8ef5e100fbb525748701a54200cfd19807f2fa96b7fa651ac342ddb15bf907ad",
+      "bytes": 1776653,
+      "background": [
+        178,
+        178,
+        178
+      ],
+      "thresholds": {
+        "12": {
+          "major_components": [
+            [
+              50,
+              19,
+              534,
+              950,
+              167949
+            ],
+            [
+              635,
+              17,
+              840,
+              950,
+              106791
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              172072
+            ]
+          ],
+          "margins_LTRB": [
+            50,
+            17,
+            53,
+            74
+          ],
+          "gaps": [
+            101,
+            161
+          ],
+          "baseline_span": 1,
+          "secondary_components_ge100px": 0
+        },
+        "18": {
+          "major_components": [
+            [
+              50,
+              19,
+              534,
+              949,
+              164837
+            ],
+            [
+              635,
+              17,
+              839,
+              949,
+              104496
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              169407
+            ]
+          ],
+          "margins_LTRB": [
+            50,
+            17,
+            53,
+            75
+          ],
+          "gaps": [
+            101,
+            162
+          ],
+          "baseline_span": 0,
+          "secondary_components_ge100px": 0
+        },
+        "24": {
+          "major_components": [
+            [
+              51,
+              19,
+              534,
+              949,
+              161512
+            ],
+            [
+              635,
+              17,
+              839,
+              949,
+              102255
+            ],
+            [
+              1001,
+              19,
+              1483,
+              949,
+              166903
+            ]
+          ],
+          "margins_LTRB": [
+            51,
+            17,
+            53,
+            75
+          ],
+          "gaps": [
+            101,
+            162
+          ],
+          "baseline_span": 0,
+          "secondary_components_ge100px": 1
+        }
+      }
+    },
+    "regional_diff": {
+      "comparison": {
+        "front_face": {
+          "mean_abs_rgb_delta": 9.352302243211334,
+          "changed_ge8_channel_pct": 44.27390791027155
+        },
+        "front_lower_body": {
+          "mean_abs_rgb_delta": 6.576049518906662,
+          "changed_ge8_channel_pct": 18.408163265306122
+        },
+        "side_face": {
+          "mean_abs_rgb_delta": 9.500032,
+          "changed_ge8_channel_pct": 40.172799999999995
+        },
+        "rear_hair": {
+          "mean_abs_rgb_delta": 7.865984848484849,
+          "changed_ge8_channel_pct": 38.04545454545455
+        },
+        "front_right_shoulder": {
+          "mean_abs_rgb_delta": 32.81990358126722,
+          "changed_ge8_channel_pct": 60.519972451790636
+        },
+        "front_left_shoulder": {
+          "mean_abs_rgb_delta": 14.649946836788942,
+          "changed_ge8_channel_pct": 48.54066985645933
+        },
+        "rear_right_shoulder": {
+          "mean_abs_rgb_delta": 33.42052891933029,
+          "changed_ge8_channel_pct": 62.42009132420091
+        },
+        "back_cape_region": {
+          "mean_abs_rgb_delta": 40.42556654963294,
+          "changed_ge8_channel_pct": 83.18065751675711
+        }
+      },
+      "notice": "regional pixel metrics only; exact original remains unmodified, candidate inherently generated."
+    },
+    "method": "Pillow + NumPy + SciPy connected components of ΔRGB from median corner background; 3 major components above 1% of canvas at thresholds12/18/24, half-open bounds [x0,y0,x1,y1,pixels]. At threshold18 min gap101 px, baseline Δ0 px, margins [50,17,53,75], 0 secondary components≥100px. Top margin17px under target but complete visibly."
+  },
+  "scope": "Two additions only, no overwrite, no source index modification, no other hero asset/gear/3D/card/maker/runtime changes, no main merge."
+}
