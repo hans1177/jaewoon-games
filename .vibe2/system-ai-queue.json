@@ -478643,6 +478643,42 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T12:13:48.273Z",
       "updatedAt": "2027-01-02T12:13:48.273Z"
+    },
+    {
+      "id": "sys-qa-source-sync-3f90c9bc91738ed8c44027c3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/cast.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b2291417c74f9926a944eb728f0d3e1613e9353c",
+        "qa-auto-source-head:626a8b6655b290c5a1a2110cbd0f95b5c9c06953",
+        "qa-auto-source-blob:873634cc03b8089f8abf531b735fc03e0b50478a:godot-games/three-act-war/tools/character_maker/cast.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -479580,6 +479616,11 @@
       "runId": "52673825146",
       "head": "7b6c8c16cc296ed2abf5f16b0bbe7d20d4ea6733",
       "createdAt": "2026-12-30T03:47:49.000Z"
+    },
+    {
+      "runId": "52675853250",
+      "head": "2c20265ea65781601547c4d96c216eb709120e7b",
+      "createdAt": "2026-12-30T04:03:30.000Z"
     },
     {
       "runId": "52676263055",
@@ -480775,6 +480816,11 @@
       "runId": "53290660281",
       "head": "bc02e70db8207cfad83123dcb0c53b77f3446ce2",
       "createdAt": "2027-01-02T11:25:20.000Z"
+    },
+    {
+      "runId": "53296142683",
+      "head": "626a8b6655b290c5a1a2110cbd0f95b5c9c06953",
+      "createdAt": "2027-01-02T12:16:56.000Z"
     }
   ]
 }
