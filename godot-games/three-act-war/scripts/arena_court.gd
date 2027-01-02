@@ -68,6 +68,7 @@ void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;}
 void fragment(){
 	vec3 q=(ref_view*vec4(world,1.0)).xyz;
 	vec2 uv=vec2(0.5+focal.x*q.x/-q.z,shift-focal.y*q.y/-q.z);
+	uv.x=1.0-abs(1.0-abs(uv.x)); // 그림 바깥은 거울처럼 이어 붙여 끝이 줄무늬로 늘어지지 않게
 	vec3 c=mix(texture(plate_a,uv).rgb,texture(plate_b,uv).rgb,blend);
 	%s
 	ALBEDO=c;
