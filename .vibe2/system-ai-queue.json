@@ -477097,6 +477097,122 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-2092e2e9df2f204e064ef1f0",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/atlas.py",
+        "godot-games/three-act-war/tools/character_maker/auto.py",
+        "godot-games/three-act-war/tools/character_maker/bake.py",
+        "godot-games/three-act-war/tools/character_maker/bodycheck.py",
+        "godot-games/three-act-war/tools/character_maker/cast.py",
+        "godot-games/three-act-war/tools/character_maker/extract_body.py",
+        "godot-games/three-act-war/tools/character_maker/facecheck.py",
+        "godot-games/three-act-war/tools/character_maker/fit.py",
+        "godot-games/three-act-war/tools/character_maker/gemini_review.py",
+        "godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "godot-games/three-act-war/tools/character_maker/head.py",
+        "godot-games/three-act-war/tools/character_maker/make.py",
+        "godot-games/three-act-war/tools/character_maker/selffix.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b761ac6dc021cedc9afcfe8fe5103ed5d9c84325",
+        "qa-auto-source-head:c5f96573fa4f279062ebb88195e5c3aeaaf07713",
+        "qa-auto-source-blob:6422845972deef7434d8bc60ec3c22b876bbc4a0:godot-games/three-act-war/tools/character_maker/atlas.py",
+        "qa-auto-source-blob:df28018c9784fc1a2bc9077b2a0803ea94fade6f:godot-games/three-act-war/tools/character_maker/auto.py",
+        "qa-auto-source-blob:1e0f60ee0e476264f809845366e12cbb38e041dc:godot-games/three-act-war/tools/character_maker/bake.py",
+        "qa-auto-source-blob:b20d99dea7a8154888997290c5209bf33842c033:godot-games/three-act-war/tools/character_maker/bodycheck.py",
+        "qa-auto-source-blob:d948d3b4e30d1339f0943393dbd00037f029dedc:godot-games/three-act-war/tools/character_maker/cast.py",
+        "qa-auto-source-blob:600ee3479ba50081e4a197a63ce7268c1a744779:godot-games/three-act-war/tools/character_maker/extract_body.py",
+        "qa-auto-source-blob:c42a99766364ab7b637abb4c32aed5eeb9a7d061:godot-games/three-act-war/tools/character_maker/facecheck.py",
+        "qa-auto-source-blob:ad222f9d29d1914226b338bf761c17f7594da437:godot-games/three-act-war/tools/character_maker/fit.py",
+        "qa-auto-source-blob:31808af092cd1feffbe23c6ecb2f29d6215c5663:godot-games/three-act-war/tools/character_maker/gemini_review.py",
+        "qa-auto-source-blob:d2d1d2068a51d5dd758a740779cc0774d68ed142:godot-games/three-act-war/tools/character_maker/godot/shot.gd",
+        "qa-auto-source-blob:43defc49287bbba7b008fb3ed69153f531556439:godot-games/three-act-war/tools/character_maker/godot/soldier.gd",
+        "qa-auto-source-blob:34b452d257b155a373b96f9197c6a6d34df17df3:godot-games/three-act-war/tools/character_maker/godot/toon.gd",
+        "qa-auto-source-blob:bfebd36b3109f8ea014fefb9d6338d25b2662c19:godot-games/three-act-war/tools/character_maker/head.py",
+        "qa-auto-source-blob:ece8f7ab59ae2051c9f2430a8bb5847c067ab74d:godot-games/three-act-war/tools/character_maker/make.py",
+        "qa-auto-source-blob:b9100f820d84fc757a3531057da28c813eeb1393:godot-games/three-act-war/tools/character_maker/selffix.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-68a00bd2d77a69ec5bfbf2cd",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "sea-ledger",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/sea-ledger/tools/birds/wading_family_source.py",
+        "godot-games/sea-ledger/tools/fish/cephalopod_family_generator.py",
+        "godot-games/sea-ledger/tools/fish/cephalopod_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/cephalopod_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/crustacean_family_generator.py",
+        "godot-games/sea-ledger/tools/fish/crustacean_family_motion_probe.gd",
+        "godot-games/sea-ledger/tools/fish/sirenian_family_stage.py",
+        "godot-games/sea-ledger/tools/fish/sirenian_family.py",
+        "godot-games/sea-ledger/tools/fish/sirenian_motion_probe.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/sea-ledger-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d6eb990cb98727de64a399c8c32ce2fda73310d1",
+        "qa-auto-source-head:e87e2e1c3582609494bd6aae4a3e9a4f57edeb3b",
+        "qa-auto-source-blob:928f8e4ff304c66a46070cad0141a855b6e23f24:godot-games/sea-ledger/tools/birds/wading_family_source.py",
+        "qa-auto-source-blob:ad0f5b463d24613817cac1b37353d712476a3fbe:godot-games/sea-ledger/tools/fish/cephalopod_family_generator.py",
+        "qa-auto-source-blob:769270883c38169dcf8a65be11806ec891a426e8:godot-games/sea-ledger/tools/fish/cephalopod_family_stage.py",
+        "qa-auto-source-blob:c21f14e6ae0a05df128d36ed61a0fc09ca186b0f:godot-games/sea-ledger/tools/fish/cephalopod_motion_probe.gd",
+        "qa-auto-source-blob:d9cb9e3686e18fecf4c5ae85e765968ab407c791:godot-games/sea-ledger/tools/fish/crustacean_family_generator.py",
+        "qa-auto-source-blob:ac84c584ffacfb84a14fcca4db1a0413200f4d61:godot-games/sea-ledger/tools/fish/crustacean_family_motion_probe.gd",
+        "qa-auto-source-blob:5a8c88ae1a03ed73aec88e8dab8933d14bca935b:godot-games/sea-ledger/tools/fish/sirenian_family_stage.py",
+        "qa-auto-source-blob:8ff66bda710af6a77e1cbad5b13773326a68e855:godot-games/sea-ledger/tools/fish/sirenian_family.py",
+        "qa-auto-source-blob:341313241770facb9ee22d663437591043ba42e2:godot-games/sea-ledger/tools/fish/sirenian_motion_probe.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:sea-ledger"
     }
   ],
   "qaAssignmentReceipts": [
@@ -477739,6 +477855,11 @@
       "runId": "52508417254",
       "head": "d6eb990cb98727de64a399c8c32ce2fda73310d1",
       "createdAt": "2026-12-29T11:13:16.000Z"
+    },
+    {
+      "runId": "52509776824",
+      "head": "e87e2e1c3582609494bd6aae4a3e9a4f57edeb3b",
+      "createdAt": "2026-12-29T11:21:33.000Z"
     },
     {
       "runId": "52511229599",
@@ -479144,6 +479265,11 @@
       "runId": "53244320066",
       "head": "44285ac9c85da9c1884c0b7b200d5b2e5c96cd4b",
       "createdAt": "2027-01-02T03:49:50.000Z"
+    },
+    {
+      "runId": "53265420773",
+      "head": "c5f96573fa4f279062ebb88195e5c3aeaaf07713",
+      "createdAt": "2027-01-02T07:20:02.000Z"
     }
   ]
 }
