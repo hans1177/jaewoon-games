@@ -16,8 +16,8 @@ var camera: Camera3D
 var focus_enabled := false
 var camera_center := Vector3(0,0.9,0)
 var target_center := Vector3(0,0.9,0)
-const VIEW_OFFSET := Vector3(0,12.5,24) # only the direction; distance follows view_size
-const FOV := 34.0
+const VIEW_OFFSET := Vector3(0,10.87,18.45) # only the direction; distance follows view_size
+const FOV := 43.0
 var view_size := 16.0 # world height visible at the focus point
 const UNIT_HEIGHT := 2.4 # every approved 3D model is fitted inside this height.
 const MODEL_HEIGHT := 2.15
@@ -30,6 +30,21 @@ var pace := 1.0 # battle speed; 0 while paused
 var model_scenes: Dictionary = {} # card id -> PackedScene, or null when no approved model exists
 var model_scales: Dictionary = {}
 var actors: Dictionary = {} # unit id -> actor state
+const Fx = preload("res://scripts/battle_fx.gd")
+const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.22}
+const SWINGS := ["attack","attack2","attack3"]
+const TINTS := [Color("#ffd27a"),Color("#6ff0dc")]
+const HIT_STOP := 0.035 # 닿는 순간 때린 쪽과 맞은 쪽이 함께 멈칫하는 시간
+const Court = preload("res://scripts/arena_court.gd")
+# 막마다 달라지는 빛: [해 색, 세기, 둘레 색, 둘레 세기, 반대편 색, 세기]
+const SKIES := [[Color("#ffd2a0"),1.15,Color("#b9c4de"),0.60,Color("#7fc9cf"),0.38],[Color("#ff9c66"),1.15,Color("#b593a6"),0.55,Color("#8a6fb0"),0.40],[Color("#a9c2ff"),0.85,Color("#8fa4cf"),0.58,Color("#5fb8c4"),0.45]]
+var court: Node3D
+var env_: Environment
+var sun_: DirectionalLight3D
+var fill_: DirectionalLight3D
+var fx: Node3D
+var shake := 0.0
+var weapon_info: Dictionary = {} # card id -> {bone,tip,base,strike:{clip:seconds}}
 var fallen: Array[Dictionary] = [] # units already removed by the battle, finishing their death motion
 
 
@@ -72,83 +87,15 @@ func _disc_batch(side:int)->MultiMeshInstance3D:
 	add_child(n)
 	return n
 
-# 원화에서 오려 낸 세움판. 카메라가 한 방향이라 전장 쪽으로 살짝 돌려 세우면 입체로 보인다.
-func _stand(name_:String,pos:Vector3,height:float,turn:=0.0,tint:=Color.WHITE)->void:
-	var tex:=load(ROOT+name_+".webp") as Texture2D
-	if tex==null:return
-	var mesh:=QuadMesh.new()
-	mesh.size=Vector2(height*tex.get_width()/float(tex.get_height()),height)
-	var mat:=StandardMaterial3D.new()
-	mat.albedo_texture=tex
-	mat.albedo_color=tint
-	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	mat.alpha_scissor_threshold=0.5
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mesh.material=mat
-	var n:=MeshInstance3D.new()
-	n.mesh=mesh
-	n.position=pos+Vector3(0,height*0.5-0.05,0)
-	n.rotation.y=turn
-	n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(n)
-	static_instances+=1
-
-func _glow(pos:Vector3,color:Color,size_:float)->void:
-	var ramp:=Gradient.new()
-	ramp.set_color(0,Color(color,0.85));ramp.set_color(1,Color(color,0.0))
-	var tex:=GradientTexture2D.new()
-	tex.gradient=ramp;tex.fill=GradientTexture2D.FILL_RADIAL;tex.fill_from=Vector2(0.5,0.5);tex.fill_to=Vector2(0.5,0.0);tex.width=64;tex.height=64
-	var s:=Sprite3D.new()
-	s.texture=tex;s.pixel_size=size_/64.0;s.billboard=BaseMaterial3D.BILLBOARD_ENABLED;s.position=pos;s.shaded=false
-	add_child(s)
-
 func _ready()->void:
+	fx=Fx.new()
+	add_child(fx)
 	floor_texture=load(ROOT+"floor.webp") as Texture2D
 	medallion_texture=load(ROOT+"crest.webp") as Texture2D
-	# 바닥: 시안처럼 어두운 돌. 문양은 병사를 가리지 않게 옅게.
-	_plane(Vector2(90,42.2),Vector3(0,-0.02,10.2),_material(Color("#cfc6cc"),floor_texture,Vector3(6.4,3.0,1))) # 담장에서 끝난다
-	var crest:=_material(Color(0.86,0.80,0.72,0.48),medallion_texture)
-	crest.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	_plane(Vector2(11,11),Vector3(0,0.012,0),crest)
-	for side in range(2): # 진영 출전선
-		var x:float=-14.5 if side==0 else 14.5
-		var edge:=_material(Color("#3f5f95") if side==0 else Color("#2f7d73"))
-		_plane(Vector2(0.16,15),Vector3(x,0.014,0),edge)
-	# 뒤쪽: 하늘과 산
-	var sky:=load(ROOT+"backdrop.webp") as Texture2D
-	var sky_mat:=StandardMaterial3D.new()
-	sky_mat.albedo_texture=sky
-	sky_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	sky_mat.disable_fog=true
-	var sky_mesh:=QuadMesh.new()
-	sky_mesh.size=Vector2(104,39);sky_mesh.material=sky_mat
-	var sky_node:=MeshInstance3D.new()
-	sky_node.mesh=sky_mesh
-	sky_node.position=Vector3(0,-16.5,-46)
-	sky_node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(sky_node)
-	static_instances+=1
-	# 경계 담장
-	for i in range(11):
-		var x:=-18.5+i*3.7
-		_stand("low_wall",Vector3(x,0,-10.6),1.35,0.0,Color("#a79a94") if x<0 else Color("#8c9a9b"))
-	# 왼쪽은 인간의 성, 오른쪽은 언데드의 폐허
-	_stand("gate",Vector3(-15.5,0,-12.2),7.6,0.16,Color("#ecd9c6"))
-	_stand("castle_wall",Vector3(-22.0,0,-11.2),4.6,0.30,Color("#dcc8ba"))
-	_stand("castle_wall",Vector3(-9.3,0,-12.4),4.0,0.0,Color("#dcc8ba"))
-	_stand("ruin_arch",Vector3(15.2,0,-12.2),7.8,-0.16,Color("#a9bfc4"))
-	_stand("ruin_arch",Vector3(20.2,0,-11.0),6.2,-0.34,Color("#93a9b0"))
-	_stand("broken_pillar",Vector3(10.6,0,-12.0),3.6,0.0,Color("#a3b6ba"))
-	_stand("dead_tree",Vector3(23.6,0,-13.6),9.0,-0.2,Color("#7f9098"))
-	for z in [-7.2]:
-		_stand("flag",Vector3(-17.6,0,z),4.4,0.35)
-		_stand("graves",Vector3(17.9,0,z),2.3,-0.35,Color("#a8bcc0"))
-	for x in [6.6,12.6]:
-		_stand("brazier",Vector3(-x,0,-9.9),1.9)
-		_glow(Vector3(-x,2.15,-9.8),Color("#ffb04a"),2.2)
-		_stand("soul_lantern",Vector3(x,0,-9.9),3.0)
-		_glow(Vector3(x,2.2,-9.95),Color("#4fe0cf"),2.0)
+	court=Court.new() # 승인된 배경 원화를 입체로 비춘 투기장
+	add_child(court)
+	court.setup(floor_texture,medallion_texture)
+	static_instances+=court.pieces
 	var env:=WorldEnvironment.new()
 	env.environment=Environment.new()
 	env.environment.background_mode=Environment.BG_COLOR
@@ -157,18 +104,23 @@ func _ready()->void:
 	env.environment.ambient_light_color=Color("#b9c4de")
 	env.environment.ambient_light_energy=0.62
 	add_child(env)
+	env_=env.environment
 	var sun:=DirectionalLight3D.new()
 	sun.rotation_degrees=Vector3(-42,-58,0) # 왼쪽 노을에서 들어오는 빛
 	sun.light_color=Color("#ffd2a0")
 	sun.light_energy=1.15
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=60.0
+	sun.light_cull_mask=3;sun.light_specular=1.0
 	add_child(sun)
+	sun_=sun
 	var fill:=DirectionalLight3D.new()
 	fill.rotation_degrees=Vector3(-35,125,0)
 	fill.light_color=Color("#7fc9cf")
 	fill.light_energy=0.40
+	fill.light_specular=0.0;fill.light_cull_mask=1 # 바닥 그림에는 해 그림자만 얹는다
 	add_child(fill)
+	fill_=fill
 	camera=Camera3D.new()
 	camera.projection=Camera3D.PROJECTION_PERSPECTIVE # 시안처럼 먼 병사는 작게, 가까운 병사는 크게
 	camera.keep_aspect=Camera3D.KEEP_HEIGHT
@@ -216,21 +168,26 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.scale=Vector3.ONE*float(model_scales[u.card])
 	node.position=Vector3(p.x,0,p.z)
+	var meshes:=node.find_children("*","MeshInstance3D",true,false)
 	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
 	node.rotation.y=facing
-	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":""}
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"shove":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0}
+	if actor.rise>0.0: # 되살아난 병사는 땅에서 일어난다
+		fx.ring(node.position,Color(0.3,1.0,0.86,0.9),2.6,1.1);fx.beam(node.position,Color(0.3,1.0,0.86,0.45),1.3,1.2);fx.dust(node.position,1.4)
+	_measure_weapon(actor)
 	_play(actor,"idle",randf()) # 같은 병사끼리 박자가 겹치지 않게
 	return actor
 
-func _play(a:Dictionary,clip:String,at:=0.0)->void:
+func _play(a:Dictionary,clip:String,at:=0.0,rate:=1.0)->void:
 	var anim:AnimationPlayer=a.anim
 	if not anim.has_animation(clip):return
 	if a.state==clip and clip in LOOPS:return
-	a.state=clip
-	if clip not in LOOPS:anim.stop(true)
-	anim.play(clip,0.15)
+	a.state=clip;a.rate=rate
+	var again:=anim.current_animation==clip
+	anim.play(clip,BLEND.get(clip,0.2)) # 앞 동작과 섞이며 넘어간다
+	if again and clip not in LOOPS:anim.seek(0.0)
 	if at>0.0:anim.seek(at*anim.current_animation_length,true)
-	if clip not in LOOPS:a.busy=anim.current_animation_length
+	if clip not in LOOPS:a.busy=anim.current_animation_length/rate
 
 func _sync_actors(units:Array)->void:
 	var seen:={}
@@ -246,80 +203,366 @@ func _sync_actors(units:Array)->void:
 		var a:Dictionary=actors[id]
 		if a.is_empty():continue
 		a.goal=spots.get(id,Vector3(p.x,0,p.z))
-		a.step=(a.node as Node3D).position.distance_to(a.goal)
+		a.step=(a.at as Vector3).distance_to(a.goal)
 		if float(u.cool)>float(a.cool):
-			_face_enemy(a,u,units)
-			_play(a,"attack")
-		elif float(u.hp)<float(a.hp) and a.busy<=0.0 and a.step<0.05 and float(u.cool)>0.3:_play(a,"hit")
+			var foe:int=_face_enemy(a)
+			if a.strike>=0.0 and float(a.busy)>0.30:
+				a.cool=float(u.cool);a.hp=float(u.hp);continue # 휘두르던 동작을 끝까지 잇는다
+			if foe<0:
+				a.cool=float(u.cool);a.hp=float(u.hp);continue # 뒷줄
+			a.target=foe
+			if a.ranged and a.side==0:a.wait=fposmod(-beat,1.6) # 궁수는 박자를 맞춰 일제히 쏜다
+			else:a.wait=fmod(float(id)*0.37,1.0)*0.30*float(a.interval) # 같은 병사끼리 동시에 휘두르지 않게
 		a.cool=float(u.cool);a.hp=float(u.hp)
 	for id in actors.keys():
 		if seen.has(id):continue
 		var a:Dictionary=actors[id]
 		actors.erase(id)
 		if a.is_empty():continue
-		_play(a,"death")
-		a.busy+=0.9
+		a.dead=true;a.wait=0.34;a.strike=-1.0 # 때린 병사의 칼이 닿을 때까지 기다렸다가 쓰러진다
 		fallen.append(a)
 
-# 전투 계산상 위치가 겹친 병사들을 화면에서만 벌려 세운다. 판정 위치(발밑 표시)는 바꾸지 않는다.
+# ── 대열 ── 전투 계산의 위치는 그대로 두고, 화면에서만 군대답게 세운다.
+# 인간은 줄을 맞춘 군대(방패·검 앞줄, 창 둘째 줄, 활·지원 뒷줄), 언데드는 흩어져 몰려오는 떼.
+const RANK := {"tank":0,"melee":0,"spear":1,"charge":0,"command":2,"heal":3,"ranged":3,"raise":3,"soul":3,"plague":1}
+const FILE_GAP := 1.15 # 옆 사람과의 간격
+const ROW_GAP := 1.45
+const PER_ROW := 6
+var lines := [-12.0,12.0] # 두 군대의 앞줄 x (부드럽게 움직인다)
+var beat := 0.0
+var rally := [0.0,0.0] # 총공격 때 앞으로 몰아치는 시간
+
 func _spread(units:Array)->Dictionary:
-	var ids:Array[int]=[]
-	var base:Array[Vector3]=[]
+	var sides:=[[],[]]
+	var front:=[-INF,INF]
+	var middle:=[0.0,0.0]
 	for u in units:
 		if _scene_for(str(u.card))==null or not last_positions.has(int(u.id)):continue
-		ids.append(int(u.id));base.append(Vector3(u.pos.x,0,u.pos.y))
-	var at:=base.duplicate()
-	for pass_ in range(4):
-		for i in range(at.size()):
-			for j in range(i+1,at.size()):
-				var d:Vector3=at[j]-at[i]
-				var gap:=d.length()
-				if gap>=BODY_GAP:continue
-				if gap<0.02:
-					var turn:=float((ids[i]*7+ids[j]*3)%12)/12.0*TAU # 같은 두 병사는 늘 같은 쪽으로 벌어진다
-					d=Vector3(cos(turn),0,sin(turn));gap=1.0
-				var push:Vector3=d/gap*(BODY_GAP-minf(gap,BODY_GAP)+0.02)*0.5
-				at[i]-=push;at[j]+=push
-	var result:={}
-	for i in range(ids.size()):
-		result[ids[i]]=base[i]+(at[i]-base[i]).limit_length(SPREAD_MAX)
-	return result
+		sides[u.side].append(u)
+		if int(RANK.get(u.role,1))<3:
+			front[0 if u.side==0 else 1]=maxf(front[0],u.pos.x) if u.side==0 else minf(front[1],u.pos.x)
+	for side in range(2):
+		if absf(front[side])==INF:
+			for u in sides[side]:front[side]=(maxf(front[0],u.pos.x) if side==0 else minf(front[1],u.pos.x))
+		for u in sides[side]:middle[side]+=u.pos.y/maxf(1.0,sides[side].size())
+	if absf(front[0])<INF and absf(front[1])<INF: # 맞붙으면 두 앞줄 사이를 벌려 서로 마주 서게 한다
+		var half:=1.0
+		if front[1]-front[0]<half*2.0:
+			var m:float=(front[0]+front[1])*0.5
+			front[0]=m-half;front[1]=m+half
+	var out:={}
+	for side in range(2):
+		if sides[side].is_empty():continue
+		lines[side]=lerpf(lines[side],front[side],0.5) if absf(lines[side]-front[side])<6.0 else front[side]
+		var way:=-1.0 if side==0 else 1.0
+		var x0:float=lines[side]
+		var z0:float=clampf((middle[0]+middle[1])*0.5,-1.5,1.5)
+		if side==0:
+			var rows:=[[],[],[],[]]
+			for u in sides[0]:rows[int(RANK.get(u.role,1))].append(u)
+			var depth:=0.0
+			for row:Array in rows:
+				if row.is_empty():continue
+				row.sort_custom(func(a,b):return a.role=="tank" and b.role!="tank" if a.role!=b.role else a.id<b.id)
+				for k in range(0,row.size(),PER_ROW):
+					var file:Array=row.slice(k,k+PER_ROW)
+					file.sort_custom(func(a,b):return a.pos.y<b.pos.y if absf(a.pos.y-b.pos.y)>0.01 else a.id<b.id)
+					var span:=0.0
+					var wide:Array[float]=[]
+					for u in file:wide.append(2.1 if u.role=="charge" else FILE_GAP);span+=wide[-1]
+					var z:=z0-span*0.5
+					for n in range(file.size()):
+						out[int(file[n].id)]=Vector3(x0+way*depth,0,z+wide[n]*0.5)
+						z+=wide[n]
+					depth+=ROW_GAP
+		else:
+			var horde:Array=sides[1]
+			horde.sort_custom(func(a,b):return a.id<b.id)
+			var placed:Array[Vector3]=[]
+			var lead:=0
+			for u in horde:
+				var h:=fposmod(float(u.id)*0.6180339,1.0)
+				var h2:=fposmod(float(u.id)*0.7548776,1.0)
+				var far:bool=int(RANK.get(u.role,1))>=3
+				var p:=Vector3(x0+(3.6+h*1.6 if far else (h*0.7 if lead<5 else 1.3+h*1.9)),0,z0+(h2-0.5)*(7.6 if far else 6.4))
+				if not far:lead+=1
+				var size:=1.15 if u.role=="charge" else 0.55
+				for pass_ in range(10): # 서로 겹치지 않게 밀어 낸다
+					var hit:=false
+					for q:Vector3 in placed:
+						var d:=p-Vector3(q.x,0,q.z)
+						var need:=size+q.y
+						if d.length()<need:
+							p+=(d.normalized() if d.length()>0.02 else Vector3(0.4,0,1).normalized())*(need-d.length()+0.03);hit=true
+					p.x=maxf(p.x,x0)
+					if not hit:break
+				placed.append(Vector3(p.x,size,p.z))
+				out[int(u.id)]=p
+	return out
 
-func _face_enemy(a:Dictionary,u:Dictionary,units:Array)->void:
+# 보이는 자리에서 가장 가까운 상대를 마주 본다. 닿지 않는 뒷줄은 -1 (자세를 잡고 차례를 기다린다)
+func _face_enemy(a:Dictionary)->int:
 	var best:=INF
-	for e in units:
-		if e.side==u.side:continue
-		var d:Vector2=e.pos-u.pos
-		if d.length_squared()<best and d.length_squared()>0.0001:
-			best=d.length_squared();a.facing=atan2(d.x,d.y)
+	var found:=-1
+	for foe:Dictionary in actors.values():
+		if foe.is_empty() or foe.side==a.side:continue
+		var d:Vector3=foe.at-a.at
+		if d.length()<best:
+			best=d.length();found=int(foe.id);a.dir=d.normalized()
+	if found<0:return -1
+	var reach:=99.0 if a.ranged else (4.0 if a.role=="charge" else (3.9 if a.role=="spear" else 2.7))
+	a.facing=atan2(a.dir.x,a.dir.z)
+	return found if best<=reach else -1
 
 func _clear_actors()->void:
 	for a:Dictionary in actors.values():
 		if not a.is_empty():a.node.queue_free()
 	for a in fallen:a.node.queue_free()
 	actors.clear();fallen.clear()
+	fx.clear();shake=0.0
+	court.set_act(0,true)
+	seen_events=0;beat=0.0;lines=[-12.0,12.0];rally=[0.0,0.0]
+
+# 무기 끝과 밑의 자리를 모델에서 한 번만 재고, 공격 동작마다 칼끝이 가장 빠른 때(닿는 순간)를 찾는다.
+func _measure_weapon(a:Dictionary)->void:
+	var id:String=a.card
+	if weapon_info.has(id):return
+	var info:={"bone":"","tip":Vector3.ZERO,"base":Vector3.ZERO,"strike":{}}
+	weapon_info[id]=info
+	var bones:=["rider_hand_r","hand_r"]
+	for mi:MeshInstance3D in a.meshes:
+		var sk:=mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if sk==null or mi.skin==null or not (mi.mesh is ArrayMesh):continue
+		for bone:String in bones:
+			var bi:=sk.find_bone(bone)
+			if bi<0:continue
+			var bind:=-1
+			for b in range(mi.skin.get_bind_count()):
+				if mi.skin.get_bind_bone(b)==bi or str(mi.skin.get_bind_name(b))==bone:bind=b
+			if bind<0:continue
+			var inv:=mi.skin.get_bind_pose(bind)
+			for sf in range(mi.mesh.get_surface_count()):
+				var arr:=mi.mesh.surface_get_arrays(sf)
+				var vs:PackedVector3Array=arr[Mesh.ARRAY_VERTEX]
+				var bs:PackedInt32Array=arr[Mesh.ARRAY_BONES]
+				var ws:PackedFloat32Array=arr[Mesh.ARRAY_WEIGHTS]
+				var per:=bs.size()/maxi(vs.size(),1)
+				for v in range(vs.size()):
+					for k in range(per):
+						if bs[v*per+k]==bind and ws[v*per+k]>0.9:
+							var q:Vector3=inv*vs[v]
+							if q.length()>(info.tip as Vector3).length():info.tip=q
+			if (info.tip as Vector3).length()>0.3:
+				info.bone=bone;info.base=(info.tip as Vector3)*0.30
+				break
+		if info.bone!="":break
+	var anim:AnimationPlayer=a.anim
+	for clip:String in SWINGS:
+		if not anim.has_animation(clip):continue
+		var length:float=anim.get_animation(clip).length
+		var best:=0.0
+		var when:=length*(0.58 if a.ranged else 0.42)
+		if info.bone!="" and not a.ranged:
+			anim.play(clip)
+			var last:=Vector3.INF
+			for i in range(31):
+				anim.seek(length*i/30.0,true)
+				var p:=_weapon_point(a,info.tip)
+				if last!=Vector3.INF and i>4 and i<25 and p.distance_to(last)>best:best=p.distance_to(last);when=length*i/30.0
+				last=p
+			anim.stop()
+		info.strike[clip]=when
+
+func _weapon_point(a:Dictionary,local:Vector3)->Vector3:
+	var bone:String=weapon_info[a.card].bone
+	for mi:MeshInstance3D in a.meshes:
+		var sk:=mi.get_node_or_null(mi.skeleton) as Skeleton3D
+		if sk==null:continue
+		var bi:=sk.find_bone(bone)
+		if bi>=0:return sk.global_transform*(sk.get_bone_global_pose(bi)*local)
+	return (a.node as Node3D).global_position
+
+func _begin_swing(a:Dictionary)->void:
+	var anim:AnimationPlayer=a.anim
+	var choices:Array[String]=[]
+	for clip:String in SWINGS:
+		if anim.has_animation(clip):choices.append(clip)
+	if choices.is_empty():return
+	var clip:String=choices[int(a.combo)%choices.size()]
+	a.combo+=1
+	var rate:=clampf(anim.get_animation(clip).length/maxf(0.8,float(a.interval)*1.5),0.92,1.15) # 사람이 휘두르는 원래 빠르기를 지킨다
+	_play(a,clip,0.0,rate)
+	a.clock=0.0
+	a.strike=float(weapon_info[a.card].strike.get(clip,0.5))/rate
+
+# 칼이 닿는 순간: 불꽃, 둘 다 멈칫, 맞은 쪽은 밀리거나 막는다
+func _land(a:Dictionary,target:int,dir:Vector3)->void:
+	var foe:Dictionary=actors.get(target,{})
+	if foe.is_empty():
+		for f in fallen:
+			if int(f.id)==target:foe=f
+	var heavy:bool=a.role=="charge"
+	var at:Vector3=last_positions.get(target,a.at+dir*1.2)
+	if not foe.is_empty():at=foe.at
+	var spot:=Vector3(at.x,0,at.z).lerp(a.at,0.28 if not a.ranged else 0.05)+Vector3(0,1.25+randf_range(-0.2,0.25),0)
+	fx.spark(spot,int(a.side),1.0 if heavy else (0.25 if a.ranged else 0.55))
+	if heavy:
+		shake=maxf(shake,1.0);fx.dust(Vector3(at.x,0,at.z),1.6)
+	if heavy and a.combo<=int(a.id)%3+1: # 첫 돌격은 대열을 뚫는다
+		fx.ring(Vector3(at.x,0,at.z),Color(TINTS[a.side],0.8),4.2,0.5)
+		for n:Dictionary in actors.values():
+			if n.is_empty() or n.side==a.side or n.at.distance_to(at)>2.4:continue
+			n.push+=((n.at-a.at) as Vector3).normalized()*3.2
+			if n.calm<=0.0:n.calm=0.9;n.strike=-1.0;_play(n,"hit")
+	if not a.ranged:a.stop=HIT_STOP*(1.6 if heavy else 1.0)
+	if foe.is_empty():return
+	foe.push+=dir*(2.4 if heavy else (0.35 if a.ranged else 0.8))*(0.6 if foe.role=="tank" else 1.0)
+	if foe.calm<=0.0:foe.stop=maxf(float(foe.stop),HIT_STOP*(1.6 if heavy else 1.0));foe.flash=0.09
+	if foe.dead:
+		if float(foe.wait)>=0.0:foe.wait=minf(float(foe.wait),0.05)
+		return
+	if str(foe.state) in SWINGS and float(foe.busy)>0.15 and not heavy:return # 휘두르던 공격은 끊지 않는다
+	if foe.calm>0.0:return
+	foe.calm=0.85
+	var guard:bool=(foe.anim as AnimationPlayer).has_animation("block") and (foe.role=="tank" or randf()<0.3)
+	_play(foe,"block" if guard else "hit",0.0,0.95)
 
 func _animate_actors(delta:float)->void:
 	var d:=delta*pace
 	for a:Dictionary in actors.values():
 		if a.is_empty():continue
-		(a.anim as AnimationPlayer).speed_scale=pace
-		if d<=0.0:continue
-		var node:Node3D=a.node
-		var gap:Vector3=a.goal-node.position
-		var moving:=gap.length()>0.02
-		if moving:
-			a.facing=atan2(gap.x,gap.z)
-			node.position=node.position.move_toward(a.goal,maxf(float(a.step),0.05)/STEP*d)
-		node.rotation.y=lerp_angle(node.rotation.y,a.facing,1.0-exp(-d*10.0))
-		a.busy=maxf(0.0,a.busy-d)
-		if a.busy<=0.0 or (moving and a.state=="hit"):_play(a,("run" if float(a.step)>0.8 else "walk") if moving else "idle")
+		_animate_one(a,d,true)
 	for i in range(fallen.size()-1,-1,-1):
 		var a:Dictionary=fallen[i]
-		(a.anim as AnimationPlayer).speed_scale=pace
-		a.busy-=d
-		if a.busy<=0.0:
+		_animate_one(a,d,false)
+		if a.state=="death" and a.busy<=0.0:
 			a.node.queue_free();fallen.remove_at(i)
+
+func _animate_one(a:Dictionary,d:float,alive:bool)->void:
+	var anim:AnimationPlayer=a.anim
+	if d<=0.0:
+		anim.speed_scale=0.0;return
+	if a.flash>0.0:
+		a.flash-=d
+		for m:MeshInstance3D in a.meshes:m.material_overlay=fx.flash if a.flash>0.0 else null
+	if a.stop>0.0: # 멈칫: 동작만 멈추고 살짝 떨린다
+		a.stop-=d;d*=0.12
+	anim.speed_scale=pace*float(a.rate)
+	if a.stop>0.0:anim.speed_scale*=0.12
+	a.busy=maxf(0.0,a.busy-d);a.calm-=d
+	var node:Node3D=a.node
+	if a.wait>=0.0:
+		a.wait-=d
+		if a.wait<0.0:
+			if alive:_begin_swing(a)
+			else:
+				a.busy=0.0;_play(a,"death",0.0,1.15);a.busy+=0.9
+				fx.dust(a.at,1.1)
+	var moving:=false
+	if alive: # 부드럽게 출발하고 부드럽게 선다
+		var gap:Vector3=a.goal-a.at
+		var goal:Vector3=a.goal+a.dir*(0.9*smoothstep(0.0,0.5,rally[a.side]))
+		var top:float=7.5 if a.role=="charge" else 4.6 # 사람이 뛸 수 있는 만큼만
+		var hop:Vector3=(goal-a.at)*(1.0-exp(-d*3.2))
+		var next:Vector3=a.at+hop.limit_length(top*d)
+		a.speed=lerpf(a.speed,(next-a.at).length()/d,1.0-exp(-d*9.0))
+		a.at=next
+		moving=float(a.speed)>(0.35 if a.state in ["walk","run"] else 0.6) # 걷다 섰다 깜빡이지 않게 문턱을 다르게
+		if moving and a.strike<0.0 and gap.length()>0.9:a.facing=atan2(gap.x,gap.z)
+		elif a.strike<0.0: # 제자리에서는 적을 향해 선다. 인간은 모두 같은 쪽을 본다
+			a.facing=(PI*0.5 if a.side==0 else -PI*0.5+sin(float(a.id)*2.3)*0.35)
+		if a.rise>0.0:a.rise=maxf(0.0,a.rise-d/1.1)
+	var reach:=0.0
+	if a.strike>=0.0: # 뒤로 당겼다가(준비) 파고들며 베고, 천천히 제자리로
+		a.clock+=d
+		var t:float=a.clock/maxf(0.05,a.strike)
+		var far:=0.0 if a.ranged else (0.75 if a.role=="charge" else 0.26)
+		if far>0.0:
+			if t<0.5:reach=-0.07*smoothstep(0.0,0.5,t)
+			elif t<1.0:reach=lerpf(-0.07,far,smoothstep(0.5,1.0,t))
+			else:
+				var back:float=(a.clock-a.strike)/0.85
+				reach=far*(1.0-smoothstep(0.0,1.0,back))
+		if not a.ranged and t>0.60 and a.clock<a.strike+0.12 and weapon_info[a.card].bone!="":
+			fx.trail_point(int(a.id),int(a.side),_weapon_point(a,weapon_info[a.card].tip),_weapon_point(a,weapon_info[a.card].base))
+		if a.target>=0 and a.clock>=a.strike:
+			var target:int=a.target
+			var dir:Vector3=a.dir
+			a.target=-1
+			if a.ranged:
+				var goal:Vector3=last_positions.get(target,a.at+dir*6.0)
+				fx.arrow(node.position+dir*0.5+Vector3(0,1.45,0),Vector3(goal.x,1.15,goal.z),int(a.side),_land.bind(a,target,dir),1.9 if a.side==0 else 0.5)
+			else:_land(a,target,dir)
+		if a.clock>a.strike+0.10:fx.trail_end(int(a.id))
+		if a.clock>a.strike+0.9 or a.busy<=0.0:
+			a.strike=-1.0;fx.trail_end(int(a.id))
+	a.push=(a.push as Vector3)*exp(-d*3.6)
+	a.shove=(a.shove as Vector3).lerp(a.push*0.22,1.0-exp(-d*11.0))
+	node.position=a.at+a.dir*reach+a.shove+Vector3(0,-2.3*smoothstep(0.0,1.0,a.rise),0)
+	node.rotation.y=lerp_angle(node.rotation.y,a.facing,1.0-exp(-d*6.0))
+	if not alive:return
+	if moving and a.state=="run":
+		a.dust-=d
+		if a.dust<=0.0:a.dust=0.24 if a.role=="charge" else 0.42;fx.dust(a.at,0.9 if a.role=="charge" else 0.5)
+	if a.busy<=0.0 or (moving and a.busy<0.2 and a.state in ["hit","block"]):
+		if not moving and a.role=="spear" and (a.anim as AnimationPlayer).has_animation("block") and _charger_near(a):
+			_play(a,"block",0.0,0.7);return
+		_play(a,("run" if float(a.speed)>(1.7 if a.state=="run" else 2.1) else "walk") if moving else "idle")
+		if a.state=="walk":a.rate=clampf(float(a.speed)/1.6,0.7,1.35) # 발이 미끄러지지 않게 걸음 빠르기를 이동에 맞춘다
+		elif a.state=="run":a.rate=clampf(float(a.speed)/3.0,0.75,1.3)
+		else:a.rate=1.0
+
+func _charger_near(a:Dictionary)->bool:
+	for foe:Dictionary in actors.values():
+		if not foe.is_empty() and foe.side!=a.side and foe.role=="charge" and foe.at.distance_to(a.at)<6.5:return true
+	return false
+
+# ── 카드 장면 ── 전투가 남긴 기록(주문·부활)을 읽어 그 카드에 맞는 장면을 보여 준다.
+var seen_events := 0
+func show_events(events:Array,units:Array)->void:
+	if events.size()<seen_events:seen_events=0
+	for i in range(seen_events,events.size()):
+		var e:Dictionary=events[i]
+		if e.kind=="spell":_cast(str(e.card),int(e.side),units)
+	seen_events=events.size()
+
+func _spots(side:int,units:Array,limit:int)->Array[Vector3]:
+	var out:Array[Vector3]=[]
+	for u in units:
+		if int(u.side)!=side or out.size()>=limit:continue
+		var a:Dictionary=actors.get(int(u.id),{})
+		out.append(a.at if not a.is_empty() else Vector3(u.pos.x,0,u.pos.y))
+	return out
+
+func _cast(card:String,side:int,units:Array)->void:
+	var gold:=Color(1.0,0.82,0.45,0.9)
+	var own:=_spots(side,units,14)
+	var foes:=_spots(1-side,units,14)
+	var mid:=Vector3.ZERO
+	for p in own:mid+=p/maxf(1.0,own.size())
+	match card:
+		"order": # 총공격: 금빛 물결이 퍼지고 모두 앞으로 몰아친다
+			fx.ring(mid,gold,13.0,1.0);rally[side]=1.6;shake=maxf(shake,0.7)
+			for p in own:fx.ring(p,gold,1.9,1.5)
+		"bless": # 신성축복: 병사마다 빛이 내려온다
+			for p in own:fx.beam(p,Color(1.0,0.90,0.62,0.62),1.25,1.5);fx.ring(p,Color(0.7,0.85,1.0,0.8),1.7,1.5)
+		"cleanse":
+			for p in own:fx.beam(p,Color(0.75,1.0,0.95,0.5),0.9,1.0)
+		"fire": # 화염구: 하늘에서 떨어져 터진다
+			if not foes.is_empty():
+				var to:Vector3=foes[0]
+				fx.meteor(to,func()->void:
+					fx.burst(to,Color("#ff9a3c"),14);fx.ring(to,Color(1.0,0.55,0.2,0.9),7.5,0.6);fx.dust(to,2.6);shake=maxf(shake,1.0)
+					for a:Dictionary in actors.values():
+						if not a.is_empty() and a.side!=side and a.at.distance_to(to)<3.6:a.push+=((a.at-to) as Vector3).normalized()*3.0)
+		"mist": # 부패의 안개: 적의 발밑에 깔린다
+			for p in foes:
+				for k in range(2):fx.mist(p+Vector3(randf_range(-0.8,0.8),0,randf_range(-0.8,0.8)),Color(0.45,0.85,0.45,0.42),3.0,4.5)
+		"revive":
+			fx.ring(mid,Color(0.3,1.0,0.86,0.9),9.0,1.3)
+
+func set_act(act:int)->void:
+	court.set_act(act)
 
 func actor_count()->int:
 	var n:=0
@@ -333,6 +576,18 @@ func set_focus(enabled:bool)->void:
 
 func _process(delta:float)->void:
 	_animate_actors(delta)
+	beat+=delta*pace
+	for i in range(2):rally[i]=maxf(0.0,rally[i]-delta*pace)
+	fx.tick(delta*pace)
+	court.tick(delta,view_size)
+	var sky:Array=SKIES[court.act]
+	var k:=1.0-exp(-delta*1.4)
+	sun_.light_color=sun_.light_color.lerp(sky[0],k);sun_.light_energy=lerpf(sun_.light_energy,sky[1],k)
+	env_.ambient_light_color=env_.ambient_light_color.lerp(sky[2],k);env_.ambient_light_energy=lerpf(env_.ambient_light_energy,sky[3],k)
+	fill_.light_color=fill_.light_color.lerp(sky[4],k);fill_.light_energy=lerpf(fill_.light_energy,sky[5],k)
+	shake=maxf(0.0,shake-delta*3.6)
+	camera.h_offset=sin(Time.get_ticks_msec()*0.071)*0.07*shake*shake
+	camera.v_offset=cos(Time.get_ticks_msec()*0.093)*0.07*shake*shake
 	_frame_camera(delta)
 
 func _frame_camera(delta:float)->void:
@@ -343,11 +598,14 @@ func _frame_camera(delta:float)->void:
 	if focus_enabled and not last_positions.is_empty():
 		var lo:=Vector3(INF,0,INF)
 		var hi:=Vector3(-INF,0,-INF)
-		for p:Vector3 in last_positions.values():
+		var all_:=last_positions.values()
+		for a:Dictionary in actors.values():
+			if not a.is_empty():all_.append(a.at)
+		for p:Vector3 in all_:
 			lo.x=minf(lo.x,p.x);lo.z=minf(lo.z,p.z)
 			hi.x=maxf(hi.x,p.x);hi.z=maxf(hi.z,p.z)
 		target_center=Vector3((lo.x+hi.x)*0.5,0.9,(lo.z+hi.z)*0.5)
-	var blend:=1.0-exp(-delta*8.0)
+	var blend:=1.0-exp(-delta*3.0) # 영화처럼 천천히 따라간다
 	camera_center=camera_center.lerp(target_center,blend)
 	if not focus_enabled:camera_center=target_center
 	_place_camera()
@@ -361,7 +619,10 @@ func _frame_camera(delta:float)->void:
 		var up:=camera.global_basis.y
 		var ahead:=-camera.global_basis.z
 		var slope:=tan(deg_to_rad(FOV*0.5))
-		for p:Vector3 in last_positions.values():
+		var stand:=last_positions.values()
+		for a:Dictionary in actors.values():
+			if not a.is_empty():stand.append(a.at)
+		for p:Vector3 in stand:
 			for h in [0.0,UNIT_HEIGHT]:
 				var d:=p+Vector3(0,h,0)-camera_center
 				# 카메라에 가까운 병사일수록 화면 가장자리에 먼저 닿는다
@@ -395,7 +656,7 @@ func sync_units(units:Array)->void:
 		var i:int=counts[side]
 		if i>=MAX_UNITS: continue
 		var p:=Vector3(u.pos.x,0.06,u.pos.y)
-		markers[side].multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY,p))
+		markers[side].multimesh.set_instance_transform(i,Transform3D(Basis.IDENTITY if _scene_for(str(u.card))==null else Basis.from_scale(Vector3.ONE*0.001),p))
 		last_positions[int(u.id)]=p
 		counts[side]+=1
 	for side in range(2): markers[side].multimesh.visible_instance_count=counts[side]

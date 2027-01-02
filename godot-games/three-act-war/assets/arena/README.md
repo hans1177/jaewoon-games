@@ -1,4 +1,8 @@
 # 전장 그림
-`art/background-input/v1/` 의 원화(출처는 그 폴더의 receipt)에서 정면 그림만 오려 줄인 것. 시안은 `battlefield_key.png`.
-- 2027-01-02 오너 지시("시안처럼 배경에 맞")로 사용. `crest.webp` 는 `art/arena-source/medallion_original.png` 에서 금색 문양만 남긴 것
-- 기존 `stone.webp` `medallion.webp` 는 더 쓰지 않아 뺐고 원본은 `art/arena-source/` 에 그대로 있다
+| 파일 | 원본 | 쓰임 |
+|---|---|---|
+| `court_act1~3.webp` | `art/background-input/v1/act1_dawn.png` `act2_dusk.png` `act3_night.png` | 막마다 바뀌는 둥근 투기장. `scripts/arena_court.gd` 가 바닥·성벽·앞 난간에 비춘다 |
+| `floor.webp` | `art/background-input/v1/floor_cracked.png` | 가까이 볼 때의 바닥 돌결 |
+| `crest.webp` | 자체 제작 문양 | 가까이 볼 때의 바닥 문양 |
+
+연출 구조는 [BATTLE_STAGE.md](../../BATTLE_STAGE.md)
