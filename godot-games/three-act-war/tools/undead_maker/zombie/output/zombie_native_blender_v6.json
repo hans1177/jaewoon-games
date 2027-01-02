@@ -1,0 +1,38 @@
+{
+  "actual_armature_counts": [
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "zombie",
+      15402
+    ],
+    [
+      "Icosphere",
+      80
+    ]
+  ],
+  "frames": {
+    "death": {
+      "frame": 39.1,
+      "actions": {
+        "zombie_ground_correction": "death_zombie_ground_correction",
+        "human": "death_human",
+        "zombie": "death_zombie"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  },
+  "glb_sha256": "123ff1d1f83d1e13820d8f311708bb6a9cb62e2bcf7c8f3e9e769b6a378b3691",
+  "native_blend_weights_at_sample": [
+    0,
+    0,
+    1
+  ],
+  "native_views_count": 3,
+  "nondeath_evidence": "Prior V5 15 native captures retained: V6 base mesh and all five animation objects byte exact, default weights 0. Native playback probe verifies fresh V6 model weights 0."
+}

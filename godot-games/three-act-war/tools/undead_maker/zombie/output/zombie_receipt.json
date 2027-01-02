@@ -1,0 +1,165 @@
+{
+  "role": "zombie",
+  "source_git": {
+    "zombie.png": "22ebf4317bd4e307ac4b4fbdd1c680f0144b0962",
+    "zombie_face.png": "5db6e944fcefa5c0e11a5c31f5ff25b225454a3f",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "runtime_claw_mapping": {
+    "ogre.gd": "9717d659a450ef9ba4ddee6327c97e4078a58969",
+    "ogres.json": "fb9f6ef5dc45a431d0048e3482bd1c70e39d37b5",
+    "human.gd": "24f0ef53c5de14d8a59eaf63a02f47060cc7c48a",
+    "explanation": "Existing Sea Ledger ghoul CLAW hides weapons; dagger_1 is actual runtime claw attack rotation source. No weapon geometry, source fingers remain open; no named zombie animation exists."
+  },
+  "triangles": 15402,
+  "groups": {
+    "source_arms_hands": 6332,
+    "flesh_bridges": 576,
+    "face": 2100,
+    "neck": 328,
+    "hair": 2544,
+    "band": 160,
+    "torso": 254,
+    "straps": 84,
+    "belt": 116,
+    "sleeves": 328,
+    "shoulder": 288,
+    "wrap": 360,
+    "pants": 280,
+    "rag_layers": 576,
+    "boots": 968,
+    "teal_tabard": 108
+  },
+  "exact_source_arm_hand_triangles": 6332,
+  "material_count": 1,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "joint_count": 69,
+  "animations": {
+    "idle": {
+      "source": "dagger_guard",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 2.0166666507720947
+    },
+    "walk": {
+      "source": "walk",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.0833289623260498
+    },
+    "run": {
+      "source": "run",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 0.7499970197677612
+    },
+    "attack": {
+      "source": "dagger_1",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.350000023841858
+    },
+    "hit": {
+      "source": "hit",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 0.7166666388511658
+    },
+    "death": {
+      "source": "die_back",
+      "channels": 39,
+      "full_track_data_exact": true,
+      "duration": 1.9166666269302368
+    }
+  },
+  "source_projection_faces": {
+    "torso": 254,
+    "front_strap": 36,
+    "belt": 84,
+    "sleeves_r": 164,
+    "single_plate": 288,
+    "wrap_r": 180,
+    "pants_r": 140,
+    "rags_r": 288,
+    "boots_r": 428,
+    "wrap_l": 180,
+    "pants_l": 140,
+    "rags_l": 288,
+    "boots_l": 428,
+    "teal_tabard": 108
+  },
+  "removed_degenerate_triangles": 0,
+  "sha256": "123ff1d1f83d1e13820d8f311708bb6a9cb62e2bcf7c8f3e9e769b6a378b3691",
+  "git_blob": "01ef787e67757e4660d5cbc802332d71d723b3d9",
+  "review_status": "TECHNICAL_PASS_V6_DEATH_CONTACT_IMPROVED_SUPERVISOR_REVIEW_PENDING",
+  "ground_correction": "Added only parent root translations; all 39 source local channels per clip untouched. Idle/walk foot grounding; noncontact run retains aerial phases.",
+  "source_claw_idle": "Exact dagger_guard (actual source human-family guard after attack with weapons hidden by CLAW).",
+  "flesh_bridges": "576 triangles added with blended shoulder/elbow/wrist skin weights to close source clothing cutouts; exact source hand mesh retained.",
+  "neck_refinement": "Upper neck skin rings recessed under jaw; original neck/head rig and source local curves unchanged.",
+  "limitations": [
+    "Source-based reconstruction; face front recognizable, profile/jaw angle and angular source-derived hair, collar texture seam and thin ragged layers still need visual review.",
+    "No named zombie source clip; actual runtime claw-family dagger_guard / dagger_1 reused without weapon, open original hands.",
+    "Exact source local curves retained; scene-root floor correction only. Run/hit/death hand-to-torso nearest vertex below 2mm; signed volume clearance not proven.",
+    "Death minimum skin/cloth vertex \u22654mm, but side view shows rigid ragged garment layers support the fallen body above floor; natural torso ground contact remains visual HOLD.",
+    "V6 death-only morph and 3 bounded additive joint pitches materially improve full body ground contact. Pants/legs still source arch, actual head/boot/torso minima observed; visual supervisor approval remains required.",
+    "No commercial/runtime registration approval. V6 death blend weight persists on same-instance direct idle; current observed runtime instantiates new actor and frees death; explicit reset needed for future pooling."
+  ],
+  "death_v6": {
+    "previous_sha256": "2db29799fb24685148e9a98f5e1902c7f9bb2e1dcd08d0608b63e0d5751e6208",
+    "sha256": "123ff1d1f83d1e13820d8f311708bb6a9cb62e2bcf7c8f3e9e769b6a378b3691",
+    "git_blob": "01ef787e67757e4660d5cbc802332d71d723b3d9",
+    "selected_cloth_vertices": 1172,
+    "morph_targets": [
+      {
+        "fraction": 0.55,
+        "torso_min_before_mm": 31.810350176481954,
+        "cloth_min_before_mm": 3.9983104715657496,
+        "max_absolute_morph_mm": 65.00000762939453,
+        "morphed_vertex_count": 434
+      },
+      {
+        "fraction": 0.65,
+        "torso_min_before_mm": 18.526473886778692,
+        "cloth_min_before_mm": 4.248379616506592,
+        "max_absolute_morph_mm": 65.00000762939453,
+        "morphed_vertex_count": 530
+      },
+      {
+        "fraction": 0.85,
+        "torso_min_before_mm": 26.465510497743594,
+        "cloth_min_before_mm": 6.682207127504169,
+        "max_absolute_morph_mm": 65.00000762939453,
+        "morphed_vertex_count": 554
+      }
+    ],
+    "original_base_buffers_exact": true,
+    "all_five_nondeath_animations_exact": true,
+    "death_joint_channels_exact": 36,
+    "death_additive_rotation_corrections": {
+      "thigh_l": {
+        "world_pitch_deg": 1.8000000000000007,
+        "source_min_mm": 62.07583187255672,
+        "target_surface_min_mm": 34.57085061911933
+      },
+      "thigh_r": {
+        "world_pitch_deg": 2.450000000000001,
+        "source_min_mm": 71.00568632667037,
+        "target_surface_min_mm": 34.48365828388739
+      },
+      "neck_01": {
+        "world_pitch_deg": -9.25,
+        "source_min_mm": 70.51838071558133,
+        "target_surface_min_mm": 34.43451900529193
+      }
+    },
+    "death_parent_ground_only_recalibrated": true,
+    "actual_morph_aware_midpoint_floor_min_mm": 3.7841321352028547,
+    "settled_torso_max_min_mm": 11.742969132346598,
+    "native_morph_probe": "Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org\n\nMORPH_COUNT 3 clips [\"attack\", \"death\", \"hit\", \"idle\", \"run\", \"walk\"]\nFRESH_VALUES [0, 0, 0]\nDEATH_VALUES [0.00000010217938, 0.00000017881392, 0.99999982118607]\nIDLE_AFTER_DEATH_VALUES [0.00000010217938, 0.00000017881392, 0.99999982118607]\nEXPLICIT_RESET_VALUES [0, 0, 0]\n",
+    "runtime_lifecycle": "Current main ceab1684 arena_view.gd _spawn_actor instantiates PackedScene for every new id; fallen actor erased, death then queue_free; battle.gd raise_one creates new id. No same-instance pooling currently. If introduced later, explicit MeshInstance3D.set_blend_shape_value(i,0) or fresh instantiate needed before playing idle.",
+    "checker_limitation": "Exact main glbcheck ignores morph weights; death reports base shape -9mm even though independent actual morph-aware sampled floor min +3.78mm. Walking/running remains exact; no hidden claims."
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "renders_v6_compare_rest": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "zombie",
+        15402
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "rest": {
+        "frame": 0,
+        "actions": {
+          "mode": "native rig REST"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter",
+          "rear"
+        ]
+      }
+    }
+  },
+  "renders_v7final_rest": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "zombie",
+        15926
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "rest": {
+        "frame": 0,
+        "actions": {
+          "mode": "native rig REST"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter",
+          "rear"
+        ]
+      }
+    }
+  },
+  "renders_v7final_idle": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "zombie",
+        15926
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "idle": {
+        "frame": 5.808000183105468,
+        "actions": {
+          "zombie_ground_correction": "idle_zombie_ground_correction",
+          "human": "idle_human"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter",
+          "rear"
+        ]
+      }
+    }
+  },
+  "renders_v7final_death": {
+    "actual_armature_counts": [
+      69
+    ],
+    "actual_mesh_triangle_counts": [
+      [
+        "zombie",
+        15926
+      ],
+      [
+        "Icosphere",
+        80
+      ]
+    ],
+    "frames": {
+      "death": {
+        "frame": 39.1,
+        "actions": {
+          "zombie_ground_correction": "death_zombie_ground_correction",
+          "human": "death_human",
+          "zombie": "death_zombie"
+        },
+        "views": [
+          "front",
+          "side",
+          "threequarter",
+          "rear"
+        ]
+      }
+    }
+  },
+  "v6_sha256": "123ff1d1f83d1e13820d8f311708bb6a9cb62e2bcf7c8f3e9e769b6a378b3691",
+  "v7_sha256": "3bbfb1adf7c4c9fe7d4d5ac312c4f3aa2cb4c9c5af2fd783d4a74075aad3469d",
+  "actual_render_count": 16,
+  "camera": "matched orthographic bright studio; no mock art"
+}
