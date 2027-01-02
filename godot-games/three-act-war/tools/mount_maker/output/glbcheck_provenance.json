@@ -1,0 +1,184 @@
+{
+  "source": {
+    "git_blob": "b2528b9d8218a2ad1f594d2ba7266f2f7464db33",
+    "sha256": "28e51803ab8ded54cf817285ad4806dfc0c3d3821ccf2d970774c8865612f190",
+    "bytes": 1638816
+  },
+  "cavalry": {
+    "git_blob": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+    "sha256": "81a6a6a3296a4edefcb4fb840388a983584bbb11ce45ddd8dd1308bac94fc7df",
+    "bytes": 10525088,
+    "changed_source_tracks_per_clip": {
+      "idle": [
+        "pelvis/translation"
+      ],
+      "walk": [
+        "hip_l/rotation",
+        "knee_l/rotation",
+        "hock_l/rotation",
+        "hpaw_l/rotation",
+        "shl_l/rotation",
+        "elb_l/rotation",
+        "wri_l/rotation",
+        "fpaw_l/rotation",
+        "hip_r/rotation",
+        "knee_r/rotation",
+        "hock_r/rotation",
+        "hpaw_r/rotation",
+        "shl_r/rotation",
+        "elb_r/rotation",
+        "wri_r/rotation",
+        "fpaw_r/rotation",
+        "pelvis/translation"
+      ],
+      "trot": [
+        "pelvis/translation"
+      ],
+      "run": [
+        "hip_l/rotation",
+        "knee_l/rotation",
+        "hock_l/rotation",
+        "hpaw_l/rotation",
+        "shl_l/rotation",
+        "elb_l/rotation",
+        "wri_l/rotation",
+        "fpaw_l/rotation",
+        "hip_r/rotation",
+        "knee_r/rotation",
+        "hock_r/rotation",
+        "hpaw_r/rotation",
+        "shl_r/rotation",
+        "elb_r/rotation",
+        "wri_r/rotation",
+        "fpaw_r/rotation",
+        "pelvis/translation"
+      ],
+      "guard": [
+        "pelvis/translation"
+      ],
+      "bite": [
+        "pelvis/translation"
+      ],
+      "snap": [
+        "pelvis/translation"
+      ],
+      "claw": [
+        "pelvis/translation"
+      ],
+      "pounce": [
+        "pelvis/translation"
+      ],
+      "howl": [
+        "pelvis/translation"
+      ],
+      "growl": [
+        "pelvis/translation"
+      ],
+      "hit": [
+        "pelvis/translation"
+      ],
+      "stagger": [
+        "pelvis/translation"
+      ],
+      "knock_down": [
+        "pelvis/translation"
+      ],
+      "get_up": [
+        "pelvis/translation"
+      ],
+      "die": [
+        "pelvis/translation"
+      ],
+      "sit": [
+        "pelvis/translation"
+      ],
+      "sniff": [
+        "pelvis/translation"
+      ],
+      "graze": [
+        "pelvis/translation"
+      ],
+      "lie": [
+        "pelvis/translation"
+      ]
+    }
+  },
+  "knight": {
+    "git_blob": "d5252f4cb1e3186c1d655c875743c7de1504865c",
+    "sha256": "5a3ee076184144d624ee7cd014a7264ffe7ff4b2db32eb446992148ca7b16e44",
+    "bytes": 10284364,
+    "changed_source_tracks_per_clip": {
+      "idle": [
+        "pelvis/translation"
+      ],
+      "walk": [
+        "pelvis/translation"
+      ],
+      "trot": [
+        "pelvis/translation"
+      ],
+      "run": [
+        "pelvis/translation"
+      ],
+      "guard": [
+        "pelvis/translation"
+      ],
+      "bite": [
+        "pelvis/translation"
+      ],
+      "snap": [
+        "pelvis/translation"
+      ],
+      "claw": [
+        "pelvis/translation"
+      ],
+      "pounce": [
+        "pelvis/translation"
+      ],
+      "howl": [
+        "pelvis/translation"
+      ],
+      "growl": [
+        "pelvis/translation"
+      ],
+      "hit": [
+        "pelvis/translation"
+      ],
+      "stagger": [
+        "pelvis/translation"
+      ],
+      "knock_down": [
+        "pelvis/translation"
+      ],
+      "get_up": [
+        "pelvis/translation"
+      ],
+      "die": [
+        "pelvis/translation"
+      ],
+      "sit": [
+        "pelvis/translation"
+      ],
+      "sniff": [
+        "pelvis/translation"
+      ],
+      "graze": [
+        "pelvis/translation"
+      ],
+      "lie": [
+        "pelvis/translation"
+      ]
+    }
+  },
+  "checker": {
+    "main_commit": "e3bcc3204d0b0f0ceddf667b4d1b6e17437caa39",
+    "git_blob": "ebb0bb488ba6999c9fa3e663bdab3fd605f5c669",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "prior_native_exact_hash_verified": {
+    "cavalry": true,
+    "knight": true
+  }
+}
