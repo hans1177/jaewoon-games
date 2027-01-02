@@ -550,7 +550,8 @@ if ON('sword'):
 WP=PARAM('weapon','kind',None)
 if WP=='art':
     import propkit;P={};c_=RC['parts']['weapon'];V,F,UV,tex=propkit.sheet(c_['art'],c_['length'],c_.get('faces',500 if LITE else 2600) if not LITE else 420,c_);cv=propkit.cv2;cv.imwrite(OUT+'sword.png',cv.cvtColor(tex,cv.COLOR_RGB2BGR))
-    gy=c_['grip'];V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]-(.5-gy)*c_['length']],1)
+    gy=c_['grip'] if c_['length']<1.5 else max(c_['grip'],1-c_.get('below',.85)/c_['length'])   # 긴 자루: 손 아래로 85cm 넘게 내려가면 땅을 뚫으므로 쥐는 자리를 내려 잡는다
+    V=np.asarray(V,float);V=np.stack([V[:,0],-V[:,2],V[:,1]-(.5-gy)*c_['length']],1)
     mid=np.abs(V[:,2])<.06
     for w9 in (.1,.16,.25,.4):
         if mid.sum()>=8: break

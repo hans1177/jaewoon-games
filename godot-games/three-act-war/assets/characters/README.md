@@ -4,6 +4,7 @@
 | 파일 | 원본 | 승인 |
 |---|---|---|
 | `sword.glb` | `art/review/character-maker-20270102/lite/a_sword_cast.glb` | 마감 84점(기준 70), 구조 검수 통과 |
+| `spear.glb` | `recipes/a_spear.json` 로 제작기가 만든 게임용 모델 | 마감 80점(기준 70), 구조 검수 통과 |
 | `bones.glb` | `tools/undead_maker/structural_review/bones_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 | `bone_archer.glb` | `tools/undead_maker/structural_review/bone_archer_structural.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
 | `bone_shield.glb` | `tools/undead_maker/bone_shield/output/bone_shield.glb` | 최종 외형 승인(#20742, 게임 거리), 구조 검수 통과 |
