@@ -83,6 +83,17 @@ static func bake(H, src: String, o := {}) -> Animation:
 		elif nm in ["upperarm_l", "clavicle_l"]: k = o.get("shield", 1.0)
 		if k != 1.0:
 			var m := mean_q(Q[b]); for i in n: Q[b][i] = more(m, Q[b][i], k)
+	if loop and o.get("level", 0.35) < 1.0:   # 골반 세우기: 앞으로 지나치게 기운 골반만 줄이고 윗몸과 다리 방향은 그대로 둔다(허리가 꺾이고 엉덩이가 빠져 보이지 않게)
+		var par: int = sk.get_bone_parent(pel); var Pq: Quaternion = (sk.get_bone_global_pose(par).basis.orthonormalized() if par >= 0 else Basis()).get_rotation_quaternion(); var Rq: Quaternion = sk.get_bone_global_rest(pel).basis.orthonormalized().get_rotation_quaternion(); var kids := []
+		for kn: String in ["spine_01", "thigh_l", "thigh_r"]:
+			if sk.find_bone(kn) >= 0 and sk.get_bone_parent(sk.find_bone(kn)) == pel: kids.append(sk.find_bone(kn))
+		var t_sum := 0.0; var t_max := 0.0
+		for i in n:
+			var q0: Quaternion = Q[pel][i]; var wv: Vector3 = (Pq * q0 * Rq.inverse()) * Vector3.UP; var tilt: float = atan2(wv.z, wv.y); t_max = maxf(t_max, tilt); var lim: float = deg_to_rad(3.0)
+			if tilt <= lim: continue
+			var cut: float = (tilt - lim) * (1.0 - float(o.get("level", 0.35))); t_sum += cut; var q1: Quaternion = (Pq.inverse() * Quaternion(Vector3.RIGHT, -cut) * Pq * q0).normalized(); var back: Quaternion = q1.inverse() * q0; Q[pel][i] = q1
+			for kb: int in kids: Q[kb][i] = (back * (Q[kb][i] as Quaternion)).normalized()
+		print("골반 세움 %s: 가장 기운 각 %.0f도, 평균 %.0f도 줄임" % [src, rad_to_deg(t_max), rad_to_deg(t_sum / n)])
 	for nm in [["spine_03", 5.5, 0.75], ["head", 3.6, 0.55], ["lowerarm_r", 7.0, 0.7]]:
 		var b := sk.find_bone(nm[0]); Q[b] = spring_q(Q[b], nm[1], nm[2], loop)
 	var pm := Vector3.ZERO
@@ -150,7 +161,7 @@ static func bake(H, src: String, o := {}) -> Animation:
 	return out
 static func clear(sk: Skeleton3D, S: Dictionary, s: int, ab: int) -> float:   # 손이 치마 속에 있으면 꺼내는 데 필요한 벌림 각도
 	var g := 1.0 if s == 0 else -1.0; var sf: String = ["_l", "_r"][s]; var pel := sk.find_bone("pelvis"); var d := sk.get_bone_global_pose(pel).origin - sk.get_bone_global_rest(pel).origin; var sh := sk.get_bone_global_pose(ab).origin; var mx := 0.0
-	for nm in ["hand", "middle_01", "middle_03"]:
+	for nm in ["hand", "middle_01", "middle_03", "thumb_02", "index_02"]:
 		var b := sk.find_bone(nm + sf)
 		if b < 0: continue
 		var p := sk.get_bone_global_pose(b).origin; var l := p - d; var k := int(round((l.y - float(S.y0)) / float(S.dy)))
@@ -158,7 +169,7 @@ static func clear(sk: Skeleton3D, S: Dictionary, s: int, ab: int) -> float:   # 
 		var w: Array = S.w[k]; if float(w[0]) < 0.05: continue
 		var zc := (float(w[1]) + float(w[2])) * 0.5; var zr := (float(w[2]) - float(w[1])) * 0.5 + 0.03; var r := (l.z - zc) / zr
 		if absf(r) >= 1.0: continue
-		var want := float(w[0]) * pow(1.0 - r * r, 0.35) + 0.040; var x := l.x * g
+		var want := float(w[0]) * pow(1.0 - r * r, 0.35) + 0.052; var x := l.x * g
 		if x < want: mx = maxf(mx, (want - x) / maxf(sh.y - p.y, 0.25))
 	return minf(mx, 0.55)
 ## 천: 뼈 사슬을 무게·바람·다리 부딪힘으로 흔든다. 반복 동작은 세 바퀴 돌려 이음매를 없앤다
@@ -227,6 +238,7 @@ static func gauge(H, clip: String, loop: bool) -> Dictionary:
 	return {"떨림": snappedf(jerk / maxf(mv, 0.001), 0.001), "이음매mm": snappedf((h[0] - h[n]).length() * 1000.0, 0.1) if loop else 0.0, "발높이mm": snappedf(minf(f[0].map(func(v): return v.y).min(), f[1].map(func(v): return v.y).min()) * 1000.0, 0.1)}
 static func all(H, rc := {}, report := false) -> Dictionary:
 	var fing := {}; var sk: Skeleton3D = H.skel; if H.has_method("grip"): H.grip()
+	load("res://taw/soldier.gd").hold(H)
 	for b in sk.get_bone_count():
 		var nm := sk.get_bone_name(b)
 		if nm.contains("_0") and not nm.begins_with("spine") and not nm.begins_with("neck"): fing[b] = sk.get_bone_pose_rotation(b)

@@ -1,4 +1,4 @@
-# 사람 없이: 원화 폴더 → 설정 파일. python3 maker/auto.py <이름> <표시 이름> <원화 접두어>
+# 사람 없이: 원화 폴더 → 설정 파일. python3 auto.py <이름> <표시 이름> <원화 접두어>
 # <접두어>_body.png(전신 정면·옆·뒤), <접두어>_head.png(얼굴 정면·옆·뒤), <접두어>_prop.png(무기 정면·옆·뒤, 없어도 됨)
 import sys,json,os,numpy as np,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +46,7 @@ def run(id,name,pre):
     lg=part(.78,.88,.03,.10)
     if lg['steel']+lg['gold']>.4:
         r=y0+int(.80*HH);xs=np.where(m[r])[0];br=np.where(np.diff(xs)>3)[0];lw=(br[0]+1)/HH if len(br) else .09;P['greave']={'size':round(float(np.clip(.84+(lw-.081)*3.1,.72,1.05)),2)}
+    if 'greave' not in P: P['boots']={'top':round(float(1.80*(1-next((t for t in np.linspace(.70,.90,41) if part(t,t+.01,.02,.09)['leather']>.55),.745))),3)}   # 정강이받이가 없으면 긴 부츠: 가죽색이 시작되는 높이
     bx0,by0,bx1,by1,bm=F[2];bc=(bx0+bx1)/2;r=slice(by0+int(.45*HH),by0+int(.80*HH));q=bm[r][:,int(bc-.10*HH):int(bc+.10*HH)]   # 뒤 그림에서 다리 사이가 안 보이면 망토
     if q.mean()>.97 and 'skirt' not in P: P['cape']={'end':.2}
     P['hair']={'locks':'auto'};arms='cutlass';fam='blade'

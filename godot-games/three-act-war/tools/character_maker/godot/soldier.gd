@@ -68,7 +68,7 @@ static func mesh(p: String, sk: Skeleton3D, M: Dictionary) -> ArrayMesh:
 	return out
 static func dress(H) -> void:
 	# castsoft: 원화를 입힌 병사의 강철 부품은 원화처럼 밝고 매끈하게
-	H.build({"arms": JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("arms", "mace"), "outfit": "soldier", "hair": "", "skin": 1, "strong": 1.0, "build": 0.35, "frame": float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("frame", 1.12)), "eye": "blue", "shape": "square", "morph": {"jaw": 0.3, "chin": 0.5, "eye_size": 0.6}, "dye": {"gambeson": Color(0.030,0.036,0.095), "doublet": Color(0.030,0.036,0.095), "hose": Color(0.028,0.032,0.080)}})
+	H.build({"sex": JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("sex", "m"), "arms": JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("arms", "mace"), "outfit": "soldier", "hair": "", "skin": 1, "strong": 1.0, "build": 0.35, "frame": float(JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("frame", 1.12)), "eye": "blue", "shape": "square", "morph": {"jaw": 0.3, "chin": 0.5, "eye_size": 0.6}, "dye": {"gambeson": Color(0.030,0.036,0.095), "doublet": Color(0.030,0.036,0.095), "hose": Color(0.028,0.032,0.080)}})
 	for k in H.parts: H.parts[k].visible = false   # 겉모습은 전부 새것, 뼈대와 동작만 원본
 	var ft: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + "info.json")).rc.get("fit"); if ft: H.scale *= float(ft.get("scale", 1.0))
 	var sk: Skeleton3D = H.skel; var M := mats();
@@ -98,7 +98,7 @@ static func dress(H) -> void:
 			for c in g.get_children(): c.visible = false
 			var w := MeshInstance3D.new(); w.mesh = mesh("sword.json" if at.bone_name == "hand_r" else "shield.json", null, M); g.add_child(w)
 			if at.bone_name == "lowerarm_l": w.rotation = Vector3(0, 0, deg_to_rad(float(OS.get_environment("SR")) if OS.has_environment("SR") else -90.0)); w.position = Vector3(0, 0.06, 0.05)
-			else: w.rotation.y = PI * 0.5; w.position.y = 0.0
+			else: w.rotation.y = PI * 0.5; w.position.y = 0.0; fit_grip(H, g)
 static func leg(H) -> void:   # 동작의 골반 높이를 다리 길이에 맞춘다(동작을 옮길 때마다 한 번)
 	var k: float = H.get_meta("leg", 1.0); var b: int = H.skel.find_bone("pelvis"); H.skel.set_bone_pose_position(b, H.skel.get_bone_pose_position(b) * k)
 static func big(H) -> void:   # 손을 키운다. 꼬마 캐릭터는 머리를 키우고 다리를 줄인다
@@ -106,3 +106,54 @@ static func big(H) -> void:   # 손을 키운다. 꼬마 캐릭터는 머리를 
 	if STYLE == "chibi": L = [["head", 2.15], ["spine_01", 0.86], ["thigh_l", 0.66], ["thigh_r", 0.66], ["hand_r", 1.5], ["hand_l", 1.5], ["upperarm_l", 0.86], ["upperarm_r", 0.86]]
 	for q in L: H.skel.set_bone_pose_scale(H.skel.find_bone(q[0]), Vector3.ONE * q[1])
 	if STYLE == "chibi": var b: int = H.skel.find_bone("pelvis"); var p: Vector3 = H.skel.get_bone_pose_position(b); if absf(p.y) > absf(p.z): H.skel.set_bone_pose_position(b, Vector3(p.x, p.y * (0.68 if p.y > 0.75 else 1.0), p.z))
+
+## 자루 굵기를 무기 모양에서 직접 재서, 무기를 그만큼 손바닥에서 띄우고 손가락·엄지를 닿을 때까지 감는다
+static func handle_r() -> float:
+	var R := []
+	var q: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "sword.json"))
+	for k in q:
+		var v: Array = q[k].v
+		for i in range(0, v.size(), 3):
+			if absf(v[i + 1]) < 0.045: R.append(Vector2(v[i], v[i + 2]).length())
+	if R.size() < 4: return 0.013
+	R.sort(); return clampf(R[int(R.size() * 0.7)], 0.009, 0.024)
+static func palm(H) -> Dictionary:
+	var at := func(n: String) -> Vector3: return H.skel.get_bone_global_rest(H.skel.find_bone(n + "_r")).origin
+	var hand: Vector3 = at.call("hand"); var out: Vector3 = (at.call("index_01") - at.call("pinky_01")).normalized(); var ax: Vector3 = at.call("middle_01") - hand; ax = (ax - out * ax.dot(out)).normalized()
+	return {"hand": hand, "out": out, "ax": ax, "inn": -ax.cross(out)}
+const PAD := 0.0035   # 손가락 살 두께만큼 더 띄운다
+static func fit_grip(H, g: Node3D) -> void:
+	var P := palm(H); var r := handle_r() + PAD; var old: float = H.GRIP_R.get(str(H.ARMS[H.look.arms][0]), 0.0155); g.position += (P.inn as Vector3) * (r - old); H.set_meta("grip_r", r)
+static func hold(H) -> void:
+	if not H.has_meta("grip_r"): return
+	var r: float = H.get_meta("grip_r"); var P := palm(H); var sk: Skeleton3D = H.skel; H._fingers("r", true, true, r, false, false)
+	var at := func(n: String) -> Vector3: return sk.get_bone_global_rest(sk.find_bone(n + "_r")).origin
+	var c: Vector3 = P.hand + (at.call("middle_01") - P.hand) * 0.82 + P.inn * (r + 0.0115)
+	var t: Array = [at.call("thumb_01"), at.call("thumb_02"), at.call("thumb_03")]; t.append(t[2] + (t[2] - t[1]) * 0.9)
+	# 엄지: 손가락 반대쪽에서 자루를 넘어와 집게손가락 쪽에 닿는 자세를 찾는다
+	var goal: Vector3 = c + P.inn * (r + 0.008) + P.ax * 0.012 + P.out * 0.018; var x := [0.0, 0.0, 0.0, 0.3, 0.3]; var lim := [[-0.9, 0.9], [-0.9, 0.9], [-0.6, 0.6], [0.0, 0.85], [0.0, 1.0]]; var fl: Vector3 = (t[2] - t[1]).cross(P.inn).normalized()
+	var cost := func(y: Array) -> float:
+		var b: Basis = Basis(P.ax, y[0]) * Basis(P.out, y[1]) * Basis(P.inn, y[2]); var p: Vector3 = t[0]; var e := 0.0
+		for j in 3:
+			if j > 0: b = b * Basis(fl, y[2 + j])
+			for s in [0.5, 1.0]:
+				var v: Vector3 = p + b * (t[j + 1] - t[j]) * s - c; var d: float = (v - P.out * v.dot(P.out)).length(); var lack: float = maxf(0.0, r + 0.0065 - d); e += lack * lack * 60.0
+			p += b * (t[j + 1] - t[j])
+		return e + (p - goal).length_squared() + 0.00001 * (y[0] * y[0] + y[1] * y[1] + y[2] * y[2])
+	var best: float = cost.call(x); var st := 0.4
+	while st > 0.01:
+		var moved := false
+		for i in 5:
+			for sg in [1.0, -1.0]:
+				var y := x.duplicate(); y[i] = clampf(y[i] + sg * st, lim[i][0], lim[i][1]); var e: float = cost.call(y)
+				if e < best: best = e; x = y; moved = true
+		if not moved: st *= 0.5
+	sk.set_bone_pose_rotation(sk.find_bone("thumb_01_r"), (Basis(P.ax, x[0]) * Basis(P.out, x[1]) * Basis(P.inn, x[2])).get_rotation_quaternion()); sk.set_bone_pose_rotation(sk.find_bone("thumb_02_r"), Quaternion(fl, x[3])); sk.set_bone_pose_rotation(sk.find_bone("thumb_03_r"), Quaternion(fl, x[4]))
+	# 손끝: 끝마디를 자루에 더 감아 '대고만 있는' 손이 되지 않게 한다. 손가락은 가운뎃손가락 쪽으로 모은다
+	var md: Vector3 = (at.call("middle_02") - at.call("middle_01")).normalized()
+	for f: String in ["index", "middle", "ring", "pinky"]:
+		for j: int in [1, 2, 3]:
+			var bi: int = sk.find_bone("%s_0%d_r" % [f, j]); var q: Quaternion = sk.get_bone_pose_rotation(bi); var an: float = q.get_angle()
+			if j == 1:
+				var fd: Vector3 = (at.call(f + "_02") - at.call(f + "_01")).normalized(); sk.set_bone_pose_rotation(bi, q * Quaternion.IDENTITY.slerp(Quaternion(fd, md), 0.6)); continue
+			if an > 0.01 and an < 3.0: sk.set_bone_pose_rotation(bi, Quaternion(q.get_axis(), an + float([0.0, 0.0, 0.10, 0.38][j])))

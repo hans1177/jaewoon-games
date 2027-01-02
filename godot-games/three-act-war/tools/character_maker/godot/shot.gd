@@ -95,8 +95,17 @@ func _ready() -> void:
 		elif q[2] == "hand": var hp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp, 0.62, 0.06)
 		elif q[2] == "foot": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.10, 0.05), 1.15, 0.22)
 		elif q[2] == "wpn": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(-0.35, 0.72, 0.25), 1.9, 0.15)
+		elif q[2] == "port":   # 원화처럼 멀리서 당겨 찍은 얼굴: 가까이 찍어 코·눈이 커 보이는 왜곡이 없다
+			var zq: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; var of: float = c.fov; c.fov = 4.2; c.far = 60.0; var hb: Basis = (H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head"))).basis * (H.skel.global_transform * H.skel.get_bone_global_rest(H.skel.find_bone("head"))).basis.inverse(); var fw: Vector3 = hb.orthonormalized() * Vector3(0, 0, 1); await shot("s_%s" % a.replace(":", "_"), float(q[3]) + rad_to_deg(atan2(fw.x, fw.z)), zq + Vector3(0, 0.045, 0.0), 5.6, 0.0); c.fov = of
 		elif q[2] == "zoom": var zp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), zp + Vector3(0, 0.055, 0.03), 0.62, 0.02)
 		elif q[2] == "neck": var np: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("neck_01")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), np + Vector3(0, -0.06, 0.0), 1.05, 0.28)
+		elif q[2] == "ankle": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.16, 0.05), 0.95, 0.10)
+		elif q[2] == "knee": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.58, 0.05), 1.0, 0.05)
+		elif q[2] == "belt": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 1.10, 0.05), 1.25, 0.05)
+		elif q[2] == "arml" or q[2] == "armr": var ep: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("lowerarm_" + q[2].right(1))).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), ep, 1.0, 0.05)
+		elif q[2] == "earl" or q[2] == "earr": var hp2: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp2 + Vector3(0.09 if q[2] == "earl" else -0.09, 0.02, 0.0), 0.20, 0.0)
+		elif q[2] == "handback": var hb: Transform3D = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_l")); await shot("s_%s" % a.replace(":", "_"), 200.0, hb.origin, 0.50, 0.12)
+		elif q[2] == "eyes": var hp3: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("head")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), hp3 + Vector3(0.0, 0.055, 0.09), 0.26, 0.0)
 		elif q[2] == "leg": await shot("s_%s" % a.replace(":", "_"), float(q[3]), Vector3(0, 0.38, 0.03), 1.55, 0.18)
 		elif q[2] == "cuff": var cp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("hand_l")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), cp, 0.75, 0.08)
 		elif q[2] == "grip": var gp: Vector3 = H.skel.global_transform * H.skel.get_bone_global_pose(H.skel.find_bone("middle_01_r")).origin; await shot("s_%s" % a.replace(":", "_"), float(q[3]), gp, 0.62, 0.05)
