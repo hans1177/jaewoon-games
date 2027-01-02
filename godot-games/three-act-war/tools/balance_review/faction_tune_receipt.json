@@ -1,0 +1,495 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "data_git": "cd1b9f87e9508ecfcbbd2539b8afa21f452a58f7",
+  "candidate_git": "53f22714c0c6d8deb297b3fb27b74c31e49ac601",
+  "candidate_sha256": "96af1fd8d9bbf234693889f1061e26cecfae223b130f55c67f44aa2aca0af4a8",
+  "harness_git": "56358f824392113eba0570b5cfe98ebc23693edd",
+  "harness_sha256": "9cd8004da45e85fbd7dee3c083c29f63aec4416d86743d09b90768d9094c87b9",
+  "log_sha256": "17547200288125cea0a087e53a8e3b4190eba741d79bc14f31c783b716a4265c",
+  "rows_sha256": "bac2fdd3d969ba88fa615bd0269c4d664819423820570637320b293890964fb6",
+  "rows_bytes": 193016,
+  "base_hp_atk_unchanged": true,
+  "parameters": {
+    "human_response": "shield range3→5m redirect20→35%; sword same-hit cooperative10→15%; command aura15→25%, tactic35→45%; ironwall reduction30→40% duration12→15sec",
+    "undead_economy": "resurrection cost2→3, shared max3 per act",
+    "both_stricter": "human_response and resurrection cost4, max2 per act"
+  },
+  "result": {
+    "cases": 90,
+    "control_mismatch": 0,
+    "invariant_failures": [],
+    "seed": 20270104,
+    "summaries": {
+      "both": {
+        "act_wins": [
+          31,
+          59,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            8,
+            22,
+            0
+          ],
+          "80": [
+            14,
+            16,
+            0
+          ],
+          "85": [
+            8,
+            22,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          5,
+          15
+        ],
+        "effects": {
+          "morden_group_revive": 12,
+          "shield_cover": 13,
+          "soul_collected": 154,
+          "spell": 966,
+          "sword_cooperate": 304
+        },
+        "first_loss_h_u": [
+          49,
+          41
+        ],
+        "first_two_decided": 65,
+        "matchup": {
+          "high_priest__arch_necro": [
+            2,
+            8,
+            0
+          ],
+          "high_priest__immortal": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__plague": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__arch_necro": [
+            1,
+            9,
+            0
+          ],
+          "ironwall__immortal": [
+            3,
+            7,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            6,
+            4,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 175,
+        "wins": [
+          30,
+          60,
+          0
+        ]
+      },
+      "both_stricter": {
+        "act_wins": [
+          34,
+          56,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            10,
+            20,
+            0
+          ],
+          "80": [
+            14,
+            16,
+            0
+          ],
+          "85": [
+            9,
+            21,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          4,
+          13
+        ],
+        "effects": {
+          "morden_group_revive": 7,
+          "shield_cover": 11,
+          "soul_collected": 164,
+          "spell": 956,
+          "sword_cooperate": 278
+        },
+        "first_loss_h_u": [
+          47,
+          43
+        ],
+        "first_two_decided": 68,
+        "matchup": {
+          "high_priest__arch_necro": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__immortal": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__plague": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__arch_necro": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__immortal": [
+            4,
+            6,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            6,
+            4,
+            0
+          ],
+          "marshal__immortal": [
+            5,
+            5,
+            0
+          ],
+          "marshal__plague": [
+            5,
+            5,
+            0
+          ]
+        },
+        "revive_total": 127,
+        "wins": [
+          33,
+          57,
+          0
+        ]
+      },
+      "control": {
+        "act_wins": [
+          25,
+          65,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            7,
+            23,
+            0
+          ],
+          "80": [
+            12,
+            18,
+            0
+          ],
+          "85": [
+            5,
+            25,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          2,
+          13
+        ],
+        "effects": {
+          "morden_group_revive": 21,
+          "shield_cover": 11,
+          "soul_collected": 173,
+          "spell": 973,
+          "sword_cooperate": 266
+        },
+        "first_loss_h_u": [
+          54,
+          36
+        ],
+        "first_two_decided": 70,
+        "matchup": {
+          "high_priest__arch_necro": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__immortal": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__plague": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__arch_necro": [
+            1,
+            9,
+            0
+          ],
+          "ironwall__immortal": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            5,
+            5,
+            0
+          ],
+          "marshal__immortal": [
+            2,
+            8,
+            0
+          ],
+          "marshal__plague": [
+            3,
+            7,
+            0
+          ]
+        },
+        "revive_total": 288,
+        "wins": [
+          24,
+          66,
+          0
+        ]
+      },
+      "human_response": {
+        "act_wins": [
+          28,
+          62,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            8,
+            22,
+            0
+          ],
+          "80": [
+            11,
+            19,
+            0
+          ],
+          "85": [
+            5,
+            25,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          2,
+          13
+        ],
+        "effects": {
+          "morden_group_revive": 22,
+          "shield_cover": 19,
+          "soul_collected": 171,
+          "spell": 980,
+          "sword_cooperate": 280
+        },
+        "first_loss_h_u": [
+          51,
+          39
+        ],
+        "first_two_decided": 71,
+        "matchup": {
+          "high_priest__arch_necro": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__immortal": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__plague": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__arch_necro": [
+            1,
+            9,
+            0
+          ],
+          "ironwall__immortal": [
+            1,
+            9,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            5,
+            5,
+            0
+          ],
+          "marshal__immortal": [
+            3,
+            7,
+            0
+          ],
+          "marshal__plague": [
+            3,
+            7,
+            0
+          ]
+        },
+        "revive_total": 289,
+        "wins": [
+          24,
+          66,
+          0
+        ]
+      },
+      "undead_economy": {
+        "act_wins": [
+          29,
+          61,
+          0
+        ],
+        "by_budget": {
+          "75": [
+            7,
+            23,
+            0
+          ],
+          "80": [
+            13,
+            17,
+            0
+          ],
+          "85": [
+            8,
+            22,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          4,
+          14
+        ],
+        "effects": {
+          "morden_group_revive": 11,
+          "shield_cover": 9,
+          "soul_collected": 150,
+          "spell": 961,
+          "sword_cooperate": 302
+        },
+        "first_loss_h_u": [
+          51,
+          39
+        ],
+        "first_two_decided": 67,
+        "matchup": {
+          "high_priest__arch_necro": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__immortal": [
+            3,
+            7,
+            0
+          ],
+          "high_priest__plague": [
+            2,
+            8,
+            0
+          ],
+          "ironwall__arch_necro": [
+            1,
+            9,
+            0
+          ],
+          "ironwall__immortal": [
+            3,
+            7,
+            0
+          ],
+          "ironwall__plague": [
+            3,
+            7,
+            0
+          ],
+          "marshal__arch_necro": [
+            5,
+            5,
+            0
+          ],
+          "marshal__immortal": [
+            4,
+            6,
+            0
+          ],
+          "marshal__plague": [
+            4,
+            6,
+            0
+          ]
+        },
+        "revive_total": 169,
+        "wins": [
+          28,
+          62,
+          0
+        ]
+      }
+    }
+  },
+  "limits": [
+    "90 independent new legal expanded pool deck pairs, equal 75/80/85, one balanced leader combination each; 5 modes paired; 10 samples per leader matchup, exploratory.",
+    "All stats unchanged; no real Godot4.3/visual/game runtime; candidate not approved."
+  ]
+}
