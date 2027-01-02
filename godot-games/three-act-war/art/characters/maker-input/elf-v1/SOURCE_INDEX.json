@@ -15,7 +15,7 @@
       "total": 38
     },
     "generated_body": 4,
-    "generated_head": 0,
+    "generated_head": 2,
     "generated_props": 0,
     "game_activation": 0,
     "revision_candidates": 2
@@ -199,8 +199,12 @@
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
-        "proposed_path": "godot-games/three-act-war/art/characters/elf_thorn_spear_face.png"
+        "status": "HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/elf_thorn_spear_face.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/thorn_spearman/face_receipt.json",
+        "git_blob": "e247a27960d7229f88ecc074ddb64d418346592d",
+        "sha256": "8aadaf416bb0fb918f03c2441f2d6e57ed81525872e8ab3949365c086bdcbdcc",
+        "body_parent_git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
@@ -357,8 +361,12 @@
         "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
       },
       "head": {
-        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
-        "proposed_path": "godot-games/three-act-war/art/characters/elf_longbow_face.png"
+        "status": "HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/elf_longbow_face.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/longbow_archer/face_receipt.json",
+        "git_blob": "9f7b01882affe51bb4d6facd885cbc0ee74f8727",
+        "sha256": "70c0913d750a191008d1ec52f1f985e7a91e9119ef5c716fac85d2cde553328c",
+        "body_parent_git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7"
       },
       "props": {
         "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",

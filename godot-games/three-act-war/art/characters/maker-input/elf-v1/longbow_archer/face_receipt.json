@@ -1,0 +1,109 @@
+{
+  "source_key": "longbow_archer",
+  "proposed_source_id": "elf_longbow",
+  "kind": "three-view head derivative for maker only",
+  "parent_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_longbow.png",
+    "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/longbow_archer/body_receipt.json",
+    "git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+    "sha256": "c58b9c0d245b1013198ccd54dc8a12d358cda36b707d160eca56e0751accc954",
+    "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+  },
+  "raw_png": {
+    "id": "longbow_archer_head",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1867582,
+    "sha256": "70c0913d750a191008d1ec52f1f985e7a91e9119ef5c716fac85d2cde553328c",
+    "git_blob_calculated": "9f7b01882affe51bb4d6facd885cbc0ee74f8727",
+    "bg": [
+      177,
+      176,
+      176
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              73,
+              141,
+              470,
+              806
+            ],
+            "area": 144479
+          },
+          {
+            "bounds": [
+              507,
+              152,
+              1035,
+              797
+            ],
+            "area": 192486
+          },
+          {
+            "bounds": [
+              1086,
+              145,
+              1494,
+              785
+            ],
+            "area": 133818
+          }
+        ],
+        "gaps": [
+          37,
+          51
+        ],
+        "baseline_spread": 21,
+        "head_top_spread": 11
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              73,
+              143,
+              470,
+              806
+            ],
+            "area": 133580
+          },
+          {
+            "bounds": [
+              525,
+              152,
+              1035,
+              796
+            ],
+            "area": 158331
+          },
+          {
+            "bounds": [
+              1086,
+              146,
+              1494,
+              785
+            ],
+            "area": 103387
+          }
+        ],
+        "gaps": [
+          55,
+          51
+        ],
+        "baseline_spread": 21,
+        "head_top_spread": 9
+      }
+    }
+  },
+  "prompt": "Using the exact single reference image of silver-haired female longbow elf, generate a dedicated 3-view head sheet for the 3D maker. The same exact adult female face from that one body reference: narrow heart-shaped face, warm light brown olive skin, prominent dark brows, almond green eyes, narrow angular chin, small subtle freckles if present, small defined nose, same lips, pointed ears exact length. Platinum silver short high ponytail with green hair tie, same controlled length (ends just below base of neck, NOT long to shoulders), face wisps, maintain exact hairline. Same solid dark forest green cloth stand collar from source with NO silver outer edge/NO metallic collar trim, no high plate, neckline V front with thin stitched cloth seam; silver leaf clasp lies below crop, do not add jewelry. Exact front view, right profile nose points right, rear. Full 3-view portrait head and neck with narrow collar; same scale and height, not giant eyes. Solid uniform medium-light gray background, no shadows; no text, no frames, no props. Full hair and ears visible, sufficient clear margins and gaps. Landscape 1536×1024, production character reference, not card art. Show neutral face with both eye openings clearly visible. Match only this source and do not change the character.",
+  "visual": "Corrected after first generated head had erroneous silver collar trim; single body reference derivative matches warm brown skin/green eyes/silver ponytail plus green tie/plain green stitched collar. Ponytail rear tie partially occluded by hair; verify native hair shape against body. No claim exact pixel identity.",
+  "source": "Built-in ChatGPT ImageGen; exact source body as visual reference; authenticated model receipt unavailable.",
+  "qa": "PIL/SciPy independent RGB component extraction; head views separated, no clipping. Collar bottom spread does not equal chin/eye landmark and is not used as maker normalize proof.",
+  "activation": false
+}
