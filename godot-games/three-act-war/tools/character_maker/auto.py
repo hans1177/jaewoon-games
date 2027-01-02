@@ -28,7 +28,8 @@ def run(id,name,pre):
             x=int(cx+s_*dx*HH);tot+=1;c=C['gold'][y0+int(.50*HH):y0+int(.70*HH),x];b=C['blue'][y0+int(.50*HH)-9:y0+int(.70*HH)-9,x];rr=[k for k in np.where(c)[0] if b[max(0,k-4):k+4].mean()>.7]
             if rr: hit.append(.50+rr[0]/HH)
     cov=len(hit)/tot;log['자락 금테']=round(cov,2);lw=np.array([C['leather'][y,int(cx-.06*HH):int(cx+.06*HH)].mean() for y in range(y0+int(.33*HH),y0+int(.50*HH))]);wide=(lw>.35).mean()*.17>.062   # 띠가 여러 개면 금단이 가려져 덜 잡힌다
-    if cov>(.33 if wide else .62): P['skirt']={'end':round(float(1.80*(1-np.median(hit))),3)}
+    ts=part(.47,.54,.065,.10);plate=ts['steel']+ts['gold']>.35 and ts['steel']>ts['blue'];log['허벅지 판']=round(ts['steel'],2)   # 엉덩이 옆이 쇠판이면 둘러 입은 치마가 아니라 앞자락+허벅지 판(무릎 금테를 치마 끝으로 잘못 세지 않게)
+    if cov>(.33 if wide else .62) and not plate: P['skirt']={'end':round(float(1.80*(1-np.median(hit))),3)}
     else: P['tabard']={}
     ts=part(.47,.54,.065,.10)
     if 'skirt' not in P and ts['steel']+ts['gold']>.35: P['tasset']={}
@@ -62,7 +63,7 @@ def run(id,name,pre):
     if bw: P['bow']={'art':bw,'length':1.02,'arrow_length':.66};P.pop('weapon',None);fam,arms='bow','english_longbow'
     if qv: P['quiver']={'art':qv,'length':.40,**({'arrow':ar,'arrow_length':.52} if ar else {})}
     if br_: P['braid']={'art':br_}
-    if sd: log['방패 원화']=sd
+    if sd: P['shield']={'art':sd,'height':.84};fam,arms='shield','mace';log['방패 원화']=sd
     # 깃 테두리: 목 바깥쪽 깃 꼭대기의 색. 금빛이 아니면 그 색 그대로
     hs=cv2.cvtColor(im,cv2.COLOR_RGB2HSV).astype(float);smp=[]
     nk=y0+int(.09*HH)+int(np.argmin([m[y].sum() for y in range(y0+int(.09*HH),y0+int(.19*HH))]));hw=m[nk].sum()/2

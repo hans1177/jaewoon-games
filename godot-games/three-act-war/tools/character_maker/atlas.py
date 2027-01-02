@@ -30,12 +30,13 @@ if BK:
     MP={'trim':'trim','cape':'cape_','plume':'plume','wood':'wood','slit':'slit','blue':'cloth_','tabard':'cloth_','cloth':'under','leather':'leather','leather2':'leather2','boot':'boot','sole':'sole','skin':'skin','grip':'grip'}
     def color(m,u,u2,c,n):   # 확대용 셰이더와 같은 계산
         b=m.rstrip('@#');g=c[:,1:2]
+        if b=='hand': return bake.tex(np.asarray(Image.open('sl/taw/%s/hand.png'%ID).convert('RGB')).astype(np.float32),u)*np.clip(c[:,1:2],0,1.1)
         if b in('quiver','arrow','bow','braid'): return bake.tex(np.asarray(Image.open('sl/taw/%s/%s.png'%(ID,b)).convert('RGB')).astype(np.float32),u)*g
         if b in('steel','blade','gold') and not m.endswith('@'): q=ST['m_gold.png' if b=='gold' else 'm_steel.png'];base=q[((len(q)-1)*np.clip(.5-.47*(n[:,1]*.8+n[:,2]*.35),.02,.98)).astype(int)]*g
         else: base=np.array(S.get(m) or S.get(MP.get(b,'under')),np.float32)[None]*g
         if m.endswith('@'): t=ss(.4,.6,c[:,:1]);a=bake.tex(ar_,u2)*(1-t)+bake.tex(ar_,u)*t;k_=ss(.25,.75,c[:,2:3]);base=base*(1-k_)+a*k_
         return base
-    BD=bake.body(ID,CC.get('body_faces',5600),1530,1020,color);A.paste(Image.fromarray(BD[6]),(3,1026))
+    BD=bake.body(ID,CC.get('body_faces',6900),1530,1020,color);A.paste(Image.fromarray(BD[6]),(3,1026))
     for (x,y,z),im in zip(BC_,BK[1]): A.paste(Image.fromarray(im),(x,y))
 A.save(D+'atlas.png')
 MAP={'trim':'trim','cape':'cape_','plume':'plume','wood':'wood','slit':'slit','blue':'cloth_','tabard':'cloth_','cloth':'under','leather':'leather','leather2':'leather2','boot':'boot','sole':'sole','skin':'skin','grip':'grip'}
@@ -44,7 +45,7 @@ def put(f,bone=None,own=False):   # own: 좌표는 그 뼈의 무기 자리 기�
     global k
     for m,q in json.load(open(D+f)).items():
         v=np.array(q['v']).reshape(-1,3);n=np.array(q['n']).reshape(-1,3);u=np.array(q['u']).reshape(-1,2);u2=np.array(q['u2']).reshape(-1,2);c=np.array(q['c']).reshape(-1,3);F=np.array(q['i'],int).reshape(-1,3);b=np.array(q['b']).reshape(-1,4);w=np.array(q['w']).reshape(-1,4)
-        if BK and f=='armor.json' and m!='hand': continue
+        if BK and f=='armor.json': continue
         if not len(F): continue   # 빈 조각은 건너뛴다
         L=np.clip(.80+.22*n[:,1:2],.5,1.05);col=np.repeat(c[:,1:2],3,1)*L
         if m=='face':   # 면마다 정면 그림이나 옆 그림 하나만
@@ -74,4 +75,8 @@ import os
 if os.path.exists(D+'shield.json'): put('shield.json','lowerarm_l')
 if os.path.exists(D+'bow.json'): put('bow.json','hand_l',True)
 if os.path.exists(D+'sword.json'): put('sword.json','hand_r')
+vq=np.array(o['v']).reshape(-1,3);fq=np.array(o['i']).reshape(-1,3);gd=np.ones(len(fq),bool)
+for sh in (0,.5,.25,.75):
+    wq=np.unique(np.floor(vq/1.6e-4+sh),axis=0,return_inverse=True)[1].ravel()[fq];gd&=(wq[:,0]!=wq[:,1])&(wq[:,1]!=wq[:,2])&(wq[:,0]!=wq[:,2])
+o['i']=fq[gd].ravel().tolist()   # 넓이 없는 면은 뺀다
 o['rig']=rig;json.dump(o,open(D+'one.json','w'));print('합친 모델',len(o['i'])//3,'면',k,'점, 그림 1장')

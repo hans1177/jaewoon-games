@@ -117,7 +117,7 @@ def head(ID,faces=dict(face=3000,hair=3000,eye=480)):
     E=part(o,'eye');V,F=simp(E,faces['eye']);j=cKDTree(E['v']).query(V)[1];idx=F.ravel();eye=(V[idx],E['n'][j][idx],E['u'][j][idx],E['b'][j][idx],E['w'][j][idx],np.arange(len(idx)).reshape(-1,3),E['c'][j][idx])
     return out,cells,eye
 
-def body(ID,n,W_,H_,color,skip=('face','hair','brow','eye','hand')):   # 몸·갑옷·옷도 확대용을 줄여 한 장에 굽는다. color(재질,이름)->색 함수
+def body(ID,n,W_,H_,color,skip=('face','hair','brow','eye')):   # 몸·갑옷·옷도 확대용을 줄여 한 장에 굽는다. color(재질,이름)->색 함수
     D='sl/taw/%s/'%ID;o=json.load(open(D+'armor.json'));L=[m for m in o if m not in skip and len(o[m]['i'])>2];nf=np.array([len(o[m]['i'])//3 for m in L]);sh=nf**.72;sh=np.minimum(nf,np.maximum(40,n*sh/sh.sum())).astype(int);Vs=[];Ns=[];Fs=[];Ps=[];k=0;Bs=[];Ws=[];Hs=[]
     for t,(m,c) in enumerate(zip(L,sh)):
         H=part(o,m);V,F=thin(H,int(c));tr=cKDTree(H['v']);N=vnorm(V,F);d,j=tr.query(V,k=min(6,len(H['v'])));hn=H['n'][j]

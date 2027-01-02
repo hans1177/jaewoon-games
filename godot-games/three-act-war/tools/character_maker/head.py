@@ -48,7 +48,7 @@ def ramp(im,RC):   # 머리색 바꾸기: 밝기만 남기고 정한 색 띠로
     if not q: return im
     l=im.astype(float)@[.3,.59,.11];return np.clip(np.stack([np.interp(l,np.linspace(14,112,len(q)),[c[i] for c in q]) for i in range(3)],-1),0,255).astype(np.uint8)
 def find_ear():   # 앞 그림에서 귀의 높이와 튀어나온 폭, 옆 그림에서 귀의 앞뒤를 잰다(정규화 그림의 점)
-    hs_=cv2.cvtColor(img,cv2.COLOR_RGB2HSV);sk=fg&(lum>135)&(hs_[...,0]<25)&~hair;e0=290+PAD;R=[]
+    hs_=cv2.cvtColor(img,cv2.COLOR_RGB2HSV);sk=fg&(lum>135)&(hs_[...,0]<25)&~hair;so_=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)));sn_,sl_,ss_,_=cv2.connectedComponentsWithStats(so_);skS=(so_>0)&(ss_[sl_,4]>900)&(sl_>0);e0=290+PAD;R=[]
     for s_ in (1,-1):
         ex=np.array([max([(x-382)*s_ for x in np.where(sk[r_,:620])[0] if (x-382)*s_>0] or [0]) for r_ in range(e0-60,e0+190)],float);ex=gaussian_filter1d(ex,1.5);mx=ex[20:150].max();ck=np.median(ex[170:190]);th=ck+(mx-ck)*.42;on=np.where(ex[:170]>th)[0];pk=int(np.argmax(ex[20:150]))+20
         a=pk
@@ -60,7 +60,7 @@ def find_ear():   # 앞 그림에서 귀의 높이와 튀어나온 폭, 옆 그�
     # 옆: 귀 높이 줄들에서 머리카락 바로 앞까지가 귀 뒤쪽, 구레나룻 뒤쪽이 귀 앞쪽
     hb=face_hb();bk=[];fr=[];cx=int(SX(-.0)) ;mid=range(int(top+(bot-top)*.15),int(top+(bot-top)*.6))
     for r_ in mid:
-        row=sk[r_,620:1420];x=np.where(row)[0]+620;x=x[(x>SX(-.09))&(x<SX(.07))]
+        row=skS[r_,620:1420];x=np.where(row)[0]+620;x=x[(x>SX(-.09))&(x<SX(.07))]
         if len(x)>6: bk.append(x.min())
         h_=np.where(hb[r_,620:1420])[0]+620;h_=h_[(h_>(x.min() if len(x)>6 else 1e9)+30)&(h_<SX(.09))]
         if len(h_)>2: fr.append(h_.min())

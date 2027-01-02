@@ -1,0 +1,64 @@
+{
+ "id": "a_shieldman",
+ "name": "방패병",
+ "art": {
+  "body": "shieldman_body.png",
+  "face_sheet": "shieldman_head.png",
+  "front_box": [
+   29,
+   23,
+   562,
+   960
+  ]
+ },
+ "frame": 1.079,
+ "body": {
+  "strong": 0.81,
+  "heavy": 0.23
+ },
+ "sleeve": 0.77,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {},
+  "tabard_front": {},
+  "pauldron": {
+   "size": 0.9
+  },
+  "emblem": {
+   "z": 1.276,
+   "size": 1.03
+  },
+  "collar": {},
+  "tabard": {},
+  "tasset": {},
+  "vambrace": {},
+  "greave": {
+   "size": 0.95
+  },
+  "hair": {
+   "locks": "auto"
+  },
+  "weapon": {
+   "kind": "art",
+   "art": "shieldman_prop.png",
+   "length": 1.02,
+   "grip": 0.8
+  },
+  "shield": {
+   "art": "shieldman_shield.png",
+   "height": 0.84
+  }
+ },
+ "arms": "mace",
+ "motion": {
+  "family": "shield",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   61,
+   98,
+   135
+  ]
+ }
+}
