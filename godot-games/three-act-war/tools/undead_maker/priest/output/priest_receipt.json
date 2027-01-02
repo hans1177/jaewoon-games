@@ -1,0 +1,3975 @@
+{
+  "source_git": {
+    "priest.png": "81db8679dbff3e1af3e8b9789f74885083b58636",
+    "priest_face.png": "c02cdfa6611d0ec42cc093cb0be89ccc99cce72f",
+    "priest.webp": "6206986c484e37b0eabfc9affbbe7f51020a6e3f",
+    "priest_body_clear_collar.png": "6189c9df5e2c30a13fb73ecb1e41e7bde6e26299",
+    "priest_body_side_clear_v2.png": "4f34ca8997c46812822b5e9157a32121bf060978",
+    "priest_head_clear_neck.png": "af985cfcd7578ff4001fbc30673a6de6b3e1af34",
+    "priest_staff.png": "f1190921c20379b8c14ecf1e0ace440d95decc09",
+    "archer.glb": "2bcc656079847ee0f6f33d212360e6318431d838",
+    "spear.glb": "b40676112887d1eb881668ca331fb411ec9a3b33"
+  },
+  "blob": "c07bf136fcb57f5389fea597d075d0b4a2362e4b",
+  "sha256": "e26d45acc28f4d196b4d3235a7b650c01f2a0d6b787e5105044cd3722f060dd4",
+  "triangles": 15678,
+  "groups": {
+    "boots": 1159,
+    "staff": 2206,
+    "pants": 877,
+    "neck": 160,
+    "cuff": 416,
+    "belt": 216,
+    "collar": 1028,
+    "head_placeholder": 6417,
+    "hands": 729,
+    "sleeve": 640,
+    "skirt": 1438,
+    "torso": 392
+  },
+  "bones": 75,
+  "atlas": [
+    2048,
+    2048
+  ],
+  "female_source_archer_75_core_IBM_exact": true,
+  "excluded_source_bow_only_joints": [
+    "bow_str",
+    "bow_arrow"
+  ],
+  "head_placeholder": "existing female archer head mesh and original atlas; no new head, no long ponytail",
+  "skirt": "360 degree thick closed shell, front slit starts 0.94m and extends to hem, 13mm cloth thickness, graded pelvis thigh calf and tabard weights",
+  "collar": "open 10mm collar wall, neck extends to 1.646m below collar",
+  "motion_origin": "source main spear core rotations exact; translation relative rest scaled by female pelvis height ratio; no advanced magic gesture",
+  "pelvis_translation_ratio": 0.8918023784582991,
+  "source_clip_names": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "block",
+    "hit",
+    "death"
+  ],
+  "grip_rest": [
+    -0.5703003142228826,
+    1.1672575156086815,
+    0.31916942417492133
+  ],
+  "motion": {
+    "attack": {
+      "duration": 1.5333333015441895,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -22.570336275461635,
+          "staff_floor_mm": 551.822277315536,
+          "skirt_floor_mm": 285.7909156102002,
+          "skirt_pants_nearest_mm": 4.498862614810937,
+          "staff_body_nearest_mm": 2.55983441455961,
+          "grip_hand_nearest_mm": 4.610261606170243
+        },
+        {
+          "time": 0.02555555502573649,
+          "sole_floor_mm": -20.7870530933505,
+          "staff_floor_mm": 539.504171178604,
+          "skirt_floor_mm": 286.2720159617266,
+          "skirt_pants_nearest_mm": 4.4365121236329506,
+          "staff_body_nearest_mm": 4.458527164723687,
+          "grip_hand_nearest_mm": 4.610020727479852
+        },
+        {
+          "time": 0.05111111005147298,
+          "sole_floor_mm": -19.332823926843346,
+          "staff_floor_mm": 511.73862018886615,
+          "skirt_floor_mm": 284.75987690590694,
+          "skirt_pants_nearest_mm": 4.440048300464076,
+          "staff_body_nearest_mm": 2.4749101737843273,
+          "grip_hand_nearest_mm": 4.611728579577281
+        },
+        {
+          "time": 0.07666666507720947,
+          "sole_floor_mm": -18.52053416413475,
+          "staff_floor_mm": 462.3402396496602,
+          "skirt_floor_mm": 280.00706443310264,
+          "skirt_pants_nearest_mm": 4.557780910516088,
+          "staff_body_nearest_mm": 2.010854796853722,
+          "grip_hand_nearest_mm": 4.6183070907799735
+        },
+        {
+          "time": 0.10222222010294596,
+          "sole_floor_mm": -18.546302016852923,
+          "staff_floor_mm": 396.936221620595,
+          "skirt_floor_mm": 271.7614798495461,
+          "skirt_pants_nearest_mm": 5.075099247634313,
+          "staff_body_nearest_mm": 6.744494682364891,
+          "grip_hand_nearest_mm": 4.634932666651178
+        },
+        {
+          "time": 0.12777777512868244,
+          "sole_floor_mm": -19.394331451376928,
+          "staff_floor_mm": 322.63063424307677,
+          "skirt_floor_mm": 260.15808135527914,
+          "skirt_pants_nearest_mm": 6.650011311336416,
+          "staff_body_nearest_mm": 3.3508508145717126,
+          "grip_hand_nearest_mm": 4.664195750053643
+        },
+        {
+          "time": 0.15333333015441894,
+          "sole_floor_mm": -20.95278065058089,
+          "staff_floor_mm": 245.04875022907336,
+          "skirt_floor_mm": 245.65883482770462,
+          "skirt_pants_nearest_mm": 4.615311264704161,
+          "staff_body_nearest_mm": 3.689609104156955,
+          "grip_hand_nearest_mm": 4.696308755823742
+        },
+        {
+          "time": 0.17888888518015544,
+          "sole_floor_mm": -23.232296603927207,
+          "staff_floor_mm": 176.41290463420617,
+          "skirt_floor_mm": 231.1341419044909,
+          "skirt_pants_nearest_mm": 3.6431958676300047,
+          "staff_body_nearest_mm": 3.494895689602335,
+          "grip_hand_nearest_mm": 4.697636259121378
+        },
+        {
+          "time": 0.20444444020589192,
+          "sole_floor_mm": -26.339760403610725,
+          "staff_floor_mm": 134.30350465630468,
+          "skirt_floor_mm": 218.19674485584704,
+          "skirt_pants_nearest_mm": 3.8840062862902385,
+          "staff_body_nearest_mm": 2.834758847814812,
+          "grip_hand_nearest_mm": 4.6647544462867465
+        },
+        {
+          "time": 0.2299999952316284,
+          "sole_floor_mm": -31.052834363617105,
+          "staff_floor_mm": 135.92213594004,
+          "skirt_floor_mm": 206.3164024021978,
+          "skirt_pants_nearest_mm": 7.255346733314979,
+          "staff_body_nearest_mm": 7.073786275136856,
+          "grip_hand_nearest_mm": 4.626361568022495
+        },
+        {
+          "time": 0.25555555025736487,
+          "sole_floor_mm": -35.15624498582691,
+          "staff_floor_mm": 209.1722006481277,
+          "skirt_floor_mm": 196.79587681224794,
+          "skirt_pants_nearest_mm": 3.9377271202779753,
+          "staff_body_nearest_mm": 42.205712542954195,
+          "grip_hand_nearest_mm": 4.602898083895754
+        },
+        {
+          "time": 0.2811111052831014,
+          "sole_floor_mm": -37.48191198449523,
+          "staff_floor_mm": 363.93538553316915,
+          "skirt_floor_mm": 190.22779035018422,
+          "skirt_pants_nearest_mm": 2.140428790240286,
+          "staff_body_nearest_mm": 75.643640694016,
+          "grip_hand_nearest_mm": 4.615364955390038
+        },
+        {
+          "time": 0.3066666603088379,
+          "sole_floor_mm": -37.27502684807989,
+          "staff_floor_mm": 578.7321664633012,
+          "skirt_floor_mm": 171.94018990265909,
+          "skirt_pants_nearest_mm": 5.022488398630528,
+          "staff_body_nearest_mm": 76.72834810408811,
+          "grip_hand_nearest_mm": 4.664332091770709
+        },
+        {
+          "time": 0.33222221533457436,
+          "sole_floor_mm": -42.88065193346746,
+          "staff_floor_mm": 758.232868202135,
+          "skirt_floor_mm": 145.16950110358974,
+          "skirt_pants_nearest_mm": 2.7271795888705865,
+          "staff_body_nearest_mm": 79.90766295762431,
+          "grip_hand_nearest_mm": 4.712553317698101
+        },
+        {
+          "time": 0.3577777703603109,
+          "sole_floor_mm": -49.300942549762695,
+          "staff_floor_mm": 788.5647564416088,
+          "skirt_floor_mm": 118.31794385066617,
+          "skirt_pants_nearest_mm": 3.1055237787614476,
+          "staff_body_nearest_mm": 80.13411407380963,
+          "grip_hand_nearest_mm": 4.725760455244802
+        },
+        {
+          "time": 0.38333332538604736,
+          "sole_floor_mm": -54.20005929188485,
+          "staff_floor_mm": 634.1276021258826,
+          "skirt_floor_mm": 96.35937789394646,
+          "skirt_pants_nearest_mm": 4.217136530256669,
+          "staff_body_nearest_mm": 79.86228451119372,
+          "grip_hand_nearest_mm": 4.7291746048408045
+        },
+        {
+          "time": 0.40888888041178384,
+          "sole_floor_mm": -56.06199767807748,
+          "staff_floor_mm": 320.6994133030053,
+          "skirt_floor_mm": 36.577801100554815,
+          "skirt_pants_nearest_mm": 1.9885202759627585,
+          "staff_body_nearest_mm": 77.84467454664092,
+          "grip_hand_nearest_mm": 4.662233316088994
+        },
+        {
+          "time": 0.4344444354375203,
+          "sole_floor_mm": -54.48021534381882,
+          "staff_floor_mm": 57.42691298490443,
+          "skirt_floor_mm": -20.21244213570757,
+          "skirt_pants_nearest_mm": 4.6452346691976585,
+          "staff_body_nearest_mm": 69.41563526271001,
+          "grip_hand_nearest_mm": 4.6372920187652555
+        },
+        {
+          "time": 0.4599999904632568,
+          "sole_floor_mm": -52.92494973711104,
+          "staff_floor_mm": 12.293208638469915,
+          "skirt_floor_mm": -63.166828542059626,
+          "skirt_pants_nearest_mm": 3.5291550756727603,
+          "staff_body_nearest_mm": 62.221040387702345,
+          "grip_hand_nearest_mm": 4.625547708478516
+        },
+        {
+          "time": 0.4855555454889933,
+          "sole_floor_mm": -51.44535759550454,
+          "staff_floor_mm": 142.7944823639321,
+          "skirt_floor_mm": -88.2736617439019,
+          "skirt_pants_nearest_mm": 3.524808630956765,
+          "staff_body_nearest_mm": 52.29239391411167,
+          "grip_hand_nearest_mm": 4.626737986030524
+        },
+        {
+          "time": 0.5111111005147297,
+          "sole_floor_mm": -49.84547985473317,
+          "staff_floor_mm": 304.59998291043576,
+          "skirt_floor_mm": -93.93420460458492,
+          "skirt_pants_nearest_mm": 4.516830088460357,
+          "staff_body_nearest_mm": 54.320073411828616,
+          "grip_hand_nearest_mm": 4.6820740343625324
+        },
+        {
+          "time": 0.5366666555404663,
+          "sole_floor_mm": -48.327652576555955,
+          "staff_floor_mm": 355.84073380347303,
+          "skirt_floor_mm": -89.00931884503281,
+          "skirt_pants_nearest_mm": 3.1498671340794333,
+          "staff_body_nearest_mm": 52.52430959403324,
+          "grip_hand_nearest_mm": 4.702741724406453
+        },
+        {
+          "time": 0.5622222105662028,
+          "sole_floor_mm": -47.008258048647455,
+          "staff_floor_mm": 274.41996391441336,
+          "skirt_floor_mm": -80.94216300432728,
+          "skirt_pants_nearest_mm": 2.9960821861355775,
+          "staff_body_nearest_mm": 51.752960769086,
+          "grip_hand_nearest_mm": 4.6967525498193785
+        },
+        {
+          "time": 0.5877777655919393,
+          "sole_floor_mm": -45.8911060999366,
+          "staff_floor_mm": 238.38844820480176,
+          "skirt_floor_mm": -72.24613574506225,
+          "skirt_pants_nearest_mm": 4.556635403657114,
+          "staff_body_nearest_mm": 51.452874155150404,
+          "grip_hand_nearest_mm": 4.688014401335157
+        },
+        {
+          "time": 0.6133333206176758,
+          "sole_floor_mm": -44.98147424786252,
+          "staff_floor_mm": 224.48761563277463,
+          "skirt_floor_mm": -61.595374714286905,
+          "skirt_pants_nearest_mm": 2.5708059304783712,
+          "staff_body_nearest_mm": 51.31375794384052,
+          "grip_hand_nearest_mm": 4.6834569209682195
+        },
+        {
+          "time": 0.6388888756434122,
+          "sole_floor_mm": -44.21492709928445,
+          "staff_floor_mm": 224.79074935151888,
+          "skirt_floor_mm": -48.64147882449188,
+          "skirt_pants_nearest_mm": 2.8048156527789576,
+          "staff_body_nearest_mm": 51.25900833481583,
+          "grip_hand_nearest_mm": 4.680715483739502
+        },
+        {
+          "time": 0.6644444306691487,
+          "sole_floor_mm": -43.51805290235649,
+          "staff_floor_mm": 238.41561632494913,
+          "skirt_floor_mm": -35.51636659236333,
+          "skirt_pants_nearest_mm": 4.09366291852284,
+          "staff_body_nearest_mm": 51.35096990906252,
+          "grip_hand_nearest_mm": 4.676589791854812
+        },
+        {
+          "time": 0.6899999856948852,
+          "sole_floor_mm": -42.843280299684565,
+          "staff_floor_mm": 271.91720578889743,
+          "skirt_floor_mm": -25.01977981195229,
+          "skirt_pants_nearest_mm": 3.0838002132356794,
+          "staff_body_nearest_mm": 51.81371286743908,
+          "grip_hand_nearest_mm": 4.6683320673896205
+        },
+        {
+          "time": 0.7155555407206218,
+          "sole_floor_mm": -42.1811394313762,
+          "staff_floor_mm": 332.9052468726459,
+          "skirt_floor_mm": -17.417375805049257,
+          "skirt_pants_nearest_mm": 3.9983192673714334,
+          "staff_body_nearest_mm": 52.89796294383722,
+          "grip_hand_nearest_mm": 4.655049166165061
+        },
+        {
+          "time": 0.7411110957463583,
+          "sole_floor_mm": -41.57094910042634,
+          "staff_floor_mm": 444.54290498048255,
+          "skirt_floor_mm": -12.077148051677398,
+          "skirt_pants_nearest_mm": 4.765453419673655,
+          "staff_body_nearest_mm": 55.204113078253805,
+          "grip_hand_nearest_mm": 4.634254122878092
+        },
+        {
+          "time": 0.7666666507720947,
+          "sole_floor_mm": -41.056621076380054,
+          "staff_floor_mm": 375.11922907247674,
+          "skirt_floor_mm": -7.643714759742962,
+          "skirt_pants_nearest_mm": 4.65358718398214,
+          "staff_body_nearest_mm": 59.04966968454352,
+          "grip_hand_nearest_mm": 4.6042834540692885
+        },
+        {
+          "time": 0.7922222057978312,
+          "sole_floor_mm": -40.7161888149413,
+          "staff_floor_mm": 220.57855882713807,
+          "skirt_floor_mm": -3.9962296686585734,
+          "skirt_pants_nearest_mm": 4.591548006426814,
+          "staff_body_nearest_mm": 65.13620968743405,
+          "grip_hand_nearest_mm": 4.563380687543316
+        },
+        {
+          "time": 0.8177777608235677,
+          "sole_floor_mm": -40.53015743341959,
+          "staff_floor_mm": 43.12677849285906,
+          "skirt_floor_mm": -0.7964903033910765,
+          "skirt_pants_nearest_mm": 4.536835834439882,
+          "staff_body_nearest_mm": 72.78959298451191,
+          "grip_hand_nearest_mm": 4.536066942803768
+        },
+        {
+          "time": 0.8433333158493042,
+          "sole_floor_mm": -40.47638122673592,
+          "staff_floor_mm": -92.23898316950962,
+          "skirt_floor_mm": 2.422488527592956,
+          "skirt_pants_nearest_mm": 3.609420039002602,
+          "staff_body_nearest_mm": 76.36711763388952,
+          "grip_hand_nearest_mm": 4.574250287180317
+        },
+        {
+          "time": 0.8688888708750406,
+          "sole_floor_mm": -40.42878217499899,
+          "staff_floor_mm": -106.16867970174967,
+          "skirt_floor_mm": 6.533630274246184,
+          "skirt_pants_nearest_mm": 2.953349599349526,
+          "staff_body_nearest_mm": 2.184622786552377,
+          "grip_hand_nearest_mm": 4.687896782543488
+        },
+        {
+          "time": 0.8944444259007771,
+          "sole_floor_mm": -40.22106389849012,
+          "staff_floor_mm": 1.225647239289862,
+          "skirt_floor_mm": 12.678544857076062,
+          "skirt_pants_nearest_mm": 3.47709664979932,
+          "staff_body_nearest_mm": 12.358851727269931,
+          "grip_hand_nearest_mm": 4.782284834617647
+        },
+        {
+          "time": 0.9199999809265136,
+          "sole_floor_mm": -39.65906338435238,
+          "staff_floor_mm": 173.71831884729914,
+          "skirt_floor_mm": 21.81018713687368,
+          "skirt_pants_nearest_mm": 2.943178641179576,
+          "staff_body_nearest_mm": 78.06695179803738,
+          "grip_hand_nearest_mm": 4.77837340580675
+        },
+        {
+          "time": 0.9455555359522502,
+          "sole_floor_mm": -38.522606030269586,
+          "staff_floor_mm": 329.36499692264755,
+          "skirt_floor_mm": 35.21954065883558,
+          "skirt_pants_nearest_mm": 3.080060154283563,
+          "staff_body_nearest_mm": 76.04613524870268,
+          "grip_hand_nearest_mm": 4.6986012573003375
+        },
+        {
+          "time": 0.9711110909779866,
+          "sole_floor_mm": -36.67727801212516,
+          "staff_floor_mm": 427.626516547538,
+          "skirt_floor_mm": 53.91278897689949,
+          "skirt_pants_nearest_mm": 2.408548851801899,
+          "staff_body_nearest_mm": 77.63445678452184,
+          "grip_hand_nearest_mm": 4.602584683948818
+        },
+        {
+          "time": 0.9966666460037231,
+          "sole_floor_mm": -34.09902650323054,
+          "staff_floor_mm": 468.6330457188163,
+          "skirt_floor_mm": 78.5864521252726,
+          "skirt_pants_nearest_mm": 3.1689975602679437,
+          "staff_body_nearest_mm": 78.11978749394444,
+          "grip_hand_nearest_mm": 4.522752827308995
+        },
+        {
+          "time": 1.0222222010294595,
+          "sole_floor_mm": -30.751652394994235,
+          "staff_floor_mm": 471.48538538690565,
+          "skirt_floor_mm": 108.68485069684057,
+          "skirt_pants_nearest_mm": 3.6697271831486242,
+          "staff_body_nearest_mm": 50.003505779503136,
+          "grip_hand_nearest_mm": 4.472390846467496
+        },
+        {
+          "time": 1.0477777560551962,
+          "sole_floor_mm": -27.10137447330681,
+          "staff_floor_mm": 468.80511261268344,
+          "skirt_floor_mm": 143.24694662462952,
+          "skirt_pants_nearest_mm": 4.555188395833247,
+          "staff_body_nearest_mm": 26.29434495940907,
+          "grip_hand_nearest_mm": 4.442745952183582
+        },
+        {
+          "time": 1.0733333110809327,
+          "sole_floor_mm": -23.678414886619226,
+          "staff_floor_mm": 479.1238701446416,
+          "skirt_floor_mm": 181.21493283347138,
+          "skirt_pants_nearest_mm": 2.2600975036742073,
+          "staff_body_nearest_mm": 14.218375653687632,
+          "grip_hand_nearest_mm": 4.425641366691896
+        },
+        {
+          "time": 1.0988888661066691,
+          "sole_floor_mm": -20.645132139119365,
+          "staff_floor_mm": 514.9845704148781,
+          "skirt_floor_mm": 220.55436271426115,
+          "skirt_pants_nearest_mm": 2.400471084300354,
+          "staff_body_nearest_mm": 7.481480919772679,
+          "grip_hand_nearest_mm": 4.422033441893001
+        },
+        {
+          "time": 1.1244444211324056,
+          "sole_floor_mm": -18.45269727110348,
+          "staff_floor_mm": 564.6101000873139,
+          "skirt_floor_mm": 258.94504645150647,
+          "skirt_pants_nearest_mm": 4.288338712314356,
+          "staff_body_nearest_mm": 13.212814536789423,
+          "grip_hand_nearest_mm": 4.430796119018015
+        },
+        {
+          "time": 1.149999976158142,
+          "sole_floor_mm": -16.865662341364924,
+          "staff_floor_mm": 615.6010724694238,
+          "skirt_floor_mm": 280.29849371937144,
+          "skirt_pants_nearest_mm": 3.8057856991177546,
+          "staff_body_nearest_mm": 19.520375037155244,
+          "grip_hand_nearest_mm": 4.447040950840985
+        },
+        {
+          "time": 1.1755555311838786,
+          "sole_floor_mm": -16.238914477879064,
+          "staff_floor_mm": 649.6107142781722,
+          "skirt_floor_mm": 288.6588689967642,
+          "skirt_pants_nearest_mm": 2.9168966543316923,
+          "staff_body_nearest_mm": 36.24683423140026,
+          "grip_hand_nearest_mm": 4.46932579494718
+        },
+        {
+          "time": 1.201111086209615,
+          "sole_floor_mm": -16.914619791012278,
+          "staff_floor_mm": 664.721297972303,
+          "skirt_floor_mm": 294.8910917948252,
+          "skirt_pants_nearest_mm": 3.346361843974998,
+          "staff_body_nearest_mm": 54.155224670524554,
+          "grip_hand_nearest_mm": 4.50053270630583
+        },
+        {
+          "time": 1.2266666412353515,
+          "sole_floor_mm": -16.86223161708668,
+          "staff_floor_mm": 664.8068858729433,
+          "skirt_floor_mm": 299.72684521819184,
+          "skirt_pants_nearest_mm": 4.514572432964191,
+          "staff_body_nearest_mm": 49.769022605395676,
+          "grip_hand_nearest_mm": 4.5289224609808505
+        },
+        {
+          "time": 1.252222196261088,
+          "sole_floor_mm": -17.216400269221314,
+          "staff_floor_mm": 659.0259264759013,
+          "skirt_floor_mm": 303.5729760387833,
+          "skirt_pants_nearest_mm": 3.152516905616744,
+          "staff_body_nearest_mm": 30.216698370489045,
+          "grip_hand_nearest_mm": 4.553053297994244
+        },
+        {
+          "time": 1.2777777512868245,
+          "sole_floor_mm": -18.31160856190845,
+          "staff_floor_mm": 650.8437846852568,
+          "skirt_floor_mm": 306.3145316084164,
+          "skirt_pants_nearest_mm": 2.3375483106785535,
+          "staff_body_nearest_mm": 21.811342405046307,
+          "grip_hand_nearest_mm": 4.570961824857781
+        },
+        {
+          "time": 1.303333306312561,
+          "sole_floor_mm": -19.49647706473589,
+          "staff_floor_mm": 643.1237292326247,
+          "skirt_floor_mm": 308.3619163824422,
+          "skirt_pants_nearest_mm": 2.0286882755211653,
+          "staff_body_nearest_mm": 10.269894425732105,
+          "grip_hand_nearest_mm": 4.582984746755461
+        },
+        {
+          "time": 1.3288888613382974,
+          "sole_floor_mm": -20.657952727674836,
+          "staff_floor_mm": 636.6386313803943,
+          "skirt_floor_mm": 309.8804951222255,
+          "skirt_pants_nearest_mm": 1.9513554602845715,
+          "staff_body_nearest_mm": 4.786078301781206,
+          "grip_hand_nearest_mm": 4.589749404670812
+        },
+        {
+          "time": 1.354444416364034,
+          "sole_floor_mm": -21.640794814168274,
+          "staff_floor_mm": 631.6477999833816,
+          "skirt_floor_mm": 311.04067547430714,
+          "skirt_pants_nearest_mm": 1.923137581054394,
+          "staff_body_nearest_mm": 3.699117856601629,
+          "grip_hand_nearest_mm": 4.592961997620885
+        },
+        {
+          "time": 1.3799999713897704,
+          "sole_floor_mm": -22.382019576792626,
+          "staff_floor_mm": 627.9652751923211,
+          "skirt_floor_mm": 311.85751726807894,
+          "skirt_pants_nearest_mm": 1.9372811394244758,
+          "staff_body_nearest_mm": 1.838134840335019,
+          "grip_hand_nearest_mm": 4.594066777825051
+        },
+        {
+          "time": 1.4055555264155069,
+          "sole_floor_mm": -22.868632185763662,
+          "staff_floor_mm": 625.2905550825392,
+          "skirt_floor_mm": 312.3239805382672,
+          "skirt_pants_nearest_mm": 2.0529670031154197,
+          "staff_body_nearest_mm": 1.800362274628973,
+          "grip_hand_nearest_mm": 4.594258348190862
+        },
+        {
+          "time": 1.4311110814412435,
+          "sole_floor_mm": -23.15814904215694,
+          "staff_floor_mm": 623.2887678641376,
+          "skirt_floor_mm": 312.49979273201546,
+          "skirt_pants_nearest_mm": 2.2751004018688437,
+          "staff_body_nearest_mm": 2.127054851428377,
+          "grip_hand_nearest_mm": 4.594232282122655
+        },
+        {
+          "time": 1.45666663646698,
+          "sole_floor_mm": -23.331951003081553,
+          "staff_floor_mm": 621.7420163692037,
+          "skirt_floor_mm": 312.4852273610419,
+          "skirt_pants_nearest_mm": 2.5525933953789486,
+          "staff_body_nearest_mm": 2.509248938395224,
+          "grip_hand_nearest_mm": 4.594191444219804
+        },
+        {
+          "time": 1.4822221914927165,
+          "sole_floor_mm": -23.421841523813416,
+          "staff_floor_mm": 620.6436830723486,
+          "skirt_floor_mm": 312.3590483848195,
+          "skirt_pants_nearest_mm": 2.797349775843902,
+          "staff_body_nearest_mm": 2.851475154740163,
+          "grip_hand_nearest_mm": 4.594160443618748
+        },
+        {
+          "time": 1.507777746518453,
+          "sole_floor_mm": -23.464361969538345,
+          "staff_floor_mm": 619.9441366156444,
+          "skirt_floor_mm": 312.16056666967654,
+          "skirt_pants_nearest_mm": 2.8389733071118015,
+          "staff_body_nearest_mm": 3.0655515666714077,
+          "grip_hand_nearest_mm": 4.594066953939464
+        },
+        {
+          "time": 1.5333333015441895,
+          "sole_floor_mm": -23.527091730011247,
+          "staff_floor_mm": 619.5996460834078,
+          "skirt_floor_mm": 311.96962076423415,
+          "skirt_pants_nearest_mm": 2.6042659850871295,
+          "staff_body_nearest_mm": 3.2146451908733917,
+          "grip_hand_nearest_mm": 4.593578211816913
+        }
+      ],
+      "min_sole_floor_mm": -56.06199767807748,
+      "min_staff_floor_mm": -106.16867970174967,
+      "min_skirt_floor_mm": -93.93420460458492,
+      "min_staff_body_nearest_mm": 1.800362274628973,
+      "max_grip_nearest_mm": 4.782284834617647
+    },
+    "block": {
+      "duration": 0.800000011920929,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -20.1570389049911,
+          "staff_floor_mm": 375.98692651029637,
+          "skirt_floor_mm": 290.3528822928095,
+          "skirt_pants_nearest_mm": 2.32494202543444,
+          "staff_body_nearest_mm": 30.08863664114029,
+          "grip_hand_nearest_mm": 4.538457748571122
+        },
+        {
+          "time": 0.013333333532015483,
+          "sole_floor_mm": -21.43464393810493,
+          "staff_floor_mm": 365.7479257359914,
+          "skirt_floor_mm": 289.9015953069627,
+          "skirt_pants_nearest_mm": 3.2679657249938794,
+          "staff_body_nearest_mm": 53.473254887898236,
+          "grip_hand_nearest_mm": 4.544560098667024
+        },
+        {
+          "time": 0.026666667064030966,
+          "sole_floor_mm": -22.521251543451044,
+          "staff_floor_mm": 357.01350696416836,
+          "skirt_floor_mm": 286.7724266417028,
+          "skirt_pants_nearest_mm": 4.819995865050496,
+          "staff_body_nearest_mm": 70.330145187772,
+          "grip_hand_nearest_mm": 4.562238559889314
+        },
+        {
+          "time": 0.04000000059604645,
+          "sole_floor_mm": -23.726033340072046,
+          "staff_floor_mm": 351.12310409137183,
+          "skirt_floor_mm": 281.5221805669753,
+          "skirt_pants_nearest_mm": 2.386833263386789,
+          "staff_body_nearest_mm": 72.72962803264735,
+          "grip_hand_nearest_mm": 4.5849924912812625
+        },
+        {
+          "time": 0.05333333412806193,
+          "sole_floor_mm": -24.89456815874773,
+          "staff_floor_mm": 348.64738671167805,
+          "skirt_floor_mm": 274.8090290890047,
+          "skirt_pants_nearest_mm": 4.255825939331605,
+          "staff_body_nearest_mm": 75.1556785177978,
+          "grip_hand_nearest_mm": 4.60796625491173
+        },
+        {
+          "time": 0.06666666766007742,
+          "sole_floor_mm": -25.43219844345449,
+          "staff_floor_mm": 349.127547845639,
+          "skirt_floor_mm": 267.36798850288,
+          "skirt_pants_nearest_mm": 2.7779737678009444,
+          "staff_body_nearest_mm": 77.55438904501712,
+          "grip_hand_nearest_mm": 4.628420201970343
+        },
+        {
+          "time": 0.0800000011920929,
+          "sole_floor_mm": -26.14371435678329,
+          "staff_floor_mm": 353.1280936212499,
+          "skirt_floor_mm": 260.99200060497503,
+          "skirt_pants_nearest_mm": 2.3095250053949754,
+          "staff_body_nearest_mm": 79.48048701352008,
+          "grip_hand_nearest_mm": 4.63699381523621
+        },
+        {
+          "time": 0.09333333472410837,
+          "sole_floor_mm": -26.906185661158556,
+          "staff_floor_mm": 358.4513861783296,
+          "skirt_floor_mm": 255.752852705981,
+          "skirt_pants_nearest_mm": 4.092654625217741,
+          "staff_body_nearest_mm": 80.31615608139353,
+          "grip_hand_nearest_mm": 4.638033912930279
+        },
+        {
+          "time": 0.10666666825612386,
+          "sole_floor_mm": -27.572438860372714,
+          "staff_floor_mm": 363.99162897032613,
+          "skirt_floor_mm": 247.61906716744065,
+          "skirt_pants_nearest_mm": 3.3167550492906845,
+          "staff_body_nearest_mm": 80.33640038897099,
+          "grip_hand_nearest_mm": 4.637117888841761
+        },
+        {
+          "time": 0.12000000178813935,
+          "sole_floor_mm": -28.066217359985803,
+          "staff_floor_mm": 368.3171007213143,
+          "skirt_floor_mm": 238.82887517678176,
+          "skirt_pants_nearest_mm": 4.179575763457361,
+          "staff_body_nearest_mm": 80.35302479083481,
+          "grip_hand_nearest_mm": 4.6363534619143785
+        },
+        {
+          "time": 0.13333333532015484,
+          "sole_floor_mm": -28.391228715777142,
+          "staff_floor_mm": 370.1113384910828,
+          "skirt_floor_mm": 230.10894037860209,
+          "skirt_pants_nearest_mm": 5.548971892669204,
+          "staff_body_nearest_mm": 80.36558785697052,
+          "grip_hand_nearest_mm": 4.6357769280408645
+        },
+        {
+          "time": 0.1466666688521703,
+          "sole_floor_mm": -28.606450411021527,
+          "staff_floor_mm": 368.048586037956,
+          "skirt_floor_mm": 221.84389749976486,
+          "skirt_pants_nearest_mm": 4.396769815456698,
+          "staff_body_nearest_mm": 80.37351687679578,
+          "grip_hand_nearest_mm": 4.635427760297519
+        },
+        {
+          "time": 0.1600000023841858,
+          "sole_floor_mm": -28.712013057047756,
+          "staff_floor_mm": 362.87520315733525,
+          "skirt_floor_mm": 214.24269587534445,
+          "skirt_pants_nearest_mm": 3.8662781510501896,
+          "staff_body_nearest_mm": 80.37851493245789,
+          "grip_hand_nearest_mm": 4.635214423343969
+        },
+        {
+          "time": 0.1733333359162013,
+          "sole_floor_mm": -28.827742875042752,
+          "staff_floor_mm": 356.1193986710608,
+          "skirt_floor_mm": 208.1234834425864,
+          "skirt_pants_nearest_mm": 4.024186821934139,
+          "staff_body_nearest_mm": 80.31309145981592,
+          "grip_hand_nearest_mm": 4.632752512471609
+        },
+        {
+          "time": 0.18666666944821675,
+          "sole_floor_mm": -28.98003141961191,
+          "staff_floor_mm": 348.3052592227952,
+          "skirt_floor_mm": 203.52895236390017,
+          "skirt_pants_nearest_mm": 4.608227671820052,
+          "staff_body_nearest_mm": 80.17655889022181,
+          "grip_hand_nearest_mm": 4.628060222904257
+        },
+        {
+          "time": 0.20000000298023224,
+          "sole_floor_mm": -29.098939555200555,
+          "staff_floor_mm": 339.0049172233454,
+          "skirt_floor_mm": 199.82766715059958,
+          "skirt_pants_nearest_mm": 5.013551961261823,
+          "staff_body_nearest_mm": 80.03852997877067,
+          "grip_hand_nearest_mm": 4.623279188883433
+        },
+        {
+          "time": 0.21333333651224773,
+          "sole_floor_mm": -29.16936414290392,
+          "staff_floor_mm": 328.8018363671448,
+          "skirt_floor_mm": 196.87735636510968,
+          "skirt_pants_nearest_mm": 5.989959860809937,
+          "staff_body_nearest_mm": 79.93059128951974,
+          "grip_hand_nearest_mm": 4.619178773375586
+        },
+        {
+          "time": 0.22666667004426322,
+          "sole_floor_mm": -29.192588939811788,
+          "staff_floor_mm": 318.72796659854316,
+          "skirt_floor_mm": 194.37060675231064,
+          "skirt_pants_nearest_mm": 6.323305448019437,
+          "staff_body_nearest_mm": 79.84525429319812,
+          "grip_hand_nearest_mm": 4.615495486537742
+        },
+        {
+          "time": 0.2400000035762787,
+          "sole_floor_mm": -29.18058880632628,
+          "staff_floor_mm": 309.3663380318635,
+          "skirt_floor_mm": 192.1704099631798,
+          "skirt_pants_nearest_mm": 7.059003971486355,
+          "staff_body_nearest_mm": 79.7797434740434,
+          "grip_hand_nearest_mm": 4.612225279737491
+        },
+        {
+          "time": 0.2533333371082942,
+          "sole_floor_mm": -29.144120882243218,
+          "staff_floor_mm": 301.18893619031695,
+          "skirt_floor_mm": 190.17398914257956,
+          "skirt_pants_nearest_mm": 7.061353928297285,
+          "staff_body_nearest_mm": 79.72946563600904,
+          "grip_hand_nearest_mm": 4.609358068608248
+        },
+        {
+          "time": 0.2666666706403097,
+          "sole_floor_mm": -29.09334758271231,
+          "staff_floor_mm": 294.5608643498737,
+          "skirt_floor_mm": 188.32783553673482,
+          "skirt_pants_nearest_mm": 6.769081261635677,
+          "staff_body_nearest_mm": 79.68856046388503,
+          "grip_hand_nearest_mm": 4.606853574670629
+        },
+        {
+          "time": 0.2800000041723251,
+          "sole_floor_mm": -29.034563193777522,
+          "staff_floor_mm": 290.28068975081266,
+          "skirt_floor_mm": 186.6683891772246,
+          "skirt_pants_nearest_mm": 6.687305741713495,
+          "staff_body_nearest_mm": 79.6529584221861,
+          "grip_hand_nearest_mm": 4.604868992228102
+        },
+        {
+          "time": 0.2933333377043406,
+          "sole_floor_mm": -28.97027193259346,
+          "staff_floor_mm": 287.8032565918295,
+          "skirt_floor_mm": 185.21639977126708,
+          "skirt_pants_nearest_mm": 6.395036170712187,
+          "staff_body_nearest_mm": 79.61790637804167,
+          "grip_hand_nearest_mm": 4.603297523608625
+        },
+        {
+          "time": 0.3066666712363561,
+          "sole_floor_mm": -28.903422743283038,
+          "staff_floor_mm": 287.05573557339903,
+          "skirt_floor_mm": 184.0555534761597,
+          "skirt_pants_nearest_mm": 5.381010633219152,
+          "staff_body_nearest_mm": 79.58134984722537,
+          "grip_hand_nearest_mm": 4.60216061343826
+        },
+        {
+          "time": 0.3200000047683716,
+          "sole_floor_mm": -28.835472767010813,
+          "staff_floor_mm": 287.92770189939586,
+          "skirt_floor_mm": 183.25636762139314,
+          "skirt_pants_nearest_mm": 3.768409050477104,
+          "staff_body_nearest_mm": 79.5419638119434,
+          "grip_hand_nearest_mm": 4.601485243100237
+        },
+        {
+          "time": 0.3333333383003871,
+          "sole_floor_mm": -28.76675800414479,
+          "staff_floor_mm": 290.276055410596,
+          "skirt_floor_mm": 182.86287542490982,
+          "skirt_pants_nearest_mm": 2.012928624521057,
+          "staff_body_nearest_mm": 79.4991649561125,
+          "grip_hand_nearest_mm": 4.601302586795243
+        },
+        {
+          "time": 0.3466666718324026,
+          "sole_floor_mm": -28.69917677147389,
+          "staff_floor_mm": 294.236379987734,
+          "skirt_floor_mm": 183.00330944588447,
+          "skirt_pants_nearest_mm": 2.8505781321766417,
+          "staff_body_nearest_mm": 79.45172536502153,
+          "grip_hand_nearest_mm": 4.601738310638551
+        },
+        {
+          "time": 0.36000000536441806,
+          "sole_floor_mm": -28.63460717803094,
+          "staff_floor_mm": 299.1405977523719,
+          "skirt_floor_mm": 183.5371763179018,
+          "skirt_pants_nearest_mm": 3.4440548242177496,
+          "staff_body_nearest_mm": 79.40078226248171,
+          "grip_hand_nearest_mm": 4.602640609074711
+        },
+        {
+          "time": 0.3733333388964335,
+          "sole_floor_mm": -28.574904561055803,
+          "staff_floor_mm": 304.7899747843954,
+          "skirt_floor_mm": 184.41681955190668,
+          "skirt_pants_nearest_mm": 3.9083074962274025,
+          "staff_body_nearest_mm": 79.34694206355339,
+          "grip_hand_nearest_mm": 4.603979825250122
+        },
+        {
+          "time": 0.386666672428449,
+          "sole_floor_mm": -28.521992497971162,
+          "staff_floor_mm": 310.97886395342755,
+          "skirt_floor_mm": 185.6016569671694,
+          "skirt_pants_nearest_mm": 4.135239471146612,
+          "staff_body_nearest_mm": 79.29101481044054,
+          "grip_hand_nearest_mm": 4.605710602342908
+        },
+        {
+          "time": 0.4000000059604645,
+          "sole_floor_mm": -28.477935135737546,
+          "staff_floor_mm": 317.4923572210648,
+          "skirt_floor_mm": 187.06595381260468,
+          "skirt_pants_nearest_mm": 4.071050578130804,
+          "staff_body_nearest_mm": 79.23396937306947,
+          "grip_hand_nearest_mm": 4.607771984706462
+        },
+        {
+          "time": 0.41333333949247997,
+          "sole_floor_mm": -28.450416150127666,
+          "staff_floor_mm": 323.9848301212197,
+          "skirt_floor_mm": 188.86315512322744,
+          "skirt_pants_nearest_mm": 2.9929035434966873,
+          "staff_body_nearest_mm": 79.17873730941506,
+          "grip_hand_nearest_mm": 4.610081060941307
+        },
+        {
+          "time": 0.42666667302449546,
+          "sole_floor_mm": -28.43733912950021,
+          "staff_floor_mm": 330.1130764906435,
+          "skirt_floor_mm": 190.89264162367863,
+          "skirt_pants_nearest_mm": 1.902929054876416,
+          "staff_body_nearest_mm": 79.12757916739835,
+          "grip_hand_nearest_mm": 4.612441068124902
+        },
+        {
+          "time": 0.44000000655651095,
+          "sole_floor_mm": -28.440475813909334,
+          "staff_floor_mm": 335.6343162784967,
+          "skirt_floor_mm": 193.14623549763905,
+          "skirt_pants_nearest_mm": 1.7043492252811265,
+          "staff_body_nearest_mm": 79.08246676614993,
+          "grip_hand_nearest_mm": 4.614701967454019
+        },
+        {
+          "time": 0.45333334008852644,
+          "sole_floor_mm": -28.461652587830763,
+          "staff_floor_mm": 340.3141401073419,
+          "skirt_floor_mm": 195.61046447883723,
+          "skirt_pants_nearest_mm": 4.374271990472252,
+          "staff_body_nearest_mm": 79.04509691421333,
+          "grip_hand_nearest_mm": 4.61669854355851
+        },
+        {
+          "time": 0.4666666736205419,
+          "sole_floor_mm": -28.502636489930094,
+          "staff_floor_mm": 343.93187763967603,
+          "skirt_floor_mm": 198.26340764519747,
+          "skirt_pants_nearest_mm": 5.735013431031065,
+          "staff_body_nearest_mm": 79.01686681393876,
+          "grip_hand_nearest_mm": 4.6182552839675965
+        },
+        {
+          "time": 0.4800000071525574,
+          "sole_floor_mm": -28.57960993396782,
+          "staff_floor_mm": 345.88874816183045,
+          "skirt_floor_mm": 201.12568106852268,
+          "skirt_pants_nearest_mm": 6.289099404392873,
+          "staff_body_nearest_mm": 79.001226009728,
+          "grip_hand_nearest_mm": 4.618901524906149
+        },
+        {
+          "time": 0.49333334068457285,
+          "sole_floor_mm": -28.68547882851402,
+          "staff_floor_mm": 346.4371352052189,
+          "skirt_floor_mm": 204.1606591213289,
+          "skirt_pants_nearest_mm": 6.331537283027827,
+          "staff_body_nearest_mm": 78.9946414375867,
+          "grip_hand_nearest_mm": 4.618617553849673
+        },
+        {
+          "time": 0.5066666742165884,
+          "sole_floor_mm": -28.82080288341683,
+          "staff_floor_mm": 345.57764061477747,
+          "skirt_floor_mm": 207.3873739386441,
+          "skirt_pants_nearest_mm": 5.676187562620858,
+          "staff_body_nearest_mm": 78.99701644699087,
+          "grip_hand_nearest_mm": 4.6172414211681705
+        },
+        {
+          "time": 0.5200000077486039,
+          "sole_floor_mm": -28.98408334315091,
+          "staff_floor_mm": 343.3670490684885,
+          "skirt_floor_mm": 210.83436091217612,
+          "skirt_pants_nearest_mm": 4.994471444701731,
+          "staff_body_nearest_mm": 79.00949821617682,
+          "grip_hand_nearest_mm": 4.614597060475986
+        },
+        {
+          "time": 0.5333333412806194,
+          "sole_floor_mm": -29.17148715661288,
+          "staff_floor_mm": 339.92451713920843,
+          "skirt_floor_mm": 214.5408912062209,
+          "skirt_pants_nearest_mm": 4.302764561346788,
+          "staff_body_nearest_mm": 79.03487260821763,
+          "grip_hand_nearest_mm": 4.610480725923259
+        },
+        {
+          "time": 0.5466666748126348,
+          "sole_floor_mm": -29.39174457267825,
+          "staff_floor_mm": 335.18185155514135,
+          "skirt_floor_mm": 218.6605828078107,
+          "skirt_pants_nearest_mm": 3.625706347016841,
+          "staff_body_nearest_mm": 79.08167855711412,
+          "grip_hand_nearest_mm": 4.604271591955473
+        },
+        {
+          "time": 0.5600000083446502,
+          "sole_floor_mm": -29.614520928225758,
+          "staff_floor_mm": 329.7793137089029,
+          "skirt_floor_mm": 223.13196711321575,
+          "skirt_pants_nearest_mm": 3.068631166373473,
+          "staff_body_nearest_mm": 79.15535696931961,
+          "grip_hand_nearest_mm": 4.5962609660736256
+        },
+        {
+          "time": 0.5733333418766657,
+          "sole_floor_mm": -29.824380017628073,
+          "staff_floor_mm": 324.03005205546174,
+          "skirt_floor_mm": 227.9595553672688,
+          "skirt_pants_nearest_mm": 2.8102653782439417,
+          "staff_body_nearest_mm": 79.26363556167976,
+          "grip_hand_nearest_mm": 4.586426800453318
+        },
+        {
+          "time": 0.5866666754086812,
+          "sole_floor_mm": -30.004139883392988,
+          "staff_floor_mm": 318.2878859811987,
+          "skirt_floor_mm": 233.1342538475335,
+          "skirt_pants_nearest_mm": 3.043078036774509,
+          "staff_body_nearest_mm": 79.41329903320688,
+          "grip_hand_nearest_mm": 4.5748685698534555
+        },
+        {
+          "time": 0.6000000089406967,
+          "sole_floor_mm": -30.135316040152397,
+          "staff_floor_mm": 312.94031046795357,
+          "skirt_floor_mm": 238.6318618618576,
+          "skirt_pants_nearest_mm": 3.775019830940928,
+          "staff_body_nearest_mm": 79.60904401941984,
+          "grip_hand_nearest_mm": 4.561848068719504
+        },
+        {
+          "time": 0.6133333424727122,
+          "sole_floor_mm": -30.207674882935436,
+          "staff_floor_mm": 308.37958170425964,
+          "skirt_floor_mm": 244.44739067506842,
+          "skirt_pants_nearest_mm": 4.880479313701518,
+          "staff_body_nearest_mm": 79.85391952702875,
+          "grip_hand_nearest_mm": 4.547895708127481
+        },
+        {
+          "time": 0.6266666760047277,
+          "sole_floor_mm": -30.197446496261755,
+          "staff_floor_mm": 304.4791427458197,
+          "skirt_floor_mm": 250.42127669951574,
+          "skirt_pants_nearest_mm": 5.513478702411079,
+          "staff_body_nearest_mm": 78.80076119609986,
+          "grip_hand_nearest_mm": 4.5338440340322075
+        },
+        {
+          "time": 0.6400000095367432,
+          "sole_floor_mm": -30.09344240259574,
+          "staff_floor_mm": 302.03644313066866,
+          "skirt_floor_mm": 256.4810995920137,
+          "skirt_pants_nearest_mm": 5.515218883183813,
+          "staff_body_nearest_mm": 77.40805339950387,
+          "grip_hand_nearest_mm": 4.520337644989665
+        },
+        {
+          "time": 0.6533333430687587,
+          "sole_floor_mm": -29.88739702003717,
+          "staff_floor_mm": 301.4296043257049,
+          "skirt_floor_mm": 262.37767293618367,
+          "skirt_pants_nearest_mm": 6.64894407438598,
+          "staff_body_nearest_mm": 75.88216365610299,
+          "grip_hand_nearest_mm": 4.508024508920176
+        },
+        {
+          "time": 0.6666666766007742,
+          "sole_floor_mm": -29.574839707784324,
+          "staff_floor_mm": 302.8391859562397,
+          "skirt_floor_mm": 265.59730756482224,
+          "skirt_pants_nearest_mm": 5.860123095376639,
+          "staff_body_nearest_mm": 74.32398556717008,
+          "grip_hand_nearest_mm": 4.497503027558772
+        },
+        {
+          "time": 0.6800000101327897,
+          "sole_floor_mm": -29.172042218325714,
+          "staff_floor_mm": 306.28856638792723,
+          "skirt_floor_mm": 268.7466220558877,
+          "skirt_pants_nearest_mm": 3.091382744203302,
+          "staff_body_nearest_mm": 72.75229022648134,
+          "grip_hand_nearest_mm": 4.489825150969531
+        },
+        {
+          "time": 0.6933333436648051,
+          "sole_floor_mm": -28.67561981203913,
+          "staff_floor_mm": 311.65972934549467,
+          "skirt_floor_mm": 271.83690363472766,
+          "skirt_pants_nearest_mm": 2.698939493727447,
+          "staff_body_nearest_mm": 71.191852788881,
+          "grip_hand_nearest_mm": 4.484792856851258
+        },
+        {
+          "time": 0.7066666771968206,
+          "sole_floor_mm": -28.084500511739616,
+          "staff_floor_mm": 318.79425871203017,
+          "skirt_floor_mm": 274.8681162156782,
+          "skirt_pants_nearest_mm": 2.6806538478721245,
+          "staff_body_nearest_mm": 53.78376767100335,
+          "grip_hand_nearest_mm": 4.48231450041516
+        },
+        {
+          "time": 0.7200000107288361,
+          "sole_floor_mm": -27.412900885451464,
+          "staff_floor_mm": 327.48621391284524,
+          "skirt_floor_mm": 277.8186671936061,
+          "skirt_pants_nearest_mm": 4.555296265731142,
+          "staff_body_nearest_mm": 41.73666278692485,
+          "grip_hand_nearest_mm": 4.482353101029132
+        },
+        {
+          "time": 0.7333333442608516,
+          "sole_floor_mm": -26.693461985240297,
+          "staff_floor_mm": 337.3474659295166,
+          "skirt_floor_mm": 280.6461044844531,
+          "skirt_pants_nearest_mm": 5.338678129292799,
+          "staff_body_nearest_mm": 32.00802897572474,
+          "grip_hand_nearest_mm": 4.484822185295493
+        },
+        {
+          "time": 0.746666677792867,
+          "sole_floor_mm": -26.01002084871979,
+          "staff_floor_mm": 347.52299128511,
+          "skirt_floor_mm": 283.19903753688493,
+          "skirt_pants_nearest_mm": 4.196201723644008,
+          "staff_body_nearest_mm": 24.273186732547984,
+          "grip_hand_nearest_mm": 4.4896515049469645
+        },
+        {
+          "time": 0.7600000113248825,
+          "sole_floor_mm": -25.34724273514788,
+          "staff_floor_mm": 357.6770429016283,
+          "skirt_floor_mm": 285.5517176981083,
+          "skirt_pants_nearest_mm": 4.87885030229406,
+          "staff_body_nearest_mm": 14.547787405101564,
+          "grip_hand_nearest_mm": 4.495820094646011
+        },
+        {
+          "time": 0.773333344856898,
+          "sole_floor_mm": -24.827735787109507,
+          "staff_floor_mm": 367.43194022764277,
+          "skirt_floor_mm": 287.6750975673947,
+          "skirt_pants_nearest_mm": 4.128844205427249,
+          "staff_body_nearest_mm": 13.5957629253658,
+          "grip_hand_nearest_mm": 4.502761980371852
+        },
+        {
+          "time": 0.7866666783889135,
+          "sole_floor_mm": -24.473645330601478,
+          "staff_floor_mm": 376.0810480194349,
+          "skirt_floor_mm": 289.3439931723568,
+          "skirt_pants_nearest_mm": 2.5854394773870437,
+          "staff_body_nearest_mm": 6.336080878323931,
+          "grip_hand_nearest_mm": 4.512005014094429
+        },
+        {
+          "time": 0.800000011920929,
+          "sole_floor_mm": -24.208861691596372,
+          "staff_floor_mm": 383.17400232454264,
+          "skirt_floor_mm": 290.12358325632476,
+          "skirt_pants_nearest_mm": 1.8177968526230974,
+          "staff_body_nearest_mm": 5.400204285199054,
+          "grip_hand_nearest_mm": 4.527196704202672
+        }
+      ],
+      "min_sole_floor_mm": -30.207674882935436,
+      "min_staff_floor_mm": 287.05573557339903,
+      "min_skirt_floor_mm": 182.86287542490982,
+      "min_staff_body_nearest_mm": 5.400204285199054,
+      "max_grip_nearest_mm": 4.638033912930279
+    },
+    "hit": {
+      "duration": 0.7166666388511658,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -16.47223774621584,
+          "staff_floor_mm": 324.47019225336635,
+          "skirt_floor_mm": 269.84237473185436,
+          "skirt_pants_nearest_mm": 3.0316786012476604,
+          "staff_body_nearest_mm": 6.002022920358273,
+          "grip_hand_nearest_mm": 4.517486243611619
+        },
+        {
+          "time": 0.011944443980852763,
+          "sole_floor_mm": -17.748823701827597,
+          "staff_floor_mm": 330.4119089409989,
+          "skirt_floor_mm": 281.54594941582,
+          "skirt_pants_nearest_mm": 4.317561035236758,
+          "staff_body_nearest_mm": 11.770736454882158,
+          "grip_hand_nearest_mm": 4.491626256349538
+        },
+        {
+          "time": 0.023888887961705525,
+          "sole_floor_mm": -19.40664758320271,
+          "staff_floor_mm": 331.6015829565182,
+          "skirt_floor_mm": 291.0612261295139,
+          "skirt_pants_nearest_mm": 3.6574042361248145,
+          "staff_body_nearest_mm": 13.847896598572541,
+          "grip_hand_nearest_mm": 4.4819158407052
+        },
+        {
+          "time": 0.03583333194255829,
+          "sole_floor_mm": -21.45533074211752,
+          "staff_floor_mm": 328.3554749435288,
+          "skirt_floor_mm": 298.87969518692273,
+          "skirt_pants_nearest_mm": 2.4907054061130305,
+          "staff_body_nearest_mm": 23.308202492733635,
+          "grip_hand_nearest_mm": 4.481457660844282
+        },
+        {
+          "time": 0.04777777592341105,
+          "sole_floor_mm": -24.35152518742031,
+          "staff_floor_mm": 321.8357927792051,
+          "skirt_floor_mm": 305.7458315053307,
+          "skirt_pants_nearest_mm": 4.660418050246466,
+          "staff_body_nearest_mm": 20.979761780051415,
+          "grip_hand_nearest_mm": 4.483316576096726
+        },
+        {
+          "time": 0.05972221990426381,
+          "sole_floor_mm": -25.807027766444556,
+          "staff_floor_mm": 314.23140709898763,
+          "skirt_floor_mm": 313.2819533397808,
+          "skirt_pants_nearest_mm": 3.700422762028624,
+          "staff_body_nearest_mm": 19.199808185286045,
+          "grip_hand_nearest_mm": 4.482549376469951
+        },
+        {
+          "time": 0.07166666388511658,
+          "sole_floor_mm": -26.598228793257782,
+          "staff_floor_mm": 306.1056579914176,
+          "skirt_floor_mm": 321.0650956087307,
+          "skirt_pants_nearest_mm": 5.309617462576827,
+          "staff_body_nearest_mm": 21.076259660181883,
+          "grip_hand_nearest_mm": 4.480085844056046
+        },
+        {
+          "time": 0.08361110786596934,
+          "sole_floor_mm": -26.97391177370659,
+          "staff_floor_mm": 297.94931442949434,
+          "skirt_floor_mm": 328.9103741021414,
+          "skirt_pants_nearest_mm": 1.8924010525840909,
+          "staff_body_nearest_mm": 24.128967487630387,
+          "grip_hand_nearest_mm": 4.476181895016478
+        },
+        {
+          "time": 0.0955555518468221,
+          "sole_floor_mm": -27.16525211674748,
+          "staff_floor_mm": 290.63991483362315,
+          "skirt_floor_mm": 336.37810079580396,
+          "skirt_pants_nearest_mm": 2.733815113394719,
+          "staff_body_nearest_mm": 31.25114882283879,
+          "grip_hand_nearest_mm": 4.470645690532749
+        },
+        {
+          "time": 0.10749999582767486,
+          "sole_floor_mm": -26.855159751498423,
+          "staff_floor_mm": 282.96193117798344,
+          "skirt_floor_mm": 342.73503295807626,
+          "skirt_pants_nearest_mm": 4.9895927235372355,
+          "staff_body_nearest_mm": 35.61500377260378,
+          "grip_hand_nearest_mm": 4.470280470562288
+        },
+        {
+          "time": 0.11944443980852762,
+          "sole_floor_mm": -26.127961422749497,
+          "staff_floor_mm": 275.5982747494489,
+          "skirt_floor_mm": 348.0398214208388,
+          "skirt_pants_nearest_mm": 4.3309062897200405,
+          "staff_body_nearest_mm": 43.10471288961388,
+          "grip_hand_nearest_mm": 4.474691385962497
+        },
+        {
+          "time": 0.13138888378938038,
+          "sole_floor_mm": -25.219055945048773,
+          "staff_floor_mm": 269.59208480317665,
+          "skirt_floor_mm": 352.03917275403575,
+          "skirt_pants_nearest_mm": 5.918816657894646,
+          "staff_body_nearest_mm": 45.450457489494546,
+          "grip_hand_nearest_mm": 4.483646152711885
+        },
+        {
+          "time": 0.14333332777023317,
+          "sole_floor_mm": -24.325055167509046,
+          "staff_floor_mm": 266.1944701300573,
+          "skirt_floor_mm": 355.4762078458928,
+          "skirt_pants_nearest_mm": 8.159442809029008,
+          "staff_body_nearest_mm": 37.18792559912651,
+          "grip_hand_nearest_mm": 4.492921512770872
+        },
+        {
+          "time": 0.15527777175108592,
+          "sole_floor_mm": -23.375476494217104,
+          "staff_floor_mm": 265.2022549024333,
+          "skirt_floor_mm": 358.6662147595074,
+          "skirt_pants_nearest_mm": 10.434914705085426,
+          "staff_body_nearest_mm": 36.584112452508464,
+          "grip_hand_nearest_mm": 4.502219636421988
+        },
+        {
+          "time": 0.16722221573193868,
+          "sole_floor_mm": -22.438395577865762,
+          "staff_floor_mm": 266.5179114291083,
+          "skirt_floor_mm": 361.64713090725826,
+          "skirt_pants_nearest_mm": 12.577103447734478,
+          "staff_body_nearest_mm": 41.358715169335206,
+          "grip_hand_nearest_mm": 4.51107321471332
+        },
+        {
+          "time": 0.17916665971279144,
+          "sole_floor_mm": -21.761794015146002,
+          "staff_floor_mm": 271.2475797862175,
+          "skirt_floor_mm": 364.3004119476867,
+          "skirt_pants_nearest_mm": 13.75950394672228,
+          "staff_body_nearest_mm": 42.42898903298365,
+          "grip_hand_nearest_mm": 4.517646900580627
+        },
+        {
+          "time": 0.1911111036936442,
+          "sole_floor_mm": -21.162452637027712,
+          "staff_floor_mm": 278.63418789979687,
+          "skirt_floor_mm": 366.77747666837286,
+          "skirt_pants_nearest_mm": 13.293710649617278,
+          "staff_body_nearest_mm": 44.13358455942154,
+          "grip_hand_nearest_mm": 4.523017822338385
+        },
+        {
+          "time": 0.20305554767449696,
+          "sole_floor_mm": -20.642143467606115,
+          "staff_floor_mm": 288.5352149202148,
+          "skirt_floor_mm": 369.0708907054662,
+          "skirt_pants_nearest_mm": 12.975017521141147,
+          "staff_body_nearest_mm": 38.729881157079234,
+          "grip_hand_nearest_mm": 4.5273472138225195
+        },
+        {
+          "time": 0.21499999165534972,
+          "sole_floor_mm": -20.267401540147485,
+          "staff_floor_mm": 301.0700596057191,
+          "skirt_floor_mm": 371.08024750930747,
+          "skirt_pants_nearest_mm": 12.752517890997813,
+          "staff_body_nearest_mm": 37.22145942156344,
+          "grip_hand_nearest_mm": 4.53038657336743
+        },
+        {
+          "time": 0.22694443563620248,
+          "sole_floor_mm": -20.024985667579404,
+          "staff_floor_mm": 315.98213048488685,
+          "skirt_floor_mm": 372.6992497064492,
+          "skirt_pants_nearest_mm": 12.586037959988795,
+          "staff_body_nearest_mm": 38.87609677280989,
+          "grip_hand_nearest_mm": 4.5326095729625475
+        },
+        {
+          "time": 0.23888887961705524,
+          "sole_floor_mm": -19.82104658329017,
+          "staff_floor_mm": 332.7279940920591,
+          "skirt_floor_mm": 374.0661599435265,
+          "skirt_pants_nearest_mm": 12.456540707364232,
+          "staff_body_nearest_mm": 36.71468129599878,
+          "grip_hand_nearest_mm": 4.534719851182494
+        },
+        {
+          "time": 0.250833323597908,
+          "sole_floor_mm": -19.66194299092267,
+          "staff_floor_mm": 351.1527611053452,
+          "skirt_floor_mm": 375.1887226008954,
+          "skirt_pants_nearest_mm": 12.374652155520188,
+          "staff_body_nearest_mm": 38.34521782478064,
+          "grip_hand_nearest_mm": 4.536819131448694
+        },
+        {
+          "time": 0.26277776757876076,
+          "sole_floor_mm": -19.564321956196764,
+          "staff_floor_mm": 370.85550008835224,
+          "skirt_floor_mm": 375.9652648350537,
+          "skirt_pants_nearest_mm": 12.385121336631142,
+          "staff_body_nearest_mm": 39.8661092532333,
+          "grip_hand_nearest_mm": 4.539018104221693
+        },
+        {
+          "time": 0.2747222115596135,
+          "sole_floor_mm": -19.469138168830597,
+          "staff_floor_mm": 391.35764076352484,
+          "skirt_floor_mm": 376.5715717072638,
+          "skirt_pants_nearest_mm": 12.506948891242576,
+          "staff_body_nearest_mm": 35.56050494955549,
+          "grip_hand_nearest_mm": 4.5416129087821
+        },
+        {
+          "time": 0.28666665554046633,
+          "sole_floor_mm": -19.37509760152826,
+          "staff_floor_mm": 412.4240583750223,
+          "skirt_floor_mm": 377.06972822656815,
+          "skirt_pants_nearest_mm": 12.753094403267566,
+          "staff_body_nearest_mm": 36.15728599955827,
+          "grip_hand_nearest_mm": 4.544572349983113
+        },
+        {
+          "time": 0.2986110995213191,
+          "sole_floor_mm": -19.283825028723605,
+          "staff_floor_mm": 433.5781331214559,
+          "skirt_floor_mm": 377.4608078731418,
+          "skirt_pants_nearest_mm": 13.13088101888221,
+          "staff_body_nearest_mm": 40.84451411400646,
+          "grip_hand_nearest_mm": 4.547829851225271
+        },
+        {
+          "time": 0.31055554350217185,
+          "sole_floor_mm": -19.191263390428677,
+          "staff_floor_mm": 453.9532465364381,
+          "skirt_floor_mm": 377.7108365503863,
+          "skirt_pants_nearest_mm": 12.872756307609716,
+          "staff_body_nearest_mm": 44.146723336771984,
+          "grip_hand_nearest_mm": 4.551326136091513
+        },
+        {
+          "time": 0.3224999874830246,
+          "sole_floor_mm": -19.1014197198933,
+          "staff_floor_mm": 473.63710390960176,
+          "skirt_floor_mm": 377.86245400630725,
+          "skirt_pants_nearest_mm": 12.6115526012747,
+          "staff_body_nearest_mm": 44.890591587751764,
+          "grip_hand_nearest_mm": 4.555007437189422
+        },
+        {
+          "time": 0.33444443146387737,
+          "sole_floor_mm": -19.019585676354733,
+          "staff_floor_mm": 492.35497952322146,
+          "skirt_floor_mm": 377.88118693181787,
+          "skirt_pants_nearest_mm": 12.464952434641273,
+          "staff_body_nearest_mm": 47.80882403066853,
+          "grip_hand_nearest_mm": 4.5587974263532836
+        },
+        {
+          "time": 0.3463888754447301,
+          "sole_floor_mm": -18.96310464123578,
+          "staff_floor_mm": 508.7950742051428,
+          "skirt_floor_mm": 377.5715641859262,
+          "skirt_pants_nearest_mm": 12.461765898586783,
+          "staff_body_nearest_mm": 47.559217840138366,
+          "grip_hand_nearest_mm": 4.562619152674017
+        },
+        {
+          "time": 0.3583333194255829,
+          "sole_floor_mm": -18.944704002527995,
+          "staff_floor_mm": 523.1265728484757,
+          "skirt_floor_mm": 376.9128889203577,
+          "skirt_pants_nearest_mm": 12.24717297656013,
+          "staff_body_nearest_mm": 45.03818625188847,
+          "grip_hand_nearest_mm": 4.566480150908198
+        },
+        {
+          "time": 0.37027776340643564,
+          "sole_floor_mm": -18.963176831895336,
+          "staff_floor_mm": 535.4355718473876,
+          "skirt_floor_mm": 375.90703861985514,
+          "skirt_pants_nearest_mm": 11.422646238975144,
+          "staff_body_nearest_mm": 43.49885658946577,
+          "grip_hand_nearest_mm": 4.570342915478192
+        },
+        {
+          "time": 0.3822222073872884,
+          "sole_floor_mm": -19.025808319934583,
+          "staff_floor_mm": 545.1654107266705,
+          "skirt_floor_mm": 374.4584741175026,
+          "skirt_pants_nearest_mm": 10.52250611059415,
+          "staff_body_nearest_mm": 42.59844427941431,
+          "grip_hand_nearest_mm": 4.57419628300448
+        },
+        {
+          "time": 0.39416665136814116,
+          "sole_floor_mm": -19.183413381094564,
+          "staff_floor_mm": 551.2374579971728,
+          "skirt_floor_mm": 372.35384946575897,
+          "skirt_pants_nearest_mm": 9.541651310972117,
+          "staff_body_nearest_mm": 42.02564255878542,
+          "grip_hand_nearest_mm": 4.578101642453651
+        },
+        {
+          "time": 0.4061110953489939,
+          "sole_floor_mm": -19.392713750677256,
+          "staff_floor_mm": 554.7961611960021,
+          "skirt_floor_mm": 369.81317120286286,
+          "skirt_pants_nearest_mm": 8.575433416653969,
+          "staff_body_nearest_mm": 41.5892575617812,
+          "grip_hand_nearest_mm": 4.582021163589798
+        },
+        {
+          "time": 0.4180555393298467,
+          "sole_floor_mm": -19.633219480547584,
+          "staff_floor_mm": 555.8496074574786,
+          "skirt_floor_mm": 366.85765580437493,
+          "skirt_pants_nearest_mm": 7.7233667092965606,
+          "staff_body_nearest_mm": 41.45872133005277,
+          "grip_hand_nearest_mm": 4.585982211905756
+        },
+        {
+          "time": 0.42999998331069944,
+          "sole_floor_mm": -19.97314070343832,
+          "staff_floor_mm": 553.3077857295312,
+          "skirt_floor_mm": 363.2714488065881,
+          "skirt_pants_nearest_mm": 7.123857445304257,
+          "staff_body_nearest_mm": 42.29679253426294,
+          "grip_hand_nearest_mm": 4.590081578291169
+        },
+        {
+          "time": 0.4419444272915522,
+          "sole_floor_mm": -20.37309570223654,
+          "staff_floor_mm": 548.036913559032,
+          "skirt_floor_mm": 359.22123462605117,
+          "skirt_pants_nearest_mm": 6.955569514280497,
+          "staff_body_nearest_mm": 44.941527548827544,
+          "grip_hand_nearest_mm": 4.594307545239823
+        },
+        {
+          "time": 0.45388887127240496,
+          "sole_floor_mm": -20.770293334335324,
+          "staff_floor_mm": 540.711291324977,
+          "skirt_floor_mm": 354.8400977360805,
+          "skirt_pants_nearest_mm": 7.329311486461525,
+          "staff_body_nearest_mm": 41.377729319552834,
+          "grip_hand_nearest_mm": 4.598700407431225
+        },
+        {
+          "time": 0.4658333152532577,
+          "sole_floor_mm": -21.16360804457405,
+          "staff_floor_mm": 531.3016715572178,
+          "skirt_floor_mm": 350.10206364588305,
+          "skirt_pants_nearest_mm": 8.229946193114063,
+          "staff_body_nearest_mm": 40.22187310107255,
+          "grip_hand_nearest_mm": 4.603327572443494
+        },
+        {
+          "time": 0.4777777592341105,
+          "sole_floor_mm": -21.645639074984583,
+          "staff_floor_mm": 519.3262124292394,
+          "skirt_floor_mm": 344.8696577847505,
+          "skirt_pants_nearest_mm": 8.065116547472524,
+          "staff_body_nearest_mm": 40.82253382876027,
+          "grip_hand_nearest_mm": 4.6081285010076565
+        },
+        {
+          "time": 0.4897222032149633,
+          "sole_floor_mm": -22.067355513828684,
+          "staff_floor_mm": 506.28193195109714,
+          "skirt_floor_mm": 339.43986136671566,
+          "skirt_pants_nearest_mm": 6.354117876861017,
+          "staff_body_nearest_mm": 35.28881565428105,
+          "grip_hand_nearest_mm": 4.613126583453463
+        },
+        {
+          "time": 0.501666647195816,
+          "sole_floor_mm": -22.40438063653862,
+          "staff_floor_mm": 492.4504584344856,
+          "skirt_floor_mm": 333.84347259908355,
+          "skirt_pants_nearest_mm": 4.657889084547824,
+          "staff_body_nearest_mm": 37.788192684051516,
+          "grip_hand_nearest_mm": 4.618331242160757
+        },
+        {
+          "time": 0.5136110911766688,
+          "sole_floor_mm": -22.75092385582992,
+          "staff_floor_mm": 477.56817782939476,
+          "skirt_floor_mm": 327.9980500320308,
+          "skirt_pants_nearest_mm": 3.1244512294580824,
+          "staff_body_nearest_mm": 36.120783923840925,
+          "grip_hand_nearest_mm": 4.623493952394648
+        },
+        {
+          "time": 0.5255555351575215,
+          "sole_floor_mm": -23.0453723957135,
+          "staff_floor_mm": 462.4191091303262,
+          "skirt_floor_mm": 322.0723067660574,
+          "skirt_pants_nearest_mm": 2.3138206710850406,
+          "staff_body_nearest_mm": 36.41585460653388,
+          "grip_hand_nearest_mm": 4.628443725112421
+        },
+        {
+          "time": 0.5374999791383743,
+          "sole_floor_mm": -23.218687629816674,
+          "staff_floor_mm": 447.58560871824454,
+          "skirt_floor_mm": 316.1803000097013,
+          "skirt_pants_nearest_mm": 2.9755247599869814,
+          "staff_body_nearest_mm": 38.94271616461525,
+          "grip_hand_nearest_mm": 4.633128326702778
+        },
+        {
+          "time": 0.549444423119227,
+          "sole_floor_mm": -23.28974428203942,
+          "staff_floor_mm": 433.2051675354419,
+          "skirt_floor_mm": 310.3483275677837,
+          "skirt_pants_nearest_mm": 4.528884478979205,
+          "staff_body_nearest_mm": 37.98516304776112,
+          "grip_hand_nearest_mm": 4.6373027304150805
+        },
+        {
+          "time": 0.5613888671000798,
+          "sole_floor_mm": -23.37430257201298,
+          "staff_floor_mm": 419.2787181426623,
+          "skirt_floor_mm": 304.648541897772,
+          "skirt_pants_nearest_mm": 4.153300706628393,
+          "staff_body_nearest_mm": 44.09044866875379,
+          "grip_hand_nearest_mm": 4.640128793564222
+        },
+        {
+          "time": 0.5733333110809327,
+          "sole_floor_mm": -23.335457229724987,
+          "staff_floor_mm": 406.41246402419074,
+          "skirt_floor_mm": 299.1943147868894,
+          "skirt_pants_nearest_mm": 2.2117961294406014,
+          "staff_body_nearest_mm": 42.05936878632257,
+          "grip_hand_nearest_mm": 4.641851888485444
+        },
+        {
+          "time": 0.5852777550617854,
+          "sole_floor_mm": -23.187349473519024,
+          "staff_floor_mm": 394.6360203575321,
+          "skirt_floor_mm": 294.00197312783064,
+          "skirt_pants_nearest_mm": 1.784785378316853,
+          "staff_body_nearest_mm": 48.83506533687526,
+          "grip_hand_nearest_mm": 4.642306417094387
+        },
+        {
+          "time": 0.5972221990426382,
+          "sole_floor_mm": -23.02134353266834,
+          "staff_floor_mm": 383.7026404468187,
+          "skirt_floor_mm": 289.1621050605674,
+          "skirt_pants_nearest_mm": 3.4024298980263037,
+          "staff_body_nearest_mm": 45.34262878872837,
+          "grip_hand_nearest_mm": 4.640806614414991
+        },
+        {
+          "time": 0.6091666430234909,
+          "sole_floor_mm": -22.815915388031495,
+          "staff_floor_mm": 373.94976966465487,
+          "skirt_floor_mm": 284.7285879433891,
+          "skirt_pants_nearest_mm": 4.9798566351230455,
+          "staff_body_nearest_mm": 48.44385329732584,
+          "grip_hand_nearest_mm": 4.637447371577276
+        },
+        {
+          "time": 0.6211110870043437,
+          "sole_floor_mm": -22.492141747468267,
+          "staff_floor_mm": 365.3704775539347,
+          "skirt_floor_mm": 280.63534922885594,
+          "skirt_pants_nearest_mm": 3.269858841630311,
+          "staff_body_nearest_mm": 47.845900077158625,
+          "grip_hand_nearest_mm": 4.6326860173376945
+        },
+        {
+          "time": 0.6330555309851964,
+          "sole_floor_mm": -22.037572108272432,
+          "staff_floor_mm": 357.90187142742633,
+          "skirt_floor_mm": 276.87812748907436,
+          "skirt_pants_nearest_mm": 1.806456907435115,
+          "staff_body_nearest_mm": 42.39610823911154,
+          "grip_hand_nearest_mm": 4.62659651002538
+        },
+        {
+          "time": 0.6449999749660492,
+          "sole_floor_mm": -21.641022782982006,
+          "staff_floor_mm": 351.4461118876755,
+          "skirt_floor_mm": 273.5968247614392,
+          "skirt_pants_nearest_mm": 1.4766931090939368,
+          "staff_body_nearest_mm": 37.16741980691599,
+          "grip_hand_nearest_mm": 4.618984978574631
+        },
+        {
+          "time": 0.6569444189469019,
+          "sole_floor_mm": -21.206273470619443,
+          "staff_floor_mm": 345.87364474234283,
+          "skirt_floor_mm": 270.6682946684803,
+          "skirt_pants_nearest_mm": 2.562356953408198,
+          "staff_body_nearest_mm": 39.01493736900834,
+          "grip_hand_nearest_mm": 4.610973835958068
+        },
+        {
+          "time": 0.6688888629277547,
+          "sole_floor_mm": -20.76755501343853,
+          "staff_floor_mm": 341.08696365331446,
+          "skirt_floor_mm": 268.0781198502471,
+          "skirt_pants_nearest_mm": 3.956290760784652,
+          "staff_body_nearest_mm": 39.51612516282325,
+          "grip_hand_nearest_mm": 4.602858199847315
+        },
+        {
+          "time": 0.6808333069086074,
+          "sole_floor_mm": -20.422876709795705,
+          "staff_floor_mm": 337.1149334942115,
+          "skirt_floor_mm": 265.9051503253069,
+          "skirt_pants_nearest_mm": 4.434759558011285,
+          "staff_body_nearest_mm": 36.162874169620174,
+          "grip_hand_nearest_mm": 4.594975496699301
+        },
+        {
+          "time": 0.6927777508894603,
+          "sole_floor_mm": -20.127779877650777,
+          "staff_floor_mm": 334.0526040905184,
+          "skirt_floor_mm": 264.1228385561377,
+          "skirt_pants_nearest_mm": 3.4974416564240633,
+          "staff_body_nearest_mm": 28.371046098873954,
+          "grip_hand_nearest_mm": 4.587959693309751
+        },
+        {
+          "time": 0.704722194870313,
+          "sole_floor_mm": -20.088676201993184,
+          "staff_floor_mm": 332.25774613573776,
+          "skirt_floor_mm": 262.82934261312477,
+          "skirt_pants_nearest_mm": 2.852325846072261,
+          "staff_body_nearest_mm": 22.101434464113684,
+          "grip_hand_nearest_mm": 4.579475713541235
+        },
+        {
+          "time": 0.7166666388511658,
+          "sole_floor_mm": -20.44910233415246,
+          "staff_floor_mm": 331.98359277648836,
+          "skirt_floor_mm": 262.09903942584043,
+          "skirt_pants_nearest_mm": 2.5229760839998105,
+          "staff_body_nearest_mm": 19.58274147704578,
+          "grip_hand_nearest_mm": 4.5687478835619615
+        }
+      ],
+      "min_sole_floor_mm": -27.16525211674748,
+      "min_staff_floor_mm": 265.2022549024333,
+      "min_skirt_floor_mm": 262.09903942584043,
+      "min_staff_body_nearest_mm": 6.002022920358273,
+      "max_grip_nearest_mm": 4.642306417094387
+    },
+    "idle": {
+      "duration": 4.516666889190674,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -17.697210227826247,
+          "staff_floor_mm": 365.62469873868895,
+          "skirt_floor_mm": 393.6284888723218,
+          "skirt_pants_nearest_mm": 11.47885667657418,
+          "staff_body_nearest_mm": 75.0812429716546,
+          "grip_hand_nearest_mm": 4.620942653489895
+        },
+        {
+          "time": 0.07527778148651124,
+          "sole_floor_mm": -17.77162226833316,
+          "staff_floor_mm": 366.5440235193169,
+          "skirt_floor_mm": 393.44437047162825,
+          "skirt_pants_nearest_mm": 11.45410304230165,
+          "staff_body_nearest_mm": 75.20208830469826,
+          "grip_hand_nearest_mm": 4.621074053232841
+        },
+        {
+          "time": 0.15055556297302247,
+          "sole_floor_mm": -17.797338997473183,
+          "staff_floor_mm": 367.51206479496415,
+          "skirt_floor_mm": 393.26874532696945,
+          "skirt_pants_nearest_mm": 11.443888162794881,
+          "staff_body_nearest_mm": 75.33642072585035,
+          "grip_hand_nearest_mm": 4.621285514166951
+        },
+        {
+          "time": 0.2258333444595337,
+          "sole_floor_mm": -17.773360732428305,
+          "staff_floor_mm": 368.4894250570819,
+          "skirt_floor_mm": 393.0518270988664,
+          "skirt_pants_nearest_mm": 11.420423714812687,
+          "staff_body_nearest_mm": 75.41596896971195,
+          "grip_hand_nearest_mm": 4.621652322329014
+        },
+        {
+          "time": 0.30111112594604494,
+          "sole_floor_mm": -17.791266204009194,
+          "staff_floor_mm": 369.39934680338473,
+          "skirt_floor_mm": 392.83009348209464,
+          "skirt_pants_nearest_mm": 11.349604060606119,
+          "staff_body_nearest_mm": 75.40607257168368,
+          "grip_hand_nearest_mm": 4.621939486720727
+        },
+        {
+          "time": 0.37638890743255615,
+          "sole_floor_mm": -17.845098534891115,
+          "staff_floor_mm": 370.2208684891359,
+          "skirt_floor_mm": 392.7524463354452,
+          "skirt_pants_nearest_mm": 11.337720185260508,
+          "staff_body_nearest_mm": 75.35195618885649,
+          "grip_hand_nearest_mm": 4.6220956317676105
+        },
+        {
+          "time": 0.4516666889190674,
+          "sole_floor_mm": -17.898877581638583,
+          "staff_floor_mm": 370.69086737793407,
+          "skirt_floor_mm": 392.8247808697059,
+          "skirt_pants_nearest_mm": 11.413629609750885,
+          "staff_body_nearest_mm": 75.29740108985169,
+          "grip_hand_nearest_mm": 4.62213673000631
+        },
+        {
+          "time": 0.5269444704055787,
+          "sole_floor_mm": -17.845748412355537,
+          "staff_floor_mm": 370.82903946961756,
+          "skirt_floor_mm": 393.0123013976886,
+          "skirt_pants_nearest_mm": 11.517722398362224,
+          "staff_body_nearest_mm": 75.25179699711268,
+          "grip_hand_nearest_mm": 4.622138677846803
+        },
+        {
+          "time": 0.6022222518920899,
+          "sole_floor_mm": -17.76694637394789,
+          "staff_floor_mm": 370.942539967531,
+          "skirt_floor_mm": 393.21051265082343,
+          "skirt_pants_nearest_mm": 11.657990789405233,
+          "staff_body_nearest_mm": 75.2065590412475,
+          "grip_hand_nearest_mm": 4.622249364679251
+        },
+        {
+          "time": 0.6775000333786011,
+          "sole_floor_mm": -17.779564255710078,
+          "staff_floor_mm": 371.2737918070676,
+          "skirt_floor_mm": 393.11983991902605,
+          "skirt_pants_nearest_mm": 11.676323525478333,
+          "staff_body_nearest_mm": 75.17194758140394,
+          "grip_hand_nearest_mm": 4.62263940158771
+        },
+        {
+          "time": 0.7527778148651123,
+          "sole_floor_mm": -17.766546081451843,
+          "staff_floor_mm": 371.3094792631899,
+          "skirt_floor_mm": 392.85462398339655,
+          "skirt_pants_nearest_mm": 11.492385044437572,
+          "staff_body_nearest_mm": 75.14566294001291,
+          "grip_hand_nearest_mm": 4.6229004693252955
+        },
+        {
+          "time": 0.8280555963516236,
+          "sole_floor_mm": -17.787801359028542,
+          "staff_floor_mm": 370.70140743629986,
+          "skirt_floor_mm": 392.8270660873614,
+          "skirt_pants_nearest_mm": 11.458377838335975,
+          "staff_body_nearest_mm": 75.09734672177987,
+          "grip_hand_nearest_mm": 4.622673459925454
+        },
+        {
+          "time": 0.9033333778381348,
+          "sole_floor_mm": -17.766329500784227,
+          "staff_floor_mm": 369.8757480918359,
+          "skirt_floor_mm": 392.96618226906264,
+          "skirt_pants_nearest_mm": 11.593772482018139,
+          "staff_body_nearest_mm": 75.06070354787394,
+          "grip_hand_nearest_mm": 4.622337179486865
+        },
+        {
+          "time": 0.978611159324646,
+          "sole_floor_mm": -17.66726809213573,
+          "staff_floor_mm": 369.2707014516199,
+          "skirt_floor_mm": 392.99429919315844,
+          "skirt_pants_nearest_mm": 11.616952132081733,
+          "staff_body_nearest_mm": 75.05326399293148,
+          "grip_hand_nearest_mm": 4.622268367777762
+        },
+        {
+          "time": 1.0538889408111574,
+          "sole_floor_mm": -17.65937552049309,
+          "staff_floor_mm": 368.63784382537796,
+          "skirt_floor_mm": 392.89594321801303,
+          "skirt_pants_nearest_mm": 11.536949814821332,
+          "staff_body_nearest_mm": 75.03379498834563,
+          "grip_hand_nearest_mm": 4.622237547474399
+        },
+        {
+          "time": 1.1291667222976685,
+          "sole_floor_mm": -17.715355451243752,
+          "staff_floor_mm": 367.5648771470807,
+          "skirt_floor_mm": 392.7240667975591,
+          "skirt_pants_nearest_mm": 11.45944963947654,
+          "staff_body_nearest_mm": 75.00340448073756,
+          "grip_hand_nearest_mm": 4.622012167131413
+        },
+        {
+          "time": 1.2044445037841798,
+          "sole_floor_mm": -17.68029721804769,
+          "staff_floor_mm": 366.188135335371,
+          "skirt_floor_mm": 392.66147257582617,
+          "skirt_pants_nearest_mm": 11.433978213614182,
+          "staff_body_nearest_mm": 74.96936177142302,
+          "grip_hand_nearest_mm": 4.621589179149042
+        },
+        {
+          "time": 1.279722285270691,
+          "sole_floor_mm": -17.614455381541298,
+          "staff_floor_mm": 365.0494743748285,
+          "skirt_floor_mm": 392.6981971106378,
+          "skirt_pants_nearest_mm": 11.428583403932365,
+          "staff_body_nearest_mm": 74.93424296142022,
+          "grip_hand_nearest_mm": 4.621290886332223
+        },
+        {
+          "time": 1.3550000667572022,
+          "sole_floor_mm": -17.659452739271483,
+          "staff_floor_mm": 364.29247245667347,
+          "skirt_floor_mm": 392.74340557033895,
+          "skirt_pants_nearest_mm": 11.430593058431892,
+          "staff_body_nearest_mm": 74.89327986192579,
+          "grip_hand_nearest_mm": 4.621263223668922
+        },
+        {
+          "time": 1.4302778482437135,
+          "sole_floor_mm": -17.68811442324502,
+          "staff_floor_mm": 363.57030994529066,
+          "skirt_floor_mm": 392.7547513771309,
+          "skirt_pants_nearest_mm": 11.431816913355634,
+          "staff_body_nearest_mm": 74.84132476057835,
+          "grip_hand_nearest_mm": 4.621290221634814
+        },
+        {
+          "time": 1.5055556297302246,
+          "sole_floor_mm": -17.697696545678244,
+          "staff_floor_mm": 362.8946913707608,
+          "skirt_floor_mm": 392.7086847229161,
+          "skirt_pants_nearest_mm": 11.465959757816444,
+          "staff_body_nearest_mm": 74.79459247312528,
+          "grip_hand_nearest_mm": 4.621247004285863
+        },
+        {
+          "time": 1.580833411216736,
+          "sole_floor_mm": -17.682354194789923,
+          "staff_floor_mm": 362.6114518279183,
+          "skirt_floor_mm": 392.6452070184845,
+          "skirt_pants_nearest_mm": 11.434419766273127,
+          "staff_body_nearest_mm": 74.76892245556466,
+          "grip_hand_nearest_mm": 4.621270032837096
+        },
+        {
+          "time": 1.6561111927032472,
+          "sole_floor_mm": -17.64922860721532,
+          "staff_floor_mm": 362.5867450248463,
+          "skirt_floor_mm": 392.610042863463,
+          "skirt_pants_nearest_mm": 11.310101625933536,
+          "staff_body_nearest_mm": 74.76247944033487,
+          "grip_hand_nearest_mm": 4.621321914099081
+        },
+        {
+          "time": 1.7313889741897583,
+          "sole_floor_mm": -17.741344513413242,
+          "staff_floor_mm": 362.4988616676118,
+          "skirt_floor_mm": 392.57088123895284,
+          "skirt_pants_nearest_mm": 11.278183586233208,
+          "staff_body_nearest_mm": 74.76366593252916,
+          "grip_hand_nearest_mm": 4.621271821629725
+        },
+        {
+          "time": 1.8066667556762697,
+          "sole_floor_mm": -17.750067384477592,
+          "staff_floor_mm": 362.44349181270377,
+          "skirt_floor_mm": 392.540545373579,
+          "skirt_pants_nearest_mm": 11.275368224595296,
+          "staff_body_nearest_mm": 74.76439082885292,
+          "grip_hand_nearest_mm": 4.621210999747411
+        },
+        {
+          "time": 1.881944537162781,
+          "sole_floor_mm": -17.664726404916966,
+          "staff_floor_mm": 362.5115338442585,
+          "skirt_floor_mm": 392.39292782107646,
+          "skirt_pants_nearest_mm": 11.141858755625789,
+          "staff_body_nearest_mm": 74.77118374493949,
+          "grip_hand_nearest_mm": 4.621256931620521
+        },
+        {
+          "time": 1.957222318649292,
+          "sole_floor_mm": -17.706171869338846,
+          "staff_floor_mm": 362.8729306190258,
+          "skirt_floor_mm": 392.29026107608456,
+          "skirt_pants_nearest_mm": 11.027242086528968,
+          "staff_body_nearest_mm": 74.76443063673139,
+          "grip_hand_nearest_mm": 4.621316325155805
+        },
+        {
+          "time": 2.0325001001358034,
+          "sole_floor_mm": -17.75515602800439,
+          "staff_floor_mm": 363.6564150679615,
+          "skirt_floor_mm": 392.29955062051164,
+          "skirt_pants_nearest_mm": 11.054597494511793,
+          "staff_body_nearest_mm": 74.74879211286505,
+          "grip_hand_nearest_mm": 4.621474243132126
+        },
+        {
+          "time": 2.1077778816223147,
+          "sole_floor_mm": -17.76298449435175,
+          "staff_floor_mm": 364.81777308086674,
+          "skirt_floor_mm": 392.36778666154635,
+          "skirt_pants_nearest_mm": 11.104196150179508,
+          "staff_body_nearest_mm": 74.73812152593425,
+          "grip_hand_nearest_mm": 4.621767511122811
+        },
+        {
+          "time": 2.183055663108826,
+          "sole_floor_mm": -17.79868060809747,
+          "staff_floor_mm": 365.9828536788109,
+          "skirt_floor_mm": 392.3911163139882,
+          "skirt_pants_nearest_mm": 11.058749490955044,
+          "staff_body_nearest_mm": 74.73375729409813,
+          "grip_hand_nearest_mm": 4.622071300374842
+        },
+        {
+          "time": 2.258333444595337,
+          "sole_floor_mm": -17.808665809721845,
+          "staff_floor_mm": 366.93947022647774,
+          "skirt_floor_mm": 392.3239689500349,
+          "skirt_pants_nearest_mm": 10.878562510971518,
+          "staff_body_nearest_mm": 74.73105737177922,
+          "grip_hand_nearest_mm": 4.622263249709401
+        },
+        {
+          "time": 2.3336112260818482,
+          "sole_floor_mm": -17.777485995816846,
+          "staff_floor_mm": 367.7423743386473,
+          "skirt_floor_mm": 392.2197243229052,
+          "skirt_pants_nearest_mm": 10.770787450262379,
+          "staff_body_nearest_mm": 74.73233643768108,
+          "grip_hand_nearest_mm": 4.622376526421513
+        },
+        {
+          "time": 2.4088890075683596,
+          "sole_floor_mm": -17.73997138987895,
+          "staff_floor_mm": 368.5161557523986,
+          "skirt_floor_mm": 392.08805394799214,
+          "skirt_pants_nearest_mm": 10.741763536973663,
+          "staff_body_nearest_mm": 74.74212607519358,
+          "grip_hand_nearest_mm": 4.622451470879093
+        },
+        {
+          "time": 2.484166789054871,
+          "sole_floor_mm": -17.77139157953085,
+          "staff_floor_mm": 369.03319164261086,
+          "skirt_floor_mm": 391.9487807957838,
+          "skirt_pants_nearest_mm": 10.64485877878356,
+          "staff_body_nearest_mm": 74.7526126321501,
+          "grip_hand_nearest_mm": 4.622364228810139
+        },
+        {
+          "time": 2.559444570541382,
+          "sole_floor_mm": -17.84657852084306,
+          "staff_floor_mm": 369.34136389533165,
+          "skirt_floor_mm": 391.78523159342745,
+          "skirt_pants_nearest_mm": 10.580490393343723,
+          "staff_body_nearest_mm": 74.76340938268099,
+          "grip_hand_nearest_mm": 4.622268137615575
+        },
+        {
+          "time": 2.634722352027893,
+          "sole_floor_mm": -17.88932765018821,
+          "staff_floor_mm": 369.74427581787717,
+          "skirt_floor_mm": 391.6389868015738,
+          "skirt_pants_nearest_mm": 10.552536269100184,
+          "staff_body_nearest_mm": 74.76197253438633,
+          "grip_hand_nearest_mm": 4.622392362870754
+        },
+        {
+          "time": 2.7100001335144044,
+          "sole_floor_mm": -17.93429050509909,
+          "staff_floor_mm": 370.14155849908207,
+          "skirt_floor_mm": 391.5130698804821,
+          "skirt_pants_nearest_mm": 10.49170608327125,
+          "staff_body_nearest_mm": 74.74071329381839,
+          "grip_hand_nearest_mm": 4.622564875587586
+        },
+        {
+          "time": 2.7852779150009157,
+          "sole_floor_mm": -17.90918896977441,
+          "staff_floor_mm": 370.5330692261428,
+          "skirt_floor_mm": 391.3960352646205,
+          "skirt_pants_nearest_mm": 10.424060990933118,
+          "staff_body_nearest_mm": 74.7670870087326,
+          "grip_hand_nearest_mm": 4.622675598176327
+        },
+        {
+          "time": 2.860555696487427,
+          "sole_floor_mm": -17.812462162450956,
+          "staff_floor_mm": 370.69980580229566,
+          "skirt_floor_mm": 391.2817711743478,
+          "skirt_pants_nearest_mm": 10.351257431047106,
+          "staff_body_nearest_mm": 74.84939947107608,
+          "grip_hand_nearest_mm": 4.622699988399273
+        },
+        {
+          "time": 2.9358334779739383,
+          "sole_floor_mm": -17.87354604255401,
+          "staff_floor_mm": 370.51177728472805,
+          "skirt_floor_mm": 391.10497428216837,
+          "skirt_pants_nearest_mm": 10.337513543698762,
+          "staff_body_nearest_mm": 74.90043033669485,
+          "grip_hand_nearest_mm": 4.622626161668078
+        },
+        {
+          "time": 3.011111259460449,
+          "sole_floor_mm": -17.953214537143097,
+          "staff_floor_mm": 370.0816872888767,
+          "skirt_floor_mm": 390.88668072616576,
+          "skirt_pants_nearest_mm": 10.26703172912892,
+          "staff_body_nearest_mm": 74.91972970878865,
+          "grip_hand_nearest_mm": 4.6225394177701356
+        },
+        {
+          "time": 3.0863890409469605,
+          "sole_floor_mm": -17.936360057490802,
+          "staff_floor_mm": 369.3933133745671,
+          "skirt_floor_mm": 390.60481208572037,
+          "skirt_pants_nearest_mm": 10.176814581790191,
+          "staff_body_nearest_mm": 74.9317795766876,
+          "grip_hand_nearest_mm": 4.6224793098894805
+        },
+        {
+          "time": 3.161666822433472,
+          "sole_floor_mm": -17.92423692478116,
+          "staff_floor_mm": 368.77078812051934,
+          "skirt_floor_mm": 390.488302285867,
+          "skirt_pants_nearest_mm": 10.227051037991721,
+          "staff_body_nearest_mm": 74.92472160004556,
+          "grip_hand_nearest_mm": 4.622325392106823
+        },
+        {
+          "time": 3.236944603919983,
+          "sole_floor_mm": -17.93137273259143,
+          "staff_floor_mm": 368.2949252418685,
+          "skirt_floor_mm": 390.57174685399025,
+          "skirt_pants_nearest_mm": 10.318365677759266,
+          "staff_body_nearest_mm": 74.93562244313898,
+          "grip_hand_nearest_mm": 4.62222367990925
+        },
+        {
+          "time": 3.3122223854064945,
+          "sole_floor_mm": -17.948275542855743,
+          "staff_floor_mm": 367.6040659704178,
+          "skirt_floor_mm": 390.7995029978709,
+          "skirt_pants_nearest_mm": 10.367523294810212,
+          "staff_body_nearest_mm": 74.94146391111552,
+          "grip_hand_nearest_mm": 4.6220733042173565
+        },
+        {
+          "time": 3.387500166893006,
+          "sole_floor_mm": -17.939337464117646,
+          "staff_floor_mm": 366.2961765493346,
+          "skirt_floor_mm": 390.7146012881291,
+          "skirt_pants_nearest_mm": 10.401144671608103,
+          "staff_body_nearest_mm": 74.95065310689368,
+          "grip_hand_nearest_mm": 4.621726491730822
+        },
+        {
+          "time": 3.4627779483795167,
+          "sole_floor_mm": -17.929808174814422,
+          "staff_floor_mm": 365.1336220022974,
+          "skirt_floor_mm": 390.5883439920922,
+          "skirt_pants_nearest_mm": 10.340563945354875,
+          "staff_body_nearest_mm": 74.93539811144176,
+          "grip_hand_nearest_mm": 4.6214056502694865
+        },
+        {
+          "time": 3.538055729866028,
+          "sole_floor_mm": -17.920717477573024,
+          "staff_floor_mm": 364.53829430097693,
+          "skirt_floor_mm": 390.5706209055193,
+          "skirt_pants_nearest_mm": 10.12587565769161,
+          "staff_body_nearest_mm": 74.89813705791572,
+          "grip_hand_nearest_mm": 4.621287378314134
+        },
+        {
+          "time": 3.6133335113525393,
+          "sole_floor_mm": -17.93818597569439,
+          "staff_floor_mm": 364.05560953181646,
+          "skirt_floor_mm": 390.59240901017273,
+          "skirt_pants_nearest_mm": 10.040612177693454,
+          "staff_body_nearest_mm": 74.88113161044713,
+          "grip_hand_nearest_mm": 4.621247120812219
+        },
+        {
+          "time": 3.6886112928390506,
+          "sole_floor_mm": -17.965028531857456,
+          "staff_floor_mm": 363.3185446476038,
+          "skirt_floor_mm": 390.79543596446507,
+          "skirt_pants_nearest_mm": 10.114267208994043,
+          "staff_body_nearest_mm": 74.84009266217757,
+          "grip_hand_nearest_mm": 4.621204390287545
+        },
+        {
+          "time": 3.763889074325562,
+          "sole_floor_mm": -17.933497981877693,
+          "staff_floor_mm": 362.4111462682402,
+          "skirt_floor_mm": 391.13586525620565,
+          "skirt_pants_nearest_mm": 10.195678999583649,
+          "staff_body_nearest_mm": 74.78530544381746,
+          "grip_hand_nearest_mm": 4.621017103791993
+        },
+        {
+          "time": 3.839166855812073,
+          "sole_floor_mm": -17.968171092157025,
+          "staff_floor_mm": 361.76015038054453,
+          "skirt_floor_mm": 391.395114211376,
+          "skirt_pants_nearest_mm": 10.385305851600096,
+          "staff_body_nearest_mm": 74.79822332313971,
+          "grip_hand_nearest_mm": 4.620792986494852
+        },
+        {
+          "time": 3.914444637298584,
+          "sole_floor_mm": -18.012068283955102,
+          "staff_floor_mm": 362.1063689069825,
+          "skirt_floor_mm": 391.57999696756093,
+          "skirt_pants_nearest_mm": 10.543057750526865,
+          "staff_body_nearest_mm": 74.86734168902443,
+          "grip_hand_nearest_mm": 4.62098970135425
+        },
+        {
+          "time": 3.9897224187850955,
+          "sole_floor_mm": -17.917739057747408,
+          "staff_floor_mm": 362.9711197084095,
+          "skirt_floor_mm": 391.81991991074426,
+          "skirt_pants_nearest_mm": 10.502094171362511,
+          "staff_body_nearest_mm": 74.9201190535876,
+          "grip_hand_nearest_mm": 4.621448913307975
+        },
+        {
+          "time": 4.065000200271607,
+          "sole_floor_mm": -17.770870228770196,
+          "staff_floor_mm": 363.51024600178937,
+          "skirt_floor_mm": 392.02799209948853,
+          "skirt_pants_nearest_mm": 10.451550763522192,
+          "staff_body_nearest_mm": 74.91487639963758,
+          "grip_hand_nearest_mm": 4.621747693561696
+        },
+        {
+          "time": 4.140277981758118,
+          "sole_floor_mm": -17.690684748130074,
+          "staff_floor_mm": 363.7659367110231,
+          "skirt_floor_mm": 392.25764612572004,
+          "skirt_pants_nearest_mm": 10.473623745150293,
+          "staff_body_nearest_mm": 74.860672009593,
+          "grip_hand_nearest_mm": 4.621759706284397
+        },
+        {
+          "time": 4.215555763244629,
+          "sole_floor_mm": -17.686515941179113,
+          "staff_floor_mm": 363.5527202782618,
+          "skirt_floor_mm": 392.5231146046996,
+          "skirt_pants_nearest_mm": 10.582425104694789,
+          "staff_body_nearest_mm": 74.82078670491204,
+          "grip_hand_nearest_mm": 4.621368001731654
+        },
+        {
+          "time": 4.29083354473114,
+          "sole_floor_mm": -17.7061029070894,
+          "staff_floor_mm": 362.9986291157471,
+          "skirt_floor_mm": 392.8910132967633,
+          "skirt_pants_nearest_mm": 10.859202001467633,
+          "staff_body_nearest_mm": 74.81426637201393,
+          "grip_hand_nearest_mm": 4.620769307776938
+        },
+        {
+          "time": 4.366111326217652,
+          "sole_floor_mm": -17.657541873556866,
+          "staff_floor_mm": 363.1444017630859,
+          "skirt_floor_mm": 393.35498391325,
+          "skirt_pants_nearest_mm": 11.176318949566218,
+          "staff_body_nearest_mm": 74.8498509228411,
+          "grip_hand_nearest_mm": 4.62050020776918
+        },
+        {
+          "time": 4.441389107704163,
+          "sole_floor_mm": -17.621089101921644,
+          "staff_floor_mm": 364.33937729265057,
+          "skirt_floor_mm": 393.66596874389677,
+          "skirt_pants_nearest_mm": 11.355836120192897,
+          "staff_body_nearest_mm": 74.95652878855455,
+          "grip_hand_nearest_mm": 4.620680976085198
+        },
+        {
+          "time": 4.516666889190674,
+          "sole_floor_mm": -17.697210227826265,
+          "staff_floor_mm": 365.6246987386882,
+          "skirt_floor_mm": 393.6284888723218,
+          "skirt_pants_nearest_mm": 11.478856676574129,
+          "staff_body_nearest_mm": 75.08124297165466,
+          "grip_hand_nearest_mm": 4.6209426534896
+        }
+      ],
+      "min_sole_floor_mm": -18.012068283955102,
+      "min_staff_floor_mm": 361.76015038054453,
+      "min_skirt_floor_mm": 390.488302285867,
+      "min_staff_body_nearest_mm": 74.73105737177922,
+      "max_grip_nearest_mm": 4.6229004693252955
+    },
+    "run": {
+      "duration": 0.75,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -15.12531603457233,
+          "staff_floor_mm": 325.3876376778284,
+          "skirt_floor_mm": 368.2292347943866,
+          "skirt_pants_nearest_mm": 6.5248792165965686,
+          "staff_body_nearest_mm": 67.13138317702769,
+          "grip_hand_nearest_mm": 4.62027719365684
+        },
+        {
+          "time": 0.0125,
+          "sole_floor_mm": -10.151997051537215,
+          "staff_floor_mm": 332.5395772009553,
+          "skirt_floor_mm": 373.9473039349576,
+          "skirt_pants_nearest_mm": 7.542258872440908,
+          "staff_body_nearest_mm": 66.46143478909741,
+          "grip_hand_nearest_mm": 4.622028466180383
+        },
+        {
+          "time": 0.025,
+          "sole_floor_mm": -3.602288309731694,
+          "staff_floor_mm": 339.7278404058254,
+          "skirt_floor_mm": 380.6503868522543,
+          "skirt_pants_nearest_mm": 4.911185695694052,
+          "staff_body_nearest_mm": 65.91322228968143,
+          "grip_hand_nearest_mm": 4.623909543280505
+        },
+        {
+          "time": 0.037500000000000006,
+          "sole_floor_mm": 4.609443101724842,
+          "staff_floor_mm": 346.6628471809945,
+          "skirt_floor_mm": 387.8442845799303,
+          "skirt_pants_nearest_mm": 5.618613749149178,
+          "staff_body_nearest_mm": 65.48909399969918,
+          "grip_hand_nearest_mm": 4.62560256859995
+        },
+        {
+          "time": 0.05,
+          "sole_floor_mm": 14.479606302213648,
+          "staff_floor_mm": 353.0638339868871,
+          "skirt_floor_mm": 394.1788621833544,
+          "skirt_pants_nearest_mm": 7.763861900789987,
+          "staff_body_nearest_mm": 65.1915643764107,
+          "grip_hand_nearest_mm": 4.6268139900511605
+        },
+        {
+          "time": 0.0625,
+          "sole_floor_mm": 25.769407258034157,
+          "staff_floor_mm": 358.05329614288695,
+          "skirt_floor_mm": 399.8408654536386,
+          "skirt_pants_nearest_mm": 3.096282009913402,
+          "staff_body_nearest_mm": 65.08138296240892,
+          "grip_hand_nearest_mm": 4.626917312292158
+        },
+        {
+          "time": 0.07500000000000001,
+          "sole_floor_mm": 22.33665219736021,
+          "staff_floor_mm": 361.81089243476714,
+          "skirt_floor_mm": 404.76536125822855,
+          "skirt_pants_nearest_mm": 4.127113003406717,
+          "staff_body_nearest_mm": 65.08823272537526,
+          "grip_hand_nearest_mm": 4.626310504280773
+        },
+        {
+          "time": 0.08750000000000001,
+          "sole_floor_mm": 17.443415118182273,
+          "staff_floor_mm": 364.23548459719444,
+          "skirt_floor_mm": 408.62655401002866,
+          "skirt_pants_nearest_mm": 6.31600482289906,
+          "staff_body_nearest_mm": 65.20571767618289,
+          "grip_hand_nearest_mm": 4.62511471739232
+        },
+        {
+          "time": 0.1,
+          "sole_floor_mm": 14.799295113307299,
+          "staff_floor_mm": 365.2523483154273,
+          "skirt_floor_mm": 411.14619497316335,
+          "skirt_pants_nearest_mm": 6.759327389416266,
+          "staff_body_nearest_mm": 65.4277080976587,
+          "grip_hand_nearest_mm": 4.623534789197428
+        },
+        {
+          "time": 0.1125,
+          "sole_floor_mm": 13.64146455775496,
+          "staff_floor_mm": 364.1495088256814,
+          "skirt_floor_mm": 411.2669713393107,
+          "skirt_pants_nearest_mm": 7.281180159656426,
+          "staff_body_nearest_mm": 65.7836301193986,
+          "grip_hand_nearest_mm": 4.621783708084376
+        },
+        {
+          "time": 0.125,
+          "sole_floor_mm": 13.94164100697537,
+          "staff_floor_mm": 361.6880276605638,
+          "skirt_floor_mm": 409.86113906186085,
+          "skirt_pants_nearest_mm": 7.450781333834,
+          "staff_body_nearest_mm": 66.21167280296186,
+          "grip_hand_nearest_mm": 4.620425114659717
+        },
+        {
+          "time": 0.1375,
+          "sole_floor_mm": 14.827244214800722,
+          "staff_floor_mm": 357.91847322942317,
+          "skirt_floor_mm": 407.0278572410184,
+          "skirt_pants_nearest_mm": 6.102119236052287,
+          "staff_body_nearest_mm": 66.70335133849487,
+          "grip_hand_nearest_mm": 4.619688523375276
+        },
+        {
+          "time": 0.15000000000000002,
+          "sole_floor_mm": 11.85822141178154,
+          "staff_floor_mm": 353.01880573821614,
+          "skirt_floor_mm": 402.91778780953956,
+          "skirt_pants_nearest_mm": 4.637716013247028,
+          "staff_body_nearest_mm": 67.25011001202368,
+          "grip_hand_nearest_mm": 4.61975518309029
+        },
+        {
+          "time": 0.1625,
+          "sole_floor_mm": 8.101766908283444,
+          "staff_floor_mm": 346.78424452807434,
+          "skirt_floor_mm": 397.28988647304544,
+          "skirt_pants_nearest_mm": 4.360251261017383,
+          "staff_body_nearest_mm": 67.84991634345602,
+          "grip_hand_nearest_mm": 4.62072089300363
+        },
+        {
+          "time": 0.17500000000000002,
+          "sole_floor_mm": 3.9424288713817286,
+          "staff_floor_mm": 339.9968467338947,
+          "skirt_floor_mm": 391.2051599014968,
+          "skirt_pants_nearest_mm": 3.9932579036728066,
+          "staff_body_nearest_mm": 68.46669697813037,
+          "grip_hand_nearest_mm": 4.622420237458395
+        },
+        {
+          "time": 0.1875,
+          "sole_floor_mm": -0.7779427007125195,
+          "staff_floor_mm": 332.82815852308323,
+          "skirt_floor_mm": 384.95866859800753,
+          "skirt_pants_nearest_mm": 3.799343343937807,
+          "staff_body_nearest_mm": 69.09210081266762,
+          "grip_hand_nearest_mm": 4.624660202885746
+        },
+        {
+          "time": 0.2,
+          "sole_floor_mm": -5.994633535110886,
+          "staff_floor_mm": 325.4199291086272,
+          "skirt_floor_mm": 378.83707623944645,
+          "skirt_pants_nearest_mm": 6.551168618970585,
+          "staff_body_nearest_mm": 69.71776009347421,
+          "grip_hand_nearest_mm": 4.62719397194853
+        },
+        {
+          "time": 0.21250000000000002,
+          "sole_floor_mm": -11.586587412491065,
+          "staff_floor_mm": 318.0637100883369,
+          "skirt_floor_mm": 373.20177900617864,
+          "skirt_pants_nearest_mm": 5.624721199505634,
+          "staff_body_nearest_mm": 70.32188307641884,
+          "grip_hand_nearest_mm": 4.629290333562981
+        },
+        {
+          "time": 0.225,
+          "sole_floor_mm": -16.73642712798601,
+          "staff_floor_mm": 311.1013248147128,
+          "skirt_floor_mm": 368.51879984700633,
+          "skirt_pants_nearest_mm": 4.514284581852052,
+          "staff_body_nearest_mm": 70.90309504581434,
+          "grip_hand_nearest_mm": 4.630820938224502
+        },
+        {
+          "time": 0.23750000000000002,
+          "sole_floor_mm": -21.051562113286458,
+          "staff_floor_mm": 304.65820472539565,
+          "skirt_floor_mm": 364.9853238578354,
+          "skirt_pants_nearest_mm": 4.124153555384213,
+          "staff_body_nearest_mm": 71.45923064638527,
+          "grip_hand_nearest_mm": 4.6315464335829555
+        },
+        {
+          "time": 0.25,
+          "sole_floor_mm": -24.16160416263885,
+          "staff_floor_mm": 298.8676756073981,
+          "skirt_floor_mm": 362.7840068304553,
+          "skirt_pants_nearest_mm": 5.810894048593839,
+          "staff_body_nearest_mm": 71.98788087479741,
+          "grip_hand_nearest_mm": 4.63126357050904
+        },
+        {
+          "time": 0.2625,
+          "sole_floor_mm": -25.81964898952492,
+          "staff_floor_mm": 294.3836873020115,
+          "skirt_floor_mm": 362.48289731947705,
+          "skirt_pants_nearest_mm": 4.913832291131331,
+          "staff_body_nearest_mm": 72.47579450796265,
+          "grip_hand_nearest_mm": 4.629384069229613
+        },
+        {
+          "time": 0.275,
+          "sole_floor_mm": -27.913563123492814,
+          "staff_floor_mm": 291.00980244706597,
+          "skirt_floor_mm": 358.3727888821368,
+          "skirt_pants_nearest_mm": 6.649867193645497,
+          "staff_body_nearest_mm": 72.94024975980648,
+          "grip_hand_nearest_mm": 4.626537917627853
+        },
+        {
+          "time": 0.28750000000000003,
+          "sole_floor_mm": -29.245341142589517,
+          "staff_floor_mm": 288.8566561232696,
+          "skirt_floor_mm": 355.3867401373765,
+          "skirt_pants_nearest_mm": 7.261487211606891,
+          "staff_body_nearest_mm": 73.38348219554986,
+          "grip_hand_nearest_mm": 4.622917962657219
+        },
+        {
+          "time": 0.30000000000000004,
+          "sole_floor_mm": -29.40193970644346,
+          "staff_floor_mm": 288.06251259541705,
+          "skirt_floor_mm": 353.6396525120743,
+          "skirt_pants_nearest_mm": 7.824318894342751,
+          "staff_body_nearest_mm": 73.80725094873776,
+          "grip_hand_nearest_mm": 4.618796224045955
+        },
+        {
+          "time": 0.3125,
+          "sole_floor_mm": -28.921301852190524,
+          "staff_floor_mm": 289.3507899846154,
+          "skirt_floor_mm": 353.7325878778309,
+          "skirt_pants_nearest_mm": 4.4536438760256,
+          "staff_body_nearest_mm": 74.21375491656158,
+          "grip_hand_nearest_mm": 4.614517328150583
+        },
+        {
+          "time": 0.325,
+          "sole_floor_mm": -27.725405162002378,
+          "staff_floor_mm": 292.1998485924452,
+          "skirt_floor_mm": 354.38551221175175,
+          "skirt_pants_nearest_mm": 1.7305503206074426,
+          "staff_body_nearest_mm": 74.61243879811451,
+          "grip_hand_nearest_mm": 4.610795883959117
+        },
+        {
+          "time": 0.3375,
+          "sole_floor_mm": -25.843753296760198,
+          "staff_floor_mm": 296.65125682866596,
+          "skirt_floor_mm": 355.7774476892259,
+          "skirt_pants_nearest_mm": 2.144025203164477,
+          "staff_body_nearest_mm": 75.00470484211863,
+          "grip_hand_nearest_mm": 4.608010397030154
+        },
+        {
+          "time": 0.35000000000000003,
+          "sole_floor_mm": -23.258630708705596,
+          "staff_floor_mm": 302.7318972006184,
+          "skirt_floor_mm": 358.72419831449065,
+          "skirt_pants_nearest_mm": 5.711633153201651,
+          "staff_body_nearest_mm": 75.39284746768546,
+          "grip_hand_nearest_mm": 4.6065084627845
+        },
+        {
+          "time": 0.36250000000000004,
+          "sole_floor_mm": -20.186919315316214,
+          "staff_floor_mm": 310.61767617913654,
+          "skirt_floor_mm": 363.48658971958633,
+          "skirt_pants_nearest_mm": 1.8247351469013253,
+          "staff_body_nearest_mm": 75.78719995985242,
+          "grip_hand_nearest_mm": 4.606675440132098
+        },
+        {
+          "time": 0.375,
+          "sole_floor_mm": -15.96970548198065,
+          "staff_floor_mm": 319.6059604575211,
+          "skirt_floor_mm": 367.93909543908705,
+          "skirt_pants_nearest_mm": 4.040815325567614,
+          "staff_body_nearest_mm": 76.18469815653089,
+          "grip_hand_nearest_mm": 4.608390509258732
+        },
+        {
+          "time": 0.3875,
+          "sole_floor_mm": -10.391619552828079,
+          "staff_floor_mm": 329.51257868441576,
+          "skirt_floor_mm": 373.77219856130455,
+          "skirt_pants_nearest_mm": 2.437820192786849,
+          "staff_body_nearest_mm": 76.58694583752019,
+          "grip_hand_nearest_mm": 4.611509750246596
+        },
+        {
+          "time": 0.4,
+          "sole_floor_mm": -3.279706554278089,
+          "staff_floor_mm": 340.00645538682085,
+          "skirt_floor_mm": 380.84495999692695,
+          "skirt_pants_nearest_mm": 3.587754945466408,
+          "staff_body_nearest_mm": 76.99619464696214,
+          "grip_hand_nearest_mm": 4.615761484030918
+        },
+        {
+          "time": 0.41250000000000003,
+          "sole_floor_mm": 5.431342320563664,
+          "staff_floor_mm": 349.87542692365395,
+          "skirt_floor_mm": 388.4279931628983,
+          "skirt_pants_nearest_mm": 4.974305981831944,
+          "staff_body_nearest_mm": 77.25655710978094,
+          "grip_hand_nearest_mm": 4.620440592475893
+        },
+        {
+          "time": 0.42500000000000004,
+          "sole_floor_mm": 15.822815427830289,
+          "staff_floor_mm": 359.1282892115334,
+          "skirt_floor_mm": 394.8169817414199,
+          "skirt_pants_nearest_mm": 4.872343625943414,
+          "staff_body_nearest_mm": 77.2164127503333,
+          "grip_hand_nearest_mm": 4.625137984753821
+        },
+        {
+          "time": 0.4375,
+          "sole_floor_mm": 21.60630691332746,
+          "staff_floor_mm": 367.6475089349769,
+          "skirt_floor_mm": 401.09553081754996,
+          "skirt_pants_nearest_mm": 5.854397033066629,
+          "staff_body_nearest_mm": 77.23666384977777,
+          "grip_hand_nearest_mm": 4.629422357565552
+        },
+        {
+          "time": 0.45,
+          "sole_floor_mm": 23.125085858346356,
+          "staff_floor_mm": 375.15058240572864,
+          "skirt_floor_mm": 406.82662069281827,
+          "skirt_pants_nearest_mm": 6.320675731758928,
+          "staff_body_nearest_mm": 77.31703454349197,
+          "grip_hand_nearest_mm": 4.632910246424036
+        },
+        {
+          "time": 0.4625,
+          "sole_floor_mm": 18.017997669350486,
+          "staff_floor_mm": 380.4755427459426,
+          "skirt_floor_mm": 410.707255585465,
+          "skirt_pants_nearest_mm": 5.305505980796793,
+          "staff_body_nearest_mm": 77.4780949407545,
+          "grip_hand_nearest_mm": 4.634869500182872
+        },
+        {
+          "time": 0.47500000000000003,
+          "sole_floor_mm": 15.43045302816856,
+          "staff_floor_mm": 384.1240538118931,
+          "skirt_floor_mm": 413.1032662562002,
+          "skirt_pants_nearest_mm": 4.752574523932926,
+          "staff_body_nearest_mm": 77.68529877161141,
+          "grip_hand_nearest_mm": 4.6357314578942255
+        },
+        {
+          "time": 0.48750000000000004,
+          "sole_floor_mm": 14.882139259838015,
+          "staff_floor_mm": 386.00317907033485,
+          "skirt_floor_mm": 413.8653376501426,
+          "skirt_pants_nearest_mm": 5.849939657051441,
+          "staff_body_nearest_mm": 77.93295907145567,
+          "grip_hand_nearest_mm": 4.6355835531127205
+        },
+        {
+          "time": 0.5,
+          "sole_floor_mm": 14.089251515931405,
+          "staff_floor_mm": 386.05523887274626,
+          "skirt_floor_mm": 412.92421152817155,
+          "skirt_pants_nearest_mm": 8.281361051727576,
+          "staff_body_nearest_mm": 78.21546784881103,
+          "grip_hand_nearest_mm": 4.634617866648452
+        },
+        {
+          "time": 0.5125000000000001,
+          "sole_floor_mm": 11.074656172031656,
+          "staff_floor_mm": 383.471548822097,
+          "skirt_floor_mm": 409.5504989443533,
+          "skirt_pants_nearest_mm": 10.116879536852519,
+          "staff_body_nearest_mm": 78.53129049006776,
+          "grip_hand_nearest_mm": 4.632987896535471
+        },
+        {
+          "time": 0.525,
+          "sole_floor_mm": 8.481398923277956,
+          "staff_floor_mm": 379.3190268836158,
+          "skirt_floor_mm": 404.9115480662791,
+          "skirt_pants_nearest_mm": 10.132389801846996,
+          "staff_body_nearest_mm": 78.85437087628586,
+          "grip_hand_nearest_mm": 4.631341589022713
+        },
+        {
+          "time": 0.5375,
+          "sole_floor_mm": 5.661529248474157,
+          "staff_floor_mm": 373.7791840626523,
+          "skirt_floor_mm": 399.29094346405435,
+          "skirt_pants_nearest_mm": 6.146549196249343,
+          "staff_body_nearest_mm": 79.17619193460378,
+          "grip_hand_nearest_mm": 4.629949640313944
+        },
+        {
+          "time": 0.55,
+          "sole_floor_mm": 2.1787187239608317,
+          "staff_floor_mm": 367.0468041180271,
+          "skirt_floor_mm": 392.98913394396686,
+          "skirt_pants_nearest_mm": 3.841216734715731,
+          "staff_body_nearest_mm": 79.48826740668997,
+          "grip_hand_nearest_mm": 4.629030486163493
+        },
+        {
+          "time": 0.5625,
+          "sole_floor_mm": -2.626659821761315,
+          "staff_floor_mm": 359.05126378768205,
+          "skirt_floor_mm": 386.13417495307425,
+          "skirt_pants_nearest_mm": 4.438509573685237,
+          "staff_body_nearest_mm": 79.76003267960685,
+          "grip_hand_nearest_mm": 4.628691762381374
+        },
+        {
+          "time": 0.5750000000000001,
+          "sole_floor_mm": -7.983177888651161,
+          "staff_floor_mm": 350.70026806185183,
+          "skirt_floor_mm": 379.58351979030414,
+          "skirt_pants_nearest_mm": 6.453133112563379,
+          "staff_body_nearest_mm": 79.7405409157094,
+          "grip_hand_nearest_mm": 4.628863118371034
+        },
+        {
+          "time": 0.5875,
+          "sole_floor_mm": -13.593537474647032,
+          "staff_floor_mm": 342.23587373536725,
+          "skirt_floor_mm": 373.6004870512416,
+          "skirt_pants_nearest_mm": 6.279885971984941,
+          "staff_body_nearest_mm": 79.31124344419925,
+          "grip_hand_nearest_mm": 4.629381125391704
+        },
+        {
+          "time": 0.6000000000000001,
+          "sole_floor_mm": -19.065733025439776,
+          "staff_floor_mm": 333.893262462577,
+          "skirt_floor_mm": 368.42496932805227,
+          "skirt_pants_nearest_mm": 6.291530492855867,
+          "staff_body_nearest_mm": 78.7663041564599,
+          "grip_hand_nearest_mm": 4.630020399579863
+        },
+        {
+          "time": 0.6125,
+          "sole_floor_mm": -23.93850538940319,
+          "staff_floor_mm": 326.0902072141881,
+          "skirt_floor_mm": 364.5733614281791,
+          "skirt_pants_nearest_mm": 8.068283629858671,
+          "staff_body_nearest_mm": 78.0526323689383,
+          "grip_hand_nearest_mm": 4.63028375112522
+        },
+        {
+          "time": 0.625,
+          "sole_floor_mm": -27.66463276832033,
+          "staff_floor_mm": 319.1477417782769,
+          "skirt_floor_mm": 362.1929335243074,
+          "skirt_pants_nearest_mm": 4.650795815342838,
+          "staff_body_nearest_mm": 77.23648907258817,
+          "grip_hand_nearest_mm": 4.630097025715816
+        },
+        {
+          "time": 0.6375000000000001,
+          "sole_floor_mm": -30.01187870222531,
+          "staff_floor_mm": 313.22456138366005,
+          "skirt_floor_mm": 361.4215994954397,
+          "skirt_pants_nearest_mm": 4.363064907748096,
+          "staff_body_nearest_mm": 76.32838234744496,
+          "grip_hand_nearest_mm": 4.629344336528459
+        },
+        {
+          "time": 0.65,
+          "sole_floor_mm": -30.81822600374054,
+          "staff_floor_mm": 308.4255906929634,
+          "skirt_floor_mm": 359.10488395085,
+          "skirt_pants_nearest_mm": 6.323037095636305,
+          "staff_body_nearest_mm": 75.33893313215407,
+          "grip_hand_nearest_mm": 4.627989704867053
+        },
+        {
+          "time": 0.6625000000000001,
+          "sole_floor_mm": -30.085364013429274,
+          "staff_floor_mm": 305.42630452021035,
+          "skirt_floor_mm": 356.3964376304016,
+          "skirt_pants_nearest_mm": 7.235994096502085,
+          "staff_body_nearest_mm": 74.26278341956578,
+          "grip_hand_nearest_mm": 4.625976874099485
+        },
+        {
+          "time": 0.675,
+          "sole_floor_mm": -27.972314020167673,
+          "staff_floor_mm": 303.8717531033519,
+          "skirt_floor_mm": 354.8995563038888,
+          "skirt_pants_nearest_mm": 6.070375795639002,
+          "staff_body_nearest_mm": 73.15953896052663,
+          "grip_hand_nearest_mm": 4.62376609671159
+        },
+        {
+          "time": 0.6875,
+          "sole_floor_mm": -27.009403232815117,
+          "staff_floor_mm": 303.7776173297091,
+          "skirt_floor_mm": 354.70426693695896,
+          "skirt_pants_nearest_mm": 3.686064315579754,
+          "staff_body_nearest_mm": 72.04539560667985,
+          "grip_hand_nearest_mm": 4.62161795958202
+        },
+        {
+          "time": 0.7000000000000001,
+          "sole_floor_mm": -25.720802179169596,
+          "staff_floor_mm": 305.18102745935806,
+          "skirt_floor_mm": 355.13935509301547,
+          "skirt_pants_nearest_mm": 5.1963654236176176,
+          "staff_body_nearest_mm": 70.93593805697645,
+          "grip_hand_nearest_mm": 4.619819261439118
+        },
+        {
+          "time": 0.7125,
+          "sole_floor_mm": -24.213497410047815,
+          "staff_floor_mm": 308.49053061786935,
+          "skirt_floor_mm": 356.67521933005366,
+          "skirt_pants_nearest_mm": 1.9577445715321635,
+          "staff_body_nearest_mm": 69.87632736087768,
+          "grip_hand_nearest_mm": 4.618672638622557
+        },
+        {
+          "time": 0.7250000000000001,
+          "sole_floor_mm": -22.047059964214398,
+          "staff_floor_mm": 313.05830051687474,
+          "skirt_floor_mm": 359.6716785067061,
+          "skirt_pants_nearest_mm": 2.9942783966420423,
+          "staff_body_nearest_mm": 68.88086675298842,
+          "grip_hand_nearest_mm": 4.6183588043359585
+        },
+        {
+          "time": 0.7375,
+          "sole_floor_mm": -19.075713931068773,
+          "staff_floor_mm": 318.76331598175733,
+          "skirt_floor_mm": 363.9456740585428,
+          "skirt_pants_nearest_mm": 4.648983101333934,
+          "staff_body_nearest_mm": 67.96185772687043,
+          "grip_hand_nearest_mm": 4.618915642114286
+        },
+        {
+          "time": 0.75,
+          "sole_floor_mm": -15.125316034572595,
+          "staff_floor_mm": 325.38763767782797,
+          "skirt_floor_mm": 368.22923479438657,
+          "skirt_pants_nearest_mm": 6.524879216596556,
+          "staff_body_nearest_mm": 67.13138317702777,
+          "grip_hand_nearest_mm": 4.620277193656814
+        }
+      ],
+      "min_sole_floor_mm": -30.81822600374054,
+      "min_staff_floor_mm": 288.06251259541705,
+      "min_skirt_floor_mm": 353.6396525120743,
+      "min_staff_body_nearest_mm": 65.08138296240892,
+      "max_grip_nearest_mm": 4.6357314578942255
+    },
+    "walk": {
+      "duration": 1.0833333730697632,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -19.303682820568948,
+          "staff_floor_mm": 344.26298636434893,
+          "skirt_floor_mm": 405.87603198272853,
+          "skirt_pants_nearest_mm": 4.690210770732331,
+          "staff_body_nearest_mm": 76.36716415527299,
+          "grip_hand_nearest_mm": 4.6034920563576645
+        },
+        {
+          "time": 0.018055556217829387,
+          "sole_floor_mm": -17.887580423132114,
+          "staff_floor_mm": 344.74842476811256,
+          "skirt_floor_mm": 413.916314288896,
+          "skirt_pants_nearest_mm": 2.828790078233433,
+          "staff_body_nearest_mm": 76.6834230795003,
+          "grip_hand_nearest_mm": 4.6044927189730265
+        },
+        {
+          "time": 0.036111112435658774,
+          "sole_floor_mm": -16.409143600069022,
+          "staff_floor_mm": 344.7265905055347,
+          "skirt_floor_mm": 412.2232489352424,
+          "skirt_pants_nearest_mm": 6.964199740293469,
+          "staff_body_nearest_mm": 77.00982936748136,
+          "grip_hand_nearest_mm": 4.606174410473508
+        },
+        {
+          "time": 0.05416666865348816,
+          "sole_floor_mm": -14.878786005149609,
+          "staff_floor_mm": 344.3711269271539,
+          "skirt_floor_mm": 408.6060728748439,
+          "skirt_pants_nearest_mm": 8.639606932399454,
+          "staff_body_nearest_mm": 77.32206916343706,
+          "grip_hand_nearest_mm": 4.60822283904621
+        },
+        {
+          "time": 0.07222222487131755,
+          "sole_floor_mm": -13.284967380171569,
+          "staff_floor_mm": 343.86162118920237,
+          "skirt_floor_mm": 404.9028603774076,
+          "skirt_pants_nearest_mm": 7.383013122958395,
+          "staff_body_nearest_mm": 77.60039312164093,
+          "grip_hand_nearest_mm": 4.610300492171544
+        },
+        {
+          "time": 0.09027778108914694,
+          "sole_floor_mm": -11.585712875734371,
+          "staff_floor_mm": 343.3241138981581,
+          "skirt_floor_mm": 401.27104345168163,
+          "skirt_pants_nearest_mm": 7.321735152899089,
+          "staff_body_nearest_mm": 77.83414399209174,
+          "grip_hand_nearest_mm": 4.612160877906759
+        },
+        {
+          "time": 0.10833333730697632,
+          "sole_floor_mm": -9.711111222260232,
+          "staff_floor_mm": 342.8066078506049,
+          "skirt_floor_mm": 397.35068935551226,
+          "skirt_pants_nearest_mm": 5.008284166789916,
+          "staff_body_nearest_mm": 78.02258097227141,
+          "grip_hand_nearest_mm": 4.613705738287236
+        },
+        {
+          "time": 0.1263888935248057,
+          "sole_floor_mm": -7.572271347759826,
+          "staff_floor_mm": 342.26198533112046,
+          "skirt_floor_mm": 393.32122058567285,
+          "skirt_pants_nearest_mm": 3.9838038733048537,
+          "staff_body_nearest_mm": 78.17340772732572,
+          "grip_hand_nearest_mm": 4.614977427954418
+        },
+        {
+          "time": 0.1444444497426351,
+          "sole_floor_mm": -5.070553499303687,
+          "staff_floor_mm": 341.5820646562372,
+          "skirt_floor_mm": 389.594607780433,
+          "skirt_pants_nearest_mm": 5.440040513380589,
+          "staff_body_nearest_mm": 71.72926729012042,
+          "grip_hand_nearest_mm": 4.616087063283155
+        },
+        {
+          "time": 0.1625000059604645,
+          "sole_floor_mm": -2.102792069726786,
+          "staff_floor_mm": 340.71448232429367,
+          "skirt_floor_mm": 386.20059230259085,
+          "skirt_pants_nearest_mm": 4.488562118140885,
+          "staff_body_nearest_mm": 74.55548149185454,
+          "grip_hand_nearest_mm": 4.617134452409202
+        },
+        {
+          "time": 0.18055556217829388,
+          "sole_floor_mm": 1.4366980570483383,
+          "staff_floor_mm": 339.57943239431864,
+          "skirt_floor_mm": 383.1690510382967,
+          "skirt_pants_nearest_mm": 4.433382958142875,
+          "staff_body_nearest_mm": 76.52635307540771,
+          "grip_hand_nearest_mm": 4.6181637834852145
+        },
+        {
+          "time": 0.19861111839612325,
+          "sole_floor_mm": -6.898967445557153,
+          "staff_floor_mm": 338.12688870401274,
+          "skirt_floor_mm": 380.5216608497523,
+          "skirt_pants_nearest_mm": 5.197100094141047,
+          "staff_body_nearest_mm": 78.62504871534799,
+          "grip_hand_nearest_mm": 4.619158509603188
+        },
+        {
+          "time": 0.21666667461395264,
+          "sole_floor_mm": -13.247148348236843,
+          "staff_floor_mm": 336.3408071867039,
+          "skirt_floor_mm": 378.259175415073,
+          "skirt_pants_nearest_mm": 7.13297776381709,
+          "staff_body_nearest_mm": 78.73397475964565,
+          "grip_hand_nearest_mm": 4.620064739313241
+        },
+        {
+          "time": 0.23472223083178204,
+          "sole_floor_mm": -18.034620545145152,
+          "staff_floor_mm": 334.2285510729733,
+          "skirt_floor_mm": 375.3600692808869,
+          "skirt_pants_nearest_mm": 9.055752743734837,
+          "staff_body_nearest_mm": 78.84071354442575,
+          "grip_hand_nearest_mm": 4.620790953955121
+        },
+        {
+          "time": 0.2527777870496114,
+          "sole_floor_mm": -20.664888846509633,
+          "staff_floor_mm": 331.9017578908082,
+          "skirt_floor_mm": 372.82218506618005,
+          "skirt_pants_nearest_mm": 10.540742896358898,
+          "staff_body_nearest_mm": 78.93811076730354,
+          "grip_hand_nearest_mm": 4.621262971688856
+        },
+        {
+          "time": 0.2708333432674408,
+          "sole_floor_mm": -22.147632150365734,
+          "staff_floor_mm": 329.475471789961,
+          "skirt_floor_mm": 370.7525159931304,
+          "skirt_pants_nearest_mm": 11.425087351005157,
+          "staff_body_nearest_mm": 79.01555637259028,
+          "grip_hand_nearest_mm": 4.621396024904152
+        },
+        {
+          "time": 0.2888888994852702,
+          "sole_floor_mm": -23.363636667853793,
+          "staff_floor_mm": 327.1358567660048,
+          "skirt_floor_mm": 368.3350642461708,
+          "skirt_pants_nearest_mm": 11.623586309324015,
+          "staff_body_nearest_mm": 79.06258188341765,
+          "grip_hand_nearest_mm": 4.6211255307067205
+        },
+        {
+          "time": 0.3069444557030996,
+          "sole_floor_mm": -24.862509084712826,
+          "staff_floor_mm": 325.066175548176,
+          "skirt_floor_mm": 367.01519971367003,
+          "skirt_pants_nearest_mm": 11.176994247746208,
+          "staff_body_nearest_mm": 79.07079913843941,
+          "grip_hand_nearest_mm": 4.620407434343411
+        },
+        {
+          "time": 0.325000011920929,
+          "sole_floor_mm": -26.729694324529625,
+          "staff_floor_mm": 323.4256144005724,
+          "skirt_floor_mm": 367.5533431695822,
+          "skirt_pants_nearest_mm": 10.689302319427696,
+          "staff_body_nearest_mm": 79.03620455379951,
+          "grip_hand_nearest_mm": 4.619227036469867
+        },
+        {
+          "time": 0.34305556813875837,
+          "sole_floor_mm": -28.616113857956996,
+          "staff_floor_mm": 322.3127486824732,
+          "skirt_floor_mm": 368.6225290362932,
+          "skirt_pants_nearest_mm": 10.20808669967473,
+          "staff_body_nearest_mm": 78.96010612648186,
+          "grip_hand_nearest_mm": 4.617604521657494
+        },
+        {
+          "time": 0.36111112435658776,
+          "sole_floor_mm": -30.52005702974553,
+          "staff_floor_mm": 321.85733208620803,
+          "skirt_floor_mm": 369.7598198658504,
+          "skirt_pants_nearest_mm": 9.79932291832478,
+          "staff_body_nearest_mm": 78.81016811385659,
+          "grip_hand_nearest_mm": 4.615589507048503
+        },
+        {
+          "time": 0.3791666805744171,
+          "sole_floor_mm": -32.05716892107585,
+          "staff_floor_mm": 322.15826930119067,
+          "skirt_floor_mm": 371.81936504282874,
+          "skirt_pants_nearest_mm": 9.504905101920887,
+          "staff_body_nearest_mm": 78.6259945076685,
+          "grip_hand_nearest_mm": 4.613262538699851
+        },
+        {
+          "time": 0.3972222367922465,
+          "sole_floor_mm": -32.320579222048536,
+          "staff_floor_mm": 323.26834603065424,
+          "skirt_floor_mm": 374.6227747327325,
+          "skirt_pants_nearest_mm": 9.307294056411049,
+          "staff_body_nearest_mm": 78.44099622324596,
+          "grip_hand_nearest_mm": 4.610747484526599
+        },
+        {
+          "time": 0.4152777930100759,
+          "sole_floor_mm": -31.406864997579635,
+          "staff_floor_mm": 325.1858533544083,
+          "skirt_floor_mm": 377.8605606245051,
+          "skirt_pants_nearest_mm": 9.135988590662768,
+          "staff_body_nearest_mm": 78.26617443919625,
+          "grip_hand_nearest_mm": 4.608206969540502
+        },
+        {
+          "time": 0.4333333492279053,
+          "sole_floor_mm": -29.675881335809034,
+          "staff_floor_mm": 327.83310664076606,
+          "skirt_floor_mm": 381.1365730036311,
+          "skirt_pants_nearest_mm": 8.923562199880534,
+          "staff_body_nearest_mm": 78.11318591509365,
+          "grip_hand_nearest_mm": 4.605837741060485
+        },
+        {
+          "time": 0.4513889054457347,
+          "sole_floor_mm": -27.622051383534128,
+          "staff_floor_mm": 331.062679690313,
+          "skirt_floor_mm": 384.0593373495316,
+          "skirt_pants_nearest_mm": 8.656376967683483,
+          "staff_body_nearest_mm": 77.99732439714167,
+          "grip_hand_nearest_mm": 4.6038876402412
+        },
+        {
+          "time": 0.46944446166356407,
+          "sole_floor_mm": -25.54507976574935,
+          "staff_floor_mm": 334.592372208461,
+          "skirt_floor_mm": 386.638457084712,
+          "skirt_pants_nearest_mm": 7.6377755128047085,
+          "staff_body_nearest_mm": 77.89041138065325,
+          "grip_hand_nearest_mm": 4.602514823591489
+        },
+        {
+          "time": 0.48750001788139347,
+          "sole_floor_mm": -23.59725670442561,
+          "staff_floor_mm": 338.1175923786004,
+          "skirt_floor_mm": 389.3367242529029,
+          "skirt_pants_nearest_mm": 5.874450375127006,
+          "staff_body_nearest_mm": 77.79330761113597,
+          "grip_hand_nearest_mm": 4.60185361021542
+        },
+        {
+          "time": 0.5055555740992228,
+          "sole_floor_mm": -21.78927936307344,
+          "staff_floor_mm": 341.34074874489295,
+          "skirt_floor_mm": 392.996052114287,
+          "skirt_pants_nearest_mm": 3.954897990518195,
+          "staff_body_nearest_mm": 77.74009324789554,
+          "grip_hand_nearest_mm": 4.601969111450145
+        },
+        {
+          "time": 0.5236111303170522,
+          "sole_floor_mm": -20.059335205366263,
+          "staff_floor_mm": 344.026733323238,
+          "skirt_floor_mm": 398.31172390349406,
+          "skirt_pants_nearest_mm": 3.6295004082045863,
+          "staff_body_nearest_mm": 77.73195716559948,
+          "grip_hand_nearest_mm": 4.602851215096078
+        },
+        {
+          "time": 0.5416666865348816,
+          "sole_floor_mm": -18.338942395491955,
+          "staff_floor_mm": 346.0022208714462,
+          "skirt_floor_mm": 404.3409375453328,
+          "skirt_pants_nearest_mm": 5.397757126872801,
+          "staff_body_nearest_mm": 77.76349854517697,
+          "grip_hand_nearest_mm": 4.604412713484794
+        },
+        {
+          "time": 0.559722242752711,
+          "sole_floor_mm": -16.58631607700478,
+          "staff_floor_mm": 347.2083923647521,
+          "skirt_floor_mm": 412.1817455025129,
+          "skirt_pants_nearest_mm": 7.948192851566057,
+          "staff_body_nearest_mm": 77.82261260552946,
+          "grip_hand_nearest_mm": 4.606491162968774
+        },
+        {
+          "time": 0.5777777989705404,
+          "sole_floor_mm": -14.785847331094477,
+          "staff_floor_mm": 347.704741109224,
+          "skirt_floor_mm": 411.37562061044616,
+          "skirt_pants_nearest_mm": 8.778334893936725,
+          "staff_body_nearest_mm": 77.89201378248889,
+          "grip_hand_nearest_mm": 4.608860575952257
+        },
+        {
+          "time": 0.5958333551883698,
+          "sole_floor_mm": -12.928198270489618,
+          "staff_floor_mm": 347.63390158274666,
+          "skirt_floor_mm": 408.2619981903437,
+          "skirt_pants_nearest_mm": 2.109862599818644,
+          "staff_body_nearest_mm": 77.95340241981904,
+          "grip_hand_nearest_mm": 4.611271586580365
+        },
+        {
+          "time": 0.6138889114061992,
+          "sole_floor_mm": -10.989328367017382,
+          "staff_floor_mm": 347.17179544775377,
+          "skirt_floor_mm": 405.1627336621978,
+          "skirt_pants_nearest_mm": 5.467924347873034,
+          "staff_body_nearest_mm": 77.99181047687759,
+          "grip_hand_nearest_mm": 4.613504904671345
+        },
+        {
+          "time": 0.6319444676240286,
+          "sole_floor_mm": -8.917878370432703,
+          "staff_floor_mm": 346.47832197339636,
+          "skirt_floor_mm": 402.1753220461192,
+          "skirt_pants_nearest_mm": 6.928280026412096,
+          "staff_body_nearest_mm": 77.99899998292447,
+          "grip_hand_nearest_mm": 4.6154234204279785
+        },
+        {
+          "time": 0.650000023841858,
+          "sole_floor_mm": -6.634464687851685,
+          "staff_floor_mm": 345.6653967270253,
+          "skirt_floor_mm": 398.7159466110935,
+          "skirt_pants_nearest_mm": 5.882101419674928,
+          "staff_body_nearest_mm": 77.97452519355826,
+          "grip_hand_nearest_mm": 4.616998416911877
+        },
+        {
+          "time": 0.6680555800596873,
+          "sole_floor_mm": -4.053362888308598,
+          "staff_floor_mm": 344.70372571573245,
+          "skirt_floor_mm": 395.0481228130227,
+          "skirt_pants_nearest_mm": 6.776734575914361,
+          "staff_body_nearest_mm": 77.92369545324706,
+          "grip_hand_nearest_mm": 4.618282292426182
+        },
+        {
+          "time": 0.6861111362775167,
+          "sole_floor_mm": -1.0298901373168161,
+          "staff_floor_mm": 343.65327712088333,
+          "skirt_floor_mm": 391.51471940040005,
+          "skirt_pants_nearest_mm": 9.10009598870173,
+          "staff_body_nearest_mm": 77.85808443575145,
+          "grip_hand_nearest_mm": 4.61940634412283
+        },
+        {
+          "time": 0.7041666924953461,
+          "sole_floor_mm": 2.322625461517264,
+          "staff_floor_mm": 342.47841252155445,
+          "skirt_floor_mm": 388.0991581273332,
+          "skirt_pants_nearest_mm": 8.367021038975288,
+          "staff_body_nearest_mm": 77.78599128512766,
+          "grip_hand_nearest_mm": 4.6204566857176514
+        },
+        {
+          "time": 0.7222222487131755,
+          "sole_floor_mm": 4.3480818100305045,
+          "staff_floor_mm": 341.1146040810279,
+          "skirt_floor_mm": 384.81735795824136,
+          "skirt_pants_nearest_mm": 7.582218620329611,
+          "staff_body_nearest_mm": 77.71227702439914,
+          "grip_hand_nearest_mm": 4.621471436769241
+        },
+        {
+          "time": 0.7402778049310048,
+          "sole_floor_mm": -7.148400446043479,
+          "staff_floor_mm": 339.5374279132053,
+          "skirt_floor_mm": 381.7156732927499,
+          "skirt_pants_nearest_mm": 7.800646781333679,
+          "staff_body_nearest_mm": 77.63786415262027,
+          "grip_hand_nearest_mm": 4.622441801090683
+        },
+        {
+          "time": 0.7583333611488342,
+          "sole_floor_mm": -14.93509975046127,
+          "staff_floor_mm": 337.80456481409107,
+          "skirt_floor_mm": 378.8091208369384,
+          "skirt_pants_nearest_mm": 8.676285273727164,
+          "staff_body_nearest_mm": 77.56052304721531,
+          "grip_hand_nearest_mm": 4.62332938424014
+        },
+        {
+          "time": 0.7763889173666636,
+          "sole_floor_mm": -19.731562426055422,
+          "staff_floor_mm": 335.89017006777624,
+          "skirt_floor_mm": 375.35087240026934,
+          "skirt_pants_nearest_mm": 9.736578292590229,
+          "staff_body_nearest_mm": 77.47549919544667,
+          "grip_hand_nearest_mm": 4.624083756532837
+        },
+        {
+          "time": 0.794444473584493,
+          "sole_floor_mm": -22.502023229009794,
+          "staff_floor_mm": 333.9182156441953,
+          "skirt_floor_mm": 372.3537703146873,
+          "skirt_pants_nearest_mm": 10.647441646396212,
+          "staff_body_nearest_mm": 77.37621645974949,
+          "grip_hand_nearest_mm": 4.624654906699949
+        },
+        {
+          "time": 0.8125000298023224,
+          "sole_floor_mm": -24.237325622755492,
+          "staff_floor_mm": 331.97828134749517,
+          "skirt_floor_mm": 369.96298395844275,
+          "skirt_pants_nearest_mm": 8.46922287596289,
+          "staff_body_nearest_mm": 77.25578504616475,
+          "grip_hand_nearest_mm": 4.62500254901956
+        },
+        {
+          "time": 0.8305555860201518,
+          "sole_floor_mm": -25.756583474936214,
+          "staff_floor_mm": 330.1714206035898,
+          "skirt_floor_mm": 368.330978860033,
+          "skirt_pants_nearest_mm": 8.804681892601858,
+          "staff_body_nearest_mm": 77.10899427347681,
+          "grip_hand_nearest_mm": 4.625097741624014
+        },
+        {
+          "time": 0.8486111422379812,
+          "sole_floor_mm": -27.552003407483454,
+          "staff_floor_mm": 328.61161343859726,
+          "skirt_floor_mm": 367.29942749295134,
+          "skirt_pants_nearest_mm": 8.986668023052859,
+          "staff_body_nearest_mm": 76.93393140269171,
+          "grip_hand_nearest_mm": 4.624914482532897
+        },
+        {
+          "time": 0.8666666984558106,
+          "sole_floor_mm": -29.699558854147934,
+          "staff_floor_mm": 327.4037161285902,
+          "skirt_floor_mm": 367.5054029226206,
+          "skirt_pants_nearest_mm": 8.674748583409068,
+          "staff_body_nearest_mm": 76.73444655517913,
+          "grip_hand_nearest_mm": 4.624425800623687
+        },
+        {
+          "time": 0.88472225467364,
+          "sole_floor_mm": -31.887645891294834,
+          "staff_floor_mm": 326.684161106181,
+          "skirt_floor_mm": 368.47414070420245,
+          "skirt_pants_nearest_mm": 8.759269852094356,
+          "staff_body_nearest_mm": 76.51878100861623,
+          "grip_hand_nearest_mm": 4.6235723252759655
+        },
+        {
+          "time": 0.9027778108914694,
+          "sole_floor_mm": -33.54830791260448,
+          "staff_floor_mm": 326.5083126060374,
+          "skirt_floor_mm": 369.9393672644271,
+          "skirt_pants_nearest_mm": 9.34647266117272,
+          "staff_body_nearest_mm": 76.30056781826195,
+          "grip_hand_nearest_mm": 4.622334673028972
+        },
+        {
+          "time": 0.9208333671092988,
+          "sole_floor_mm": -34.22809417218668,
+          "staff_floor_mm": 326.94524847927937,
+          "skirt_floor_mm": 372.2839932582396,
+          "skirt_pants_nearest_mm": 8.814543435776205,
+          "staff_body_nearest_mm": 76.09264819188228,
+          "grip_hand_nearest_mm": 4.62068231553856
+        },
+        {
+          "time": 0.9388889233271281,
+          "sole_floor_mm": -33.74089276443891,
+          "staff_floor_mm": 327.9947728758382,
+          "skirt_floor_mm": 375.28329610549946,
+          "skirt_pants_nearest_mm": 8.377673227179686,
+          "staff_body_nearest_mm": 75.90758179197934,
+          "grip_hand_nearest_mm": 4.618617196440059
+        },
+        {
+          "time": 0.9569444795449575,
+          "sole_floor_mm": -32.217570781825245,
+          "staff_floor_mm": 329.60029006136324,
+          "skirt_floor_mm": 378.60552943387773,
+          "skirt_pants_nearest_mm": 8.308662802735455,
+          "staff_body_nearest_mm": 75.75750580942898,
+          "grip_hand_nearest_mm": 4.616192004748029
+        },
+        {
+          "time": 0.9750000357627869,
+          "sole_floor_mm": -30.01258408489596,
+          "staff_floor_mm": 331.65000453170126,
+          "skirt_floor_mm": 381.8741192731595,
+          "skirt_pants_nearest_mm": 8.692617514612227,
+          "staff_body_nearest_mm": 75.65363063406457,
+          "grip_hand_nearest_mm": 4.613517983699414
+        },
+        {
+          "time": 0.9930555919806163,
+          "sole_floor_mm": -27.538281223134813,
+          "staff_floor_mm": 334.0083698810852,
+          "skirt_floor_mm": 384.81231498386455,
+          "skirt_pants_nearest_mm": 9.25650404153959,
+          "staff_body_nearest_mm": 75.60604370676064,
+          "grip_hand_nearest_mm": 4.610763639736156
+        },
+        {
+          "time": 1.0111111481984456,
+          "sole_floor_mm": -25.115099742425055,
+          "staff_floor_mm": 336.59132649462276,
+          "skirt_floor_mm": 387.451403358292,
+          "skirt_pants_nearest_mm": 5.016079956376477,
+          "staff_body_nearest_mm": 75.62272620239541,
+          "grip_hand_nearest_mm": 4.6081415318836765
+        },
+        {
+          "time": 1.0291667044162751,
+          "sole_floor_mm": -23.279590370650123,
+          "staff_floor_mm": 339.1013750488282,
+          "skirt_floor_mm": 390.27099437889314,
+          "skirt_pants_nearest_mm": 6.830388418940166,
+          "staff_body_nearest_mm": 75.70887837592802,
+          "grip_hand_nearest_mm": 4.605890350050086
+        },
+        {
+          "time": 1.0472222606341044,
+          "sole_floor_mm": -22.014185959765342,
+          "staff_floor_mm": 341.343053968143,
+          "skirt_floor_mm": 394.11645470074643,
+          "skirt_pants_nearest_mm": 4.247090167856604,
+          "staff_body_nearest_mm": 75.8655640553243,
+          "grip_hand_nearest_mm": 4.6042462468050145
+        },
+        {
+          "time": 1.065277816851934,
+          "sole_floor_mm": -20.694320983451224,
+          "staff_floor_mm": 343.10699782807797,
+          "skirt_floor_mm": 399.56172938339495,
+          "skirt_pants_nearest_mm": 4.559947397865623,
+          "staff_body_nearest_mm": 76.08871637467774,
+          "grip_hand_nearest_mm": 4.603409665566304
+        },
+        {
+          "time": 1.0833333730697632,
+          "sole_floor_mm": -19.303682820569197,
+          "staff_floor_mm": 344.26298636434893,
+          "skirt_floor_mm": 405.8760319827285,
+          "skirt_pants_nearest_mm": 4.690210770732433,
+          "staff_body_nearest_mm": 76.367164155273,
+          "grip_hand_nearest_mm": 4.603492056357972
+        }
+      ],
+      "min_sole_floor_mm": -34.22809417218668,
+      "min_staff_floor_mm": 321.85733208620803,
+      "min_skirt_floor_mm": 367.01519971367003,
+      "min_staff_body_nearest_mm": 71.72926729012042,
+      "max_grip_nearest_mm": 4.625097741624014
+    },
+    "death": {
+      "duration": 2.0436975955963135,
+      "rows": [
+        {
+          "time": 0.0,
+          "sole_floor_mm": -12.640012883336,
+          "staff_floor_mm": 622.7448546024763,
+          "skirt_floor_mm": 380.22357420071137,
+          "skirt_pants_nearest_mm": 7.666988736064443,
+          "staff_body_nearest_mm": 52.52833479700014,
+          "grip_hand_nearest_mm": 3.4115608006250655
+        },
+        {
+          "time": 0.034061626593271895,
+          "sole_floor_mm": -7.241569348357849,
+          "staff_floor_mm": 620.0144284747237,
+          "skirt_floor_mm": 389.9780844055132,
+          "skirt_pants_nearest_mm": 4.056623642853575,
+          "staff_body_nearest_mm": 56.208814049296606,
+          "grip_hand_nearest_mm": 3.4125421399908986
+        },
+        {
+          "time": 0.06812325318654379,
+          "sole_floor_mm": -2.609896351113996,
+          "staff_floor_mm": 613.3827210509601,
+          "skirt_floor_mm": 399.00129061619657,
+          "skirt_pants_nearest_mm": 4.706780883930054,
+          "staff_body_nearest_mm": 59.891828636453326,
+          "grip_hand_nearest_mm": 3.4114616554075683
+        },
+        {
+          "time": 0.10218487977981569,
+          "sole_floor_mm": 0.1835914620598074,
+          "staff_floor_mm": 603.2201699762941,
+          "skirt_floor_mm": 405.1808514320742,
+          "skirt_pants_nearest_mm": 8.634730447813176,
+          "staff_body_nearest_mm": 59.95332326621616,
+          "grip_hand_nearest_mm": 3.409316328116433
+        },
+        {
+          "time": 0.13624650637308758,
+          "sole_floor_mm": 0.37063555281444116,
+          "staff_floor_mm": 592.195997828925,
+          "skirt_floor_mm": 407.4959506100983,
+          "skirt_pants_nearest_mm": 8.129492174787407,
+          "staff_body_nearest_mm": 60.01024951152291,
+          "grip_hand_nearest_mm": 3.4073206488109586
+        },
+        {
+          "time": 0.17030813296635947,
+          "sole_floor_mm": -3.300554802898533,
+          "staff_floor_mm": 582.3638109977123,
+          "skirt_floor_mm": 403.8185482137612,
+          "skirt_pants_nearest_mm": 3.3286978722368046,
+          "staff_body_nearest_mm": 60.050662152536205,
+          "grip_hand_nearest_mm": 3.4059469513678127
+        },
+        {
+          "time": 0.20436975955963138,
+          "sole_floor_mm": -10.762671207642406,
+          "staff_floor_mm": 574.4634914457434,
+          "skirt_floor_mm": 393.34567492634227,
+          "skirt_pants_nearest_mm": 5.186386618351745,
+          "staff_body_nearest_mm": 60.0732928025324,
+          "grip_hand_nearest_mm": 3.4051529859986025
+        },
+        {
+          "time": 0.23843138615290327,
+          "sole_floor_mm": -20.537862136815,
+          "staff_floor_mm": 567.5056944464854,
+          "skirt_floor_mm": 376.53828180032775,
+          "skirt_pants_nearest_mm": 3.4397593599968412,
+          "staff_body_nearest_mm": 60.07876185560566,
+          "grip_hand_nearest_mm": 3.404804756522018
+        },
+        {
+          "time": 0.27249301274617516,
+          "sole_floor_mm": -30.262723749846515,
+          "staff_floor_mm": 560.2279429212376,
+          "skirt_floor_mm": 355.6828653872155,
+          "skirt_pants_nearest_mm": 3.4682017006265777,
+          "staff_body_nearest_mm": 60.06212534642322,
+          "grip_hand_nearest_mm": 3.4049761462964834
+        },
+        {
+          "time": 0.30655463933944704,
+          "sole_floor_mm": -37.56841532151525,
+          "staff_floor_mm": 551.8671245252602,
+          "skirt_floor_mm": 334.81472488771414,
+          "skirt_pants_nearest_mm": 6.038058304667887,
+          "staff_body_nearest_mm": 60.01497882739886,
+          "grip_hand_nearest_mm": 3.4059710386142066
+        },
+        {
+          "time": 0.34061626593271893,
+          "sole_floor_mm": -41.34701154796501,
+          "staff_floor_mm": 541.2692892015118,
+          "skirt_floor_mm": 317.49403139003084,
+          "skirt_pants_nearest_mm": 7.140986450856262,
+          "staff_body_nearest_mm": 59.929938179008346,
+          "grip_hand_nearest_mm": 3.4082780130557717
+        },
+        {
+          "time": 0.3746778925259908,
+          "sole_floor_mm": -42.487730344543394,
+          "staff_floor_mm": 525.859429387427,
+          "skirt_floor_mm": 304.3021199608281,
+          "skirt_pants_nearest_mm": 6.488815229702429,
+          "staff_body_nearest_mm": 59.803017261851416,
+          "grip_hand_nearest_mm": 3.412570798072522
+        },
+        {
+          "time": 0.40873951911926276,
+          "sole_floor_mm": -42.812537356014815,
+          "staff_floor_mm": 502.18525429255425,
+          "skirt_floor_mm": 293.30016899317917,
+          "skirt_pants_nearest_mm": 4.505832563261727,
+          "staff_body_nearest_mm": 59.63518037237234,
+          "grip_hand_nearest_mm": 3.4196900821308365
+        },
+        {
+          "time": 0.44280114571253465,
+          "sole_floor_mm": -43.52936568897752,
+          "staff_floor_mm": 469.36796410351076,
+          "skirt_floor_mm": 282.2515775115162,
+          "skirt_pants_nearest_mm": 5.330620580550845,
+          "staff_body_nearest_mm": 59.4355176420653,
+          "grip_hand_nearest_mm": 3.430431788317488
+        },
+        {
+          "time": 0.47686277230580654,
+          "sole_floor_mm": -44.89171155816932,
+          "staff_floor_mm": 428.72784880877555,
+          "skirt_floor_mm": 269.61800924644456,
+          "skirt_pants_nearest_mm": 7.648975450193798,
+          "staff_body_nearest_mm": 59.224746292604934,
+          "grip_hand_nearest_mm": 3.4450152387057593
+        },
+        {
+          "time": 0.5109243988990784,
+          "sole_floor_mm": -46.67016524448869,
+          "staff_floor_mm": 382.78932952453937,
+          "skirt_floor_mm": 254.275956429472,
+          "skirt_pants_nearest_mm": 9.725739919894817,
+          "staff_body_nearest_mm": 59.03268862419515,
+          "grip_hand_nearest_mm": 3.462445757785822
+        },
+        {
+          "time": 0.5449860254923503,
+          "sole_floor_mm": -48.866828322309665,
+          "staff_floor_mm": 334.14904242693365,
+          "skirt_floor_mm": 235.20927403362214,
+          "skirt_pants_nearest_mm": 8.207983543394077,
+          "staff_body_nearest_mm": 58.88563685190138,
+          "grip_hand_nearest_mm": 3.4804471057868662
+        },
+        {
+          "time": 0.5790476520856223,
+          "sole_floor_mm": -51.270453513104236,
+          "staff_floor_mm": 285.20226714835314,
+          "skirt_floor_mm": 211.42868450554053,
+          "skirt_pants_nearest_mm": 7.275262796939358,
+          "staff_body_nearest_mm": 58.792425372644466,
+          "grip_hand_nearest_mm": 3.4964624573734135
+        },
+        {
+          "time": 0.6131092786788941,
+          "sole_floor_mm": -59.720483224748804,
+          "staff_floor_mm": 238.31602679284003,
+          "skirt_floor_mm": 181.8596028392541,
+          "skirt_pants_nearest_mm": 7.649827565623102,
+          "staff_body_nearest_mm": 58.744226172493825,
+          "grip_hand_nearest_mm": 3.509152176272409
+        },
+        {
+          "time": 0.647170905272166,
+          "sole_floor_mm": -70.14572265913091,
+          "staff_floor_mm": 199.51406015978668,
+          "skirt_floor_mm": 145.20842539537063,
+          "skirt_pants_nearest_mm": 6.593606317617358,
+          "staff_body_nearest_mm": 58.728875521729705,
+          "grip_hand_nearest_mm": 3.519128023943332
+        },
+        {
+          "time": 0.6812325318654379,
+          "sole_floor_mm": -79.84145659672774,
+          "staff_floor_mm": 176.29680450184117,
+          "skirt_floor_mm": 100.23958240130288,
+          "skirt_pants_nearest_mm": 6.9522800403937985,
+          "staff_body_nearest_mm": 58.748258826065786,
+          "grip_hand_nearest_mm": 3.5283311630361416
+        },
+        {
+          "time": 0.7152941584587098,
+          "sole_floor_mm": -84.2881162598427,
+          "staff_floor_mm": 177.17976963230552,
+          "skirt_floor_mm": 47.12083703646094,
+          "skirt_pants_nearest_mm": 6.836969206374956,
+          "staff_body_nearest_mm": 58.8334880971912,
+          "grip_hand_nearest_mm": 3.538549847030451
+        },
+        {
+          "time": 0.7493557850519816,
+          "sole_floor_mm": -78.12914464536425,
+          "staff_floor_mm": 210.39441415183975,
+          "skirt_floor_mm": -9.509344348374002,
+          "skirt_pants_nearest_mm": 5.068907735988165,
+          "staff_body_nearest_mm": 59.051277068409725,
+          "grip_hand_nearest_mm": 3.5496310311344828
+        },
+        {
+          "time": 0.7834174116452536,
+          "sole_floor_mm": -63.85268364026883,
+          "staff_floor_mm": 279.84109329107343,
+          "skirt_floor_mm": -60.208453713931135,
+          "skirt_pants_nearest_mm": 2.0169009808983027,
+          "staff_body_nearest_mm": 59.47914854355609,
+          "grip_hand_nearest_mm": 3.558415749977534
+        },
+        {
+          "time": 0.8174790382385255,
+          "sole_floor_mm": -51.69916850019561,
+          "staff_floor_mm": 381.09155309696195,
+          "skirt_floor_mm": -93.86374505861063,
+          "skirt_pants_nearest_mm": 5.066070077383615,
+          "staff_body_nearest_mm": 60.137308466943345,
+          "grip_hand_nearest_mm": 3.558380218103395
+        },
+        {
+          "time": 0.8515406648317974,
+          "sole_floor_mm": -18.362221151058232,
+          "staff_floor_mm": 498.5850587461389,
+          "skirt_floor_mm": -103.42864155014178,
+          "skirt_pants_nearest_mm": 2.081820978921532,
+          "staff_body_nearest_mm": 60.91965798695767,
+          "grip_hand_nearest_mm": 3.540853424721132
+        },
+        {
+          "time": 0.8856022914250693,
+          "sole_floor_mm": 35.17275684409613,
+          "staff_floor_mm": 602.2814774113672,
+          "skirt_floor_mm": -110.96218256073404,
+          "skirt_pants_nearest_mm": 7.408244831625806,
+          "staff_body_nearest_mm": 61.56744312956257,
+          "grip_hand_nearest_mm": 3.5006104957578055
+        },
+        {
+          "time": 0.9196639180183411,
+          "sole_floor_mm": 100.35814580763174,
+          "staff_floor_mm": 656.4028696923709,
+          "skirt_floor_mm": -105.93078903081582,
+          "skirt_pants_nearest_mm": 7.069642003434981,
+          "staff_body_nearest_mm": 61.72626984070885,
+          "grip_hand_nearest_mm": 3.4462884217067655
+        },
+        {
+          "time": 0.9537255446116131,
+          "sole_floor_mm": 165.7657865058553,
+          "staff_floor_mm": 509.0673256499735,
+          "skirt_floor_mm": -98.00798186178575,
+          "skirt_pants_nearest_mm": 3.931154305305531,
+          "staff_body_nearest_mm": 61.201793706006484,
+          "grip_hand_nearest_mm": 3.4026065378991213
+        },
+        {
+          "time": 0.9877871712048849,
+          "sole_floor_mm": 221.22860407266546,
+          "staff_floor_mm": 289.5808647713396,
+          "skirt_floor_mm": -92.67496575834805,
+          "skirt_pants_nearest_mm": 4.319186574665622,
+          "staff_body_nearest_mm": 60.24687132338358,
+          "grip_hand_nearest_mm": 3.389233486178578
+        },
+        {
+          "time": 1.0218487977981567,
+          "sole_floor_mm": 233.79641721199079,
+          "staff_floor_mm": 147.1919001463895,
+          "skirt_floor_mm": -91.51351442131933,
+          "skirt_pants_nearest_mm": 3.7861635163040193,
+          "staff_body_nearest_mm": 59.380094529172034,
+          "grip_hand_nearest_mm": 3.4004558382201897
+        },
+        {
+          "time": 1.0559104243914288,
+          "sole_floor_mm": 212.1137859795724,
+          "staff_floor_mm": 77.48070083941406,
+          "skirt_floor_mm": -93.50068347117556,
+          "skirt_pants_nearest_mm": 3.8689392777816103,
+          "staff_body_nearest_mm": 58.89404509291363,
+          "grip_hand_nearest_mm": 3.417860281814941
+        },
+        {
+          "time": 1.0899720509847006,
+          "sole_floor_mm": 175.31467598562526,
+          "staff_floor_mm": 54.12363727039637,
+          "skirt_floor_mm": -96.91861084246099,
+          "skirt_pants_nearest_mm": 4.912240033614369,
+          "staff_body_nearest_mm": 58.73707038642258,
+          "grip_hand_nearest_mm": 3.4311119622888886
+        },
+        {
+          "time": 1.1240336775779725,
+          "sole_floor_mm": 131.110835011947,
+          "staff_floor_mm": -15.585068134794211,
+          "skirt_floor_mm": -101.69105290000631,
+          "skirt_pants_nearest_mm": 8.125112842482531,
+          "staff_body_nearest_mm": 58.747444738537475,
+          "grip_hand_nearest_mm": 3.439799443038493
+        },
+        {
+          "time": 1.1580953041712445,
+          "sole_floor_mm": 87.82540749284757,
+          "staff_floor_mm": -65.04233771963874,
+          "skirt_floor_mm": -107.63257836152499,
+          "skirt_pants_nearest_mm": 9.05397089648608,
+          "staff_body_nearest_mm": 58.81717502544482,
+          "grip_hand_nearest_mm": 3.446499634181365
+        },
+        {
+          "time": 1.1921569307645163,
+          "sole_floor_mm": 52.251588867196055,
+          "staff_floor_mm": -91.46153818284797,
+          "skirt_floor_mm": -111.95080096034421,
+          "skirt_pants_nearest_mm": 5.659654640521955,
+          "staff_body_nearest_mm": 58.9023856533454,
+          "grip_hand_nearest_mm": 3.4528158954253616
+        },
+        {
+          "time": 1.2262185573577882,
+          "sole_floor_mm": 27.450564920588562,
+          "staff_floor_mm": -105.24519324158554,
+          "skirt_floor_mm": -114.15038786364781,
+          "skirt_pants_nearest_mm": 2.655943859545202,
+          "staff_body_nearest_mm": 58.98794081641349,
+          "grip_hand_nearest_mm": 3.458863856452426
+        },
+        {
+          "time": 1.26028018395106,
+          "sole_floor_mm": 12.605974540270488,
+          "staff_floor_mm": -113.20452600011077,
+          "skirt_floor_mm": -118.20928176147349,
+          "skirt_pants_nearest_mm": 4.141215843212618,
+          "staff_body_nearest_mm": 59.06487432425032,
+          "grip_hand_nearest_mm": 3.4640222630261626
+        },
+        {
+          "time": 1.294341810544332,
+          "sole_floor_mm": 4.851074702682978,
+          "staff_floor_mm": -118.63430651129437,
+          "skirt_floor_mm": -121.35575105126581,
+          "skirt_pants_nearest_mm": 6.660639654698673,
+          "staff_body_nearest_mm": 59.12533256251146,
+          "grip_hand_nearest_mm": 3.4677491413891826
+        },
+        {
+          "time": 1.328403437137604,
+          "sole_floor_mm": 1.2880242043221553,
+          "staff_floor_mm": -122.48448175154103,
+          "skirt_floor_mm": -122.33564362615117,
+          "skirt_pants_nearest_mm": 8.52402530351276,
+          "staff_body_nearest_mm": 59.165164006521884,
+          "grip_hand_nearest_mm": 3.4699715192312603
+        },
+        {
+          "time": 1.3624650637308757,
+          "sole_floor_mm": -0.0906214817356088,
+          "staff_floor_mm": -124.84664126706268,
+          "skirt_floor_mm": -122.07564985517533,
+          "skirt_pants_nearest_mm": 9.68646420617449,
+          "staff_body_nearest_mm": 59.18579489007583,
+          "grip_hand_nearest_mm": 3.471020321340164
+        },
+        {
+          "time": 1.3965266903241478,
+          "sole_floor_mm": -0.4414154051089608,
+          "staff_floor_mm": -125.91977343877059,
+          "skirt_floor_mm": -121.26827713871732,
+          "skirt_pants_nearest_mm": 9.13492824254423,
+          "staff_body_nearest_mm": 59.192652762331036,
+          "grip_hand_nearest_mm": 3.4713628360331557
+        },
+        {
+          "time": 1.4305883169174196,
+          "sole_floor_mm": -0.39660626242084274,
+          "staff_floor_mm": -126.23274305373522,
+          "skirt_floor_mm": -120.39409840005501,
+          "skirt_pants_nearest_mm": 8.681414455395227,
+          "staff_body_nearest_mm": 59.19236373404631,
+          "grip_hand_nearest_mm": 3.47139973849377
+        },
+        {
+          "time": 1.4646499435106914,
+          "sole_floor_mm": -0.25974075988820233,
+          "staff_floor_mm": -126.32435816393183,
+          "skirt_floor_mm": -119.69967356011807,
+          "skirt_pants_nearest_mm": 8.399073938215327,
+          "staff_body_nearest_mm": 59.189743545795444,
+          "grip_hand_nearest_mm": 3.4713547002337832
+        },
+        {
+          "time": 1.4987115701039633,
+          "sole_floor_mm": -0.14840674723617941,
+          "staff_floor_mm": -126.51619956588355,
+          "skirt_floor_mm": -119.24721131869165,
+          "skirt_pants_nearest_mm": 8.296393188509398,
+          "staff_body_nearest_mm": 59.1873393982084,
+          "grip_hand_nearest_mm": 3.471314019348914
+        },
+        {
+          "time": 1.5327731966972353,
+          "sole_floor_mm": -0.0776015575817135,
+          "staff_floor_mm": -126.86946657991626,
+          "skirt_floor_mm": -118.99015593074725,
+          "skirt_pants_nearest_mm": 8.322517192867855,
+          "staff_body_nearest_mm": 59.18592556290924,
+          "grip_hand_nearest_mm": 3.471290293044413
+        },
+        {
+          "time": 1.5668348232905072,
+          "sole_floor_mm": -0.028224025926060214,
+          "staff_floor_mm": -127.29275994484767,
+          "skirt_floor_mm": -118.85266151941703,
+          "skirt_pants_nearest_mm": 8.409835134129114,
+          "staff_body_nearest_mm": 59.185356081758854,
+          "grip_hand_nearest_mm": 3.4712744623865897
+        },
+        {
+          "time": 1.600896449883779,
+          "sole_floor_mm": 0.01593868735888515,
+          "staff_floor_mm": -127.67404056895847,
+          "skirt_floor_mm": -118.77521498013401,
+          "skirt_pants_nearest_mm": 8.495956854589558,
+          "staff_body_nearest_mm": 59.185239819549736,
+          "grip_hand_nearest_mm": 3.4712599688054464
+        },
+        {
+          "time": 1.634958076477051,
+          "sole_floor_mm": 0.06067779607764334,
+          "staff_floor_mm": -127.95073529984869,
+          "skirt_floor_mm": -118.7238635751753,
+          "skirt_pants_nearest_mm": 8.533022560195379,
+          "staff_body_nearest_mm": 59.185272519190256,
+          "grip_hand_nearest_mm": 3.4712463243108123
+        },
+        {
+          "time": 1.6690197030703229,
+          "sole_floor_mm": 0.10683255287298465,
+          "staff_floor_mm": -128.11766326407127,
+          "skirt_floor_mm": -118.68243774561412,
+          "skirt_pants_nearest_mm": 8.50708620968346,
+          "staff_body_nearest_mm": 59.18530890562704,
+          "grip_hand_nearest_mm": 3.47123537950562
+        },
+        {
+          "time": 1.7030813296635947,
+          "sole_floor_mm": 0.15371476803993644,
+          "staff_floor_mm": -128.20211155626404,
+          "skirt_floor_mm": -118.64440922516845,
+          "skirt_pants_nearest_mm": 8.444252491203581,
+          "staff_body_nearest_mm": 59.18531379251948,
+          "grip_hand_nearest_mm": 3.471228223106639
+        },
+        {
+          "time": 1.7371429562568665,
+          "sole_floor_mm": 0.2010957390633783,
+          "staff_floor_mm": -128.23826620716972,
+          "skirt_floor_mm": -118.60751168447464,
+          "skirt_pants_nearest_mm": 8.387546589604323,
+          "staff_body_nearest_mm": 59.18529888548556,
+          "grip_hand_nearest_mm": 3.47122476523452
+        },
+        {
+          "time": 1.7712045828501386,
+          "sole_floor_mm": 0.24871450716855426,
+          "staff_floor_mm": -128.25270827915725,
+          "skirt_floor_mm": -118.57151721542739,
+          "skirt_pants_nearest_mm": 8.367122630697642,
+          "staff_body_nearest_mm": 59.18528297810415,
+          "grip_hand_nearest_mm": 3.4712241965515354
+        },
+        {
+          "time": 1.8052662094434104,
+          "sole_floor_mm": 0.29600328376497287,
+          "staff_floor_mm": -128.26178661825728,
+          "skirt_floor_mm": -118.53730834970344,
+          "skirt_pants_nearest_mm": 8.389337558062392,
+          "staff_body_nearest_mm": 59.185277526070166,
+          "grip_hand_nearest_mm": 3.4712254550153885
+        },
+        {
+          "time": 1.8393278360366823,
+          "sole_floor_mm": 0.34095459762693847,
+          "staff_floor_mm": -128.27357844692534,
+          "skirt_floor_mm": -118.5069054267784,
+          "skirt_pants_nearest_mm": 8.44249115766855,
+          "staff_body_nearest_mm": 59.18528458425848,
+          "grip_hand_nearest_mm": 3.4712273657818744
+        },
+        {
+          "time": 1.873389462629954,
+          "sole_floor_mm": 0.3796732697020633,
+          "staff_floor_mm": -128.29003677292982,
+          "skirt_floor_mm": -118.48318380360479,
+          "skirt_pants_nearest_mm": 8.505770782157379,
+          "staff_body_nearest_mm": 59.18529860906764,
+          "grip_hand_nearest_mm": 3.4712288565971585
+        },
+        {
+          "time": 1.9074510892232261,
+          "sole_floor_mm": 0.40652780269469224,
+          "staff_floor_mm": -128.30834235622547,
+          "skirt_floor_mm": -118.46909768702623,
+          "skirt_pants_nearest_mm": 8.557881458893844,
+          "staff_body_nearest_mm": 59.18531208043113,
+          "grip_hand_nearest_mm": 3.471229461681111
+        },
+        {
+          "time": 1.941512715816498,
+          "sole_floor_mm": 0.4185075163581492,
+          "staff_floor_mm": -128.32345638167752,
+          "skirt_floor_mm": -118.46498277806457,
+          "skirt_pants_nearest_mm": 8.587392291837872,
+          "staff_body_nearest_mm": 59.18532001802212,
+          "grip_hand_nearest_mm": 3.4712294518033304
+        },
+        {
+          "time": 1.9755743424097698,
+          "sole_floor_mm": 0.42021788230831025,
+          "staff_floor_mm": -128.33332808537023,
+          "skirt_floor_mm": -118.46669404918522,
+          "skirt_pants_nearest_mm": 8.598905256654566,
+          "staff_body_nearest_mm": 59.185323355379104,
+          "grip_hand_nearest_mm": 3.4712293401069543
+        },
+        {
+          "time": 2.0096359690030416,
+          "sole_floor_mm": 0.4187066257739236,
+          "staff_floor_mm": -128.33676664067917,
+          "skirt_floor_mm": -118.46875410109686,
+          "skirt_pants_nearest_mm": 8.600632121431943,
+          "staff_body_nearest_mm": 59.18532392535682,
+          "grip_hand_nearest_mm": 3.4712293011500654
+        },
+        {
+          "time": 2.0436975955963135,
+          "sole_floor_mm": 0.4182328438191857,
+          "staff_floor_mm": -128.3373336320327,
+          "skirt_floor_mm": -118.46926955571132,
+          "skirt_pants_nearest_mm": 8.60073439059931,
+          "staff_body_nearest_mm": 59.18532396625141,
+          "grip_hand_nearest_mm": 3.471229304753617
+        }
+      ],
+      "min_sole_floor_mm": -84.2881162598427,
+      "min_staff_floor_mm": -128.3373336320327,
+      "min_skirt_floor_mm": -122.33564362615117,
+      "min_staff_body_nearest_mm": 52.52833479700014,
+      "max_grip_nearest_mm": 3.558415749977534
+    }
+  },
+  "measurement_limit": "nearest vertex distance proxy, not signed collision"
+}
