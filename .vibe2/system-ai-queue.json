@@ -479676,14 +479676,53 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T14:00:43.235Z",
       "updatedAt": "2027-01-02T14:00:43.235Z"
+    },
+    {
+      "id": "sys-qa-source-sync-80bf70b46a21fd897a805957",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/character_maker/autopick.py",
+        "godot-games/three-act-war/tools/character_maker/cast.py",
+        "godot-games/three-act-war/tools/character_maker/inspector.py",
+        "godot-games/three-act-war/tools/character_maker/make.py",
+        "godot-games/three-act-war/tools/character_maker/touchup.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d066215b364b3dfb17eb54e6c77e1fef0bf8f9dd",
+        "qa-auto-source-head:8b9a9402ff7eb18ae1bb8d928bc2570f0c2fcbb6",
+        "qa-auto-source-blob:575b355d56baa54d9c17c9445c2bd56ee984dd04:godot-games/three-act-war/tools/character_maker/autopick.py",
+        "qa-auto-source-blob:9ba8e7508bd41c3d7e76e03bd0d61af6f00597eb:godot-games/three-act-war/tools/character_maker/cast.py",
+        "qa-auto-source-blob:bb84451f69e879b9b8ee6e53fa12f75462adc609:godot-games/three-act-war/tools/character_maker/inspector.py",
+        "qa-auto-source-blob:796dcaf0f6a884fd7f8b6c980b73e4d18d13d8a8:godot-games/three-act-war/tools/character_maker/make.py",
+        "qa-auto-source-blob:8b68d745c504dd97d11a6028d7c4c52200f6d0c3:godot-games/three-act-war/tools/character_maker/touchup.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51959760421",
-      "head": "3f15f907a6bc56e628857d7ca3957fce0d93eeac",
-      "createdAt": "2026-12-26T14:15:37.000Z"
-    },
     {
       "runId": "51967467621",
       "head": "f183199c97ded36c181e85273db987143e032f25",
@@ -481360,6 +481399,11 @@
       "createdAt": "2026-12-31T08:42:55.000Z"
     },
     {
+      "runId": "52933806836",
+      "head": "3ea6cfac86d68c27c8a3a299179d7273ebeb57ce",
+      "createdAt": "2026-12-31T08:45:28.000Z"
+    },
+    {
       "runId": "52933992167",
       "head": "9dd47d180ec64817d5f7533f33176bd3cd5c7bf2",
       "createdAt": "2026-12-31T08:46:50.000Z"
@@ -481868,6 +481912,11 @@
       "runId": "53305211694",
       "head": "d066215b364b3dfb17eb54e6c77e1fef0bf8f9dd",
       "createdAt": "2027-01-02T13:40:22.000Z"
+    },
+    {
+      "runId": "53307964509",
+      "head": "8b9a9402ff7eb18ae1bb8d928bc2570f0c2fcbb6",
+      "createdAt": "2027-01-02T14:05:22.000Z"
     }
   ]
 }
