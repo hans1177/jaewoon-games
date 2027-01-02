@@ -1,0 +1,82 @@
+{
+  "status": "SOURCE_REVIEW_ONLY",
+  "request": "Claude #20742 comment8310121746: selected archer head face+braid mismatch to body ribbon placement/hair volume; new head three-view only.",
+  "source_commit": "ceab1684adbf3a7542c8f41cc1732aa2ca737112",
+  "source_body_git": "95b61563e3b893bf3a54b00866a0bfef0403f1ad",
+  "source_face_git": "78d56e01639888f28b100ab6bd39331e3d056ed1",
+  "source_braid_git_inspected": "562f88766f2ad3eebdcc15dd6ae2a04c224a7945",
+  "recipe_git": "838d932d63d766912510615e4945528fb0a85cb7",
+  "generation": "built-in ImageGen reference conditioned on exact body primary and previous isolated face secondary for identity only; model receipt unavailable; no old source overwritten.",
+  "output": {
+    "filename": "archer_head_body_matched.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "rgb": true,
+    "sha256": "ad782b442cf1ef41e656d194ff87e6c02da3cb39c7ced5bb129f5240f7ec0da5",
+    "git_blob": "396f9b7061e346c460eaaaf4f5f2228aaa816434",
+    "view_bounds_xyxy": [
+      [
+        89,
+        121,
+        422,
+        783
+      ],
+      [
+        533,
+        138,
+        999,
+        778
+      ],
+      [
+        1136,
+        119,
+        1456,
+        783
+      ]
+    ]
+  },
+  "review": {
+    "method": "Visual compare exact body front/right/back; narrow crown blue color ROI and approximate visible dark hair width normalization; geometric screening only, not exact identity metric.",
+    "upper_ribbon_width_over_hair_width": {
+      "body": [
+        0.328,
+        0.298,
+        0.574
+      ],
+      "old": [
+        0.284,
+        0.294,
+        0.506
+      ],
+      "new": [
+        0.305,
+        0.294,
+        0.523
+      ]
+    },
+    "upper_ribbon_height_over_hair_width": {
+      "body": [
+        0.095,
+        0.367,
+        0.434
+      ],
+      "old": [
+        0.078,
+        0.381,
+        0.44
+      ],
+      "new": [
+        0.084,
+        0.416,
+        0.442
+      ]
+    },
+    "limits": [
+      "New front/rear width ratio closer to body; side width similar to previous, vertical tail length still larger than body (0.416 vs0.367), exact 3D hair shape and maker visual score not verified.",
+      "All three isolated silhouettes, full braid visible and no overlap. Do not assume old separate braid model can be combined unchanged if source contours differ; supervisor should measure against body and new head, request isolated braid only if needed."
+    ],
+    "next": "Supervisor can set local archer_head.png to this candidate and compare against original body. Original existing archer.png, archer_face.png, archer_hair_braid.png, recipe and gameplay untouched."
+  }
+}
