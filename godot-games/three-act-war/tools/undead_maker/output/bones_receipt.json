@@ -1,0 +1,197 @@
+{
+  "source_git": {
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "bones.png": "e8a4186e60679aa345d52f0bcb34b31f04e7cd8e",
+    "bones_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c"
+  },
+  "source_joint_names": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "elbow_h_l",
+    "knee_h_l",
+    "shoulder_h_l",
+    "hip_h_l",
+    "wrist_h_l",
+    "ankle_h_l",
+    "elbow_h_r",
+    "knee_h_r",
+    "shoulder_h_r",
+    "hip_h_r",
+    "wrist_h_r",
+    "ankle_h_r",
+    "forearm_tw_l",
+    "forearm_tw_r",
+    "upperarm_tw_l",
+    "upperarm_tw_r"
+  ],
+  "joint_count": 69,
+  "triangle_count": 11212,
+  "triangles_before_degenerate_drop": {
+    "head": 2688,
+    "armor": 3386,
+    "body": 3532,
+    "hands": 1456,
+    "prop": 150
+  },
+  "removed_degenerate": 0,
+  "source_head_triangles_retained": 0,
+  "head_method": "exact bones_face artwork projected to recessed curved shell; source pirate hat/skull overlap removed; skeleton rest transforms retained",
+  "source_hand_triangles_retained": 480,
+  "texture_count": 1,
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "material_count": 1,
+  "weight_max_error": 1.1920928955078125e-07,
+  "motion": {
+    "idle": {
+      "source_clip": "idle_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 5966,
+      "duration": 5.191646099090576,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        4.0845817509446714e-05,
+        0.00026203516063678283
+      ],
+      "source_scaled_floor_min_max": [
+        0.0037379648393632173,
+        0.003959154182490553
+      ],
+      "final_key_floor_min_max": [
+        0.003999970770311458,
+        0.0040000295136412385
+      ],
+      "dense_floor_min_max": [
+        0.003982124771074374,
+        0.004000027525744465
+      ]
+    },
+    "walk": {
+      "source_clip": "walk_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1254,
+      "duration": 1.0833289623260498,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        -0.02140546877672209,
+        0.007433484690730571
+      ],
+      "source_scaled_floor_min_max": [
+        -0.0034334846907305705,
+        0.02540546877672209
+      ],
+      "final_key_floor_min_max": [
+        0.0039999744641844165,
+        0.004000025916757577
+      ],
+      "dense_floor_min_max": [
+        0.002125919900909101,
+        0.005089540966134037
+      ]
+    },
+    "run": {
+      "source_clip": "run_blade",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 874,
+      "duration": 0.7499970197677612,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.0,
+        0.016504922616086878
+      ],
+      "source_scaled_floor_min_max": [
+        -0.012504922616086878,
+        0.06646983176642166
+      ],
+      "final_key_floor_min_max": [
+        0.004000007801391009,
+        0.06646983176642166
+      ],
+      "dense_floor_min_max": [
+        -0.0008597415798876351,
+        0.06599761076395694
+      ]
+    },
+    "attack": {
+      "source_clip": "slash1",
+      "source_channels": 39,
+      "rotation_keys_unchanged": 1140,
+      "duration": 0.9772688150405884,
+      "pelvis_height_ratio": 1.0132510806262482,
+      "pelvis_ground_delta_min_max": [
+        0.005187180696387749,
+        0.01072912874337575
+      ],
+      "source_scaled_floor_min_max": [
+        -0.006729128743375751,
+        -0.001187180696387749
+      ],
+      "final_key_floor_min_max": [
+        0.0039999702519086106,
+        0.004000025481848163
+      ],
+      "dense_floor_min_max": [
+        0.003958859845590378,
+        0.0052451605949758295
+      ]
+    }
+  },
+  "sha256": "549f82b09ca5f91d35076c632a165f751ecc2f174d06598a63d1555e6bf0d4d7",
+  "git_blob": "8da53ea523b18da3f3e1ab68e6ca3b366aa9f3d8",
+  "review_status": "TECHNICAL_CANDIDATE_VISUAL_HOLD"
+}

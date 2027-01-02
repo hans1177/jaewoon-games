@@ -1,0 +1,35 @@
+{
+  "pass": true,
+  "source_joint_names_and_transforms_exact": 69,
+  "inverse_bind_matrices_exact": 69,
+  "clips": {
+    "idle": {
+      "source": "idle_blade",
+      "rotation_keys_exact": 5966,
+      "pelvis_translation_keys_adjusted": 157
+    },
+    "walk": {
+      "source": "walk_blade",
+      "rotation_keys_exact": 1254,
+      "pelvis_translation_keys_adjusted": 33
+    },
+    "run": {
+      "source": "run_blade",
+      "rotation_keys_exact": 874,
+      "pelvis_translation_keys_adjusted": 23
+    },
+    "attack": {
+      "source": "slash1",
+      "rotation_keys_exact": 1140,
+      "pelvis_translation_keys_adjusted": 30
+    }
+  },
+  "triangle_count": 11212,
+  "texture": [
+    2048,
+    2048
+  ],
+  "materials": 1,
+  "weight_sum_max_error": 1.1920928955078125e-07,
+  "sha256": "549f82b09ca5f91d35076c632a165f751ecc2f174d06598a63d1555e6bf0d4d7"
+}

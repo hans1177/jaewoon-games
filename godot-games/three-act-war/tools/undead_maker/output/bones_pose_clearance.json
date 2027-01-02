@@ -1,0 +1,30 @@
+{
+  "idle": {
+    "frames_sampled": 101,
+    "min_vertex_distance_m": 0.7115442104400388,
+    "t_at_min_s": 0.4672481417655945,
+    "samples_below_15mm": 0,
+    "note": "Nearest vertex only; overlapping triangles can be missed."
+  },
+  "walk": {
+    "frames_sampled": 101,
+    "min_vertex_distance_m": 0.700778463327747,
+    "t_at_min_s": 0.8124967217445374,
+    "samples_below_15mm": 0,
+    "note": "Nearest vertex only; overlapping triangles can be missed."
+  },
+  "run": {
+    "frames_sampled": 101,
+    "min_vertex_distance_m": 0.5764597194337185,
+    "t_at_min_s": 0.4124983549118042,
+    "samples_below_15mm": 0,
+    "note": "Nearest vertex only; overlapping triangles can be missed."
+  },
+  "attack": {
+    "frames_sampled": 101,
+    "min_vertex_distance_m": 0.08945536419398836,
+    "t_at_min_s": 0.7720423936843872,
+    "samples_below_15mm": 0,
+    "note": "Nearest vertex only; overlapping triangles can be missed."
+  }
+}
