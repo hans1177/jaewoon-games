@@ -18,7 +18,9 @@
 | `morden.glb` | `tools/undead_maker/morden/output/morden_attached.glb` (#23711, 96cdd1f) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 허리띠 무늬가 단순하고 가져올 때 먼 거리용 면 경고 |
 | `royal.glb` | `tools/undead_maker/royal/side_review/royal_side.glb` (#23721, GPT) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 전투 동작은 모션 제작기로 입힘. 1.15배로 세움. 남은 흠: 허리판·자락이 크게 움직일 때 조금 뜸 |
 | `standard.glb` | 몸 `tools/undead_maker/standard` (#23746, GPT) + 머리 캐릭터 제작기 `a_standard` | `head_swap.py` 로 합침. 깃발은 옆 화면에서 보이게 돌림. 전장 촬영으로 확인, 1.12배. 남은 흠: 깃발이 바람에 따로 펄럭이지 않음, 쓰러질 때 깃대 끝이 바닥 아래 약 43mm |
-
+| `paladin.glb` | 몸 `tools/undead_maker/paladin` (#23748, GPT) + 머리 캐릭터 제작기 `a_paladin` | `head_swap.py` 로 합침, 사망 동작은 모션 제작기로 부드럽게(초당 815→390도). 남은 흠: 대기 자세가 낮아 작아 보임 |
+| `cavalry.glb` | `tools/undead_maker/cavalry` (#23751, GPT) | 말+기수 두 뼈대(`rider_`). 전장 촬영으로 확인. 남은 흠: 말 입 조각이 구조 검사에 걸림(승인된 말 원본 그대로), 달릴 때 고삐와 손이 약 3cm 벌어짐, 전투 추가 동작 없음 |
+- 병사 키는 `arena_view.gd` 의 체격표 `BUILD` 로 맞춘다. 정수리 높이를 재서 정한 값이다
 - 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
 - 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
 - 인간 병사에는 `tools/character_maker/battle_clips.sh` 로 전투 동작 13가지를 더했다(쓰러짐 death2~4, knockdown, getup, parry, counter, clash, stagger, roll, slip). 없는 모델은 기본 동작을 쓴다

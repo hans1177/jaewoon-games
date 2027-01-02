@@ -1,5 +1,5 @@
 # 혼자 다듬기: 몸을 한 번 만든 뒤, 새로 세우기 방식과 흠집 고치기를 스스로 시험해 점수가 오르는 것만 남긴다. 사람이 값을 고르지 않는다
-# 쓰는 법: python3 evolve.py <이름> [제한 분]  (FAST=1 이면 이미 찾은 방식은 그대로 두고 남은 흠집만 이어서 다듬는다)  → recipes/<이름>.json 의 cast·touch 에 남기고, 기록은 evolve_<이름>.json
+# 쓰는 법: python3 maker/evolve.py <이름> [제한 분]  (FAST=1 이면 이미 찾은 방식은 그대로 두고 남은 흠집만 이어서 다듬는다)  → recipes/<이름>.json 의 cast·touch 에 남기고, 기록은 evolve_<이름>.json
 import json,os,subprocess,sys,time
 H=os.path.dirname(os.path.abspath(__file__));ID=sys.argv[1];LIM=float(sys.argv[2]) if len(sys.argv)>2 else 12;REC=H+'/recipes/%s.json'%ID;D='sl/taw/%s/'%ID;T0=time.time();R0=json.load(open(REC));OLDT=R0.pop('touch',[]);FAST=bool(os.environ.get('FAST'));C0=dict(R0.get('cast',{}));LOG=[]
 TRY=[('hip_side',[.45,.62]),('arm_side',[True]),('shoulder_peak',[False]),('hip_low',[.20,.34,.46]),('head_match',[True]),('leg_loft',[True,False]),('tuck',[False]),('arm_loft',[False]),('hip_loft',[False]),('shoulder_deep',[.65,.95]),('chest_out',[-.018,.012]),('hip_square',[2.0,2.8]),('chest_square',[2.0,2.7]),('shoulder_in',[.045,.11]),('belly',[False])]

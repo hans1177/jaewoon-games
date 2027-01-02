@@ -1,5 +1,5 @@
 # 머리 바꿔 붙이기: 다른 곳에서 만든 몸(GLB)에 우리 제작기가 만든 머리(얼굴·머리카락·눈·눈썹·목)를 붙인다. 뼈 이름이 같아야 한다
-# 쓰는 법: python3 head_swap.py <머리 GLB> <몸 GLB> <나올 GLB> [--flag 각도]   (--flag: 깃발 천이 옆에서도 보이게 깃대 둘레로 돌린다)
+# 쓰는 법: python3 maker/head_swap.py <머리 GLB> <몸 GLB> <나올 GLB> [--flag 각도]   (--flag: 깃발 천이 옆에서도 보이게 깃대 둘레로 돌린다)
 import sys,os,json,struct,io
 import numpy as np
 from PIL import Image
@@ -29,6 +29,7 @@ def swap(hf,bf,out,flag=0.):
     # 몸에서 원래 머리를 뗀다(목은 깃 속에 남아도 새 목이 덮는다)
     bd=dominant(ba,bn);bt=bi.reshape(-1,3);gone=(bd[bt]=='head').sum(1)>=2
     hb=bn.index('head');P0=ba['POSITION'];cut=P0[bd=='head'][:,1].min() if (bd=='head').any() else 9;nk=np.isin(bd,('neck_01','neck_02'))
+    hy=np.linalg.inv(bib[hb])[1,3];up=(P0[:,1]>hy+.005)&~np.array([n.startswith(('hand','lowerarm','upperarm','thumb','index','middle','ring','pinky')) for n in bd]);gone|=up[bt].any(1)   # 머리뼈 위로 남은 머리카락 조각
     bt=bt[~gone];print('머리 면 %d 붙임, 몸에서 %d 면 뗌'%(len(t),gone.sum()))
     M=np.linalg.inv(bib[hb])@hib[hn.index('head')];u,idx=np.unique(t,return_inverse=True);P=(np.c_[ha['POSITION'][u],np.ones(len(u))]@M.T)[:,:3];Nn=ha['NORMAL'][u]@np.linalg.inv(M[:3,:3]);Nn/=np.linalg.norm(Nn,axis=1)[:,None]+1e-9
     mp=np.array([bn.index(n) if n in bn else bn.index('head') for n in hn]);jj=mp[ha['JOINTS_0'][u].astype(int)];ww=ha['WEIGHTS_0'][u].astype(np.float32);ww/=ww.sum(1,keepdims=True)
