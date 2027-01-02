@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "status": "AUXILIARY_SIDE_TORSO_SOURCE_REVIEW_ONLY",
+  "card_id": "standard",
+  "director_issue": 20742,
+  "director_comment": 8313182387,
+  "base_main": "6c16dfe2cd2a98af5e10d1a15e1aa2358fec8c62",
+  "original": {
+    "path": "godot-games/three-act-war/art/characters/standard.png",
+    "git_blob_sha": "be33a2682b4cd55628737375114621502d0e9fe4",
+    "name": "standard_orig",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "34cb2cfb33718a3be8a0461633c0f83b4e83b10c57b8273aaaa7e3cc691608d3",
+    "bytes": 1760361,
+    "preserved": true
+  },
+  "imagegen_edit_candidate": {
+    "source": "Actual original source reference, built-in ImageGen local object removal. Original source used as image reference. Exact generated candidate SHA256 recorded; source PNG not added as separate asset.",
+    "sha256": "76df6a5e6906f8b57e9eeb1926e4c09636f9781be2c1772fd20a0403ad1beaff",
+    "prompt": "Precise local object-removal image edit of the selected exact 1536×1024 RGB three-view technical body turnaround. This is an auxiliary SIDE torso reference for 3D maker, NOT a new character or armor. Keep the original front and rear views unchanged pixel-accurately; middle view same exact pixel positions, dimensions, profile angle, head, collar, shoulder armor, clothing, posture, leg armor, feet, background and scale. Change only region occupied by the visible side-view arm/hand below shoulder, approximately x675–800 y260–590 as appropriate to the specific character, reconstruct occluded body side surface with physically continuous shapes exactly matching the visible torso, waist, hip, tunic and front/rear material. Inpainting seam must align literally to prior belt, armor hem, trim edges, body width and existing silhouette, no arbitrary redesign, no extra symbols, no shift in location, no body size change. Keep all three views at 1536×1024 and identical original background, no text or labels. Use Image 1, the brown-haired bearded male standard bearer with silver armor, navy scarf, lion emblem, brown bracers and lower navy coat. Edit the MIDDLE profile only. Remove the visible right-side arm, blue sleeve, brown bracer and bare hand solely BELOW silver three-layer shoulder pauldron. Preserve entire shoulder pauldron including lowest gold-edged plate; do not create a stump or replace shoulder armor. Under previously occluded arm, reveal correct already-existing side torso silver cuirass and seam lines, gold edge, navy side garment, brown horizontal belt aligned to exact existing visible belt height, silver hip plate and navy lower tunic with gold border consistent with front/back. Continue exact skin-free body side silhouette. Hand and forearm vanish completely; any pixels where arm protruded outside torso become original gray background. Match side armor and material only."
+  },
+  "final": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/standard-v1/standard_body_side_clear.png",
+    "git_blob_sha": "b3144eee59525beffa80bc6bf7b6a300aafb43ee",
+    "name": "standard",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "36ed8e3609f326172cd39aa878b8c429dfd1adc52912b01f9494104539917669",
+    "bytes": 1588738,
+    "base64_len": 2118320,
+    "mask_pixels": 21333,
+    "initial_mask_pixels": 18395,
+    "guard_radius": 5,
+    "changed_pixels": 21288,
+    "outside_mask_changed": 0,
+    "front_changed": 0,
+    "rear_changed": 0,
+    "mask_bounds": [
+      686,
+      308,
+      806,
+      591
+    ],
+    "changed_bounds": [
+      686,
+      308,
+      806,
+      591
+    ],
+    "polygon": [
+      [
+        693,
+        319
+      ],
+      [
+        707,
+        315
+      ],
+      [
+        724,
+        309
+      ],
+      [
+        737,
+        308
+      ],
+      [
+        752,
+        310
+      ],
+      [
+        768,
+        316
+      ],
+      [
+        774,
+        321
+      ],
+      [
+        772,
+        340
+      ],
+      [
+        767,
+        357
+      ],
+      [
+        765,
+        375
+      ],
+      [
+        770,
+        391
+      ],
+      [
+        770,
+        415
+      ],
+      [
+        773,
+        435
+      ],
+      [
+        772,
+        460
+      ],
+      [
+        775,
+        480
+      ],
+      [
+        783,
+        492
+      ],
+      [
+        791,
+        511
+      ],
+      [
+        800,
+        535
+      ],
+      [
+        799,
+        545
+      ],
+      [
+        789,
+        548
+      ],
+      [
+        783,
+        572
+      ],
+      [
+        774,
+        584
+      ],
+      [
+        744,
+        585
+      ],
+      [
+        735,
+        579
+      ],
+      [
+        730,
+        564
+      ],
+      [
+        724,
+        547
+      ],
+      [
+        721,
+        523
+      ],
+      [
+        723,
+        498
+      ],
+      [
+        725,
+        480
+      ],
+      [
+        720,
+        466
+      ],
+      [
+        716,
+        454
+      ],
+      [
+        712,
+        441
+      ],
+      [
+        706,
+        428
+      ],
+      [
+        701,
+        417
+      ],
+      [
+        697,
+        405
+      ],
+      [
+        697,
+        393
+      ],
+      [
+        693,
+        380
+      ],
+      [
+        691,
+        367
+      ],
+      [
+        691,
+        356
+      ],
+      [
+        694,
+        344
+      ],
+      [
+        694,
+        331
+      ]
+    ],
+    "protected_shoulder_boundary_topline": [
+      [
+        693,
+        319
+      ],
+      [
+        707,
+        315
+      ],
+      [
+        724,
+        309
+      ],
+      [
+        737,
+        308
+      ],
+      [
+        752,
+        310
+      ],
+      [
+        768,
+        316
+      ],
+      [
+        774,
+        321
+      ]
+    ],
+    "method": "ImageGen edit restored outside deterministic clipped 5px guard arm polygon; inside harmonic Dirichlet boundary correction to remove compositing seams (source appearance constraints)."
+  },
+  "visual_review": "Visual torso now unobstructed: visible silver torso shape, brown continuous waist belt, silver tasset and navy tunic hem. Removed sleeve, bracer and bare hand; no skin/hand remnants visible. A slight shading/trim junction under armor/belt remains inferential, not proven true hidden geometry. Main shoulder and lowest gold-edged pauldron silhouette visually retained; only exact protected boundary/region outside explicit mask guaranteed, tiny lower-edge transition within mask may be adjusted.",
+  "inference": "Unobservable side armor, clothing and belt under arm are ImageGen-assisted inference from visible front/rear and existing side. Not claimed to be exact hidden geometry or validated by maker. No model/game changes. Source positions and all decoded RGB outside explicit arm/hand mask restored byte-equivalent, original file unchanged; mask includes 5px guard clipped below shoulder boundary. Original front and rear full view columns and side head/legs/above boundary unchanged. No new face/weapon/gear.",
+  "scope": "Exact one side-clear PNG and receipt for this unit."
+}

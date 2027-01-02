@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "status": "AUXILIARY_SIDE_TORSO_SOURCE_REVIEW_ONLY",
+  "card_id": "leon",
+  "director_issue": 20742,
+  "director_comment": 8313182387,
+  "base_main": "6c16dfe2cd2a98af5e10d1a15e1aa2358fec8c62",
+  "original": {
+    "path": "godot-games/three-act-war/art/characters/leon.png",
+    "git_blob_sha": "db9533b7dc46f9392f6064b6b0fe2d7f88611374",
+    "name": "leon_orig",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "4f2edc541774142d6b330088f8cd2fc75036a1d645026dd80d702291a437693c",
+    "bytes": 1771367,
+    "preserved": true
+  },
+  "imagegen_edit_candidate": {
+    "source": "Actual original source reference, built-in ImageGen local object removal. Original source used as image reference. Exact generated candidate SHA256 recorded; source PNG not added as separate asset.",
+    "sha256": "cc3778954f6935e4b9785b2c1e6ec00e1529df7c0bc07b7d70dcecf8d02808be",
+    "prompt": "Precise local object-removal image edit of the selected exact 1536×1024 RGB three-view technical body turnaround. This is an auxiliary SIDE torso reference for 3D maker, NOT a new character or armor. Keep the original front and rear views unchanged pixel-accurately; middle view same exact pixel positions, dimensions, profile angle, head, collar, shoulder armor, clothing, posture, leg armor, feet, background and scale. Change only region occupied by the visible side-view arm/hand below shoulder, approximately x675–800 y260–590 as appropriate to the specific character, reconstruct occluded body side surface with physically continuous shapes exactly matching the visible torso, waist, hip, tunic and front/rear material. Inpainting seam must align literally to prior belt, armor hem, trim edges, body width and existing silhouette, no arbitrary redesign, no extra symbols, no shift in location, no body size change. Keep all three views at 1536×1024 and identical original background, no text or labels. Use Image 3, the blond male hero Leon with gold lion-head shoulder armor, gold torso armor and dark navy undercloth, brown belt, gold-trimmed skirt. Edit MIDDLE profile only: remove entire visible arm, navy sleeve, forearm gold bracer and gold glove below the lion pauldron. Preserve all original lion-head pauldron and its lowest gold plate, head/hair/neck, visible lion chest emblem. Revealed armor is polished warm gold cuirass of same seam line design, brown horizontal belt matching exact visible belt edges, gold hip plate and navy coat skirt with gold border/leaf embroidery continuing the existing front/rear designs. Hand and bracer gone, no stump, background restoration where forearm edge projected behind torso."
+  },
+  "final": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/leon-v1/leon_body_side_clear.png",
+    "git_blob_sha": "675c16109fdcdadb96c2e398433dc346f18fc7c8",
+    "name": "leon",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "5fe95d9e7cd25abdd1644aaff94dd52e1a328294cf5ab8f15c05027c21e2eccb",
+    "bytes": 1574928,
+    "base64_len": 2099904,
+    "mask_pixels": 19291,
+    "initial_mask_pixels": 16506,
+    "guard_radius": 5,
+    "changed_pixels": 19247,
+    "outside_mask_changed": 0,
+    "front_changed": 0,
+    "rear_changed": 0,
+    "mask_bounds": [
+      671,
+      298,
+      786,
+      567
+    ],
+    "changed_bounds": [
+      671,
+      298,
+      786,
+      567
+    ],
+    "polygon": [
+      [
+        677,
+        313
+      ],
+      [
+        689,
+        307
+      ],
+      [
+        704,
+        301
+      ],
+      [
+        720,
+        298
+      ],
+      [
+        736,
+        302
+      ],
+      [
+        744,
+        307
+      ],
+      [
+        744,
+        318
+      ],
+      [
+        750,
+        331
+      ],
+      [
+        748,
+        345
+      ],
+      [
+        755,
+        357
+      ],
+      [
+        754,
+        374
+      ],
+      [
+        752,
+        393
+      ],
+      [
+        754,
+        409
+      ],
+      [
+        759,
+        429
+      ],
+      [
+        762,
+        445
+      ],
+      [
+        768,
+        462
+      ],
+      [
+        772,
+        479
+      ],
+      [
+        778,
+        493
+      ],
+      [
+        780,
+        520
+      ],
+      [
+        777,
+        537
+      ],
+      [
+        770,
+        552
+      ],
+      [
+        763,
+        559
+      ],
+      [
+        732,
+        561
+      ],
+      [
+        722,
+        554
+      ],
+      [
+        714,
+        542
+      ],
+      [
+        711,
+        523
+      ],
+      [
+        710,
+        506
+      ],
+      [
+        710,
+        486
+      ],
+      [
+        714,
+        471
+      ],
+      [
+        712,
+        455
+      ],
+      [
+        707,
+        448
+      ],
+      [
+        702,
+        431
+      ],
+      [
+        698,
+        411
+      ],
+      [
+        691,
+        395
+      ],
+      [
+        686,
+        378
+      ],
+      [
+        681,
+        362
+      ],
+      [
+        677,
+        348
+      ],
+      [
+        676,
+        333
+      ],
+      [
+        678,
+        322
+      ]
+    ],
+    "protected_shoulder_boundary_topline": [
+      [
+        677,
+        313
+      ],
+      [
+        689,
+        307
+      ],
+      [
+        704,
+        301
+      ],
+      [
+        720,
+        298
+      ],
+      [
+        736,
+        302
+      ],
+      [
+        744,
+        307
+      ]
+    ],
+    "method": "ImageGen edit restored outside deterministic clipped 5px guard arm polygon; inside harmonic Dirichlet boundary correction to remove compositing seams (source appearance constraints)."
+  },
+  "visual_review": "Visible side gold cuirass, belt, gold hip plates and navy skirt; gold glove/bracer/sleeve removed, no hand/arm remnant visible. Lion-head shoulder plate and outer silhouette visibly retained above traced boundary. Small gradient/color transition and hip plate trim junction are inferred and should be checked by maker; actual hidden plate seam cannot be known from original. Lowest pauldron rim at mask-contact region may receive local adjustment; no changes outside clipped side-arm mask or above traced boundary.",
+  "inference": "Unobservable side armor, clothing and belt under arm are ImageGen-assisted inference from visible front/rear and existing side. Not claimed to be exact hidden geometry or validated by maker. No model/game changes. Source positions and all decoded RGB outside explicit arm/hand mask restored byte-equivalent, original file unchanged; mask includes 5px guard clipped below shoulder boundary. Original front and rear full view columns and side head/legs/above boundary unchanged. No new face/weapon/gear.",
+  "scope": "Exact one side-clear PNG and receipt for this unit."
+}
