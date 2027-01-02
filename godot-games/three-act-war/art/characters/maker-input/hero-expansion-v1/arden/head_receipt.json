@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "arden",
+  "display_name_ko": "대마법사 아르덴",
+  "design_effect_ko": "복합마법",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "arden/head.png",
+  "git_blob_sha": "5e43bdcdf908908cb65a372d20e25c944f47e07b",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "arden/body.png",
+    "git_blob_sha": "846f1f839e5d885793c9925fb86911633cf32852",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 2 of these four turnaround references; ONLY the handsome adult male mage, dark shoulder-length hair tied into short low ponytail with loose waves framing face, short neatly trimmed black beard and mustache, blue/teal eyes and angular jaw. Preserve same haircut, exact beard shape, neck length and mid-adult face, no hat.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_arden",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "e8547867c9d41e5e69fe6fd3047f448a5b41b37ed236da2cc6a595705d0a50f0",
+    "bytes": 1834097,
+    "corner_bg_rgb": [
+      175,
+      175,
+      175
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            46,
+            181,
+            462,
+            774,
+            181214
+          ],
+          [
+            488,
+            187,
+            1052,
+            774,
+            231733
+          ],
+          [
+            1099,
+            183,
+            1504,
+            780,
+            175062
+          ]
+        ],
+        "gaps_x": [
+          26,
+          47
+        ],
+        "margins_LTRB": [
+          46,
+          181,
+          32,
+          244
+        ],
+        "baseline_span": 6,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            46,
+            181,
+            461,
+            773,
+            180698
+          ],
+          [
+            488,
+            187,
+            1052,
+            774,
+            231128
+          ],
+          [
+            1099,
+            183,
+            1503,
+            780,
+            174552
+          ]
+        ],
+        "gaps_x": [
+          27,
+          47
+        ],
+        "margins_LTRB": [
+          46,
+          181,
+          33,
+          244
+        ],
+        "baseline_span": 7,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            46,
+            181,
+            461,
+            773,
+            180337
+          ],
+          [
+            488,
+            187,
+            1052,
+            773,
+            230683
+          ],
+          [
+            1099,
+            183,
+            1503,
+            780,
+            174242
+          ]
+        ],
+        "gaps_x": [
+          27,
+          47
+        ],
+        "margins_LTRB": [
+          46,
+          181,
+          33,
+          244
+        ],
+        "baseline_span": 7,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Ponytail and short beard match body; profile full ponytail. Gap27px, hair tip baseline varies7px; body hair/neck scale canonical."
+}

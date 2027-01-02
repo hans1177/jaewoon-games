@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "kyle",
+  "display_name_ko": "왕국수호자 카일",
+  "design_effect_ko": "치명타 생존·반격",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "kyle/head.png",
+  "git_blob_sha": "c72ae79a223b76b945dd253cd6cd2d4a2e6bcca4",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "kyle/body.png",
+    "git_blob_sha": "7d0f89bd38263c10e1275647022eaa213a0885b0",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 4 of these four turnaround references; ONLY the young adult kingdom protector, clean-shaven, serious warm face with short swept thick chestnut brown hair, dark eyes and same angular youthful adult jaw. No new jewelry, no crown, no beard or helmet, short neck with no body.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_kyle",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "737eb899a4d68021b184184c6e72901b97e2c019865ab563a79e109d4c00a163",
+    "bytes": 1710635,
+    "corner_bg_rgb": [
+      178,
+      178,
+      178
+    ],
+    "corner_max_delta": 6,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            46,
+            189,
+            464,
+            778,
+            165985
+          ],
+          [
+            517,
+            203,
+            991,
+            777,
+            196239
+          ],
+          [
+            1080,
+            194,
+            1516,
+            777,
+            171119
+          ]
+        ],
+        "gaps_x": [
+          53,
+          89
+        ],
+        "margins_LTRB": [
+          46,
+          189,
+          20,
+          246
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            46,
+            190,
+            463,
+            778,
+            165674
+          ],
+          [
+            517,
+            203,
+            990,
+            777,
+            195935
+          ],
+          [
+            1080,
+            195,
+            1516,
+            777,
+            170839
+          ]
+        ],
+        "gaps_x": [
+          54,
+          90
+        ],
+        "margins_LTRB": [
+          46,
+          190,
+          20,
+          246
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            46,
+            190,
+            463,
+            778,
+            165397
+          ],
+          [
+            517,
+            203,
+            990,
+            777,
+            195733
+          ],
+          [
+            1080,
+            195,
+            1516,
+            776,
+            170665
+          ]
+        ],
+        "gaps_x": [
+          54,
+          90
+        ],
+        "margins_LTRB": [
+          46,
+          190,
+          20,
+          246
+        ],
+        "baseline_span": 2,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Young adult clean-shaven brown-eyed hair and face; right outer margin20px clear. Fit head to body proportion."
+}

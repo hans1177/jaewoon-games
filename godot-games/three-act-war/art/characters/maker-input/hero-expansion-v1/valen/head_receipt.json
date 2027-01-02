@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "valen",
+  "display_name_ko": "철벽장군 발렌",
+  "design_effect_ko": "진형·반격",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "valen/head.png",
+  "git_blob_sha": "24aa4a23c364dcdefc47ef42f61affa649e77c5b",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "valen/body.png",
+    "git_blob_sha": "cb406a5eeaa3f398571989163e43be82b7a612a2",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 3 of these four turnaround references; ONLY the mature strong adult male general with stern broad face, short cropped cinnamon copper-brown hair, full short neatly trimmed beard, gray-blue eyes and thick eyebrows. Exact same shape and hairline, no added scar, no helmet, no crown, short neck with no body.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_valen",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "f638d3624d471ec38300497aee8e2474393b89c7234ea8f1cb05bd3ff15a3cc8",
+    "bytes": 2019592,
+    "corner_bg_rgb": [
+      177,
+      177,
+      177
+    ],
+    "corner_max_delta": 6,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            62,
+            172,
+            446,
+            801,
+            198926
+          ],
+          [
+            519,
+            173,
+            1014,
+            804,
+            236275
+          ],
+          [
+            1095,
+            172,
+            1492,
+            786,
+            199752
+          ]
+        ],
+        "gaps_x": [
+          73,
+          81
+        ],
+        "margins_LTRB": [
+          62,
+          172,
+          44,
+          220
+        ],
+        "baseline_span": 18,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            62,
+            173,
+            446,
+            801,
+            198645
+          ],
+          [
+            519,
+            173,
+            1014,
+            804,
+            235988
+          ],
+          [
+            1095,
+            172,
+            1492,
+            786,
+            199547
+          ]
+        ],
+        "gaps_x": [
+          73,
+          81
+        ],
+        "margins_LTRB": [
+          62,
+          172,
+          44,
+          220
+        ],
+        "baseline_span": 18,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            62,
+            173,
+            446,
+            801,
+            198420
+          ],
+          [
+            519,
+            174,
+            1014,
+            804,
+            235754
+          ],
+          [
+            1095,
+            172,
+            1492,
+            786,
+            199367
+          ]
+        ],
+        "gaps_x": [
+          73,
+          81
+        ],
+        "margins_LTRB": [
+          62,
+          172,
+          44,
+          220
+        ],
+        "baseline_span": 18,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Copper-brown short hair and neat beard, broad stern face; collar edge/neck cutoff differences 18px, not ground or exact neck length; full body collar and neck canonical."
+}

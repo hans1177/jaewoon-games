@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "source_id": "mortia",
+  "display_name_ko": "죽음의 여왕 모르티아",
+  "design_effect_ko": "사망 효과 추가",
+  "type": "gear",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "mortia/funerary_scepter.png",
+  "git_blob_sha": "c2d80703b9836d266d21f83614751267041d1465",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "mortia/body.png",
+    "git_blob_sha": "f588afc84bf8234bd6f72cda667af12d05578708",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Use case: stylized-concept. Asset type: original 3D-model-maker prop turnaround supplement for Three Act War matching the indicated one existing hero body visual reference, not concept portrait. Make ONLY one physical prop, depicted in exactly specified orthographic views on 1536×1024 landscape neutral uniform gray #B8B8B8 background. Same exact geometry, color, texture, dimensions and all attachments in both or all views, without perspective or pose changes. Isolated complete silhouettes, ample blank gaps, absolutely no floor/cast shadow, no labels, no text, no borders, no watermark. Premium semi-realistic stylized cartoon sculptural shapes and precise material shading. Preserve obvious grip/sling attachment where applicable, no invented additional equipment. Subject: Image 4 body design reference only. New dedicated royal funerary scepter for the undead queen, long slim blackened silver shaft with narrow silver leaf-relief lines as on her dark teal/charcoal cuirass, smooth charcoal leather handgrip and practical silver base; crownlike small silver open top of two curved funerary leaf prongs enclosing a physically fixed faceted violet gemstone with one small teal gemstone accent below (same as queen's coronet), not an oversized giant skull weapon. Keep restrained emissivity, no aura/particle effect. TWO orthographic full-length views left front, right side, tip/base at identical baseline and no overlap.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "side profile"
+  ],
+  "pixel_verification": {
+    "id": "gear_mortia",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "b76e7180cc1ec62d39f794b2d18fc901e270a154096f9485c1110f9570dfdd39",
+    "bytes": 834288,
+    "background": [
+      180,
+      180,
+      180
+    ],
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            450,
+            27,
+            572,
+            998,
+            37871
+          ],
+          [
+            988,
+            27,
+            1061,
+            998,
+            32881
+          ]
+        ],
+        "gaps_x": [
+          416
+        ],
+        "margins_LTRB": [
+          450,
+          27,
+          475,
+          26
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            450,
+            28,
+            571,
+            998,
+            36616
+          ],
+          [
+            988,
+            27,
+            1061,
+            998,
+            32046
+          ]
+        ],
+        "gaps_x": [
+          417
+        ],
+        "margins_LTRB": [
+          450,
+          27,
+          475,
+          26
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            450,
+            28,
+            571,
+            998,
+            35393
+          ],
+          [
+            988,
+            27,
+            1061,
+            998,
+            31178
+          ]
+        ],
+        "gaps_x": [
+          417
+        ],
+        "margins_LTRB": [
+          450,
+          27,
+          475,
+          26
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Front/side two views of silver/teal funerary scepter, violet and teal mounted gemstone and leather grip. Restrained glow. Provisional role-specific prop, no runtime claim."
+}

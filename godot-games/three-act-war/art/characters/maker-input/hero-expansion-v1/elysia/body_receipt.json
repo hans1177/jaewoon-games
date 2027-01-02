@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "elysia",
+  "display_name_ko": "성녀 엘리시아",
+  "design_effect_ko": "광역 치유·정화",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "elysia/body.png",
+  "git_blob_sha": "b6cdf5b6daeeca31b1ede4f67472791754aaf1ec",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult human anatomy, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: Distinct adult female human holy healer hero, elegant tall athletic mature proportions, 7.5 head body, kind resilient expression, pale golden blond hair tied into a short thick braided loop low at nape, one small blue-gold hairpin, no crown/veil or tall hat. Ivory-white fitted cloth robe coat over light navy leather fitted sides and practical cream tailored trousers, gold solar embroidery along hem and narrow shoulders, muted sky-blue split front coat skirts reaching just below knees, close-fitting gold-edged forearm guards, white leather gloves with properly separated fingers, slim sturdy navy gold trimmed boots. Gold circular sun clasp on chest, small azure faceted gem. Cloth sections split for animation, exposed face/hair identifiable, no extra flare wings, no staff or handheld item.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_elysia",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "029df17d2af36edbba8220c68ba8b2d295d13d6f946986ec17ebe9bf34460646",
+    "bytes": 1782578,
+    "corner_bg_rgb": [
+      177,
+      176,
+      176
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            72,
+            28,
+            513,
+            974,
+            161687
+          ],
+          [
+            654,
+            28,
+            828,
+            974,
+            101230
+          ],
+          [
+            1024,
+            30,
+            1465,
+            975,
+            160793
+          ]
+        ],
+        "gaps_x": [
+          141,
+          196
+        ],
+        "margins_LTRB": [
+          72,
+          28,
+          71,
+          49
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            72,
+            28,
+            513,
+            974,
+            153982
+          ],
+          [
+            654,
+            29,
+            828,
+            974,
+            98526
+          ],
+          [
+            1024,
+            30,
+            1465,
+            974,
+            153807
+          ]
+        ],
+        "gaps_x": [
+          141,
+          196
+        ],
+        "margins_LTRB": [
+          72,
+          28,
+          71,
+          50
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            72,
+            28,
+            510,
+            974,
+            137253
+          ],
+          [
+            654,
+            29,
+            828,
+            974,
+            94426
+          ],
+          [
+            1033,
+            30,
+            1464,
+            974,
+            142008
+          ]
+        ],
+        "gaps_x": [
+          144,
+          205
+        ],
+        "margins_LTRB": [
+          72,
+          28,
+          72,
+          50
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 13
+      }
+    }
+  },
+  "visual_review": "Unarmed adult female; tied-up gold hair and blue pin, ivory/navy/gold coat; front/back arms readable. High threshold24 fragments white garment edges: use actual threshold12/18 connected view and body silhouette. Upper margin 28px, not clipped."
+}

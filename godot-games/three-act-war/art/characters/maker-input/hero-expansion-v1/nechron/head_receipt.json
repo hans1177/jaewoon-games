@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "source_id": "nechron",
+  "display_name_ko": "대리치 네크론",
+  "design_effect_ko": "정예 소환",
+  "type": "head",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "nechron/head.png",
+  "git_blob_sha": "2d82775d33d53f7ea5dea71bfe09313ea8a5a3b8",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": {
+    "path": "nechron/body.png",
+    "git_blob_sha": "0064d8dbea5c792d503ec8852048e67853368d74",
+    "note": "Matching body turnaround reference used during ImageGen; not pixel-exact geometry reconstruction."
+  },
+  "source_prompt": "Create a new production HEAD DETAIL three-view source sheet derived from the indicated one character in the supplied four exact body turnaround reference images. Use only that character, do not mix them or redesign. Same face proportions, eye/jaw/ears/hair/headgear identity and colors as its actual reference. Neutral expression and same posture. Technical orthographic layout 1536×1024 landscape, LEFT front head, CENTER strict right-facing side head, RIGHT direct back of same head, all same scale/height/neck baseline, every hair/horn/headgear tip fully inside canvas and within separate silhouette columns with >=35px blank gray; no other characters, no shoulders or clothing except minimal neck attachment at lower edge where needed, no floor, cast shadow, text, labels, borders, glyphs, captions, effects or backgrounds other than uniform medium gray #B8B8B8. High detail model-ready semireal stylized cartoon matching actual reference. Subject: Image 1 of these four turnaround references; ONLY the ancient bare skull with compact jagged dark iron circlet and tiny centered turquoise diamond, exposed worn ivory bone skull, hollow cyan eyes, correct detached bony cervical vertebrae; preserve same exact crown geometry, tooth count impression, jaw shape and cranium size. Show full cranium with circlet and neck to garment attachment, no clothing beyond neckline.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "head_nechron",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "ded85d5b60b4d82d2f538832ca43ae843e4ad5c940decca6647720862dfecffe",
+    "bytes": 1955798,
+    "corner_bg_rgb": [
+      179,
+      178,
+      178
+    ],
+    "corner_max_delta": 6,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            57,
+            198,
+            447,
+            816,
+            149322
+          ],
+          [
+            522,
+            198,
+            984,
+            815,
+            188137
+          ],
+          [
+            1083,
+            198,
+            1487,
+            816,
+            155122
+          ]
+        ],
+        "gaps_x": [
+          75,
+          99
+        ],
+        "margins_LTRB": [
+          57,
+          198,
+          49,
+          208
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            57,
+            198,
+            447,
+            815,
+            148929
+          ],
+          [
+            523,
+            198,
+            984,
+            815,
+            187704
+          ],
+          [
+            1084,
+            198,
+            1486,
+            816,
+            154720
+          ]
+        ],
+        "gaps_x": [
+          76,
+          100
+        ],
+        "margins_LTRB": [
+          57,
+          198,
+          50,
+          208
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            57,
+            198,
+            447,
+            815,
+            144380
+          ],
+          [
+            523,
+            198,
+            983,
+            815,
+            181213
+          ],
+          [
+            1084,
+            198,
+            1486,
+            815,
+            150274
+          ]
+        ],
+        "gaps_x": [
+          76,
+          101
+        ],
+        "margins_LTRB": [
+          57,
+          198,
+          50,
+          209
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Low iron circlet with centered turquoise jewel, skull and cervical bone shapes; body determines neck length and circumference."
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "source_id": "valen",
+  "display_name_ko": "철벽장군 발렌",
+  "design_effect_ko": "진형·반격",
+  "type": "body",
+  "status": "SOURCE_ART_REVIEW_ONLY",
+  "path": "valen/body.png",
+  "git_blob_sha": "cb406a5eeaa3f398571989163e43be82b7a612a2",
+  "source_plan_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "original_reference": null,
+  "source_prompt": "Use case: stylized-concept. Asset type: source art for an original commercial-quality indie fantasy game 3D model maker, NOT card illustration. Technical orthographic full-body turnaround on 1536×1024 wide 3:2 canvas, exactly THREE equally scaled full figures of the SAME character in FRONT view at LEFT, strict 90° RIGHT-FACING side profile at CENTER (face toward screen right), direct BACK view at RIGHT. All views identical neutral empty-handed relaxed A-pose, arms extend diagonally away from torso by about 25–30 degrees at shoulders, palms inward, visible continuous anatomically correct wrists and separated articulated fingers, feet shoulder width and both soles flat. Side view front/back limbs naturally occlude if needed; no twisted stance. Adult human anatomy, realistic natural proportions with small enough head and normal neck (not chibi, toy or cartoon caricature), anatomy clear enough to model. Exactly same identity, face/haircut, armor, fabrics, materials, garment cut, colors and details in all applicable views. In front and back maintain distinct arm silhouettes detached from torso except shoulders, clear hand/forearm separation; no part clipping. Each figure fits completely within its column with at least 30px space from other figures and canvas edges, at least 40px empty gray above head and below feet, soles exactly same baseline, no perspective distortion, no posing. Solid uniform medium-light neutral gray #B8B8B8 background with absolutely no floor, ground shadow, ground line, horizon or other elements. High-quality semi-real stylized cartoon game character design, crisp, sculptable shapes, textured metal/cloth/leather materials, restrained lighting, no external effects, no text, no letters, no title, no watermark, no panel borders. Full body and hands properly visible. Character concept: Distinct adult male human heavily armored formation general hero, middle adult with short cropped copper brown hair, neatly trimmed short beard and stern dignified broad face, gray-blue eyes; broad tall strong anatomical 7.5 head build. Deep blue-gray tempered steel plate cuirass with sturdy ribbed central breastplate and layered steel shoulder plates that do not extend excessively, antique gold edging, small cobalt-blue mantle behind shoulder, dark blue padded underarmor and cloth waist split, practical shaped gauntlet fingers, tapered plate greaves and square-shaped anatomically fitting boots. Face uncovered, neck normal, pauldrons shaped around realistic shoulders, strong defensive silhouette distinctive not king/crown, no weapon or shield in hands, no cape that hides whole rear armor.",
+  "generated_original": "Actual returned built-in ImageGen PNG bytes unchanged; exact generation model/version receipt unavailable.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "pixel_verification": {
+    "id": "body_valen",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "c446c4ad007183d0040425e282dbb06691e1b0dd6941b2c632edf75583b0f613",
+    "bytes": 1931046,
+    "corner_bg_rgb": [
+      178,
+      177,
+      177
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            48,
+            30,
+            560,
+            971,
+            198907
+          ],
+          [
+            655,
+            30,
+            846,
+            968,
+            118957
+          ],
+          [
+            980,
+            31,
+            1491,
+            969,
+            198816
+          ]
+        ],
+        "gaps_x": [
+          95,
+          134
+        ],
+        "margins_LTRB": [
+          48,
+          30,
+          45,
+          53
+        ],
+        "baseline_span": 3,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            48,
+            30,
+            560,
+            970,
+            197580
+          ],
+          [
+            655,
+            30,
+            845,
+            968,
+            118320
+          ],
+          [
+            981,
+            31,
+            1491,
+            969,
+            197932
+          ]
+        ],
+        "gaps_x": [
+          95,
+          136
+        ],
+        "margins_LTRB": [
+          48,
+          30,
+          45,
+          54
+        ],
+        "baseline_span": 2,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            48,
+            30,
+            560,
+            970,
+            196531
+          ],
+          [
+            655,
+            30,
+            845,
+            968,
+            117674
+          ],
+          [
+            981,
+            32,
+            1491,
+            969,
+            197317
+          ]
+        ],
+        "gaps_x": [
+          95,
+          136
+        ],
+        "margins_LTRB": [
+          48,
+          30,
+          45,
+          54
+        ],
+        "baseline_span": 2,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": "Unarmed broad mature male general, layered dark steel armor, cobalt mantle and gold laurel; front/rear hands cross nominal 512 boundaries but all views gap>=95px; actual bounds only."
+}
