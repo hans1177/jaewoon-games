@@ -1,0 +1,218 @@
+{
+  "model": "valen.glb",
+  "bones": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r",
+    "tab_f_1",
+    "tab_f_2",
+    "tab_f_3",
+    "tab_b_1",
+    "tab_b_2",
+    "tab_b_3"
+  ],
+  "triangles": 15711,
+  "actions": [
+    "attack_a_sword",
+    "block_a_sword",
+    "death_a_sword",
+    "hit_a_sword",
+    "idle_a_sword",
+    "run_a_sword",
+    "walk_a_sword"
+  ],
+  "frames": {
+    "idle": {
+      "frame": 18.689925384521484,
+      "bounds_min": [
+        -0.2902534604072571,
+        -0.5540784001350403,
+        0.003999796230345964
+      ],
+      "bounds_max": [
+        0.36396706104278564,
+        0.15558598935604095,
+        1.8387128114700317
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 9.099963283538818,
+      "bounds_min": [
+        -0.4028773009777069,
+        -0.5646249651908875,
+        0.0021497230045497417
+      ],
+      "bounds_max": [
+        0.30005764961242676,
+        0.5880997180938721,
+        1.8378251791000366
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 8.09996738433838,
+      "bounds_min": [
+        -0.3600673973560333,
+        -0.5421290397644043,
+        0.0035656967666000128
+      ],
+      "bounds_max": [
+        0.31363585591316223,
+        0.3678569793701172,
+        1.742206335067749
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 14.03999948501587,
+      "bounds_min": [
+        -0.34236085414886475,
+        -0.4178037941455841,
+        0.003504479769617319
+      ],
+      "bounds_max": [
+        0.5270594358444214,
+        0.6472880840301514,
+        1.4468331336975098
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "block": {
+      "frame": 8.640000343322754,
+      "bounds_min": [
+        -0.5774654746055603,
+        -0.5212088823318481,
+        0.003981706686317921
+      ],
+      "bounds_max": [
+        0.27750104665756226,
+        0.41304612159729004,
+        1.7749531269073486
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 7.739999485015869,
+      "bounds_min": [
+        -0.3325987756252289,
+        -0.5477985739707947,
+        0.003992659505456686
+      ],
+      "bounds_max": [
+        0.5681598782539368,
+        0.5686787366867065,
+        1.7951627969741821
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 46.0,
+      "bounds_min": [
+        -0.5400500297546387,
+        0.2031891644001007,
+        -0.15341171622276306
+      ],
+      "bounds_max": [
+        1.0552901029586792,
+        2.3069891929626465,
+        0.4560896158218384
+      ],
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  }
+}
