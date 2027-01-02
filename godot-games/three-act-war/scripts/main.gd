@@ -1771,6 +1771,8 @@ func _update_battle() -> void:
 	clock.text = tr("%d막 · %02d초 / 90") % [mini(3, int(sec/30)+1),int(sec)]
 	progress.value = sec
 	arena.sync_units(battle.units)
+	arena.set_act(mini(int(battle.tick)/120,2)) # 1막 새벽, 2막 노을, 3막 밤
+	arena.show_events(battle.events,battle.units)
 	_refresh_active_cards(mini(2,int(sec/30)))
 	human_score.text = tr("전력 %.0f") % battle.score(0)
 	human_troops.text = tr("병력 %d명") % battle.alive(0).size()
