@@ -1,0 +1,44 @@
+{
+  "source_commit": "f9671ce05368f02fabf4a192f33b89582d443e8f",
+  "source_blobs": {
+    "GAME_DESIGN": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "scripts/cards.gd": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "scripts/battle.gd": "d00ce5076bd2b0c61105f742c7cc8f8e77f412ca",
+    "scripts/simulate.gd": "775511dcb639ddc538cc8eb567de634c7f2fd30c"
+  },
+  "central_policy_blobs": {
+    "AGENTS": "e4d06c020427ec004cd0610781a691bb8401c2c9",
+    "START_HERE": "7dc0722a7f9c787b5a3a308271b1a2ee6a2ae308",
+    "roadmap": "61fee3de41fe184f89c4ced6ec0eaa676f199704",
+    "log_map": "e16dc62d01410f411cdb7100135c93fa160bcd12",
+    "architecture_map": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
+    "security": "72e8117cd649f2c8c5c6a06c33881f68454f5e08"
+  },
+  "actual_code_git": {
+    "cards_heroes.gd": "336a3d222546978a6c9bfba16de7a316b785df0f",
+    "battle_heroes.gd": "6041a163ddbef34744f2d7a941cd7bcd5d902f90",
+    "hero_compare.gd": "a0eab44d3beab1501a9c4dc9ef0c85640025d6b3",
+    "hero_contract.gd": "843a14a21b7cde8681701539ead515954cada1da"
+  },
+  "actual_code_sha256": {
+    "cards_heroes.gd": "18b32859823b961135b9f756c4200573ae1a96b70b0faa6556c680a274051633",
+    "battle_heroes.gd": "0b52d363275c3f8bdb9bd67cbd8033a9a1296afd5886acbdc680d319d6122030",
+    "hero_compare.gd": "ac71e49fb7519fd16aec187f729172a6ab2fa1c92a48fe43d8f3ddc264d392b5",
+    "hero_contract.gd": "40c9f77d053c3f881877dff83e0a14844b3339afab944a91f16a5570e5adf383"
+  },
+  "actual_artifact_sha256": {
+    "receipt.json": "d6c1f8514fa40a12f8b1f749f0cbb698f00a5f78bea247171e4a302f1bf182a4",
+    "paired_outcomes.json": "98b44e6c6b587664e112fef13860475b0295a3aa50605547fd7dc60a7cdc6567",
+    "contract.log": "3eb8569b899423c891faa58199309822156f639044bd1143315582b52d0473bd",
+    "smoke_final.log": "880f714d1754c76c0878b6cd3f25449025e7aaff05dd2e498ee626e1e148b0c3"
+  },
+  "actual_simulate_check": true,
+  "preexisting_card_rows_exact": 26,
+  "final_regression_pairs": 10,
+  "final_regression_mismatch": 0,
+  "contract_checks_total": 26,
+  "contract_failures": 0,
+  "existing_draft_reference": "#23686 HEAD b14684fc15119ec80877ec735f5f16fb2e1404cf; actual baseline seed20270102 same results; isolated unmerged candidate rules not used",
+  "review_only": true,
+  "main_game_unchanged": true
+}
