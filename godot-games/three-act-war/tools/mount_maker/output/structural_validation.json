@@ -29,7 +29,10 @@
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
       "original_BINARY_prefix_byte_exact": true,
-      "original_skin_exact": true,
+      "original_skin_exact": false,
+      "inverse_bind_retargeted": true,
+      "original_rotation_tracks_byte_exact": 760,
+      "pelvis_translation_tracks_retargeted": 20,
       "mesh_rows": [
         {
           "name": "body",
@@ -62,16 +65,19 @@
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "8f15a93b86703d5de93b94c3789dac0dde5de11927e12b34b72d9c859412e3af",
-      "git_blob": "b01334a049eb64d24b618d7d1ebcf66f2a6fda84"
+      "sha256": "4774bbc1342ae17973e8220637a31d2ca36ec194a4c7e7bad8f2f9256bb37eaf",
+      "git_blob": "24e878af2f947c810ade668faa25700b722d6504"
     },
     "knight": {
-      "triangles": 10695,
+      "triangles": 10575,
       "joint_count": 39,
       "original_animation_channels": 780,
       "extra_saddle_channels": 40,
       "original_BINARY_prefix_byte_exact": true,
-      "original_skin_exact": true,
+      "original_skin_exact": false,
+      "inverse_bind_retargeted": true,
+      "original_rotation_tracks_byte_exact": 760,
+      "pelvis_translation_tracks_retargeted": 20,
       "mesh_rows": [
         {
           "name": "body",
@@ -96,7 +102,7 @@
         },
         {
           "name": "open_ribs_and_bone_limbs",
-          "triangles": 7304,
+          "triangles": 7184,
           "area_zero_under_1e_9": 0,
           "weight_sum_max_error": 0.0,
           "max_joint_index": 37
@@ -111,8 +117,8 @@
       ],
       "images": 1,
       "materials": 1,
-      "sha256": "7addb62b5715d452b131da979f7e9e4fd323d4fee40e077c48c0d72d3c47c67c",
-      "git_blob": "b9c1c145ef96093f7e15bbb75b5a8b39b707274c"
+      "sha256": "74af17a25305cbb4096a473a12abafafedf2e383f45eec06d472abd718fb3525",
+      "git_blob": "5b2053232d66cdcd381c25e23e2d061ac13f8f89"
     }
   }
 }

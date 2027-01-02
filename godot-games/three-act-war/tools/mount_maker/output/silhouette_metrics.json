@@ -1,0 +1,94 @@
+{
+  "cavalry": {
+    "manual_source_anchors_px": {
+      "hip": [
+        527,
+        430
+      ],
+      "shoulder": [
+        914,
+        436
+      ],
+      "poll": [
+        1085,
+        182
+      ],
+      "sole": 886
+    },
+    "pixels_per_meter_same_all": 287.70239528970956,
+    "floor_and_hip_alignment_origin_px": [
+      397.65957446808505,
+      832
+    ],
+    "source_bbox_px": [
+      25,
+      28,
+      902,
+      832
+    ],
+    "previous_bbox_px": [
+      43,
+      203,
+      873,
+      832
+    ],
+    "revised_bbox_px": [
+      65,
+      91,
+      837,
+      832
+    ],
+    "previous_mask_iou": 0.3775178145801687,
+    "revised_mask_iou": 0.5225591664941696,
+    "previous_neck_bone_angle_deg": 35.42840434624337,
+    "revised_neck_bone_angle_deg": 50.67284927782869,
+    "source_manual_shoulder_poll_angle_deg": 56.050442493163764,
+    "note": "Reference image approximate handpicked landmarks; projected bind meshes include tack and may clip near source panel borders. IoU is descriptive only."
+  },
+  "knight": {
+    "manual_source_anchors_px": {
+      "hip": [
+        528,
+        410
+      ],
+      "shoulder": [
+        920,
+        411
+      ],
+      "poll": [
+        1084,
+        173
+      ],
+      "sole": 886
+    },
+    "pixels_per_meter_same_all": 291.41948050017095,
+    "floor_and_hip_alignment_origin_px": [
+      400.92907801418437,
+      832
+    ],
+    "source_bbox_px": [
+      12,
+      25,
+      898,
+      834
+    ],
+    "previous_bbox_px": [
+      41,
+      195,
+      885,
+      832
+    ],
+    "revised_bbox_px": [
+      64,
+      81,
+      849,
+      832
+    ],
+    "previous_mask_iou": 0.2438114724675138,
+    "revised_mask_iou": 0.3610007833381226,
+    "previous_neck_bone_angle_deg": 35.42840434624337,
+    "revised_neck_bone_angle_deg": 50.67284927782869,
+    "source_manual_shoulder_poll_angle_deg": 55.430219965629156,
+    "note": "Reference image approximate handpicked landmarks; projected bind meshes include tack and may clip near source panel borders. IoU is descriptive only."
+  }
+}

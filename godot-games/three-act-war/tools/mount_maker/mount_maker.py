@@ -358,9 +358,9 @@ def skeletal_geometry(a,g,role):
  def bonepos(i):return g[i+1]
  # 8 visible ribs around true open cross sections. Each ring uses original torso-spine weights.
  for k,z in enumerate(np.linspace(-.42,.51,9)):
-  center=1.23;rx=.25+.045*math.sin(math.pi*k/8);ry=.30+.04*math.sin(math.pi*k/8)
+  center=1.24;rx=.27+.075*math.sin(math.pi*k/8);ry=.32+.045*math.sin(math.pi*k/8)
   th=np.linspace(.18,TAU-.18,18)
-  pts=[(rx*math.sin(t),center+ry*math.cos(t),z+.035*math.cos(t)) for t in th]
+  pts=[(rx*math.sin(t),center+ry*math.cos(t),z+.075*math.cos(t)+.025*math.sin(t)**2) for t in th]
   out.tube(pts,[.024+.009*math.sin(t)**2 for t in th],[bone_blend(z)]*len(pts),'bone',6)
  # Spine and neck vertebrae with relief collars. Native joint skin names/weights untouched.
  for z in np.linspace(-.69,.64,12):
@@ -397,7 +397,7 @@ def skeletal_geometry(a,g,role):
   ring=[]
   for t in np.linspace(0,TAU,12):
    ring.append((sign*(.147-.009*math.cos(t)),cy+.066*math.sin(t),cz+.067*math.cos(t)))
-  out.tube(ring,.0135,7,'bone_light',6)
+  out.tube(ring[:7],.010,7,'bone_shadow',6)
   out.ellipsoid((sign*.156,cy-.007,cz+.006),(.013,.018,.019),7,'eye',10,5)
   # dark nasal foramina recessed around end of bony muzzle; segmented rim.
   out.ellipsoid((sign*.052,1.596,1.637),(.018,.042,.029),7,'dark',10,5)
@@ -565,14 +565,14 @@ def tack_geometry(a,role,barrel):
  # run tail bones extend nearly horizontally. Keep their tracks exactly, but
  # new fringe skin blend is increasingly weighted to pelvis (gravity-like)
  # with retained tail-root swing and staggered lock lengths.
- lengths=[1.0,.97,.93,.90,.86,.81,.77]
+ lengths=[1.06,1.04,1.00,.97,.93,.90,.85]
  for k,L in enumerate(lengths):
-  phase=(k-3)/3;off=.082*phase
+  phase=(k-3)/3;off=.106*phase
   P=[];W=[];width=[]
   for t in np.linspace(0,1,6):
    x=off*(.42+.58*t)+.022*math.sin(math.pi*t)*phase
    y=1.51-L*(.91*t+.035*t*t);z=-.775-.26*t-.15*t*t-.045*abs(phase)*t
-   P.append((x,y,z));width.append(.009+.023*math.sin(math.pi*t)+.018*(1-t) if t<.99 else .003)
+   P.append((x,y,z));width.append(.010+.036*math.sin(math.pi*t)+.020*(1-t) if t<.99 else .003)
    pelvis=min(.74,.15+.59*t);tail2=.12*t;tail1=1-pelvis-tail2
    W.append(((1,10,11,0),(pelvis,tail1,tail2,0)))
   d.hair_volume(P,width,W,segments=5,flatten=.72)

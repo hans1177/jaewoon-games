@@ -100,7 +100,7 @@
       },
       "source_ear_max_cluster_deviation_m": 0.007918175044588919,
       "saddle_bottom_gap_m": 0.014000000000000012,
-      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; original tail rotation tracks unchanged, rest proportions retargeted",
       "embedded_images": 1,
       "materials": 1,
       "joints": 39,
@@ -128,7 +128,7 @@
       ],
       "saddle_rest_xyz": [
         0.0,
-        1.734,
+        1.914,
         0.035
       ],
       "saddle_parent": "horse",
@@ -139,15 +139,21 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "b01334a049eb64d24b618d7d1ebcf66f2a6fda84",
-      "sha256": "8f15a93b86703d5de93b94c3789dac0dde5de11927e12b34b72d9c859412e3af",
-      "bytes": 5229268
+      "git_blob": "24e878af2f947c810ade668faa25700b722d6504",
+      "sha256": "4774bbc1342ae17973e8220637a31d2ca36ec194a4c7e7bad8f2f9256bb37eaf",
+      "bytes": 5487380,
+      "intermediate_git_blob": "203e3bd1bb2e2f3270e1175014e7136735034b40",
+      "intermediate_sha256": "bade44fab66f6c08961baaa49dd14bf09e54b8493d8b3f28780acfe562774116",
+      "rest_proportion_retarget": true,
+      "source_rotation_tracks_exact": 760,
+      "source_pelvis_translation_tracks_retargeted": 20,
+      "inverse_bind_matrices_recomputed": true
     },
     "knight": {
-      "triangles": 10695,
+      "triangles": 10575,
       "original_triangles": 1067,
       "tack_triangles": 2324,
-      "skeleton_body_triangles": 7304,
+      "skeleton_body_triangles": 7184,
       "atlas_size": [
         2048,
         2048
@@ -236,7 +242,7 @@
       },
       "source_ear_max_cluster_deviation_m": 0.007918175044588919,
       "saddle_bottom_gap_m": 0.014000000000000012,
-      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; source tail animation channels unchanged",
+      "hair_tail_weight_strategy": "tail root + pelvis weighted distal locks; original tail rotation tracks unchanged, rest proportions retargeted",
       "embedded_images": 1,
       "materials": 1,
       "joints": 39,
@@ -264,7 +270,7 @@
       ],
       "saddle_rest_xyz": [
         0.0,
-        1.734,
+        1.914,
         0.035
       ],
       "saddle_parent": "horse",
@@ -275,9 +281,15 @@
         0.40793999999999997,
         -0.15580000000000002
       ],
-      "git_blob": "b9c1c145ef96093f7e15bbb75b5a8b39b707274c",
-      "sha256": "7addb62b5715d452b131da979f7e9e4fd323d4fee40e077c48c0d72d3c47c67c",
-      "bytes": 5047140
+      "git_blob": "5b2053232d66cdcd381c25e23e2d061ac13f8f89",
+      "sha256": "74af17a25305cbb4096a473a12abafafedf2e383f45eec06d472abd718fb3525",
+      "bytes": 5261484,
+      "intermediate_git_blob": "a57a5bb4fd2214053fdb8fa48e498a68fc3ffe55",
+      "intermediate_sha256": "1c2c9beb82db9a561ff8fa84324a3537d48d4a5f95d78ab0d07f3e2e4f0cdd74",
+      "rest_proportion_retarget": true,
+      "source_rotation_tracks_exact": 760,
+      "source_pelvis_translation_tracks_retargeted": 20,
+      "inverse_bind_matrices_recomputed": true
     }
   }
 }

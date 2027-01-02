@@ -41,8 +41,8 @@ for role in roles:
   # evaluate saddle point and pose motion. Native imported animation evaluated.
   reports[role]['frames'][motion]={'frame':frame,'duration_frames':end-start,'saddle_world_xyz':list(bpy.data.objects['saddle'].matrix_world.translation),'pose':{k:list(rig.pose.bones[k].matrix.translation) for k in ['head','spine2','fpaw_l','hpaw_l']}}
   for view in (['threequarter'] if test else ['front','side','threequarter']):
-   if view=='front':cam.location=(0,-6,1.3);cam.data.ortho_scale=3.15;target=(0,0,1.08)
-   elif view=='side':cam.location=(6,0,1.38);cam.data.ortho_scale=(4.05 if motion=='run' else 3.65);target=(0,-.1,1.1)
-   else:cam.location=(4.24,-4.24,1.65);cam.data.ortho_scale=3.65;target=(0,-.10,1.1)
+   if view=='front':cam.location=(0,-6,1.72);cam.data.ortho_scale=3.70;target=(0,0,1.30)
+   elif view=='side':cam.location=(6,0,1.70);cam.data.ortho_scale=(4.20 if motion=='run' else 3.95);target=(0,-.1,1.27)
+   else:cam.location=(4.24,-4.24,1.65);cam.data.ortho_scale=4.05;target=(0,-.10,1.27)
    look(cam,target);scene.render.filepath=str(out/(role+'_'+motion+'_'+view+'.png'));bpy.ops.render.render(write_still=True)
  (out/('native_blender_'+role+'.json')).write_text(json.dumps(reports[role],indent=2))
