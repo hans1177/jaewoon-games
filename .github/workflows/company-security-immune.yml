@@ -447,6 +447,8 @@ jobs:
         if: ${{ github.event_name == 'pull_request' && needs.scan.outputs.verdict == 'REVIEW' && needs.scan.outputs.review_only == 'YES' && steps.auto_prune.outputs.pass != 'YES' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER_LOGIN: ${{ github.repository_owner }}
         shell: bash
         run: |
           set -euo pipefail
@@ -946,6 +948,38 @@ jobs:
             console.log('SECURITY_OWNER_COMMON_MASTER_EXACT_REVIEW=PASS');
           }
           // OWNER_APPROVED_COMMON_ASSET_MASTER_END
+          // OWNER_APPROVED_THREE_ACT_WAR_ORIGINALS_BEGIN: 2027-01-01 explicit owner directive.
+          // Exact one-time policy grant; no global self-authored asset or security exemption.
+          const threeActKey='ownerCanonicalRules.rule5.ownerThreeActWarOriginalProductionException';
+          if(changes.includes(threeActKey)){
+            const exactFiles={
+              [policyPath]:['61fee3de41fe184f89c4ced6ec0eaa676f199704','5ebcaa3899459d8968544e73d1c707eb71e08363'],
+              'AGENTS.md':['e4d06c020427ec004cd0610781a691bb8401c2c9','b005e694d8b6139effadc185c8ae392b249fd622']
+            };
+            if(!process.env.OWNER_LOGIN||process.env.PR_AUTHOR!==process.env.OWNER_LOGIN
+              ||!same(changes,[threeActKey])
+              ||!same(changedPaths.slice().sort(),Object.keys(exactFiles).sort()))
+              throw new Error('SECURITY_OWNER_THREE_ACT_WAR_EXACT_SCOPE_INVALID');
+            for(const [file,[beforeHash,afterHash]] of Object.entries(exactFiles)){
+              if(execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+file],{encoding:'utf8'}).trim()!==beforeHash
+                ||execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim()!==afterHash)
+                throw new Error('SECURITY_OWNER_THREE_ACT_WAR_EXACT_HASH_INVALID:'+file);
+            }
+            const rule=head.ownerCanonicalRules?.rule5?.ownerThreeActWarOriginalProductionException;
+            const reconstructed=structuredClone(head);
+            delete reconstructed.ownerCanonicalRules.rule5.ownerThreeActWarOriginalProductionException;
+            if(rule?.authority!=='OWNER_DIRECTIVE_2027-01-01'||rule.enabled!==true
+              ||!same(rule.scope,{gameId:'three-act-war',platform:'GODOT',gamePath:'godot-games/three-act-war',assetFamilies:'ALL_GAME_PRODUCTION_ASSET_FAMILIES'})
+              ||rule.license!=='PROJECT_ORIGINAL_ART'||rule.freeOnly!==true
+              ||rule.productionAssetsOnly!==true||rule.practiceArtifactPromotionForbidden!==true
+              ||rule.placeholderPrimitiveSubstitutionForbidden!==true||rule.existingPipelineOnly!==true
+              ||rule.existingSecurityAndPromotionGatesPreserved!==true||rule.outsideScopeRule5Unchanged!==true
+              ||!same(reconstructed,base))
+              throw new Error('SECURITY_OWNER_THREE_ACT_WAR_INVARIANTS_FAIL');
+            approved.add(threeActKey);
+            console.log('SECURITY_OWNER_THREE_ACT_WAR_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_THREE_ACT_WAR_ORIGINALS_END
           const bad=changes.filter(key=>!approved.has(key)&&!webFlow.test(key)&&!ownerScope.test(key)&&!(focusChanged&&focusKeys.has(key))&&!designKeys.has(key)&&!(publicationChanged&&publicationKeys.has(key))&&!(localWebChatAdded&&(key==='localVibeWebChat'||key==='localVibeWebChat.existingPwaOwnerCommentReceiver'))&&!(localWebDevelopmentAdded&&key==='localVibeWebDevelopment'));
           if(!changes.length||changes.length>70||bad.length)throw new Error('SECURITY_AUTO_POLICY_UNAPPROVED_SCOPE:'+bad.join(','));
           const scope=head.ownerActiveDevelopmentScope20261009;
