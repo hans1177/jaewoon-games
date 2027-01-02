@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8314841601,
+  "rules_issue": 23747,
+  "rules_section": 9,
+  "official_ko": "해골군단",
+  "source_kind": "VFX sprite",
+  "output": {
+    "path": "godot-games/three-act-war/art/vfx-source/fx_bonerise.png",
+    "id": "fx_bonerise",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "bytes": 573395,
+    "sha256": "b8069eb295292042477a496e36227f18b8736aa5e80ff90a797df01d123ba991",
+    "git_blob": "8104d36d1f69c257a0ce57f6e0891dbaf3e63de1",
+    "alpha_zero_pct": 84.871,
+    "alpha_partial_pct": 15.106,
+    "alpha_solid_pct": 0.023,
+    "edge_nonzero": 13,
+    "bounds": {
+      "0": [
+        25,
+        0,
+        1222,
+        1236
+      ],
+      "8": [
+        365,
+        111,
+        890,
+        1051
+      ],
+      "32": [
+        365,
+        111,
+        890,
+        1051
+      ],
+      "128": [
+        366,
+        112,
+        889,
+        1051
+      ]
+    }
+  },
+  "original_generation_prompt": "Generate a clean original game VFX source sprite for a mobile fantasy auto-battle game in a restrained semi-real cartoon style matching existing reference effects. A single stylized non-gory fantasy skeleton hand emerging upward from a small broken patch of dark brown soil and pebbles, pale ivory bones with subtle cyan accent, front view. Only hand and soil, no blood/skin, no full body. Small tidy dirt silhouette and a few loose pebbles. 1:1 square composition, centered isolated effect only, no scenery, no text, no border, no framing, no checkerboard, no baked shadow, use genuine transparent alpha background, ample empty transparent margins on all sides. Smooth stylized edges and clear readable shapes at small screen size, no clutter, no bloom that fills image. PNG transparent background.",
+  "reference_blobs": [
+    "fe07f2b91d3fe6af489d39eed6f71afb15070202",
+    "1b7b307076f6cd6a151f0a604235808c5b95909c"
+  ],
+  "visual_review": "One stylized ivory skeleton hand rising from earth, teal accents, no gore.",
+  "limitations": "Raw 1254 square genuine RGBA. Alpha >8 bounded within safe margins; alpha 1–8 scattered border samples exist as generated, not silently normalized. Compositing, target 512/1024 downsampling and renderer approval pending. Raw retained for source review.",
+  "inventory_check": "Main art/card_art_source currently only human/spells/undead sheets and manifests; assets/card_art runtime 26 names with no earthquake/silence; official rules §9 identifies both absent; separate human/undead art draft names checked, no overlaps in this lane. No live gameplay change."
+}

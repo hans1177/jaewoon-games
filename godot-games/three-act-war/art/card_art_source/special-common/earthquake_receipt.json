@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8314841601,
+  "rules_issue": 23747,
+  "rules_section": 9,
+  "official_ko": "지진",
+  "source_kind": "common special card illustration",
+  "output": {
+    "path": "godot-games/three-act-war/art/card_art_source/special-common/earthquake.png",
+    "id": "card_earthquake",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "bytes": 3129113,
+    "sha256": "74604cd3b7356a53e5bd8ee37d2d3a852c16313fde89213b2a6421d8840e992e",
+    "git_blob": "928141e6823f9d317f7ef3fc071c194d0186bd7d"
+  },
+  "original_generation_prompt": "Create a new original 1:1 square fantasy game special-card illustration, visually matching the provided existing card art: detailed semi-realistic hand-painted fantasy cartoon, strong action-centered composition, cinematic weathered masonry, readable at thumbnail scale. The common spell EARTHQUAKE, the main focal event is a widening deep jagged fissure in a stone-paved medieval fantasy battlefield, force ripples heave the heavy stone slabs into separate tilted plates, a compact shield formation separated as the earth shifts, clear depth and powerful sense of ground displacement, dust but no volcano/fire/meteor, no graphic injury, figures small and secondary. Neutral stone gray, olive-brown earth and silver-white light. Entire canvas full-bleed picture, no card frame, no text, no numbers, no watermark, no UI, no border. Good value hierarchy, focal event occupies central majority, mobile-friendly clear silhouette, no unnecessary effects. Original source art, not an icon or VFX sprite.",
+  "reference_blobs": [
+    "247e0ade9b093d62975e4f4d37a97340dda4dbce",
+    "5cc813d6417eefcdb8ff6b6d83b0ec675e78c40b"
+  ],
+  "visual_review": "Full card illustration: fissure divides shield-bearing squad and stone battlefield; strong terrain displacement focal point.",
+  "limitations": "Raw 1254×1254 RGB square original art; existing runtime art uses 480×480 WebP, adaptation/registration deliberately deferred. No text or UI. No rule/stat changes.",
+  "inventory_check": "Main art/card_art_source currently only human/spells/undead sheets and manifests; assets/card_art runtime 26 names with no earthquake/silence; official rules §9 identifies both absent; separate human/undead art draft names checked, no overlaps in this lane. No live gameplay change."
+}
