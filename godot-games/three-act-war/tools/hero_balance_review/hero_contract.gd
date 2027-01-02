@@ -86,3 +86,4 @@ func _initialize()->void:
 		if not checks[k]:failed.append(k)
 	print(JSON.stringify({"checks":checks,"failed":failed,"pass":failed.is_empty()}))
 	quit(0 if failed.is_empty() else 1)
+
