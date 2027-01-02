@@ -21,142 +21,6 @@
   "traces": [
     {
       "version": 2,
-      "traceId": "prtrace_58dcd72f2be1b27711b74573",
-      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
-      "source": "MERGED_PULL_REQUEST_PROVENANCE",
-      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
-      "task": {
-        "taskId": "merged-pr-10418",
-        "workKey": null,
-        "gameId": null,
-        "target": null,
-        "roadmapVersion": null,
-        "baseMainSha": "9cf2fa5925a906ac0750199d59483998e86069d5",
-        "variant": "merged-pr",
-        "goal": null
-      },
-      "provenance": {
-        "pullRequestNumber": 10418,
-        "baseBranch": "main",
-        "headBranch": "vibe-vfx-polish-20261026",
-        "baseSha": "9cf2fa5925a906ac0750199d59483998e86069d5",
-        "headSha": "6232c6f763efcfad33030555a47a59bd241005b0",
-        "mergeCommitSha": "03938567a4e90c646b7e50c0a952b8a1ac608d58",
-        "mergedAt": "2026-10-26T15:02:54Z",
-        "authorLogin": "hans1177",
-        "titleHash": "6c1a22c8fe6007e158607d0776a257035db55a07d258d47edb860e026a1f23cc",
-        "titleHashAlgorithm": "sha256",
-        "titleStored": false,
-        "prBodyStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawPatchStored": false,
-        "rawSourceStored": false,
-        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
-      },
-      "decision": {
-        "strategy": null,
-        "responsibilityConfidence": null,
-        "primaryTargets": [],
-        "primarySystems": [],
-        "dependentSystems": [],
-        "contextMode": null,
-        "contextBytes": 0,
-        "failureFingerprint": null,
-        "patchRecipeMode": null,
-        "architectureDriftStatus": null,
-        "architectureDriftRisk": null
-      },
-      "execution": {
-        "generationAttempts": 0,
-        "generationAttemptBudget": 0,
-        "recoveryUsed": false,
-        "candidateBranch": "vibe-vfx-polish-20261026",
-        "candidateSha": "6232c6f763efcfad33030555a47a59bd241005b0"
-      },
-      "changeStats": {
-        "changedFileCount": 11,
-        "codingRelevantFileCount": 11,
-        "addedLineCount": 201,
-        "deletedLineCount": 17,
-        "changedFiles": [
-          ".github/workflows/horror-combat-assets.yml",
-          "assets/roblox/common-vfx-v1/catalog.json",
-          "assets/roblox/common-vfx-v1/sources/license.txt",
-          "assets/roblox/common-vfx-v1/sources/light.png",
-          "assets/roblox/common-vfx-v1/sources/ring.png",
-          "assets/roblox/common-vfx-v1/sources/slash.png",
-          "assets/roblox/common-vfx-v1/sources/smoke.png",
-          "assets/roblox/common-vfx-v1/sources/spark.png",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau",
-          "tools/horror-combat-assets.mjs"
-        ],
-        "codingRelevantFiles": [
-          ".github/workflows/horror-combat-assets.yml",
-          "assets/roblox/common-vfx-v1/catalog.json",
-          "assets/roblox/common-vfx-v1/sources/license.txt",
-          "assets/roblox/common-vfx-v1/sources/light.png",
-          "assets/roblox/common-vfx-v1/sources/ring.png",
-          "assets/roblox/common-vfx-v1/sources/slash.png",
-          "assets/roblox/common-vfx-v1/sources/smoke.png",
-          "assets/roblox/common-vfx-v1/sources/spark.png",
-          "roblox-games/baeksu-war/server/Game.server.luau",
-          "roblox-games/baeksu-war/shared/VisualKit.luau",
-          "tools/horror-combat-assets.mjs"
-        ],
-        "rawPatchStored": false,
-        "rawCodeStored": false
-      },
-      "verification": {
-        "workerOutcome": "MERGED_PROVENANCE_ONLY",
-        "blocker": null,
-        "candidateFailureClass": null,
-        "roleResults": {
-          "exploration": "UNKNOWN",
-          "implementation": "UNKNOWN",
-          "test": "UNKNOWN",
-          "performance": "UNKNOWN",
-          "regression": "UNKNOWN",
-          "review": "UNKNOWN"
-        },
-        "incrementalQaPass": false,
-        "performancePass": false,
-        "fullRegressionPass": false,
-        "reviewPass": false,
-        "causalReplayStatus": "NOT_APPLICABLE",
-        "causalReplayExecuted": false,
-        "causalReplayPrepatchReproduced": false,
-        "mergeIsNotCapabilityVerification": true,
-        "freshTaskQaRequiredBeforeReusablePromotion": true
-      },
-      "metrics": {
-        "workerTotalMs": 0,
-        "candidateMs": 0,
-        "qaMs": 0
-      },
-      "evidenceRefs": [
-        "pull-request:10418",
-        "merge-commit:03938567a4e90c646b7e50c0a952b8a1ac608d58",
-        "base-main:9cf2fa5925a906ac0750199d59483998e86069d5"
-      ],
-      "capabilityDomains": [],
-      "safety": {
-        "hiddenChainOfThoughtStored": false,
-        "rawModelOutputStored": false,
-        "rawExternalAiOutputStored": false,
-        "rawCodeStored": false,
-        "rawTitleStored": false,
-        "prBodyStored": false,
-        "secretsOrCredentialsStored": false,
-        "reusableBeforeVerification": false,
-        "directProductionAuthority": false,
-        "directMainWriteAuthority": false,
-        "automaticPromotionAuthority": false,
-        "authorityExpanded": false
-      }
-    },
-    {
-      "version": 2,
       "traceId": "prtrace_00228169c192637fce25d1c9",
       "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
       "source": "MERGED_PULL_REQUEST_PROVENANCE",
@@ -711108,6 +710972,124 @@
         "pull-request:23651",
         "merge-commit:7bd3325876460d80a3a60a85aec4d612b625bb01",
         "base-main:c5f96573fa4f279062ebb88195e5c3aeaaf07713"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_951e2d554466391adf7d5354",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-23654",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "7bd3325876460d80a3a60a85aec4d612b625bb01",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 23654,
+        "baseBranch": "main",
+        "headBranch": "claude/wiki-auto-53269383554",
+        "baseSha": "7bd3325876460d80a3a60a85aec4d612b625bb01",
+        "headSha": "e8a3ab0b7988ad1720e844c2f1a56be08098e4da",
+        "mergeCommitSha": "23e283ad7892d5f4e421a0392e5abe0e83724b3d",
+        "mergedAt": "2027-01-02T08:27:12Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "523183371819caf67f44277298a5cdc88a105f43e99b585c056ea057176e51ab",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "claude/wiki-auto-53269383554",
+        "candidateSha": "e8a3ab0b7988ad1720e844c2f1a56be08098e4da"
+      },
+      "changeStats": {
+        "changedFileCount": 2,
+        "codingRelevantFileCount": 2,
+        "addedLineCount": 61,
+        "deletedLineCount": 10,
+        "changedFiles": [
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/docs/free-ai/resident-speech.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentSpeechNation.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:23654",
+        "merge-commit:23e283ad7892d5f4e421a0392e5abe0e83724b3d",
+        "base-main:7bd3325876460d80a3a60a85aec4d612b625bb01"
       ],
       "capabilityDomains": [],
       "safety": {
