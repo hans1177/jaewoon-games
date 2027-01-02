@@ -14,7 +14,10 @@
 | `zombie.glb` | `tools/undead_maker/zombie/output/zombie_back_weights.glb` (#23703, V7에서 등판 가중치만 고침) | 전장 촬영으로 게임 거리 합격, 구조 검수 통과. 남은 흠: 가져올 때 먼 거리용 면 경고 1회 |
 | `soul.glb` | `tools/undead_maker/soul/output/soul.glb` (#23706, 51b8bfe) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 쓰러질 때 랜턴이 뒤집힘 |
 | `necromancer.glb` | `tools/undead_maker/necromancer/output/necromancer_attached.glb` (#23708, 75b8910) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 어깨가 각짐, 쓰러질 때 지팡이 끝이 바닥 아래로 들어감 |
+| `lich.glb` | `tools/undead_maker/lich/output/lich.glb` (#23713) | 게임 거리 합격, 구조 검수 통과 |
+| `morden.glb` | `tools/undead_maker/morden/output/morden_attached.glb` (#23711, 96cdd1f) | 게임 거리 합격, 구조 검수 통과. 남은 흠: 허리띠 무늬가 단순하고 가져올 때 먼 거리용 면 경고 |
 
 - 만드는 법: `tools/character_maker/game_models.py`. 해골 병사들의 `hit` `death` 는 같은 뼈대인 인간 병사에서 옮겼다
 - 2027-01-02 오너 지시로 합격한 모델만 넣음. 실제 휴대폰 속도는 아직 재지 않았다
 - 인간 병사에는 `tools/character_maker/battle_clips.sh` 로 전투 동작 13가지를 더했다(쓰러짐 death2~4, knockdown, getup, parry, counter, clash, stagger, roll, slip). 없는 모델은 기본 동작을 쓴다
+- 해골 셋의 death2·clash·knockdown·getup 은 GPT 동작(#23709 #23714)이고 해골궁수·방패병에는 옮겨 넣었다. 쓰러지는 동작은 모두 `death_clips.py`(언데드는 `ONLY=soften`)로 초당 400도 안팎까지 부드럽게 했다. 좀비·구울·죽음의 기사는 아직 원래 동작

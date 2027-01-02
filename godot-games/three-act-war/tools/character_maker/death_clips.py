@@ -5,7 +5,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as R
 import os
 import types;gm=types.ModuleType('gm');exec(open(os.environ.get('GAME_MODELS') or os.path.join(os.path.dirname(os.path.abspath(__file__)),'game_models.py')).read().split('\nmain(sys.argv')[0],gm.__dict__)   # 읽고 쓰는 함수만 빌린다
-J,B=gm.read(sys.argv[1]);N=J['nodes'];nm={n.get('name'):i for i,n in enumerate(N)};sk=J['skins'][0];jn=sk['joints'];par={c:i for i,n in enumerate(N) for c in n.get('children',[])}
+J,B=gm.read(sys.argv[1]);N=J['nodes'];nm={n.get('name'):i for i,n in enumerate(N)};sk=J['skins'][0];assert all(x['joints']==J['skins'][0]['joints'] for x in J['skins']),'뼈대가 여러 벌';jn=sk['joints'];par={c:i for i,n in enumerate(N) for c in n.get('children',[])}
 T0={i:np.array(N[i].get('translation',[0,0,0]),float) for i in jn};Q0={i:R.from_quat(N[i].get('rotation',[0,0,0,1])) for i in jn};order=[];left=list(jn)
 while left:
     for i in list(left):
@@ -20,7 +20,7 @@ def fk(q,t):
     return G
 G0=fk({},{});b=lambda n:nm[n]
 pr=[p for m in J['meshes'] for p in m['primitives']];V=[];W=[];JN=[]
-for p in pr: a=p['attributes'];V.append(rawacc(a['POSITION']).astype(float));w=rawacc(a['WEIGHTS_0']).astype(float);W.append(w/np.maximum(w.sum(1,keepdims=True),1e-9));JN.append(rawacc(a['JOINTS_0']).astype(int))
+for p in [x for x in pr if 'WEIGHTS_0' in x['attributes']]: a=p['attributes'];V.append(rawacc(a['POSITION']).astype(float));w=rawacc(a['WEIGHTS_0']).astype(float);W.append(w/np.maximum(w.sum(1,keepdims=True),1e-9));JN.append(rawacc(a['JOINTS_0']).astype(int))
 V,W,JN=map(np.concatenate,(V,W,JN));IB=rawacc(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1).astype(float)
 def skin(G,idx):
     M=np.stack([np.block([[G[i][0].as_matrix(),G[i][1][:,None]],[np.zeros((1,3)),np.ones((1,1))]])@IB[k] for k,i in enumerate(jn)]);v=np.c_[V[idx],np.ones(len(idx))];return np.einsum('nk,nkij,nj->ni',W[idx],M[JN[idx]],v)[:,:3]
@@ -74,12 +74,44 @@ arm=lambda s,F,O,f,o:{'upperarm_%s_f'%s:F,'upperarm_%s_o'%s:O,'lowerarm_%s_f'%s:
 def front():   # 맞고 젖혀짐 → 무릎이 꺾임 → 잠깐 버팀 → 앞으로 엎어짐
     t=(0,.18,.62,1.02,1.42,1.56,2.1);k=lambda *v:list(zip(t,v));K=dict(hip=k(4,-9,6,10,76,88,88),chest=k(8,-20,20,30,80,90,90),head=k(6,-30,34,48,66,82,84),turn=k(0,8,0,-6,-30,-58,-60),thigh_l=k(-14,-16,2,6,74,87,87),thigh_r=k(8,4,-4,4,72,86,86),calf_l=k(4,22,84,90,90,91,91),calf_r=k(16,30,86,90,90,92,92),foot_l=k(0,4,70,90,120,140,142),foot_r=k(6,10,76,92,122,142,144),roll=k(0,3,-3,-5,-3,0,0),knee=[(0,0),(.35,0),(.62,1),(2.1,1)],lay=[(0,0),(1.0,0),(1.5,1),(2.1,1)])
     K.update(arm('l',k(20,48,14,10,84,91,91),k(22,46,16,12,24,38,40),k(48,70,24,18,94,90,90),k(10,30,8,6,10,12,12)));K.update(arm('r',k(24,40,12,8,70,88,88),k(24,50,20,16,46,62,64),k(50,62,20,14,84,90,90),k(8,34,12,10,40,52,54)));return clip(K,2.1)
-add('death2',*front())
+ONLY=os.environ.get('ONLY')=='soften'   # 이미 있는 동작을 부드럽게만(언데드)
+if not ONLY: add('death2',*front())
 # 묶음에서 옮겨 온 동작: 게임에서는 자리가 정해져 있으니 몸이 멀리 날아가지 않게 줄인다
 for A in J['animations']:
     if A['name'] not in LIM: continue
     for c in A['channels']:
         if c['target']['path']!='translation' or c['target']['node']!=b('pelvis'): continue
         z=A['samplers'][c['sampler']];v=gm.acc(J,B,z['output']).astype(float);o=v[:,[0,2]]-v[0,[0,2]];m=np.linalg.norm(o,axis=1).max();k=min(1.,LIM[A['name']]/max(m,1e-6));v[:,[0,2]]=v[0,[0,2]]+o*k;z['output']=gm.put(J,B,v,'VEC3');print(A['name'],'움직임 %.1f → %.1fm'%(m,m*k))
+# 매우 부드럽게: 쓰러짐·넘어짐 동작에서 관절이 확 도는 순간은 시간을 늘여 고르게 하고, 움직임을 곡선으로 이은 뒤, 몸 겉면으로 바닥 높이를 다시 맞춘다
+from scipy.ndimage import gaussian_filter1d as gf
+def sample(A,t):
+    Q={};pos=None
+    for c in A['channels']:
+        z=A['samplers'][c['sampler']];i=c['target']['node']
+        if i not in jn: continue
+        a=gm.acc(J,B,z['input'])[:,0].astype(float);v=gm.acc(J,B,z['output']).astype(float)
+        if c['target']['path']=='rotation':
+            v=v.copy()
+            for f in range(1,len(v)):
+                if v[f]@v[f-1]<0:v[f]*=-1
+            q=np.stack([np.interp(t,a,v[:,k]) for k in range(4)],1);Q[i]=q/np.linalg.norm(q,axis=1,keepdims=True)
+        elif c['target']['path']=='translation' and i==b('pelvis'): pos=np.stack([np.interp(t,a,v[:,k]) for k in range(3)],1)
+    for i in jn:
+        if i not in Q: Q[i]=np.repeat(Q0[i].as_quat()[None],len(t),0)
+    return Q,pos if pos is not None else np.repeat(T0[b('pelvis')][None],len(t),0)
+main_=[i for i in jn if N[i].get('name','').split('_')[0] in('pelvis','spine','thigh','calf','upperarm','lowerarm','neck','head','clavicle','foot')]
+step=lambda q:np.degrees(2*np.arccos(np.clip(np.abs((q[1:]*q[:-1]).sum(1)),0,1)))
+def soften(A,limit,sig,tail):
+    L=max(float(gm.acc(J,B,A['samplers'][c['sampler']]['input'])[-1,0]) for c in A['channels']);f0=120;t=np.linspace(0,L,int(L*f0)+1);Q,pos=sample(A,t)
+    w0=max(step(Q[i]).max() for i in main_)*f0;acc0=max(np.abs(np.diff(step(Q[i]))).max() for i in main_)*f0
+    Q={i:gf(q,sig*f0,axis=0,mode='nearest') for i,q in Q.items()};Q={i:q/np.linalg.norm(q,axis=1,keepdims=True) for i,q in Q.items()};low0=np.array([np.percentile(skin(fk({i:R.from_quat(q0) for i,q0 in zip(jn,[sample(A,np.array([x]))[0][i][0] for i in jn])},{b('pelvis'):sample(A,np.array([x]))[1][0]}),body)[:,1],.3) for x in np.linspace(0,L,13)]);pos=gf(pos,sig*f0*.8,axis=0,mode='nearest')
+    w=np.max([step(Q[i]) for i in main_],0)*f0;slow=gf(np.maximum(1.,w/limit),.06*f0,mode='nearest');T=np.r_[0,np.cumsum(slow/f0)];D=T[-1]+tail;n=int(round(D*30))+1;tt=np.linspace(0,D,n);src=np.interp(tt,T,t)
+    O={i:np.stack([np.interp(src,t,q[:,k]) for k in range(4)],1) for i,q in Q.items()};O={i:q/np.linalg.norm(q,axis=1,keepdims=True) for i,q in O.items()};P=np.stack([np.interp(src,t,pos[:,k]) for k in range(3)],1)
+    lo=np.array([np.percentile(skin(fk({i:R.from_quat(O[i][f]) for i in jn},{b('pelvis'):P[f]}),body)[:,1],.3) for f in range(n)]);want=np.maximum(np.interp(src,np.linspace(0,L,13),low0),0.);want=np.where(want<.03,0.,want);P[:,1]+=gf(want-lo,1.2,mode='nearest')
+    w1=max(step(O[i]).max() for i in main_)*30;name=A['name'];add(name,tt,O,P);print('  부드럽게',name,'길이 %.2f→%.2f초, 가장 빠른 관절 초당 %.0f→%.0f도'%(L,D,w0,w1))
+assert not any(c['target']['path']=='weights' for a in J['animations'] for c in a['channels']),'모양 변형 동작은 다루지 않는다'
+SOFT=dict(death=(330,.055,.12),death2=(300,.05,.15),death3=(330,.06,.12),death4=(340,.06,.12),knockdown=(430,.045,.05),getup=(330,.05,.0),roll=(560,.04,.0),stagger=(420,.04,.0))
+for nm_ in list(SOFT):
+    for A in [a for a in J['animations'] if a['name']==nm_]: soften(A,*SOFT[nm_])
 while len(B)%4:B.append(0)
 J['buffers'][0]['byteLength']=len(B);j=json.dumps(J,ensure_ascii=False,separators=(',',':')).encode();j+=b' '*(-len(j)%4);d=b'glTF'+struct.pack('<II',2,28+len(j)+len(B))+struct.pack('<I',len(j))+b'JSON'+j+struct.pack('<I',len(B))+b'BIN\0'+bytes(B);open(sys.argv[2],'wb').write(d);print(sys.argv[2].split('/')[-1],'%.1fMB'%(len(d)/1e6))

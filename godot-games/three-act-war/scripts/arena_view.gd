@@ -31,11 +31,13 @@ var model_scenes: Dictionary = {} # card id -> PackedScene, or null when no appr
 var model_scales: Dictionary = {}
 var actors: Dictionary = {} # unit id -> actor state
 const Fx = preload("res://scripts/battle_fx.gd")
-const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.22,"death2":0.22,"death3":0.22,"death4":0.20,"knockdown":0.12,"getup":0.10,"parry":0.12,"counter":0.16,"clash":0.18,"stagger":0.14,"roll":0.14,"slip":0.14}
+const BLEND := {"idle":0.42,"walk":0.34,"run":0.32,"attack":0.26,"attack2":0.28,"attack3":0.28,"hit":0.16,"block":0.18,"death":0.34,"death2":0.36,"death3":0.34,"death4":0.32,"knockdown":0.20,"getup":0.22,"parry":0.12,"counter":0.16,"clash":0.18,"stagger":0.14,"roll":0.14,"slip":0.14}
 const SWINGS := ["attack","attack2","attack3"]
 # 쓰러지는 모습: 무엇에 맞았는지에 따라 고른다. 모델에 그 동작이 없으면 death 를 쓴다
 const DEATHS := {"charge":["death","death4"],"fire":["death","death4"],"ranged":["death2","death3"],"melee":["death4","death2","death","death3"]}
 const FLOORED := ["knockdown","getup","clash"] # 이 동작 중에는 새 공격 동작을 시작하지 않는다
+const HEROES := ["leon","morden"] # 영웅: 조금 크고 발밑이 은은하게 빛난다. 화려한 장면은 등장과 기술을 쓸 때만
+const HERO_SCALE := 1.18
 const MAX_CLASH := 2 # 힘겨루기는 한 화면에 두 쌍까지
 var clashes: Array[Dictionary] = []
 var tempo := 1.0
@@ -159,7 +161,8 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 	for clip in LOOPS:
 		if anim.has_animation(clip):anim.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
 	add_child(node)
-	if not model_scales.has(u.card):
+	var first:=not model_scales.has(u.card)
+	if first:
 		var skel:=node.find_children("*","Skeleton3D",true,false)
 		var head:=0
 		if not skel.is_empty():head=(skel[0] as Skeleton3D).find_bone("head")
@@ -171,6 +174,7 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 			if rh>=0 and rp>=0:
 				var torso:float=sk.get_bone_global_rest(rh).origin.distance_to(sk.get_bone_global_rest(rp).origin)
 				if torso>0.05:model_scales[u.card]=clampf(MODEL_HEIGHT*RIDER_TORSO/torso,0.3,3.0)
+	if first and str(u.card) in HEROES:model_scales[u.card]*=HERO_SCALE
 	if OS.has_feature("mobile"):
 		for m:MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):m.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.scale=Vector3.ONE*float(model_scales[u.card])
@@ -178,14 +182,34 @@ func _spawn_actor(u:Dictionary,p:Vector3)->Dictionary:
 	var meshes:=node.find_children("*","MeshInstance3D",true,false)
 	var facing:float=PI*0.5 if int(u.side)==0 else -PI*0.5
 	node.rotation.y=facing
-	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"cause":"melee","blow":Vector3.ZERO,"air":0.0,"lift":0.0,"gone":0.0,"next":"","back":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
+	var actor:={"node":node,"anim":anim,"goal":node.position,"step":0.0,"facing":facing,"cool":float(u.cool),"hp":float(u.hp),"busy":0.0,"state":"","id":int(u.id),"card":str(u.card),"side":int(u.side),"role":str(u.role),"at":node.position,"dir":Vector3.ZERO,"push":Vector3.ZERO,"combo":int(u.id)%3,"rate":1.0,"wait":-1.0,"clock":0.0,"strike":-1.0,"target":-1,"stop":0.0,"flash":0.0,"interval":float(u.interval),"ranged":float(u.range)>3.0,"meshes":meshes,"dust":0.0,"dead":false,"cause":"melee","blow":Vector3.ZERO,"air":0.0,"lift":0.0,"gone":0.0,"next":"","hero":0,"back":false,"speed":0.0,"calm":0.0,"rise":1.0 if bool(u.get("resurrected",false)) else 0.0,"soul":int(u.side)==1 and not bool(u.get("resurrected",false))}
 	if actor.rise>0.0: # 되살아난 병사는 땅에서 일어난다
 		fx.ring(node.position,Color(0.3,1.0,0.86,0.9),2.6,1.1);fx.beam(node.position,Color(0.3,1.0,0.86,0.45),1.3,1.2);fx.dust(node.position,1.4)
 	elif int(u.side)==1:fx.mist(node.position,Color(0.30,0.62,0.55,0.38),2.4,2.2) # 언데드는 안개 속에서 나온다
 	else:fx.dust(node.position,1.5) # 인간은 먼지를 일으키며 달려 나온다
+	if str(u.card) in HEROES:_hero_enter(actor)
 	_measure_weapon(actor)
 	_play(actor,"idle",randf()) # 같은 병사끼리 박자가 겹치지 않게
 	return actor
+
+# ── 영웅 장면 ── 등장 때와 기술이 실제로 쓰일 때만 1~2초
+func _hero_enter(a:Dictionary)->void:
+	slow=maxf(slow,0.9);a.hero=1
+	var aura:=MeshInstance3D.new()
+	var q:=PlaneMesh.new()
+	var m:=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture=fx.art("sigil_human" if a.side==0 else "sigil_undead",fx._halo());m.albedo_color=Color(1,1,1,0.30)
+	q.size=Vector2(2.3,2.3);q.material=m;aura.mesh=q;aura.position.y=0.04;aura.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	(a.node as Node3D).add_child(aura)
+	if a.card=="leon":fx.rise_art("leon_crest",a.at+Vector3(0,4.0,0),2.3,1.7)
+	elif a.card=="morden":fx.rise_art("morden_crown",a.at+Vector3(0,3.1,0),2.2,1.7)
+	fx.beam(a.at,Color(TINTS[a.side],0.45),2.4,1.5)
+
+func _hero(side:int,card:String)->Dictionary:
+	for a:Dictionary in actors.values():
+		if not a.is_empty() and a.side==side and a.card==card:return a
+	return {}
 
 func _play(a:Dictionary,clip:String,at:=0.0,rate:=1.0)->void:
 	var anim:AnimationPlayer=a.anim
@@ -457,6 +481,8 @@ func _land(a:Dictionary,target:int,dir:Vector3)->void:
 	fx.spark(spot,int(a.side),1.0 if heavy else (0.25 if a.ranged else 0.55))
 	if a.card=="ghoul":fx.flash_art("claw",spot,1.7,0.34,a.side==1)
 	elif heavy or a.state=="counter":fx.flash_art("slash_human" if a.side==0 else "slash_undead",spot,2.3,0.30,a.side==1,0.7)
+	if a.hero==2:
+		a.hero=3;fx.sigil(Vector3(at.x,0,at.z),0,6.0,1.3);fx.burst(Vector3(at.x,0,at.z),Color("#ffd27a"),12)
 	if heavy:
 		shake=maxf(shake,1.0);fx.dust(Vector3(at.x,0,at.z),1.6)
 	if heavy and a.combo<=int(a.id)%3+1: # 첫 돌격은 대열을 뚫는다
@@ -563,7 +589,7 @@ func _fall(a:Dictionary)->void:
 	for clip:String in DEATHS[a.cause]:
 		if anim.has_animation(clip):choices.append(clip)
 	var clip:String=choices[int(a.id)%choices.size()] if not choices.is_empty() else "death"
-	a.busy=0.0;_play(a,clip,0.0,randf_range(0.98,1.22)) # 사람마다 빠르기가 다르다
+	a.busy=0.0;_play(a,clip,0.0,randf_range(0.90,1.05)) # 사람마다 빠르기가 다르다
 	a.state="death"
 	if a.cause in ["charge","fire"]:
 		a.lift=3.0 if a.cause=="charge" else 3.8;a.push+=(a.blow as Vector3)*(3.4 if a.cause=="charge" else 4.2)
@@ -586,9 +612,9 @@ func _animate_actors(delta:float)->void:
 		_animate_one(a,d,false)
 		if a.state=="death" and a.busy<=0.0: # 인간은 금빛 가루로, 언데드는 안개로 흩어진다
 			if a.gone==0.0:fx.fade_away(a.at,int(a.side))
-			a.gone+=d/0.75
+			a.gone+=d/1.1
 			for m:MeshInstance3D in a.meshes:m.material_overlay=fx.glow[a.side] # 빛으로 변하며 작아진다(바닥에 잠기면 몸이 끊겨 보인다)
-			a.node.scale=Vector3.ONE*float(model_scales[a.card])*maxf(0.02,1.0-smoothstep(0.35,1.0,a.gone))
+			a.node.scale=Vector3.ONE*float(model_scales[a.card])*maxf(0.02,1.0-smoothstep(0.45,1.0,a.gone))
 			if a.gone>=1.0:
 				a.node.queue_free();fallen.remove_at(i)
 
@@ -632,6 +658,9 @@ func _animate_one(a:Dictionary,d:float,alive:bool)->void:
 			a.facing=(PI*0.5 if a.side==0 else -PI*0.5+sin(float(a.id)*2.3)*0.35)
 		a.speed=move_toward(a.speed,want,(9.0 if want>float(a.speed) else 14.0)*d)
 		if moving:a.at+=gap.normalized()*minf(float(a.speed)*d,far_)
+		if a.hero==1 and a.card=="leon" and a.state=="run": # 첫 돌진에 금빛 사자가 함께 달린다
+			a.hero=2;fx.follow_art("leon_lion",a,Vector3(1.0 if a.side==0 else -1.0,1.5,0.7),4.6,1.5,a.side==1,0.75)
+			fx.follow_art("leon_trail",a,Vector3(-3.0 if a.side==0 else 3.0,0.5,0.2),5.0,1.5,a.side==1,0.8)
 		if a.rise>0.0:a.rise=maxf(0.0,a.rise-d/1.1)
 	var reach:=0.0
 	if a.strike>=0.0: # 뒤로 당겼다가(준비) 파고들며 베고, 천천히 제자리로
@@ -733,6 +762,11 @@ func _cast(card:String,side:int,units:Array)->void:
 			for p in foes:
 				for k in range(2):fx.mist(p+Vector3(randf_range(-0.8,0.8),0,randf_range(-0.8,0.8)),Color(0.45,0.85,0.45,0.42),3.0,4.5)
 		"revive":
+			var king:=_hero(side,"morden")
+			if not king.is_empty(): # 모르덴이 지팡이로 땅을 짚으면 땅이 갈라지고 영혼의 손이 솟는다
+				slow=maxf(slow,0.7);shake=maxf(shake,0.9);king.strike=-1.0;king.busy=0.0;_play(king,"attack",0.0,0.9)
+				fx.decal("morden_crack",king.at,13.0,2.6);fx.rise_art("morden_crown",king.at+Vector3(0,3.0,0),2.0,1.8)
+				for k in range(mini(own.size(),6)):fx.rise_art("morden_hand",own[k]+Vector3(randf_range(-0.5,0.5),0.7,randf_range(-0.5,0.5)),1.7,1.5,0.15+k*0.09)
 			fx.sigil(mid,1,9.0,2.4);fx.ring(mid,Color(0.3,1.0,0.86,0.4),9.0,1.3)
 
 func set_act(act:int)->void:
