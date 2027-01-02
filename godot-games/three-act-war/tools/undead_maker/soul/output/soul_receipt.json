@@ -1,0 +1,3741 @@
+{
+  "source_git": {
+    "soul.png": "1c8f13d9258fe1673f2799251952dc3a947e83f2",
+    "soul_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "soul_lantern.png": "25020b7a7af359c7b01f2287e890e5f5b9bd08af",
+    "soul.webp": "1323284fb1dcc043db1e79c09395f684fd6c8548",
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "sha256": "c204a76da7915eec226399632c91a6ae8022cacb9f708ff057cb7373c1990412",
+  "git_blob": "cbab25edb412e126abd140518790f0892022c3d3",
+  "triangle_count": 15574,
+  "groups": {
+    "belt": 952,
+    "boots": 880,
+    "bracers": 448,
+    "hands": 1456,
+    "hem": 330,
+    "hood": 1168,
+    "lantern": 1492,
+    "legs": 224,
+    "ornaments": 1954,
+    "robe": 768,
+    "scarf": 1088,
+    "shoulders": 768,
+    "skull": 2262,
+    "sleeves": 560,
+    "tabard": 648,
+    "torso": 576
+  },
+  "degenerate_removed": 0,
+  "uv_cross_patch_triangles_isolated": 750,
+  "left_hand_source_triangles": 480,
+  "joint_count": 69,
+  "source_bone_names": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "elbow_h_l",
+    "knee_h_l",
+    "shoulder_h_l",
+    "hip_h_l",
+    "wrist_h_l",
+    "ankle_h_l",
+    "elbow_h_r",
+    "knee_h_r",
+    "shoulder_h_r",
+    "hip_h_r",
+    "wrist_h_r",
+    "ankle_h_r",
+    "forearm_tw_l",
+    "forearm_tw_r",
+    "upperarm_tw_l",
+    "upperarm_tw_r"
+  ],
+  "source_skin_ib_retained": true,
+  "texture_count": 1,
+  "texture_size": [
+    2048,
+    2048
+  ],
+  "material_count": 1,
+  "source_masks": {
+    "hood_0": {
+      "crop": [
+        204,
+        16,
+        369,
+        200
+      ],
+      "semantic": "teal",
+      "interior_pixels": 4869,
+      "total": 30360
+    },
+    "hood_1": {
+      "crop": [
+        677,
+        18,
+        852,
+        185
+      ],
+      "semantic": "teal",
+      "interior_pixels": 12816,
+      "total": 29225
+    },
+    "hood_2": {
+      "crop": [
+        1166,
+        17,
+        1334,
+        166
+      ],
+      "semantic": "teal",
+      "interior_pixels": 10448,
+      "total": 25032
+    },
+    "torso_0": {
+      "crop": [
+        221,
+        243,
+        354,
+        358
+      ],
+      "semantic": "dark",
+      "interior_pixels": 7916,
+      "total": 15295
+    },
+    "torso_1": {
+      "crop": [
+        733,
+        267,
+        820,
+        358
+      ],
+      "semantic": "dark",
+      "interior_pixels": 4802,
+      "total": 7917
+    },
+    "torso_2": {
+      "crop": [
+        1191,
+        294,
+        1309,
+        357
+      ],
+      "semantic": "dark",
+      "interior_pixels": 1577,
+      "total": 7434
+    },
+    "metal_0": {
+      "crop": [
+        152,
+        192,
+        421,
+        296
+      ],
+      "semantic": "dark",
+      "interior_pixels": 9120,
+      "total": 27976
+    },
+    "metal_1": {
+      "crop": [
+        680,
+        182,
+        819,
+        308
+      ],
+      "semantic": "dark",
+      "interior_pixels": 8159,
+      "total": 17514
+    },
+    "metal_2": {
+      "crop": [
+        1106,
+        183,
+        1382,
+        300
+      ],
+      "semantic": "dark",
+      "interior_pixels": 8660,
+      "total": 32292
+    },
+    "robe_0": {
+      "crop": [
+        124,
+        415,
+        446,
+        911
+      ],
+      "semantic": "dark",
+      "interior_pixels": 67608,
+      "total": 159712
+    },
+    "robe_1": {
+      "crop": [
+        632,
+        420,
+        850,
+        928
+      ],
+      "semantic": "dark",
+      "interior_pixels": 49500,
+      "total": 110744
+    },
+    "robe_2": {
+      "crop": [
+        1087,
+        420,
+        1415,
+        912
+      ],
+      "semantic": "dark",
+      "interior_pixels": 70690,
+      "total": 161376
+    },
+    "teal_0": {
+      "crop": [
+        171,
+        411,
+        407,
+        897
+      ],
+      "semantic": "teal",
+      "interior_pixels": 20838,
+      "total": 114696
+    },
+    "teal_1": {
+      "crop": [
+        635,
+        410,
+        838,
+        916
+      ],
+      "semantic": "teal",
+      "interior_pixels": 14093,
+      "total": 102718
+    },
+    "teal_2": {
+      "crop": [
+        1121,
+        410,
+        1397,
+        907
+      ],
+      "semantic": "teal",
+      "interior_pixels": 29444,
+      "total": 137172
+    },
+    "trim": {
+      "crop": [
+        208,
+        207,
+        248,
+        243
+      ],
+      "semantic": "gold",
+      "interior_pixels": 299,
+      "total": 1440
+    },
+    "teal": {
+      "crop": [
+        264,
+        29,
+        293,
+        49
+      ],
+      "semantic": "teal",
+      "interior_pixels": 97,
+      "total": 580
+    },
+    "gold": {
+      "crop": [
+        288,
+        148,
+        331,
+        221
+      ],
+      "semantic": "gold",
+      "interior_pixels": 507,
+      "total": 3139
+    }
+  },
+  "projection_counts": {
+    "hood_1": 180,
+    "hood_2": 113,
+    "hood_0": 43,
+    "torso_0": 311,
+    "torso_2": 297,
+    "torso_1": 528,
+    "metal_2": 188,
+    "metal_0": 188,
+    "metal_1": 232,
+    "robe_0": 216,
+    "robe_2": 216,
+    "robe_1": 336,
+    "teal_2": 250,
+    "teal_0": 250,
+    "teal_1": 56
+  },
+  "motion": {
+    "idle": {
+      "source_clip": "idle_b",
+      "duration": 2.5,
+      "rotation_keys_exact": 5738,
+      "pelvis_correction_minmax_mm": [
+        3.6344962164141426,
+        4.867809410224938
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 3.999988797770025,
+          "robe_min_mm": 129.29100390629935,
+          "lantern_min_mm": 369.69048392509745,
+          "body_lantern_nearest_vertex_mm": 5.927750110818353,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818526,
+          "lantern_down_cos": 0.9802158875549336
+        },
+        {
+          "time": 0.041666666666666664,
+          "sole_min_mm": 3.9999458873443623,
+          "robe_min_mm": 129.2494679645055,
+          "lantern_min_mm": 370.1628394720737,
+          "body_lantern_nearest_vertex_mm": 6.511430642294822,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818329,
+          "lantern_down_cos": 0.9811674175230841
+        },
+        {
+          "time": 0.08333333333333333,
+          "sole_min_mm": 4.000013097148024,
+          "robe_min_mm": 129.13392699896536,
+          "lantern_min_mm": 369.9855315623901,
+          "body_lantern_nearest_vertex_mm": 6.396896783858117,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818396,
+          "lantern_down_cos": 0.9823650227431425
+        },
+        {
+          "time": 0.125,
+          "sole_min_mm": 3.9996678470172533,
+          "robe_min_mm": 128.9578380824538,
+          "lantern_min_mm": 369.4242096819762,
+          "body_lantern_nearest_vertex_mm": 5.777711725212157,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818274,
+          "lantern_down_cos": 0.9837142069539355
+        },
+        {
+          "time": 0.16666666666666666,
+          "sole_min_mm": 3.999987946299473,
+          "robe_min_mm": 128.75054831984423,
+          "lantern_min_mm": 368.1486588684517,
+          "body_lantern_nearest_vertex_mm": 3.4796711999526413,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818334,
+          "lantern_down_cos": 0.9852181487818417
+        },
+        {
+          "time": 0.20833333333333331,
+          "sole_min_mm": 3.9992108310595698,
+          "robe_min_mm": 128.48794462639202,
+          "lantern_min_mm": 366.36183928730543,
+          "body_lantern_nearest_vertex_mm": 3.469359740214167,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818349,
+          "lantern_down_cos": 0.9866842962620679
+        },
+        {
+          "time": 0.25,
+          "sole_min_mm": 3.999983609423493,
+          "robe_min_mm": 128.2007099868673,
+          "lantern_min_mm": 364.02002771089604,
+          "body_lantern_nearest_vertex_mm": 3.967706400601673,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818242,
+          "lantern_down_cos": 0.9880204942226976
+        },
+        {
+          "time": 0.29166666666666663,
+          "sole_min_mm": 3.999110010645908,
+          "robe_min_mm": 127.77864085016888,
+          "lantern_min_mm": 361.7801225597565,
+          "body_lantern_nearest_vertex_mm": 3.1105198003247128,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818373,
+          "lantern_down_cos": 0.9890817145238915
+        },
+        {
+          "time": 0.3333333333333333,
+          "sole_min_mm": 3.9999898801873455,
+          "robe_min_mm": 127.02510805951734,
+          "lantern_min_mm": 359.10584559995715,
+          "body_lantern_nearest_vertex_mm": 4.075130150563191,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818107,
+          "lantern_down_cos": 0.9899356666343394
+        },
+        {
+          "time": 0.375,
+          "sole_min_mm": 3.999264620396608,
+          "robe_min_mm": 126.25659089601015,
+          "lantern_min_mm": 356.25309002600255,
+          "body_lantern_nearest_vertex_mm": 9.755194950555726,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818375,
+          "lantern_down_cos": 0.9905357765005806
+        },
+        {
+          "time": 0.41666666666666663,
+          "sole_min_mm": 4.000001265555917,
+          "robe_min_mm": 125.51628611578711,
+          "lantern_min_mm": 353.3750725082559,
+          "body_lantern_nearest_vertex_mm": 12.838356321051062,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818402,
+          "lantern_down_cos": 0.9909320404893669
+        },
+        {
+          "time": 0.4583333333333333,
+          "sole_min_mm": 3.999476081539336,
+          "robe_min_mm": 124.81643072084687,
+          "lantern_min_mm": 350.4565402288987,
+          "body_lantern_nearest_vertex_mm": 8.156754320517654,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818352,
+          "lantern_down_cos": 0.9911477222852051
+        },
+        {
+          "time": 0.5,
+          "sole_min_mm": 4.000024370351185,
+          "robe_min_mm": 124.16974228633362,
+          "lantern_min_mm": 347.8549506201639,
+          "body_lantern_nearest_vertex_mm": 5.2983682665966505,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181844,
+          "lantern_down_cos": 0.9911642294155906
+        },
+        {
+          "time": 0.5416666666666666,
+          "sole_min_mm": 3.999822981826797,
+          "robe_min_mm": 123.63709583191611,
+          "lantern_min_mm": 345.3152840579272,
+          "body_lantern_nearest_vertex_mm": 4.09887495871441,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818514,
+          "lantern_down_cos": 0.9910134895872668
+        },
+        {
+          "time": 0.5833333333333333,
+          "sole_min_mm": 4.0000146691907785,
+          "robe_min_mm": 123.2193968772125,
+          "lantern_min_mm": 343.34693457106704,
+          "body_lantern_nearest_vertex_mm": 5.00710757261826,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818293,
+          "lantern_down_cos": 0.9906870815228388
+        },
+        {
+          "time": 0.625,
+          "sole_min_mm": 3.9999859323270672,
+          "robe_min_mm": 122.9357482459249,
+          "lantern_min_mm": 342.05578828963417,
+          "body_lantern_nearest_vertex_mm": 5.5404810227304955,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818306,
+          "lantern_down_cos": 0.990196451263074
+        },
+        {
+          "time": 0.6666666666666666,
+          "sole_min_mm": 3.9999896058355127,
+          "robe_min_mm": 122.80574964223659,
+          "lantern_min_mm": 341.19802190642366,
+          "body_lantern_nearest_vertex_mm": 5.110773947622833,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818546,
+          "lantern_down_cos": 0.9895771172924439
+        },
+        {
+          "time": 0.7083333333333333,
+          "sole_min_mm": 3.9998991210226444,
+          "robe_min_mm": 122.85948668042069,
+          "lantern_min_mm": 341.0903837728154,
+          "body_lantern_nearest_vertex_mm": 4.304700850880947,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818762,
+          "lantern_down_cos": 0.9888199961462726
+        },
+        {
+          "time": 0.75,
+          "sole_min_mm": 4.000017058611405,
+          "robe_min_mm": 123.0447574570503,
+          "lantern_min_mm": 341.5884837939799,
+          "body_lantern_nearest_vertex_mm": 4.812508169162247,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818418,
+          "lantern_down_cos": 0.987922103085527
+        },
+        {
+          "time": 0.7916666666666666,
+          "sole_min_mm": 3.9997620116649992,
+          "robe_min_mm": 123.33705470705549,
+          "lantern_min_mm": 342.48321963568975,
+          "body_lantern_nearest_vertex_mm": 5.6340782011615165,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818421,
+          "lantern_down_cos": 0.9868695911650804
+        },
+        {
+          "time": 0.8333333333333333,
+          "sole_min_mm": 4.000015439089597,
+          "robe_min_mm": 123.73534426914094,
+          "lantern_min_mm": 344.1170746527835,
+          "body_lantern_nearest_vertex_mm": 8.25370903600007,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818471,
+          "lantern_down_cos": 0.9856448551469873
+        },
+        {
+          "time": 0.875,
+          "sole_min_mm": 3.9994535332224124,
+          "robe_min_mm": 124.20857933938656,
+          "lantern_min_mm": 346.47582913336095,
+          "body_lantern_nearest_vertex_mm": 13.898612267461932,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218183,
+          "lantern_down_cos": 0.9843087424980671
+        },
+        {
+          "time": 0.9166666666666666,
+          "sole_min_mm": 3.9999829471695434,
+          "robe_min_mm": 124.74152458823825,
+          "lantern_min_mm": 349.0616183830956,
+          "body_lantern_nearest_vertex_mm": 16.305194208566572,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818354,
+          "lantern_down_cos": 0.9829966234160313
+        },
+        {
+          "time": 0.9583333333333333,
+          "sole_min_mm": 3.9992659755935436,
+          "robe_min_mm": 125.33140079046967,
+          "lantern_min_mm": 351.9726576849933,
+          "body_lantern_nearest_vertex_mm": 12.501243891858214,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818258,
+          "lantern_down_cos": 0.9817902336973745
+        },
+        {
+          "time": 1.0,
+          "sole_min_mm": 3.999989500885717,
+          "robe_min_mm": 125.94929592538118,
+          "lantern_min_mm": 355.0867890550424,
+          "body_lantern_nearest_vertex_mm": 8.044054905707123,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818215,
+          "lantern_down_cos": 0.980770261379793
+        },
+        {
+          "time": 1.0416666666666665,
+          "sole_min_mm": 3.9992653653448467,
+          "robe_min_mm": 126.57501173329966,
+          "lantern_min_mm": 358.1708287231181,
+          "body_lantern_nearest_vertex_mm": 6.729800501448391,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818512,
+          "lantern_down_cos": 0.9800287557922798
+        },
+        {
+          "time": 1.0833333333333333,
+          "sole_min_mm": 4.000013932221116,
+          "robe_min_mm": 127.19086148907289,
+          "lantern_min_mm": 361.168955756889,
+          "body_lantern_nearest_vertex_mm": 8.513460929860138,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818437,
+          "lantern_down_cos": 0.9795320459886167
+        },
+        {
+          "time": 1.125,
+          "sole_min_mm": 3.999437677039804,
+          "robe_min_mm": 127.77220037703974,
+          "lantern_min_mm": 364.0467475262901,
+          "body_lantern_nearest_vertex_mm": 3.501768679775148,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818293,
+          "lantern_down_cos": 0.9792801396347969
+        },
+        {
+          "time": 1.1666666666666665,
+          "sole_min_mm": 4.000023500271911,
+          "robe_min_mm": 128.260487311393,
+          "lantern_min_mm": 366.58339300726817,
+          "body_lantern_nearest_vertex_mm": 2.276598945138541,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181852,
+          "lantern_down_cos": 0.979303147151254
+        },
+        {
+          "time": 1.2083333333333333,
+          "sole_min_mm": 3.9998296034418677,
+          "robe_min_mm": 128.37429334787183,
+          "lantern_min_mm": 368.77561084327306,
+          "body_lantern_nearest_vertex_mm": 5.365335481428313,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818414,
+          "lantern_down_cos": 0.979624016942047
+        },
+        {
+          "time": 1.25,
+          "sole_min_mm": 4.00000959410318,
+          "robe_min_mm": 128.4356302499946,
+          "lantern_min_mm": 369.9688267165882,
+          "body_lantern_nearest_vertex_mm": 7.249897691382563,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818292,
+          "lantern_down_cos": 0.9803186319300132
+        },
+        {
+          "time": 1.2916666666666665,
+          "sole_min_mm": 3.9999893097265558,
+          "robe_min_mm": 128.43406617552495,
+          "lantern_min_mm": 370.6820573997909,
+          "body_lantern_nearest_vertex_mm": 8.26033949046783,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818484,
+          "lantern_down_cos": 0.9812678455502514
+        },
+        {
+          "time": 1.3333333333333333,
+          "sole_min_mm": 3.999985354122481,
+          "robe_min_mm": 128.36931958475347,
+          "lantern_min_mm": 370.70581785986866,
+          "body_lantern_nearest_vertex_mm": 8.477423512230544,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818432,
+          "lantern_down_cos": 0.9824773836190631
+        },
+        {
+          "time": 1.375,
+          "sole_min_mm": 3.9997322774629596,
+          "robe_min_mm": 128.24260286488158,
+          "lantern_min_mm": 370.09828520020983,
+          "body_lantern_nearest_vertex_mm": 7.860376577454675,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818343,
+          "lantern_down_cos": 0.9839041844794473
+        },
+        {
+          "time": 1.4166666666666665,
+          "sole_min_mm": 3.999992811593547,
+          "robe_min_mm": 128.0755956249061,
+          "lantern_min_mm": 368.96271391043956,
+          "body_lantern_nearest_vertex_mm": 5.63434260003657,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818427,
+          "lantern_down_cos": 0.9854185793010426
+        },
+        {
+          "time": 1.4583333333333333,
+          "sole_min_mm": 3.999444749080228,
+          "robe_min_mm": 127.87749065287213,
+          "lantern_min_mm": 367.27920212363944,
+          "body_lantern_nearest_vertex_mm": 4.541522984447766,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818556,
+          "lantern_down_cos": 0.9869020937155991
+        },
+        {
+          "time": 1.5,
+          "sole_min_mm": 3.9999727986010734,
+          "robe_min_mm": 127.66659956637669,
+          "lantern_min_mm": 364.9951431320431,
+          "body_lantern_nearest_vertex_mm": 2.798248261824884,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818306,
+          "lantern_down_cos": 0.9882483796938617
+        },
+        {
+          "time": 1.5416666666666665,
+          "sole_min_mm": 3.999203609969325,
+          "robe_min_mm": 127.11487659806356,
+          "lantern_min_mm": 362.7164799435461,
+          "body_lantern_nearest_vertex_mm": 3.1032061333816805,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818551,
+          "lantern_down_cos": 0.9892693483872103
+        },
+        {
+          "time": 1.5833333333333333,
+          "sole_min_mm": 3.999973618109238,
+          "robe_min_mm": 126.46862907439544,
+          "lantern_min_mm": 359.98239662842985,
+          "body_lantern_nearest_vertex_mm": 3.0980586835273134,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181832,
+          "lantern_down_cos": 0.9900763845203068
+        },
+        {
+          "time": 1.625,
+          "sole_min_mm": 3.9992440145218637,
+          "robe_min_mm": 125.79956409611428,
+          "lantern_min_mm": 357.0678791055738,
+          "body_lantern_nearest_vertex_mm": 8.501775380389237,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818416,
+          "lantern_down_cos": 0.9906653522535551
+        },
+        {
+          "time": 1.6666666666666665,
+          "sole_min_mm": 4.000018469832679,
+          "robe_min_mm": 125.1552352874453,
+          "lantern_min_mm": 354.0804389611337,
+          "body_lantern_nearest_vertex_mm": 12.479822925466165,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818192,
+          "lantern_down_cos": 0.9910498451132311
+        },
+        {
+          "time": 1.7083333333333333,
+          "sole_min_mm": 3.999534420206379,
+          "robe_min_mm": 124.5491858316635,
+          "lantern_min_mm": 350.94469049146187,
+          "body_lantern_nearest_vertex_mm": 8.768225067909173,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9912351875462733
+        },
+        {
+          "time": 1.75,
+          "sole_min_mm": 4.0000131399661605,
+          "robe_min_mm": 123.99961185950538,
+          "lantern_min_mm": 348.3049820335215,
+          "body_lantern_nearest_vertex_mm": 5.9972366295448065,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818112,
+          "lantern_down_cos": 0.9911995960844019
+        },
+        {
+          "time": 1.7916666666666665,
+          "sole_min_mm": 3.999738232789027,
+          "robe_min_mm": 123.54073114459646,
+          "lantern_min_mm": 345.55939186913724,
+          "body_lantern_nearest_vertex_mm": 3.9827877105700202,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818183,
+          "lantern_down_cos": 0.99102873084816
+        },
+        {
+          "time": 1.8333333333333333,
+          "sole_min_mm": 4.000016634341408,
+          "robe_min_mm": 123.18709506764094,
+          "lantern_min_mm": 343.34990109163533,
+          "body_lantern_nearest_vertex_mm": 4.781914618705132,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818286,
+          "lantern_down_cos": 0.990676083888476
+        },
+        {
+          "time": 1.875,
+          "sole_min_mm": 3.9999763305089577,
+          "robe_min_mm": 122.98030881783635,
+          "lantern_min_mm": 341.79218102911983,
+          "body_lantern_nearest_vertex_mm": 5.516187888308513,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818409,
+          "lantern_down_cos": 0.9901379523263586
+        },
+        {
+          "time": 1.9166666666666665,
+          "sole_min_mm": 3.9999765937926495,
+          "robe_min_mm": 122.92260458622836,
+          "lantern_min_mm": 340.84651680804944,
+          "body_lantern_nearest_vertex_mm": 5.312527219758719,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818553,
+          "lantern_down_cos": 0.9894513870455003
+        },
+        {
+          "time": 1.9583333333333333,
+          "sole_min_mm": 3.9999484395905496,
+          "robe_min_mm": 123.02385710931871,
+          "lantern_min_mm": 340.4929115420913,
+          "body_lantern_nearest_vertex_mm": 5.136844772801992,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818302,
+          "lantern_down_cos": 0.9886384392895727
+        },
+        {
+          "time": 2.0,
+          "sole_min_mm": 3.9999838720651217,
+          "robe_min_mm": 123.2708835256647,
+          "lantern_min_mm": 340.8089106180117,
+          "body_lantern_nearest_vertex_mm": 5.965878406635009,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181852,
+          "lantern_down_cos": 0.9876938801921469
+        },
+        {
+          "time": 2.0416666666666665,
+          "sole_min_mm": 3.9996837850154074,
+          "robe_min_mm": 123.65010083861382,
+          "lantern_min_mm": 341.67194828388926,
+          "body_lantern_nearest_vertex_mm": 7.628405641341573,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818588,
+          "lantern_down_cos": 0.9865757342978588
+        },
+        {
+          "time": 2.083333333333333,
+          "sole_min_mm": 3.9999873562683015,
+          "robe_min_mm": 124.1294457610529,
+          "lantern_min_mm": 343.2986944543332,
+          "body_lantern_nearest_vertex_mm": 9.954583507681216,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818388,
+          "lantern_down_cos": 0.9853131228081572
+        },
+        {
+          "time": 2.125,
+          "sole_min_mm": 3.9995037265111373,
+          "robe_min_mm": 124.68509567541186,
+          "lantern_min_mm": 345.62380019277884,
+          "body_lantern_nearest_vertex_mm": 14.522753944828343,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818238,
+          "lantern_down_cos": 0.9839728080959129
+        },
+        {
+          "time": 2.1666666666666665,
+          "sole_min_mm": 4.000000477227627,
+          "robe_min_mm": 125.29863259894913,
+          "lantern_min_mm": 348.2066383173103,
+          "body_lantern_nearest_vertex_mm": 14.95113276905476,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818091,
+          "lantern_down_cos": 0.9826766672965481
+        },
+        {
+          "time": 2.208333333333333,
+          "sole_min_mm": 3.999186661790286,
+          "robe_min_mm": 125.96384455131395,
+          "lantern_min_mm": 351.1834948586494,
+          "body_lantern_nearest_vertex_mm": 14.558151547835188,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818258,
+          "lantern_down_cos": 0.9815505411731122
+        },
+        {
+          "time": 2.25,
+          "sole_min_mm": 3.9999730679228342,
+          "robe_min_mm": 126.67118756787865,
+          "lantern_min_mm": 354.3735112731713,
+          "body_lantern_nearest_vertex_mm": 10.31315087935427,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181838,
+          "lantern_down_cos": 0.9806223454143921
+        },
+        {
+          "time": 2.2916666666666665,
+          "sole_min_mm": 3.999164310468666,
+          "robe_min_mm": 127.37923658600373,
+          "lantern_min_mm": 357.62428512901823,
+          "body_lantern_nearest_vertex_mm": 8.272472965407017,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818178,
+          "lantern_down_cos": 0.9799119914793777
+        },
+        {
+          "time": 2.333333333333333,
+          "sole_min_mm": 3.999995150844161,
+          "robe_min_mm": 128.0790233408384,
+          "lantern_min_mm": 360.62323332547976,
+          "body_lantern_nearest_vertex_mm": 8.347439870333863,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818212,
+          "lantern_down_cos": 0.9794698245034078
+        },
+        {
+          "time": 2.375,
+          "sole_min_mm": 3.9984412138289303,
+          "robe_min_mm": 128.87785259162365,
+          "lantern_min_mm": 364.6453048687091,
+          "body_lantern_nearest_vertex_mm": 3.5602069596285126,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818148,
+          "lantern_down_cos": 0.9794373300621946
+        },
+        {
+          "time": 2.4166666666666665,
+          "sole_min_mm": 3.9999765234559477,
+          "robe_min_mm": 129.14786586434786,
+          "lantern_min_mm": 367.9679973831374,
+          "body_lantern_nearest_vertex_mm": 3.1471491025534357,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818194,
+          "lantern_down_cos": 0.979811690904205
+        },
+        {
+          "time": 2.458333333333333,
+          "sole_min_mm": 3.999925506866009,
+          "robe_min_mm": 129.26763478481422,
+          "lantern_min_mm": 369.4951111907533,
+          "body_lantern_nearest_vertex_mm": 5.590411568865542,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181851,
+          "lantern_down_cos": 0.9801325830531149
+        },
+        {
+          "time": 2.5,
+          "sole_min_mm": 3.9999887977701656,
+          "robe_min_mm": 129.29100390629915,
+          "lantern_min_mm": 369.6904839250975,
+          "body_lantern_nearest_vertex_mm": 5.927750110818329,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818652,
+          "lantern_down_cos": 0.9802158875549336
+        }
+      ],
+      "sole_min_mm": 3.9984412138289303,
+      "robe_min_mm": 122.80574964223659,
+      "lantern_min_mm": 340.4929115420913,
+      "min_body_lantern_nearest_vertex_mm": 2.276598945138541,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621818762,
+      "lantern_down_cos_min": 0.9792801396347969
+    },
+    "walk": {
+      "source_clip": "walk",
+      "duration": 1.0833289623260498,
+      "rotation_keys_exact": 1254,
+      "pelvis_correction_minmax_mm": [
+        -20.41420346858142,
+        9.444124507951342
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 3.999972686027947,
+          "robe_min_mm": 134.63789641979022,
+          "lantern_min_mm": 362.1997571038632,
+          "body_lantern_nearest_vertex_mm": 3.1584742648521384,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818137,
+          "lantern_down_cos": 0.9758038926581236
+        },
+        {
+          "time": 0.018055482705434164,
+          "sole_min_mm": 3.632539594193296,
+          "robe_min_mm": 136.06178102030452,
+          "lantern_min_mm": 363.8029402622227,
+          "body_lantern_nearest_vertex_mm": 5.682583583668144,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818665,
+          "lantern_down_cos": 0.9641451868637194
+        },
+        {
+          "time": 0.03611096541086833,
+          "sole_min_mm": 3.9439716900225297,
+          "robe_min_mm": 138.11933673635815,
+          "lantern_min_mm": 367.67572787016974,
+          "body_lantern_nearest_vertex_mm": 4.141333678147001,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818356,
+          "lantern_down_cos": 0.949998241109696
+        },
+        {
+          "time": 0.05416644811630249,
+          "sole_min_mm": 3.784015248700312,
+          "robe_min_mm": 139.08984334570795,
+          "lantern_min_mm": 369.50592997898576,
+          "body_lantern_nearest_vertex_mm": 1.726834995323356,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818317,
+          "lantern_down_cos": 0.9387418660903935
+        },
+        {
+          "time": 0.07222193082173665,
+          "sole_min_mm": 3.888609213924754,
+          "robe_min_mm": 137.9731460993356,
+          "lantern_min_mm": 371.92910917066155,
+          "body_lantern_nearest_vertex_mm": 3.456451896763464,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818567,
+          "lantern_down_cos": 0.927183914702238
+        },
+        {
+          "time": 0.09027741352717082,
+          "sole_min_mm": 3.786365526935398,
+          "robe_min_mm": 134.90838194971923,
+          "lantern_min_mm": 373.2727137176072,
+          "body_lantern_nearest_vertex_mm": 4.818613314192132,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818478,
+          "lantern_down_cos": 0.9176457356152795
+        },
+        {
+          "time": 0.10833289623260497,
+          "sole_min_mm": 3.833922042891999,
+          "robe_min_mm": 132.01737357791166,
+          "lantern_min_mm": 375.2128478625681,
+          "body_lantern_nearest_vertex_mm": 5.471442895583108,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818178,
+          "lantern_down_cos": 0.907545942917603
+        },
+        {
+          "time": 0.12638837893803914,
+          "sole_min_mm": 3.7975720179754258,
+          "robe_min_mm": 129.23996626017214,
+          "lantern_min_mm": 377.72617677657973,
+          "body_lantern_nearest_vertex_mm": 2.1381321257808636,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818327,
+          "lantern_down_cos": 0.8969067833657388
+        },
+        {
+          "time": 0.1444438616434733,
+          "sole_min_mm": 3.7065345098554747,
+          "robe_min_mm": 126.98620930931381,
+          "lantern_min_mm": 381.020129185412,
+          "body_lantern_nearest_vertex_mm": 4.0565449268370415,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818512,
+          "lantern_down_cos": 0.886699926138034
+        },
+        {
+          "time": 0.16249934434890748,
+          "sole_min_mm": 3.7604368997218445,
+          "robe_min_mm": 125.563406466939,
+          "lantern_min_mm": 385.13375210836887,
+          "body_lantern_nearest_vertex_mm": 8.743149080516051,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818468,
+          "lantern_down_cos": 0.8770805729736276
+        },
+        {
+          "time": 0.18055482705434164,
+          "sole_min_mm": 3.8255021635968944,
+          "robe_min_mm": 123.95667673279718,
+          "lantern_min_mm": 387.9581185492204,
+          "body_lantern_nearest_vertex_mm": 4.810304551986217,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818494,
+          "lantern_down_cos": 0.8703813556506359
+        },
+        {
+          "time": 0.1986103097597758,
+          "sole_min_mm": 3.9671786627121923,
+          "robe_min_mm": 122.43083423105988,
+          "lantern_min_mm": 390.3164585015154,
+          "body_lantern_nearest_vertex_mm": 5.459393577893398,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818365,
+          "lantern_down_cos": 0.8655101518944317
+        },
+        {
+          "time": 0.21666579246520995,
+          "sole_min_mm": 3.524877210544633,
+          "robe_min_mm": 121.19200884758337,
+          "lantern_min_mm": 392.3977390796204,
+          "body_lantern_nearest_vertex_mm": 4.224152329512557,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818462,
+          "lantern_down_cos": 0.8624753989266639
+        },
+        {
+          "time": 0.23472127517064412,
+          "sole_min_mm": 3.8771514134382374,
+          "robe_min_mm": 120.52413347736204,
+          "lantern_min_mm": 394.9200101138155,
+          "body_lantern_nearest_vertex_mm": 7.00653738046397,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818285,
+          "lantern_down_cos": 0.8599997074867541
+        },
+        {
+          "time": 0.2527767578760783,
+          "sole_min_mm": 4.317591227563867,
+          "robe_min_mm": 116.75823048673793,
+          "lantern_min_mm": 396.60640206304384,
+          "body_lantern_nearest_vertex_mm": 13.863544315447315,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818649,
+          "lantern_down_cos": 0.8574274899703557
+        },
+        {
+          "time": 0.27083224058151245,
+          "sole_min_mm": 4.0000298655235715,
+          "robe_min_mm": 108.35253647641741,
+          "lantern_min_mm": 398.7753276363134,
+          "body_lantern_nearest_vertex_mm": 23.289467516861105,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818285,
+          "lantern_down_cos": 0.8547413886922448
+        },
+        {
+          "time": 0.2888877232869466,
+          "sole_min_mm": 5.141492384712648,
+          "robe_min_mm": 103.19281773109961,
+          "lantern_min_mm": 402.31092084026926,
+          "body_lantern_nearest_vertex_mm": 26.12367788810879,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818334,
+          "lantern_down_cos": 0.8522438084820924
+        },
+        {
+          "time": 0.3069432059923808,
+          "sole_min_mm": 4.013529207161012,
+          "robe_min_mm": 99.3011149098465,
+          "lantern_min_mm": 407.2769596969217,
+          "body_lantern_nearest_vertex_mm": 26.588579001506986,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818418,
+          "lantern_down_cos": 0.8497294547189369
+        },
+        {
+          "time": 0.32499868869781495,
+          "sole_min_mm": 3.6582383618403576,
+          "robe_min_mm": 102.52940658170819,
+          "lantern_min_mm": 418.8750632787822,
+          "body_lantern_nearest_vertex_mm": 26.916220785085855,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818214,
+          "lantern_down_cos": 0.8478889902283306
+        },
+        {
+          "time": 0.3430541714032491,
+          "sole_min_mm": 3.700176750446718,
+          "robe_min_mm": 106.24036041481656,
+          "lantern_min_mm": 429.3620052865964,
+          "body_lantern_nearest_vertex_mm": 29.27111277469777,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218184,
+          "lantern_down_cos": 0.8464484284976986
+        },
+        {
+          "time": 0.3611096541086833,
+          "sole_min_mm": 3.4229810309347326,
+          "robe_min_mm": 110.39231987999379,
+          "lantern_min_mm": 435.90344082864175,
+          "body_lantern_nearest_vertex_mm": 29.21222892937769,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818396,
+          "lantern_down_cos": 0.8463978232394758
+        },
+        {
+          "time": 0.37916513681411745,
+          "sole_min_mm": 2.7639682220249733,
+          "robe_min_mm": 115.33440839058837,
+          "lantern_min_mm": 435.3946224006223,
+          "body_lantern_nearest_vertex_mm": 26.548879322490883,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818098,
+          "lantern_down_cos": 0.8473286003376501
+        },
+        {
+          "time": 0.3972206195195516,
+          "sole_min_mm": 2.2078046808690495,
+          "robe_min_mm": 122.75262285587539,
+          "lantern_min_mm": 423.4406350746472,
+          "body_lantern_nearest_vertex_mm": 23.91060227213254,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818329,
+          "lantern_down_cos": 0.8498423362043201
+        },
+        {
+          "time": 0.4152761022249858,
+          "sole_min_mm": 3.561170909948647,
+          "robe_min_mm": 129.16031672664403,
+          "lantern_min_mm": 411.731997950024,
+          "body_lantern_nearest_vertex_mm": 28.24758765770567,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818416,
+          "lantern_down_cos": 0.8532913576233543
+        },
+        {
+          "time": 0.4333315849304199,
+          "sole_min_mm": 3.6414326005448086,
+          "robe_min_mm": 132.774560582477,
+          "lantern_min_mm": 401.03449737273775,
+          "body_lantern_nearest_vertex_mm": 5.711627066279202,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818455,
+          "lantern_down_cos": 0.8575386131136167
+        },
+        {
+          "time": 0.45138706763585407,
+          "sole_min_mm": 3.7750793339487165,
+          "robe_min_mm": 135.8055054310852,
+          "lantern_min_mm": 391.8015421748449,
+          "body_lantern_nearest_vertex_mm": 4.378985996387962,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818485,
+          "lantern_down_cos": 0.863822914035179
+        },
+        {
+          "time": 0.46944255034128823,
+          "sole_min_mm": 3.913352231399339,
+          "robe_min_mm": 138.80612915059422,
+          "lantern_min_mm": 384.5373299572953,
+          "body_lantern_nearest_vertex_mm": 4.6847662437191895,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818404,
+          "lantern_down_cos": 0.8711547697195308
+        },
+        {
+          "time": 0.4874980330467224,
+          "sole_min_mm": 3.597352875331361,
+          "robe_min_mm": 140.86314684323153,
+          "lantern_min_mm": 377.87575633035794,
+          "body_lantern_nearest_vertex_mm": 3.217032520730131,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818636,
+          "lantern_down_cos": 0.88441176935307
+        },
+        {
+          "time": 0.5055535157521566,
+          "sole_min_mm": 3.8950339217697776,
+          "robe_min_mm": 142.52578490547486,
+          "lantern_min_mm": 373.0763432814145,
+          "body_lantern_nearest_vertex_mm": 9.616848587983352,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181853,
+          "lantern_down_cos": 0.8989165529202816
+        },
+        {
+          "time": 0.5236089984575908,
+          "sole_min_mm": 3.529763808187203,
+          "robe_min_mm": 141.4148544283841,
+          "lantern_min_mm": 366.91972990375797,
+          "body_lantern_nearest_vertex_mm": 10.278146282459737,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818253,
+          "lantern_down_cos": 0.9211588781883217
+        },
+        {
+          "time": 0.5416644811630249,
+          "sole_min_mm": 3.999972686027947,
+          "robe_min_mm": 141.26462460299183,
+          "lantern_min_mm": 363.8066890347538,
+          "body_lantern_nearest_vertex_mm": 13.42484616579976,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818464,
+          "lantern_down_cos": 0.9416871806296269
+        },
+        {
+          "time": 0.5597199638684591,
+          "sole_min_mm": 3.6325395374887104,
+          "robe_min_mm": 140.18505616000627,
+          "lantern_min_mm": 360.9225371852483,
+          "body_lantern_nearest_vertex_mm": 13.364653490936137,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818274,
+          "lantern_down_cos": 0.9645161902703591
+        },
+        {
+          "time": 0.5777754465738932,
+          "sole_min_mm": 3.94397251445322,
+          "robe_min_mm": 139.75297580505946,
+          "lantern_min_mm": 363.43674240527025,
+          "body_lantern_nearest_vertex_mm": 5.398912135378013,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818533,
+          "lantern_down_cos": 0.9810293677338682
+        },
+        {
+          "time": 0.5958309292793273,
+          "sole_min_mm": 3.784015121744755,
+          "robe_min_mm": 138.44068938459085,
+          "lantern_min_mm": 369.5132854785713,
+          "body_lantern_nearest_vertex_mm": 4.261385685616256,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181837,
+          "lantern_down_cos": 0.9907831048511533
+        },
+        {
+          "time": 0.6138864119847616,
+          "sole_min_mm": 3.88860962838164,
+          "robe_min_mm": 137.26121735398726,
+          "lantern_min_mm": 380.78787368522393,
+          "body_lantern_nearest_vertex_mm": 6.235865459255755,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181834,
+          "lantern_down_cos": 0.9928942895019893
+        },
+        {
+          "time": 0.6319418946901957,
+          "sole_min_mm": 3.786365149557172,
+          "robe_min_mm": 135.76223406696153,
+          "lantern_min_mm": 394.1152763134619,
+          "body_lantern_nearest_vertex_mm": 41.57975320937931,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818386,
+          "lantern_down_cos": 0.9885109751346355
+        },
+        {
+          "time": 0.6499973773956299,
+          "sole_min_mm": 3.833922918917904,
+          "robe_min_mm": 134.4784391747489,
+          "lantern_min_mm": 409.2509981513204,
+          "body_lantern_nearest_vertex_mm": 89.67568289736103,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181834,
+          "lantern_down_cos": 0.9798903876859352
+        },
+        {
+          "time": 0.668052860101064,
+          "sole_min_mm": 3.7975715065777518,
+          "robe_min_mm": 133.36817657118445,
+          "lantern_min_mm": 422.99111715694517,
+          "body_lantern_nearest_vertex_mm": 111.7500487143474,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181847,
+          "lantern_down_cos": 0.9697374329210345
+        },
+        {
+          "time": 0.6861083428064982,
+          "sole_min_mm": 3.7065349611590666,
+          "robe_min_mm": 130.25053475735405,
+          "lantern_min_mm": 435.4625555082712,
+          "body_lantern_nearest_vertex_mm": 111.34453826739146,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818224,
+          "lantern_down_cos": 0.9593990455516307
+        },
+        {
+          "time": 0.7041638255119324,
+          "sole_min_mm": 3.760436741375453,
+          "robe_min_mm": 127.90657636999178,
+          "lantern_min_mm": 445.6704252679611,
+          "body_lantern_nearest_vertex_mm": 111.09571961588195,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818354,
+          "lantern_down_cos": 0.9501291456573308
+        },
+        {
+          "time": 0.7222193082173666,
+          "sole_min_mm": 3.825502188856009,
+          "robe_min_mm": 125.36970740888695,
+          "lantern_min_mm": 452.60725431280696,
+          "body_lantern_nearest_vertex_mm": 110.94570597211599,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818324,
+          "lantern_down_cos": 0.9421606535572339
+        },
+        {
+          "time": 0.7402747909228007,
+          "sole_min_mm": 3.96717858994608,
+          "robe_min_mm": 122.96645982447312,
+          "lantern_min_mm": 457.5388931105857,
+          "body_lantern_nearest_vertex_mm": 110.85506724383816,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818341,
+          "lantern_down_cos": 0.9350484743874886
+        },
+        {
+          "time": 0.7583302736282349,
+          "sole_min_mm": 3.524877591574313,
+          "robe_min_mm": 121.25357051445727,
+          "lantern_min_mm": 460.96163304333254,
+          "body_lantern_nearest_vertex_mm": 110.81396712269009,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818203,
+          "lantern_down_cos": 0.9287714022649776
+        },
+        {
+          "time": 0.776385756333669,
+          "sole_min_mm": 3.877150559714229,
+          "robe_min_mm": 120.58863096236955,
+          "lantern_min_mm": 464.0247515281627,
+          "body_lantern_nearest_vertex_mm": 110.78940034761627,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818386,
+          "lantern_down_cos": 0.9226256546870926
+        },
+        {
+          "time": 0.7944412390391032,
+          "sole_min_mm": 4.317590893386555,
+          "robe_min_mm": 118.62658089269593,
+          "lantern_min_mm": 464.42491174707794,
+          "body_lantern_nearest_vertex_mm": 110.79467357989067,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818318,
+          "lantern_down_cos": 0.9177101333128506
+        },
+        {
+          "time": 0.8124967217445374,
+          "sole_min_mm": 4.0000298655235715,
+          "robe_min_mm": 116.41324839696918,
+          "lantern_min_mm": 464.54298685244004,
+          "body_lantern_nearest_vertex_mm": 110.80421933656866,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818308,
+          "lantern_down_cos": 0.9128626062329898
+        },
+        {
+          "time": 0.8305522044499716,
+          "sole_min_mm": 5.141490825193232,
+          "robe_min_mm": 109.44650411711987,
+          "lantern_min_mm": 463.0809852177789,
+          "body_lantern_nearest_vertex_mm": 110.8240472806727,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181837,
+          "lantern_down_cos": 0.9109967733117688
+        },
+        {
+          "time": 0.8486076871554057,
+          "sole_min_mm": 4.0135289256487265,
+          "robe_min_mm": 103.6343050074137,
+          "lantern_min_mm": 462.3689151180773,
+          "body_lantern_nearest_vertex_mm": 110.8431097969016,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818643,
+          "lantern_down_cos": 0.9095380566725181
+        },
+        {
+          "time": 0.8666631698608398,
+          "sole_min_mm": 3.658238352277812,
+          "robe_min_mm": 104.23603690454314,
+          "lantern_min_mm": 466.98250698942263,
+          "body_lantern_nearest_vertex_mm": 110.85682300709887,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818189,
+          "lantern_down_cos": 0.9109344387294271
+        },
+        {
+          "time": 0.884718652566274,
+          "sole_min_mm": 3.700176973863961,
+          "robe_min_mm": 105.41169795838427,
+          "lantern_min_mm": 470.7164563730758,
+          "body_lantern_nearest_vertex_mm": 110.87164227540919,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818276,
+          "lantern_down_cos": 0.9131452649363386
+        },
+        {
+          "time": 0.9027741352717081,
+          "sole_min_mm": 3.4229805232510317,
+          "robe_min_mm": 107.32249551534659,
+          "lantern_min_mm": 471.92654121997026,
+          "body_lantern_nearest_vertex_mm": 110.88978707824774,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181829,
+          "lantern_down_cos": 0.9177074378172926
+        },
+        {
+          "time": 0.9208296179771424,
+          "sole_min_mm": 2.763971773834417,
+          "robe_min_mm": 110.38496489006194,
+          "lantern_min_mm": 466.7306292999556,
+          "body_lantern_nearest_vertex_mm": 110.93554871815162,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818146,
+          "lantern_down_cos": 0.9240261948627533
+        },
+        {
+          "time": 0.9388851006825765,
+          "sole_min_mm": 2.2078012747513003,
+          "robe_min_mm": 116.45746447523682,
+          "lantern_min_mm": 451.07284185731675,
+          "body_lantern_nearest_vertex_mm": 111.02734406708046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818508,
+          "lantern_down_cos": 0.9330182758309628
+        },
+        {
+          "time": 0.9569405833880107,
+          "sole_min_mm": 3.5611715854040327,
+          "robe_min_mm": 121.4855870162727,
+          "lantern_min_mm": 434.3823840457025,
+          "body_lantern_nearest_vertex_mm": 111.23666160312163,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181831,
+          "lantern_down_cos": 0.9444920584739442
+        },
+        {
+          "time": 0.9749960660934448,
+          "sole_min_mm": 3.6414323636082546,
+          "robe_min_mm": 123.72482927337226,
+          "lantern_min_mm": 417.5118533911432,
+          "body_lantern_nearest_vertex_mm": 96.81959825480563,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818334,
+          "lantern_down_cos": 0.9573876394723122
+        },
+        {
+          "time": 0.993051548798879,
+          "sole_min_mm": 3.7750793865388292,
+          "robe_min_mm": 125.46642702048972,
+          "lantern_min_mm": 400.4629102793671,
+          "body_lantern_nearest_vertex_mm": 65.26648381484854,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818318,
+          "lantern_down_cos": 0.9705997116013658
+        },
+        {
+          "time": 1.0111070315043131,
+          "sole_min_mm": 3.9133518881308142,
+          "robe_min_mm": 127.29805108050324,
+          "lantern_min_mm": 385.3029474650403,
+          "body_lantern_nearest_vertex_mm": 48.85153683345376,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818373,
+          "lantern_down_cos": 0.9814379551257835
+        },
+        {
+          "time": 1.0291625142097474,
+          "sole_min_mm": 3.5973530548857187,
+          "robe_min_mm": 128.6961076292887,
+          "lantern_min_mm": 373.3202145612905,
+          "body_lantern_nearest_vertex_mm": 23.9000591420046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818357,
+          "lantern_down_cos": 0.9882767327336421
+        },
+        {
+          "time": 1.0472179969151816,
+          "sole_min_mm": 3.895033836010642,
+          "robe_min_mm": 130.7580141898716,
+          "lantern_min_mm": 365.5460753293318,
+          "body_lantern_nearest_vertex_mm": 17.25100284312874,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818269,
+          "lantern_down_cos": 0.9897473667444916
+        },
+        {
+          "time": 1.0652734796206156,
+          "sole_min_mm": 3.52976380818705,
+          "robe_min_mm": 132.20468702273385,
+          "lantern_min_mm": 361.7657532091486,
+          "body_lantern_nearest_vertex_mm": 6.384429962413411,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818311,
+          "lantern_down_cos": 0.9854211771227095
+        },
+        {
+          "time": 1.0833289623260498,
+          "sole_min_mm": 3.999972686027947,
+          "robe_min_mm": 134.63789641979022,
+          "lantern_min_mm": 362.1997571038632,
+          "body_lantern_nearest_vertex_mm": 3.158474264852238,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818128,
+          "lantern_down_cos": 0.9758038926581238
+        }
+      ],
+      "sole_min_mm": 2.2078012747513003,
+      "robe_min_mm": 99.3011149098465,
+      "lantern_min_mm": 360.9225371852483,
+      "min_body_lantern_nearest_vertex_mm": 1.726834995323356,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621818665,
+      "lantern_down_cos_min": 0.8463978232394758
+    },
+    "run": {
+      "source_clip": "run",
+      "duration": 0.7499970197677612,
+      "rotation_keys_exact": 874,
+      "pelvis_correction_minmax_mm": [
+        0.0,
+        14.649551059948442
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 3.9999857244553128,
+          "robe_min_mm": 100.60921043755117,
+          "lantern_min_mm": 590.2023733193807,
+          "body_lantern_nearest_vertex_mm": 113.58174673932704,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818356,
+          "lantern_down_cos": 0.8630569371074273
+        },
+        {
+          "time": 0.012499950329462687,
+          "sole_min_mm": 1.88891386942594,
+          "robe_min_mm": 107.26827114613599,
+          "lantern_min_mm": 590.4963704034317,
+          "body_lantern_nearest_vertex_mm": 108.9047177904885,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818368,
+          "lantern_down_cos": 0.8768305864359687
+        },
+        {
+          "time": 0.024999900658925375,
+          "sole_min_mm": 2.1524470864503487,
+          "robe_min_mm": 116.99711854657055,
+          "lantern_min_mm": 592.3873319809637,
+          "body_lantern_nearest_vertex_mm": 74.3036439249049,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818293,
+          "lantern_down_cos": 0.8896717925044101
+        },
+        {
+          "time": 0.03749985098838806,
+          "sole_min_mm": 2.1488909982574356,
+          "robe_min_mm": 128.19177155412663,
+          "lantern_min_mm": 593.7292884854756,
+          "body_lantern_nearest_vertex_mm": 44.65919540510193,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818357,
+          "lantern_down_cos": 0.9023755824884807
+        },
+        {
+          "time": 0.04999980131785075,
+          "sole_min_mm": -1.1201148438650388,
+          "robe_min_mm": 137.94003501647217,
+          "lantern_min_mm": 590.8987330901929,
+          "body_lantern_nearest_vertex_mm": 25.750799348817072,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818267,
+          "lantern_down_cos": 0.9160932581123528
+        },
+        {
+          "time": 0.06249975164731344,
+          "sole_min_mm": 1.1688488356405013,
+          "robe_min_mm": 151.79848269322568,
+          "lantern_min_mm": 589.5133892641397,
+          "body_lantern_nearest_vertex_mm": 5.697843969028907,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818668,
+          "lantern_down_cos": 0.9286545797430874
+        },
+        {
+          "time": 0.07499970197677612,
+          "sole_min_mm": 9.620175103349643,
+          "robe_min_mm": 166.12026127619416,
+          "lantern_min_mm": 590.7936596201235,
+          "body_lantern_nearest_vertex_mm": 4.285373880551532,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818526,
+          "lantern_down_cos": 0.939378003366045
+        },
+        {
+          "time": 0.08749965230623881,
+          "sole_min_mm": 20.963143753108206,
+          "robe_min_mm": 178.63934932562245,
+          "lantern_min_mm": 594.0823488341164,
+          "body_lantern_nearest_vertex_mm": 1.6425019852937228,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818512,
+          "lantern_down_cos": 0.9486297519588333
+        },
+        {
+          "time": 0.0999996026357015,
+          "sole_min_mm": 34.59937293372084,
+          "robe_min_mm": 191.55000300197048,
+          "lantern_min_mm": 598.2333540398155,
+          "body_lantern_nearest_vertex_mm": 1.0386426737342245,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818489,
+          "lantern_down_cos": 0.9570458220897234
+        },
+        {
+          "time": 0.11249955296516419,
+          "sole_min_mm": 45.83271273393785,
+          "robe_min_mm": 197.17252701297397,
+          "lantern_min_mm": 600.9293768989339,
+          "body_lantern_nearest_vertex_mm": 1.5508662586990913,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818398,
+          "lantern_down_cos": 0.9614051088759508
+        },
+        {
+          "time": 0.12499950329462688,
+          "sole_min_mm": 57.4991085542037,
+          "robe_min_mm": 181.66608880949545,
+          "lantern_min_mm": 603.3358534533743,
+          "body_lantern_nearest_vertex_mm": 1.685660728513894,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818375,
+          "lantern_down_cos": 0.9648139100318925
+        },
+        {
+          "time": 0.13749945362408955,
+          "sole_min_mm": 61.78276414947929,
+          "robe_min_mm": 172.4284529625332,
+          "lantern_min_mm": 605.633733089817,
+          "body_lantern_nearest_vertex_mm": 1.7544676379576678,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818542,
+          "lantern_down_cos": 0.9676024586123247
+        },
+        {
+          "time": 0.14999940395355224,
+          "sole_min_mm": 62.500154799275506,
+          "robe_min_mm": 171.5092430546898,
+          "lantern_min_mm": 605.2958620665232,
+          "body_lantern_nearest_vertex_mm": 0.7857183624382936,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818242,
+          "lantern_down_cos": 0.9658525100653896
+        },
+        {
+          "time": 0.16249935428301493,
+          "sole_min_mm": 63.54367771056117,
+          "robe_min_mm": 170.83695811012024,
+          "lantern_min_mm": 604.994897874522,
+          "body_lantern_nearest_vertex_mm": 3.061145204467649,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818388,
+          "lantern_down_cos": 0.9640473695743431
+        },
+        {
+          "time": 0.17499930461247762,
+          "sole_min_mm": 59.636134695071675,
+          "robe_min_mm": 166.92517346240942,
+          "lantern_min_mm": 602.8096048163093,
+          "body_lantern_nearest_vertex_mm": 1.7992940436775622,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818345,
+          "lantern_down_cos": 0.9605956670364002
+        },
+        {
+          "time": 0.1874992549419403,
+          "sole_min_mm": 47.023972636513435,
+          "robe_min_mm": 157.33230302032482,
+          "lantern_min_mm": 597.6646505015,
+          "body_lantern_nearest_vertex_mm": 1.7314866147123606,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818361,
+          "lantern_down_cos": 0.9539303828338607
+        },
+        {
+          "time": 0.199999205271403,
+          "sole_min_mm": 35.04172492097657,
+          "robe_min_mm": 148.24567762003832,
+          "lantern_min_mm": 593.1059422938613,
+          "body_lantern_nearest_vertex_mm": 2.3102685655346717,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818249,
+          "lantern_down_cos": 0.9466507233929081
+        },
+        {
+          "time": 0.21249915560086569,
+          "sole_min_mm": 23.648114935160017,
+          "robe_min_mm": 142.14363767679347,
+          "lantern_min_mm": 590.9170959851999,
+          "body_lantern_nearest_vertex_mm": 7.119300545604976,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818512,
+          "lantern_down_cos": 0.9370203675861132
+        },
+        {
+          "time": 0.22499910593032837,
+          "sole_min_mm": 13.433985810445707,
+          "robe_min_mm": 138.08203398195113,
+          "lantern_min_mm": 590.960836404093,
+          "body_lantern_nearest_vertex_mm": 13.151562502459575,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818265,
+          "lantern_down_cos": 0.9253114856624802
+        },
+        {
+          "time": 0.23749905625979106,
+          "sole_min_mm": 4.7179008393971875,
+          "robe_min_mm": 133.41112017403395,
+          "lantern_min_mm": 592.3981246421804,
+          "body_lantern_nearest_vertex_mm": 42.753859442713406,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181845,
+          "lantern_down_cos": 0.9123793517543235
+        },
+        {
+          "time": 0.24999900658925375,
+          "sole_min_mm": -0.02141971337925319,
+          "robe_min_mm": 130.31900231208562,
+          "lantern_min_mm": 590.4241693553282,
+          "body_lantern_nearest_vertex_mm": 78.47537983075608,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818519,
+          "lantern_down_cos": 0.898737481587026
+        },
+        {
+          "time": 0.26249895691871644,
+          "sole_min_mm": 0.21754885922894984,
+          "robe_min_mm": 129.40391722940132,
+          "lantern_min_mm": 589.9415184495668,
+          "body_lantern_nearest_vertex_mm": 113.56134173778774,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818432,
+          "lantern_down_cos": 0.883816870977458
+        },
+        {
+          "time": 0.2749989072481791,
+          "sole_min_mm": 3.6681084865451687,
+          "robe_min_mm": 129.33927938609347,
+          "lantern_min_mm": 591.3508980258955,
+          "body_lantern_nearest_vertex_mm": 113.58038523255098,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818308,
+          "lantern_down_cos": 0.8684682353771298
+        },
+        {
+          "time": 0.2874988575776418,
+          "sole_min_mm": 2.883546515349486,
+          "robe_min_mm": 123.77591125897939,
+          "lantern_min_mm": 594.1940672126676,
+          "body_lantern_nearest_vertex_mm": 113.56985104815199,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818432,
+          "lantern_down_cos": 0.8562225286450216
+        },
+        {
+          "time": 0.2999988079071045,
+          "sole_min_mm": 3.1491030271038474,
+          "robe_min_mm": 118.27504451735902,
+          "lantern_min_mm": 599.2164385145877,
+          "body_lantern_nearest_vertex_mm": 113.51408296891498,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818384,
+          "lantern_down_cos": 0.8430198047569434
+        },
+        {
+          "time": 0.3124987582365672,
+          "sole_min_mm": 3.271343332873114,
+          "robe_min_mm": 113.22432257022658,
+          "lantern_min_mm": 606.2774190501251,
+          "body_lantern_nearest_vertex_mm": 113.3990825168739,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818315,
+          "lantern_down_cos": 0.8326296991913501
+        },
+        {
+          "time": 0.32499870856602986,
+          "sole_min_mm": 2.7454246381061753,
+          "robe_min_mm": 108.84798353395928,
+          "lantern_min_mm": 615.0980839514978,
+          "body_lantern_nearest_vertex_mm": 113.2040998711756,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181834,
+          "lantern_down_cos": 0.8261138066017694
+        },
+        {
+          "time": 0.3374986588954926,
+          "sole_min_mm": 3.7017543641279236,
+          "robe_min_mm": 105.51216971985006,
+          "lantern_min_mm": 625.7890108544233,
+          "body_lantern_nearest_vertex_mm": 112.93959779805459,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181845,
+          "lantern_down_cos": 0.8190177581886363
+        },
+        {
+          "time": 0.34999860922495524,
+          "sole_min_mm": 2.9802370774222045,
+          "robe_min_mm": 105.15367395373495,
+          "lantern_min_mm": 637.8793720126831,
+          "body_lantern_nearest_vertex_mm": 111.40904183937975,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181822,
+          "lantern_down_cos": 0.816109597697028
+        },
+        {
+          "time": 0.36249855955441795,
+          "sole_min_mm": 3.324862388322858,
+          "robe_min_mm": 103.91947518080244,
+          "lantern_min_mm": 651.124743686213,
+          "body_lantern_nearest_vertex_mm": 108.18268764824577,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181853,
+          "lantern_down_cos": 0.8145740253645427
+        },
+        {
+          "time": 0.3749985098838806,
+          "sole_min_mm": 3.9999857244553128,
+          "robe_min_mm": 103.94017120873842,
+          "lantern_min_mm": 665.6160355838765,
+          "body_lantern_nearest_vertex_mm": 104.88848592923007,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181821,
+          "lantern_down_cos": 0.812637961182687
+        },
+        {
+          "time": 0.38749846021334333,
+          "sole_min_mm": 1.8889137485656182,
+          "robe_min_mm": 109.50532917443729,
+          "lantern_min_mm": 681.9853502482626,
+          "body_lantern_nearest_vertex_mm": 102.75704909209063,
+          "hand_anchor_nearest_vertex_mm": 12.462146621817965,
+          "lantern_down_cos": 0.8127516895523784
+        },
+        {
+          "time": 0.399998410542806,
+          "sole_min_mm": 2.152448082783698,
+          "robe_min_mm": 118.1358162536551,
+          "lantern_min_mm": 698.9263610362665,
+          "body_lantern_nearest_vertex_mm": 100.60186282303745,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818361,
+          "lantern_down_cos": 0.8126640396032113
+        },
+        {
+          "time": 0.41249836087226865,
+          "sole_min_mm": 2.1488845219246597,
+          "robe_min_mm": 128.26196587485538,
+          "lantern_min_mm": 713.7879296666302,
+          "body_lantern_nearest_vertex_mm": 98.82860091986451,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818496,
+          "lantern_down_cos": 0.8123148391340417
+        },
+        {
+          "time": 0.42499831120173137,
+          "sole_min_mm": -1.1201151578049684,
+          "robe_min_mm": 137.95547042155843,
+          "lantern_min_mm": 721.8801639093739,
+          "body_lantern_nearest_vertex_mm": 98.12429666211138,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818343,
+          "lantern_down_cos": 0.8117034465052798
+        },
+        {
+          "time": 0.43749826153119403,
+          "sole_min_mm": 1.168849843230818,
+          "robe_min_mm": 151.81630397337082,
+          "lantern_min_mm": 730.0969923580656,
+          "body_lantern_nearest_vertex_mm": 97.41788865425178,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818308,
+          "lantern_down_cos": 0.8110665609595378
+        },
+        {
+          "time": 0.44999821186065675,
+          "sole_min_mm": 9.620177537982,
+          "robe_min_mm": 166.13813799826184,
+          "lantern_min_mm": 738.03809595173,
+          "body_lantern_nearest_vertex_mm": 97.31538618975998,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818166,
+          "lantern_down_cos": 0.8101398134262207
+        },
+        {
+          "time": 0.4624981621901194,
+          "sole_min_mm": 20.963152185456607,
+          "robe_min_mm": 178.65580249546372,
+          "lantern_min_mm": 745.6592323499384,
+          "body_lantern_nearest_vertex_mm": 97.71688239665247,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818238,
+          "lantern_down_cos": 0.8090140269403692
+        },
+        {
+          "time": 0.4749981125195821,
+          "sole_min_mm": 34.59938939525276,
+          "robe_min_mm": 191.56478360766536,
+          "lantern_min_mm": 753.2582739921298,
+          "body_lantern_nearest_vertex_mm": 98.11771691010189,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818535,
+          "lantern_down_cos": 0.8079267469279988
+        },
+        {
+          "time": 0.4874980628490448,
+          "sole_min_mm": 45.832721884463915,
+          "robe_min_mm": 195.05201874730537,
+          "lantern_min_mm": 756.01337495204,
+          "body_lantern_nearest_vertex_mm": 98.9035319909941,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818349,
+          "lantern_down_cos": 0.8072718668409752
+        },
+        {
+          "time": 0.4999980131785075,
+          "sole_min_mm": 57.49911346892067,
+          "robe_min_mm": 179.2517626624497,
+          "lantern_min_mm": 757.689531772324,
+          "body_lantern_nearest_vertex_mm": 99.7720023292079,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818276,
+          "lantern_down_cos": 0.806736303354889
+        },
+        {
+          "time": 0.5124979635079702,
+          "sole_min_mm": 61.78276417150448,
+          "robe_min_mm": 169.62554001103848,
+          "lantern_min_mm": 758.8604470072943,
+          "body_lantern_nearest_vertex_mm": 100.63659539467164,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818201,
+          "lantern_down_cos": 0.8063499807501222
+        },
+        {
+          "time": 0.5249979138374329,
+          "sole_min_mm": 62.50015521912516,
+          "robe_min_mm": 167.7169346272925,
+          "lantern_min_mm": 755.0603113857672,
+          "body_lantern_nearest_vertex_mm": 101.49266989593234,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818437,
+          "lantern_down_cos": 0.8071522630140098
+        },
+        {
+          "time": 0.5374978641668956,
+          "sole_min_mm": 63.543678813251766,
+          "robe_min_mm": 166.04289517652688,
+          "lantern_min_mm": 751.3232423499101,
+          "body_lantern_nearest_vertex_mm": 102.34521081889665,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818434,
+          "lantern_down_cos": 0.807943166300366
+        },
+        {
+          "time": 0.5499978144963582,
+          "sole_min_mm": 59.636117232523866,
+          "robe_min_mm": 160.92556045135748,
+          "lantern_min_mm": 745.1027815408718,
+          "body_lantern_nearest_vertex_mm": 103.15026192603612,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818388,
+          "lantern_down_cos": 0.8091596606157416
+        },
+        {
+          "time": 0.5624977648258209,
+          "sole_min_mm": 47.023950645637036,
+          "robe_min_mm": 149.76999609055125,
+          "lantern_min_mm": 734.5686610029735,
+          "body_lantern_nearest_vertex_mm": 103.87548931196181,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.8110771527471244
+        },
+        {
+          "time": 0.5749977151552836,
+          "sole_min_mm": 35.041698962375925,
+          "robe_min_mm": 139.09343596032164,
+          "lantern_min_mm": 724.2174253088867,
+          "body_lantern_nearest_vertex_mm": 104.59791041911623,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818535,
+          "lantern_down_cos": 0.8129030207496972
+        },
+        {
+          "time": 0.5874976654847464,
+          "sole_min_mm": 23.648097949554373,
+          "robe_min_mm": 131.46523900215726,
+          "lantern_min_mm": 715.020150939407,
+          "body_lantern_nearest_vertex_mm": 105.38840421141546,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818372,
+          "lantern_down_cos": 0.8148941163764268
+        },
+        {
+          "time": 0.599997615814209,
+          "sole_min_mm": 13.433983553516132,
+          "robe_min_mm": 125.90195149640296,
+          "lantern_min_mm": 706.6903640699481,
+          "body_lantern_nearest_vertex_mm": 106.2156706639304,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818274,
+          "lantern_down_cos": 0.8168670109300556
+        },
+        {
+          "time": 0.6124975661436717,
+          "sole_min_mm": 4.7179093851572595,
+          "robe_min_mm": 120.95993859882714,
+          "lantern_min_mm": 698.707353923735,
+          "body_lantern_nearest_vertex_mm": 107.03892008971323,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.8186479830351716
+        },
+        {
+          "time": 0.6249975164731344,
+          "sole_min_mm": -0.021417967950548844,
+          "robe_min_mm": 118.9357865488719,
+          "lantern_min_mm": 685.3923255369889,
+          "body_lantern_nearest_vertex_mm": 108.31823865873908,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818427,
+          "lantern_down_cos": 0.8202324679367695
+        },
+        {
+          "time": 0.637497466802597,
+          "sole_min_mm": 0.21754790700564963,
+          "robe_min_mm": 119.13728403685909,
+          "lantern_min_mm": 672.0211406827196,
+          "body_lantern_nearest_vertex_mm": 109.63267463648343,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818357,
+          "lantern_down_cos": 0.8215632751054728
+        },
+        {
+          "time": 0.6499974171320597,
+          "sole_min_mm": 3.6681082219733736,
+          "robe_min_mm": 120.22463243651394,
+          "lantern_min_mm": 659.0190200195748,
+          "body_lantern_nearest_vertex_mm": 111.06667554659843,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818345,
+          "lantern_down_cos": 0.8228107100720323
+        },
+        {
+          "time": 0.6624973674615224,
+          "sole_min_mm": 2.883546609323162,
+          "robe_min_mm": 117.50374939617075,
+          "lantern_min_mm": 645.9870123600635,
+          "body_lantern_nearest_vertex_mm": 112.79454817216309,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218183,
+          "lantern_down_cos": 0.8246131241180623
+        },
+        {
+          "time": 0.6749973177909852,
+          "sole_min_mm": 3.149105107136549,
+          "robe_min_mm": 115.41450467186534,
+          "lantern_min_mm": 633.7398021480267,
+          "body_lantern_nearest_vertex_mm": 112.97390409516818,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818471,
+          "lantern_down_cos": 0.8260961990732416
+        },
+        {
+          "time": 0.6874972681204478,
+          "sole_min_mm": 3.2713403128920016,
+          "robe_min_mm": 113.90490775769388,
+          "lantern_min_mm": 622.6967496955307,
+          "body_lantern_nearest_vertex_mm": 113.14536682124618,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818533,
+          "lantern_down_cos": 0.8289003608299929
+        },
+        {
+          "time": 0.6999972184499105,
+          "sole_min_mm": 2.745425151076966,
+          "robe_min_mm": 109.06016176432084,
+          "lantern_min_mm": 613.2021636075212,
+          "body_lantern_nearest_vertex_mm": 113.30318923342357,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818347,
+          "lantern_down_cos": 0.8333103589763122
+        },
+        {
+          "time": 0.7124971687793732,
+          "sole_min_mm": 3.7017584108048203,
+          "robe_min_mm": 103.28465294609076,
+          "lantern_min_mm": 604.8498730264761,
+          "body_lantern_nearest_vertex_mm": 113.42584713465702,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818592,
+          "lantern_down_cos": 0.837324080316329
+        },
+        {
+          "time": 0.7249971191088359,
+          "sole_min_mm": 2.9802359036392168,
+          "robe_min_mm": 100.27245317069855,
+          "lantern_min_mm": 598.3706262870629,
+          "body_lantern_nearest_vertex_mm": 113.51083180215531,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818425,
+          "lantern_down_cos": 0.8453607467778431
+        },
+        {
+          "time": 0.7374970694382985,
+          "sole_min_mm": 3.3248635829744853,
+          "robe_min_mm": 99.56920368030379,
+          "lantern_min_mm": 593.5705205678657,
+          "body_lantern_nearest_vertex_mm": 113.56236716654904,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818352,
+          "lantern_down_cos": 0.8544938495467231
+        },
+        {
+          "time": 0.7499970197677612,
+          "sole_min_mm": 3.9999857244553128,
+          "robe_min_mm": 100.60921043755108,
+          "lantern_min_mm": 590.2023733193805,
+          "body_lantern_nearest_vertex_mm": 113.58174673932702,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181841,
+          "lantern_down_cos": 0.863056937107427
+        }
+      ],
+      "sole_min_mm": -1.1201151578049684,
+      "robe_min_mm": 99.56920368030379,
+      "lantern_min_mm": 589.5133892641397,
+      "min_body_lantern_nearest_vertex_mm": 0.7857183624382936,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621818668,
+      "lantern_down_cos_min": 0.8063499807501222
+    },
+    "attack": {
+      "source_clip": "give",
+      "duration": 2.0,
+      "rotation_keys_exact": 4598,
+      "pelvis_correction_minmax_mm": [
+        2.863090017491264,
+        4.811763084036967
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 4.0000202363461685,
+          "robe_min_mm": 129.29042604222371,
+          "lantern_min_mm": 369.193835326314,
+          "body_lantern_nearest_vertex_mm": 13.850006909791189,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818365,
+          "lantern_down_cos": 0.9726980644489648
+        },
+        {
+          "time": 0.03333333333333333,
+          "sole_min_mm": 4.000009726955951,
+          "robe_min_mm": 129.25245723745908,
+          "lantern_min_mm": 368.9608144117286,
+          "body_lantern_nearest_vertex_mm": 11.727491105805687,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818457,
+          "lantern_down_cos": 0.9740316568279784
+        },
+        {
+          "time": 0.06666666666666667,
+          "sole_min_mm": 3.9999812886439416,
+          "robe_min_mm": 129.13375151223534,
+          "lantern_min_mm": 368.31792798316854,
+          "body_lantern_nearest_vertex_mm": 7.791377851633326,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818226,
+          "lantern_down_cos": 0.9767042073338635
+        },
+        {
+          "time": 0.1,
+          "sole_min_mm": 4.0000080481400015,
+          "robe_min_mm": 128.9525710147128,
+          "lantern_min_mm": 367.4540082099428,
+          "body_lantern_nearest_vertex_mm": 5.014323407015143,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818356,
+          "lantern_down_cos": 0.9799838386452749
+        },
+        {
+          "time": 0.13333333333333333,
+          "sole_min_mm": 3.999985005673449,
+          "robe_min_mm": 128.7374672554987,
+          "lantern_min_mm": 366.47331971499426,
+          "body_lantern_nearest_vertex_mm": 2.124030092578556,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818547,
+          "lantern_down_cos": 0.9832354026815524
+        },
+        {
+          "time": 0.16666666666666666,
+          "sole_min_mm": 3.9999728629300337,
+          "robe_min_mm": 128.47373754359188,
+          "lantern_min_mm": 365.13227251984546,
+          "body_lantern_nearest_vertex_mm": 2.370131087312438,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818487,
+          "lantern_down_cos": 0.9859915993600326
+        },
+        {
+          "time": 0.2,
+          "sole_min_mm": 3.9999875657460073,
+          "robe_min_mm": 128.17659364007608,
+          "lantern_min_mm": 363.64438416864067,
+          "body_lantern_nearest_vertex_mm": 4.405019039193737,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181818,
+          "lantern_down_cos": 0.9878695046696446
+        },
+        {
+          "time": 0.23333333333333334,
+          "sole_min_mm": 4.000027821128495,
+          "robe_min_mm": 127.7406509214303,
+          "lantern_min_mm": 361.79547348202345,
+          "body_lantern_nearest_vertex_mm": 4.330026612736677,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818244,
+          "lantern_down_cos": 0.9886774268787556
+        },
+        {
+          "time": 0.26666666666666666,
+          "sole_min_mm": 3.9999842380016184,
+          "robe_min_mm": 126.98373618261421,
+          "lantern_min_mm": 359.3005226727668,
+          "body_lantern_nearest_vertex_mm": 5.349470804387549,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818333,
+          "lantern_down_cos": 0.9887580470542805
+        },
+        {
+          "time": 0.3,
+          "sole_min_mm": 4.000002042229531,
+          "robe_min_mm": 126.21557778952742,
+          "lantern_min_mm": 356.6792361362272,
+          "body_lantern_nearest_vertex_mm": 5.94485339267952,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181827,
+          "lantern_down_cos": 0.9885247739001072
+        },
+        {
+          "time": 0.3333333333333333,
+          "sole_min_mm": 4.000014718568298,
+          "robe_min_mm": 125.47577740506283,
+          "lantern_min_mm": 353.89104621942636,
+          "body_lantern_nearest_vertex_mm": 9.453792731572413,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818546,
+          "lantern_down_cos": 0.9880253155098014
+        },
+        {
+          "time": 0.36666666666666664,
+          "sole_min_mm": 3.999986980017668,
+          "robe_min_mm": 124.78127348452934,
+          "lantern_min_mm": 351.41990463175154,
+          "body_lantern_nearest_vertex_mm": 12.10731708767936,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818249,
+          "lantern_down_cos": 0.9872289120697856
+        },
+        {
+          "time": 0.4,
+          "sole_min_mm": 3.999975556197164,
+          "robe_min_mm": 124.14498042517744,
+          "lantern_min_mm": 349.18646565545987,
+          "body_lantern_nearest_vertex_mm": 12.878379666168978,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818352,
+          "lantern_down_cos": 0.9861843763321532
+        },
+        {
+          "time": 0.43333333333333335,
+          "sole_min_mm": 3.9999861240944403,
+          "robe_min_mm": 123.61388150618691,
+          "lantern_min_mm": 347.5257092686921,
+          "body_lantern_nearest_vertex_mm": 10.166561982863785,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181831,
+          "lantern_down_cos": 0.9848990968909127
+        },
+        {
+          "time": 0.4666666666666667,
+          "sole_min_mm": 3.9999795996393095,
+          "robe_min_mm": 123.20274496168481,
+          "lantern_min_mm": 346.17812738714844,
+          "body_lantern_nearest_vertex_mm": 8.272299529979831,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818208,
+          "lantern_down_cos": 0.9834503983494591
+        },
+        {
+          "time": 0.5,
+          "sole_min_mm": 4.000025879830759,
+          "robe_min_mm": 122.93294245213035,
+          "lantern_min_mm": 345.25469394197717,
+          "body_lantern_nearest_vertex_mm": 6.46013415296082,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181829,
+          "lantern_down_cos": 0.9818807501882397
+        },
+        {
+          "time": 0.5333333333333333,
+          "sole_min_mm": 4.000024431646915,
+          "robe_min_mm": 122.82452869229863,
+          "lantern_min_mm": 345.37746432719473,
+          "body_lantern_nearest_vertex_mm": 8.348086721987157,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818455,
+          "lantern_down_cos": 0.9801934022185651
+        },
+        {
+          "time": 0.5666666666666667,
+          "sole_min_mm": 4.000025756631786,
+          "robe_min_mm": 122.87949956372012,
+          "lantern_min_mm": 345.9648187699273,
+          "body_lantern_nearest_vertex_mm": 10.000824325116342,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818391,
+          "lantern_down_cos": 0.978550594208778
+        },
+        {
+          "time": 0.6,
+          "sole_min_mm": 3.999987512347102,
+          "robe_min_mm": 123.07795342084873,
+          "lantern_min_mm": 347.11080606037535,
+          "body_lantern_nearest_vertex_mm": 9.34504170662186,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818627,
+          "lantern_down_cos": 0.9770028149413832
+        },
+        {
+          "time": 0.6333333333333333,
+          "sole_min_mm": 4.000009672002881,
+          "robe_min_mm": 123.39070109942249,
+          "lantern_min_mm": 348.71934780471366,
+          "body_lantern_nearest_vertex_mm": 9.04232217038742,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818345,
+          "lantern_down_cos": 0.9755901571200026
+        },
+        {
+          "time": 0.6666666666666666,
+          "sole_min_mm": 3.999998314628984,
+          "robe_min_mm": 123.81298651630254,
+          "lantern_min_mm": 350.5226773218847,
+          "body_lantern_nearest_vertex_mm": 10.646498302618888,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181831,
+          "lantern_down_cos": 0.9744170927360529
+        },
+        {
+          "time": 0.7,
+          "sole_min_mm": 4.0000026291523385,
+          "robe_min_mm": 124.30352174921263,
+          "lantern_min_mm": 352.9528767700524,
+          "body_lantern_nearest_vertex_mm": 13.75057540788004,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818334,
+          "lantern_down_cos": 0.9734911915604139
+        },
+        {
+          "time": 0.7333333333333333,
+          "sole_min_mm": 3.99998559846775,
+          "robe_min_mm": 124.85351592641588,
+          "lantern_min_mm": 355.36727362918674,
+          "body_lantern_nearest_vertex_mm": 14.047458268268091,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218184,
+          "lantern_down_cos": 0.9729666229582987
+        },
+        {
+          "time": 0.7666666666666666,
+          "sole_min_mm": 4.000006949969281,
+          "robe_min_mm": 125.46604863528799,
+          "lantern_min_mm": 357.87054566901924,
+          "body_lantern_nearest_vertex_mm": 12.423929169446442,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818217,
+          "lantern_down_cos": 0.9728747894828094
+        },
+        {
+          "time": 0.8,
+          "sole_min_mm": 4.000002494021805,
+          "robe_min_mm": 126.09754216963742,
+          "lantern_min_mm": 360.3492134570074,
+          "body_lantern_nearest_vertex_mm": 11.4627951243749,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818373,
+          "lantern_down_cos": 0.9731877054155231
+        },
+        {
+          "time": 0.8333333333333334,
+          "sole_min_mm": 3.999985415832345,
+          "robe_min_mm": 126.73307750266771,
+          "lantern_min_mm": 362.7276399599382,
+          "body_lantern_nearest_vertex_mm": 10.07940525222428,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818281,
+          "lantern_down_cos": 0.9738520298277654
+        },
+        {
+          "time": 0.8666666666666667,
+          "sole_min_mm": 3.999982037091704,
+          "robe_min_mm": 127.34534884674117,
+          "lantern_min_mm": 364.7238989359693,
+          "body_lantern_nearest_vertex_mm": 7.198319411827227,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818421,
+          "lantern_down_cos": 0.974846844173201
+        },
+        {
+          "time": 0.9,
+          "sole_min_mm": 4.000003275245357,
+          "robe_min_mm": 127.92987952282536,
+          "lantern_min_mm": 366.8697782003713,
+          "body_lantern_nearest_vertex_mm": 6.422781749765105,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818288,
+          "lantern_down_cos": 0.9760075362098569
+        },
+        {
+          "time": 0.9333333333333333,
+          "sole_min_mm": 4.0000065230245685,
+          "robe_min_mm": 128.30921117636274,
+          "lantern_min_mm": 368.4638324424412,
+          "body_lantern_nearest_vertex_mm": 8.32864403540562,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818503,
+          "lantern_down_cos": 0.9773871218160116
+        },
+        {
+          "time": 0.9666666666666667,
+          "sole_min_mm": 3.9999924241171554,
+          "robe_min_mm": 128.40826532132806,
+          "lantern_min_mm": 369.6340129171358,
+          "body_lantern_nearest_vertex_mm": 8.25137073263645,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818658,
+          "lantern_down_cos": 0.9788986585733649
+        },
+        {
+          "time": 1.0,
+          "sole_min_mm": 3.999985537518992,
+          "robe_min_mm": 128.44773904416607,
+          "lantern_min_mm": 370.2974828158363,
+          "body_lantern_nearest_vertex_mm": 7.641350989855382,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818254,
+          "lantern_down_cos": 0.9804959062300453
+        },
+        {
+          "time": 1.0333333333333332,
+          "sole_min_mm": 3.9999947175615604,
+          "robe_min_mm": 128.45452143903535,
+          "lantern_min_mm": 370.69479725939493,
+          "body_lantern_nearest_vertex_mm": 8.741613821014036,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818302,
+          "lantern_down_cos": 0.9820338979718107
+        },
+        {
+          "time": 1.0666666666666667,
+          "sole_min_mm": 4.000001959976301,
+          "robe_min_mm": 128.46637496389886,
+          "lantern_min_mm": 371.1052457805731,
+          "body_lantern_nearest_vertex_mm": 9.803252015267077,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181835,
+          "lantern_down_cos": 0.9833695115730535
+        },
+        {
+          "time": 1.1,
+          "sole_min_mm": 3.999970716591937,
+          "robe_min_mm": 128.4814949395279,
+          "lantern_min_mm": 371.4948527350142,
+          "body_lantern_nearest_vertex_mm": 10.422155457875338,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818567,
+          "lantern_down_cos": 0.984468928251754
+        },
+        {
+          "time": 1.1333333333333333,
+          "sole_min_mm": 4.000011429910852,
+          "robe_min_mm": 128.49971204245668,
+          "lantern_min_mm": 371.8249188237066,
+          "body_lantern_nearest_vertex_mm": 11.64126454556516,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818576,
+          "lantern_down_cos": 0.9853045898455358
+        },
+        {
+          "time": 1.1666666666666667,
+          "sole_min_mm": 3.9999948605981515,
+          "robe_min_mm": 128.51949032579373,
+          "lantern_min_mm": 371.83866701835797,
+          "body_lantern_nearest_vertex_mm": 12.545027059227131,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818224,
+          "lantern_down_cos": 0.9858621392353506
+        },
+        {
+          "time": 1.2,
+          "sole_min_mm": 4.0000220797220125,
+          "robe_min_mm": 128.54086048366977,
+          "lantern_min_mm": 371.9024828843335,
+          "body_lantern_nearest_vertex_mm": 12.529945834905021,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181847,
+          "lantern_down_cos": 0.9860302216575882
+        },
+        {
+          "time": 1.2333333333333334,
+          "sole_min_mm": 4.000009776885951,
+          "robe_min_mm": 128.56320976849375,
+          "lantern_min_mm": 372.00438240766874,
+          "body_lantern_nearest_vertex_mm": 12.637885088073885,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181833,
+          "lantern_down_cos": 0.985803364043941
+        },
+        {
+          "time": 1.2666666666666666,
+          "sole_min_mm": 4.000001998185086,
+          "robe_min_mm": 128.5886487970248,
+          "lantern_min_mm": 371.7779158770505,
+          "body_lantern_nearest_vertex_mm": 12.349722373247097,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181851,
+          "lantern_down_cos": 0.9853298006215058
+        },
+        {
+          "time": 1.3,
+          "sole_min_mm": 3.999981833438934,
+          "robe_min_mm": 128.61800283193108,
+          "lantern_min_mm": 371.4837364495892,
+          "body_lantern_nearest_vertex_mm": 11.285234313919501,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818135,
+          "lantern_down_cos": 0.9846671243898119
+        },
+        {
+          "time": 1.3333333333333333,
+          "sole_min_mm": 3.999987332278406,
+          "robe_min_mm": 128.63646828167862,
+          "lantern_min_mm": 370.9444942500469,
+          "body_lantern_nearest_vertex_mm": 9.889265486034502,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818519,
+          "lantern_down_cos": 0.9838786988267223
+        },
+        {
+          "time": 1.3666666666666667,
+          "sole_min_mm": 3.999973537262922,
+          "robe_min_mm": 128.4095370076227,
+          "lantern_min_mm": 370.5905562274002,
+          "body_lantern_nearest_vertex_mm": 8.86316648361409,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818524,
+          "lantern_down_cos": 0.9829110756442371
+        },
+        {
+          "time": 1.4,
+          "sole_min_mm": 4.000001803123052,
+          "robe_min_mm": 128.19495273028804,
+          "lantern_min_mm": 370.2409154178441,
+          "body_lantern_nearest_vertex_mm": 8.331825175105008,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.9818332912646013
+        },
+        {
+          "time": 1.4333333333333333,
+          "sole_min_mm": 3.999986167453144,
+          "robe_min_mm": 128.00458615506332,
+          "lantern_min_mm": 370.1171290958949,
+          "body_lantern_nearest_vertex_mm": 7.7500844822213475,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818354,
+          "lantern_down_cos": 0.9806400535292721
+        },
+        {
+          "time": 1.4666666666666666,
+          "sole_min_mm": 4.00002267547025,
+          "robe_min_mm": 127.85105154791282,
+          "lantern_min_mm": 369.82678821051786,
+          "body_lantern_nearest_vertex_mm": 6.432275638025709,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818249,
+          "lantern_down_cos": 0.9794503950071056
+        },
+        {
+          "time": 1.5,
+          "sole_min_mm": 4.000013158108176,
+          "robe_min_mm": 127.74508116857345,
+          "lantern_min_mm": 369.3791934870074,
+          "body_lantern_nearest_vertex_mm": 5.510867154666196,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818253,
+          "lantern_down_cos": 0.9783102626149142
+        },
+        {
+          "time": 1.5333333333333332,
+          "sole_min_mm": 4.000016199733433,
+          "robe_min_mm": 127.69854439608774,
+          "lantern_min_mm": 369.3908164522075,
+          "body_lantern_nearest_vertex_mm": 6.3640882516515,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818595,
+          "lantern_down_cos": 0.977152344879321
+        },
+        {
+          "time": 1.5666666666666667,
+          "sole_min_mm": 4.000019094248401,
+          "robe_min_mm": 127.7228869816135,
+          "lantern_min_mm": 369.25219489391645,
+          "body_lantern_nearest_vertex_mm": 7.80070324161483,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818537,
+          "lantern_down_cos": 0.976151244498756
+        },
+        {
+          "time": 1.6,
+          "sole_min_mm": 4.00000473937093,
+          "robe_min_mm": 127.80932301480746,
+          "lantern_min_mm": 369.15712808508295,
+          "body_lantern_nearest_vertex_mm": 9.021550705919095,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818288,
+          "lantern_down_cos": 0.9752724292053216
+        },
+        {
+          "time": 1.6333333333333333,
+          "sole_min_mm": 3.9999790587784707,
+          "robe_min_mm": 127.93784113885123,
+          "lantern_min_mm": 369.0924735901897,
+          "body_lantern_nearest_vertex_mm": 8.610442098752584,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818569,
+          "lantern_down_cos": 0.9744852732026996
+        },
+        {
+          "time": 1.6666666666666667,
+          "sole_min_mm": 3.999989685482921,
+          "robe_min_mm": 128.1023078189166,
+          "lantern_min_mm": 368.84856034775936,
+          "body_lantern_nearest_vertex_mm": 8.552287125651782,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818471,
+          "lantern_down_cos": 0.973834315072097
+        },
+        {
+          "time": 1.7,
+          "sole_min_mm": 4.000026417244545,
+          "robe_min_mm": 128.2967086764041,
+          "lantern_min_mm": 369.03132001904294,
+          "body_lantern_nearest_vertex_mm": 9.30585304686065,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818473,
+          "lantern_down_cos": 0.9732047064363638
+        },
+        {
+          "time": 1.7333333333333334,
+          "sole_min_mm": 3.9999842209889875,
+          "robe_min_mm": 128.51535408842358,
+          "lantern_min_mm": 369.0255400029383,
+          "body_lantern_nearest_vertex_mm": 10.109659292350605,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818436,
+          "lantern_down_cos": 0.9727183682447965
+        },
+        {
+          "time": 1.7666666666666666,
+          "sole_min_mm": 4.00000661056381,
+          "robe_min_mm": 128.752008868428,
+          "lantern_min_mm": 369.03067954610003,
+          "body_lantern_nearest_vertex_mm": 11.009119033917079,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818524,
+          "lantern_down_cos": 0.9723381939675738
+        },
+        {
+          "time": 1.8,
+          "sole_min_mm": 4.000020175008563,
+          "robe_min_mm": 129.00038054570751,
+          "lantern_min_mm": 369.0427611132815,
+          "body_lantern_nearest_vertex_mm": 11.892882949127548,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218185,
+          "lantern_down_cos": 0.9720659021365607
+        },
+        {
+          "time": 1.8333333333333333,
+          "sole_min_mm": 4.000019321969438,
+          "robe_min_mm": 129.20356369504955,
+          "lantern_min_mm": 369.06075167884995,
+          "body_lantern_nearest_vertex_mm": 12.68470995111661,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818208,
+          "lantern_down_cos": 0.9719022549811953
+        },
+        {
+          "time": 1.8666666666666667,
+          "sole_min_mm": 4.000000006936315,
+          "robe_min_mm": 129.22646196415147,
+          "lantern_min_mm": 368.87850612596793,
+          "body_lantern_nearest_vertex_mm": 13.210408209024276,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818189,
+          "lantern_down_cos": 0.9718871401202216
+        },
+        {
+          "time": 1.9,
+          "sole_min_mm": 4.000005191538774,
+          "robe_min_mm": 129.2469094820751,
+          "lantern_min_mm": 369.1058645801249,
+          "body_lantern_nearest_vertex_mm": 13.792281477914962,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181859,
+          "lantern_down_cos": 0.9719014176372093
+        },
+        {
+          "time": 1.9333333333333333,
+          "sole_min_mm": 4.000002373010009,
+          "robe_min_mm": 129.2654626109903,
+          "lantern_min_mm": 369.1323620712897,
+          "body_lantern_nearest_vertex_mm": 14.043564418615151,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818336,
+          "lantern_down_cos": 0.972062377235432
+        },
+        {
+          "time": 1.9666666666666666,
+          "sole_min_mm": 3.999974688374052,
+          "robe_min_mm": 129.27997796921414,
+          "lantern_min_mm": 369.1612543329831,
+          "body_lantern_nearest_vertex_mm": 14.06566919787621,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818272,
+          "lantern_down_cos": 0.9723287957462645
+        },
+        {
+          "time": 2.0,
+          "sole_min_mm": 4.0000202363460415,
+          "robe_min_mm": 129.29042604222371,
+          "lantern_min_mm": 369.1938353263137,
+          "body_lantern_nearest_vertex_mm": 13.85000690979124,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9726980644489648
+        }
+      ],
+      "sole_min_mm": 3.999970716591937,
+      "robe_min_mm": 122.82452869229863,
+      "lantern_min_mm": 345.25469394197717,
+      "min_body_lantern_nearest_vertex_mm": 2.124030092578556,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621818658,
+      "lantern_down_cos_min": 0.9718871401202216
+    },
+    "hit": {
+      "source_clip": "hit",
+      "duration": 0.7166666388511658,
+      "rotation_keys_exact": 1672,
+      "pelvis_correction_minmax_mm": [
+        -1.128933360443056,
+        13.546364252987484
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 3.9999740095653067,
+          "robe_min_mm": 96.5973314725061,
+          "lantern_min_mm": 481.0842422209064,
+          "body_lantern_nearest_vertex_mm": 67.85328082409946,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818352,
+          "lantern_down_cos": 0.9614724983706681
+        },
+        {
+          "time": 0.011944443980852763,
+          "sole_min_mm": 3.9999961331242377,
+          "robe_min_mm": 96.61230228983533,
+          "lantern_min_mm": 466.6814359321403,
+          "body_lantern_nearest_vertex_mm": 69.3208777942356,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818272,
+          "lantern_down_cos": 0.964320872492098
+        },
+        {
+          "time": 0.023888887961705525,
+          "sole_min_mm": 3.899738278410319,
+          "robe_min_mm": 98.23063791461496,
+          "lantern_min_mm": 459.3193457259307,
+          "body_lantern_nearest_vertex_mm": 72.33025228882205,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818336,
+          "lantern_down_cos": 0.9656000759477175
+        },
+        {
+          "time": 0.03583333194255829,
+          "sole_min_mm": 3.6739717228812667,
+          "robe_min_mm": 101.54016560211655,
+          "lantern_min_mm": 459.20479870102514,
+          "body_lantern_nearest_vertex_mm": 77.0900745178865,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181842,
+          "lantern_down_cos": 0.9656922564364957
+        },
+        {
+          "time": 0.04777777592341105,
+          "sole_min_mm": 3.7009213493839797,
+          "robe_min_mm": 107.63523765145942,
+          "lantern_min_mm": 469.83674047283256,
+          "body_lantern_nearest_vertex_mm": 84.59399047817851,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181833,
+          "lantern_down_cos": 0.963851674205086
+        },
+        {
+          "time": 0.05972221990426381,
+          "sole_min_mm": 3.287463248819969,
+          "robe_min_mm": 108.95421215222883,
+          "lantern_min_mm": 474.3300912990555,
+          "body_lantern_nearest_vertex_mm": 93.90490148478622,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818354,
+          "lantern_down_cos": 0.9603864227173031
+        },
+        {
+          "time": 0.07166666388511658,
+          "sole_min_mm": 3.1174557643273566,
+          "robe_min_mm": 111.5626899634918,
+          "lantern_min_mm": 477.5349798123396,
+          "body_lantern_nearest_vertex_mm": 103.32674824618152,
+          "hand_anchor_nearest_vertex_mm": 12.4621466218184,
+          "lantern_down_cos": 0.9542516185634962
+        },
+        {
+          "time": 0.08361110786596934,
+          "sole_min_mm": 3.925426223371189,
+          "robe_min_mm": 117.15053598292158,
+          "lantern_min_mm": 482.08597484423075,
+          "body_lantern_nearest_vertex_mm": 104.45642604578521,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181827,
+          "lantern_down_cos": 0.9442044612386122
+        },
+        {
+          "time": 0.0955555518468221,
+          "sole_min_mm": 3.105092905233031,
+          "robe_min_mm": 122.65201567143919,
+          "lantern_min_mm": 490.992287881055,
+          "body_lantern_nearest_vertex_mm": 107.86341097547408,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818249,
+          "lantern_down_cos": 0.9307505251999393
+        },
+        {
+          "time": 0.10749999582767486,
+          "sole_min_mm": 3.8319183857789367,
+          "robe_min_mm": 126.08888303646948,
+          "lantern_min_mm": 491.48450950304147,
+          "body_lantern_nearest_vertex_mm": 105.59335607416871,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818572,
+          "lantern_down_cos": 0.9224540225692448
+        },
+        {
+          "time": 0.11944443980852762,
+          "sole_min_mm": 3.999707842442236,
+          "robe_min_mm": 127.13613879350197,
+          "lantern_min_mm": 485.6140275587053,
+          "body_lantern_nearest_vertex_mm": 99.10543569042095,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818434,
+          "lantern_down_cos": 0.9204501587680812
+        },
+        {
+          "time": 0.13138888378938038,
+          "sole_min_mm": 3.999812206356205,
+          "robe_min_mm": 127.01610393684997,
+          "lantern_min_mm": 475.90176726086355,
+          "body_lantern_nearest_vertex_mm": 89.60320336673446,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818096,
+          "lantern_down_cos": 0.9253984911021822
+        },
+        {
+          "time": 0.14333332777023317,
+          "sole_min_mm": 3.9992777937504687,
+          "robe_min_mm": 126.88932031487121,
+          "lantern_min_mm": 469.4305580901069,
+          "body_lantern_nearest_vertex_mm": 84.69989310252988,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818233,
+          "lantern_down_cos": 0.9308040294879644
+        },
+        {
+          "time": 0.15527777175108592,
+          "sole_min_mm": 3.9992016770446384,
+          "robe_min_mm": 126.76535518568625,
+          "lantern_min_mm": 462.33134338953965,
+          "body_lantern_nearest_vertex_mm": 78.90602069568966,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818476,
+          "lantern_down_cos": 0.9374304743907838
+        },
+        {
+          "time": 0.16722221573193868,
+          "sole_min_mm": 3.9998713428474746,
+          "robe_min_mm": 126.64680204177762,
+          "lantern_min_mm": 453.7574586746424,
+          "body_lantern_nearest_vertex_mm": 70.82762477863736,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818409,
+          "lantern_down_cos": 0.9453655658808707
+        },
+        {
+          "time": 0.17916665971279144,
+          "sole_min_mm": 3.9991331663969207,
+          "robe_min_mm": 126.5327046033601,
+          "lantern_min_mm": 443.1506473558081,
+          "body_lantern_nearest_vertex_mm": 59.5424963418343,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9545977779657641
+        },
+        {
+          "time": 0.1911111036936442,
+          "sole_min_mm": 3.998601658123855,
+          "robe_min_mm": 126.419601355159,
+          "lantern_min_mm": 431.9599544914872,
+          "body_lantern_nearest_vertex_mm": 47.77603238031531,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818526,
+          "lantern_down_cos": 0.9639129016362605
+        },
+        {
+          "time": 0.20305554767449696,
+          "sole_min_mm": 3.9990725903489825,
+          "robe_min_mm": 126.31305207129157,
+          "lantern_min_mm": 420.74506843109174,
+          "body_lantern_nearest_vertex_mm": 38.107245932838914,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818524,
+          "lantern_down_cos": 0.972788135127187
+        },
+        {
+          "time": 0.21499999165534972,
+          "sole_min_mm": 3.9994237768152927,
+          "robe_min_mm": 126.21520226638022,
+          "lantern_min_mm": 409.79757260829575,
+          "body_lantern_nearest_vertex_mm": 33.056259958863656,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181813,
+          "lantern_down_cos": 0.9808815318782415
+        },
+        {
+          "time": 0.22694443563620248,
+          "sole_min_mm": 3.998292334498539,
+          "robe_min_mm": 126.13723475662148,
+          "lantern_min_mm": 399.66448456785065,
+          "body_lantern_nearest_vertex_mm": 13.444812556094163,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818409,
+          "lantern_down_cos": 0.9877296453213422
+        },
+        {
+          "time": 0.23888887961705524,
+          "sole_min_mm": 3.9983616841639518,
+          "robe_min_mm": 126.06981264827894,
+          "lantern_min_mm": 390.6833957878494,
+          "body_lantern_nearest_vertex_mm": 11.298301670903639,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9930626662563465
+        },
+        {
+          "time": 0.250833323597908,
+          "sole_min_mm": 3.9996124473564154,
+          "robe_min_mm": 126.01105753447183,
+          "lantern_min_mm": 383.0433533625542,
+          "body_lantern_nearest_vertex_mm": 9.904676268113631,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181854,
+          "lantern_down_cos": 0.9967187596036828
+        },
+        {
+          "time": 0.26277776757876076,
+          "sole_min_mm": 3.99862491692193,
+          "robe_min_mm": 125.97098724542997,
+          "lantern_min_mm": 377.3287782301609,
+          "body_lantern_nearest_vertex_mm": 5.402798514301437,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818524,
+          "lantern_down_cos": 0.9985191194430759
+        },
+        {
+          "time": 0.2747222115596135,
+          "sole_min_mm": 3.9981222745319456,
+          "robe_min_mm": 125.9365276892755,
+          "lantern_min_mm": 372.7737825608697,
+          "body_lantern_nearest_vertex_mm": 13.883792469714514,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818428,
+          "lantern_down_cos": 0.9988812398520772
+        },
+        {
+          "time": 0.28666665554046633,
+          "sole_min_mm": 3.9989671112758383,
+          "robe_min_mm": 125.91170919077219,
+          "lantern_min_mm": 369.5467119596919,
+          "body_lantern_nearest_vertex_mm": 11.750285179710637,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818574,
+          "lantern_down_cos": 0.9978467081022387
+        },
+        {
+          "time": 0.2986110995213191,
+          "sole_min_mm": 3.999495345059558,
+          "robe_min_mm": 125.89649983203816,
+          "lantern_min_mm": 367.65557159114746,
+          "body_lantern_nearest_vertex_mm": 5.875362614923936,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818064,
+          "lantern_down_cos": 0.9958208917036107
+        },
+        {
+          "time": 0.31055554350217185,
+          "sole_min_mm": 3.9985109845474924,
+          "robe_min_mm": 125.87937069149518,
+          "lantern_min_mm": 366.77779150010343,
+          "body_lantern_nearest_vertex_mm": 7.131099697823906,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9928547437952709
+        },
+        {
+          "time": 0.3224999874830246,
+          "sole_min_mm": 3.9991871404148824,
+          "robe_min_mm": 125.87005533015063,
+          "lantern_min_mm": 366.6342886160366,
+          "body_lantern_nearest_vertex_mm": 10.00075888768716,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818157,
+          "lantern_down_cos": 0.9892761254830365
+        },
+        {
+          "time": 0.33444443146387737,
+          "sole_min_mm": 3.9997804919037554,
+          "robe_min_mm": 125.86449873462882,
+          "lantern_min_mm": 366.993329068688,
+          "body_lantern_nearest_vertex_mm": 11.419991771741953,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818459,
+          "lantern_down_cos": 0.985371035145965
+        },
+        {
+          "time": 0.3463888754447301,
+          "sole_min_mm": 3.999420292170342,
+          "robe_min_mm": 125.8568620130994,
+          "lantern_min_mm": 367.68517201260255,
+          "body_lantern_nearest_vertex_mm": 9.731009227994688,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818292,
+          "lantern_down_cos": 0.981552136632145
+        },
+        {
+          "time": 0.3583333194255829,
+          "sole_min_mm": 3.9998301230269333,
+          "robe_min_mm": 125.8565396889914,
+          "lantern_min_mm": 368.5464410850298,
+          "body_lantern_nearest_vertex_mm": 14.525154539133098,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818343,
+          "lantern_down_cos": 0.9783563901759695
+        },
+        {
+          "time": 0.37027776340643564,
+          "sole_min_mm": 3.999906176997579,
+          "robe_min_mm": 125.85828655558939,
+          "lantern_min_mm": 369.38883857889346,
+          "body_lantern_nearest_vertex_mm": 18.697440578509458,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818578,
+          "lantern_down_cos": 0.9757760474361817
+        },
+        {
+          "time": 0.3822222073872884,
+          "sole_min_mm": 3.9999853032512704,
+          "robe_min_mm": 125.86050465021466,
+          "lantern_min_mm": 370.04975682933696,
+          "body_lantern_nearest_vertex_mm": 21.306023002324796,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818476,
+          "lantern_down_cos": 0.9739548128888933
+        },
+        {
+          "time": 0.39416665136814116,
+          "sole_min_mm": 4.000020119013246,
+          "robe_min_mm": 125.86075865794108,
+          "lantern_min_mm": 370.28290938395963,
+          "body_lantern_nearest_vertex_mm": 21.843599635506397,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818583,
+          "lantern_down_cos": 0.973463526315905
+        },
+        {
+          "time": 0.4061110953489939,
+          "sole_min_mm": 3.998760836367729,
+          "robe_min_mm": 125.86235392338472,
+          "lantern_min_mm": 370.34854945397154,
+          "body_lantern_nearest_vertex_mm": 21.343578554335277,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818357,
+          "lantern_down_cos": 0.9734482837996242
+        },
+        {
+          "time": 0.4180555393298467,
+          "sole_min_mm": 3.99658244727338,
+          "robe_min_mm": 125.864264216211,
+          "lantern_min_mm": 370.29892731041787,
+          "body_lantern_nearest_vertex_mm": 20.544442008200537,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181824,
+          "lantern_down_cos": 0.9737738930614634
+        },
+        {
+          "time": 0.42999998331069944,
+          "sole_min_mm": 3.9928575316243546,
+          "robe_min_mm": 125.85179743123808,
+          "lantern_min_mm": 370.10396060027983,
+          "body_lantern_nearest_vertex_mm": 17.50840525220533,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818494,
+          "lantern_down_cos": 0.9743022537293217
+        },
+        {
+          "time": 0.4419444272915522,
+          "sole_min_mm": 3.9717865264612615,
+          "robe_min_mm": 125.76814914270115,
+          "lantern_min_mm": 370.01820401743794,
+          "body_lantern_nearest_vertex_mm": 16.755993406315056,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818441,
+          "lantern_down_cos": 0.9749538361108396
+        },
+        {
+          "time": 0.45388887127240496,
+          "sole_min_mm": 3.9642768725480764,
+          "robe_min_mm": 125.63151269713171,
+          "lantern_min_mm": 370.2701158071868,
+          "body_lantern_nearest_vertex_mm": 16.940971079489138,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818475,
+          "lantern_down_cos": 0.9756086676173517
+        },
+        {
+          "time": 0.4658333152532577,
+          "sole_min_mm": 3.9905137186698503,
+          "robe_min_mm": 125.42712173236586,
+          "lantern_min_mm": 371.02251586925917,
+          "body_lantern_nearest_vertex_mm": 4.5618786034745735,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818379,
+          "lantern_down_cos": 0.9762531437330363
+        },
+        {
+          "time": 0.4777777592341105,
+          "sole_min_mm": 3.9512204880492106,
+          "robe_min_mm": 124.97925910552107,
+          "lantern_min_mm": 372.20125105934926,
+          "body_lantern_nearest_vertex_mm": 3.5311861472205934,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818412,
+          "lantern_down_cos": 0.9770142172714792
+        },
+        {
+          "time": 0.4897222032149633,
+          "sole_min_mm": 3.908622780512589,
+          "robe_min_mm": 124.43256286599627,
+          "lantern_min_mm": 373.93871512698627,
+          "body_lantern_nearest_vertex_mm": 16.25074420581762,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818498,
+          "lantern_down_cos": 0.9777927640385492
+        },
+        {
+          "time": 0.501666647195816,
+          "sole_min_mm": 3.9585901080657173,
+          "robe_min_mm": 123.80626371451282,
+          "lantern_min_mm": 376.51109333852514,
+          "body_lantern_nearest_vertex_mm": 9.634839528693856,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818476,
+          "lantern_down_cos": 0.978464339759791
+        },
+        {
+          "time": 0.5136110911766688,
+          "sole_min_mm": 3.931294657108512,
+          "robe_min_mm": 122.8672625788864,
+          "lantern_min_mm": 380.07664517513587,
+          "body_lantern_nearest_vertex_mm": 7.236996819389208,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818327,
+          "lantern_down_cos": 0.9789151214440679
+        },
+        {
+          "time": 0.5255555351575215,
+          "sole_min_mm": 3.8739246364779425,
+          "robe_min_mm": 121.68693026142948,
+          "lantern_min_mm": 384.7064289980697,
+          "body_lantern_nearest_vertex_mm": 26.007384339932617,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818341,
+          "lantern_down_cos": 0.9790869973303842
+        },
+        {
+          "time": 0.5374999791383743,
+          "sole_min_mm": 3.9007850027844206,
+          "robe_min_mm": 120.40365160129011,
+          "lantern_min_mm": 390.56659922300224,
+          "body_lantern_nearest_vertex_mm": 24.757152250721145,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818313,
+          "lantern_down_cos": 0.9788547468274565
+        },
+        {
+          "time": 0.549444423119227,
+          "sole_min_mm": 3.983005189908177,
+          "robe_min_mm": 118.984441402403,
+          "lantern_min_mm": 397.535250514982,
+          "body_lantern_nearest_vertex_mm": 28.646549332788318,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818501,
+          "lantern_down_cos": 0.9782932877218319
+        },
+        {
+          "time": 0.5613888671000798,
+          "sole_min_mm": 3.8868555041302946,
+          "robe_min_mm": 117.1970589239244,
+          "lantern_min_mm": 405.1152320380087,
+          "body_lantern_nearest_vertex_mm": 39.46678050961898,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818423,
+          "lantern_down_cos": 0.9776114221589243
+        },
+        {
+          "time": 0.5733333110809327,
+          "sole_min_mm": 3.8821540227217226,
+          "robe_min_mm": 115.3745580595077,
+          "lantern_min_mm": 413.5984036807662,
+          "body_lantern_nearest_vertex_mm": 47.16110016133918,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818322,
+          "lantern_down_cos": 0.9765748590082574
+        },
+        {
+          "time": 0.5852777550617854,
+          "sole_min_mm": 3.954497168021494,
+          "robe_min_mm": 113.51950490342563,
+          "lantern_min_mm": 422.7782423236792,
+          "body_lantern_nearest_vertex_mm": 57.87755713514227,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818443,
+          "lantern_down_cos": 0.9752325247109007
+        },
+        {
+          "time": 0.5972221990426382,
+          "sole_min_mm": 3.9390075134090354,
+          "robe_min_mm": 111.50820318815896,
+          "lantern_min_mm": 432.04559722751145,
+          "body_lantern_nearest_vertex_mm": 69.9069691297007,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818448,
+          "lantern_down_cos": 0.9737718442197291
+        },
+        {
+          "time": 0.6091666430234909,
+          "sole_min_mm": 3.908393741572541,
+          "robe_min_mm": 109.47268863562947,
+          "lantern_min_mm": 441.4092639881797,
+          "body_lantern_nearest_vertex_mm": 82.87507664940328,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818212,
+          "lantern_down_cos": 0.9721518423904905
+        },
+        {
+          "time": 0.6211110870043437,
+          "sole_min_mm": 3.942640703743717,
+          "robe_min_mm": 107.51334204872559,
+          "lantern_min_mm": 450.75318079524703,
+          "body_lantern_nearest_vertex_mm": 83.25491375669367,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818238,
+          "lantern_down_cos": 0.9703752128715502
+        },
+        {
+          "time": 0.6330555309851964,
+          "sole_min_mm": 3.9952243169234585,
+          "robe_min_mm": 105.61573553626374,
+          "lantern_min_mm": 459.7449446224029,
+          "body_lantern_nearest_vertex_mm": 80.36384771509594,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818311,
+          "lantern_down_cos": 0.9685353945170806
+        },
+        {
+          "time": 0.6449999749660492,
+          "sole_min_mm": 3.970025429203121,
+          "robe_min_mm": 103.84152064890941,
+          "lantern_min_mm": 467.6872409468096,
+          "body_lantern_nearest_vertex_mm": 77.89954065817057,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818393,
+          "lantern_down_cos": 0.96693205900939
+        },
+        {
+          "time": 0.6569444189469019,
+          "sole_min_mm": 3.968402049786157,
+          "robe_min_mm": 102.28208687960272,
+          "lantern_min_mm": 475.01310237262527,
+          "body_lantern_nearest_vertex_mm": 75.75368947911326,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818228,
+          "lantern_down_cos": 0.965400509750331
+        },
+        {
+          "time": 0.6688888629277547,
+          "sole_min_mm": 3.992358914139259,
+          "robe_min_mm": 100.91842423762662,
+          "lantern_min_mm": 481.560329840156,
+          "body_lantern_nearest_vertex_mm": 73.9460285187207,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818235,
+          "lantern_down_cos": 0.9639950154182464
+        },
+        {
+          "time": 0.6808333069086074,
+          "sole_min_mm": 3.9915908404392075,
+          "robe_min_mm": 99.81537789895526,
+          "lantern_min_mm": 486.7381142745562,
+          "body_lantern_nearest_vertex_mm": 72.56375124688336,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818338,
+          "lantern_down_cos": 0.9629138438873817
+        },
+        {
+          "time": 0.6927777508894603,
+          "sole_min_mm": 3.9949936089182234,
+          "robe_min_mm": 99.04471857127486,
+          "lantern_min_mm": 491.08370248815635,
+          "body_lantern_nearest_vertex_mm": 71.23751854448558,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181848,
+          "lantern_down_cos": 0.9620062870646512
+        },
+        {
+          "time": 0.704722194870313,
+          "sole_min_mm": 3.999870328853388,
+          "robe_min_mm": 98.558894926148,
+          "lantern_min_mm": 495.44566349682594,
+          "body_lantern_nearest_vertex_mm": 70.22053109475445,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.9611519252303234
+        },
+        {
+          "time": 0.7166666388511658,
+          "sole_min_mm": 3.9999851302586835,
+          "robe_min_mm": 98.37077591973576,
+          "lantern_min_mm": 500.1681575595625,
+          "body_lantern_nearest_vertex_mm": 69.48026097226023,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181842,
+          "lantern_down_cos": 0.9603190188239971
+        }
+      ],
+      "sole_min_mm": 3.105092905233031,
+      "robe_min_mm": 96.5973314725061,
+      "lantern_min_mm": 366.6342886160366,
+      "min_body_lantern_nearest_vertex_mm": 3.5311861472205934,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621818583,
+      "lantern_down_cos_min": 0.9204501587680812
+    },
+    "death": {
+      "source_clip": "die_back",
+      "duration": 1.9166666269302368,
+      "rotation_keys_exact": 4408,
+      "pelvis_correction_minmax_mm": [
+        2.1064545215260346,
+        127.76366681077572
+      ],
+      "samples": [
+        {
+          "time": 0.0,
+          "sole_min_mm": 3.99999585545811,
+          "robe_min_mm": 97.06256811079366,
+          "lantern_min_mm": 474.3421300293142,
+          "body_lantern_nearest_vertex_mm": 69.6776484101247,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818343,
+          "lantern_down_cos": 0.9697399830410696
+        },
+        {
+          "time": 0.031944443782170616,
+          "sole_min_mm": 3.978677572634726,
+          "robe_min_mm": 98.46582919908587,
+          "lantern_min_mm": 463.053390120673,
+          "body_lantern_nearest_vertex_mm": 74.08332365480949,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818434,
+          "lantern_down_cos": 0.9732461836676166
+        },
+        {
+          "time": 0.06388888756434123,
+          "sole_min_mm": 3.8646102870468715,
+          "robe_min_mm": 103.6588704391164,
+          "lantern_min_mm": 422.7483527076705,
+          "body_lantern_nearest_vertex_mm": 40.387083794380665,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181833,
+          "lantern_down_cos": 0.9747548088582867
+        },
+        {
+          "time": 0.09583333134651184,
+          "sole_min_mm": 3.9998218309694953,
+          "robe_min_mm": 111.45250317026415,
+          "lantern_min_mm": 434.6812409839129,
+          "body_lantern_nearest_vertex_mm": 30.6029194911725,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181834,
+          "lantern_down_cos": 0.9733328245458672
+        },
+        {
+          "time": 0.12777777512868246,
+          "sole_min_mm": 3.8844915472845827,
+          "robe_min_mm": 114.9107363408407,
+          "lantern_min_mm": 462.60624458167047,
+          "body_lantern_nearest_vertex_mm": 53.641390383917305,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818434,
+          "lantern_down_cos": 0.9479950876682752
+        },
+        {
+          "time": 0.1597222189108531,
+          "sole_min_mm": 3.907932602045028,
+          "robe_min_mm": 113.05665080708287,
+          "lantern_min_mm": 463.20876008011066,
+          "body_lantern_nearest_vertex_mm": 78.52181666825602,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181841,
+          "lantern_down_cos": 0.927508332940143
+        },
+        {
+          "time": 0.19166666269302368,
+          "sole_min_mm": 3.9397900288832206,
+          "robe_min_mm": 110.95507806610065,
+          "lantern_min_mm": 465.10586136894204,
+          "body_lantern_nearest_vertex_mm": 113.24036656264278,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818206,
+          "lantern_down_cos": 0.9041796715162823
+        },
+        {
+          "time": 0.2236111064751943,
+          "sole_min_mm": 3.9589586778917276,
+          "robe_min_mm": 108.97510535350202,
+          "lantern_min_mm": 467.1188842036499,
+          "body_lantern_nearest_vertex_mm": 113.36570483372952,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818349,
+          "lantern_down_cos": 0.8794598089553937
+        },
+        {
+          "time": 0.2555555502573649,
+          "sole_min_mm": 3.9718297518883743,
+          "robe_min_mm": 107.1210978979054,
+          "lantern_min_mm": 468.74854981210757,
+          "body_lantern_nearest_vertex_mm": 113.35312565521245,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818585,
+          "lantern_down_cos": 0.8547128375015707
+        },
+        {
+          "time": 0.2874999940395355,
+          "sole_min_mm": 3.982212536641605,
+          "robe_min_mm": 105.42352342226505,
+          "lantern_min_mm": 469.80854677510143,
+          "body_lantern_nearest_vertex_mm": 113.33746853834226,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818347,
+          "lantern_down_cos": 0.8308263187597332
+        },
+        {
+          "time": 0.3194444378217062,
+          "sole_min_mm": 3.992735397738187,
+          "robe_min_mm": 103.82212842890748,
+          "lantern_min_mm": 470.6803292746089,
+          "body_lantern_nearest_vertex_mm": 113.32087469458878,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818428,
+          "lantern_down_cos": 0.8078490367904063
+        },
+        {
+          "time": 0.35138888160387677,
+          "sole_min_mm": 3.9988612734721194,
+          "robe_min_mm": 102.24921334046354,
+          "lantern_min_mm": 471.49523076978693,
+          "body_lantern_nearest_vertex_mm": 113.30653005339983,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818498,
+          "lantern_down_cos": 0.7858153145051763
+        },
+        {
+          "time": 0.38333332538604736,
+          "sole_min_mm": 3.999987785933849,
+          "robe_min_mm": 100.73838389892501,
+          "lantern_min_mm": 472.28015565391655,
+          "body_lantern_nearest_vertex_mm": 113.29882508223817,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818508,
+          "lantern_down_cos": 0.7648981844806396
+        },
+        {
+          "time": 0.415277769168218,
+          "sole_min_mm": 3.999467143421004,
+          "robe_min_mm": 99.29778785266323,
+          "lantern_min_mm": 472.67934354747376,
+          "body_lantern_nearest_vertex_mm": 113.30275392564255,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181828,
+          "lantern_down_cos": 0.7429554286574263
+        },
+        {
+          "time": 0.4472222129503886,
+          "sole_min_mm": 3.9957521936924008,
+          "robe_min_mm": 98.0077589568003,
+          "lantern_min_mm": 467.28185405007036,
+          "body_lantern_nearest_vertex_mm": 113.31216725009007,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181842,
+          "lantern_down_cos": 0.7224502242051186
+        },
+        {
+          "time": 0.47916665673255926,
+          "sole_min_mm": 3.9870538246234917,
+          "robe_min_mm": 96.95528390447558,
+          "lantern_min_mm": 447.995359225575,
+          "body_lantern_nearest_vertex_mm": 113.31785251393634,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818576,
+          "lantern_down_cos": 0.7113928647343959
+        },
+        {
+          "time": 0.5111111005147299,
+          "sole_min_mm": 3.968538304433153,
+          "robe_min_mm": 95.05312621194248,
+          "lantern_min_mm": 423.326842108612,
+          "body_lantern_nearest_vertex_mm": 113.31183410138914,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818547,
+          "lantern_down_cos": 0.701576410455148
+        },
+        {
+          "time": 0.5430555442969005,
+          "sole_min_mm": 3.9286701800826176,
+          "robe_min_mm": 92.25671224187437,
+          "lantern_min_mm": 410.3552273997989,
+          "body_lantern_nearest_vertex_mm": 113.29000114271118,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818379,
+          "lantern_down_cos": 0.6779717050183497
+        },
+        {
+          "time": 0.574999988079071,
+          "sole_min_mm": 3.868508977245687,
+          "robe_min_mm": 88.29167088569864,
+          "lantern_min_mm": 415.2996070251592,
+          "body_lantern_nearest_vertex_mm": 113.25267916063599,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818373,
+          "lantern_down_cos": 0.6373145303035165
+        },
+        {
+          "time": 0.6069444318612417,
+          "sole_min_mm": 3.8082645542696496,
+          "robe_min_mm": 82.0185196985033,
+          "lantern_min_mm": 429.77553520943303,
+          "body_lantern_nearest_vertex_mm": 113.20014618733472,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818482,
+          "lantern_down_cos": 0.5827687015429512
+        },
+        {
+          "time": 0.6388888756434123,
+          "sole_min_mm": 3.7105350210781123,
+          "robe_min_mm": 71.527914692647,
+          "lantern_min_mm": 448.24783459692253,
+          "body_lantern_nearest_vertex_mm": 113.1295806600147,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181832,
+          "lantern_down_cos": 0.5225460813556617
+        },
+        {
+          "time": 0.6708333194255829,
+          "sole_min_mm": 6.221120248048657,
+          "robe_min_mm": 54.79673712674701,
+          "lantern_min_mm": 451.5236888973937,
+          "body_lantern_nearest_vertex_mm": 113.00692204909924,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818356,
+          "lantern_down_cos": 0.47824602380646286
+        },
+        {
+          "time": 0.7027777632077535,
+          "sole_min_mm": 2.9038048164738983,
+          "robe_min_mm": 54.159236028089225,
+          "lantern_min_mm": 459.98873192242553,
+          "body_lantern_nearest_vertex_mm": 112.72656106644655,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181833,
+          "lantern_down_cos": 0.45927066771031183
+        },
+        {
+          "time": 0.7347222069899242,
+          "sole_min_mm": 3.5761642797688675,
+          "robe_min_mm": 40.19181579946654,
+          "lantern_min_mm": 491.10805911608304,
+          "body_lantern_nearest_vertex_mm": 112.01164427314947,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818247,
+          "lantern_down_cos": 0.42907616455812364
+        },
+        {
+          "time": 0.7666666507720947,
+          "sole_min_mm": 41.03504013871688,
+          "robe_min_mm": 4.000009097577043,
+          "lantern_min_mm": 603.5788811492387,
+          "body_lantern_nearest_vertex_mm": 110.83478131098816,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818553,
+          "lantern_down_cos": 0.29277467263884727
+        },
+        {
+          "time": 0.7986110945542654,
+          "sole_min_mm": 87.85390384270163,
+          "robe_min_mm": 3.9426711414435878,
+          "lantern_min_mm": 881.3348385672572,
+          "body_lantern_nearest_vertex_mm": 112.72879320362291,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181863,
+          "lantern_down_cos": -0.06686918997263236
+        },
+        {
+          "time": 0.830555538336436,
+          "sole_min_mm": 134.92502134335578,
+          "robe_min_mm": 3.9756758435803286,
+          "lantern_min_mm": 1094.8901771786786,
+          "body_lantern_nearest_vertex_mm": 113.42732470690744,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818341,
+          "lantern_down_cos": -0.5062867179967782
+        },
+        {
+          "time": 0.8624999821186067,
+          "sole_min_mm": 226.2558501284797,
+          "robe_min_mm": 3.9575107108393985,
+          "lantern_min_mm": 1106.421734793114,
+          "body_lantern_nearest_vertex_mm": 113.50828968153641,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818183,
+          "lantern_down_cos": -0.6894585488922446
+        },
+        {
+          "time": 0.8944444259007772,
+          "sole_min_mm": 284.9643865873653,
+          "robe_min_mm": 3.9803230200308457,
+          "lantern_min_mm": 1027.2310922285335,
+          "body_lantern_nearest_vertex_mm": 113.39401906537684,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181846,
+          "lantern_down_cos": -0.8386399825701274
+        },
+        {
+          "time": 0.9263888696829479,
+          "sole_min_mm": 337.52065292969803,
+          "robe_min_mm": 3.9949826609279873,
+          "lantern_min_mm": 870.781888430373,
+          "body_lantern_nearest_vertex_mm": 113.38913724433655,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818299,
+          "lantern_down_cos": -0.907702378404971
+        },
+        {
+          "time": 0.9583333134651185,
+          "sole_min_mm": 387.0494867426286,
+          "robe_min_mm": 3.992410814429359,
+          "lantern_min_mm": 623.5014129498493,
+          "body_lantern_nearest_vertex_mm": 113.13442532363601,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818508,
+          "lantern_down_cos": -0.672952756728205
+        },
+        {
+          "time": 0.9902777572472891,
+          "sole_min_mm": 433.17000465388287,
+          "robe_min_mm": 3.994045482763359,
+          "lantern_min_mm": 387.3434776212905,
+          "body_lantern_nearest_vertex_mm": 113.0354073541125,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818672,
+          "lantern_down_cos": -0.3401315788501198
+        },
+        {
+          "time": 1.0222222010294597,
+          "sole_min_mm": 452.96307670757545,
+          "robe_min_mm": 3.996278351471622,
+          "lantern_min_mm": 198.97570535500387,
+          "body_lantern_nearest_vertex_mm": 113.0562935090695,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818464,
+          "lantern_down_cos": -0.06568948905907902
+        },
+        {
+          "time": 1.0541666448116302,
+          "sole_min_mm": 422.61552718158305,
+          "robe_min_mm": 3.9925787387911917,
+          "lantern_min_mm": 217.79477740920083,
+          "body_lantern_nearest_vertex_mm": 113.1029071134392,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818421,
+          "lantern_down_cos": -0.042374033137525614
+        },
+        {
+          "time": 1.086111088593801,
+          "sole_min_mm": 352.14004880267873,
+          "robe_min_mm": 3.985871148915854,
+          "lantern_min_mm": 309.39200721380587,
+          "body_lantern_nearest_vertex_mm": 113.14712202108338,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181838,
+          "lantern_down_cos": -0.11615018980751934
+        },
+        {
+          "time": 1.1180555323759716,
+          "sole_min_mm": 204.14686166172277,
+          "robe_min_mm": 3.9853560385011697,
+          "lantern_min_mm": 332.7542106998249,
+          "body_lantern_nearest_vertex_mm": 113.04982979932296,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818485,
+          "lantern_down_cos": -0.11565042306949637
+        },
+        {
+          "time": 1.149999976158142,
+          "sole_min_mm": 135.11189953635613,
+          "robe_min_mm": 4.000002959134524,
+          "lantern_min_mm": 285.36993813853815,
+          "body_lantern_nearest_vertex_mm": 112.62771431173441,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181808,
+          "lantern_down_cos": -0.03979216801772332
+        },
+        {
+          "time": 1.1819444199403129,
+          "sole_min_mm": 112.37234272794616,
+          "robe_min_mm": 3.958169570257311,
+          "lantern_min_mm": 217.69754451034683,
+          "body_lantern_nearest_vertex_mm": 111.44875275644124,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818238,
+          "lantern_down_cos": 0.014936799282001393
+        },
+        {
+          "time": 1.2138888637224834,
+          "sole_min_mm": 90.88086211290258,
+          "robe_min_mm": 4.517358238612504,
+          "lantern_min_mm": 149.9857259740447,
+          "body_lantern_nearest_vertex_mm": 111.24658703474198,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818173,
+          "lantern_down_cos": 0.05849879375019456
+        },
+        {
+          "time": 1.245833307504654,
+          "sole_min_mm": 89.28893187634745,
+          "robe_min_mm": 3.9996750841146262,
+          "lantern_min_mm": 118.82880622060044,
+          "body_lantern_nearest_vertex_mm": 111.18817397138282,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818764,
+          "lantern_down_cos": 0.09384242980651603
+        },
+        {
+          "time": 1.2777777512868247,
+          "sole_min_mm": 89.73198737606577,
+          "robe_min_mm": 4.000709964314425,
+          "lantern_min_mm": 121.11271538843593,
+          "body_lantern_nearest_vertex_mm": 111.18104238595363,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818626,
+          "lantern_down_cos": 0.09935435445604641
+        },
+        {
+          "time": 1.3097221950689952,
+          "sole_min_mm": 87.88534045519667,
+          "robe_min_mm": 4.000153008605498,
+          "lantern_min_mm": 132.4362960630896,
+          "body_lantern_nearest_vertex_mm": 111.29284478452888,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181842,
+          "lantern_down_cos": 0.09506307493477817
+        },
+        {
+          "time": 1.3416666388511658,
+          "sole_min_mm": 85.58260973308809,
+          "robe_min_mm": 3.9997449301585606,
+          "lantern_min_mm": 138.407014926722,
+          "body_lantern_nearest_vertex_mm": 111.3842620355638,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818366,
+          "lantern_down_cos": 0.08804791528409026
+        },
+        {
+          "time": 1.3736110826333365,
+          "sole_min_mm": 84.24131103153525,
+          "robe_min_mm": 3.9999946022014345,
+          "lantern_min_mm": 140.25133532428757,
+          "body_lantern_nearest_vertex_mm": 111.397049724827,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181826,
+          "lantern_down_cos": 0.08162077931195474
+        },
+        {
+          "time": 1.405555526415507,
+          "sole_min_mm": 83.97743182374457,
+          "robe_min_mm": 3.999985074993495,
+          "lantern_min_mm": 138.8409409492677,
+          "body_lantern_nearest_vertex_mm": 111.39704854224838,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818588,
+          "lantern_down_cos": 0.08128710602131758
+        },
+        {
+          "time": 1.4374999701976776,
+          "sole_min_mm": 83.786289024522,
+          "robe_min_mm": 3.999992046494663,
+          "lantern_min_mm": 137.2627651595515,
+          "body_lantern_nearest_vertex_mm": 111.39704412672694,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181837,
+          "lantern_down_cos": 0.08130271461739355
+        },
+        {
+          "time": 1.4694444139798484,
+          "sole_min_mm": 83.64695553245346,
+          "robe_min_mm": 4.000001576874509,
+          "lantern_min_mm": 136.14640888663243,
+          "body_lantern_nearest_vertex_mm": 111.39705153335343,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818,
+          "lantern_down_cos": 0.08127928642429531
+        },
+        {
+          "time": 1.501388857762019,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.5275629659447,
+          "body_lantern_nearest_vertex_mm": 111.39705056322661,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818516,
+          "lantern_down_cos": 0.08123922769622882
+        },
+        {
+          "time": 1.5333333015441895,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.39794665311433,
+          "body_lantern_nearest_vertex_mm": 111.3970513762851,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818357,
+          "lantern_down_cos": 0.08119038594928199
+        },
+        {
+          "time": 1.5652777453263602,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.48817920262857,
+          "body_lantern_nearest_vertex_mm": 111.39704480747177,
+          "hand_anchor_nearest_vertex_mm": 12.462146621819082,
+          "lantern_down_cos": 0.08113921919616572
+        },
+        {
+          "time": 1.5972221891085308,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.57331733828804,
+          "body_lantern_nearest_vertex_mm": 111.39704654323408,
+          "hand_anchor_nearest_vertex_mm": 12.462146621817855,
+          "lantern_down_cos": 0.08109057038755928
+        },
+        {
+          "time": 1.6291666328907015,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.6444428168311,
+          "body_lantern_nearest_vertex_mm": 111.39704423101338,
+          "hand_anchor_nearest_vertex_mm": 12.462146621817988,
+          "lantern_down_cos": 0.08104995448232809
+        },
+        {
+          "time": 1.661111076672872,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.6907693942755,
+          "body_lantern_nearest_vertex_mm": 111.39704739984313,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818073,
+          "lantern_down_cos": 0.08102342278471104
+        },
+        {
+          "time": 1.6930555204550426,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.7074342156199,
+          "body_lantern_nearest_vertex_mm": 111.3970463013904,
+          "hand_anchor_nearest_vertex_mm": 12.46214662181842,
+          "lantern_down_cos": 0.0810139207032203
+        },
+        {
+          "time": 1.7249999642372134,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.756944408019384,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.7888888518015544,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.8208332955837252,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.8527777393658957,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.8847221831480663,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        },
+        {
+          "time": 1.9166666269302368,
+          "sole_min_mm": 83.62160390125334,
+          "robe_min_mm": 3.999996773866865,
+          "lantern_min_mm": 135.70873257041026,
+          "body_lantern_nearest_vertex_mm": 111.39704630139046,
+          "hand_anchor_nearest_vertex_mm": 12.462146621818517,
+          "lantern_down_cos": 0.08101317858666447
+        }
+      ],
+      "sole_min_mm": 2.9038048164738983,
+      "robe_min_mm": 3.9426711414435878,
+      "lantern_min_mm": 118.82880622060044,
+      "min_body_lantern_nearest_vertex_mm": 30.6029194911725,
+      "max_hand_anchor_nearest_vertex_mm": 12.462146621819082,
+      "lantern_down_cos_min": -0.907702378404971
+    }
+  },
+  "grip_bind_world": [
+    -0.5804585126639331,
+    1.0985104145681301,
+    0.2956507282889835
+  ],
+  "grip_down_bind": [
+    -0.5454378750323993,
+    -0.8286460024530681,
+    0.12587027885363058
+  ],
+  "measurement_limit": "nearest vertex distance is a contact proxy, not full signed collision detection; exact source right hand rotations retained",
+  "review_status": "REVIEW_ONLY_VISUAL_ROLE_CONTACT_CHECK"
+}
