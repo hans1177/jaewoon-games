@@ -1,0 +1,75 @@
+{
+  "actual_armature_counts": [
+    39,
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "body",
+      417
+    ],
+    [
+      "ears",
+      638
+    ],
+    [
+      "mouth",
+      12
+    ],
+    [
+      "open_ribs_and_bone_limbs",
+      7828
+    ],
+    [
+      "source_tack",
+      1972
+    ],
+    [
+      "knight_rider_mesh",
+      4930
+    ],
+    [
+      "rider_rein_extension_r",
+      32
+    ],
+    [
+      "rider_rein_extension_l",
+      32
+    ],
+    [
+      "rider_rein_bit_segment_r",
+      32
+    ],
+    [
+      "rider_rein_bit_segment_l",
+      32
+    ],
+    [
+      "Icosphere",
+      80
+    ],
+    [
+      "Icosphere.001",
+      80
+    ]
+  ],
+  "frames": {
+    "death": {
+      "frame": 20.05214332901001,
+      "actions": {
+        "composite_death_ground_correction": "death_composite_death_ground_correction",
+        "horse": "death_horse",
+        "saddle": "death_saddle",
+        "rider_anchor": "death_rider_anchor",
+        "rider_human": "death_rider_human",
+        "rider_rein_extension_r": "death_rider_rein_extension_r",
+        "rider_rein_extension_l": "death_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "death_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "death_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "side"
+      ]
+    }
+  }
+}
