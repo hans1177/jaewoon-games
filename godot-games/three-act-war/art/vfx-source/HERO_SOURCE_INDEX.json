@@ -1,0 +1,193 @@
+{
+  "schema": "triwar.hero-vfx-source.v1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "scope": "Leon/Morden six hero VFX artwork. No game data, rules, action timing, maker or native runtime changes. Actual event-only activation remains director scope.",
+  "director_comment": 8312885351,
+  "base_main": "8263f46e57ce57b14bb2e22f510d5adb93895aa5",
+  "existing_source_review": "General battlefield VFX draft #23705 exact d055b1a818157b9fee2c2e3b4b118f7c3bf8a748 preserved independently. Active battle-motion2 #23710 has general VFX WebPs, no hero six. No overlapping files. No additional video.",
+  "planned_6": [
+    "leon_lion",
+    "leon_trail",
+    "leon_crest",
+    "morden_crown",
+    "morden_crack",
+    "morden_hand"
+  ],
+  "records": [
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/leon_lion.png",
+      "design": "Golden translucent symbolic spirit lion, exact side profile facing RIGHT, running right in a dynamic long bounding stride with four anatomically coherent paws, slender agile large-cat silhouette, flowing mane dissolves into small golden flame wisps streaming LEFT, body composed of restrained warm golden fine luminous flowing lines and faint translucent inner gold, clearly lion silhouette not physical animal or humanoid, no background or shadow. Large negative spaces for additive overlay. Center in square canvas, all paws/mane/tail contained, 15% empty borders.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "leon_lion",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "575afa978c301130e7d09a82f437d87885866b098cbb7b2cf86db78e254944f4",
+        "git_blob": "fefb779f622747030d827e6d91a1f3ee39a7d98c",
+        "bytes": 898467
+      },
+      "source_bounds_gt4": [
+        25,
+        318,
+        1199,
+        849
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "e94d470f9ec1dd69d2c857c4d3f72df92859bd19697b7aa3fe614ff638cfc4b0",
+        "git_blob": "a98339e6f397abb66d91d2326fd9cbc6301c899b",
+        "bytes": 95884
+      },
+      "base64_len": 127848,
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "uniform_resize": [
+        481,
+        481
+      ],
+      "offset": [
+        15,
+        15
+      ],
+      "scale": 0.38379585326953747,
+      "bounds": [
+        25,
+        137,
+        475,
+        340
+      ],
+      "min_margin": 25,
+      "border24_max": 0,
+      "bright_area_gt15": 40941,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/leon_trail.png",
+      "design": "A long horizontal narrow straight golden magical charge trail, from a softly fading tapered end at LEFT to a modest bright pointed end at RIGHT, three fine parallel golden strands and subtle sparse gold motes, low profile, not a big beam or giant flame, no character. Centered on an extra-wide horizontal 4:1 canvas, generous black empty margin 15% all around; if a wide aspect is not available, place the exact horizontally stretched motif in the middle 15% height of a square, generous blank top/bottom, for lossless vertical crop.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "leon_trail",
+      "source_size": [
+        2172,
+        724
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "464c97c94cedb22d14b1f488c27868ae82fafb33be4fdf2f8bb50aed134b8aae",
+        "git_blob": "7a18250cccfa0ee7cb5b524451971943f6d7ab83",
+        "bytes": 165210
+      },
+      "source_bounds_gt4": [
+        203,
+        314,
+        1964,
+        409
+      ],
+      "final_size": [
+        1024,
+        256
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "57a98be3a36a69b903778ef0d107c1601faa21645df951dc22bddb91bef06645",
+        "git_blob": "f152cac93db7a8d837d0a81fbacc5ff6ac3c4530",
+        "bytes": 22378
+      },
+      "base64_len": 29840,
+      "crop": [
+        0,
+        90,
+        2172,
+        633
+      ],
+      "uniform_resize": [
+        1024,
+        256
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.4714548802946593,
+      "bounds": [
+        100,
+        106,
+        926,
+        150
+      ],
+      "min_margin": 98,
+      "border24_max": 0,
+      "bright_area_gt15": 15724,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    },
+    {
+      "path": "godot-games/three-act-war/art/vfx-source/leon_crest.png",
+      "design": "A small single recognizable golden heraldic emblem to briefly hover over hero: stylized forward-facing royal lion's head in a small elegant angular shield crest, tiny stylized sun ray accents around upper edge, crisp readable outlined gold with dark/open inner negative spaces, no circular ground ring, no huge filled bright area. Compact emblem centered with 15% black margins, square canvas.",
+      "status": "SOURCE_REVIEW_ONLY",
+      "id": "leon_crest",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "source_mode": "RGB",
+      "source": {
+        "sha256": "81314d0cee501cfb387a45f480d5759b7a491449f4131c7a17e3efa2f3e347c1",
+        "git_blob": "416a2b642e76b4bf341136d68a91e9e6366049d7",
+        "bytes": 727017
+      },
+      "source_bounds_gt4": [
+        321,
+        209,
+        931,
+        921
+      ],
+      "final_size": [
+        512,
+        512
+      ],
+      "final_mode": "RGB",
+      "final": {
+        "sha256": "eda448ab84ee84bbff1b7a0689ec240e36f5d0f2b37c2a68442069a6a4104018",
+        "git_blob": "569afcf84dee3636623612f5523fe9ac6bbec39d",
+        "bytes": 80683
+      },
+      "base64_len": 107580,
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "uniform_resize": [
+        512,
+        512
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.4082934609250399,
+      "bounds": [
+        131,
+        85,
+        380,
+        376
+      ],
+      "min_margin": 85,
+      "border24_max": 0,
+      "bright_area_gt15": 36792,
+      "normalization": "uniform image resample and black canvas padding; trail crops only verified non-luminous rows; <=4 channel noise set to exact black; no generated motif reconstruction or anisotropic stretch"
+    }
+  ],
+  "provenance": "Original generated artwork, exact source and normalized hashes, generator authenticated model ID unavailable. Normalized decoded actual PNGs verified against GitHub blob SHA; native performance and blend not tested."
+}
