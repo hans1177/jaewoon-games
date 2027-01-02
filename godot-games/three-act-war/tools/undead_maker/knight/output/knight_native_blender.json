@@ -1,0 +1,176 @@
+{
+  "actual_armature_counts": [
+    39,
+    69
+  ],
+  "actual_mesh_triangle_counts": [
+    [
+      "body",
+      417
+    ],
+    [
+      "ears",
+      638
+    ],
+    [
+      "mouth",
+      12
+    ],
+    [
+      "open_ribs_and_bone_limbs",
+      7828
+    ],
+    [
+      "source_tack",
+      1972
+    ],
+    [
+      "knight_rider_mesh",
+      4930
+    ],
+    [
+      "rider_rein_extension_r",
+      32
+    ],
+    [
+      "rider_rein_extension_l",
+      32
+    ],
+    [
+      "rider_rein_bit_segment_r",
+      32
+    ],
+    [
+      "rider_rein_bit_segment_l",
+      32
+    ],
+    [
+      "Icosphere",
+      80
+    ],
+    [
+      "Icosphere.001",
+      80
+    ]
+  ],
+  "frames": {
+    "idle": {
+      "frame": 17.28,
+      "actions": {
+        "composite_death_ground_correction": "idle_composite_death_ground_correction",
+        "horse": "idle_horse",
+        "saddle": "idle_saddle",
+        "rider_anchor": "idle_rider_anchor",
+        "rider_human": "idle_rider_human",
+        "rider_rein_extension_r": "idle_rider_rein_extension_r",
+        "rider_rein_extension_l": "idle_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "idle_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "idle_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "walk": {
+      "frame": 8.73599967956543,
+      "actions": {
+        "composite_death_ground_correction": "walk_composite_death_ground_correction",
+        "horse": "walk_horse",
+        "saddle": "walk_saddle",
+        "rider_anchor": "walk_rider_anchor",
+        "rider_human": "walk_rider_human",
+        "rider_rein_extension_r": "walk_rider_rein_extension_r",
+        "rider_rein_extension_l": "walk_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "walk_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "walk_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "run": {
+      "frame": 4.751999759674073,
+      "actions": {
+        "composite_death_ground_correction": "run_composite_death_ground_correction",
+        "horse": "run_horse",
+        "saddle": "run_saddle",
+        "rider_anchor": "run_rider_anchor",
+        "rider_human": "run_rider_human",
+        "rider_rein_extension_r": "run_rider_rein_extension_r",
+        "rider_rein_extension_l": "run_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "run_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "run_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "attack": {
+      "frame": 14.220001029968262,
+      "actions": {
+        "composite_death_ground_correction": "attack_composite_death_ground_correction",
+        "horse": "attack_horse",
+        "saddle": "attack_saddle",
+        "rider_anchor": "attack_rider_anchor",
+        "rider_human": "attack_rider_human",
+        "rider_rein_extension_r": "attack_rider_rein_extension_r",
+        "rider_rein_extension_l": "attack_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "attack_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "attack_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "hit": {
+      "frame": 6.600000381469727,
+      "actions": {
+        "composite_death_ground_correction": "hit_composite_death_ground_correction",
+        "horse": "hit_horse",
+        "saddle": "hit_saddle",
+        "rider_anchor": "hit_rider_anchor",
+        "rider_human": "hit_rider_human",
+        "rider_rein_extension_r": "hit_rider_rein_extension_r",
+        "rider_rein_extension_l": "hit_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "hit_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "hit_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    },
+    "death": {
+      "frame": 38.75999870300293,
+      "actions": {
+        "composite_death_ground_correction": "death_composite_death_ground_correction",
+        "horse": "death_horse",
+        "saddle": "death_saddle",
+        "rider_anchor": "death_rider_anchor",
+        "rider_human": "death_rider_human",
+        "rider_rein_extension_r": "death_rider_rein_extension_r",
+        "rider_rein_extension_l": "death_rider_rein_extension_l",
+        "rider_rein_bit_segment_r": "death_rider_rein_bit_segment_r",
+        "rider_rein_bit_segment_l": "death_rider_rein_bit_segment_l"
+      },
+      "views": [
+        "front",
+        "side",
+        "threequarter"
+      ]
+    }
+  },
+  "glb_sha256": "1d7a57a466e8310bd7b3145eefb9545e5ef5108354d2e8b0906a6d52f4e70caf",
+  "native_full_view_count": 18,
+  "supplementary_idle_rear": "knight_idle_rear.png",
+  "render_note": "Actual Blender 4.3.2 Cycles captures, not concept art. Rear supplementary render separately generated from same exact GLB."
+}
