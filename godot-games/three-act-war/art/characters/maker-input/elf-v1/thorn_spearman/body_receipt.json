@@ -1,0 +1,100 @@
+{
+  "source_key": "thorn_spearman",
+  "official_name": "가시창병",
+  "kind": "body 3-view maker original",
+  "provider": "Built-in ChatGPT ImageGen original creation; exact authenticated model receipt unavailable; no third-party game assets",
+  "prompt": "Use case: stylized-concept. Production orthographic character turnaround reference for Three Act War, original high-quality semi-realistic stylized 3D-cartoon model concept (NOT finished card illustration). ONE adult elven character, same exact anatomy/clothing/materials/face/hair and proportions from three angles; landscape 1536x1024 canvas, exactly THREE large equally spaced isolated full body views in left-to-right sequence: front (facing directly camera), right side profile (nose points right, nearer arm down by side and hands not overlapped on torso), back (facing away). All three on identical horizontal sole baseline, same height and camera orthographic scale, feet flat, no perspective. FRONT and BACK use same relaxed A-pose 35 degrees arms apart and legs shoulder-width, hands visibly separated from torso with clear fingers. Hair not obscuring ear and jaw, realistic adult head about 1/7 character height. Solid uniform neutral LIGHT gray #dedede background (no gradients, no ground plane, no shadows), visible empty gray gutters between silhouettes, no objects anywhere but character. NO held equipment, no weapons, no bow, no shields, no separate prop drawings, no labels, no words, no frames, no floor. Maker-friendly distinct armor boundaries, matched three views, clean edges, no clutter, no translucent effects or particle effects. Elf faction colors deep forest green and silver, accents varied by role, pointed elf ears unmistakable. Full boots and hair visible with at least 45 pixel edge safety radius. Role: Adult male tall slender elf with dark tan skin, short black hair with silvery temple streak, angular nose and defined jaw, dark forest-green structured sleeveless tabard over silver narrow chest piece, distinctive thorn-shaped small silver shoulder trim and triangular green-silver waist tassets, plain charcoal sleeves, slim leather leggings, articulated dark green silver-trim tall boots. No cape, no physical spear or weapon.",
+  "raw_png": {
+    "id": "thorn_spearman",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1394648,
+    "sha256": "56192b0e27849a52c3902978576af5b82bdb3475698fa725080045b5954ef4b0",
+    "git_blob_calculated": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
+    "bg": [
+      219,
+      219,
+      219
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              74,
+              11,
+              524,
+              985
+            ],
+            "area": 159319
+          },
+          {
+            "bounds": [
+              683,
+              12,
+              838,
+              984
+            ],
+            "area": 91087
+          },
+          {
+            "bounds": [
+              1013,
+              11,
+              1467,
+              985
+            ],
+            "area": 161429
+          }
+        ],
+        "gaps": [
+          159,
+          175
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 1
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              74,
+              11,
+              524,
+              985
+            ],
+            "area": 158118
+          },
+          {
+            "bounds": [
+              683,
+              12,
+              837,
+              984
+            ],
+            "area": 90533
+          },
+          {
+            "bounds": [
+              1014,
+              12,
+              1467,
+              985
+            ],
+            "area": 160428
+          }
+        ],
+        "gaps": [
+          159,
+          177
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 1
+      }
+    }
+  },
+  "visual": "Three views front/side pointing right/back, same neutral pose and baseline, no props/labels/frame. Same outfit/head identity visually coherent. Narrow top margin warning; use measured component bounding boxes not fixed 512px crops. Independent source QA only, no actual maker activation."
+}

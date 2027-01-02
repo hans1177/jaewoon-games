@@ -1,0 +1,1685 @@
+{
+  "schema_version": 1,
+  "scope": "elf production reference source inventory only: 35 official named unit targets (20 regular,10 elite,5 hero) + 3 external leaders; no special cards",
+  "plan": {
+    "path": "godot-games/three-act-war/GAME_DESIGN.md",
+    "git_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "base": "64b1c25b97b94164faefe7ada36f8da7459d5640"
+  },
+  "counts": {
+    "planned": {
+      "regular": 20,
+      "elite": 10,
+      "hero": 5,
+      "leader": 3,
+      "total": 38
+    },
+    "generated_body": 11,
+    "generated_head": 6,
+    "generated_props": 11,
+    "game_activation": 0,
+    "revision_candidates": 3,
+    "generated_leader_body": 3,
+    "generated_leader_head": 3,
+    "generated_leader_props": 6,
+    "padding_candidates": 3
+  },
+  "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
+  "source_inventory_check": {
+    "main": "No elf path in main art/characters or maker-input listing.",
+    "open_leader_PRs": [
+      23678,
+      23681
+    ],
+    "existing_concepts": "Open PRs are human/undead only. Official historical 9-leader image listed in plan; Library metadata found but access limited. Owner explicit 01:36 KST authorizes new original elf leaders; do not claim exact archive matching.",
+    "scope": "Existing exact source assets kept unchanged; distinct role source keys only."
+  },
+  "qa_method": "PIL 13.0.0 and SciPy 1.17.0 / numpy2.3.5 native PNG verify; RGB median top/bottom border, abs RGB sum cut30 &42, binary open 3×3 and close5×5, 8-connectivity largest 3, front/side/rear visual validation. Independent parser approximation, not actual CV2 sheets.py/head normalize or 3D approval. Bounds are pixel XYXY-exclusive; use actual components, not fixed columns. Narrow top margins remain review warning.",
+  "entries": [
+    {
+      "source_key": "forest_swordsman",
+      "official_name": "숲의 검사",
+      "category": "일반",
+      "design_effect": "표식 피해",
+      "body_family": "humanoid",
+      "gear_candidate": "blade",
+      "priority_candidate": 1,
+      "body": {
+        "path": "godot-games/three-act-war/art/characters/elf_forest_sword.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_swordsman/body_receipt.json",
+        "git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+        "sha256": "9b1c642e7e1ebef172a1c1924cc5976889f68515b0fdeb9a34c122073d6e8553",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "path": "godot-games/three-act-war/art/characters/elf_forest_sword_face.png",
+        "git_blob": "7c68d6dab5b25aafb5f9344e99961a2afcb7046d",
+        "sha256": "77a224b06314860f39f509ff2bb17f6c593fb002700aac8e17193f377eaf1607",
+        "source_parent_git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+        "visual": "Exact V2 body used as sole reference; same ash-brown swept hair, clean jaw, ears and green silver-lined collar. Natural front/back collar cut differs 31px; maker anchor normalization pending.",
+        "status": "SOURCE_REVIEW_ONLY",
+        "raw_png": {
+          "id": "elf_sword_head_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1915673,
+          "sha256": "77a224b06314860f39f509ff2bb17f6c593fb002700aac8e17193f377eaf1607",
+          "git_blob": "7c68d6dab5b25aafb5f9344e99961a2afcb7046d",
+          "bounds": [
+            [
+              60,
+              177,
+              483,
+              813
+            ],
+            [
+              527,
+              184,
+              998,
+              810
+            ],
+            [
+              1057,
+              178,
+              1485,
+              782
+            ]
+          ],
+          "gaps": [
+            44,
+            59
+          ],
+          "baseline": 31,
+          "bg": [
+            230,
+            229,
+            229
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "receipt": "godot-games/three-act-war/art/characters/elf_forest_sword_face_receipt.json"
+      },
+      "props": {
+        "status": "GEAR_ORIGINAL_REVIEW_CANDIDATE",
+        "files": [
+          {
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/sword.png",
+            "git_blob": "13f192bca4414271851244820c0dc2b9fb83c65b",
+            "sha256": "8f56e02d5727b23fa86f98b9924745794ce6bc2eb28a60b7db8458f7a29cf6ad",
+            "source_parent_git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+            "visual": "Original narrow leaf fantasy silver blade and green leaf guard, two aligned orthographic views.",
+            "status": "SOURCE_REVIEW_ONLY",
+            "raw_png": {
+              "id": "elf_sword_gear_v2",
+              "size": [
+                1536,
+                1024
+              ],
+              "mode": "RGB",
+              "bytes": 802785,
+              "sha256": "8f56e02d5727b23fa86f98b9924745794ce6bc2eb28a60b7db8458f7a29cf6ad",
+              "git_blob": "13f192bca4414271851244820c0dc2b9fb83c65b",
+              "bounds": [
+                [
+                  453,
+                  38,
+                  644,
+                  973
+                ],
+                [
+                  960,
+                  38,
+                  1010,
+                  974
+                ]
+              ],
+              "gaps": [
+                316
+              ],
+              "baseline": 1,
+              "bg": [
+                145,
+                145,
+                144
+              ]
+            },
+            "supervisor_comment": 8312108241,
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_forest_sword/sword_receipt.json"
+          }
+        ]
+      },
+      "activation": false,
+      "proposed_source_id": "elf_forest_sword",
+      "body_revision_candidate": {
+        "source_key": "forest_swordsman",
+        "variant": "v2 role-distinction review",
+        "path": "revision-candidates/forest_swordsman_body_v2.png",
+        "receipt": "revision-candidates/forest_swordsman_body_v2.json",
+        "parent_git_blob": "abce1215841dda4bd1d5cc55ec03f3e8e97b2f9c",
+        "git_blob": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+        "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+        "raw_png": {
+          "id": "forest_swordsman_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1318358,
+          "sha256": "f9b858025b8401319ea4dc3649e45455b035269c451febb107b0391aaf73d0b3",
+          "git_blob_calculated": "87ccd4602f49039d5703cb82bdf275cd7c8246fc",
+          "bg": [
+            226,
+            226,
+            226
+          ],
+          "masks": {
+            "30": {
+              "components": [
+                {
+                  "bounds": [
+                    53,
+                    13,
+                    538,
+                    969
+                  ],
+                  "area": 156715
+                },
+                {
+                  "bounds": [
+                    682,
+                    14,
+                    833,
+                    969
+                  ],
+                  "area": 92087
+                },
+                {
+                  "bounds": [
+                    997,
+                    13,
+                    1480,
+                    969
+                  ],
+                  "area": 157271
+                }
+              ],
+              "gaps": [
+                144,
+                164
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            },
+            "42": {
+              "components": [
+                {
+                  "bounds": [
+                    53,
+                    13,
+                    538,
+                    969
+                  ],
+                  "area": 155869
+                },
+                {
+                  "bounds": [
+                    682,
+                    14,
+                    833,
+                    969
+                  ],
+                  "area": 91558
+                },
+                {
+                  "bounds": [
+                    997,
+                    13,
+                    1480,
+                    969
+                  ],
+                  "area": 156413
+                }
+              ],
+              "gaps": [
+                144,
+                164
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            }
+          }
+        },
+        "front_silhouette_area_pct": -4.29,
+        "side_silhouette_area_pct": -3.51,
+        "prompt": "Edit the ONE exact elf forest swordsman turnaround shown. Preserve identity closely: same head, ash-brown short swept hair, face, skin tone, pointed ears, and neck/collar exact; same front/right side/back arrangement and flat neutral background. Replace ONLY his clothing design to strongly distinguish a swift light infantry swordsman from armored shield tank. No full breastplate armor. He wears a fitted short forest green cloth jacket with a diagonal brown leather harness (small silver leaf-scale panels on one side only, one SMALL curved silver leaf pauldron on left shoulder, opposite shoulder entirely cloth), subtle silver leaf embroidery; change long V-shaped skirt panels to a short asymmetrical single split hip flap on one side, balanced brown belt and practical narrow dark leather trousers and ankle-length strapped boots, one light leaf bracer, one leather wrap bracer. Keep adult lean mobile athletic proportions, no exaggerated head, no bulky shoulders, no huge decorative armor, no cape. Sword NOT present, hands empty. Make front/back arms clearly symmetric A-pose with visible fingers separated from torso. Right profile faces right, hand down. All three consistent exact design side/back, all full heads/feet have generous 35px margin, same baseline, no floor shadow or props, solid identical light gray background, 1536x1024 landscape. Original Three Act War green/silver semi-realistic 3D cartoon maker source. Minimal ornate decorations, distinct shape via material contrast and asymmetric short clothing, not recolor.",
+        "visual": "same face/collar from v1, short asymmetrical dark green jacket, one silver leaf pauldron and small scales, uncovered opposite shoulder, one silver bracer, shorter boots. Removed broad full silver cuirass and long layered hip silhouette; body alone distinct light infantry.",
+        "status": "DIRECTOR_V2_RECOMMENDED_FOR_SELECTION_OWNER_FINAL_PENDING"
+      }
+    },
+    {
+      "source_key": "dual_blade",
+      "official_name": "쌍검병",
+      "category": "일반",
+      "design_effect": "연속 공격",
+      "body_family": "humanoid",
+      "gear_candidate": "pair of short swords",
+      "priority_candidate": 5,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "thorn_spearman",
+      "official_name": "가시창병",
+      "category": "일반",
+      "design_effect": "속박",
+      "body_family": "humanoid",
+      "gear_candidate": "thorn spear",
+      "priority_candidate": 4,
+      "body": {
+        "path": "godot-games/three-act-war/art/characters/elf_thorn_spear.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/thorn_spearman/body_receipt.json",
+        "git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
+        "sha256": "56192b0e27849a52c3902978576af5b82bdb3475698fa725080045b5954ef4b0",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/elf_thorn_spear_face.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/thorn_spearman/face_receipt.json",
+        "git_blob": "e247a27960d7229f88ecc074ddb64d418346592d",
+        "sha256": "8aadaf416bb0fb918f03c2441f2d6e57ed81525872e8ab3949365c086bdcbdcc",
+        "body_parent_git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7"
+      },
+      "props": {
+        "status": "GEAR_ORIGINALS_REVIEW_CANDIDATE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/",
+        "files": [
+          {
+            "kind": "spear",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/spear.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/spear_receipt.json",
+            "git_blob": "549f77c80a2f57cd71f602af65df0b520c69abd2",
+            "sha256": "3f32022d2f4107aea29273cf0e7e0049b096848738475f440c3d271f29022c5b"
+          }
+        ]
+      },
+      "activation": false,
+      "proposed_source_id": "elf_thorn_spear"
+    },
+    {
+      "source_key": "forest_shield_guard",
+      "official_name": "숲의 방패병",
+      "category": "일반",
+      "design_effect": "보호막",
+      "body_family": "humanoid",
+      "gear_candidate": "shield plus weapon subject to director",
+      "priority_candidate": 2,
+      "body": {
+        "path": "godot-games/three-act-war/art/characters/elf_forest_shield.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_shield_guard/body_receipt.json",
+        "git_blob": "1d842ce86ece46a899ed81ab6015aae2fd58a4a1",
+        "sha256": "363e0050f00a1cc34a45ae967cfe078538e4c8ea787a8566ce73a56d6ddb83e2",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_shield_face.png"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_forest_shield/"
+      },
+      "activation": false,
+      "proposed_source_id": "elf_forest_shield",
+      "body_revision_candidate": {
+        "source_key": "forest_shield_guard",
+        "variant": "v2 role-distinction review",
+        "path": "revision-candidates/forest_shield_guard_body_v2.png",
+        "receipt": "revision-candidates/forest_shield_guard_body_v2.json",
+        "parent_git_blob": "1d842ce86ece46a899ed81ab6015aae2fd58a4a1",
+        "git_blob": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+        "sha256": "a6ac43f8755248f99937a84300754df3b01861f49d508a7ad12c3ec56a75faf7",
+        "raw_png": {
+          "id": "forest_shield_guard_v2",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1889442,
+          "sha256": "a6ac43f8755248f99937a84300754df3b01861f49d508a7ad12c3ec56a75faf7",
+          "git_blob_calculated": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+          "bg": [
+            225,
+            225,
+            225
+          ],
+          "masks": {
+            "30": {
+              "components": [
+                {
+                  "bounds": [
+                    54,
+                    15,
+                    564,
+                    991
+                  ],
+                  "area": 218985
+                },
+                {
+                  "bounds": [
+                    656,
+                    14,
+                    874,
+                    992
+                  ],
+                  "area": 131757
+                },
+                {
+                  "bounds": [
+                    974,
+                    14,
+                    1485,
+                    991
+                  ],
+                  "area": 220154
+                }
+              ],
+              "gaps": [
+                92,
+                100
+              ],
+              "baseline_spread": 1,
+              "head_top_spread": 1
+            },
+            "42": {
+              "components": [
+                {
+                  "bounds": [
+                    54,
+                    15,
+                    564,
+                    991
+                  ],
+                  "area": 217435
+                },
+                {
+                  "bounds": [
+                    656,
+                    14,
+                    873,
+                    991
+                  ],
+                  "area": 130915
+                },
+                {
+                  "bounds": [
+                    974,
+                    14,
+                    1485,
+                    991
+                  ],
+                  "area": 218969
+                }
+              ],
+              "gaps": [
+                92,
+                101
+              ],
+              "baseline_spread": 0,
+              "head_top_spread": 1
+            }
+          }
+        },
+        "front_silhouette_area_pct": 17.65,
+        "side_silhouette_area_pct": 16.94,
+        "prompt": "Edit the one exact female elf forest shield guard turnaround shown. Preserve same adult identity, dark auburn low braided bun and loose strands, exact face, ear shape, skin, high dark green collar with thin silver edge. Change ONLY below her collar to create a distinctly defensive bulwark role, not same V-shaped light infantry panels. Grounded sturdy athletic adult body, noticeably broader chest/shoulder silhouette than slender sword elf, thick padded dark green gambeson under a wide rounded smooth SILVER protective chest shell with one large broad engraved stylized oak-leaf insignia. Two strong rounded domed shoulder guards with curved overlapping rim plates (not pointed layered V shapes), wider rounded gauntlet-like wrist bracers, wide protective leather belt with solid silver rounded buckle, short straight layered horizontal lamellar armored hip fauld on both sides ending mid-thigh, no long pointed V skirt or split decorative tabs. Chunky but realistic stable knee protection and dark leather tall armored boots with practical flat wide sole, visible lower legs, usable color/material boundaries. Not oversexualized; chest armor continuous protective material not breast cups. Use same three front/right side/back full-body orthographic views in 1536x1024 landscape on uniform light gray backdrop, no text/ground/shadows/pedestal, full feet and hair with generous margins. Both front/rear arms angled apart A-pose and legs shoulder-width. Right-facing side hand down. All views exact matched same costume geometry. No weapons, no shield, no props; hands empty. Original forest green and silver fantasy semi-realistic 3D-cartoon role-specific maker source. Clear larger silhouette and heavier defensive armor, not a human knight clone.",
+        "visual": "same face/collar from v1, rounded broad shoulder guards and wider chest shell with oak leaf, horizontal layered fauld, pronounced padded sleeves, wider knee/boot protection; stronger defense silhouette without shield. Body alone distinct heavily defended role.",
+        "status": "VISUAL_REVIEW_CANDIDATE_ONLY; no active path replacement without director approval"
+      },
+      "body_revision_v3": {
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3.png",
+        "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+        "sha256": "3374b8b4a852edc352569add0013bf845d19b03276c0010f464462496b57afff",
+        "source_parent_git_blob": "3d97a640f7b78cc5141b0f7e969044d0410c9c5f",
+        "visual": "V3 bark/large oak green leaf plates, silver edge only; broad stance and face preserved. Top 13px narrow margin; direct padding still needed.",
+        "status": "SOURCE_REVIEW_ONLY",
+        "raw_png": {
+          "id": "elf_shield_v3",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1993487,
+          "sha256": "3374b8b4a852edc352569add0013bf845d19b03276c0010f464462496b57afff",
+          "git_blob": "a79b85f2db59d58563aa637911a6ec8a00801887",
+          "bounds": [
+            [
+              54,
+              14,
+              564,
+              991
+            ],
+            [
+              647,
+              13,
+              871,
+              992
+            ],
+            [
+              974,
+              14,
+              1485,
+              991
+            ]
+          ],
+          "gaps": [
+            83,
+            103
+          ],
+          "baseline": 1,
+          "bg": [
+            230,
+            230,
+            230
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/revision-candidates/forest_shield_guard_body_v3_receipt.json"
+      }
+    },
+    {
+      "source_key": "longbow_archer",
+      "official_name": "장궁병",
+      "category": "일반",
+      "design_effect": "표식 사격",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 3,
+      "body": {
+        "path": "godot-games/three-act-war/art/characters/elf_longbow.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/longbow_archer/body_receipt.json",
+        "git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+        "sha256": "c58b9c0d245b1013198ccd54dc8a12d358cda36b707d160eca56e0751accc954",
+        "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+      },
+      "head": {
+        "status": "HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/elf_longbow_face.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/longbow_archer/face_receipt.json",
+        "git_blob": "9f7b01882affe51bb4d6facd885cbc0ee74f8727",
+        "sha256": "70c0913d750a191008d1ec52f1f985e7a91e9119ef5c716fac85d2cde553328c",
+        "body_parent_git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7"
+      },
+      "props": {
+        "status": "GEAR_ORIGINALS_REVIEW_CANDIDATE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/",
+        "files": [
+          {
+            "kind": "bow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/bow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/bow_receipt.json",
+            "git_blob": "214afa73de786958a548b206e430ea4cee194432",
+            "sha256": "0cbe60dd540cdd98fd89ecbb6a510ccacff71bd081483e2863133ed06c3b57f5"
+          },
+          {
+            "kind": "arrow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow_receipt.json",
+            "git_blob": "e0fa548d6b630f20db987633ff409aa2630c178c",
+            "sha256": "c9bf30eb91f3f2ef74dc004fabb47b664d307f54b6e57547df136d415a872e1d"
+          },
+          {
+            "kind": "quiver",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver_receipt.json",
+            "git_blob": "7117a5b21a873813003f913c31fe285076453f5b",
+            "sha256": "d38c2593a116f95bb1d33937da96e3701c94ac0cfff575b8d8e4acc759bab546"
+          }
+        ]
+      },
+      "activation": false,
+      "proposed_source_id": "elf_longbow"
+    },
+    {
+      "source_key": "poison_archer",
+      "official_name": "독화살 궁수",
+      "category": "일반",
+      "design_effect": "독",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 6,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_archer",
+      "official_name": "달빛궁수",
+      "category": "일반",
+      "design_effect": "관통",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": 7,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "hawk_archer",
+      "official_name": "매의 궁수",
+      "category": "일반",
+      "design_effect": "대공",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "shadow_tracker",
+      "official_name": "그림자 추적자",
+      "category": "일반",
+      "design_effect": "은신",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": 8,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_scout",
+      "official_name": "숲의 척후병",
+      "category": "일반",
+      "design_effect": "표식",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": 9,
+      "body": {
+        "source_key": "forest_scout",
+        "path": "godot-games/three-act-war/art/characters/elf_forest_scout.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/forest_scout/body_receipt.json",
+        "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+        "sha256": "b2d1c0c060f78722496f6eab2b8f3d491f30ac35e1dc7a75d48531c4d47ee483",
+        "visual": "adult slender male elf, light copper-red short cropped hair, freckles, long ears, light olive leather vest over oat-linen sleeves, short asymmetrical russet scarf, green belt pouches, dark soft fitted trousers, ankle boots, minimal armor, scout silhouette lightweight",
+        "raw_png": {
+          "id": "elf_second_forest_scout",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1281229,
+          "sha256": "b2d1c0c060f78722496f6eab2b8f3d491f30ac35e1dc7a75d48531c4d47ee483",
+          "git_blob": "3f487706909f265b0dcb130f66c7665800c35623",
+          "bounds": [
+            [
+              67,
+              16,
+              552,
+              964
+            ],
+            [
+              679,
+              17,
+              832,
+              965
+            ],
+            [
+              984,
+              16,
+              1468,
+              964
+            ]
+          ],
+          "gaps": [
+            127,
+            152
+          ],
+          "baseline": 1,
+          "bg": [
+            123,
+            123,
+            122
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
+      },
+      "head": {
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_forest_scout_face.png"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "proposed_source_id": "elf_forest_scout"
+    },
+    {
+      "source_key": "dagger_assassin",
+      "official_name": "단검 암살자",
+      "category": "일반",
+      "design_effect": "저체력 추적",
+      "body_family": "humanoid",
+      "gear_candidate": "dagger",
+      "priority_candidate": null,
+      "body": {
+        "source_key": "dagger_assassin",
+        "path": "godot-games/three-act-war/art/characters/elf_dagger_assassin.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/dagger_assassin/body_receipt.json",
+        "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+        "sha256": "27a184330ce8446e88c9f554d254f8c4375525ff9305f4c3d0b14f26d1a84f91",
+        "visual": "adult athletic female elf, deep olive skin, cropped jet-black asymmetrical hair, pointed ears, narrow black and moss-green fitted leather jacket, angular single shoulder cloth, charcoal slim trousers, fingerless wraps, low narrow boots, compact stealth silhouette, no hood",
+        "raw_png": {
+          "id": "elf_second_dagger_assassin",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1367751,
+          "sha256": "27a184330ce8446e88c9f554d254f8c4375525ff9305f4c3d0b14f26d1a84f91",
+          "git_blob": "27585503407862eae021fc7d551b11dcd8d3decd",
+          "bounds": [
+            [
+              88,
+              10,
+              556,
+              1002
+            ],
+            [
+              682,
+              10,
+              838,
+              1000
+            ],
+            [
+              980,
+              10,
+              1446,
+              999
+            ]
+          ],
+          "gaps": [
+            126,
+            142
+          ],
+          "baseline": 3,
+          "bg": [
+            123,
+            123,
+            122
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
+      },
+      "head": {
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_dagger_assassin_face.png"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "proposed_source_id": "elf_dagger_assassin"
+    },
+    {
+      "source_key": "deer_cavalry",
+      "official_name": "사슴기병",
+      "category": "일반",
+      "design_effect": "거리 확보",
+      "body_family": "mounted humanoid; separate deer specialist",
+      "gear_candidate": "tack rider weapon separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "wolf_cavalry",
+      "official_name": "늑대기병",
+      "category": "일반",
+      "design_effect": "기습",
+      "body_family": "mounted humanoid; separate wolf specialist",
+      "gear_candidate": "tack rider weapon separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "druid",
+      "official_name": "드루이드",
+      "category": "일반",
+      "design_effect": "회복",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": 10,
+      "body": {
+        "source_key": "druid",
+        "path": "godot-games/three-act-war/art/characters/elf_druid.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/druid/body_receipt.json",
+        "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+        "sha256": "313d2663a37de7bec8e6d532e3f2e3de17c250d3267a257e789f4de1f3b84595",
+        "visual": "adult mature male elf with tan skin and dark red-brown loose shoulder-length hair, short beard, pointed exposed ears, organic layered bark and fern green cloth robe split above knees, root-and-vine embroidery, moss and ochre accents, practical boots, broad natural caster silhouette, no antlers on head",
+        "raw_png": {
+          "id": "elf_second_druid",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 2029911,
+          "sha256": "313d2663a37de7bec8e6d532e3f2e3de17c250d3267a257e789f4de1f3b84595",
+          "git_blob": "919a163bec4a74bb82fa034d2b1a58163664a94c",
+          "bounds": [
+            [
+              55,
+              15,
+              551,
+              989
+            ],
+            [
+              646,
+              17,
+              860,
+              989
+            ],
+            [
+              985,
+              16,
+              1476,
+              989
+            ]
+          ],
+          "gaps": [
+            95,
+            125
+          ],
+          "baseline": 0,
+          "bg": [
+            105,
+            105,
+            104
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Narrow top margin; body source only, independent maker parser pending."
+      },
+      "head": {
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_druid_face.png"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "proposed_source_id": "elf_druid"
+    },
+    {
+      "source_key": "wind_caster",
+      "official_name": "바람술사",
+      "category": "일반",
+      "design_effect": "투사체 방해",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "thorn_caster",
+      "official_name": "가시술사",
+      "category": "일반",
+      "design_effect": "덩굴",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "spirit_caster",
+      "official_name": "정령술사",
+      "category": "일반",
+      "design_effect": "소환",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_fairy",
+      "official_name": "숲의 요정",
+      "category": "일반",
+      "design_effect": "정화",
+      "body_family": "flying small humanoid concept requires wing specialist",
+      "gear_candidate": "specialist wings and prop if confirmed",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "tree_spirit",
+      "official_name": "나무정령",
+      "category": "일반",
+      "design_effect": "방어",
+      "body_family": "nonhuman tree specialist",
+      "gear_candidate": "design topology separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_priest",
+      "official_name": "달빛사제",
+      "category": "일반",
+      "design_effect": "은신 보호",
+      "body_family": "humanoid",
+      "gear_candidate": "staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "source_key": "moon_priest",
+        "path": "godot-games/three-act-war/art/characters/elf_moon_priest.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/moon_priest/body_receipt.json",
+        "git_blob": "02d219d3449bada594a65a63acefd73d5f6eef54",
+        "sha256": "cb3b848c41820f5c5a321bbf2e521ce2e7a4fae0b5dc206cd6b0bb675293d95a",
+        "visual": "adult mature female elf with pale lavender-gray short straight bob and visible pointed ears, silver-blue eyes, elegant ivory and pale sage silver crescent embroidered cloth priest tunic over fitted leggings, long white airy split robe to calves, flat soft gray boots, slender graceful supportive caster silhouette, no cape no crown",
+        "raw_png": {
+          "id": "elf_second_moonlight_priest",
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "bytes": 1790646,
+          "sha256": "cb3b848c41820f5c5a321bbf2e521ce2e7a4fae0b5dc206cd6b0bb675293d95a",
+          "git_blob": "02d219d3449bada594a65a63acefd73d5f6eef54",
+          "bounds": [
+            [
+              84,
+              19,
+              556,
+              991
+            ],
+            [
+              664,
+              19,
+              838,
+              988
+            ],
+            [
+              980,
+              118,
+              1455,
+              990
+            ]
+          ],
+          "gaps": [
+            108,
+            142
+          ],
+          "baseline": 3,
+          "bg": [
+            102,
+            101,
+            103
+          ]
+        },
+        "supervisor_comment": 8312108241,
+        "status": "BODY_3VIEW_SOURCE_REVIEW_CANDIDATE_NARROW_TOP_MARGIN",
+        "limitations": "Rear pale lavender hair low mask contrast: visually intact, exact head coverage not established by threshold30. Robe leg separation/cloth motion needs maker review."
+      },
+      "head": {
+        "status": "PENDING_BODY_REVIEW_AND_HEAD_REFERENCE",
+        "proposed_path": "godot-games/three-act-war/art/characters/elf_moon_priest_face.png"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false,
+      "proposed_source_id": "elf_moon_priest"
+    },
+    {
+      "source_key": "silver_guards",
+      "official_name": "은빛근위대",
+      "category": "정예",
+      "design_effect": "회피 반격",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "moon_snipers",
+      "official_name": "달빛저격대",
+      "category": "정예",
+      "design_effect": "표식 치명타",
+      "body_family": "humanoid",
+      "gear_candidate": "bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "shadow_dancer",
+      "official_name": "그림자 무희",
+      "category": "정예",
+      "design_effect": "연속 공격",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "forest_giant",
+      "official_name": "숲의 거인",
+      "category": "정예",
+      "design_effect": "광역 속박",
+      "body_family": "large humanoid specialist",
+      "gear_candidate": "design topology separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "ancient_guardian",
+      "official_name": "고대수호자",
+      "category": "정예",
+      "design_effect": "보호막",
+      "body_family": "specialist form not specified by plan",
+      "gear_candidate": "await director body-family",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "storm_spirit",
+      "official_name": "폭풍정령",
+      "category": "정예",
+      "design_effect": "번개",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "fire_spirit",
+      "official_name": "화염정령",
+      "category": "정예",
+      "design_effect": "화염",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "frost_spirit",
+      "official_name": "서리정령",
+      "category": "정예",
+      "design_effect": "둔화",
+      "body_family": "elemental specialist",
+      "gear_candidate": "body/FX separated",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "venom_mist_tracker",
+      "official_name": "독안개 추적자",
+      "category": "정예",
+      "design_effect": "은신·독",
+      "body_family": "humanoid",
+      "gear_candidate": "director weapon confirmation",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "griffin_rider",
+      "official_name": "그리핀 기수",
+      "category": "정예",
+      "design_effect": "비행 돌격",
+      "body_family": "mounted humanoid; separate flying griffin specialist",
+      "gear_candidate": "tack rider mount separate",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "silva",
+      "official_name": "달빛궁수 실바",
+      "category": "영웅",
+      "design_effect": "연쇄 사격",
+      "body_family": "humanoid",
+      "gear_candidate": "hero bow arrow quiver",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "kael",
+      "official_name": "그림자검객 카엘",
+      "category": "영웅",
+      "design_effect": "암살",
+      "body_family": "humanoid",
+      "gear_candidate": "hero blade",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "elon",
+      "official_name": "대드루이드 엘론",
+      "category": "영웅",
+      "design_effect": "수호자 소환",
+      "body_family": "humanoid",
+      "gear_candidate": "hero staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "aria",
+      "official_name": "정령여왕 아리아",
+      "category": "영웅",
+      "design_effect": "속성 정령",
+      "body_family": "humanoid concept distinct from leader queen",
+      "gear_candidate": "hero staff specialist",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "ruen",
+      "official_name": "세계수 수호자 루엔",
+      "category": "영웅",
+      "design_effect": "회복·속박",
+      "body_family": "specialist form not specified by plan",
+      "gear_candidate": "await director body-family",
+      "priority_candidate": null,
+      "body": {
+        "status": "MISSING_OR_PENDING_SPECIALIST_DESIGN"
+      },
+      "head": {
+        "status": "PENDING_INDIVIDUAL_HEAD_REFERENCE"
+      },
+      "props": {
+        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+      },
+      "activation": false
+    },
+    {
+      "source_key": "leader_forest_hunter",
+      "official_name": "숲의 사냥꾼",
+      "category": "리더",
+      "design_effect": "표식·정밀 공격 주제(수치 미확정)",
+      "body_family": "humanoid leader",
+      "gear_candidate": "leader bow arrow quiver and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_receipt.json",
+        "git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+        "sha256": "a5fca056dbffe84e2341f725fe7e0c3eb9cf71c0959064851b149b6bff606faf"
+      },
+      "head": {
+        "status": "LEADER_HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/head.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/head_receipt.json",
+        "git_blob": "7e49d160d170fccf4927653977ad580ffc33ac16",
+        "sha256": "1601e64755be02f58ce2c00b42657954b8bdfce1689d0f8e2803f49a3ab6a569",
+        "body_parent_git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc"
+      },
+      "props": {
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "bow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/bow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/bow_receipt.json",
+            "git_blob": "1c9151a9f30fa7186afec90da7d0f102b325b55b",
+            "sha256": "2f094ca9f67cd73eb395903471fbc5d51b6a5cefd79a1bc5fbd624a34db94b8d"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/flag_receipt.json",
+            "git_blob": "83bf35a36347e49a9b0de002dffc6bd78de46599",
+            "sha256": "816cf229739f0f277d41fd87844fd7e47327b271cace7e92b4eee26c4a233e26"
+          }
+        ],
+        "reuse_candidates": [
+          {
+            "kind": "arrow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow.png",
+            "git_blob": "e0fa548d6b630f20db987633ff409aa2630c178c",
+            "reason": "same faction compatible ammunition/carry source; no duplicate generation, fit approval required"
+          },
+          {
+            "kind": "quiver",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver.png",
+            "git_blob": "7117a5b21a873813003f913c31fe285076453f5b",
+            "reason": "same faction compatible ammunition/carry source; no duplicate generation, fit approval required"
+          }
+        ]
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_forest_hunter",
+      "body_padding_candidate": {
+        "source_key": "leader_forest_hunter",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_padded_receipt.json",
+        "git_blob": "3b87ac635e4087a307424b37a43f06efd68d6ad3",
+        "sha256": "da0a327f09bfe9b16c0654eb96f1b9e93db15f5b00bba1e2bd21a8ed663bde23",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+        "parent_git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+        "raw_png": {
+          "id": "forest_hunter",
+          "bytes": 1280216,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1706956,
+          "sha256": "da0a327f09bfe9b16c0654eb96f1b9e93db15f5b00bba1e2bd21a8ed663bde23",
+          "git_blob": "3b87ac635e4087a307424b37a43f06efd68d6ad3",
+          "bounds": [
+            [
+              159,
+              73,
+              552,
+              934
+            ],
+            [
+              679,
+              74,
+              849,
+              934
+            ],
+            [
+              986,
+              73,
+              1376,
+              934
+            ]
+          ],
+          "gaps": [
+            127,
+            137
+          ],
+          "baseline": 0,
+          "bg": [
+            219,
+            219,
+            219
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
+    },
+    {
+      "source_key": "leader_shadow_lord",
+      "official_name": "그림자 군주",
+      "category": "리더",
+      "design_effect": "은신 주제(수치 미확정)",
+      "body_family": "humanoid leader",
+      "gear_candidate": "leader blade and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_receipt.json",
+        "git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+        "sha256": "7e44e4d4dfe6c4a9b57f5c02ece8a943aadb8c787b34051d44f32bbb19c10a90"
+      },
+      "head": {
+        "status": "LEADER_HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/head.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/head_receipt.json",
+        "git_blob": "10aff297f25458f6d8e45f758cedacf4a03c223d",
+        "sha256": "a623c57defb95746ff1f24edffa4c9fff8b2795c1b8d1f5677c48f36772133fc",
+        "body_parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5"
+      },
+      "props": {
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "blade",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/blade.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/blade_receipt.json",
+            "git_blob": "2c8f5b1653eebb5404f55b064232661fa9d8cbe2",
+            "sha256": "29cf77b57858c14eccf38b4465f25e09ba1b3babd51e13aeb4aa1b3b23716dff"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/flag_receipt.json",
+            "git_blob": "d734c3460adc89e50f1e8ff24d21eb27c9413b59",
+            "sha256": "83deec7e825b90b3d42f09e3a73a1e29f455faedf184348bfc911bdb9a49d46a"
+          }
+        ]
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_shadow_lord",
+      "body_padding_candidate": {
+        "source_key": "leader_shadow_lord",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_padded_receipt.json",
+        "git_blob": "37dbe364799b260974ad8e48a971b8550ced81c2",
+        "sha256": "a4030f5f9d99b0e007be2ffd2d5f5c577e0ec1a9f24ef068ba3c7b4162494ad0",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body.png",
+        "parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+        "raw_png": {
+          "id": "shadow_lord",
+          "parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+          "bytes": 961183,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1281580,
+          "sha256": "a4030f5f9d99b0e007be2ffd2d5f5c577e0ec1a9f24ef068ba3c7b4162494ad0",
+          "git_blob": "37dbe364799b260974ad8e48a971b8550ced81c2",
+          "bounds": [
+            [
+              175,
+              69,
+              563,
+              945
+            ],
+            [
+              673,
+              71,
+              841,
+              945
+            ],
+            [
+              971,
+              68,
+              1356,
+              945
+            ]
+          ],
+          "gaps": [
+            110,
+            130
+          ],
+          "baseline": 0,
+          "bg": [
+            224,
+            224,
+            224
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
+    },
+    {
+      "source_key": "leader_spirit_queen",
+      "official_name": "정령 여왕",
+      "category": "리더",
+      "design_effect": "정령 주제(수치 미확정)",
+      "body_family": "humanoid female leader",
+      "gear_candidate": "leader ceremonial staff and flag",
+      "priority_candidate": null,
+      "body": {
+        "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_receipt.json",
+        "git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+        "sha256": "fe250d564164de7bbb35c9e8f7e4d94c9ad262fd7609b88d81bfc95f3f05f31b"
+      },
+      "head": {
+        "status": "LEADER_HEAD_SOURCE_VISUAL_QA_CANDIDATE",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/head.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/head_receipt.json",
+        "git_blob": "eede731d4f003de71e4ca02f4781c098551e40af",
+        "sha256": "577f472fabdc0cf753a366070895dee84053c572b71969c6b0b830134fc3bd6a",
+        "body_parent_git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901"
+      },
+      "props": {
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "staff",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/staff.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/staff_receipt.json",
+            "git_blob": "0e7728696160feaa1a7a31b7aa2f19ae49fcf57b",
+            "sha256": "7ebb94fc6f5df93740d850e5686fd734b662f36aa71ae745a8d302479a7560a1"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/flag_receipt.json",
+            "git_blob": "fd541348ff9eb93fb6ab89dfd6bbcd68aea01fa3",
+            "sha256": "2a3960518aab07ac299cf408fe68ad06894578301eee99b3601bf961b4d06b9c"
+          }
+        ]
+      },
+      "activation": false,
+      "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
+      "proposed_source_id": "elf_leader_spirit_queen",
+      "body_padding_candidate": {
+        "source_key": "leader_spirit_queen",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_padded_receipt.json",
+        "git_blob": "7940cf378fcbc63a6b081b4d2c8360c493a2d201",
+        "sha256": "f68cdd563d035903462e5d694ad40967bf2e319dd98c3d548268e11d36887f43",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body.png",
+        "parent_git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+        "raw_png": {
+          "id": "spirit_queen",
+          "bytes": 1440334,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1920448,
+          "sha256": "f68cdd563d035903462e5d694ad40967bf2e319dd98c3d548268e11d36887f43",
+          "git_blob": "7940cf378fcbc63a6b081b4d2c8360c493a2d201",
+          "bounds": [
+            [
+              162,
+              78,
+              543,
+              936
+            ],
+            [
+              645,
+              77,
+              851,
+              936
+            ],
+            [
+              990,
+              79,
+              1373,
+              936
+            ]
+          ],
+          "gaps": [
+            102,
+            139
+          ],
+          "baseline": 0,
+          "bg": [
+            219,
+            218,
+            219
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
+    }
+  ],
+  "director_spec": {
+    "board_comment": 8311545604,
+    "first_batch": [
+      "숲의 검사",
+      "장궁병",
+      "가시창병",
+      "숲의 방패병"
+    ],
+    "second_batch": [
+      "숲의 척후병",
+      "단검 암살자",
+      "드루이드",
+      "달빛사제"
+    ],
+    "gate": "Only first 4 original body sheets pending director visual confirmation, first 4 matching heads and equipment as appropriate; no second/new unit batch before review. Remaining 35 roster inventory retained, priority candidate superseded by this sequence.",
+    "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
+  },
+  "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice.",
+  "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration.",
+  "correction_comment": 8312108241,
+  "correction_note": "V1/V2 exact originals preserved; shield V3 candidate; sword V2 selected recommendation only; original body path unchanged; no activation.",
+  "second_batch_note": "Official 4 bodies only per supervisor comment8312108241; identity and role variation true visual originals; heads/gear after review.",
+  "leader_padding_note": "Supervisor 8312108241 requested 40px minimum top. All three exact parent blobs rescaled 0.875 uniformly placed 96,64 in same 1536x1024; minimum actual top68px, baseline<=1px, gap>=102px. Distinct files for review only, no replacement, remap anchors using transform."
+}

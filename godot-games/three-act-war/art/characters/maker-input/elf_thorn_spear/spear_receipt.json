@@ -1,0 +1,82 @@
+{
+  "source_key": "thorn_spearman",
+  "prop": "spear",
+  "body_parent": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
+  "kind": "new fictional fantasy 2-view prop maker reference; not runtime ID",
+  "raw_png": {
+    "id": "thorn_spearman_spear",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 755004,
+    "sha256": "3f32022d2f4107aea29273cf0e7e0049b096848738475f440c3d271f29022c5b",
+    "git_blob_calculated": "549f77c80a2f57cd71f602af65df0b520c69abd2",
+    "bg": [
+      202,
+      201,
+      201
+    ],
+    "masks": {
+      "30": {
+        "views": [
+          {
+            "bounds": [
+              344,
+              21,
+              480,
+              1003
+            ],
+            "foreground_px": 29959,
+            "largest_component_px": 29953
+          },
+          {
+            "bounds": [
+              1107,
+              21,
+              1145,
+              1003
+            ],
+            "foreground_px": 22393,
+            "largest_component_px": 22391
+          }
+        ],
+        "gap": 627,
+        "bottom_spread": 0,
+        "top_spread": 0
+      },
+      "42": {
+        "views": [
+          {
+            "bounds": [
+              344,
+              21,
+              480,
+              1003
+            ],
+            "foreground_px": 28987,
+            "largest_component_px": 28984
+          },
+          {
+            "bounds": [
+              1107,
+              21,
+              1145,
+              1003
+            ],
+            "foreground_px": 21583,
+            "largest_component_px": 21560
+          }
+        ],
+        "gap": 627,
+        "bottom_spread": 0,
+        "top_spread": 0
+      }
+    }
+  },
+  "prompt": "Use case: stylized-concept. Original fictional Three Act War elf faction game 3D prop model reference (NOT physical weapon plans, not card art). 1536x1024 landscape. Exactly TWO isolated orthographic views of one single stylized medieval-fantasy prop of the same exact shape/material: left broad-face/front, right thin/right-side view showing same profile/depth, same accurate scale aligned top/bottom. Place both with generous margins and an empty gray central gutter. Uniform solid light gray background, no labels, no lettering, no hands, no character, no ground shadows, no inset closeups, no diagrams, no ornament outside silhouette. Clear crisp boundaries, readable clean texture, semi-real 3D-cartoon painterly materials. Forest green, silver accents and brown leather matching elf faction. Only the named accessory. One tall stylized fantasy elven thorn spear staff with narrow elegant greenish dark wood shaft, silver stylized leaf-like thorn head and small decorative thorn accents near head, green leather grip and blunt silver cap. Broad face and perpendicular thin side isolated full vertical views, same exact shape, proportion, length and alignment. Decorative fictional weapon asset only, no measurements or construction instructions.",
+  "source": "Original ImageGen; exact authenticated model receipt unavailable; no physical plans or third party game assets",
+  "qa": "PIL/SciPy native RGB decode, threshold30/42 per-half full silhouette extraction (thin string retained), visually uncut; narrow edge margins 7–21px, actual bound crop; no 3D/pivot/grip/mesh test. Bowstring/quiver empty cavity/arrow fletch specialist mesh; don't treat bow as generic sword.",
+  "activation": false
+}

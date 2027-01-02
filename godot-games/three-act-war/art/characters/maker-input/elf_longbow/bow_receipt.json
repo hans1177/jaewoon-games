@@ -1,0 +1,82 @@
+{
+  "source_key": "longbow_archer",
+  "prop": "bow",
+  "body_parent": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+  "kind": "new fictional fantasy 2-view prop maker reference; not runtime ID",
+  "raw_png": {
+    "id": "longbow_archer_bow",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 797832,
+    "sha256": "0cbe60dd540cdd98fd89ecbb6a510ccacff71bd081483e2863133ed06c3b57f5",
+    "git_blob_calculated": "214afa73de786958a548b206e430ea4cee194432",
+    "bg": [
+      204,
+      203,
+      203
+    ],
+    "masks": {
+      "30": {
+        "views": [
+          {
+            "bounds": [
+              263,
+              8,
+              473,
+              1008
+            ],
+            "foreground_px": 39944,
+            "largest_component_px": 39937
+          },
+          {
+            "bounds": [
+              1130,
+              7,
+              1174,
+              1010
+            ],
+            "foreground_px": 30155,
+            "largest_component_px": 30154
+          }
+        ],
+        "gap": 657,
+        "bottom_spread": 2,
+        "top_spread": 1
+      },
+      "42": {
+        "views": [
+          {
+            "bounds": [
+              263,
+              8,
+              472,
+              1008
+            ],
+            "foreground_px": 38830,
+            "largest_component_px": 38815
+          },
+          {
+            "bounds": [
+              1130,
+              7,
+              1174,
+              1010
+            ],
+            "foreground_px": 29241,
+            "largest_component_px": 29235
+          }
+        ],
+        "gap": 658,
+        "bottom_spread": 2,
+        "top_spread": 1
+      }
+    }
+  },
+  "prompt": "Use case: stylized-concept. Original fictional Three Act War elf faction game 3D prop model reference (NOT physical weapon plans, not card art). 1536x1024 landscape. Exactly TWO isolated orthographic views of one single stylized medieval-fantasy prop of the same exact shape/material: left broad-face/front, right thin/right-side view showing same profile/depth, same accurate scale aligned top/bottom. Place both with generous margins and an empty gray central gutter. Uniform solid light gray background, no labels, no lettering, no hands, no character, no ground shadows, no inset closeups, no diagrams, no ornament outside silhouette. Clear crisp boundaries, readable clean texture, semi-real 3D-cartoon painterly materials. Forest green, silver accents and brown leather matching elf faction. Only the named accessory. Long slim dark woodland brown wooden elven longbow with subtly curved laminated limbs, slim silver leaf accents near handle and tips, olive green leather center grip, taut continuous simple thin dark bowstring attached to each tip. Full bow and string visible, upright, matching same bow in broad face and side depth. Plain functional fantasy prop silhouette.",
+  "source": "Original ImageGen; exact authenticated model receipt unavailable; no physical plans or third party game assets",
+  "qa": "PIL/SciPy native RGB decode, threshold30/42 per-half full silhouette extraction (thin string retained), visually uncut; narrow edge margins 7–21px, actual bound crop; no 3D/pivot/grip/mesh test. Bowstring/quiver empty cavity/arrow fletch specialist mesh; don't treat bow as generic sword.",
+  "activation": false
+}

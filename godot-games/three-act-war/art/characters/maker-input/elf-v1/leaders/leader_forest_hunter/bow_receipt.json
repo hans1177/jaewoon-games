@@ -1,0 +1,115 @@
+{
+  "source_key": "leader_forest_hunter",
+  "prop": "bow",
+  "kind": "two-view unique fictional leader accessory candidate",
+  "parent_body_git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+  "raw_png": {
+    "id": "leader_forest_hunter_bow",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 907390,
+    "sha256": "2f094ca9f67cd73eb395903471fbc5d51b6a5cefd79a1bc5fbd624a34db94b8d",
+    "git_blob_calculated": "1c9151a9f30fa7186afec90da7d0f102b325b55b",
+    "bg": [
+      216,
+      216,
+      216
+    ],
+    "masks": {
+      "24": {
+        "views": [
+          {
+            "bounds": [
+              335,
+              17,
+              644,
+              1008
+            ],
+            "foreground_px": 69486,
+            "largest_component_px": 69484
+          },
+          {
+            "bounds": [
+              1101,
+              17,
+              1155,
+              1007
+            ],
+            "foreground_px": 33872,
+            "largest_component_px": 33872
+          }
+        ],
+        "gaps": [
+          457
+        ],
+        "bottom_spread": 1,
+        "top_spread": 0
+      },
+      "30": {
+        "views": [
+          {
+            "bounds": [
+              335,
+              17,
+              644,
+              1007
+            ],
+            "foreground_px": 68581,
+            "largest_component_px": 68581
+          },
+          {
+            "bounds": [
+              1102,
+              17,
+              1154,
+              1007
+            ],
+            "foreground_px": 33356,
+            "largest_component_px": 33354
+          }
+        ],
+        "gaps": [
+          458
+        ],
+        "bottom_spread": 0,
+        "top_spread": 0
+      },
+      "42": {
+        "views": [
+          {
+            "bounds": [
+              336,
+              17,
+              644,
+              1007
+            ],
+            "foreground_px": 66777,
+            "largest_component_px": 66769
+          },
+          {
+            "bounds": [
+              1102,
+              17,
+              1154,
+              1007
+            ],
+            "foreground_px": 32800,
+            "largest_component_px": 32799
+          }
+        ],
+        "gaps": [
+          458
+        ],
+        "bottom_spread": 0,
+        "top_spread": 0
+      }
+    }
+  },
+  "prompt": "Use case: stylized-concept. Original Three Act War elf leader fantasy 3D PROP maker reference only (fictional game illustration; no functional specs or physical weapon construction). Landscape 1536×1024, uniform solid light gray backdrop, no floor shadows, no text, no labels, no people, no other objects. Exactly TWO isolated orthographic views of same single object: left broad front and right thin exact side view, identical dimensions/pixel heights, full object uncut and blank central gutter, margins. Distinct semi-realistic cartoon material shapes, green/silver forest motif, clean crisp silhouette. Only named accessory. A distinctive hunter LEADER bow, dark russet polished wood, elegant asymmetric silver branch-leaf ornamental plates near both ends (subtle and readable, not ordinary archer bow), one warm amber ochre leather grip band matching hunter's sash, taut continuous bowstring between endpoints. A clearly royal veteran woodland bow silhouette but not overdecorated.",
+  "source": "Original built-in ChatGPT ImageGen; authenticated exact model receipt unavailable; not an existing national or licensed fictional mark",
+  "qa": "PIL/SciPy native image byte/hash and silhouette isolation threshold24/30/42, visually full object, aligned views top/bottom <=1px at cut30, narrow 6–17px margins; pale queen metal and bowstring specialist geometry/crop. No physical plans/measurements. 3D, actual emitter/flag rig/pivot/grip not tested.",
+  "activation": false
+}

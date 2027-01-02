@@ -1,0 +1,107 @@
+{
+  "source_key": "leader_spirit_queen",
+  "kind": "same-leader three-view head reference; no runtime",
+  "body_parent": {
+    "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body.png",
+    "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_receipt.json",
+    "git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+    "sha256": "fe250d564164de7bbb35c9e8f7e4d94c9ad262fd7609b88d81bfc95f3f05f31b"
+  },
+  "raw_png": {
+    "id": "leader_spirit_queen_head",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1946887,
+    "sha256": "577f472fabdc0cf753a366070895dee84053c572b71969c6b0b830134fc3bd6a",
+    "git_blob_calculated": "eede731d4f003de71e4ca02f4781c098551e40af",
+    "bg": [
+      105,
+      105,
+      105
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              63,
+              164,
+              448,
+              814
+            ],
+            "area": 152001
+          },
+          {
+            "bounds": [
+              522,
+              161,
+              984,
+              805
+            ],
+            "area": 180506
+          },
+          {
+            "bounds": [
+              1081,
+              163,
+              1475,
+              812
+            ],
+            "area": 149599
+          }
+        ],
+        "gaps": [
+          74,
+          97
+        ],
+        "baseline_spread": 9,
+        "head_top_spread": 3
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              63,
+              164,
+              448,
+              812
+            ],
+            "area": 149845
+          },
+          {
+            "bounds": [
+              522,
+              161,
+              984,
+              804
+            ],
+            "area": 179441
+          },
+          {
+            "bounds": [
+              1081,
+              163,
+              1474,
+              812
+            ],
+            "area": 147073
+          }
+        ],
+        "gaps": [
+          74,
+          97
+        ],
+        "baseline_spread": 8,
+        "head_top_spread": 3
+      }
+    }
+  },
+  "prompt": "Create dedicated 3-view head and collar maker sheet of exactly this single input character, elf Spirit Queen leader, not the hero Aria. 1536×1024 landscape, front head left, true right-facing profile center, rear head right, same scale; entire hair and ears visible, space between. Preserve EXACT mature adult female face with warm fair skin, teal eyes, natural narrow nose/lips and pointed elf ears, cream silver-gold crown braid gathered into compact low woven bun, two thin face strands; exact silver leaf diadem with a single pale jade oval cabochon centered in front and small leaf tips visible side/back, not taller or changed crown. Same ornate deep green collar rising behind neck with silver botanical trim and silver leaf motifs at top, below chin at front; no shoulder armor included. Do not add makeup or jewelry. Solid plain medium-gray backdrop distinct from pale hair, no shadow, no captions or diagrams, no card border. Same natural facial proportions, neutral gaze, mouth closed. Original semi-real stylized 3D-cartoon texture clean maker reference, no extra body or props.",
+  "source": "Original head derived with single exact body reference in built-in ImageGen; exact model receipt unavailable",
+  "visual": "Body matched teal eyes, crown braided bun, silver diadem jade oval and deep green collar with leaf motifs; dark gray background chosen for pale hair separation, maker mask normalize required.",
+  "qa": "Independent 3 silhouette RGB parser threshold30/42 (not actual maker CV2/eyes/chin solver); same identity visually compared, uncut head. No 3D output, approval pending."
+}

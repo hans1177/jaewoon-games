@@ -1,0 +1,106 @@
+{
+  "source_key": "leader_spirit_queen",
+  "official_name": "정령 여왕",
+  "category": "deck external leader (not unit card)",
+  "kind": "new original leader 3-view body maker source",
+  "owner_authorization": "2027-01-03 01:36 KST owner original unavailable, requests new elf designs",
+  "parent_archive_status": "historical image metadata only, read access unavailable; NOT claimed archive match",
+  "source": "Original built-in ChatGPT ImageGen, exact authenticated model receipt unavailable, no third party game assets",
+  "prompt": "Use case: stylized-concept. Original Three Act War elf faction LEADER character, production-ready 3D maker orthographic reference only, not card illustration and not a character from an existing franchise. Landscape 1536×1024 exactly three isolated full-body views of ONE same mature adult elf, left full front facing camera, center right-facing true side profile (nose points right; nearer arm down), right full rear view. Front/back arms relaxed A-pose 35 degrees apart from torso, separate fingers unobscured, legs shoulder-width, boots flat on identical horizontal baseline. No weapons, no staff, no held objects, no capes crossing arm gaps (clothing clearly segmented), no flags, no text, no labels, no frames, no floor, no floor shadows. Uniform solid light gray #dedede canvas, three physically disconnected silhouettes with blank gray gutters, generous edge margins; preserve full head/feet; same scale and exact outfit construction/hair/skin/face from all angles, no foreshortening, no perspective. Original elegant semi-real stylized cartoon 3D character with practical clear armor/cloth boundaries, natural adult 7–7.5-head proportions, detailed but clean materials, visible pointed ears. Elf faction core forest green and silver; this leader is unmistakably distinct in silhouette, material and class accent. Character: Tall elegant adult female elf spirit sovereign, medium warm fair complexion with naturally defined almond teal eyes, gentle strong face, long silver-gold hair gathered into a compact intricate low crown braid so pointed ears are completely exposed, small silver leaf diadem with central unlit pale jade stone integrated into headpiece, no floating decorations. Distinct ceremonial sylvan queen design: far lighter seafoam ivory and emerald outfit, silver sculpted botanical collar and shoulders, fitted long white-green layered robe with split front and rear panels clearly showing fitted leggings and flat sole pale silver boots; tailored silk long sleeves with solid leaf-pattern silver cuffs, emerald waist sash, asymmetric layered petal-shaped hip panels kept separate from arms. Dignified, mature and powerful, no revealing outfit, no big head, no giant crown. Empty hands, no staff, no light effects. Not an ordinary priest or an elemental spirit itself, intentionally unique sovereign silhouette.",
+  "corrective_prompt": null,
+  "raw_png": {
+    "id": "leader_spirit_queen",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 2058879,
+    "sha256": "fe250d564164de7bbb35c9e8f7e4d94c9ad262fd7609b88d81bfc95f3f05f31b",
+    "git_blob_calculated": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+    "bg": [
+      219,
+      218,
+      219
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              75,
+              16,
+              511,
+              996
+            ],
+            "area": 191740
+          },
+          {
+            "bounds": [
+              627,
+              15,
+              863,
+              996
+            ],
+            "area": 109232
+          },
+          {
+            "bounds": [
+              1022,
+              17,
+              1459,
+              996
+            ],
+            "area": 175238
+          }
+        ],
+        "gaps": [
+          116,
+          159
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 2
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              75,
+              16,
+              511,
+              996
+            ],
+            "area": 184282
+          },
+          {
+            "bounds": [
+              627,
+              15,
+              863,
+              995
+            ],
+            "area": 101276
+          },
+          {
+            "bounds": [
+              1022,
+              17,
+              1459,
+              996
+            ],
+            "area": 166923
+          }
+        ],
+        "gaps": [
+          116,
+          159
+        ],
+        "baseline_spread": 1,
+        "head_top_spread": 2
+      }
+    }
+  },
+  "visual": "Distinct adult female sovereign white/silver/emerald botanical robe and diadem, crown braid; not hero Aria source, separate design. Pale materials require actual maker mask check.",
+  "qa": "Independent visual and PIL/SciPy 3 components RGB threshold30/42. Narrow top 5–17px warning; actual maker parsing/model not verified.",
+  "activation": false
+}

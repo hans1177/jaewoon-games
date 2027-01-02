@@ -1,0 +1,107 @@
+{
+  "source_key": "leader_shadow_lord",
+  "kind": "same-leader three-view head reference; no runtime",
+  "body_parent": {
+    "status": "LEADER_BODY_SOURCE_QA_CANDIDATE",
+    "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body.png",
+    "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_receipt.json",
+    "git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+    "sha256": "7e44e4d4dfe6c4a9b57f5c02ece8a943aadb8c787b34051d44f32bbb19c10a90"
+  },
+  "raw_png": {
+    "id": "leader_shadow_lord_head",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1868244,
+    "sha256": "a623c57defb95746ff1f24edffa4c9fff8b2795c1b8d1f5677c48f36772133fc",
+    "git_blob_calculated": "10aff297f25458f6d8e45f758cedacf4a03c223d",
+    "bg": [
+      203,
+      203,
+      203
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              69,
+              162,
+              475,
+              848
+            ],
+            "area": 186509
+          },
+          {
+            "bounds": [
+              537,
+              186,
+              998,
+              843
+            ],
+            "area": 215299
+          },
+          {
+            "bounds": [
+              1075,
+              167,
+              1484,
+              826
+            ],
+            "area": 179572
+          }
+        ],
+        "gaps": [
+          62,
+          77
+        ],
+        "baseline_spread": 22,
+        "head_top_spread": 24
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              69,
+              162,
+              475,
+              848
+            ],
+            "area": 186309
+          },
+          {
+            "bounds": [
+              538,
+              186,
+              998,
+              843
+            ],
+            "area": 215074
+          },
+          {
+            "bounds": [
+              1075,
+              167,
+              1483,
+              825
+            ],
+            "area": 179332
+          }
+        ],
+        "gaps": [
+          63,
+          77
+        ],
+        "baseline_spread": 23,
+        "head_top_spread": 24
+      }
+    }
+  },
+  "prompt": "Create a large dedicated three-view head reference of the exact single dark-skinned male elf Shadow Lord body reference. 1536×1024 isolated frontal head/neck left, exact right profile nose to the right center, back of head right, same scale and heights. Preserve dark umber skin, elegant long angular face, high cheekbones, silver-grey almond eyes, exact small brow scars and full natural pointed ears, clean-shaven. Exact black-and-silver tight scalp braids with shaved temple sides gathered in small compact braided knot on crown, scalp-braid directions matching source front/side/rear, no swept bangs or loose hair. Same black charcoal high stand collar thin silver edging and pine green inner neckline from body, no shoulder cape or moon brooch crop. Neutral expression, no jewelry, no big eyes, no extra accessories. Gray uniform background, no shadow, no words, no labels, no frames, distinct separated silhouettes, generous blank margins, entire ears and knot visible. Professional semi-real cartoon maker source, no card design. Match the identity, do not redesign.",
+  "source": "Original head derived with single exact body reference in built-in ImageGen; exact model receipt unavailable",
+  "visual": "Body matched dark skin, silvergray eyes, scar, unique tight braids and small knot, charcoal collar silver rim with green insert. Side/rear crop extent varies; actual normalize needed.",
+  "qa": "Independent 3 silhouette RGB parser threshold30/42 (not actual maker CV2/eyes/chin solver); same identity visually compared, uncut head. No 3D output, approval pending."
+}

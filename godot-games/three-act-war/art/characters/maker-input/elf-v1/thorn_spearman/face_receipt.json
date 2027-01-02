@@ -1,0 +1,109 @@
+{
+  "source_key": "thorn_spearman",
+  "proposed_source_id": "elf_thorn_spear",
+  "kind": "three-view head derivative for maker only",
+  "parent_body": {
+    "path": "godot-games/three-act-war/art/characters/elf_thorn_spear.png",
+    "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/thorn_spearman/body_receipt.json",
+    "git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7",
+    "sha256": "56192b0e27849a52c3902978576af5b82bdb3475698fa725080045b5954ef4b0",
+    "status": "BODY_3VIEW_SOURCE_QA_PASS_NARROW_TOP_MARGIN"
+  },
+  "raw_png": {
+    "id": "thorn_spearman_head",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1812749,
+    "sha256": "8aadaf416bb0fb918f03c2441f2d6e57ed81525872e8ab3949365c086bdcbdcc",
+    "git_blob_calculated": "e247a27960d7229f88ecc074ddb64d418346592d",
+    "bg": [
+      170,
+      170,
+      169
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              69,
+              186,
+              480,
+              808
+            ],
+            "area": 167558
+          },
+          {
+            "bounds": [
+              545,
+              197,
+              1006,
+              807
+            ],
+            "area": 186987
+          },
+          {
+            "bounds": [
+              1063,
+              191,
+              1481,
+              785
+            ],
+            "area": 164558
+          }
+        ],
+        "gaps": [
+          65,
+          57
+        ],
+        "baseline_spread": 23,
+        "head_top_spread": 11
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              69,
+              187,
+              480,
+              808
+            ],
+            "area": 167044
+          },
+          {
+            "bounds": [
+              545,
+              198,
+              1006,
+              807
+            ],
+            "area": 185678
+          },
+          {
+            "bounds": [
+              1063,
+              191,
+              1481,
+              784
+            ],
+            "area": 163867
+          }
+        ],
+        "gaps": [
+          65,
+          57
+        ],
+        "baseline_spread": 24,
+        "head_top_spread": 11
+      }
+    }
+  },
+  "prompt": "Use case: identity-preserve, production maker face/head turnaround. Refer to the exact input turn-around character's FACE, HAIR, pointed elf ears and clothing collar only, do not redesign. A new professional portrait-scale three-view head reference on one landscape 1536×1024 canvas: left exact frontal neutral head with both eyes open visible, center precise right side profile nose points right, right back of the head. Exactly same adult anatomy, likeness, face shape, nose, eyes, skin tone, ears, hair style, color, hairline, tie/bun if present, collar shape and tone as source. All views precisely at identical scale and head/neck cut planes aligned. Natural realistic adult proportions, not giant eyes, subtle semi-realistic styled 3D cartoon like supplied body. Show full hair and pointed ears fully within frame, neck and same collar just enough to align to body; no shoulder armor unless collar exists. Hair never conceals ears. Plain isolated uniform neutral-gray #b0b0b0 background, no shadows, no ground, no labels, no text, no graphic frame. Distinct silhouettes separated by blank gray gutters, generous margin around hair and ears, three physically disconnected busts, no props, no facial accessories added. Keep exact source character; ignore all other characters if more than one image is supplied. Target: The male tan-skinned elf with black swept hair and distinct silver temple streak, warm brown eyes, angular jaw and dark green high collar with thin silver trim. Select the original thorn spearman three-view body with charcoal sleeves and pointed waist tabard.",
+  "visual": "Skin, black swept hair with distinctive bilateral silver temple streak, eyes, pointed ears, dark green silver-edged stand collar visually match exact source body. Original 3-view derivative, maker normalize not tested.",
+  "source": "Built-in ChatGPT ImageGen; exact source body as visual reference; authenticated model receipt unavailable.",
+  "qa": "PIL/SciPy independent RGB component extraction; head views separated, no clipping. Collar bottom spread does not equal chin/eye landmark and is not used as maker normalize proof.",
+  "activation": false
+}

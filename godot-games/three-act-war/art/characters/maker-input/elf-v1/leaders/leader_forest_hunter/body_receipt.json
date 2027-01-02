@@ -1,0 +1,106 @@
+{
+  "source_key": "leader_forest_hunter",
+  "official_name": "숲의 사냥꾼",
+  "category": "deck external leader (not unit card)",
+  "kind": "new original leader 3-view body maker source",
+  "owner_authorization": "2027-01-03 01:36 KST owner original unavailable, requests new elf designs",
+  "parent_archive_status": "historical image metadata only, read access unavailable; NOT claimed archive match",
+  "source": "Original built-in ChatGPT ImageGen, exact authenticated model receipt unavailable, no third party game assets",
+  "prompt": "Use case: stylized-concept. Original Three Act War elf faction LEADER character, production-ready 3D maker orthographic reference only, not card illustration and not a character from an existing franchise. Landscape 1536×1024 exactly three isolated full-body views of ONE same mature adult elf, left full front facing camera, center right-facing true side profile (nose points right; nearer arm down), right full rear view. Front/back arms relaxed A-pose 35 degrees apart from torso, separate fingers unobscured, legs shoulder-width, boots flat on identical horizontal baseline. No weapons, no staff, no held objects, no capes crossing arm gaps (clothing clearly segmented), no flags, no text, no labels, no frames, no floor, no floor shadows. Uniform solid light gray #dedede canvas, three physically disconnected silhouettes with blank gray gutters, generous edge margins; preserve full head/feet; same scale and exact outfit construction/hair/skin/face from all angles, no foreshortening, no perspective. Original elegant semi-real stylized cartoon 3D character with practical clear armor/cloth boundaries, natural adult 7–7.5-head proportions, detailed but clean materials, visible pointed ears. Elf faction core forest green and silver; this leader is unmistakably distinct in silhouette, material and class accent. Character: Tall rugged adult male wilderness commander, warm medium skin, strong angular nose, short copper-brown hair pulled back into low compact knot, trim dark auburn beard, amber eyes. Light forest ranger leadership role, NOT heavy soldier. Layered tailored dark olive hunting jacket with distinctive one-sided SHORT cropped leaf mantle across right shoulder (does not cover or touch arm), weathered moss-green leather jerkin, diagonal silver branch-shaped embroidered insignia at chest, olive/gold sash of rank, split short coat tails behind, asymmetrical forearm guards, fitted leather trousers and sturdy ranger boots. Bare hands and visible ears. No quiver or bow attached, no large armor, no ordinary archer jacket copy. Mature calm confident posture.",
+  "corrective_prompt": null,
+  "raw_png": {
+    "id": "leader_forest_hunter",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 1796285,
+    "sha256": "a5fca056dbffe84e2341f725fe7e0c3eb9cf71c0959064851b149b6bff606faf",
+    "git_blob_calculated": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+    "bg": [
+      219,
+      219,
+      219
+    ],
+    "masks": {
+      "30": {
+        "components": [
+          {
+            "bounds": [
+              72,
+              10,
+              521,
+              994
+            ],
+            "area": 184421
+          },
+          {
+            "bounds": [
+              666,
+              11,
+              860,
+              994
+            ],
+            "area": 117375
+          },
+          {
+            "bounds": [
+              1017,
+              11,
+              1463,
+              994
+            ],
+            "area": 184770
+          }
+        ],
+        "gaps": [
+          145,
+          157
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 1
+      },
+      "42": {
+        "components": [
+          {
+            "bounds": [
+              72,
+              10,
+              521,
+              993
+            ],
+            "area": 183721
+          },
+          {
+            "bounds": [
+              667,
+              11,
+              860,
+              993
+            ],
+            "area": 117016
+          },
+          {
+            "bounds": [
+              1017,
+              11,
+              1463,
+              993
+            ],
+            "area": 184213
+          }
+        ],
+        "gaps": [
+          146,
+          157
+        ],
+        "baseline_spread": 0,
+        "head_top_spread": 1
+      }
+    }
+  },
+  "visual": "Distinct rugged mature copper-haired woodland commander, short leaf mantle, moss leather and saffron sash, no held bow or quiver. Same outfit/face across three views.",
+  "qa": "Independent visual and PIL/SciPy 3 components RGB threshold30/42. Narrow top 5–17px warning; actual maker parsing/model not verified.",
+  "activation": false
+}

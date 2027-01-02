@@ -1,0 +1,115 @@
+{
+  "source_key": "leader_spirit_queen",
+  "prop": "staff",
+  "kind": "two-view unique fictional leader accessory candidate",
+  "parent_body_git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+  "raw_png": {
+    "id": "leader_spirit_queen_staff",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 824153,
+    "sha256": "7ebb94fc6f5df93740d850e5686fd734b662f36aa71ae745a8d302479a7560a1",
+    "git_blob_calculated": "0e7728696160feaa1a7a31b7aa2f19ae49fcf57b",
+    "bg": [
+      209,
+      209,
+      208.5
+    ],
+    "masks": {
+      "24": {
+        "views": [
+          {
+            "bounds": [
+              330,
+              7,
+              568,
+              1017
+            ],
+            "foreground_px": 54730,
+            "largest_component_px": 54642
+          },
+          {
+            "bounds": [
+              1055,
+              7,
+              1131,
+              1017
+            ],
+            "foreground_px": 33739,
+            "largest_component_px": 33737
+          }
+        ],
+        "gaps": [
+          487
+        ],
+        "bottom_spread": 0,
+        "top_spread": 0
+      },
+      "30": {
+        "views": [
+          {
+            "bounds": [
+              330,
+              7,
+              568,
+              1017
+            ],
+            "foreground_px": 50733,
+            "largest_component_px": 50277
+          },
+          {
+            "bounds": [
+              1055,
+              7,
+              1131,
+              1017
+            ],
+            "foreground_px": 31260,
+            "largest_component_px": 31244
+          }
+        ],
+        "gaps": [
+          487
+        ],
+        "bottom_spread": 0,
+        "top_spread": 0
+      },
+      "42": {
+        "views": [
+          {
+            "bounds": [
+              330,
+              7,
+              568,
+              1017
+            ],
+            "foreground_px": 44245,
+            "largest_component_px": 43438
+          },
+          {
+            "bounds": [
+              1055,
+              7,
+              1131,
+              1016
+            ],
+            "foreground_px": 26129,
+            "largest_component_px": 25922
+          }
+        ],
+        "gaps": [
+          487
+        ],
+        "bottom_spread": 1,
+        "top_spread": 0
+      }
+    }
+  },
+  "prompt": "Use case: stylized-concept. Original Three Act War elf leader fantasy 3D PROP maker reference only (fictional game illustration; no functional specs or physical weapon construction). Landscape 1536×1024, uniform solid light gray backdrop, no floor shadows, no text, no labels, no people, no other objects. Exactly TWO isolated orthographic views of same single object: left broad front and right thin exact side view, identical dimensions/pixel heights, full object uncut and blank central gutter, margins. Distinct semi-realistic cartoon material shapes, green/silver forest motif, clean crisp silhouette. Only named accessory. A ceremonial spirit queen staff, tall ivory-toned smooth carved shaft with silver botanical ribbons and emerald inlay, one pale jade oval stone at the top inside a silver opening leaf crown matched to queen diadem, no glow or FX, no floating shards. Elegant pale mint/silver silhouette, both orthographic views exactly same shaft and head, original fantasy nonfunctional prop.",
+  "source": "Original built-in ChatGPT ImageGen; authenticated exact model receipt unavailable; not an existing national or licensed fictional mark",
+  "qa": "PIL/SciPy native image byte/hash and silhouette isolation threshold24/30/42, visually full object, aligned views top/bottom <=1px at cut30, narrow 6–17px margins; pale queen metal and bowstring specialist geometry/crop. No physical plans/measurements. 3D, actual emitter/flag rig/pivot/grip not tested.",
+  "activation": false
+}
