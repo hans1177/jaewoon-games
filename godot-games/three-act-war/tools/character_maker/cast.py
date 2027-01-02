@@ -1247,7 +1247,7 @@ def hiploft():   # 허리·엉덩이 새로 세우기: 팔이 떨어지는 줄�
     X=xc[:,None]+ux[None]*((xb-xa)/2)[:,None];Z=zc[:,None]+np.where(uz[None]>0,uz[None]*(zb-zc)[:,None],uz[None]*(zc-za)[:,None]);P=np.stack([X,np.repeat(Y[:,None],NB,1),Z],-1)
     def nrm(P): a=np.roll(P,-1,1)-np.roll(P,1,1);b=np.gradient(P,axis=0);n=np.cross(a,b);n/=np.linalg.norm(n,axis=2)[...,None]+1e-9;o_=P-np.stack([xc[:,None]+0*X,P[...,1],zc[:,None]+0*X],-1);return n*np.sign((n*o_).sum())
     N_=nrm(P);ins=lambda x,a,b:(a+b)/2+(x-(a+b)/2)*np.maximum(1-6./((b-a)/2),.5);ry=np.repeat(rw[:,None],NB,1);uf=ins(cf+X*FR*SC,E[:,[0]],E[:,[1]]);ub=ins(cb-X*FR*SC,E[:,[4]],E[:,[5]]);us_=CS+Z*FR*SC
-    fr=N_[...,2]>=0;tt=np.clip((np.abs(N_[...,2])-.18)/.12,0,1);hr=HAND[ry.astype(int).clip(0,H-1),us_.astype(int).clip(0,WW-1)]>0;high=(ry<RB9);tt=np.where(hr|high,1.,tt);tt=gaussian_filter1d(tt,1.5,axis=0,mode='nearest')
+    fr=N_[...,2]>=0;hs_=C_.get('hip_side',.18);tt=np.clip((np.abs(N_[...,2])-np.where(ry<RB9,.18,hs_))/.12,0,1);hr=HAND[ry.astype(int).clip(0,H-1),us_.astype(int).clip(0,WW-1)]>0;high=(ry<RB9);tt=np.where(hr|high,1.,tt);tt=gaussian_filter1d(tt,1.5,axis=0,mode='nearest')
     gs=lambda x:smp(GL[...,None],x.ravel(),ry.ravel()).reshape(NA,NB);P=P+N_*(.0045*gaussian_filter1d(np.where(fr,gs(uf),gs(ub))*tt+gs(us_)*(1-tt),.7,axis=1,mode='wrap'))[...,None];N_=nrm(P)
     cap=lambda k,f_,d_:np.stack([xc[k]+(P[k,:,0]-xc[k])*f_,P[k,:,1]+d_,zc[k]+(P[k,:,2]-zc[k])*f_],-1)[None];A_=lambda x:np.concatenate([x[:1],x,x[-1:]]);P=np.concatenate([cap(0,.90,.012),P,cap(-1,.86,.004)]);N_=A_(N_);ry,uf,ub,us_,tt,fr=map(A_,(ry,uf,ub,us_,tt,fr));na=NA+2;ao=np.ones((na,NB));ao[-1]=.45
     v=P.reshape(-1,3);n=N_.reshape(-1,3);nv=len(v);f=[]

@@ -11,3 +11,5 @@ GPT(DOT)가 그린 원화(#23705 `art/vfx-source`, d055b1a)에서 빈 둘레를 
 | `slash_human` `slash_undead` | 돌격·되받아치기 |
 | `explosion` | 화염구 |
 | `dust` | 먼지 |
+| `leon_crest` `leon_lion` `leon_trail` | 레온 등장 문장, 첫 돌진의 금빛 사자와 길 (#23712, 레온 모델이 들어오면 보임) |
+| `morden_crown` `morden_crack` `morden_hand` | 모르덴 등장·집단부활 (#23712) |

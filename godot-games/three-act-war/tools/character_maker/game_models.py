@@ -27,6 +27,7 @@ def main(a):
                 if pa=='translation': v=(v-h0)*sc+h1
                 if s['input'] not in times: times[s['input']]=put(J,B,acc(S,SB,s['input']),'SCALAR')
                 N['samplers'].append(dict(input=times[s['input']],output=put(J,B,v,'VEC4' if pa=='rotation' else 'VEC3'),interpolation=s.get('interpolation','LINEAR')));N['channels'].append(dict(sampler=len(N['samplers'])-1,target=dict(node=dst[node],path=pa)))
+            J['animations']=[x for x in J['animations'] if x['name']!=nm]   # 같은 이름은 새것으로 바꾼다(겹쳐 쌓이지 않게)
             J['animations'].append(N);print('동작 옮김',nm,len(N['channels']),'가닥')
     J['buffers'][0]['byteLength']=len(B)
     while len(B)%4: B.append(0)

@@ -6,14 +6,15 @@ import sheets
 from scipy.ndimage import gaussian_filter1d
 def classes(a):
     h=cv2.cvtColor(a.astype(np.uint8),cv2.COLOR_RGB2HSV).astype(float);H,S,V=h[...,0]*2,h[...,1]/255,h[...,2]/255
-    return {'gold':(H>28)&(H<54)&(S>.50)&(V>.35),'steel':(S<.24)&(V>.25),'blue':(H>200)&(H<275)&(S>=.24)&(V>.10),'skin':(H>10)&(H<34)&(S>.34)&(S<.72)&(V>.68),'leather':(H<32)&(S>.28)&(V>.12)&(V<.56)}
+    linen=(H>14)&(H<62)&(S>.045)&(S<.34)&(V>.66)   # 흰·베이지 천: 밝고 따뜻한 빛이라 푸르스름한 쇠와 갈린다
+    return {'gold':(H>28)&(H<54)&(S>.50)&(V>.35),'steel':(S<.24)&(V>.25)&~linen,'linen':linen,'blue':(H>200)&(H<275)&(S>=.24)&(V>.10),'skin':(H>10)&(H<34)&(S>.34)&(S<.72)&(V>.68),'leather':(H<32)&(S>.28)&(V>.12)&(V<.56)}
 def run(id,name,pre):
     im=cv2.cvtColor(cv2.imread(pre+'_body.png'),cv2.COLOR_BGR2RGB);F,_=sheets.split(im);x0,y0,x1,y1,m=F[0];HH=y1-y0;ft=np.where(m[y1-int(.05*HH):y1].any(0))[0];cx=(ft[0]+ft[-1])/2;C=classes(im);C={k:v&m for k,v in C.items()}
     def part(t0,t1,a,b,fig=None):   # 몸 높이 비율과 가운데에서의 거리로 네모를 잡아 재질 비율을 잰다(양쪽 평균)
         r=slice(y0+int(t0*HH),y0+int(t1*HH));xs=[c for s in (1,-1) for c in range(int(cx+s*a*HH),int(cx+s*b*HH),s)];n=max(1,m[r][:,xs].sum());return {k:float(v[r][:,xs].sum()/n) for k,v in C.items()}
     top=lambda d:max(d,key=d.get)
     P={};log={}
-    chest=part(.27,.33,.045,.085);steel=chest['steel']>chest['blue'];P['cuirass']={'steel':True} if steel else {}
+    chest=part(.27,.33,.045,.085);steel=chest['steel']>max(chest['blue'],chest['linen']);P['cuirass']={'steel':True} if steel else {}
     if not steel: P['tabard_front']={}
     w=max(np.ptp(np.where(m[y0+int(t*HH)])[0]) for t in np.linspace(.20,.26,7))/HH;sh=part(.20,.25,.10,.15)
     if sh['steel']+sh['gold']>.35: P['pauldron']={'size':round(float(np.clip(.72+(w-.306)*1.97,.62,1.2)),2),**({'single':True} if part(.255,.285,.135,.175)['gold']<.12 else {})}
@@ -25,7 +26,7 @@ def run(id,name,pre):
     hit=[];tot=0
     for dx in np.arange(.025,.105,.004):
         for s_ in (1,-1):
-            x=int(cx+s_*dx*HH);tot+=1;c=C['gold'][y0+int(.50*HH):y0+int(.70*HH),x];b=C['blue'][y0+int(.50*HH)-9:y0+int(.70*HH)-9,x];rr=[k for k in np.where(c)[0] if b[max(0,k-4):k+4].mean()>.7]
+            x=int(cx+s_*dx*HH);tot+=1;c=C['gold'][y0+int(.50*HH):y0+int(.76*HH),x];b=(C['blue']|C['linen'])[y0+int(.50*HH)-9:y0+int(.76*HH)-9,x];rr=[k for k in np.where(c)[0] if b[max(0,k-4):k+4].mean()>.7]
             if rr: hit.append(.50+rr[0]/HH)
     cov=len(hit)/tot;log['자락 금테']=round(cov,2);lw=np.array([C['leather'][y,int(cx-.06*HH):int(cx+.06*HH)].mean() for y in range(y0+int(.33*HH),y0+int(.50*HH))]);wide=(lw>.35).mean()*.17>.062   # 띠가 여러 개면 금단이 가려져 덜 잡힌다
     ts=part(.47,.54,.065,.10);plate=ts['steel']+ts['gold']>.35 and ts['steel']>ts['blue'];log['허벅지 판']=round(ts['steel'],2)   # 엉덩이 옆이 쇠판이면 둘러 입은 치마가 아니라 앞자락+허벅지 판(무릎 금테를 치마 끝으로 잘못 세지 않게)
@@ -40,7 +41,7 @@ def run(id,name,pre):
         if len(br)>=2:
             for q in (xs[:br[0]+1],xs[br[-1]+1:]):
                 for k_ in C: A[k_]+=C[k_][r,q].mean()/24
-    log['팔뚝']={k_:round(v,2) for k_,v in A.items()};b=max(('steel','leather','blue'),key=lambda k_:A[k_])
+    log['팔뚝']={k_:round(v,2) for k_,v in A.items()};b=max(('steel','leather','blue','linen'),key=lambda k_:A[k_])
     if b=='steel': P['vambrace']={}
     elif b=='leather': P['vambrace']={'mat':'leather'}
     elif A['gold']>.10: P['cuff']={}
@@ -53,7 +54,8 @@ def run(id,name,pre):
     P['hair']={'locks':'auto'};arms='cutlass';fam='blade'
     if os.path.exists(pre+'_prop.png'):
         pi=cv2.cvtColor(cv2.imread(pre+'_prop.png'),cv2.COLOR_BGR2RGB);G,_=sheets.split(pi,3,26,True);a0,b0,a1,b1,pm=G[0];ra=(b1-b0)/(a1-a0);wd=np.array([pm[y].sum() for y in range(b0,b1)],float);head=np.argmax(gaussian_filter1d(wd,3))/len(wd);log['무기 길쭉함']=round(ra,1)
-        if ra>7: fam,arms='pole','spear';W={'length':2.05,'grip':.52,'res':900,'round_from':.25}
+        slim=(b1-b0)/max(np.median(wd),1);log['자루 가늘기']=round(float(slim),1)   # 머리 장식이 넓어도 자루가 길고 가늘면 지팡이·창이다
+        if ra>7 or slim>22: fam,arms='pole','spear';W={'length':2.05,'grip':.52,'res':900,'round_from':.25}
         elif head<.35 and wd[int(.7*len(wd))]<wd.max()*.3: fam,arms='heavy','warhammer';W={'length':1.05,'grip':.72,'round_from':.0,'bevel':.4}
         else: fam,arms='blade','cutlass';W={'length':1.02,'grip':.80}
         P['weapon']={'kind':'art','art':pre+'_prop.png',**W}

@@ -123,6 +123,28 @@ func flash_art(name_:String,at:Vector3,size:float,life:float,flip:=false,alpha:=
 	s.flip_h=flip
 	items.append({"kind":"card","node":s,"at":at,"age":0.0,"life":life,"size":size,"alpha":alpha})
 
+func rise_art(name_:String,at:Vector3,size:float,life:float,wait:=0.0)->void: # 땅에서 솟았다가 사라지는 그림(영혼의 손·왕관 불꽃)
+	var tex:=art(name_,null)
+	if tex==null or items.size()>=MAX_ITEMS:return
+	items.append({"kind":"rise","node":_sprite(tex,Color(1,1,1,0.0),true),"at":at,"age":-wait,"life":life,"size":size})
+
+func decal(name_:String,at:Vector3,size:float,life:float,color:=Color(1,1,1,0.95))->void: # 바닥에 번지는 그림(갈라진 땅)
+	var tex:=art(name_,null)
+	if tex==null or items.size()>=MAX_ITEMS:return
+	var m:=StandardMaterial3D.new()
+	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD;m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	m.albedo_texture=tex;m.albedo_color=color
+	var q:=PlaneMesh.new()
+	q.size=Vector2(size,size);q.material=m
+	_hold(q,m,at+Vector3(0,0.07,0),"decal",life,color)
+
+func follow_art(name_:String,who:Dictionary,offset:Vector3,size:float,life:float,flip:bool,alpha:float)->void: # 병사를 따라 달리는 그림(금빛 사자)
+	var tex:=art(name_,null)
+	if tex==null or items.size()>=MAX_ITEMS:return
+	var s:=_sprite(tex,Color(1,1,1,0.0),true)
+	s.flip_h=flip
+	items.append({"kind":"follow","node":s,"who":who,"offset":offset,"age":0.0,"life":life,"size":size,"alpha":alpha})
+
 func explosion(at:Vector3)->void: # 네 칸 그림으로 커지는 폭발
 	var tex:=art("explosion",null)
 	if tex==null:return
@@ -249,6 +271,16 @@ func tick(d:float)->void:
 			"card":
 				node.position=e.at;node.scale=Vector3.ONE*float(e.size)*(0.82+0.18*smoothstep(0.0,0.4,t))
 				_fade(node,float(e.alpha)*smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.45,1.0,t)))
+			"rise":
+				node.visible=e.age>0.0
+				node.position=e.at+Vector3(0,lerpf(-0.45,0.35,smoothstep(0.0,0.5,t))*float(e.size)*0.5,0);node.scale=Vector3.ONE*float(e.size)
+				_fade(node,0.9*smoothstep(0.0,0.25,t)*(1.0-smoothstep(0.6,1.0,t)))
+			"decal":
+				node.scale=Vector3.ONE*lerpf(0.25,1.0,smoothstep(0.0,0.4,t))
+				(e.mat as StandardMaterial3D).albedo_color.a=float(e.alpha)*(1.0-smoothstep(0.55,1.0,t))
+			"follow":
+				node.position=(e.who.at as Vector3)+e.offset+Vector3(0,0.12*absf(sin(e.age*9.0)),0);node.scale=Vector3.ONE*float(e.size)
+				_fade(node,float(e.alpha)*smoothstep(0.0,0.2,t)*(1.0-smoothstep(0.7,1.0,t)))
 			"boom":
 				node.position=e.at;node.scale=Vector3.ONE*float(e.size);(node as Sprite3D).frame=mini(3,int(t*4.6))
 				_fade(node,1.0-smoothstep(0.7,1.0,t))
