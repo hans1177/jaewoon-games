@@ -1,0 +1,66 @@
+{
+ "id": "a_paladin",
+ "name": "paladin",
+ "art": {
+  "body": "paladin_body.png",
+  "face_sheet": "paladin_head.png",
+  "front_box": [
+   49,
+   9,
+   549,
+   983
+  ]
+ },
+ "frame": 1.061,
+ "body": {
+  "strong": 0.73,
+  "heavy": 0.18
+ },
+ "sleeve": 0.68,
+ "landmarks": "auto",
+ "parts": {
+  "cuirass": {
+   "steel": true
+  },
+  "pauldron": {
+   "size": 0.86
+  },
+  "emblem": {
+   "z": 1.33,
+   "size": 0.92
+  },
+  "collar": {},
+  "skirt": {
+   "end": 0.747
+  },
+  "vambrace": {},
+  "greave": {
+   "size": 0.72
+  },
+  "hair": {
+   "locks": "auto"
+  }
+ },
+ "arms": "cutlass",
+ "motion": {
+  "family": "blade",
+  "strength": 1.0
+ },
+ "palette": {
+  "iris": [
+   121,
+   69,
+   37
+  ],
+  "trim": [
+   216,
+   176,
+   136
+  ]
+ },
+ "cast": {
+  "rim_mat": {
+   "collar": "trim"
+  }
+ }
+}

@@ -1,8 +1,8 @@
 # 혼자 다듬기: 몸을 한 번 만든 뒤, 새로 세우기 방식과 흠집 고치기를 스스로 시험해 점수가 오르는 것만 남긴다. 사람이 값을 고르지 않는다
-# 쓰는 법: python3 evolve.py <이름> [제한 분]   → recipes/<이름>.json 의 cast·touch 에 남기고, 기록은 evolve_<이름>.json
+# 쓰는 법: python3 evolve.py <이름> [제한 분]  (FAST=1 이면 이미 찾은 방식은 그대로 두고 남은 흠집만 이어서 다듬는다)  → recipes/<이름>.json 의 cast·touch 에 남기고, 기록은 evolve_<이름>.json
 import json,os,subprocess,sys,time
-H=os.path.dirname(os.path.abspath(__file__));ID=sys.argv[1];LIM=float(sys.argv[2]) if len(sys.argv)>2 else 12;REC=H+'/recipes/%s.json'%ID;D='sl/taw/%s/'%ID;T0=time.time();R0=json.load(open(REC));R0.pop('touch',0);C0=dict(R0.get('cast',{}));LOG=[]
-TRY=[('hip_side',[.45,.62]),('arm_side',[True]),('shoulder_peak',[False]),('hip_low',[.20,.34]),('head_match',[True]),('leg_loft',[True,False]),('tuck',[False]),('arm_loft',[False]),('hip_loft',[False]),('shoulder_deep',[.65,.95]),('chest_out',[-.018,.012]),('hip_square',[2.0,2.8]),('chest_square',[2.0,2.7]),('shoulder_in',[.045,.11]),('belly',[False])]
+H=os.path.dirname(os.path.abspath(__file__));ID=sys.argv[1];LIM=float(sys.argv[2]) if len(sys.argv)>2 else 12;REC=H+'/recipes/%s.json'%ID;D='sl/taw/%s/'%ID;T0=time.time();R0=json.load(open(REC));OLDT=R0.pop('touch',[]);FAST=bool(os.environ.get('FAST'));C0=dict(R0.get('cast',{}));LOG=[]
+TRY=[('hip_side',[.45,.62]),('arm_side',[True]),('shoulder_peak',[False]),('hip_low',[.20,.34,.46]),('head_match',[True]),('leg_loft',[True,False]),('tuck',[False]),('arm_loft',[False]),('hip_loft',[False]),('shoulder_deep',[.65,.95]),('chest_out',[-.018,.012]),('hip_square',[2.0,2.8]),('chest_square',[2.0,2.7]),('shoulder_in',[.045,.11]),('belly',[False])]
 # ── 배우기 ── 병사마다 무엇이 얼마나 올랐는지 learned.json 에 쌓고, 차림이 비슷한 병사에서 통한 것부터 시험한다. 여러 번 해로웠던 것은 건너뛴다
 MEM=H+'/learned.json'
 def memory():
@@ -59,19 +59,23 @@ def better(body,cast,best):   # 값을 하나씩 바꿔 오르는 것만
     return cast,best
 subprocess.run(['python3',H+'/make.py',REC],check=True,capture_output=True);say(ID,'몸 만듦');res=[]
 order=(True,False) if C0.get('chest_loft') else (False,True)
+if FAST: order=(bool(C0.get('chest_loft')),)
 for chest in order:   # 큰 갈래: 가슴을 새로 세울지. 기억공간을 아끼려고 한 번에 하나만 띄운다
     b=Body({'chest_loft':chest});s_,d=b.run({'chest_loft':chest},[]);say('가슴 새로 세우기' if chest else '원래 방식',s_);res.append((s_,d,chest,b))
-    if chest==order[0]: b.end()
+    if chest==order[0] and len(order)>1: b.end()
 res.sort(key=lambda r:-r[0]);s_,d,chest,body=res[0]
-if chest==order[0]: res[1][3].end();body=Body({'chest_loft':chest})
+if chest==order[0] and len(order)>1: res[1][3].end();body=Body({'chest_loft':chest})
 cast={'chest_loft':chest};first=res[0][0]
 LC={k:v for k,v in learned_cast().items() if {**C0,**cast}.get(k)!=v and k!='chest_loft'}
-if LC: # 비슷한 병사에서 배운 방식을 통째로 먼저 입혀 본다
+if LC and not FAST: # 비슷한 병사에서 배운 방식을 통째로 먼저 입혀 본다
     x,y=body.run({**cast,**LC},[]);say('배운 방식',LC,x,'← 남김' if x>s_+.4 else '')
     if x>s_+.4: cast.update(LC);s_,d=x,y
-cast,(s_,d)=better(body,cast,(s_,d))
+if not FAST: cast,(s_,d)=better(body,cast,(s_,d))
 kind=lambda q:q['문제'].startswith('튀는');touch=[]
-for n in range(5):   # 남은 흠집은 그 자리만
+if FAST and OLDT:
+    x,y=body.run(cast,OLDT);say('지난 흠집 고침 이어받기',x)
+    if x>s_: touch,s_,d=OLDT,x,y
+for n in range(12 if FAST else 5):   # 남은 흠집은 그 자리만
     if left()<60 or not d: break
     b0=s_;L=[q for q in d if q['부위']!='머리·깃' or kind(q)]
     for nm,S in(('모두',L),('색',[q for q in L if kind(q)]),('가장자리',[q for q in L if not kind(q)])):
@@ -80,6 +84,12 @@ for n in range(5):   # 남은 흠집은 그 자리만
         if ok:
             touch=touch+[S];s_,d=x,y
             if nm=='모두': break
+    if s_-b0<.5 and FAST:   # 한꺼번에 고쳐서 안 오르면 큰 것부터 네 묶음으로 나눠 통하는 묶음만 남긴다
+        Q=sorted(L,key=lambda q:-q['크기']);k4=max(4,len(Q)//5)
+        for g in range(0,len(Q),k4):
+            if left()<40: break
+            S=Q[g:g+k4];x,y=body.run(cast,touch+[S]);ok=x>s_+.2;say('   묶음',g//k4+1,len(S),'곳',x,'← 남김' if ok else '')
+            if ok: touch=touch+[S];s_,d=x,y
     if s_-b0<.5: break
 body.run(cast,touch);body.end();R=json.load(open(REC));R['cast']={**C0,**cast};R['touch']=touch
 if not touch: R.pop('touch')

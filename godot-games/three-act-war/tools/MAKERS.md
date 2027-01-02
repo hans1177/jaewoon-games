@@ -16,3 +16,12 @@
 | 모션 | `character_maker/motion_maker.py` | 관절 빠르기, 바닥 잠김, 디딘 발 고르기 | `character_maker/learned_motion.json` |
 | 스킬 | `skill_maker/skill_maker.py` | 눈부심, 가림, 길이, 개수 | `skill_maker/learned_skill.json` |
 | 언데드 | `undead_maker/` (GPT 담당) | 구조, 접지, 빠르기 | `learned_undead.json` 을 두기로 요청함 |
+
+## 나눠 만들고 합치기 (2027-01-03)
+- **몸은 몸을 잘 만드는 쪽, 머리는 머리를 잘 만드는 쪽**이 만들고 `character_maker/head_swap.py` 로 합친다. 뼈 이름이 같으면 된다
+- 전투기수에서 배운 것: 몸 만드는 쪽의 얼굴은 이마에 이음 선이 생겼지만, 제작기 머리로 바꾸니 사라짐
+- 밝은 눈동자(연두·하늘·회색)는 어두운 정도로 찾으면 위를 보는 눈이 된다 → 안쪽이 바깥보다 진한 동그라미로 찾는다(`head.py`)
+- 흰 천을 살이나 쇠로 잘못 보지 않게 따로 가른다(`inspector.py`, `auto.py`)
+- `FAST=1 python3 evolve.py <이름>`: 이미 찾은 방식은 두고 남은 흠집만 묶음으로 나눠 다듬는다
+- 전투사제 64점, 방패병 42~62점에서 멈춤 → 억지로 넣지 않고 몸을 새로 만드는 쪽으로 바꿈. 앞트임 치마와 겹친 옆면 갑옷이 아직 약점
+- `a_priest`·`a_shieldman` 설정이 쓰는 팔 없는 옆 그림은 #23722·#23727 에 있다

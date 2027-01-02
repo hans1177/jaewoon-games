@@ -22,7 +22,10 @@ def sidearm():   # 옆 그림의 팔이 정면 그림과 같은 벌린 자세인
     return R[1]-R[0]
 sa=sidearm();OPEN=sa is not None and sa<.018;print('옆 그림 팔: %s (손끝 차이 %s)'%('정면과 같은 벌린 자세' if OPEN else '내린 자세','없음' if sa is None else '%.3f'%sa))
 A=','.join('idle:0.2:art:%d:%d:%d'%(y,c,h) for _,c,h in PART for _,y,_,_ in VIEW);subprocess.run(['bash','go.sh',A,'zz_%s.jpg'%k,'3'],env={**os.environ,'CHAR':k,'KEY':'1',**({'SIDEARM':'open'} if OPEN else {})},capture_output=True)
-CL={'금':(205,150,62),'강철':(138,131,146),'천':PAL.get('under',(50,45,90)),'가죽':PAL['leather'],'살':PAL['skin'],'어둠':(38,26,24)};names=list(CL);C=cv2.cvtColor(np.uint8([list(CL.values())]),cv2.COLOR_RGB2LAB)[0].astype(float)
+CL={'금':(205,150,62),'강철':(138,131,146),'천':PAL.get('under',(50,45,90)),'가죽':PAL['leather'],'살':PAL['skin'],'어둠':(38,26,24)};
+hv_=cv2.cvtColor(im,cv2.COLOR_BGR2HSV).astype(float);ln_=AM[0]&(hv_[...,0]*2>14)&(hv_[...,0]*2<62)&(hv_[...,1]/255>.045)&(hv_[...,1]/255<.30)&(hv_[...,2]/255>.66)
+if ln_.sum()>.05*AM[0].sum(): CL['흰천']=tuple(float(x) for x in np.median(cv2.cvtColor(im,cv2.COLOR_BGR2RGB)[ln_],0));print('흰 천 차림')   # 흰·베이지 옷을 살로 잘못 보지 않게
+names=list(CL);C=cv2.cvtColor(np.uint8([list(CL.values())]),cv2.COLOR_RGB2LAB)[0].astype(float)
 def classes(b,m):
     l=cv2.cvtColor(cv2.bilateralFilter(b,7,30,5),cv2.COLOR_BGR2LAB).astype(float);d=np.stack([np.sqrt(((l[...,0]-c[0])*.28)**2+(l[...,1]-c[1])**2+(l[...,2]-c[2])**2) for c in C],-1);o=d.argmin(-1);o[~m]=-1;return o
 def rough(m):   # 윤곽이 얼마나 들쭉날쭉한지
