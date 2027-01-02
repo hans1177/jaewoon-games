@@ -29,9 +29,17 @@ def img(a,ab,i):
 checks={}
 for i,m in enumerate(h['meshes']):
  for l,x in enumerate(m['primitives']):
-  y=c['meshes'][i]['primitives'][l];assert x['material']==y['material'];assert eq(h,hb,x['indices'],c,cb,y['indices'])
-  for k,v in x['attributes'].items():assert eq(h,hb,v,c,cb,y['attributes'][k]),k
-checks['horse_active_mesh_attribute_index_bytes_exact']=True
+  y=c['meshes'][i]['primitives'][l];assert x['material']==y['material']
+  if i==4:
+   ov=access(h,hb,x['attributes']['POSITION']);of=access(h,hb,x['indices']).reshape(-1,3);nv=access(c,cb,y['attributes']['POSITION']);nf=access(c,cb,y['indices']).reshape(-1,3)
+   for k,v in x['attributes'].items():
+    arr=access(h,hb,v);cmp=access(c,cb,y['attributes'][k]);assert arr.tobytes()==cmp[:len(arr)].tobytes(),k
+   source_faces={tuple(t) for t in of};retained=[tuple(t) for t in nf if np.max(t)<len(ov)];assert len(retained)==len(of)-248 and set(retained)<=source_faces
+   checks['tack_original_vertex_attribute_prefix_exact']=True;checks['tack_only_248_source_faces_replaced']=True
+  else:
+   assert eq(h,hb,x['indices'],c,cb,y['indices'])
+   for k,v in x['attributes'].items():assert eq(h,hb,v,c,cb,y['attributes'][k]),k
+checks['horse_untouched_mesh_attribute_index_bytes_exact']=True
 assert eq(h,hb,h['skins'][0]['inverseBindMatrices'],c,cb,c['skins'][0]['inverseBindMatrices']);assert h['skins'][0]['joints']==c['skins'][0]['joints'];assert img(h,hb,0)==img(c,cb,0);assert h['materials'][0]==c['materials'][0]
 checks.update(horse_inverse_bind_bytes_exact=True,horse_joint_ids_exact=True,horse_texture_bytes_exact=True,horse_material_exact=True)
 for clip,orig in HORSE.items():
@@ -41,4 +49,4 @@ for clip,orig in HORSE.items():
   key=tuple(x['target'][k] for k in ['node','path']);s=a['samplers'][x['sampler']];t=u[key]
   for k in ['input','output']:assert eq(h,hb,s[k],c,cb,t[k]),(clip,key,k)
  checks[clip+'_exact_horse_full_source_channel_bytes']=True
-d=p.read_bytes();q=P/'knight_receipt.json';r=json.loads(q.read_text());r['sha256']=hashlib.sha256(d).hexdigest();r['git_blob']=sha_git(d);r['compaction']={'removed_unused_buffer_views':len(j['bufferViews'])-len(nv),'before_bin_bytes':len(b),'after_bin_bytes':len(cb),'note':'Original horse inactive data removed to fit transport; exact active source mesh, texture, material, rig and full animation channel bytes verified. Original approved horse file untouched.',**checks};q.write_text(json.dumps(r,indent=2));print('COMPACT',len(d),r['sha256'],checks)
+d=p.read_bytes();q=P/'knight_receipt.json';r=json.loads(q.read_text());r['sha256']=hashlib.sha256(d).hexdigest();r['git_blob']=sha_git(d);r['compaction']={'removed_unused_buffer_views':len(j['bufferViews'])-len(nv),'before_bin_bytes':len(b),'after_bin_bytes':len(cb),'note':'Original inactive data removed to fit transport. Five tack components repaired in composite only; all other source meshes, original tack vertex attributes and 5 full source animation channel arrays exact. Original horse file untouched.',**checks};q.write_text(json.dumps(r,indent=2));print('COMPACT',len(d),r['sha256'],checks)

@@ -89,6 +89,9 @@ def skeleton_model(m,j,b,atlas):
  for sg in (-1,1):
   z=sg*.135;m.sculpt_plate([(-.205,1.489,z*.7),(-.115,1.520,z),(0,1.470,z*1.1),(.115,1.520,z),(.205,1.489,z*.7),(.172,1.340,z*.85),(0,1.220,z*1.15),(-.172,1.340,z*.85)],B['spine_03'],'metal','trim',.020,(0,0,sg),.035,.08)
   m.panel([(-.128,1.285,z),(.128,1.285,z),(.081,1.170,z),(0,1.110,z*1.08),(-.081,1.17,z)],B['spine_03'],'metal2','trim',.015,(0,0,sg))
+ # Wrap exposed flank/rear chest with source-projected lamellar plate. Existing front,
+ # helmet, skull and shoulder vertices remain unchanged; shell is behind them.
+ m.loft([(1.115,0,0,.122,.125),(1.24,0,0,.174,.151),(1.36,0,0,.203,.157),(1.49,0,0,.194,.139)],B['spine_03'],'metal2',8,False)
  m.proj(k,'chest');k=len(m.f)
  m.weighted_collar([(1.48,0,.02,.124,.106,0.,.05),(1.548,0,.014,.091,.082,.60,.025),(1.618,0,.036,.058,.054,1.,.00)],B['spine_03'],B['neck_01'],'cloth',8,.010)
  m.panel([(-.161,1.527,.129),(0,1.467,.183),(.161,1.527,.129),(.058,1.420,.186),(0,1.392,.191),(-.058,1.420,.186)],B['spine_03'],'cloth','cloth',.007,(0,0,1));m.proj(k,'scarf')

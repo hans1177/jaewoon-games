@@ -133,7 +133,7 @@
   ],
   "failures": [],
   "material_count": 2,
-  "mesh_instances": 8,
+  "mesh_instances": 10,
   "motions": {
     "attack": {
       "anchor_saddle_distance_min_max_m": [
@@ -141,17 +141,17 @@
         1.16574740409851
       ],
       "duration": 1.31666672229767,
-      "max_joint_motion_m": 0.737816333770752,
-      "tracks": 59
+      "max_joint_motion_m": 0.737816154956818,
+      "tracks": 72
     },
     "death": {
       "anchor_saddle_distance_min_max_m": [
-        1.13250207901001,
-        1.19603502750397
+        0.991459906101227,
+        1.94080531597137
       ],
       "duration": 1.89999997615814,
-      "max_joint_motion_m": 2.42148685455322,
-      "tracks": 59
+      "max_joint_motion_m": 3.09001636505127,
+      "tracks": 72
     },
     "hit": {
       "anchor_saddle_distance_min_max_m": [
@@ -160,7 +160,7 @@
       ],
       "duration": 0.550000011920929,
       "max_joint_motion_m": 0.695287883281708,
-      "tracks": 59
+      "tracks": 72
     },
     "idle": {
       "anchor_saddle_distance_min_max_m": [
@@ -169,7 +169,7 @@
       ],
       "duration": 6,
       "max_joint_motion_m": 0.328348010778427,
-      "tracks": 59
+      "tracks": 72
     },
     "run": {
       "anchor_saddle_distance_min_max_m": [
@@ -178,7 +178,7 @@
       ],
       "duration": 0.439999997615814,
       "max_joint_motion_m": 2.25892925262451,
-      "tracks": 59
+      "tracks": 72
     },
     "walk": {
       "anchor_saddle_distance_min_max_m": [
@@ -187,7 +187,7 @@
       ],
       "duration": 1.03999996185303,
       "max_joint_motion_m": 1.62057137489319,
-      "tracks": 59
+      "tracks": 72
     }
   },
   "rider_anchor_exists": true,
@@ -202,5 +202,5 @@
       2048
     ]
   ],
-  "triangle_count": 15917
+  "triangle_count": 15925
 }

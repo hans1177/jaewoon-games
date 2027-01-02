@@ -34,6 +34,7 @@ def set_motion(name,frac):
 jobs={'idle':.12,'walk':.35,'run':.45,'attack':.45,'hit':.50,'death':.85}
 if '--test'in args:jobs={'idle':.12,'death':.85};viewdirs={'threequarter':(.707,-.707,0),'side':(1,0,0)}
 if '--clip'in args:k=args[args.index('--clip')+1];jobs={k:jobs[k]}
+if '--rear'in args:viewdirs={'rear':(0,1,0)}
 report={'actual_armature_counts':[len(o.data.bones) for o in rigs],'actual_mesh_triangle_counts':[(o.name,len(o.data.polygons)) for o in mesh],'frames':{}}
 for name,frac in jobs.items():
  f,acts=set_motion(name,frac);report['frames'][name]={'frame':f,'actions':acts,'views':list(viewdirs)}

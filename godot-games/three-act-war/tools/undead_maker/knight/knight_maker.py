@@ -95,7 +95,7 @@ class Rider:
   # right one holds the exact role lance. Only source-relative upper action layered.
   gl=self.pelvis+(np.array([.20,.44,.40])-HIP_OFFSET)/SCALE
   gr=self.pelvis+(np.array([-.44,.38,.14])-HIP_OFFSET)/SCALE
-  self.arm_ik(Q,'l',gl,[0,0,1]);self.arm_ik(Q,'r',gr,[.04,-.23,.97])
+  self.arm_ik(Q,'l',gl,[0,0,1]);self.arm_ik(Q,'r',gr,[-.05,.998,.025] if clip=='idle' else [.04,-.23,.97])
   actionamp={'idle':.08,'walk':.10,'run':.10,'attack':.50,'hit':.32,'death':.35}[clip]
   for k in ['upperarm_r','lowerarm_r','hand_r']:Q[k]=Q[k]@Rotation.from_rotvec(delta(k).as_rotvec()*actionamp).as_matrix()
   return Q
