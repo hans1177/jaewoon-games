@@ -94,6 +94,15 @@ for it in range(5 if not (LITE or RE) else 0):   # 팔·다리 각도, 머리 �
                 if c>best+1e-5: best,p=c,q
                 else: break
     st*=.5
+if not LITE and (M=='eye').any():   # 윤곽은 머리숱에 속는다: 눈 높이·눈 사이를 몸 원화에서 재서 크게 어긋난 머리만 바로잡는다(목·깃을 자르기 전에 해야 턱이 안 잘린다)
+    try:
+        HT=y1-y0;r9=slice(max(y0-4,0),y0+int(.20*HT));w9=int(.085*HT);S9=6;a9=cv2.resize(im[r9,int(cf)-w9:int(cf)+w9].astype(np.uint8),None,fx=S9,fy=S9,interpolation=cv2.INTER_CUBIC);f9=cv2.resize(FG[0][4][r9,int(cf)-w9:int(cf)+w9].astype(np.uint8),None,fx=S9,fy=S9)>0;e9,l9,g9,_=sheets.eyes(a9,f9);yt9=YB+(y1-(r9.start+e9/S9))/SC
+        for _ in range(2):
+            ey=headfit(V,p)[M=='eye'];ke=(g9-l9)/S9/((ey[ey[:,0]>0][:,0].mean()-ey[ey[:,0]<0][:,0].mean())*FR*SC);dy9=yt9-ey[:,1].mean()
+            if _==0: print('눈으로 확인: 눈 사이 %.2f배, 높이 %+.0fmm'%(ke,dy9*1000));far9=abs(dy9)>.012 or not .9<ke<1.12
+            if not far9 or not .75<ke<1.3: break
+            p=p.copy();p[4]=np.clip(p[4]*ke**(.6 if _==0 else 0),.8,1.15);p[6]+=float(np.clip(yt9-headfit(V,p)[M=='eye'][:,1].mean(),-.05,.05))
+    except Exception as x9: print('눈 확인 건너뜀',x9)
 if LITE: p=ph
 else: full(p)
 V=headfit(V,p);J['head']=J['head']+np.array([0,p[6],p[5]]);ph=p;p=p[:4];PQ=pose(V,p);best,s1=iou(sil(PQ,'f'),FG[0][4]),iou(sil(PQ,'r'),FG[1][4]);print('머리: 크기 %.2f 앞뒤 %+.0fmm 위아래 %+.0fmm'%(ph[4],ph[5]*1000,ph[6]*1000))
@@ -1343,12 +1352,17 @@ def headmatch():   # 머리 크기를 몸 원화에 맞추기: 앞모습 머리 
     for a in np.linspace(yc,tp,40)[:-1]:
         q=hv[(hv[:,1]>=a)&(hv[:,1]<a+(tp-yc)/39)]
         if len(q)>20: wm.append(np.ptp(q[:,0])*FR*SC)
-    k=float(np.percentile(wa9,90)/np.percentile(wm,90));k=float(np.clip(k*C_.get('head_bias',1.),.86,1.06));c=np.asarray(J['head'],float)
+    k=float(np.percentile(wa9,90)/np.percentile(wm,90));dy9=0.;c=np.asarray(J['head'],float)
+    try:   # 눈 높이와 눈 사이를 몸 원화에서 직접 잰다: 올림머리처럼 머리숱이 커도 얼굴 자리가 밀리지 않게
+        r9=slice(y0-4 if y0>4 else 0,y0+int(.20*HT));cx9=int(cf);w9=int(.085*HT);S9=6;a9=cv2.resize(im[r9,cx9-w9:cx9+w9].astype(np.uint8),None,fx=S9,fy=S9,interpolation=cv2.INTER_CUBIC);f9=cv2.resize(masks['f'][r9,cx9-w9:cx9+w9].astype(np.uint8),None,fx=S9,fy=S9)>0;e9,l9,r_9,_=sheets.eyes(a9,f9);ey=np.array(o['eye']['v'],float).reshape(-1,3);me=(ey[ey[:,0]>0][:,0].mean()-ey[ey[:,0]<0][:,0].mean())*FR*SC;ke=(r_9-l9)/S9/me
+        if .8<ke<1.25: k=k*.45+ke*.55;yt9=YB+(y1-(r9.start+e9/S9))/SC;dy9=float(np.clip(yt9-(c[1]+(ey[:,1].mean()-c[1])*float(np.clip(k,.86,1.06))),-.04,.045));print('눈 맞춤: 눈 사이 %.2f배, 높이 %+.0fmm'%(ke,dy9*1000))
+    except Exception as x9: print('눈 맞춤 건너뜀',x9)
+    k=float(np.clip(k*C_.get('head_bias',1.),.86,1.06))
     for m_ in('face','hair','eye','brow','lock','braid'):
         if m_ not in o: continue
         q=o[m_];v=np.array(q['v'],float).reshape(-1,3);t=np.clip((v[:,1]-(c[1]-.05))/.07,0,1);t=t*t*(3-2*t)
         if m_ in('hair','eye','brow'): t=np.maximum(t,.0)
-        q['v']=(c+(v-c)*(1-(1-k)*t)[:,None]).round(5).ravel().tolist()
+        q['v']=(c+(v-c)*(1-(1-k)*t)[:,None]+np.stack([0*t,dy9*t,0*t],1)).round(5).ravel().tolist()
     print('머리 크기 맞춤: %.2f배'%k)
 def chestloft():   # 가슴·등 새로 세우기: 깃 밑부터 허리 통까지 원화 앞·뒤 윤곽과 몸통 깊이로 한 통을 만들고 원화를 입힌다(끈·깃 둘레에서 천이 찢기거나 구멍이 나지 않게). 팔 쪽은 어깨 관절에서 끊고 팔 통이 덮는다
     HT=y1-y0;rowY=lambda r:YB+(y1-r)/SC;h_=cv2.cvtColor(art,cv2.COLOR_RGB2HSV).astype(float);au=(h_[...,0]*2>28)&(h_[...,0]*2<54)&(h_[...,1]/255>.50)&(h_[...,2]/255>.35);GL=cv2.GaussianBlur(cv2.morphologyEx(au.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3))).astype(np.float32),(0,0),1.2)
