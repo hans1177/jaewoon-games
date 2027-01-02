@@ -1,0 +1,73 @@
+{
+  "schema": "triwar.royal-closed-helmet-source.v1",
+  "role": "royal",
+  "official_name": "왕실근위대",
+  "scope": "Source-only separate head/helmet illustration. No skin face or hidden anatomy reconstruction. No existing source/gear or maker/game runtime changed.",
+  "source_body": {
+    "path": "godot-games/three-act-war/art/characters/royal.png",
+    "git_blob": "fa7867181b2293962de682b5245163aefefc359d"
+  },
+  "source_card": {
+    "path": "godot-games/three-act-war/assets/card_art/royal.webp",
+    "git_blob": "0755f995eab01c30a08bcc476eb97d1a4129455b"
+  },
+  "existing_gear": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/royal-v1/royal_prop.png",
+    "git_blob": "513fafdc3126839afa470b9253473648d028033f",
+    "visual": "Two-view gold-trim sword with navy grip, not spear; original exact retained."
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/characters/royal_face.png",
+    "id": "royal_face",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "f6793c9ccdf280f60265ad9399532c7a6406dcc6be27abfcba2a3de89df29293",
+    "git_blob": "af81e68677e61f926fc74303af5a74ebfbae9816",
+    "bytes": 1642981,
+    "bg": [
+      143,
+      141,
+      143
+    ],
+    "boxes": [
+      [
+        113,
+        160,
+        414,
+        806
+      ],
+      [
+        549,
+        189,
+        967,
+        800
+      ],
+      [
+        1116,
+        160,
+        1425,
+        796
+      ]
+    ],
+    "min_margin": 111,
+    "gaps": [
+      135,
+      149
+    ],
+    "baseline_spread": 10,
+    "top_spread": 29,
+    "status": "SOURCE_REVIEW_ONLY",
+    "expected_views": [
+      "front",
+      "right_profile",
+      "rear"
+    ]
+  },
+  "closed_helmet_exception": "Both official full-body source and existing card depict completely closed visor; no hidden face invented or exposed. The _face filename is maker head-source convention, not human skin face. Use closed helmet geometry; if a human base under armor is required, director/maker should use existing compatible base independently, not infer a visible face from this sheet.",
+  "visual_check": "Matching source body and card colors: navy feather plume sweeps backward in right profile, gold mount and central spine, silver rounded shell, black horizontal narrow visor, gold rim/floral dark faceplate, side round hinge, short navy padded neck and gold collar rim, no torso, no weapon. Source full-body frame has head shell width approx 97px and height approx120px; reference helmet width approximately301px and shell height≈380px, analogous proportions after enlargement. Model human scale, neck anchor and native segmentation remain maker review; plume top differences follow visible curvature, not exact equal-height guarantee.",
+  "prompt": "Create precise 3-view head-only orthographic maker reference from this EXACT royal guard body sheet. It is a CLOSED FACE HELMET, no face visible in any view, do not add face or eye skin. Preserve same dark blue plume tall at front/back (side sweeps rearward left), gold cylindrical plume base, silver domed skull shell, complete black narrow horizontal visor slit and center gold vertical spine from crown to pointed chin, dark gray faceplate with EXACT matching gold floral filigree, gold trim, round gold hinge at sides, rear gold vertical spine and matching gold floral dark side plates. Same metallic finish/thickness shape, no new marks or crest. Include only helmet and short actual black/dark navy close neck covering with thin gold-ringed collar visible, NO shoulder plates or chest. THREE separate head assemblies exactly equal scale aligned, straight front, true right profile facing RIGHT, straight back. Keep natural human helmet proportions, not larger rounded heads. Neutral flat uniform medium gray (RGB approx 150), no ground, no shadows, no text, no labels. Generous 75px border around entire image, clear >=70px gap between helmets, full plume visible. Three views 1536×1024 landscape. Same stylized realistic fantasy game 3D aesthetic. Preserve source shape and colors as close as possible; do not reinvent any detail.",
+  "provenance": "Original image generation from exact existing repository body image as sole directly supplied visual reference. Existing card inspected for compatibility. Authenticated generator model/version unavailable. Calculated actual PNG hash verified against GitHub blob."
+}
