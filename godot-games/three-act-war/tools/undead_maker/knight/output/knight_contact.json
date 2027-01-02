@@ -1,0 +1,3921 @@
+{
+  "source_horse_binary_prefix_exact": false,
+  "source_horse_meshes_exact": false,
+  "source_horse_skin_exact": false,
+  "source_horse_materials_exact": true,
+  "duplicate_parents": {},
+  "samples": {
+    "idle": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.14289242030468e-06,
+        "horse_min_y_mm": -0.3885581373298995,
+        "rider_min_y_mm": 1041.3598029615225,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19999476540657,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999912428511035,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.3999851721455
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.400011956529376
+          }
+        }
+      },
+      {
+        "t": 0.25,
+        "hip_to_saddle_expected_error_mm": 7.142892442375586e-06,
+        "horse_min_y_mm": -0.3887578036098165,
+        "rider_min_y_mm": 1044.9345747107466,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000017018926235,
+            "sole_min_relative_support_mm": 1.3034866519490151e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199998179342174,
+            "sole_min_relative_support_mm": -4.716029566864677e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0003097204747813987,
+            "end_to_grip_center_mm": 26.400000527145778
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0003097204747813987,
+            "end_to_grip_center_mm": 26.399997462510353
+          }
+        }
+      },
+      {
+        "t": 0.5,
+        "hip_to_saddle_expected_error_mm": 7.14289288680475e-06,
+        "horse_min_y_mm": -0.38811374233644935,
+        "rider_min_y_mm": 1047.5273280535578,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994184648493,
+            "sole_min_relative_support_mm": 1.1856397419407472e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199990662096606,
+            "sole_min_relative_support_mm": 5.83688120059378e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0025582258904062985,
+            "end_to_grip_center_mm": 26.399944349247004
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0025582258904062985,
+            "end_to_grip_center_mm": 26.400038696289176
+          }
+        }
+      },
+      {
+        "t": 0.75,
+        "hip_to_saddle_expected_error_mm": 7.142892911466952e-06,
+        "horse_min_y_mm": -0.388069885804952,
+        "rider_min_y_mm": 1048.4646268977795,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994748663551,
+            "sole_min_relative_support_mm": -0.00010733164357290548
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991226128225,
+            "sole_min_relative_support_mm": -0.00011335115956967456
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.001707571172089292,
+            "end_to_grip_center_mm": 26.399987260659593
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.001707571172089292,
+            "end_to_grip_center_mm": 26.399993315325037
+          }
+        }
+      },
+      {
+        "t": 1.0,
+        "hip_to_saddle_expected_error_mm": 7.14289288680475e-06,
+        "horse_min_y_mm": -0.38811374233733903,
+        "rider_min_y_mm": 1047.5273280535578,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994184648382,
+            "sole_min_relative_support_mm": 1.1856397419407472e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199990662096495,
+            "sole_min_relative_support_mm": 5.83688120059378e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.004621534565759613,
+            "end_to_grip_center_mm": 26.399924000581663
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.004621534565759613,
+            "end_to_grip_center_mm": 26.400060613412705
+          }
+        }
+      },
+      {
+        "t": 1.25,
+        "hip_to_saddle_expected_error_mm": 7.142892886471051e-06,
+        "horse_min_y_mm": -0.38875780359055373,
+        "rider_min_y_mm": 1044.9345748068033,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200001701893285,
+            "sole_min_relative_support_mm": 1.3034502366338074e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999981793427805,
+            "sole_min_relative_support_mm": -4.7160659821798845e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.001241263379769063,
+            "end_to_grip_center_mm": 26.399968670117243
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.001241263379769063,
+            "end_to_grip_center_mm": 26.400021198527853
+          }
+        }
+      },
+      {
+        "t": 1.5,
+        "hip_to_saddle_expected_error_mm": 7.142892420508786e-06,
+        "horse_min_y_mm": -0.3885581373298788,
+        "rider_min_y_mm": 1041.3598029615225,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994765406598,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991242851131,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0001338883376181022,
+            "end_to_grip_center_mm": 26.399996086548203
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0001338883376181022,
+            "end_to_grip_center_mm": 26.39997660076383
+          }
+        }
+      },
+      {
+        "t": 1.75,
+        "hip_to_saddle_expected_error_mm": 7.142892401365396e-06,
+        "horse_min_y_mm": -0.3892253693070636,
+        "rider_min_y_mm": 1037.4723931846677,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000035851437865,
+            "sole_min_relative_support_mm": 1.2996445697410763e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000006259168,
+            "sole_min_relative_support_mm": 6.976929034507862e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0010961206389701764,
+            "end_to_grip_center_mm": 26.40000598662602
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0010961206389701764,
+            "end_to_grip_center_mm": 26.399989399470865
+          }
+        }
+      },
+      {
+        "t": 2.0,
+        "hip_to_saddle_expected_error_mm": 7.142892428016739e-06,
+        "horse_min_y_mm": -0.3889814746355741,
+        "rider_min_y_mm": 1034.6001603103437,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995115524746,
+            "sole_min_relative_support_mm": 1.5238568185083068e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915929743254,
+            "sole_min_relative_support_mm": -4.49565917826078e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.007467856060843124,
+            "end_to_grip_center_mm": 26.40007392993134
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.007467856060843124,
+            "end_to_grip_center_mm": 26.399914892818014
+          }
+        }
+      },
+      {
+        "t": 2.25,
+        "hip_to_saddle_expected_error_mm": 7.142892829283935e-06,
+        "horse_min_y_mm": -0.38904534581407946,
+        "rider_min_y_mm": 1033.5500313931445,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994553112217,
+            "sole_min_relative_support_mm": -6.149536169175462e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991030570487,
+            "sole_min_relative_support_mm": -6.751487768852371e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.001794592233606754,
+            "end_to_grip_center_mm": 26.400006663063653
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.001794592233606754,
+            "end_to_grip_center_mm": 26.39997603093721
+          }
+        }
+      },
+      {
+        "t": 2.5,
+        "hip_to_saddle_expected_error_mm": 7.142892428016739e-06,
+        "horse_min_y_mm": -0.3889814746355808,
+        "rider_min_y_mm": 1034.6001603103437,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995115524636,
+            "sole_min_relative_support_mm": 1.5238568185083068e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991592974214,
+            "sole_min_relative_support_mm": -4.49565917826078e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.008175301625567354,
+            "end_to_grip_center_mm": 26.400090086853453
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.008175301625567354,
+            "end_to_grip_center_mm": 26.399899589491486
+          }
+        }
+      },
+      {
+        "t": 2.75,
+        "hip_to_saddle_expected_error_mm": 7.142892401365396e-06,
+        "horse_min_y_mm": -0.38922536930670576,
+        "rider_min_y_mm": 1037.4723931846677,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000035851437865,
+            "sole_min_relative_support_mm": 1.2996445697410763e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000006259168,
+            "sole_min_relative_support_mm": 6.976929034507862e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00043478108473705165,
+            "end_to_grip_center_mm": 26.400012624501503
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00043478108473705165,
+            "end_to_grip_center_mm": 26.39997793691088
+          }
+        }
+      },
+      {
+        "t": 3.0,
+        "hip_to_saddle_expected_error_mm": 7.14289242030468e-06,
+        "horse_min_y_mm": -0.38855813732979444,
+        "rider_min_y_mm": 1041.3598029615225,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19999476540657,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999912428511035,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00016341572858941022,
+            "end_to_grip_center_mm": 26.399999580736946
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00016341572858941022,
+            "end_to_grip_center_mm": 26.39999467809094
+          }
+        }
+      },
+      {
+        "t": 3.25,
+        "hip_to_saddle_expected_error_mm": 7.142892886260707e-06,
+        "horse_min_y_mm": -0.38875780359036555,
+        "rider_min_y_mm": 1044.9345748068033,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200001701893258,
+            "sole_min_relative_support_mm": 1.3034502366338074e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199998179342752,
+            "sole_min_relative_support_mm": -4.7160659821798845e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0004393220484438494,
+            "end_to_grip_center_mm": 26.399978326380612
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0004393220484438494,
+            "end_to_grip_center_mm": 26.400004298497315
+          }
+        }
+      },
+      {
+        "t": 3.5,
+        "hip_to_saddle_expected_error_mm": 7.14289288680475e-06,
+        "horse_min_y_mm": -0.38811374233644935,
+        "rider_min_y_mm": 1047.5273280535578,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994184648493,
+            "sole_min_relative_support_mm": 1.1856397419407472e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199990662096606,
+            "sole_min_relative_support_mm": 5.83688120059378e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00805738500759135,
+            "end_to_grip_center_mm": 26.39989621676909
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00805738500759135,
+            "end_to_grip_center_mm": 26.400113867684986
+          }
+        }
+      },
+      {
+        "t": 3.75,
+        "hip_to_saddle_expected_error_mm": 7.142892911466952e-06,
+        "horse_min_y_mm": -0.388069885804952,
+        "rider_min_y_mm": 1048.4646268977795,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994748663551,
+            "sole_min_relative_support_mm": -0.00010733164357290548
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991226128225,
+            "sole_min_relative_support_mm": -0.00011335115956967456
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.001722751915224083,
+            "end_to_grip_center_mm": 26.399971835417105
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.001722751915224083,
+            "end_to_grip_center_mm": 26.400008579090184
+          }
+        }
+      },
+      {
+        "t": 4.0,
+        "hip_to_saddle_expected_error_mm": 7.14289288680475e-06,
+        "horse_min_y_mm": -0.38811374233733903,
+        "rider_min_y_mm": 1047.5273280535578,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994184648382,
+            "sole_min_relative_support_mm": 1.1856397419407472e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199990662096495,
+            "sole_min_relative_support_mm": 5.83688120059378e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0073712624569361885,
+            "end_to_grip_center_mm": 26.399916892646317
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0073712624569361885,
+            "end_to_grip_center_mm": 26.400076111752433
+          }
+        }
+      },
+      {
+        "t": 4.25,
+        "hip_to_saddle_expected_error_mm": 7.142892886471051e-06,
+        "horse_min_y_mm": -0.38875780359055373,
+        "rider_min_y_mm": 1044.9345748068033,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200001701893285,
+            "sole_min_relative_support_mm": 1.3034502366338074e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999981793427805,
+            "sole_min_relative_support_mm": -4.7160659821798845e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00112960682669993,
+            "end_to_grip_center_mm": 26.39999556338203
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00112960682669993,
+            "end_to_grip_center_mm": 26.39999647449478
+          }
+        }
+      },
+      {
+        "t": 4.5,
+        "hip_to_saddle_expected_error_mm": 7.142892420508786e-06,
+        "horse_min_y_mm": -0.3885581373298781,
+        "rider_min_y_mm": 1041.3598029615225,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994765406598,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991242851131,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0001603139502523538,
+            "end_to_grip_center_mm": 26.399973956022542
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0001603139502523538,
+            "end_to_grip_center_mm": 26.400016381804612
+          }
+        }
+      },
+      {
+        "t": 4.75,
+        "hip_to_saddle_expected_error_mm": 7.142892401365396e-06,
+        "horse_min_y_mm": -0.3892253693070636,
+        "rider_min_y_mm": 1037.4723931846677,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000035851437865,
+            "sole_min_relative_support_mm": 1.2996445697410763e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000006259168,
+            "sole_min_relative_support_mm": 6.976929034507862e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0011895221676514948,
+            "end_to_grip_center_mm": 26.400008909267417
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0011895221676514948,
+            "end_to_grip_center_mm": 26.399990484332395
+          }
+        }
+      },
+      {
+        "t": 5.0,
+        "hip_to_saddle_expected_error_mm": 7.142892428016739e-06,
+        "horse_min_y_mm": -0.3889814746355741,
+        "rider_min_y_mm": 1034.6001603103437,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995115524746,
+            "sole_min_relative_support_mm": 1.5238568185083068e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915929743254,
+            "sole_min_relative_support_mm": -4.49565917826078e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.004698403423764938,
+            "end_to_grip_center_mm": 26.400057221330638
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.004698403423764938,
+            "end_to_grip_center_mm": 26.399957818331785
+          }
+        }
+      },
+      {
+        "t": 5.25,
+        "hip_to_saddle_expected_error_mm": 7.142892829283935e-06,
+        "horse_min_y_mm": -0.38904534581407946,
+        "rider_min_y_mm": 1033.5500313931445,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994553112217,
+            "sole_min_relative_support_mm": -6.149536169175462e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991030570487,
+            "sole_min_relative_support_mm": -6.751487768852371e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.001794592233606754,
+            "end_to_grip_center_mm": 26.400004183789882
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.001794592233606754,
+            "end_to_grip_center_mm": 26.39997507719915
+          }
+        }
+      },
+      {
+        "t": 5.5,
+        "hip_to_saddle_expected_error_mm": 7.142892428016739e-06,
+        "horse_min_y_mm": -0.3889814746355808,
+        "rider_min_y_mm": 1034.6001603103437,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995115524636,
+            "sole_min_relative_support_mm": 1.5238568185083068e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991592974214,
+            "sole_min_relative_support_mm": -4.49565917826078e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.002577896892758344,
+            "end_to_grip_center_mm": 26.40002695352908
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.002577896892758344,
+            "end_to_grip_center_mm": 26.399980443048253
+          }
+        }
+      },
+      {
+        "t": 5.75,
+        "hip_to_saddle_expected_error_mm": 7.142892401365396e-06,
+        "horse_min_y_mm": -0.38922536930670576,
+        "rider_min_y_mm": 1037.4723931846677,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000035851437865,
+            "sole_min_relative_support_mm": 1.2996445697410763e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000006259168,
+            "sole_min_relative_support_mm": 6.976929034507862e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0003258183370739864,
+            "end_to_grip_center_mm": 26.399990373537936
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0003258183370739864,
+            "end_to_grip_center_mm": 26.40000047353651
+          }
+        }
+      },
+      {
+        "t": 6.0,
+        "hip_to_saddle_expected_error_mm": 7.14289242030468e-06,
+        "horse_min_y_mm": -0.3885581373297951,
+        "rider_min_y_mm": 1041.3598029615225,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19999476540657,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999912428511035,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.400004865471775
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.39999226320739
+          }
+        }
+      }
+    ],
+    "walk": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.142892420421967e-06,
+        "horse_min_y_mm": -0.34236057877545584,
+        "rider_min_y_mm": 1027.4108855726065,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199993484519266,
+            "sole_min_relative_support_mm": -8.153714992076289e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199989928036376,
+            "sole_min_relative_support_mm": -8.755666591753197e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.8827127955640117e-05,
+            "end_to_grip_center_mm": 26.399979721842847
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.0331612544584844e-05,
+            "end_to_grip_center_mm": 26.40001939257197
+          }
+        }
+      },
+      {
+        "t": 0.04333333298563957,
+        "hip_to_saddle_expected_error_mm": 7.142892359131822e-06,
+        "horse_min_y_mm": -0.6138410262794728,
+        "rider_min_y_mm": 1017.151106701186,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199816330430186,
+            "sole_min_relative_support_mm": -0.0010774095764443103
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199812953347338,
+            "sole_min_relative_support_mm": -0.0010955705613824307
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.1898086049206806,
+            "end_to_grip_center_mm": 26.347159921195463
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.19818156919030508,
+            "end_to_grip_center_mm": 26.453281209542954
+          }
+        }
+      },
+      {
+        "t": 0.08666666597127914,
+        "hip_to_saddle_expected_error_mm": 7.142892836877451e-06,
+        "horse_min_y_mm": -0.570821797122342,
+        "rider_min_y_mm": 1003.2402431025793,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199877420672001,
+            "sole_min_relative_support_mm": -0.0003752385020483473
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199873654894721,
+            "sole_min_relative_support_mm": -0.00038646979216849786
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.11413889521438064,
+            "end_to_grip_center_mm": 26.303051522665534
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.12947090145863982,
+            "end_to_grip_center_mm": 26.496592701096215
+          }
+        }
+      },
+      {
+        "t": 0.12999999523162842,
+        "hip_to_saddle_expected_error_mm": 7.142892688977748e-06,
+        "horse_min_y_mm": -0.6827823236649662,
+        "rider_min_y_mm": 988.3741445911099,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.1998636314669175,
+            "sole_min_relative_support_mm": -0.0003569806725778335
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199860139599289,
+            "sole_min_relative_support_mm": -0.00036876276976460787
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.1391137959962854e-05,
+            "end_to_grip_center_mm": 26.40000625829321
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.2593619399532334e-05,
+            "end_to_grip_center_mm": 26.39999106112566
+          }
+        }
+      },
+      {
+        "t": 0.1733333319425583,
+        "hip_to_saddle_expected_error_mm": 7.142892664753784e-06,
+        "horse_min_y_mm": -0.8959459840364965,
+        "rider_min_y_mm": 975.0252634913771,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199946202907075,
+            "sole_min_relative_support_mm": -0.00016124695711994264
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999426921782055,
+            "sole_min_relative_support_mm": -0.00016811376857273075
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.2902889092290824,
+            "end_to_grip_center_mm": 26.238085958350204
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.2592784319959783,
+            "end_to_grip_center_mm": 26.563775630685523
+          }
+        }
+      },
+      {
+        "t": 0.21666666865348816,
+        "hip_to_saddle_expected_error_mm": 7.1428927139932655e-06,
+        "horse_min_y_mm": -0.8893142991063021,
+        "rider_min_y_mm": 968.6654776770364,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200011618118834,
+            "sole_min_relative_support_mm": 4.3962192775026665e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200008092718407,
+            "sole_min_relative_support_mm": 3.913862400839463e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.8132751523840206,
+            "end_to_grip_center_mm": 26.18961784608809
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.7699638965128457,
+            "end_to_grip_center_mm": 26.631725338919082
+          }
+        }
+      },
+      {
+        "t": 0.25999999046325684,
+        "hip_to_saddle_expected_error_mm": 7.1428925489319034e-06,
+        "horse_min_y_mm": 4.087538583801657,
+        "rider_min_y_mm": 978.8601090837142,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200201777554954,
+            "sole_min_relative_support_mm": 2.0490320995492084e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200198304469922,
+            "sole_min_relative_support_mm": 1.4422961269744405e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.552153759802617e-05,
+            "end_to_grip_center_mm": 26.400013939366893
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.2867658310813602e-05,
+            "end_to_grip_center_mm": 26.400002722208068
+          }
+        }
+      },
+      {
+        "t": 0.3033333420753479,
+        "hip_to_saddle_expected_error_mm": 7.142892432323922e-06,
+        "horse_min_y_mm": 4.020964644957359,
+        "rider_min_y_mm": 988.2154262874702,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200087358484847,
+            "sole_min_relative_support_mm": 1.2405069860221829e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20008373262714,
+            "sole_min_relative_support_mm": 4.710888124037638e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.1853647169760992,
+            "end_to_grip_center_mm": 26.21023488762253
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.15105244954459998,
+            "end_to_grip_center_mm": 26.590040388236048
+          }
+        }
+      },
+      {
+        "t": 0.3466666638851166,
+        "hip_to_saddle_expected_error_mm": 7.142892763951268e-06,
+        "horse_min_y_mm": 3.624889324514677,
+        "rider_min_y_mm": 1000.3653131292202,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200282917040799,
+            "sole_min_relative_support_mm": -0.0003059869324584241
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200279230838921,
+            "sole_min_relative_support_mm": -0.0003175939964350505
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.7756242720759252,
+            "end_to_grip_center_mm": 26.295242290351172
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8090697992723821,
+            "end_to_grip_center_mm": 26.5294166408656
+          }
+        }
+      },
+      {
+        "t": 0.38999998569488525,
+        "hip_to_saddle_expected_error_mm": 7.142892401509857e-06,
+        "horse_min_y_mm": -0.5305277906821869,
+        "rider_min_y_mm": 1008.7760605121388,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200198875126481,
+            "sole_min_relative_support_mm": -0.0005312245972000085
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200195426442719,
+            "sole_min_relative_support_mm": -0.00054285823392064
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.117801868315852e-05,
+            "end_to_grip_center_mm": 26.399997585603383
+          },
+          "l": {
+            "cap_to_rein_start_mm": 5.941228993122955e-05,
+            "end_to_grip_center_mm": 26.399992724916295
+          }
+        }
+      },
+      {
+        "t": 0.4333333373069763,
+        "hip_to_saddle_expected_error_mm": 7.142892675384301e-06,
+        "horse_min_y_mm": -0.02576550774100787,
+        "rider_min_y_mm": 1015.070426090952,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200099742367859,
+            "sole_min_relative_support_mm": -0.0005929719886221818
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200096016625587,
+            "sole_min_relative_support_mm": -0.0006001223498142139
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.42191375721910557,
+            "end_to_grip_center_mm": 26.34803371134257
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.4401184881396943,
+            "end_to_grip_center_mm": 26.45846459942707
+          }
+        }
+      },
+      {
+        "t": 0.476666659116745,
+        "hip_to_saddle_expected_error_mm": 7.142892559856628e-06,
+        "horse_min_y_mm": -0.1525195717125209,
+        "rider_min_y_mm": 1024.5245244850519,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200026922652749,
+            "sole_min_relative_support_mm": -0.001176770195954191
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200023519641879,
+            "sole_min_relative_support_mm": -0.0011796580905443221
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.3510079104104107,
+            "end_to_grip_center_mm": 26.382022020265783
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.35987052515514817,
+            "end_to_grip_center_mm": 26.421835080724524
+          }
+        }
+      },
+      {
+        "t": 0.5199999809265137,
+        "hip_to_saddle_expected_error_mm": 7.142892420421967e-06,
+        "horse_min_y_mm": 0.05129336032988454,
+        "rider_min_y_mm": 1027.409455061132,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199993450238168,
+            "sole_min_relative_support_mm": 3.767213985206297e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.19998996162662,
+            "sole_min_relative_support_mm": 3.165262385529388e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.0331612629882986e-05,
+            "end_to_grip_center_mm": 26.399998926338203
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.8827128024556144e-05,
+            "end_to_grip_center_mm": 26.39999809859875
+          }
+        }
+      },
+      {
+        "t": 0.5633333325386047,
+        "hip_to_saddle_expected_error_mm": 7.142892802825288e-06,
+        "horse_min_y_mm": -0.21679669409078592,
+        "rider_min_y_mm": 1017.1495809959714,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.1998164712379245,
+            "sole_min_relative_support_mm": -0.0010696832994927519
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199812803551753,
+            "sole_min_relative_support_mm": -0.001063561346992259
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.19818116386951262,
+            "end_to_grip_center_mm": 26.45340104203327
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.18980807856094906,
+            "end_to_grip_center_mm": 26.346896511711027
+          }
+        }
+      },
+      {
+        "t": 0.6066666841506958,
+        "hip_to_saddle_expected_error_mm": 7.1428926150512055e-06,
+        "horse_min_y_mm": -0.17054704179376007,
+        "rider_min_y_mm": 1003.238577547285,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199877177201021,
+            "sole_min_relative_support_mm": -0.00038045058659008646
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199873897982738,
+            "sole_min_relative_support_mm": -0.0003812583246887158
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.12945006454359237,
+            "end_to_grip_center_mm": 26.496499642272934
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.11411613918057728,
+            "end_to_grip_center_mm": 26.30299692766382
+          }
+        }
+      },
+      {
+        "t": 0.6499999761581421,
+        "hip_to_saddle_expected_error_mm": 7.142892910951069e-06,
+        "horse_min_y_mm": -0.2782046618453057,
+        "rider_min_y_mm": 988.3722977201796,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19986368181826,
+            "sole_min_relative_support_mm": -0.0004223356405708145
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1998601286484725,
+            "sole_min_relative_support_mm": -0.0004225925830381172
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.497214257190542e-05,
+            "end_to_grip_center_mm": 26.400014623391737
+          },
+          "l": {
+            "cap_to_rein_start_mm": 9.637265602306476e-06,
+            "end_to_grip_center_mm": 26.399977636653702
+          }
+        }
+      },
+      {
+        "t": 0.6933333277702332,
+        "hip_to_saddle_expected_error_mm": 7.142892886805868e-06,
+        "horse_min_y_mm": -0.48636784643840536,
+        "rider_min_y_mm": 975.0231996369613,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199946214654465,
+            "sole_min_relative_support_mm": -0.00016209431163982657
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199942680327445,
+            "sole_min_relative_support_mm": -0.00016726653240262124
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.09662961766387378,
+            "end_to_grip_center_mm": 26.55724417768666
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.10901899673730853,
+            "end_to_grip_center_mm": 26.242653815272984
+          }
+        }
+      },
+      {
+        "t": 0.7366666793823242,
+        "hip_to_saddle_expected_error_mm": 7.142892492318993e-06,
+        "horse_min_y_mm": -0.4049745753634227,
+        "rider_min_y_mm": 967.5539143482574,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200011615259163,
+            "sole_min_relative_support_mm": 4.515812390692986e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000809554668,
+            "sole_min_relative_support_mm": 3.7942660791046023e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.8101107761277712,
+            "end_to_grip_center_mm": 26.63546856551115
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8535203103762311,
+            "end_to_grip_center_mm": 26.19170734461279
+          }
+        }
+      },
+      {
+        "t": 0.7799999713897705,
+        "hip_to_saddle_expected_error_mm": 7.142892548727817e-06,
+        "horse_min_y_mm": 4.803844482584876,
+        "rider_min_y_mm": 977.9923836676126,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200201804385797,
+            "sole_min_relative_support_mm": 8.002385543104396e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200198232353236,
+            "sole_min_relative_support_mm": 7.405218460654339e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.588982733637428e-05,
+            "end_to_grip_center_mm": 26.400007790773824
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.1525448584396968e-05,
+            "end_to_grip_center_mm": 26.400010019347263
+          }
+        }
+      },
+      {
+        "t": 0.8233333230018616,
+        "hip_to_saddle_expected_error_mm": 7.142892432323922e-06,
+        "horse_min_y_mm": 5.332610835623363,
+        "rider_min_y_mm": 987.9553352015383,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200087255126795,
+            "sole_min_relative_support_mm": 1.0730404120806725e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200083835880726,
+            "sole_min_relative_support_mm": 6.385554307541952e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.15103344114996656,
+            "end_to_grip_center_mm": 26.59028789301594
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.1852429652431387,
+            "end_to_grip_center_mm": 26.21054039045923
+          }
+        }
+      },
+      {
+        "t": 0.8666666746139526,
+        "hip_to_saddle_expected_error_mm": 7.142892763951268e-06,
+        "horse_min_y_mm": 4.159226625927115,
+        "rider_min_y_mm": 999.3396402291748,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200282753183455,
+            "sole_min_relative_support_mm": -0.0003115744804382814
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200279394370623,
+            "sole_min_relative_support_mm": -0.0003120064484551932
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.9201755582438005,
+            "end_to_grip_center_mm": 26.52921057275592
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8868202345845322,
+            "end_to_grip_center_mm": 26.299908894235855
+          }
+        }
+      },
+      {
+        "t": 0.9099999666213989,
+        "hip_to_saddle_expected_error_mm": 7.142892845114506e-06,
+        "horse_min_y_mm": -0.9191573880350549,
+        "rider_min_y_mm": 1006.8352759098714,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200198948560609,
+            "sole_min_relative_support_mm": -0.0005368379671910617
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200195352292232,
+            "sole_min_relative_support_mm": -0.0005372433680150834
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 9.17247831688396e-06,
+            "end_to_grip_center_mm": 26.4000118646481
+          },
+          "l": {
+            "cap_to_rein_start_mm": 8.504161733830701e-06,
+            "end_to_grip_center_mm": 26.39999087911666
+          }
+        }
+      },
+      {
+        "t": 0.95333331823349,
+        "hip_to_saddle_expected_error_mm": 7.142892675506057e-06,
+        "horse_min_y_mm": -0.41572001600576186,
+        "rider_min_y_mm": 1015.0725745293938,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200099539201804,
+            "sole_min_relative_support_mm": -0.0005941036096412944
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200096220008507,
+            "sole_min_relative_support_mm": -0.0005989922780003099
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.4401999711141705,
+            "end_to_grip_center_mm": 26.459187016115013
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.4219958987777628,
+            "end_to_grip_center_mm": 26.346505306146437
+          }
+        }
+      },
+      {
+        "t": 0.996666669845581,
+        "hip_to_saddle_expected_error_mm": 7.142893003829672e-06,
+        "horse_min_y_mm": -0.5445522987963716,
+        "rider_min_y_mm": 1024.5263386867355,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200027042116327,
+            "sole_min_relative_support_mm": -0.0011736392344641189
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200023400354362,
+            "sole_min_relative_support_mm": -0.0011827903765304626
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.35992753042014847,
+            "end_to_grip_center_mm": 26.42221363884658
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.3510630087615182,
+            "end_to_grip_center_mm": 26.38131828618961
+          }
+        }
+      },
+      {
+        "t": 1.0399999618530273,
+        "hip_to_saddle_expected_error_mm": 7.142892420421967e-06,
+        "horse_min_y_mm": -0.3423605787760158,
+        "rider_min_y_mm": 1027.4108855726065,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199993484519377,
+            "sole_min_relative_support_mm": -8.153714969871828e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199989928036487,
+            "sole_min_relative_support_mm": -8.755666569548737e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.8827128024556144e-05,
+            "end_to_grip_center_mm": 26.399992802755353
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.0331612629882986e-05,
+            "end_to_grip_center_mm": 26.400006311666083
+          }
+        }
+      }
+    ],
+    "run": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.142892339436793e-06,
+        "horse_min_y_mm": 216.22710608826424,
+        "rider_min_y_mm": 809.2555527651499,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.1999956948570425,
+            "sole_min_relative_support_mm": -4.661831920493853e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199992172313218,
+            "sole_min_relative_support_mm": -5.263783520170762e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.4392793083910837e-05,
+            "end_to_grip_center_mm": 26.39997605001817
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.4392793083910837e-05,
+            "end_to_grip_center_mm": 26.400009804109022
+          }
+        }
+      },
+      {
+        "t": 0.018333332613110542,
+        "hip_to_saddle_expected_error_mm": 7.142892767420218e-06,
+        "horse_min_y_mm": 26.558252219441922,
+        "rider_min_y_mm": 802.1991985018303,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.208414019867842,
+            "sole_min_relative_support_mm": -0.02023083963054173
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.208410500138929,
+            "sole_min_relative_support_mm": -0.020236859146649522
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 8.393718040508812,
+            "end_to_grip_center_mm": 28.037018015451608
+          },
+          "l": {
+            "cap_to_rein_start_mm": 8.393718040508812,
+            "end_to_grip_center_mm": 27.73967045748693
+          }
+        }
+      },
+      {
+        "t": 0.036666665226221085,
+        "hip_to_saddle_expected_error_mm": 7.142892699092034e-06,
+        "horse_min_y_mm": -6.335084063146143,
+        "rider_min_y_mm": 810.1103378965482,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.210511978313446,
+            "sole_min_relative_support_mm": -0.046666469363021434
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.210508462311307,
+            "sole_min_relative_support_mm": -0.04667248887924025
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.2284831587485447,
+            "end_to_grip_center_mm": 26.59026016638171
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.2284831587485447,
+            "end_to_grip_center_mm": 26.57879970500698
+          }
+        }
+      },
+      {
+        "t": 0.054999999701976776,
+        "hip_to_saddle_expected_error_mm": 7.142892506263124e-06,
+        "horse_min_y_mm": -9.068743820416568,
+        "rider_min_y_mm": 794.7470498376463,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.20636620641412,
+            "sole_min_relative_support_mm": -0.07106753155916579
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.206362693900537,
+            "sole_min_relative_support_mm": -0.07107355107494051
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.5044801244550146,
+            "end_to_grip_center_mm": 26.442717475060395
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.5044801244550146,
+            "end_to_grip_center_mm": 26.42354176118515
+          }
+        }
+      },
+      {
+        "t": 0.07333333045244217,
+        "hip_to_saddle_expected_error_mm": 7.142892593055098e-06,
+        "horse_min_y_mm": -22.851550316039155,
+        "rider_min_y_mm": 779.2777910383641,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.198806437994334,
+            "sole_min_relative_support_mm": -0.08547200173814051
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.19880292756985,
+            "sole_min_relative_support_mm": -0.08547802125413728
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.4295712542082315,
+            "end_to_grip_center_mm": 26.67937299248563
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.4295712542082315,
+            "end_to_grip_center_mm": 26.795956170110294
+          }
+        }
+      },
+      {
+        "t": 0.09166666120290756,
+        "hip_to_saddle_expected_error_mm": 7.142892502675903e-06,
+        "horse_min_y_mm": -12.294279418054773,
+        "rider_min_y_mm": 766.43295079691,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19194435754041,
+            "sole_min_relative_support_mm": -0.0851770288260445
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.191940847085044,
+            "sole_min_relative_support_mm": -0.08518304834237433
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.3349990662863234,
+            "end_to_grip_center_mm": 26.46413748324302
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.3349990662863234,
+            "end_to_grip_center_mm": 26.521739282915117
+          }
+        }
+      },
+      {
+        "t": 0.10999999940395355,
+        "hip_to_saddle_expected_error_mm": 7.14289243537974e-06,
+        "horse_min_y_mm": -14.400251863685716,
+        "rider_min_y_mm": 767.6651492920153,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.189275657428363,
+            "sole_min_relative_support_mm": -0.07068614113492355
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.189272144884238,
+            "sole_min_relative_support_mm": -0.07069216065103134
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.193157418555105,
+            "end_to_grip_center_mm": 26.328491492290237
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.193157418555105,
+            "end_to_grip_center_mm": 26.621404892781012
+          }
+        }
+      },
+      {
+        "t": 0.12833333015441895,
+        "hip_to_saddle_expected_error_mm": 7.142892567699977e-06,
+        "horse_min_y_mm": 13.765992083686768,
+        "rider_min_y_mm": 774.3838457825013,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.192087487027776,
+            "sole_min_relative_support_mm": -0.046989032515099005
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.192083971088577,
+            "sole_min_relative_support_mm": -0.04699505203087373
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.336596751747606,
+            "end_to_grip_center_mm": 26.397686739767067
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.336596751747606,
+            "end_to_grip_center_mm": 26.493568175646182
+          }
+        }
+      },
+      {
+        "t": 0.14666666090488434,
+        "hip_to_saddle_expected_error_mm": 7.1428927503492715e-06,
+        "horse_min_y_mm": 171.36299737701074,
+        "rider_min_y_mm": 780.2901497953933,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19893762176098,
+            "sole_min_relative_support_mm": -0.022197247491306804
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.198934102311987,
+            "sole_min_relative_support_mm": -0.022203267007303573
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.73474776962283,
+            "end_to_grip_center_mm": 26.80507720041164
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.73474776962283,
+            "end_to_grip_center_mm": 27.07213995159482
+          }
+        }
+      },
+      {
+        "t": 0.16499999165534973,
+        "hip_to_saddle_expected_error_mm": 7.142892892702172e-06,
+        "horse_min_y_mm": 275.9592384502415,
+        "rider_min_y_mm": 774.277724480821,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.206361265576332,
+            "sole_min_relative_support_mm": -0.004291263119848843
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.206357743622342,
+            "sole_min_relative_support_mm": -0.004297282635845612
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 13.449965520830144,
+            "end_to_grip_center_mm": 29.610875927668328
+          },
+          "l": {
+            "cap_to_rein_start_mm": 13.449965520830144,
+            "end_to_grip_center_mm": 30.02958578909612
+          }
+        }
+      },
+      {
+        "t": 0.18333332240581512,
+        "hip_to_saddle_expected_error_mm": 7.142892559190002e-06,
+        "horse_min_y_mm": 265.2640691232751,
+        "rider_min_y_mm": 805.177898441307,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.210384308238525,
+            "sole_min_relative_support_mm": 0.002668977425845931
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.210380785318179,
+            "sole_min_relative_support_mm": 0.0026629579097381395
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.911025574304354,
+            "end_to_grip_center_mm": 27.00816195373765
+          },
+          "l": {
+            "cap_to_rein_start_mm": 5.911025574304354,
+            "end_to_grip_center_mm": 27.29842696281324
+          }
+        }
+      },
+      {
+        "t": 0.20166665315628052,
+        "hip_to_saddle_expected_error_mm": 7.142892499910814e-06,
+        "horse_min_y_mm": 300.1215004810954,
+        "rider_min_y_mm": 853.3742886617832,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.208297669605919,
+            "sole_min_relative_support_mm": 0.0012269550577759247
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.208294146885392,
+            "sole_min_relative_support_mm": 0.0012209355420012002
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.407974252114865,
+            "end_to_grip_center_mm": 26.79180850048396
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.407974252114865,
+            "end_to_grip_center_mm": 27.20648920325265
+          }
+        }
+      },
+      {
+        "t": 0.2199999988079071,
+        "hip_to_saddle_expected_error_mm": 7.1428928514299466e-06,
+        "horse_min_y_mm": 168.673649293638,
+        "rider_min_y_mm": 915.4564624101092,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200004829416489,
+            "sole_min_relative_support_mm": -5.399974956077358e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000130687377,
+            "sole_min_relative_support_mm": -6.001926533549806e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.6795404978802745e-05,
+            "end_to_grip_center_mm": 26.399993316454754
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.6795404978802745e-05,
+            "end_to_grip_center_mm": 26.399983887925377
+          }
+        }
+      },
+      {
+        "t": 0.2383333295583725,
+        "hip_to_saddle_expected_error_mm": 7.1428927335184905e-06,
+        "horse_min_y_mm": 41.83837802806247,
+        "rider_min_y_mm": 974.1520614176654,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.208604707518662,
+            "sole_min_relative_support_mm": -0.017084447411552794
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.208601187349129,
+            "sole_min_relative_support_mm": -0.017090466927549564
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.8769287221051325,
+            "end_to_grip_center_mm": 26.80280616378695
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.8769287221051325,
+            "end_to_grip_center_mm": 27.059934444758834
+          }
+        }
+      },
+      {
+        "t": 0.2566666603088379,
+        "hip_to_saddle_expected_error_mm": 7.142892678257516e-06,
+        "horse_min_y_mm": -4.342470393083153,
+        "rider_min_y_mm": 1020.033854051687,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2111249475288,
+            "sole_min_relative_support_mm": -0.044519392494501986
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.211121431221569,
+            "sole_min_relative_support_mm": -0.0445254120107208
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.321909539524592,
+            "end_to_grip_center_mm": 26.695088731957593
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.321909539524592,
+            "end_to_grip_center_mm": 26.798674287189396
+          }
+        }
+      },
+      {
+        "t": 0.2749999761581421,
+        "hip_to_saddle_expected_error_mm": 7.142892625630579e-06,
+        "horse_min_y_mm": 39.810527448797586,
+        "rider_min_y_mm": 1041.5005715991874,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.207341378944689,
+            "sole_min_relative_support_mm": -0.0724946806920368
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20733786663479,
+            "sole_min_relative_support_mm": -0.07250070020803356
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.4797540373371767,
+            "end_to_grip_center_mm": 26.55098382494313
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.4797540373371767,
+            "end_to_grip_center_mm": 26.695085193828106
+          }
+        }
+      },
+      {
+        "t": 0.2933333218097687,
+        "hip_to_saddle_expected_error_mm": 7.14289295093036e-06,
+        "horse_min_y_mm": 18.524403130703647,
+        "rider_min_y_mm": 1059.4294808438183,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199772653630585,
+            "sole_min_relative_support_mm": -0.08981518391348864
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.19976914383376,
+            "sole_min_relative_support_mm": -0.08982120342904132
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.8336979815290171,
+            "end_to_grip_center_mm": 26.354201680970185
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8336979815290171,
+            "end_to_grip_center_mm": 26.4175990669377
+          }
+        }
+      },
+      {
+        "t": 0.31166666746139526,
+        "hip_to_saddle_expected_error_mm": 7.14289262589118e-06,
+        "horse_min_y_mm": -14.96637415366899,
+        "rider_min_y_mm": 1077.6476834398402,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.192537008180486,
+            "sole_min_relative_support_mm": -0.09010212613147495
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.192533498438417,
+            "sole_min_relative_support_mm": -0.09010814564769376
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.2909945053129883,
+            "end_to_grip_center_mm": 26.47671065417398
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.2909945053129883,
+            "end_to_grip_center_mm": 26.502161925881783
+          }
+        }
+      },
+      {
+        "t": 0.32999998331069946,
+        "hip_to_saddle_expected_error_mm": 7.142892528581994e-06,
+        "horse_min_y_mm": -10.942734565198531,
+        "rider_min_y_mm": 1062.2316640396875,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.189416274676837,
+            "sole_min_relative_support_mm": -0.07389725124640201
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.189412762595129,
+            "sole_min_relative_support_mm": -0.07390327076239878
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 8.954979109146175,
+            "end_to_grip_center_mm": 27.88429226086125
+          },
+          "l": {
+            "cap_to_rein_start_mm": 8.954979109146175,
+            "end_to_grip_center_mm": 27.83428555753655
+          }
+        }
+      },
+      {
+        "t": 0.34833332896232605,
+        "hip_to_saddle_expected_error_mm": 7.142892656879942e-06,
+        "horse_min_y_mm": 64.69231360832633,
+        "rider_min_y_mm": 1022.3858718567498,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.191993398113868,
+            "sole_min_relative_support_mm": -0.04851551244877683
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.191989882392066,
+            "sole_min_relative_support_mm": -0.04852153196432951
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.745962990175047,
+            "end_to_grip_center_mm": 26.458718617751906
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.745962990175047,
+            "end_to_grip_center_mm": 26.38082959358032
+          }
+        }
+      },
+      {
+        "t": 0.36666664481163025,
+        "hip_to_saddle_expected_error_mm": 7.142892718400196e-06,
+        "horse_min_y_mm": 155.12806707345257,
+        "rider_min_y_mm": 972.3643034295012,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.198888235563949,
+            "sole_min_relative_support_mm": -0.02387519569657659
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.198884716350875,
+            "sole_min_relative_support_mm": -0.023881215212462337
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.0324470739577287,
+            "end_to_grip_center_mm": 26.67717857708583
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.0324470739577287,
+            "end_to_grip_center_mm": 26.41806915739336
+          }
+        }
+      },
+      {
+        "t": 0.38499999046325684,
+        "hip_to_saddle_expected_error_mm": 7.142893012702993e-06,
+        "horse_min_y_mm": 214.3338881821132,
+        "rider_min_y_mm": 922.0685415121736,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.206459512267058,
+            "sole_min_relative_support_mm": -0.0077656727874853
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.206455990796792,
+            "sole_min_relative_support_mm": -0.0077716923034820695
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.896020112622569,
+            "end_to_grip_center_mm": 27.449686103550153
+          },
+          "l": {
+            "cap_to_rein_start_mm": 5.896020112622569,
+            "end_to_grip_center_mm": 27.08364145319855
+          }
+        }
+      },
+      {
+        "t": 0.40333330631256104,
+        "hip_to_saddle_expected_error_mm": 7.142892689351848e-06,
+        "horse_min_y_mm": 241.59943941536744,
+        "rider_min_y_mm": 886.9418097747374,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.210567196379674,
+            "sole_min_relative_support_mm": -0.0021996530086276778
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.210563674134615,
+            "sole_min_relative_support_mm": -0.0022056725248464915
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.8835146408708034,
+            "end_to_grip_center_mm": 26.936024592560415
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.8835146408708034,
+            "end_to_grip_center_mm": 26.664950378695988
+          }
+        }
+      },
+      {
+        "t": 0.4216666519641876,
+        "hip_to_saddle_expected_error_mm": 7.142892772940308e-06,
+        "horse_min_y_mm": 208.45825267607773,
+        "rider_min_y_mm": 865.94679663373,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.208450424984737,
+            "sole_min_relative_support_mm": -0.002720698549008027
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.208446902812256,
+            "sole_min_relative_support_mm": -0.0027267180647827516
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 14.812993172574298,
+            "end_to_grip_center_mm": 30.25539629674446
+          },
+          "l": {
+            "cap_to_rein_start_mm": 14.812993172574298,
+            "end_to_grip_center_mm": 30.153402471190134
+          }
+        }
+      },
+      {
+        "t": 0.4399999976158142,
+        "hip_to_saddle_expected_error_mm": 7.142892339436793e-06,
+        "horse_min_y_mm": 216.2271060882643,
+        "rider_min_y_mm": 809.2555527651497,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.1999956948570025,
+            "sole_min_relative_support_mm": -4.6618319426983135e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199992172313226,
+            "sole_min_relative_support_mm": -5.263783531272992e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.4392793052951063e-05,
+            "end_to_grip_center_mm": 26.399986077351507
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.4392793052951063e-05,
+            "end_to_grip_center_mm": 26.39999977677733
+          }
+        }
+      }
+    ],
+    "attack": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.855411206959976,
+        "rider_min_y_mm": 814.1558790533663,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.39996611295258
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.400009922078585
+          }
+        }
+      },
+      {
+        "t": 0.05486111342906952,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.492690293432679,
+        "rider_min_y_mm": 817.4184038249243,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.584559165632385e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00011429321378998035,
+            "end_to_grip_center_mm": 26.393660033800817
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00011429321378998035,
+            "end_to_grip_center_mm": 26.406316526687114
+          }
+        }
+      },
+      {
+        "t": 0.10972222685813904,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.152155151936332,
+        "rider_min_y_mm": 820.5093418715068,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0028560916642102743,
+            "end_to_grip_center_mm": 25.84473295457843
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0028560916642102743,
+            "end_to_grip_center_mm": 26.965318484125767
+          }
+        }
+      },
+      {
+        "t": 0.16458334028720856,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.84935239592108,
+        "rider_min_y_mm": 823.2804710904958,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.5305238718401803e-05,
+            "end_to_grip_center_mm": 26.39997377896329
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.5305238718401803e-05,
+            "end_to_grip_center_mm": 26.400002255989385
+          }
+        }
+      },
+      {
+        "t": 0.21944445371627808,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.603467616300073,
+        "rider_min_y_mm": 825.5412307483547,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.005225382401568481,
+            "end_to_grip_center_mm": 25.382275766492068
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.005225382401568481,
+            "end_to_grip_center_mm": 27.457066013786754
+          }
+        }
+      },
+      {
+        "t": 0.2743055820465088,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.421201812446865,
+        "rider_min_y_mm": 827.228002476921,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.01678865537529256,
+            "end_to_grip_center_mm": 25.881692357502708
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.01678865537529256,
+            "end_to_grip_center_mm": 26.96840233780275
+          }
+        }
+      },
+      {
+        "t": 0.3291666805744171,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.313258068172594,
+        "rider_min_y_mm": 828.2300854597436,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.003222201544796e-05,
+            "end_to_grip_center_mm": 26.399974823935164
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.003222201544796e-05,
+            "end_to_grip_center_mm": 26.400001211051976
+          }
+        }
+      },
+      {
+        "t": 0.38402777910232544,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.288071906601187,
+        "rider_min_y_mm": 828.4634723709827,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.01280005154160992,
+            "end_to_grip_center_mm": 26.399424603976193
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.01280005154160992,
+            "end_to_grip_center_mm": 26.400555110604262
+          }
+        }
+      },
+      {
+        "t": 0.43888890743255615,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.340179963621496,
+        "rider_min_y_mm": 827.979149574517,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.02939486982398318,
+            "end_to_grip_center_mm": 26.395929480805634
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.02939486982398318,
+            "end_to_grip_center_mm": 26.40405166490617
+          }
+        }
+      },
+      {
+        "t": 0.49375003576278687,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.47272488558658,
+        "rider_min_y_mm": 826.7503097600561,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559187836845e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.795581202381908e-06,
+            "end_to_grip_center_mm": 26.39998926993548
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.795581202381908e-06,
+            "end_to_grip_center_mm": 26.399986765027716
+          }
+        }
+      },
+      {
+        "t": 0.5486111640930176,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.678168117260254,
+        "rider_min_y_mm": 824.8519061258819,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559187836845e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.014627099616347658,
+            "end_to_grip_center_mm": 26.399595735991998
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.014627099616347658,
+            "end_to_grip_center_mm": 26.400387398073715
+          }
+        }
+      },
+      {
+        "t": 0.6034722328186035,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 13.943595879058092,
+        "rider_min_y_mm": 822.415312570665,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.024603768163144298,
+            "end_to_grip_center_mm": 26.39998766546413
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.024603768163144298,
+            "end_to_grip_center_mm": 26.400011304221444
+          }
+        }
+      },
+      {
+        "t": 0.6583333611488342,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.260631747412132,
+        "rider_min_y_mm": 819.5221142070721,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 5.885231680833005e-05,
+            "end_to_grip_center_mm": 26.399965175089168
+          },
+          "l": {
+            "cap_to_rein_start_mm": 5.885231680833005e-05,
+            "end_to_grip_center_mm": 26.400010860003952
+          }
+        }
+      },
+      {
+        "t": 0.7131944894790649,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.610433345063699,
+        "rider_min_y_mm": 816.3551337337325,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00503995147854275,
+            "end_to_grip_center_mm": 26.399976169477764
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00503995147854275,
+            "end_to_grip_center_mm": 26.4000008120732
+          }
+        }
+      },
+      {
+        "t": 0.7680555582046509,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.976440216018506,
+        "rider_min_y_mm": 813.0721364337766,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0036778899719648395,
+            "end_to_grip_center_mm": 26.399035048410674
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0036778899719648395,
+            "end_to_grip_center_mm": 26.401007305779366
+          }
+        }
+      },
+      {
+        "t": 0.8229166865348816,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 15.337883998641754,
+        "rider_min_y_mm": 809.8484806224759,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.0905908602316233e-05,
+            "end_to_grip_center_mm": 26.399969442628635
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.0905908602316233e-05,
+            "end_to_grip_center_mm": 26.400006592378325
+          }
+        }
+      },
+      {
+        "t": 0.8777778148651123,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 15.676887321126477,
+        "rider_min_y_mm": 806.8516854398149,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.014236611787557618,
+            "end_to_grip_center_mm": 26.41024617778685
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.014236611787557618,
+            "end_to_grip_center_mm": 26.390878026919736
+          }
+        }
+      },
+      {
+        "t": 0.932638943195343,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 15.9770364350529,
+        "rider_min_y_mm": 804.2176465932449,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.041247126965284146,
+            "end_to_grip_center_mm": 26.41947058648657
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.041247126965284146,
+            "end_to_grip_center_mm": 26.38231317864528
+          }
+        }
+      },
+      {
+        "t": 0.9875000715255737,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.214145622104706,
+        "rider_min_y_mm": 802.1460172155008,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.7248449806203115e-05,
+            "end_to_grip_center_mm": 26.399993085167317
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.7248449806203115e-05,
+            "end_to_grip_center_mm": 26.399982949820746
+          }
+        }
+      },
+      {
+        "t": 1.0423611402511597,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.38267599334906,
+        "rider_min_y_mm": 800.6807433931635,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.03346464038648138,
+            "end_to_grip_center_mm": 26.406734589338818
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.03346464038648138,
+            "end_to_grip_center_mm": 26.393548052389143
+          }
+        }
+      },
+      {
+        "t": 1.0972223281860352,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.471482028784468,
+        "rider_min_y_mm": 799.9108548942518,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.05328720876976374,
+            "end_to_grip_center_mm": 26.399848196013703
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.05328720876976374,
+            "end_to_grip_center_mm": 26.400235416999596
+          }
+        }
+      },
+      {
+        "t": 1.152083396911621,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.469227526746014,
+        "rider_min_y_mm": 799.929651616104,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.9826075881599365e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 3.702283922967109e-06,
+            "end_to_grip_center_mm": 26.3999816822834
+          },
+          "l": {
+            "cap_to_rein_start_mm": 3.702283922967109e-06,
+            "end_to_grip_center_mm": 26.399994352662432
+          }
+        }
+      },
+      {
+        "t": 1.206944465637207,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.38486114798193,
+        "rider_min_y_mm": 800.6619632073771,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.03980571485729604,
+            "end_to_grip_center_mm": 26.400042364550963
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.03980571485729604,
+            "end_to_grip_center_mm": 26.399993863918098
+          }
+        }
+      },
+      {
+        "t": 1.2618056535720825,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 16.218237429605377,
+        "rider_min_y_mm": 802.1109931041634,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991543334723,
+            "sole_min_relative_support_mm": -4.5845591545301545e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.03956813706975673,
+            "end_to_grip_center_mm": 26.400036827684474
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.03956813706975673,
+            "end_to_grip_center_mm": 26.399998615032317
+          }
+        }
+      },
+      {
+        "t": 1.3166667222976685,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 15.977767072976022,
+        "rider_min_y_mm": 804.2100096075656,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.399976784217884
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.399999250836554
+          }
+        }
+      }
+    ],
+    "hit": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.142892700459763e-06,
+        "horse_min_y_mm": 14.855411206959976,
+        "rider_min_y_mm": 814.1558790533663,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995065879438,
+            "sole_min_relative_support_mm": -3.982607599262167e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999915433347255,
+            "sole_min_relative_support_mm": -4.584559176734615e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.39996611295258
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.9978484431997578e-05,
+            "end_to_grip_center_mm": 26.400009922078585
+          }
+        }
+      },
+      {
+        "t": 0.02291666716337204,
+        "hip_to_saddle_expected_error_mm": 7.1428927010707894e-06,
+        "horse_min_y_mm": 11.258883479241751,
+        "rider_min_y_mm": 844.0604830244484,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.5722193273467955,
+            "sole_min_relative_support_mm": 0.0033109836988787222
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.572216199605097,
+            "sole_min_relative_support_mm": 0.003304974515616621
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.3318125158516533,
+            "end_to_grip_center_mm": 26.435702761365885
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.33066238534255415,
+            "end_to_grip_center_mm": 26.358927608268488
+          }
+        }
+      },
+      {
+        "t": 0.04583333432674408,
+        "hip_to_saddle_expected_error_mm": 7.142892479001729e-06,
+        "horse_min_y_mm": 10.653932434411104,
+        "rider_min_y_mm": 867.1818797155428,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.341880581033736,
+            "sole_min_relative_support_mm": 0.0012382309038105888
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.341877414520554,
+            "sole_min_relative_support_mm": 0.0012322075494397566
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.9391398671523787,
+            "end_to_grip_center_mm": 27.197387913301657
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.0146496462799854,
+            "end_to_grip_center_mm": 25.68175180995058
+          }
+        }
+      },
+      {
+        "t": 0.06875000149011612,
+        "hip_to_saddle_expected_error_mm": 7.142892477468918e-06,
+        "horse_min_y_mm": 11.503183045194497,
+        "rider_min_y_mm": 883.5200691256675,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199991772108873,
+            "sole_min_relative_support_mm": -3.9143913665995456e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199988154956832,
+            "sole_min_relative_support_mm": -4.516683826949475e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.4773570252402735,
+            "end_to_grip_center_mm": 28.013782983746037
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.856332613555034,
+            "end_to_grip_center_mm": 25.617779603602425
+          }
+        }
+      },
+      {
+        "t": 0.09166666865348816,
+        "hip_to_saddle_expected_error_mm": 7.1428929217087005e-06,
+        "horse_min_y_mm": 12.288708408175102,
+        "rider_min_y_mm": 880.3945601594238,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200061416315424,
+            "sole_min_relative_support_mm": -3.867484854591652e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.2000581369491545,
+            "sole_min_relative_support_mm": -4.4696871315252906e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.8528391976058645,
+            "end_to_grip_center_mm": 26.697856314432215
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.9250181647858547,
+            "end_to_grip_center_mm": 26.13018222981305
+          }
+        }
+      },
+      {
+        "t": 0.1145833358168602,
+        "hip_to_saddle_expected_error_mm": 7.142892478220543e-06,
+        "horse_min_y_mm": 13.173877257426925,
+        "rider_min_y_mm": 867.8938747151234,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.222682807282278,
+            "sole_min_relative_support_mm": 0.00016498056554237195
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.222679310211774,
+            "sole_min_relative_support_mm": 0.00015895376026531238
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.3641974500126657,
+            "end_to_grip_center_mm": 26.66627586349454
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.417729311240495,
+            "end_to_grip_center_mm": 26.357126749675007
+          }
+        }
+      },
+      {
+        "t": 0.13750000298023224,
+        "hip_to_saddle_expected_error_mm": 7.1428927007048416e-06,
+        "horse_min_y_mm": 15.107059366730358,
+        "rider_min_y_mm": 846.0180188883496,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2000044449437866,
+            "sole_min_relative_support_mm": -3.883430910178731e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20000014813631,
+            "sole_min_relative_support_mm": -4.486122173741336e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.006677332149069,
+            "end_to_grip_center_mm": 26.577091042509615
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.0984069288676146,
+            "end_to_grip_center_mm": 26.38483798410199
+          }
+        }
+      },
+      {
+        "t": 0.16041666269302368,
+        "hip_to_saddle_expected_error_mm": 7.142892701559071e-06,
+        "horse_min_y_mm": 16.231740573796802,
+        "rider_min_y_mm": 820.8608905362864,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.23686812234525,
+            "sole_min_relative_support_mm": 0.0002926795007462957
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.236864273365984,
+            "sole_min_relative_support_mm": 0.00028665600615429554
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.10724472737696511,
+            "end_to_grip_center_mm": 26.403485125700772
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.11232781104406332,
+            "end_to_grip_center_mm": 26.396887445563735
+          }
+        }
+      },
+      {
+        "t": 0.18333333730697632,
+        "hip_to_saddle_expected_error_mm": 7.142892699720172e-06,
+        "horse_min_y_mm": 18.22082367302492,
+        "rider_min_y_mm": 802.266458541608,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.219039426781952,
+            "sole_min_relative_support_mm": 0.00013224927464250413
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.219036028015457,
+            "sole_min_relative_support_mm": 0.0001262253157552351
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.488994813876558,
+            "end_to_grip_center_mm": 26.53501120832932
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.4426994866489493,
+            "end_to_grip_center_mm": 26.486015705850985
+          }
+        }
+      },
+      {
+        "t": 0.20625001192092896,
+        "hip_to_saddle_expected_error_mm": 7.142892478000015e-06,
+        "horse_min_y_mm": 19.40771225683793,
+        "rider_min_y_mm": 790.2347470935422,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199981584864647,
+            "sole_min_relative_support_mm": -3.898885470032809e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199978658117493,
+            "sole_min_relative_support_mm": -4.500293415699019e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 4.732606383333703,
+            "end_to_grip_center_mm": 26.80484883014717
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.634937066917828,
+            "end_to_grip_center_mm": 26.795433849057055
+          }
+        }
+      },
+      {
+        "t": 0.2291666716337204,
+        "hip_to_saddle_expected_error_mm": 7.142892701625392e-06,
+        "horse_min_y_mm": 19.318646547606694,
+        "rider_min_y_mm": 790.2484957896767,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.206064990110729,
+            "sole_min_relative_support_mm": 1.5078715276395371e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.206061646554853,
+            "sole_min_relative_support_mm": 9.06477926054805e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.15298397605700004,
+            "end_to_grip_center_mm": 26.395839536781615
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.150991417587245,
+            "end_to_grip_center_mm": 26.404992846518468
+          }
+        }
+      },
+      {
+        "t": 0.25208333134651184,
+        "hip_to_saddle_expected_error_mm": 7.142892700722939e-06,
+        "horse_min_y_mm": 19.2247604560811,
+        "rider_min_y_mm": 790.3036101667691,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.205579537332899,
+            "sole_min_relative_support_mm": 1.051456843814691e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.205575891320003,
+            "sole_min_relative_support_mm": 4.496028771505678e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.2971896198841745,
+            "end_to_grip_center_mm": 26.392047331782617
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.2933191205188214,
+            "end_to_grip_center_mm": 26.411130509649038
+          }
+        }
+      },
+      {
+        "t": 0.2750000059604645,
+        "hip_to_saddle_expected_error_mm": 7.142892922139441e-06,
+        "horse_min_y_mm": 19.123498096309273,
+        "rider_min_y_mm": 790.4000902328469,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199985195965595,
+            "sole_min_relative_support_mm": -3.9546440788740256e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199981362488008,
+            "sole_min_relative_support_mm": -4.556431287827678e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.98673265006509,
+            "end_to_grip_center_mm": 26.385892367126914
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.9727783037506254,
+            "end_to_grip_center_mm": 26.44924492444201
+          }
+        }
+      },
+      {
+        "t": 0.2979166805744171,
+        "hip_to_saddle_expected_error_mm": 7.142892699546233e-06,
+        "horse_min_y_mm": 18.973879352007614,
+        "rider_min_y_mm": 790.6617945560905,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.20495448904634,
+            "sole_min_relative_support_mm": 5.052150253703758e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.204950746566004,
+            "sole_min_relative_support_mm": -9.668701395071366e-07
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.4191438134237039,
+            "end_to_grip_center_mm": 26.389674972415985
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.41284283597308163,
+            "end_to_grip_center_mm": 26.416673348169557
+          }
+        }
+      },
+      {
+        "t": 0.32083332538604736,
+        "hip_to_saddle_expected_error_mm": 7.14289269961168e-06,
+        "horse_min_y_mm": 18.809893844096706,
+        "rider_min_y_mm": 791.0475158830076,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.204244474021865,
+            "sole_min_relative_support_mm": -1.1209642103438e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.204240835581308,
+            "sole_min_relative_support_mm": -7.142446856178708e-06
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.2158255194921173,
+            "end_to_grip_center_mm": 26.393435156049506
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.21258809903246673,
+            "end_to_grip_center_mm": 26.408225835365155
+          }
+        }
+      },
+      {
+        "t": 0.34375,
+        "hip_to_saddle_expected_error_mm": 7.142892478033247e-06,
+        "horse_min_y_mm": 18.64119476585629,
+        "rider_min_y_mm": 791.5572548932475,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199989870048643,
+            "sole_min_relative_support_mm": -3.885579291651453e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999863492228995,
+            "sole_min_relative_support_mm": -4.487525728791297e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.2389605393033682,
+            "end_to_grip_center_mm": 26.394340654933817
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.2196553441757785,
+            "end_to_grip_center_mm": 26.46215438638737
+          }
+        }
+      },
+      {
+        "t": 0.36666667461395264,
+        "hip_to_saddle_expected_error_mm": 7.142892700654324e-06,
+        "horse_min_y_mm": 18.401355855444738,
+        "rider_min_y_mm": 792.3976008609689,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2034676690410775,
+            "sole_min_relative_support_mm": -8.009815921639074e-06
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.203463941874128,
+            "sole_min_relative_support_mm": -1.4029815864624595e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.6188125543645667,
+            "end_to_grip_center_mm": 26.41313392415753
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.6088536769468625,
+            "end_to_grip_center_mm": 26.402488788140868
+          }
+        }
+      },
+      {
+        "t": 0.3895833492279053,
+        "hip_to_saddle_expected_error_mm": 7.1428927014789534e-06,
+        "horse_min_y_mm": 18.14800398355541,
+        "rider_min_y_mm": 793.4445768433233,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2026645743924345,
+            "sole_min_relative_support_mm": -1.5111099926912175e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.20266088298088,
+            "sole_min_relative_support_mm": -2.1132594452133446e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.06872528497092267,
+            "end_to_grip_center_mm": 26.40548171550507
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.06758996015965463,
+            "end_to_grip_center_mm": 26.39473844706413
+          }
+        }
+      },
+      {
+        "t": 0.4125000238418579,
+        "hip_to_saddle_expected_error_mm": 7.142892700156481e-06,
+        "horse_min_y_mm": 17.894816328007764,
+        "rider_min_y_mm": 794.698183484743,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200001365898284,
+            "sole_min_relative_support_mm": -3.837423634411863e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199997952643758,
+            "sole_min_relative_support_mm": -4.439392509159035e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.2430349587164433,
+            "end_to_grip_center_mm": 26.42041850261118
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.222624360299629,
+            "end_to_grip_center_mm": 26.44109873264636
+          }
+        }
+      },
+      {
+        "t": 0.43541666865348816,
+        "hip_to_saddle_expected_error_mm": 7.142892922000821e-06,
+        "horse_min_y_mm": 17.540796601344997,
+        "rider_min_y_mm": 796.4476967124457,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.201883062509797,
+            "sole_min_relative_support_mm": -2.2364358920334837e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.201879492910158,
+            "sole_min_relative_support_mm": -2.8384114281188033e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.6262337208191505,
+            "end_to_grip_center_mm": 26.445066213343882
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.6157468745192851,
+            "end_to_grip_center_mm": 26.374786822525042
+          }
+        }
+      },
+      {
+        "t": 0.4583333432674408,
+        "hip_to_saddle_expected_error_mm": 7.142892700380581e-06,
+        "horse_min_y_mm": 17.175904317576993,
+        "rider_min_y_mm": 798.4865342335287,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2011590341683,
+            "sole_min_relative_support_mm": -2.8853335942713443e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.201155432158943,
+            "sole_min_relative_support_mm": -3.487474109498123e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.16556181571268827,
+            "end_to_grip_center_mm": 26.425576354758068
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.16274663324738184,
+            "end_to_grip_center_mm": 26.376338485087427
+          }
+        }
+      },
+      {
+        "t": 0.48125001788139343,
+        "hip_to_saddle_expected_error_mm": 7.1428926992802075e-06,
+        "horse_min_y_mm": 16.813775792580078,
+        "rider_min_y_mm": 800.8146946321208,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199997378922762,
+            "sole_min_relative_support_mm": -3.833031470001913e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199993868517829,
+            "sole_min_relative_support_mm": -4.434978073675211e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.8722825478499792,
+            "end_to_grip_center_mm": 26.404576192920008
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8574796016139786,
+            "end_to_grip_center_mm": 26.425974116569535
+          }
+        }
+      },
+      {
+        "t": 0.5041666626930237,
+        "hip_to_saddle_expected_error_mm": 7.1428926999341585e-06,
+        "horse_min_y_mm": 16.317387492129864,
+        "rider_min_y_mm": 803.8041417977765,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200557254123257,
+            "sole_min_relative_support_mm": -3.395358494362455e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200553742397628,
+            "sole_min_relative_support_mm": -3.9972421927991775e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.3148229437792352,
+            "end_to_grip_center_mm": 26.421509752582203
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.30941581627850023,
+            "end_to_grip_center_mm": 26.383564976764408
+          }
+        }
+      },
+      {
+        "t": 0.5270833373069763,
+        "hip_to_saddle_expected_error_mm": 7.142892699832124e-06,
+        "horse_min_y_mm": 15.811139262181344,
+        "rider_min_y_mm": 807.1654861101081,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200146796135618,
+            "sole_min_relative_support_mm": -3.7869695490577726e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200143280686489,
+            "sole_min_relative_support_mm": -4.388908869668029e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.00014047837920220025,
+            "end_to_grip_center_mm": 26.404254899733342
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.00013135953070458661,
+            "end_to_grip_center_mm": 26.395739188119652
+          }
+        }
+      },
+      {
+        "t": 0.550000011920929,
+        "hip_to_saddle_expected_error_mm": 7.142892922099488e-06,
+        "horse_min_y_mm": 15.308884627785242,
+        "rider_min_y_mm": 810.8987236813425,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199995455918327,
+            "sole_min_relative_support_mm": -3.901410894346924e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199991934341415,
+            "sole_min_relative_support_mm": -4.503360628849151e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.8947849921905837e-05,
+            "end_to_grip_center_mm": 26.399997762761153
+          },
+          "l": {
+            "cap_to_rein_start_mm": 2.9668129535844458e-05,
+            "end_to_grip_center_mm": 26.39999113231762
+          }
+        }
+      }
+    ],
+    "death": [
+      {
+        "t": 0.0,
+        "hip_to_saddle_expected_error_mm": 7.14289242030468e-06,
+        "horse_min_y_mm": 2.999999996126129,
+        "rider_min_y_mm": 1044.7483610102774,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.19999476540657,
+            "sole_min_relative_support_mm": 3.7672139630018364e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999912428511035,
+            "sole_min_relative_support_mm": 3.165262363324928e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.3999851721455
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.7682086789966077e-05,
+            "end_to_grip_center_mm": 26.400011956529376
+          }
+        }
+      },
+      {
+        "t": 0.07916666567325592,
+        "hip_to_saddle_expected_error_mm": 7.142892642253205e-06,
+        "horse_min_y_mm": 2.9381200881751295,
+        "rider_min_y_mm": 1005.7645937415805,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199994765406625,
+            "sole_min_relative_support_mm": 3.767213985206297e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.1999912428511585,
+            "sole_min_relative_support_mm": 3.165262385529388e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.6348568349874413e-05,
+            "end_to_grip_center_mm": 26.809095124009456
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.648283602362465e-05,
+            "end_to_grip_center_mm": 26.011353218688715
+          }
+        }
+      },
+      {
+        "t": 0.15833333134651184,
+        "hip_to_saddle_expected_error_mm": 7.142892601112545e-06,
+        "horse_min_y_mm": 5.046629214283809,
+        "rider_min_y_mm": 946.317445618118,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199998707420191,
+            "sole_min_relative_support_mm": -2.2783373077039926e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.199995028544787,
+            "sole_min_relative_support_mm": -2.8802813578643338e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 1.3303610422696664e-06,
+            "end_to_grip_center_mm": 26.38963167775965
+          },
+          "l": {
+            "cap_to_rein_start_mm": 4.332669061482859e-05,
+            "end_to_grip_center_mm": 26.410356530383936
+          }
+        }
+      },
+      {
+        "t": 0.23749999701976776,
+        "hip_to_saddle_expected_error_mm": 7.142892791933446e-06,
+        "horse_min_y_mm": 13.18602478062755,
+        "rider_min_y_mm": 851.9166506831125,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.213258840214512,
+            "sole_min_relative_support_mm": -0.00570165990887439
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.212020604845925,
+            "sole_min_relative_support_mm": -0.0057369790322781
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.017455463947780688,
+            "end_to_grip_center_mm": 26.419309458548746
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.015962487486409802,
+            "end_to_grip_center_mm": 26.379166639650755
+          }
+        }
+      },
+      {
+        "t": 0.3166666626930237,
+        "hip_to_saddle_expected_error_mm": 7.1428927927770595e-06,
+        "horse_min_y_mm": 25.789545532079046,
+        "rider_min_y_mm": 710.3137416634482,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.2563998635179745,
+            "sole_min_relative_support_mm": -0.024253122371975522
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.249964069541664,
+            "sole_min_relative_support_mm": -0.024609125605645765
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0748047819588821,
+            "end_to_grip_center_mm": 26.379395752537867
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.06700853085368691,
+            "end_to_grip_center_mm": 26.414681046364766
+          }
+        }
+      },
+      {
+        "t": 0.3958333134651184,
+        "hip_to_saddle_expected_error_mm": 7.142892717639602e-06,
+        "horse_min_y_mm": 38.880880994740465,
+        "rider_min_y_mm": 544.4545891456256,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.226170986755706,
+            "sole_min_relative_support_mm": -0.01206211066695495
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.222225580153522,
+            "sole_min_relative_support_mm": -0.012383456234887902
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.035577322804370294,
+            "end_to_grip_center_mm": 26.391260215753675
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.03069238852800483,
+            "end_to_grip_center_mm": 26.40525111666284
+          }
+        }
+      },
+      {
+        "t": 0.4749999940395355,
+        "hip_to_saddle_expected_error_mm": 7.142892828386039e-06,
+        "horse_min_y_mm": 55.599007511049095,
+        "rider_min_y_mm": 374.8872144624128,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.217162543070499,
+            "sole_min_relative_support_mm": -0.014475590078055767
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.21181123614725,
+            "sole_min_relative_support_mm": -0.014892755316187056
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.02865496516064788,
+            "end_to_grip_center_mm": 26.418141841221377
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.020981960498510855,
+            "end_to_grip_center_mm": 26.374922431564517
+          }
+        }
+      },
+      {
+        "t": 0.5541666746139526,
+        "hip_to_saddle_expected_error_mm": 7.142892712195071e-06,
+        "horse_min_y_mm": 31.252920419190403,
+        "rider_min_y_mm": 219.65523645563783,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.200887402969915,
+            "sole_min_relative_support_mm": -0.03033780453304269
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.200338686227101,
+            "sole_min_relative_support_mm": -0.030353827207896256
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.021717904600260296,
+            "end_to_grip_center_mm": 26.393172290732252
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.021644326491095864,
+            "end_to_grip_center_mm": 26.388421896006527
+          }
+        }
+      },
+      {
+        "t": 0.6333333253860474,
+        "hip_to_saddle_expected_error_mm": 7.142892753311045e-06,
+        "horse_min_y_mm": 2.8554114673023303,
+        "rider_min_y_mm": 135.4058201244356,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.199982777834706,
+            "sole_min_relative_support_mm": -3.982146490333349e-05
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.19997967140878,
+            "sole_min_relative_support_mm": -5.534581770660907e-05
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 2.656416713981149e-05,
+            "end_to_grip_center_mm": 28.54677724816364
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.4571949458487668e-05,
+            "end_to_grip_center_mm": 24.28173176978837
+          }
+        }
+      },
+      {
+        "t": 0.7124999761581421,
+        "hip_to_saddle_expected_error_mm": 3.5523714373933846,
+        "horse_min_y_mm": 2.6923552714020387,
+        "rider_min_y_mm": 7.202450983083808,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 7.767806068329714,
+            "sole_min_relative_support_mm": 1.0742470578134975
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 7.811134508293036,
+            "sole_min_relative_support_mm": 1.0716909606197644
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.9439026257128035,
+            "end_to_grip_center_mm": 26.013130681300296
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.2331161570107276,
+            "end_to_grip_center_mm": 25.705066670815743
+          }
+        }
+      },
+      {
+        "t": 0.7916666269302368,
+        "hip_to_saddle_expected_error_mm": 70.28070108828308,
+        "horse_min_y_mm": 2.85067071018541,
+        "rider_min_y_mm": 2.740034956838,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 57.27579048648644,
+            "sole_min_relative_support_mm": 34.778974975050446
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 57.28052892794997,
+            "sole_min_relative_support_mm": 34.77592674558711
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.6909394539664402,
+            "end_to_grip_center_mm": 26.028882011442636
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.8619584566574994,
+            "end_to_grip_center_mm": 25.961160545007402
+          }
+        }
+      },
+      {
+        "t": 0.8708333373069763,
+        "hip_to_saddle_expected_error_mm": 96.40740706276695,
+        "horse_min_y_mm": 2.9489526415337197,
+        "rider_min_y_mm": 2.836770646469866,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 24.023093642821305,
+            "sole_min_relative_support_mm": 20.02748624622108
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 24.02489069216118,
+            "sole_min_relative_support_mm": 20.026772808659832
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.13071279601467023,
+            "end_to_grip_center_mm": 24.884588210094314
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.14103106087248832,
+            "end_to_grip_center_mm": 27.78090131005571
+          }
+        }
+      },
+      {
+        "t": 0.949999988079071,
+        "hip_to_saddle_expected_error_mm": 207.01372770330994,
+        "horse_min_y_mm": 2.999338444864972,
+        "rider_min_y_mm": 8.324172705018285,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 98.1641122276139,
+            "sole_min_relative_support_mm": 15.32520966795392
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 98.16410384500264,
+            "sole_min_relative_support_mm": 15.325177321006468
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 0.0016209719708595303,
+            "end_to_grip_center_mm": 26.40175265168667
+          },
+          "l": {
+            "cap_to_rein_start_mm": 0.0016711949094899172,
+            "end_to_grip_center_mm": 26.39415251731717
+          }
+        }
+      },
+      {
+        "t": 1.0291666984558105,
+        "hip_to_saddle_expected_error_mm": 373.6990545700403,
+        "horse_min_y_mm": 3.025970362769661,
+        "rider_min_y_mm": 0.4542376009269711,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 260.5795541815048,
+            "sole_min_relative_support_mm": 26.432488698736268
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 260.5795571027788,
+            "sole_min_relative_support_mm": 26.43247064657772
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.144140302644242e-06,
+            "end_to_grip_center_mm": 26.40552322456428
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.3079610862589136e-05,
+            "end_to_grip_center_mm": 26.391642185501173
+          }
+        }
+      },
+      {
+        "t": 1.1083333492279053,
+        "hip_to_saddle_expected_error_mm": 363.5835336672396,
+        "horse_min_y_mm": 2.999994495492953,
+        "rider_min_y_mm": 2.994967563207329,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 250.55761806701943,
+            "sole_min_relative_support_mm": 25.717018658230394
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 250.55762089485495,
+            "sole_min_relative_support_mm": 25.71700060607207
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.163523715394248e-06,
+            "end_to_grip_center_mm": 26.404508543546438
+          },
+          "l": {
+            "cap_to_rein_start_mm": 7.012997114804522e-06,
+            "end_to_grip_center_mm": 26.394233632870783
+          }
+        }
+      },
+      {
+        "t": 1.1875,
+        "hip_to_saddle_expected_error_mm": 310.026979030039,
+        "horse_min_y_mm": 2.9999935699155826,
+        "rider_min_y_mm": 3.0004203017467423,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 197.65547515620744,
+            "sole_min_relative_support_mm": 21.928902680654062
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 197.65547732957234,
+            "sole_min_relative_support_mm": 21.928884628495737
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.141547597297358e-06,
+            "end_to_grip_center_mm": 26.399579754337267
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.1316687519148984e-05,
+            "end_to_grip_center_mm": 26.40036678127893
+          }
+        }
+      },
+      {
+        "t": 1.2666666507720947,
+        "hip_to_saddle_expected_error_mm": 319.1708923844637,
+        "horse_min_y_mm": 2.7170218594623403,
+        "rider_min_y_mm": 2.5032740130588316,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 206.6637822271002,
+            "sole_min_relative_support_mm": 22.575627718779856
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 206.66378453619186,
+            "sole_min_relative_support_mm": 22.57560966662131
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.24101413558575e-06,
+            "end_to_grip_center_mm": 26.400060187015708
+          },
+          "l": {
+            "cap_to_rein_start_mm": 1.1484486531131412e-05,
+            "end_to_grip_center_mm": 26.399848336428207
+          }
+        }
+      },
+      {
+        "t": 1.3458333015441895,
+        "hip_to_saddle_expected_error_mm": 324.7052277468776,
+        "horse_min_y_mm": 2.9999974366110247,
+        "rider_min_y_mm": 2.999798790826347,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 212.1216859463641,
+            "sole_min_relative_support_mm": 22.967071091403835
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 212.12168833193942,
+            "sole_min_relative_support_mm": 22.96705303924529
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283483339187e-06,
+            "end_to_grip_center_mm": 26.400350919839155
+          },
+          "l": {
+            "cap_to_rein_start_mm": 7.318831655209563e-06,
+            "end_to_grip_center_mm": 26.3995349408052
+          }
+        }
+      },
+      {
+        "t": 1.4249999523162842,
+        "hip_to_saddle_expected_error_mm": 331.40188966158576,
+        "horse_min_y_mm": 2.9968614862498724,
+        "rider_min_y_mm": 2.9629416793717223,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 218.73100984174877,
+            "sole_min_relative_support_mm": 23.440788808263502
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 218.73101231470415,
+            "sole_min_relative_support_mm": 23.440770756105177
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283483339187e-06,
+            "end_to_grip_center_mm": 26.399923961113377
+          },
+          "l": {
+            "cap_to_rein_start_mm": 7.725479865965148e-06,
+            "end_to_grip_center_mm": 26.399999186867095
+          }
+        }
+      },
+      {
+        "t": 1.504166603088379,
+        "hip_to_saddle_expected_error_mm": 334.7417782144783,
+        "horse_min_y_mm": 2.999978164794352,
+        "rider_min_y_mm": 2.9999931480292616,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.02929125714036,
+            "sole_min_relative_support_mm": 23.677022164126704
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.02929377171105,
+            "sole_min_relative_support_mm": 23.67700411196838
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283483339187e-06,
+            "end_to_grip_center_mm": 26.39998111121557
+          },
+          "l": {
+            "cap_to_rein_start_mm": 6.814778845953663e-06,
+            "end_to_grip_center_mm": 26.39994980565507
+          }
+        }
+      },
+      {
+        "t": 1.5833332538604736,
+        "hip_to_saddle_expected_error_mm": 335.0630294306564,
+        "horse_min_y_mm": 2.9999891866244894,
+        "rider_min_y_mm": 2.999997553083639,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.3466007951023,
+            "sole_min_relative_support_mm": 23.699711708147888
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.34660331361232,
+            "sole_min_relative_support_mm": 23.69969365598945
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.247383861509081e-06,
+            "end_to_grip_center_mm": 26.399970465650366
+          },
+          "l": {
+            "cap_to_rein_start_mm": 6.7670846802671985e-06,
+            "end_to_grip_center_mm": 26.39999759325609
+          }
+        }
+      },
+      {
+        "t": 1.662500023841858,
+        "hip_to_saddle_expected_error_mm": 335.0816440392851,
+        "horse_min_y_mm": 2.996550482017419,
+        "rider_min_y_mm": 2.9966369747021213,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.36498449263553,
+            "sole_min_relative_support_mm": 23.701008114977775
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.36498701137535,
+            "sole_min_relative_support_mm": 23.700990062819226
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283461588948e-06,
+            "end_to_grip_center_mm": 26.399980195727515
+          },
+          "l": {
+            "cap_to_rein_start_mm": 6.814778845953663e-06,
+            "end_to_grip_center_mm": 26.399989383850922
+          }
+        }
+      },
+      {
+        "t": 1.7416666746139526,
+        "hip_to_saddle_expected_error_mm": 335.0803551625605,
+        "horse_min_y_mm": 2.9999986710061433,
+        "rider_min_y_mm": 3.0000104311778686,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.36371864494262,
+            "sole_min_relative_support_mm": 23.70096341213912
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.36372116366275,
+            "sole_min_relative_support_mm": 23.700945359980572
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283483339187e-06,
+            "end_to_grip_center_mm": 26.399962824641882
+          },
+          "l": {
+            "cap_to_rein_start_mm": 6.754266069943565e-06,
+            "end_to_grip_center_mm": 26.39996338424185
+          }
+        }
+      },
+      {
+        "t": 1.8208333253860474,
+        "hip_to_saddle_expected_error_mm": 335.0803551625604,
+        "horse_min_y_mm": 2.9996943552291273,
+        "rider_min_y_mm": 2.9997061153950733,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.3637186449425,
+            "sole_min_relative_support_mm": 23.70096341213901
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.36372116366275,
+            "sole_min_relative_support_mm": 23.700945359980572
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.512287166003251e-06,
+            "end_to_grip_center_mm": 26.399963272532403
+          },
+          "l": {
+            "cap_to_rein_start_mm": 6.773192574735738e-06,
+            "end_to_grip_center_mm": 26.399963864208253
+          }
+        }
+      },
+      {
+        "t": 1.899999976158142,
+        "hip_to_saddle_expected_error_mm": 335.08035516256047,
+        "horse_min_y_mm": 2.999980004101807,
+        "rider_min_y_mm": 2.99999176427318,
+        "foot": {
+          "r": {
+            "nearest_sole_vertex_mm": 222.3637186449425,
+            "sole_min_relative_support_mm": 23.70096341213901
+          },
+          "l": {
+            "nearest_sole_vertex_mm": 222.36372116366294,
+            "sole_min_relative_support_mm": 23.700945359980572
+          }
+        },
+        "reins": {
+          "r": {
+            "cap_to_rein_start_mm": 6.675283461588948e-06,
+            "end_to_grip_center_mm": 26.399962824642103
+          },
+          "l": {
+            "cap_to_rein_start_mm": 8.781961314463436e-06,
+            "end_to_grip_center_mm": 26.399968951460995
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "role": "knight",
+  "source_git": {
+    "knight.png": "a32b6e42fb35416ae8fee748d0ec02cb569cab41",
+    "knight_face.png": "d650ca76b72927e4ffcea22917fa50f3fd694bef",
+    "knight_prop.png": "140a2301fc717e6f707de4732eacb11cf4c0fa43",
+    "knight.webp": "6a6234baf29b13dbcae52c02c02c2b68df87d467",
+    "knight_horse.png": "0364a4b26fcb3d8e018713dfcb7ac36b6ae4b2d6",
+    "knight_horse_tack.png": "79985f5a9d5829143d06fbfaca44823490384fcc",
+    "undead_source.receipt.json": "e4e32a871bf6b427e763ac6fd67e90572f4ba388",
+    "knight_mount.glb": "80caef33a741f186118b11bcd21ea6d0aaea23e2",
+    "bones_structural.glb": "72ae5536de0bacb9677acbac3c987055018bcf50",
+    "bone_archer_structural.glb": "965882a547b18089ac161af750f45ee27c23a4f0",
+    "skeleton_pirate.glb": "2837b320023fc9c7a2a93c872f311fd4d0f5e010",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304",
+    "skeleton_pirate_skin.jpg": "1710c638eada4a2d00cbd5f2f13ac77ee8b0e99c"
+  },
+  "horse_exact_geometry_unchanged": true,
+  "mount_triangles": 10971,
+  "rider_triangles": 4882,
+  "rein_triangles": 64,
+  "triangle_count": 15917,
+  "material_count": 2,
+  "image_count": 2,
+  "horse_bones": 39,
+  "rider_bones": 69,
+  "rider_bone_prefix": "rider_",
+  "rider_scale": 1.2,
+  "saddle_rest_world": [
+    0.0,
+    2.0528840675354,
+    0.035
+  ],
+  "rider_hip_offset_relative_saddle": [
+    0.0,
+    -0.024,
+    0.0
+  ],
+  "rider_anchor_local": [
+    0.0,
+    -1.165719158636689,
+    -0.008100000000000001
+  ],
+  "leg_fit": {
+    "r": {
+      "hip_local": [
+        -0.09851528384279476,
+        0.9448838204816837,
+        -0.003830000000000002
+      ],
+      "knee_local": [
+        -0.36058320176084346,
+        0.615944936634606,
+        0.11649616504207393
+      ],
+      "ankle_local": [
+        -0.30833333333333335,
+        0.24844481754801734,
+        0.011083333333333343
+      ],
+      "stirrup_top_rest_world_m": [
+        -0.37,
+        1.041,
+        0.135
+      ],
+      "ankle_target_rest_world_m": [
+        -0.37,
+        1.1852986899563318,
+        0.040200000000000014
+      ],
+      "bone_lengths_m": [
+        0.524934879027066,
+        0.4630480341932294
+      ]
+    },
+    "l": {
+      "hip_local": [
+        0.09851528384279476,
+        0.9448838204816837,
+        -0.003830000000000002
+      ],
+      "knee_local": [
+        0.36058320176084346,
+        0.615944936634606,
+        0.11649616504207393
+      ],
+      "ankle_local": [
+        0.30833333333333335,
+        0.24844481754801734,
+        0.011083333333333343
+      ],
+      "stirrup_top_rest_world_m": [
+        0.37,
+        1.041,
+        0.135
+      ],
+      "ankle_target_rest_world_m": [
+        0.37,
+        1.1852986899563318,
+        0.040200000000000014
+      ],
+      "bone_lengths_m": [
+        0.524934879027066,
+        0.4630480341932294
+      ]
+    }
+  },
+  "rein_terminal_rest_world": {
+    "-1": [
+      -0.16,
+      1.86,
+      0.4
+    ],
+    "1": [
+      0.16,
+      1.86,
+      0.4
+    ]
+  },
+  "rider_grip_local": {
+    "l": [
+      0.554116529636088,
+      1.07701886671164,
+      0.2951888831927344
+    ],
+    "r": [
+      -0.5804585126639331,
+      1.0985104145681301,
+      0.2956507282889835
+    ]
+  },
+  "source_projection_faces": {
+    "helmet": {
+      "front": 40,
+      "side": 64,
+      "rear": 40
+    },
+    "brim": {
+      "front": 40,
+      "side": 16,
+      "rear": 8
+    },
+    "cheek": {
+      "front": 10,
+      "side": 42,
+      "rear": 8
+    },
+    "horn": {
+      "front": 96,
+      "side": 30,
+      "rear": 18
+    },
+    "crest": {
+      "front": 14,
+      "side": 6,
+      "rear": 4
+    },
+    "chest": {
+      "front": 70,
+      "side": 48,
+      "rear": 70
+    },
+    "scarf": {
+      "front": 50,
+      "side": 48,
+      "rear": 34
+    },
+    "belt": {
+      "front": 24,
+      "side": 24,
+      "rear": 24
+    },
+    "buckle": {
+      "front": 22,
+      "side": 6,
+      "rear": 4
+    },
+    "shoulder": {
+      "front": 180,
+      "side": 168,
+      "rear": 180
+    },
+    "bracer": {
+      "front": 44,
+      "side": 72,
+      "rear": 28
+    },
+    "tasset": {
+      "front": 102,
+      "side": 84,
+      "rear": 102
+    },
+    "cloth": {
+      "front": 79,
+      "side": 66,
+      "rear": 65
+    },
+    "knee": {
+      "front": 36,
+      "side": 24,
+      "rear": 12
+    },
+    "shin": {
+      "front": 54,
+      "side": 68,
+      "rear": 34
+    },
+    "ankle": {
+      "front": 36,
+      "side": 48,
+      "rear": 36
+    },
+    "boot": {
+      "front": 38,
+      "side": 84,
+      "rear": 38
+    }
+  },
+  "rider_triangle_groups": {
+    "head": 936,
+    "armor": 2538,
+    "body": 760,
+    "hands": 480,
+    "lance": 168
+  },
+  "animations": {
+    "idle": {
+      "horse_source_clip": "idle",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_pole",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 6.0,
+      "rider_samples": 182,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.6373897894919366,
+        0.716231647906255
+      ]
+    },
+    "walk": {
+      "horse_source_clip": "walk",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_pole",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.0399999618530273,
+      "rider_samples": 33,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.6373895450832787,
+        0.7162316073713236
+      ]
+    },
+    "run": {
+      "horse_source_clip": "run",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "idle_pole",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.4399999976158142,
+      "rider_samples": 15,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.6373002224737669,
+        0.71623272247799
+      ]
+    },
+    "attack": {
+      "horse_source_clip": "guard",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": false,
+      "horse_attack_source_trimmed_prefix": true,
+      "rider_source_upper_relative_clip": "pole_1",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.3166667222976685,
+      "rider_samples": 41,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.637389856485038,
+        0.7162315178218072
+      ]
+    },
+    "hit": {
+      "horse_source_clip": "hit",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "hit",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 0.550000011920929,
+      "rider_samples": 18,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.6373861914176662,
+        0.7162338994451041
+      ]
+    },
+    "death": {
+      "horse_source_clip": "die",
+      "horse_source_channels": 41,
+      "horse_full_track_data_exact": true,
+      "horse_attack_source_trimmed_prefix": false,
+      "rider_source_upper_relative_clip": "die_back",
+      "rider_motion": "source sit pose retargeted to actual saddle and stirrups; relative upper source motion; NOT existing native mounted rider clip",
+      "duration": 1.899999976158142,
+      "rider_samples": 58,
+      "total_channels": 66,
+      "rein_length_m_min_max": [
+        0.6373898444059102,
+        0.716231608388744
+      ]
+    }
+  },
+  "git_blob": "c9c3a408c6378b8d9ba57e1a6fbb45cb488da987",
+  "sha256": "bdfb87f06b277e8b6c5577742d36d2a6d820904daba8ea3499f12ad8a80b595a",
+  "review_status": "NEW_COMPOSITE_TECHNICAL_VISUAL_HOLD",
+  "limitations": [
+    "No native mounted rider clip in exact Sea Ledger human_m; custom seated IK + relative upper-body source motion.",
+    "Death is a seated source-derived collapse, native/visual/ground/horse contact must be validated.",
+    "Exact approved horse unchanged; separate new rider and visual rein extensions."
+  ],
+  "death_composite_ground_offset": {
+    "horse_max_lift_m": 0.3962848908684539,
+    "additional_rider_lift_m": 0.3839156263621349,
+    "samples": 116,
+    "source_horse_local_tracks_exact": true,
+    "rider_detaches_from_seat_during_fall": true,
+    "reason": "Approved horse die penetrates ground in composite; separate parent and rider-anchor correction required. New death pose must remain visual HOLD unless reviewed.",
+    "other_clips_reset_anchor_and_root": true
+  },
+  "compaction": {
+    "removed_unused_buffer_views": 805,
+    "before_bin_bytes": 14551228,
+    "after_bin_bytes": 8599432,
+    "note": "Original horse inactive data removed to fit transport; exact active source mesh, texture, material, rig and full animation channel bytes verified. Original approved horse file untouched.",
+    "horse_active_mesh_attribute_index_bytes_exact": true,
+    "horse_inverse_bind_bytes_exact": true,
+    "horse_joint_ids_exact": true,
+    "horse_texture_bytes_exact": true,
+    "horse_material_exact": true,
+    "idle_exact_horse_full_source_channel_bytes": true,
+    "walk_exact_horse_full_source_channel_bytes": true,
+    "run_exact_horse_full_source_channel_bytes": true,
+    "hit_exact_horse_full_source_channel_bytes": true,
+    "death_exact_horse_full_source_channel_bytes": true
+  }
+}
