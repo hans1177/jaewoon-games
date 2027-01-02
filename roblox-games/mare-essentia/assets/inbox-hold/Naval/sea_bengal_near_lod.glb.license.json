@@ -1,0 +1,36 @@
+{
+  "author": "Mare Essentia project original",
+  "source": "owner-directed-original-naval-scenery",
+  "license": "PROJECT_ORIGINAL_ART",
+  "projectOriginal": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_bengal_near.glb",
+      "gitBlobSha1": "32c829ce195e16718ea43c11a429c70f135d6bee",
+      "sha256": "551823830c8835284b5747588b6897699d5aa3c0aa14be499fb6252c57084a25",
+      "license": "PROJECT_ORIGINAL_ART"
+    }
+  ],
+  "modification": "Mesh-local vertex clustering with degenerate and duplicate triangle removal, original nodes, material assignments, UV coordinates and normals for retained vertices preserved. All meshes and material primitives retained. Visual appearance not reviewed.",
+  "tool": "GLB source editing",
+  "date": "2026-12-12",
+  "sourceSha256": "6b1e8ee47cd74943a50eb97706139d9814f356253d4a1f706ea5cb0bb61c3c58",
+  "sourceGitBlobSha1": "f6d35ae184ac1383522f8e72a71f825cd47e4203",
+  "bytes": 198148,
+  "triangles": 2493,
+  "sourceBrief": "docs/battle_backdrops/naval/bengal.md",
+  "candidateTargetIds": [
+    "Naval/sea_bengal_near"
+  ],
+  "registrationStatus": "HOLD_SOURCE_REVIEW",
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "geometryMetrics": {
+    "originalTriangles": 5872,
+    "meshes": 145,
+    "materials": 14,
+    "primitives": 152,
+    "maxVertexDisplacementRatio": 0.1616577928654742
+  }
+}
