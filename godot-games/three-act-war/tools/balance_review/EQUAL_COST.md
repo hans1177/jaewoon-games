@@ -1,0 +1,2 @@
+## 동일 비용 다양 덱 추가 실험
+200전씩 75/80/85 cost exact, 총600전 seed20270103. 인간 승률25.0/17.5/18.5%, 합계122/600=20.33%, 언데드478, invalid0. 기존 실제 source/engine 유지. 같은 isolated project scripts/equal_cost.gd 실행을 통해 600 rows /tmp/triwar_balance_check/equal_rows.json 재현. 단순 적법 무작위 편성의 결과이며 숙련 플레이어 최적 덱·신규리더·전용특수 전수 검증 아님. 79대81 기본 덱 예외가 아니라 동일 비용에서도 불균형이 지속되는 근거. Human shield 4cost 150hp vs undead 3cost 169hp; human archer 4cost65hp16atk vs undead4cost80.6hp18.2atk; 해당 수치와 부활 경제를 분리하여 재검증해야 하며 새 시너지로 상쇄하려고만 하지 않음. 수치 수정은 감독 합의 후.

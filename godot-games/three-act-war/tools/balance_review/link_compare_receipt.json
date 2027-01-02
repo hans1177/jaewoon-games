@@ -1,0 +1,246 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "source_blobs": {
+    "cards": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "battle": "d00ce5076bd2b0c61105f742c7cc8f8e77f412ca"
+  },
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "candidate_git": "e3f399bbe1bd6b7acdecfa284b1d7985cc7b15a2",
+  "candidate_sha256": "84d04c0ea90ec0eb060e26ae3b3614e250988fdf99f2f68a9554e584a364a550",
+  "harness_git": "cd922105f2155ed7b7306a8040be9369689636eb",
+  "harness_sha256": "eef953b71d4eab888fee07af5a4a9e339440c8c0fb884945f11bc89d47ba9fc8",
+  "log_sha256": "a4d8e4005c479d8b08907ea45e05bfea1a21ca4329095511b905ab7edb11e867",
+  "rows_sha256": "c44d59335903782b811590847f5d8a687a758fb2cbbb01d4882d00cb497e3b51",
+  "rows_bytes": 287019,
+  "mode_parameters": {
+    "order_speed": "existing boost 1.2 and 8s reused, cooldown rate instead of damage",
+    "shield_cover": "shield ahead <=3m, redirects 20% direct ranged/heal incoming attack once",
+    "sword_cooperate": "same tick other allied melee/spear/tank hit same target, +10% once",
+    "soul_collection": "first undead death, living soul within4m, +1 once cap20",
+    "morden_group_revive": "once/match, at least 4 souls and 2 dead, cost2 each max3",
+    "power_sensitivity": "undead original HP and damage both multiplied by 0.9; exploratory only"
+  },
+  "result": {
+    "invariant_failures": [],
+    "modes": {
+      "baseline_control": {
+        "by_budget": {
+          "75": [
+            11,
+            39,
+            0
+          ],
+          "80": [
+            7,
+            43,
+            0
+          ],
+          "85": [
+            4,
+            46,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          3,
+          18
+        ],
+        "effects": {
+          "expire": 288,
+          "heal": 770,
+          "revive": 557,
+          "spell": 1156
+        },
+        "exact_control_mismatch": 0,
+        "final_wins_h_u_tie": [
+          22,
+          128,
+          0
+        ],
+        "first_two_decided": 123,
+        "stage_2of3_h_u_tie": [
+          28,
+          122,
+          0
+        ]
+      },
+      "both_links": {
+        "by_budget": {
+          "75": [
+            9,
+            41,
+            0
+          ],
+          "80": [
+            5,
+            45,
+            0
+          ],
+          "85": [
+            3,
+            47,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          1,
+          21
+        ],
+        "effects": {
+          "expire": 286,
+          "heal": 766,
+          "morden_group_revive": 52,
+          "revive": 751,
+          "shield_cover": 38,
+          "soul_collected": 416,
+          "spell": 1158,
+          "sword_cooperate": 320
+        },
+        "exact_control_mismatch": 0,
+        "final_wins_h_u_tie": [
+          17,
+          133,
+          0
+        ],
+        "first_two_decided": 123,
+        "stage_2of3_h_u_tie": [
+          23,
+          127,
+          0
+        ]
+      },
+      "both_links_power_sensitivity": {
+        "by_budget": {
+          "75": [
+            18,
+            32,
+            0
+          ],
+          "80": [
+            12,
+            38,
+            0
+          ],
+          "85": [
+            6,
+            44,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          2,
+          16
+        ],
+        "effects": {
+          "expire": 268,
+          "heal": 817,
+          "morden_group_revive": 68,
+          "revive": 839,
+          "shield_cover": 36,
+          "soul_collected": 453,
+          "spell": 1176,
+          "sword_cooperate": 417
+        },
+        "exact_control_mismatch": 0,
+        "final_wins_h_u_tie": [
+          36,
+          114,
+          0
+        ],
+        "first_two_decided": 129,
+        "stage_2of3_h_u_tie": [
+          45,
+          105,
+          0
+        ]
+      },
+      "human_links": {
+        "by_budget": {
+          "75": [
+            10,
+            40,
+            0
+          ],
+          "80": [
+            7,
+            43,
+            0
+          ],
+          "85": [
+            4,
+            46,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          3,
+          17
+        ],
+        "effects": {
+          "expire": 287,
+          "heal": 759,
+          "revive": 548,
+          "shield_cover": 25,
+          "spell": 1157,
+          "sword_cooperate": 293
+        },
+        "exact_control_mismatch": 0,
+        "final_wins_h_u_tie": [
+          21,
+          129,
+          0
+        ],
+        "first_two_decided": 125,
+        "stage_2of3_h_u_tie": [
+          28,
+          122,
+          0
+        ]
+      },
+      "order_only": {
+        "by_budget": {
+          "75": [
+            10,
+            40,
+            0
+          ],
+          "80": [
+            7,
+            43,
+            0
+          ],
+          "85": [
+            4,
+            46,
+            0
+          ]
+        },
+        "comeback_h_u": [
+          3,
+          18
+        ],
+        "effects": {
+          "expire": 286,
+          "heal": 755,
+          "revive": 549,
+          "spell": 1158
+        },
+        "exact_control_mismatch": 0,
+        "final_wins_h_u_tie": [
+          21,
+          129,
+          0
+        ],
+        "first_two_decided": 124,
+        "stage_2of3_h_u_tie": [
+          28,
+          122,
+          0
+        ]
+      }
+    },
+    "pairs": 150,
+    "seed": 20270103
+  },
+  "verdict": "HOLD_BALANCE. All candidate logic executes but not balanced or approved. No live game changed. Baseline control actual score and event equality 150/150."
+}

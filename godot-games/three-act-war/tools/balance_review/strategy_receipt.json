@@ -1,0 +1,224 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "candidate_git": "d2ea00449cf62fae8b25ddbf3b781fb4bc2c2ece",
+  "harness_git": "37b1ed4e3829248ffc524df79dba182f8cefba5c",
+  "harness_sha256": "10e157f270458b74cf46e12a108e8caeea567a2851481037713983c24a47ff3b",
+  "log_sha256": "af3f47cc82856a434f52c04c9ac39f8d28a53f95de68b5af6ca9444a6df6af55",
+  "rows_sha256": "f9c04823613f6c177eb44617be3493317b75827ff23e05a2c75c2444977476ae",
+  "rows_bytes": 224421,
+  "base_hp_atk_unchanged": true,
+  "parameters": "Milder candidate: human cohesion .15, undead revival cost3/cap3; 90 equal-cost deck pairs and same card multiset, each 80 shuffle candidate permutations plus original, select min/max weighted phase cost or min cost spread. Five paired modes. This is budget allocation, not optimized full strategy.",
+  "result": {
+    "cases": 90,
+    "failures": [],
+    "seed": 20270108,
+    "summaries": {
+      "balanced__balanced": {
+        "comeback": [
+          6,
+          9
+        ],
+        "final": [
+          47,
+          43,
+          0
+        ],
+        "first_loss": [
+          37,
+          52
+        ],
+        "first_two_decided": 72,
+        "majority": [
+          49,
+          41,
+          0
+        ],
+        "patterns": {
+          "100": 6,
+          "101": 2,
+          "111": 29,
+          "211": 1,
+          "000": 41,
+          "001": 2,
+          "011": 9
+        },
+        "phase_cost_h": [
+          26.7333333333333,
+          26.5777777777778,
+          26.6888888888889
+        ],
+        "phase_cost_u": [
+          26.6111111111111,
+          26.7444444444444,
+          26.6444444444444
+        ]
+      },
+      "early__early": {
+        "comeback": [
+          3,
+          6
+        ],
+        "final": [
+          41,
+          49,
+          0
+        ],
+        "first_loss": [
+          45,
+          45
+        ],
+        "first_two_decided": 77,
+        "majority": [
+          42,
+          48,
+          0
+        ],
+        "patterns": {
+          "100": 3,
+          "101": 2,
+          "110": 2,
+          "111": 38,
+          "000": 34,
+          "001": 3,
+          "010": 2,
+          "011": 6
+        },
+        "phase_cost_h": [
+          32.9444444444444,
+          25.3222222222222,
+          21.7333333333333
+        ],
+        "phase_cost_u": [
+          34.2111111111111,
+          24.3111111111111,
+          21.4777777777778
+        ]
+      },
+      "early__late": {
+        "comeback": [
+          10,
+          7
+        ],
+        "final": [
+          52,
+          38,
+          0
+        ],
+        "first_loss": [
+          43,
+          47
+        ],
+        "first_two_decided": 70,
+        "majority": [
+          50,
+          40,
+          0
+        ],
+        "patterns": {
+          "100": 10,
+          "101": 2,
+          "110": 2,
+          "111": 29,
+          "000": 39,
+          "010": 1,
+          "011": 7
+        },
+        "phase_cost_h": [
+          32.9444444444444,
+          25.3222222222222,
+          21.7333333333333
+        ],
+        "phase_cost_u": [
+          21.3333333333333,
+          24.6444444444444,
+          34.0222222222222
+        ]
+      },
+      "late__early": {
+        "comeback": [
+          4,
+          6
+        ],
+        "final": [
+          44,
+          46,
+          0
+        ],
+        "first_loss": [
+          43,
+          47
+        ],
+        "first_two_decided": 74,
+        "majority": [
+          45,
+          45,
+          0
+        ],
+        "patterns": {
+          "100": 4,
+          "101": 4,
+          "110": 1,
+          "111": 34,
+          "000": 37,
+          "001": 2,
+          "010": 2,
+          "011": 6
+        },
+        "phase_cost_h": [
+          21.9444444444444,
+          25.2777777777778,
+          32.7777777777778
+        ],
+        "phase_cost_u": [
+          34.2111111111111,
+          24.3111111111111,
+          21.4777777777778
+        ]
+      },
+      "late__late": {
+        "comeback": [
+          8,
+          3
+        ],
+        "final": [
+          58,
+          32,
+          0
+        ],
+        "first_loss": [
+          34,
+          56
+        ],
+        "first_two_decided": 78,
+        "majority": [
+          61,
+          29,
+          0
+        ],
+        "patterns": {
+          "100": 8,
+          "110": 1,
+          "111": 25,
+          "000": 48,
+          "001": 4,
+          "010": 1,
+          "011": 3
+        },
+        "phase_cost_h": [
+          21.9444444444444,
+          25.2777777777778,
+          32.7777777777778
+        ],
+        "phase_cost_u": [
+          21.3333333333333,
+          24.6444444444444,
+          34.0222222222222
+        ]
+      }
+    }
+  },
+  "limits": [
+    "90 paired cases; cost allocation alone not full playstyle or leader/condition timing. Majority scores postprocess only. No live rules."
+  ]
+}

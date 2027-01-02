@@ -1,0 +1,371 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "source_blobs": {
+    "cards": "bb0c8751915473bd96043a9bcb5fe7751a0db022",
+    "battle": "d00ce5076bd2b0c61105f742c7cc8f8e77f412ca"
+  },
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "candidate_git": "dd2d5883fd6ce84704a596089cb380d28edb9163",
+  "candidate_sha256": "e705da3377799010b5bb36b93f14d550ba9d6fac770cd9d37ce34a0497448c6a",
+  "harness_git": "9474f00b901e18210a0ca680f5d05726c480e237",
+  "harness_sha256": "bebc85ede5a951e5fc5e06e8bde3faeac2d0dc879a443c63cd104877f471d9c1",
+  "log_sha256": "e9cbb5c0942ba61cd16d963eda6bc1096be0e1f7a6a656bb32f3c7d835c92525",
+  "rows_sha256": "2d122165b17411f8e07573d7acbbcf94c4ffef053eb5c9592fbc4976604d6ea9",
+  "rows_bytes": 212671,
+  "base_unit_stats_unchanged": true,
+  "result": {
+    "control_mismatch": 0,
+    "deck_pairs": 30,
+    "failures": [],
+    "results": {
+      "leaders_only": {
+        "leader_active_counts": {
+          "arch_necro": 69,
+          "high_priest": 90,
+          "immortal": 67,
+          "ironwall": 87,
+          "marshal": 89,
+          "plague": 60
+        },
+        "matchups": {
+          "high_priest__arch_necro": {
+            "comeback_h_u": [
+              0,
+              5
+            ],
+            "final_h_u_tie": [
+              5,
+              25,
+              0
+            ],
+            "first2": 25,
+            "stage_h_u_tie": [
+              7,
+              23,
+              0
+            ]
+          },
+          "high_priest__immortal": {
+            "comeback_h_u": [
+              0,
+              4
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              7,
+              23,
+              0
+            ]
+          },
+          "high_priest__plague": {
+            "comeback_h_u": [
+              0,
+              2
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 28,
+            "stage_h_u_tie": [
+              9,
+              21,
+              0
+            ]
+          },
+          "ironwall__arch_necro": {
+            "comeback_h_u": [
+              0,
+              3
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "ironwall__immortal": {
+            "comeback_h_u": [
+              0,
+              2
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 28,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "ironwall__plague": {
+            "comeback_h_u": [
+              0,
+              3
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "marshal__arch_necro": {
+            "comeback_h_u": [
+              0,
+              4
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 25,
+            "stage_h_u_tie": [
+              7,
+              23,
+              0
+            ]
+          },
+          "marshal__immortal": {
+            "comeback_h_u": [
+              0,
+              3
+            ],
+            "final_h_u_tie": [
+              5,
+              25,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              6,
+              24,
+              0
+            ]
+          },
+          "marshal__plague": {
+            "comeback_h_u": [
+              0,
+              4
+            ],
+            "final_h_u_tie": [
+              6,
+              24,
+              0
+            ],
+            "first2": 25,
+            "stage_h_u_tie": [
+              7,
+              23,
+              0
+            ]
+          }
+        },
+        "pairs": 270,
+        "total_h_u_tie": [
+          53,
+          217,
+          0
+        ]
+      },
+      "leaders_specials": {
+        "leader_active_counts": {
+          "arch_necro": 69,
+          "high_priest": 90,
+          "immortal": 68,
+          "ironwall": 86,
+          "marshal": 90,
+          "plague": 58
+        },
+        "matchups": {
+          "high_priest__arch_necro": {
+            "comeback_h_u": [
+              0,
+              4
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "high_priest__immortal": {
+            "comeback_h_u": [
+              0,
+              5
+            ],
+            "final_h_u_tie": [
+              5,
+              25,
+              0
+            ],
+            "first2": 25,
+            "stage_h_u_tie": [
+              7,
+              23,
+              0
+            ]
+          },
+          "high_priest__plague": {
+            "comeback_h_u": [
+              0,
+              2
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 28,
+            "stage_h_u_tie": [
+              9,
+              21,
+              0
+            ]
+          },
+          "ironwall__arch_necro": {
+            "comeback_h_u": [
+              0,
+              3
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "ironwall__immortal": {
+            "comeback_h_u": [
+              0,
+              2
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 28,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "ironwall__plague": {
+            "comeback_h_u": [
+              0,
+              3
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "marshal__arch_necro": {
+            "comeback_h_u": [
+              0,
+              6
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 24,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "marshal__immortal": {
+            "comeback_h_u": [
+              0,
+              4
+            ],
+            "final_h_u_tie": [
+              7,
+              23,
+              0
+            ],
+            "first2": 26,
+            "stage_h_u_tie": [
+              8,
+              22,
+              0
+            ]
+          },
+          "marshal__plague": {
+            "comeback_h_u": [
+              0,
+              5
+            ],
+            "final_h_u_tie": [
+              8,
+              22,
+              0
+            ],
+            "first2": 24,
+            "stage_h_u_tie": [
+              9,
+              21,
+              0
+            ]
+          }
+        },
+        "pairs": 270,
+        "total_h_u_tie": [
+          62,
+          208,
+          0
+        ]
+      }
+    },
+    "seed": 20270103
+  },
+  "limits": [
+    "Each matchup has 30 shared deck pairs only, 270 games per mode are correlated across leader choices.",
+    "Existing 26-card pool, no new 26 faction-special effects or common 28, no active game/4.3/device proof.",
+    "Leader and spell numbers are candidate values, not published final. Candidate amounts insufficient, do not activate."
+  ]
+}

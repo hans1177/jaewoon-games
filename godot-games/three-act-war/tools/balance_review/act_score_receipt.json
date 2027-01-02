@@ -1,0 +1,70 @@
+{
+  "source": "Exact baseline rerun Godot4.8, same input and output byte hash; postprocess only, no alternative live battle.",
+  "baseline_rows_sha256": "e94ceb26a57517e835c9dea7d977b26c3d927a0ff1e964adb6916264b0daf07e",
+  "replay_byte_equal": true,
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "result": {
+    "n": 1000,
+    "patterns": {
+      "HHH": 132,
+      "UUU": 635,
+      "HUU": 132,
+      "HHU": 66,
+      "UHU": 16,
+      "UHH": 17,
+      "HUH": 1,
+      "UUH": 1
+    },
+    "final_winner": {
+      "H": 151,
+      "U": 849
+    },
+    "majority_winner": {
+      "H": 216,
+      "U": 784
+    },
+    "winner_change": {
+      "UH": 66,
+      "HU": 1
+    },
+    "first_act_winner": {
+      "H": 331,
+      "U": 669
+    },
+    "first_act_winner_match_winner": {
+      "H": 199,
+      "U": 652
+    },
+    "first_act_loss_then_two_wins": {
+      "HUU": 132,
+      "UHH": 17
+    },
+    "both_first_two_wins": 834,
+    "stage_delta_patterns_exploratory": {
+      "HHH": 56,
+      "UUU": 592,
+      "HHU": 82,
+      "HUU": 182,
+      "UHU": 60,
+      "HUH": 11,
+      "UUH": 8,
+      "UHH": 9
+    },
+    "stage_delta_majority_exploratory": {
+      "H": 158,
+      "U": 842
+    }
+  },
+  "derived": {
+    "human_majority_pct": 21.6,
+    "first_two_decided_pct": 83.4,
+    "human_comeback_after_loss_pct": 2.5411061285500747,
+    "undead_comeback_after_loss_pct": 39.87915407854985,
+    "match_decider_changed_count": 67
+  },
+  "limits": [
+    "Same 1000 baseline fixed original multiset legal shuffled orders; uneven budget and current faction power; no independent new sample.",
+    "Scoring counterfactual only; player deck ordering not adapted to new rules; no carryover changes; no rule activation.",
+    "Tie algorithm requires design decision; no ties observed. Delta scoring exploratory not recommended as sole fix."
+  ]
+}
