@@ -62,7 +62,14 @@ jobs:
           "$GD" --headless --path "$proj" -- --smoke | tee "$proj/build/android/smoke.txt"
           grep -q 'TITLE_AND_LOADING=true LOADED=26/26' "$proj/build/android/smoke.txt"
           grep -q 'FACTION_SELECTION=true AVAILABLE=2 LOCKED=4' "$proj/build/android/smoke.txt"
+          grep -q 'VISUAL_CARD_REPLACEMENT=true' "$proj/build/android/smoke.txt"
+          grep -q 'CARD_TACTICAL_LINKS=26/26 PASS=true' "$proj/build/android/smoke.txt"
+          grep -q 'FONT_CARD_LABELS=56/56 PASS=true' "$proj/build/android/smoke.txt"
+          grep -q 'LOBBY_NAVIGATION=true ACTIVE=4 LOCKED=4' "$proj/build/android/smoke.txt"
           grep -q 'DEFAULT_COLLAPSED_DRAWERS=true' "$proj/build/android/smoke.txt"
+          grep -q 'PURE_BATTLE_RESTORE=true' "$proj/build/android/smoke.txt"
+          grep -q 'SUBTITLE_HUD_COMPACT=true' "$proj/build/android/smoke.txt"
+          grep -q 'NATIVE_BATTLE_SUBTITLES=3/3 PASS=true' "$proj/build/android/smoke.txt"
           grep -q 'FULLSCREEN_CINEMA=true VIEWPORT=(1280, 720)' "$proj/build/android/smoke.txt"
           grep -q 'BATTLE_ICON_HUD=true' "$proj/build/android/smoke.txt"
           grep -q 'RESULT_VIEW=true ACTS=3' "$proj/build/android/smoke.txt"
@@ -78,6 +85,15 @@ jobs:
           done
           XDG_DATA_HOME="$RUNNER_TEMP/triwar-locale-switch" timeout 60 "$GD" --headless --path "$proj" -- --locale-switch-smoke | tee "$proj/build/android/locale-switch.txt"
           grep -q 'LOCALE_SWITCH_PERSISTED=true' "$proj/build/android/locale-switch.txt"
+          export TRIWAR_ISOLATED_TEST=1
+          deck_data="$(mktemp -d "$RUNNER_TEMP/triwar-decks.XXXXXX")"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_store_test.gd | tee "$proj/build/android/deck-store.txt"
+          grep -q 'DECK_STORE_DRAFT_RECOVERY=true' "$proj/build/android/deck-store.txt"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_ui_restart_test.gd -- --write | tee "$proj/build/android/deck-write.txt"
+          grep -q 'DECK_UI_RESTART=true' "$proj/build/android/deck-write.txt"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_ui_restart_test.gd -- --read | tee "$proj/build/android/deck-read.txt"
+          grep -q 'DECK_UI_RESTART=true' "$proj/build/android/deck-read.txt"
+          unset TRIWAR_ISOLATED_TEST
           "$GD" --headless --path "$proj" --export-debug Android "$proj/build/android/ThreeActWar.apk"
           test -s "$proj/build/android/ThreeActWar.apk"
           APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -1)"
@@ -104,15 +120,10 @@ jobs:
           proj="$GITHUB_WORKSPACE/$PROJECT_PATH"
           mkdir -p "$proj/build/screens"
           command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
-          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$proj" --rendering-method gl_compatibility --resolution 1280x720 -- --capture-ui "--capture-dir=$proj/build/screens" | tee "$proj/build/screens/capture.txt"
-          for p in 01_title 02_loading 03_deck 04_arena 05_catalog 06_card_detail 07_opponent_deck 08_faction 09_result 10_cinema 11_own_deck 12_controls; do test -s "$proj/build/screens/$p.png"; done
+          timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$proj" --rendering-method gl_compatibility --resolution 1280x720 -- --capture-ui "--ui-locale=ko" "--capture-dir=$proj/build/screens" | tee "$proj/build/screens/capture.txt"
+          for p in 01_title 02_loading 03_deck 04_arena 05_catalog 06_card_detail 07_opponent_deck 08_faction 09_result 10_cinema 11_own_deck 12_controls 13_replace_units 14_replace_spells 15_card_links_human 16_card_links_undead 17_lobby 18_pure_battle 19_battle_subtitle; do test -s "$proj/build/screens/$p.png"; done
           grep -q 'RENDERED_CAPTURES=true' "$proj/build/screens/capture.txt"
-          for locale in en ja zh_CN; do
-            mkdir -p "$proj/build/screens/$locale"
-            timeout 120 xvfb-run -a -s "-screen 0 1280x720x24" "$GD" --path "$proj" --rendering-method gl_compatibility --resolution 1280x720 -- --capture-ui "--ui-locale=$locale" "--capture-dir=$proj/build/screens/$locale" | tee "$proj/build/screens/$locale/capture.txt"
-            grep -q 'RENDERED_CAPTURES=true' "$proj/build/screens/$locale/capture.txt"
-            for p in 01_title 03_deck 04_arena 06_card_detail 08_faction 09_result 11_own_deck; do test -s "$proj/build/screens/$locale/$p.png"; done
-          done
+          # Korean-first user-directed preview; other language screenshots resume after Korean design freeze.
       - uses: actions/upload-artifact@v4
         with:
           name: three-act-war-android-${{ github.sha }}

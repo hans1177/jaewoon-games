@@ -8,12 +8,15 @@ const CardTile = preload("res://scripts/card_tile.gd")
 const ArenaView = preload("res://scripts/arena_view.gd")
 const Icons = preload("res://scripts/ui_icons.gd")
 const LocaleUI = preload("res://scripts/ui_locale.gd")
+const DeckStore = preload("res://scripts/deck_store.gd")
+const CardLinks = preload("res://scripts/card_links.gd")
 const GOLD := Color("#ffe2a0")
 const INK := Color("#203249")
 const PANEL := Color("#2d4761")
 const CARD_ART_ROOT := "res://assets/card_art/"
 const ROLE := {"tank":"방어", "spear":"창병", "ranged":"원거리", "melee":"근접", "heal":"치유", "command":"지휘", "charge":"돌격", "plague":"역병", "soul":"영혼", "raise":"소환", "shield":"보호막", "boost":"강화", "blast":"광역 피해", "poison":"독", "cleanse":"정화", "revive":"부활"}
 const SIDE_COLOR := [Color("#85adff"), Color("#6cdcc4")]
+var persist_decks := true
 var decks: Array = [Cards.HUMAN_DECK.duplicate(), Cards.UNDEAD_DECK.duplicate()]
 var battle := Battle.new()
 var side := 0
@@ -29,7 +32,7 @@ var side_buttons: Array[Button] = []
 var status: Label
 var model_status: Label
 var detail: Label
-var picker: OptionButton
+var replace_button: Button
 var start_button: Button
 var pause_button: Button
 var speed_button: Button
@@ -69,6 +72,17 @@ var final_deck: Button
 var final_factions: Button
 var current_locale: String="ko"
 var language_buttons: Array[Button]=[]
+var lobby_page: Control
+var lobby_art: TextureRect
+var lobby_faction: Label
+var lobby_deck_status: Label
+var lobby_card_count: Label
+var lobby_battle: Button
+var lobby_deck: Button
+var lobby_catalog: Button
+var lobby_factions: Button
+var lobby_locked: Array[Button]=[]
+var lobby_return_to_catalog := false
 var title_page: Control
 var loading_page: Control
 var title_start: Button
@@ -99,6 +113,17 @@ var cinema_mode:=false
 var controls_open:=false
 var controls_button: Button
 var battle_gradient: Gradient
+var battle_veil: TextureRect
+var battle_overlay: MarginContainer
+var battle_header: HBoxContainer
+var battle_command_rail: HBoxContainer
+var battle_stages: HBoxContainer
+var only_battle_button: Button
+var restore_hud_button: Button
+var pure_battle:=false
+var battle_subtitle: Label
+var subtitle_act:=-1
+var subtitle_until:=0.0
 var battle_card_row: HBoxContainer
 var battle_status_row: HBoxContainer
 var active_cards: Array[Button]=[]
@@ -113,6 +138,10 @@ var card_detail_page: Control
 var catalog_tiles: Array[Button] = []
 var catalog_tabs: Array[Button] = []
 var catalog_count: Label
+var catalog_back: Button
+var catalog_title: Label
+var catalog_footer: Label
+var catalog_replace_mode := false
 var catalog_filter := 0
 var catalog_ids: Array[String] = []
 var detail_source := "deck"
@@ -130,15 +159,29 @@ var detail_art_notice: Label
 var detail_replace_button: Button
 var detail_replace_status: Label
 var detail_motion_strip: HBoxContainer
+var detail_links_panel: PanelContainer
+var detail_links_title: Label
+var detail_links_note: Label
+var detail_link_rows: Array[VBoxContainer]=[]
+var detail_link_buttons: Array[Button]=[]
+var detail_link_reasons: Array[Label]=[]
+var detail_link_ids: Array[String]=[]
 
 func _ready() -> void:
 	LocaleUI.install()
 	current_locale=LocaleUI.selected()
 	TranslationServer.set_locale(current_locale)
+	var args := OS.get_cmdline_user_args()
+	persist_decks = not ("--smoke" in args or "--capture-ui" in args or "--locale-switch-smoke" in args)
+	if persist_decks:
+		var draft := DeckStore.load_draft()
+		if not draft.is_empty():
+			decks = draft.decks
+			side = draft.side
 	if Engine.has_meta("triwar_locale_decks"):
 		decks=Engine.get_meta("triwar_locale_decks")
 		Engine.remove_meta("triwar_locale_decks")
-		side=int(Engine.get_meta("triwar_locale_side",0))
+		side=int(Engine.get_meta("triwar_locale_side",side))
 		Engine.remove_meta("triwar_locale_side")
 	var ui_theme := Theme.new()
 	ui_theme.default_font = LocaleUI.font(current_locale)
@@ -185,7 +228,7 @@ func _panel(bg: Color, edge: Color = Color("#8298ae")) -> StyleBoxFlat:
 func _label(parent: Node, value: String, size: int = 20, tint: Color = Color("#e8e3d5")) -> Label:
 	var l := Label.new()
 	l.text = tr(value)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", mini(17,size+2) if current_locale=="ko" and size<17 else size)
 	if size>=18:l.add_theme_font_override("font",LocaleUI.display_font(current_locale))
 	l.add_theme_color_override("font_color", tint)
 	parent.add_child(l)
@@ -195,7 +238,7 @@ func _button(parent: Node, value: String, callback: Callable) -> Button:
 	var b := Button.new()
 	b.text = tr(value)
 	b.custom_minimum_size = Vector2(0, 44)
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", 18 if current_locale=="ko" else 16)
 	b.add_theme_font_override("font",LocaleUI.display_font(current_locale))
 	b.add_theme_stylebox_override("normal", _panel(Color("#3c6387"),Color("#7d9cb8")))
 	b.add_theme_stylebox_override("hover", _panel(Color("#4876a0"),GOLD))
@@ -265,6 +308,7 @@ func _build() -> void:
 	root.add_child(header)
 	_label(header,"삼막전쟁",20,GOLD)
 	_label(header,"덱 편성",20)
+	if current_locale=="ko":_button(header,"메인",_show_lobby)
 	_button(header,"진영",_show_factions)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -351,12 +395,11 @@ func _build() -> void:
 	card_effect.custom_minimum_size.y=42
 	detail=_label(right,"",14,Color("#a8b5c6"))
 	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	_label(right,"선택 슬롯 카드 교체",13,GOLD)
-	picker=OptionButton.new()
-	picker.custom_minimum_size.y=38
-	picker.add_theme_font_size_override("font_size",14)
-	picker.item_selected.connect(_replace)
-	right.add_child(picker)
+	replace_button=_button(right,"선택 슬롯 교체",_open_replacement)
+	replace_button.custom_minimum_size.y=54
+	_set_button_icon(replace_button,"swap","선택 슬롯 카드 교체")
+	replace_button.add_theme_font_size_override("font_size",18)
+	_primary(replace_button)
 	var edit:=HBoxContainer.new()
 	right.add_child(edit)
 	swap_button=_button(edit,"순서 교환",_begin_swap)
@@ -378,6 +421,7 @@ func _build() -> void:
 	_build_loading()
 	_build_factions()
 	_build_results()
+	_build_lobby()
 
 func _menu_background(parent:Control)->TextureRect:
 	var picture:=TextureRect.new()
@@ -507,6 +551,7 @@ func _build_loading()->void:
 
 func _show_title()->void:
 	if running or loading:return
+	lobby_page.hide()
 	deck_page.hide(); battle_page.hide(); catalog_page.hide(); card_detail_page.hide()
 	faction_page.hide(); results_page.hide()
 	loading_page.hide()
@@ -561,7 +606,8 @@ func _poll_loading()->void:
 		return
 	_refresh_deck()
 	loading_page.hide()
-	_show_factions()
+	if current_locale=="ko":_show_lobby()
+	else:_show_factions()
 
 func _build_factions()->void:
 	var root:=_page()
@@ -572,7 +618,7 @@ func _build_factions()->void:
 	var gap:=Control.new()
 	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	header.add_child(gap)
-	_button(header,"메인",_show_title)
+	_button(header,"메인",_return_to_main)
 	_label(root,"전장에 함께할 진영을 선택하세요",18,Color("#dce5ef"))
 	var choices:=HBoxContainer.new()
 	choices.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -632,6 +678,7 @@ func _build_factions()->void:
 
 func _show_factions()->void:
 	if running or loading:return
+	lobby_page.hide()
 	title_page.hide();loading_page.hide();deck_page.hide();battle_page.hide()
 	catalog_page.hide();card_detail_page.hide();results_page.hide()
 	for f in range(2):
@@ -641,8 +688,145 @@ func _show_factions()->void:
 func _select_faction(f:int)->void:
 	if running or loading or f not in [0,1]:return
 	_switch_side(f)
+	lobby_page.hide()
 	faction_page.hide()
 	deck_page.show()
+
+func _return_to_main()->void:
+	if current_locale=="ko":_show_lobby()
+	else:_show_title()
+
+func _build_lobby()->void:
+	var root:=_page()
+	lobby_page=root.get_parent()
+	var header:=HBoxContainer.new()
+	header.custom_minimum_size.y=52
+	root.add_child(header)
+	_label(header,"삼막전쟁",26,GOLD)
+	var gap:=Control.new()
+	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	header.add_child(gap)
+	_label(header,"개발 중인 테스트 버전",16,Color("#c4d1dd"))
+	_button(header,"뒤로",_show_title)
+	var main:=HBoxContainer.new()
+	main.add_theme_constant_override("separation",14)
+	main.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	root.add_child(main)
+	var art_panel:=PanelContainer.new()
+	art_panel.custom_minimum_size.x=360
+	art_panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	art_panel.size_flags_stretch_ratio=0.85
+	art_panel.add_theme_stylebox_override("panel",_panel(PANEL,GOLD))
+	main.add_child(art_panel)
+	var art_box:=VBoxContainer.new()
+	art_panel.add_child(art_box)
+	lobby_faction=_label(art_box,"",28,GOLD)
+	lobby_faction.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	lobby_art=TextureRect.new()
+	lobby_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	lobby_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	lobby_art.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	art_box.add_child(lobby_art)
+	var caption:=_label(art_box,"진영 대표 원화",14,Color("#c5d2e4"))
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var actions:=PanelContainer.new()
+	actions.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	actions.size_flags_stretch_ratio=1.55
+	actions.add_theme_stylebox_override("panel",_panel(PANEL,Color("#8298ae")))
+	main.add_child(actions)
+	var menu:=VBoxContainer.new()
+	menu.add_theme_constant_override("separation",12)
+	actions.add_child(menu)
+	var heading:=_label(menu,"전투 준비",30,GOLD)
+	var summary:=HBoxContainer.new()
+	menu.add_child(summary)
+	_metric(summary,"clock","%d초"%int(Battle.TICKS*Battle.STEP),GOLD,18)
+	_metric(summary,"flag","3막",GOLD,18)
+	lobby_card_count=_metric(summary,"deck","",GOLD,18)
+	lobby_deck_status=_label(menu,"",18,Color("#f2e9d6"))
+	lobby_deck_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var acts:=HBoxContainer.new()
+	acts.add_theme_constant_override("separation",8)
+	menu.add_child(acts)
+	for i in range(3):
+		var act:=PanelContainer.new()
+		act.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		act.custom_minimum_size.y=100
+		act.add_theme_stylebox_override("panel",_panel(Color("#34516c"),Color("#7996b2")))
+		acts.add_child(act)
+		var act_box:=VBoxContainer.new()
+		act_box.add_theme_constant_override("separation",3)
+		act.add_child(act_box)
+		var icon:=TextureRect.new()
+		icon.texture=load("res://assets/ui/act_%s.svg"%["one","two","three"][i])
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size=Vector2(30,30)
+		act_box.add_child(icon)
+		var title:=_label(act_box,tr("%d막")%(i+1)+" · "+str(int(Battle.TICKS*Battle.STEP/3))+"초",18,GOLD)
+		title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		var role:=_label(act_box,["전열 구축","전력 증강","결전"][i],15)
+		role.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	var spacer:=Control.new()
+	spacer.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	menu.add_child(spacer)
+	lobby_battle=_button(menu,"전투 시작",_start)
+	lobby_battle.custom_minimum_size.y=92
+	lobby_battle.add_theme_font_size_override("font_size",27)
+	_primary(lobby_battle)
+	var secondary:=HBoxContainer.new()
+	secondary.add_theme_constant_override("separation",10)
+	menu.add_child(secondary)
+	lobby_factions=_button(secondary,"진영 선택",_show_factions)
+	lobby_deck=_button(secondary,"덱 편성",_lobby_open_deck)
+	lobby_catalog=_button(secondary,"카드 도감",_lobby_open_catalog)
+	for button in [lobby_factions,lobby_deck,lobby_catalog]:
+		button.custom_minimum_size.y=76
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size",20)
+	var lower:=HBoxContainer.new()
+	lower.add_theme_constant_override("separation",10)
+	root.add_child(lower)
+	for name_ in ["리더","캠페인","연구소","상점"]:
+		var button:=_button(lower,name_+" · 준비 중",func():pass)
+		button.custom_minimum_size.y=66
+		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		button.disabled=true
+		button.add_theme_stylebox_override("disabled",_panel(Color("#23384b"),Color("#566d82")))
+		_set_button_icon(button,"lock","아직 구현되지 않은 기능")
+		lobby_locked.append(button)
+	lobby_page.hide()
+
+func _show_lobby()->void:
+	if running or loading:return
+	if current_locale!="ko":
+		_show_factions()
+		return
+	title_page.hide();loading_page.hide();deck_page.hide();battle_page.hide()
+	catalog_page.hide();card_detail_page.hide();results_page.hide();faction_page.hide()
+	lobby_return_to_catalog=false
+	var cost:=0
+	for id in decks[side]:cost+=int(Cards.CARDS[id][2])
+	lobby_art.texture=_card_art(["leon","morden"][side])
+	lobby_faction.text=tr(["인간","언데드"][side])
+	lobby_faction.modulate=SIDE_COLOR[side]
+	lobby_card_count.text="%d종"%Cards.CARDS.size()
+	var error:=Cards.validate(decks[side],side)
+	var other:=Cards.validate(decks[1-side],1-side)
+	lobby_battle.disabled=not error.is_empty() or not other.is_empty()
+	lobby_deck_status.text=tr("15/15  ·  비용 %d/90")%cost+"   |   "+(tr("편성 가능") if not lobby_battle.disabled else (tr(error) if not error.is_empty() else tr("상대 덱")+": "+tr(other)))
+	lobby_page.show()
+
+func _lobby_open_deck()->void:
+	if running or loading:return
+	lobby_page.hide()
+	_refresh_deck()
+	deck_page.show()
+
+func _lobby_open_catalog()->void:
+	if running or loading:return
+	lobby_return_to_catalog=true
+	_show_catalog(false)
 
 func _build_results()->void:
 	var root:=_page()
@@ -811,7 +995,7 @@ func _hud_panel(bg:Color,edge:Color,opacity:float=0.70)->StyleBoxFlat:
 	return style
 
 func _hud_button(b:Button)->void:
-	b.add_theme_stylebox_override("normal",_hud_panel(Color("#22354a"),Color("#a7bbcc"),0.64))
+	b.add_theme_stylebox_override("normal",_hud_panel(Color("#22354a"),Color("#a7bbcc"),0.40))
 	b.add_theme_stylebox_override("hover",_hud_panel(Color("#416481"),GOLD,0.84))
 	b.add_theme_stylebox_override("pressed",_hud_panel(Color("#294f73"),GOLD,0.82))
 	b.add_theme_color_override("font_outline_color",Color("#101927"))
@@ -829,6 +1013,7 @@ func _cinema_veil(parent:Control)->void:
 	gradient_texture.fill_from=Vector2(0.5,0)
 	gradient_texture.fill_to=Vector2(0.5,1)
 	var veil:=TextureRect.new()
+	battle_veil=veil
 	veil.texture=gradient_texture
 	veil.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	veil.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -855,6 +1040,7 @@ func _build_battle() -> void:
 	viewport.add_child(arena)
 	_cinema_veil(battle_page)
 	var overlay:=MarginContainer.new()
+	battle_overlay=overlay
 	overlay.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	battle_page.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -865,13 +1051,17 @@ func _build_battle() -> void:
 	overlay.add_child(root)
 	# Compact match scoreboard. Keep all three act indicators together, without
 	# the old full-width stack of bars and stage panels.
+	var header_center:=CenterContainer.new()
+	header_center.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(header_center)
 	var header:=HBoxContainer.new()
-	header.add_theme_constant_override("separation",10)
-	root.add_child(header)
+	battle_header=header
+	header.add_theme_constant_override("separation",18)
+	header_center.add_child(header)
 	var left_score:=VBoxContainer.new()
-	left_score.custom_minimum_size.x=210
+	left_score.custom_minimum_size.x=260
 	left_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	left_score.add_theme_constant_override("separation",5)
+	left_score.add_theme_constant_override("separation",1)
 	header.add_child(left_score)
 	_label(left_score,"인간",17,SIDE_COLOR[0])
 	var hm:=HBoxContainer.new()
@@ -881,12 +1071,13 @@ func _build_battle() -> void:
 	human_troops=_metric(hm,"troops","병력 0명",SIDE_COLOR[0],15)
 	score_bars.append(_score_meter(left_score,SIDE_COLOR[0]))
 	var middle:=VBoxContainer.new()
-	middle.custom_minimum_size.x=420
+	middle.custom_minimum_size.x=260
 	middle.add_theme_constant_override("separation",3)
 	header.add_child(middle)
 	clock=_label(middle,"1막 · 00초 / 90",22,GOLD)
 	clock.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	var stages:=HBoxContainer.new()
+	battle_stages=stages
 	stages.add_theme_constant_override("separation",4)
 	middle.add_child(stages)
 	for i in range(3):
@@ -902,9 +1093,9 @@ func _build_battle() -> void:
 	progress.max_value=90
 	progress.custom_minimum_size.y=4
 	var right_score:=VBoxContainer.new()
-	right_score.custom_minimum_size.x=210
+	right_score.custom_minimum_size.x=260
 	right_score.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	right_score.add_theme_constant_override("separation",5)
+	right_score.add_theme_constant_override("separation",1)
 	header.add_child(right_score)
 	var uname:=_label(right_score,"언데드",17,SIDE_COLOR[1])
 	uname.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
@@ -918,6 +1109,9 @@ func _build_battle() -> void:
 	air.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	air.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	root.add_child(air)
+	battle_subtitle=_label(root,"",21,Color("#fff3d9"))
+	battle_subtitle.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	battle_subtitle.hide()
 	var status_row:=HBoxContainer.new()
 	battle_status_row=status_row
 	status_row.add_theme_constant_override("separation",8)
@@ -934,9 +1128,13 @@ func _build_battle() -> void:
 	log_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	# One command rail; five portrait-first cards remain readable without
 	# forcing a very wide crop of the original vertical card illustration.
+	var command_center:=CenterContainer.new()
+	command_center.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(command_center)
 	var deck_header:=HBoxContainer.new()
-	deck_header.add_theme_constant_override("separation",8)
-	root.add_child(deck_header)
+	battle_command_rail=deck_header
+	deck_header.add_theme_constant_override("separation",6)
+	command_center.add_child(deck_header)
 	for i in range(2):
 		var tab:=_button(deck_header,["내 덱","상대 덱"][i],_tap_battle_deck.bind(i==1))
 		tab.custom_minimum_size=Vector2(108,44)
@@ -945,9 +1143,6 @@ func _build_battle() -> void:
 	cinema_button=_button(deck_header,"접기",_toggle_cinema)
 	cinema_button.custom_minimum_size=Vector2(82,44)
 	_set_button_icon(cinema_button,"back","카드와 전투 기록 접기")
-	var flexible:=Control.new()
-	flexible.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	deck_header.add_child(flexible)
 	pause_button=_button(deck_header,"일시정지",_toggle_pause)
 	pause_button.text=tr("정지")
 	pause_button.custom_minimum_size.x=88
@@ -963,33 +1158,63 @@ func _build_battle() -> void:
 	controls_button=_button(deck_header,"조작",_toggle_controls)
 	controls_button.custom_minimum_size=Vector2(86,44)
 	_set_button_icon(controls_button,"controls","추가 조작 펼치기")
-	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button,controls_button]:_hud_button(b)
+	only_battle_button=_button(deck_header,"전장만" if current_locale=="ko" else "전장 전체",_set_pure_battle.bind(true))
+	only_battle_button.custom_minimum_size=Vector2(92,44)
+	_set_button_icon(only_battle_button,"overview","전장만" if current_locale=="ko" else "전장 전체")
+	for b in [battle_deck_tabs[0],battle_deck_tabs[1],pause_button,speed_button,camera_button,battle_back,cinema_button,controls_button,only_battle_button]:_hud_button(b)
+	var card_center:=CenterContainer.new()
+	card_center.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	root.add_child(card_center)
 	var row:=HBoxContainer.new()
 	battle_card_row=row
-	row.add_theme_constant_override("separation",8)
-	root.add_child(row)
+	row.add_theme_constant_override("separation",5)
+	card_center.add_child(row)
 	for i in range(5):
 		var tile:=CardTile.new()
 		tile.compact_battle=true
-		tile.custom_minimum_size=Vector2(150,98)
-		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		tile.custom_minimum_size=Vector2(184,78)
+		tile.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
 		tile.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		tile.add_theme_stylebox_override("normal",_hud_panel(Color("#22364c"),Color("#91a9c0"),0.73))
+		tile.add_theme_stylebox_override("normal",_hud_panel(Color("#22364c"),Color("#91a9c0"),0.38))
 		row.add_child(tile)
 		tile.build()
 		active_cards.append(tile)
+	restore_hud_button=_button(battle_page,"UI 보기" if current_locale=="ko" else "조작",_set_pure_battle.bind(false))
+	restore_hud_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	restore_hud_button.offset_left=-112
+	restore_hud_button.offset_right=-12
+	restore_hud_button.offset_top=-56
+	restore_hud_button.offset_bottom=-12
+	_set_button_icon(restore_hud_button,"controls","UI 보기" if current_locale=="ko" else "조작")
+	_hud_button(restore_hud_button)
+	restore_hud_button.hide()
 	for node in root.find_children("*","Label",true,false):
 		node.add_theme_color_override("font_outline_color",Color("#101927"))
 		node.add_theme_constant_override("outline_size",3)
 	battle_page.hide()
 
+func _update_hud_veil()->void:
+	# Local edge shading only. Keep the central battlefield entirely transparent.
+	battle_gradient.offsets=PackedFloat32Array([0.0,0.07,0.15,0.91,0.97,1.0] if cinema_mode and not controls_open else [0.0,0.09,0.18,0.80,0.92,1.0])
+	battle_gradient.colors=PackedColorArray([Color(0.018,0.035,0.065,0.42),Color(0.018,0.035,0.065,0.22),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0),Color(0.018,0.035,0.065,0.18),Color(0.018,0.035,0.065,0.43)])
+	battle_veil.visible=not pure_battle
+
+func _set_pure_battle(enabled:bool)->void:
+	pure_battle=enabled
+	if enabled:
+		_set_cinema(true)
+		_set_controls(false)
+	battle_overlay.visible=not enabled
+	restore_hud_button.visible=enabled
+	_update_hud_veil()
+
 func _set_cinema(folded:bool)->void:
 	cinema_mode=folded
 	battle_card_row.visible=not folded
-	battle_status_row.visible=not folded
+	battle_status_row.visible=controls_open
 	active_act_label.visible=not folded
 	cinema_button.visible=not folded
-	battle_gradient.offsets=PackedFloat32Array([0.0,0.13,0.26,0.84,0.94,1.0] if folded else [0.0,0.13,0.26,0.73,0.86,1.0])
+	_update_hud_veil()
 	last_act=-1
 	_refresh_active_cards(mini(2,int(battle.tick*Battle.STEP/30)))
 
@@ -1000,6 +1225,13 @@ func _set_controls(open_:bool)->void:
 	controls_open=open_
 	camera_button.visible=open_
 	battle_back.visible=open_
+	speed_button.visible=open_
+	only_battle_button.visible=open_
+	battle_status_row.visible=open_
+	battle_stages.visible=open_
+	progress.visible=open_
+	for bar in score_bars:bar.visible=open_
+	_update_hud_veil()
 	controls_button.text=tr("접기") if open_ else tr("조작")
 	_set_button_icon(controls_button,"back" if open_ else "controls","추가 조작 접기" if open_ else "추가 조작 펼치기")
 
@@ -1030,7 +1262,7 @@ func _refresh_active_cards(act:int)->void:
 	active_act_label.text=tr("%d막 · %s · %s")%[act+1,tr(relation),tr(["인간","언데드"][battle_deck_side])]
 	for i in range(2):
 		var selected_tab:bool=not cinema_mode and ((i==0)==(battle_deck_side==side))
-		battle_deck_tabs[i].add_theme_stylebox_override("normal",_hud_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae"),0.79 if selected_tab else 0.54))
+		battle_deck_tabs[i].add_theme_stylebox_override("normal",_hud_panel(Color("#365270") if selected_tab else PANEL,GOLD if selected_tab else Color("#8298ae"),0.62 if selected_tab else 0.40))
 	for i in range(5):
 		var id:String=decks[battle_deck_side][act*5+i]
 		active_card_ids.append(id)
@@ -1042,12 +1274,12 @@ func _build_catalog() -> void:
 	catalog_page = root.get_parent()
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	_label(header,"삼막전쟁 · 카드 도감",25,GOLD)
+	catalog_title=_label(header,"삼막전쟁 · 카드 도감",25,GOLD)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(gap)
 	catalog_count = _label(header,"",16,GOLD)
-	_button(header,"덱 편성",_close_catalog)
+	catalog_back=_button(header,"덱 편성",_close_catalog)
 	var filters := HBoxContainer.new()
 	root.add_child(filters)
 	for i in range(3):
@@ -1078,7 +1310,7 @@ func _build_catalog() -> void:
 		tile.build()
 		tile.pressed.connect(_catalog_select.bind(i))
 		catalog_tiles.append(tile)
-	_label(root,"카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안",15,Color("#a8b5c6"))
+	catalog_footer=_label(root,"카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안",15,Color("#a8b5c6"))
 	catalog_page.hide()
 
 func _build_card_detail() -> void:
@@ -1192,6 +1424,30 @@ func _build_card_detail() -> void:
 	_label(effect_box,"현재 구현 효과",14,GOLD)
 	detail_effect=_label(effect_box,"",17)
 	detail_effect.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	detail_links_panel=PanelContainer.new()
+	detail_links_panel.add_theme_stylebox_override("panel",_panel(Color("#2b475f"),Color("#8298ae")))
+	model_box.add_child(detail_links_panel)
+	var links:=VBoxContainer.new()
+	links.add_theme_constant_override("separation",4)
+	detail_links_panel.add_child(links)
+	detail_links_title=_label(links,"추천 연계",18,GOLD)
+	detail_links_note=_label(links,"",15)
+	detail_links_note.autowrap_mode=TextServer.AUTOWRAP_OFF
+	for i in range(2):
+		var link_row:=VBoxContainer.new()
+		link_row.add_theme_constant_override("separation",1)
+		links.add_child(link_row)
+		detail_link_rows.append(link_row)
+		var button:=_button(link_row,"",_open_link_detail.bind(i))
+		button.custom_minimum_size.y=48
+		button.expand_icon=true
+		button.add_theme_constant_override("icon_max_width",40)
+		button.alignment=HORIZONTAL_ALIGNMENT_LEFT
+		detail_link_buttons.append(button)
+		var reason:=_label(link_row,"",13,Color("#e5e8eb"))
+		reason.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		detail_link_reasons.append(reason)
+	detail_links_panel.hide()
 	var filler:=Control.new()
 	filler.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	box.add_child(filler)
@@ -1203,8 +1459,26 @@ func _build_card_detail() -> void:
 	_primary(detail_replace_button)
 	card_detail_page.hide()
 
+func _open_replacement() -> void:
+	if running: return
+	lobby_return_to_catalog=false
+	_show_catalog(true)
+
 func _open_catalog() -> void:
 	if running: return
+	lobby_return_to_catalog=false
+	_show_catalog(false)
+
+func _show_catalog(replace:bool) -> void:
+	lobby_page.hide()
+	catalog_replace_mode=replace
+	catalog_back.text=tr("메인") if lobby_return_to_catalog else tr("덱 편성")
+	_set_button_icon(catalog_back,"home" if lobby_return_to_catalog else "deck",catalog_back.text)
+	catalog_title.text=tr("선택 슬롯 카드 교체") if replace else tr("삼막전쟁 · 카드 도감")
+	for i in range(2):
+		catalog_tabs[i].visible=not replace or i==side
+	catalog_tabs[2].text=tr("주문") if replace else tr("주문 전체")
+	catalog_footer.text=("카드를 누르면 교체 · 편성 화면에서 언제든 수정 가능" if current_locale=="ko" else tr("선택 슬롯 교체")) if replace else tr("카드를 터치해 상세 보기 · 카드 그림은 3D 외형 확정 전 시안")
 	deck_page.hide()
 	battle_page.hide()
 	card_detail_page.hide()
@@ -1212,31 +1486,44 @@ func _open_catalog() -> void:
 	_filter_catalog(side)
 
 func _filter_catalog(which: int) -> void:
+	if catalog_replace_mode and which<2 and which!=side:return
 	catalog_filter=which
-	catalog_grid.columns=3 if which==2 else 5
-	catalog_grid.custom_minimum_size=Vector2(540 if which==2 else 900,474)
+	catalog_grid.columns=(4 if catalog_replace_mode else 3) if which==2 else 5
+	catalog_grid.custom_minimum_size=Vector2(1000,340) if catalog_replace_mode and which==2 else Vector2(540 if which==2 else 900,474)
 	catalog_ids.clear()
 	for id in Cards.CARDS:
 		var c: Array=Cards.CARDS[id]
+		if catalog_replace_mode and int(c[0])!=side and int(c[0])!=Cards.NEUTRAL:continue
 		if (which == 2 and int(c[4]) == 0) or (which < 2 and int(c[0]) == which and int(c[4]) > 0): catalog_ids.append(id)
-	catalog_count.text=tr("%d종 / 전체 %d종")%[catalog_ids.size(),Cards.CARDS.size()]
+	var active:Array=Cards.CARDS[decks[side][selected]]
+	catalog_count.text=(tr("%d막")%(int(selected/5)+1)+" · "+str(selected%5+1)+"  |  "+tr(str(active[1]))) if catalog_replace_mode else tr("%d종 / 전체 %d종")%[catalog_ids.size(),Cards.CARDS.size()]
 	for i in range(catalog_tabs.size()): catalog_tabs[i].modulate=GOLD if i==which else Color.WHITE
 	for i in range(catalog_tiles.size()):
 		var tile=catalog_tiles[i]
+		tile.custom_minimum_size=Vector2(220,320) if catalog_replace_mode and which==2 else Vector2(160,220)
 		tile.visible=i<catalog_ids.size()
 		if tile.visible:
 			var id:String=catalog_ids[i]
 			var c:Array=Cards.CARDS[id]
 			var tint:Color=GOLD if int(c[0])<0 else SIDE_COLOR[int(c[0])]
 			tile.set_card(c,_role_text(c),_card_art(id),tint)
+			var is_current:bool=catalog_replace_mode and id==decks[side][selected]
+			tile.add_theme_stylebox_override("normal",_panel(Color("#4978a0") if is_current else Color("#2b4865"),GOLD if is_current else Color("#8298ae")))
 
 func _catalog_select(i: int)->void:
-	if i>=0 and i<catalog_ids.size(): _open_card_detail(catalog_ids[i],"catalog")
+	if i<0 or i>=catalog_ids.size():return
+	if catalog_replace_mode:
+		_replace_card_id(catalog_ids[i])
+		_close_catalog()
+	else:
+		_open_card_detail(catalog_ids[i],"catalog")
 
 func _close_catalog()->void:
 	catalog_page.hide()
 	card_detail_page.hide()
-	deck_page.show()
+	if lobby_return_to_catalog:
+		_show_lobby()
+	else:deck_page.show()
 
 func _open_card_detail(id:String, source:String)->void:
 	if running or not Cards.CARDS.has(id): return
@@ -1264,14 +1551,42 @@ func _open_card_detail(id:String, source:String)->void:
 		var report:=Models.inspect(id)
 		detail_model.text=tr("%s\n실제 외형·모션 승인 대기")%tr(str(report.reason))
 		detail_motion_strip.show()
+	_refresh_card_links(id)
 	_refresh_detail_replace()
 	deck_page.hide()
 	catalog_page.hide()
 	battle_page.hide()
 	card_detail_page.show()
 
+func _refresh_card_links(id:String)->void:
+	# Korean UI design first. The approved existing translations remain intact.
+	detail_link_ids.clear()
+	var advice:=CardLinks.advice(id)
+	detail_links_panel.visible=current_locale=="ko" and not advice.is_empty()
+	if not detail_links_panel.visible:return
+	detail_links_title.text=str(advice.heading)
+	detail_links_note.text=str(advice.get("note",""))
+	detail_links_note.visible=not detail_links_note.text.is_empty()
+	var rows:Array=advice.get("rows",[])
+	for i in range(detail_link_rows.size()):
+		detail_link_rows[i].visible=i<rows.size()
+		if i>=rows.size():continue
+		var link_id:String=rows[i][0]
+		detail_link_ids.append(link_id)
+		detail_link_buttons[i].text=str(Cards.CARDS[link_id][1])
+		detail_link_buttons[i].icon=_card_art(link_id)
+		detail_link_reasons[i].text=str(rows[i][1])
+
+func _open_link_detail(i:int)->void:
+	if i>=0 and i<detail_link_ids.size():
+		_open_card_detail(detail_link_ids[i],detail_source)
+
 func _refresh_detail_replace()->void:
 	if detail_id.is_empty() or not Cards.CARDS.has(detail_id):return
+	if lobby_return_to_catalog:
+		detail_replace_button.disabled=true
+		detail_replace_status.text="덱 편성에서 카드 교체 가능"
+		return
 	var c:Array=Cards.CARDS[detail_id]
 	var candidate:Array=decks[side].duplicate()
 	candidate[selected]=detail_id
@@ -1293,6 +1608,7 @@ func _apply_detail_to_deck()->void:
 	candidate[selected]=detail_id
 	if Cards.validate(candidate,side)!="":return
 	decks[side]=candidate
+	_save_deck_draft()
 	_refresh_deck()
 	_refresh_detail_replace()
 	_close_card_detail()
@@ -1331,9 +1647,14 @@ func _effect(c:Array)->String:
 		"revive":return "영혼을 사용해 쓰러진 언데드 최대 3명 부활."
 		"soul":return "영혼 병과. 개별 고유 효과는 추가 구현 예정."
 		_:return "사거리 내 적을 자동으로 공격."
+func _save_deck_draft() -> void:
+	if persist_decks and not DeckStore.save_draft(decks,side):
+		push_warning("Deck draft save failed; previous usable generation retained.")
+
 func _switch_side(s: int) -> void:
 	if running: return
 	side = s; selected = 0; swap_from = -1
+	_save_deck_draft()
 	_refresh_deck()
 
 func _select_slot(i: int) -> void:
@@ -1342,6 +1663,7 @@ func _select_slot(i: int) -> void:
 		var old = decks[side][swap_from]
 		decks[side][swap_from] = decks[side][i]
 		decks[side][i] = old
+		_save_deck_draft()
 		swap_from = -1
 	selected = i
 	_refresh_deck()
@@ -1351,15 +1673,19 @@ func _begin_swap() -> void:
 	swap_from = selected if swap_from == -1 else -1
 	_refresh_deck()
 
-func _replace(index: int) -> void:
-	if running or index < 0: return
-	decks[side][selected] = picker.get_item_metadata(index)
+func _replace_card_id(id:String) -> void:
+	if running or not Cards.CARDS.has(id): return
+	var owner:int=Cards.CARDS[id][0]
+	if owner!=side and owner!=Cards.NEUTRAL:return
+	decks[side][selected] = id
+	_save_deck_draft()
 	swap_from = -1
 	_refresh_deck()
 
 func _reset_deck() -> void:
 	if running: return
 	decks[side] = (Cards.HUMAN_DECK if side == 0 else Cards.UNDEAD_DECK).duplicate()
+	_save_deck_draft()
 	swap_from = -1
 	_refresh_deck()
 
@@ -1393,14 +1719,10 @@ func _refresh_deck() -> void:
 		deck_metric_values[2].text=tr("%d명")%int(card[4])
 	card_effect.text = tr(_effect(card))
 	detail.text = tr("중립 %d/5 · %s") % [neutral,tr("편성 가능") if error.is_empty() else tr(error)]
-	picker.clear()
-	for id in Cards.CARDS:
-		var c: Array = Cards.CARDS[id]
-		if c[0] != side and c[0] != Cards.NEUTRAL: continue
-		picker.add_item("%s · %d" % [tr(str(c[1])),c[2]])
-		picker.set_item_metadata(picker.item_count-1,id)
-		if id == decks[side][selected]: picker.select(picker.item_count-1)
-	picker.disabled = running
+	var opposite_error := Cards.validate(decks[1-side],1-side)
+	if error.is_empty() and not opposite_error.is_empty():
+		detail.text = tr("상대 덱") + ": " + tr(opposite_error)
+	replace_button.disabled=running
 	swap_button.text = tr("교환할 슬롯 선택") if swap_from >= 0 else tr("순서 교환")
 	swap_button.disabled = running
 	reset_deck_button.disabled = running
@@ -1415,7 +1737,10 @@ func _start() -> void:
 	running = true; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
 	last_act=-1
 	battle_deck_side=side
-	deck_page.hide();results_page.hide();faction_page.hide();battle_page.show()
+	lobby_page.hide();deck_page.hide();results_page.hide();faction_page.hide();battle_page.show()
+	subtitle_act=-1; subtitle_until=0.0
+	battle_subtitle.hide()
+	_set_pure_battle(false)
 	_set_cinema(true)
 	_set_controls(false)
 	for i in range(3): stage_stats[i].text = tr("%d막  —") % (i+1)
@@ -1453,6 +1778,10 @@ func _update_battle() -> void:
 	var reference:=maxf(1.0,maxf(battle.score(0),battle.score(1)))
 	for i in range(2): score_bars[i].value=100.0*battle.score(i)/reference
 	var active_stage:=mini(2,int(sec/30))
+	if subtitle_act!=active_stage:
+		subtitle_act=active_stage
+		battle_subtitle.text=tr("%d막")%(active_stage+1)+" · "+tr(["전열 구축","전력 증강","결전"][active_stage])
+		subtitle_until=sec+2.5
 	for i in range(3):
 		var is_active:=i==active_stage
 		stage_panels[i].add_theme_stylebox_override("panel",_hud_panel(Color("#9a6a31") if is_active else PANEL,Color("#ffeab0") if is_active else Color("#8298ae"),0.78 if is_active else 0.52))
@@ -1467,6 +1796,11 @@ func _update_battle() -> void:
 		if action == "": continue
 		recent.append(tr("%02d초  %s %s") % [int(e.tick*Battle.STEP),tr(str(Cards.CARDS[e.card][1])),tr(action)])
 		while recent.size() > 3: recent.pop_front()
+		if e.kind in ["spell","revive"]:
+			battle_subtitle.text=tr(["인간","언데드"][int(e.side)])+" · "+tr(str(Cards.CARDS[e.card][1]))+" "+tr(action)
+			subtitle_until=sec+2.5
+	battle_subtitle.visible=sec<subtitle_until
+	battle_subtitle.modulate.a=clampf((subtitle_until-sec)/0.75,0.0,1.0)
 	log_text.text = "  ·  ".join(recent.slice(-2))
 	log_text.tooltip_text = "\n".join(recent)
 	if battle.finished and running:
@@ -1494,8 +1828,10 @@ func _toggle_speed() -> void:
 
 func _reset_battle() -> void:
 	running = false; paused = false; accumulator = 0; event_cursor = 0; recent.clear()
+	_set_pure_battle(false)
 	_set_controls(false)
-	battle_page.hide();results_page.hide();faction_page.hide();deck_page.show()
+	battle_subtitle.hide()
+	lobby_page.hide();battle_page.hide();results_page.hide();faction_page.hide();deck_page.show()
 	battle = Battle.new()
 	arena.sync_units([])
 	if camera_focus:_toggle_camera()
@@ -1531,22 +1867,43 @@ func _capture_ui()->void:
 	ok=(await _capture_frame(folder,"02_loading")) and ok and loading_page.visible
 	await get_tree().process_frame
 	while loading:await get_tree().process_frame
+	if current_locale=="ko":
+		await get_tree().process_frame
+		ok=(await _capture_frame(folder,"17_lobby")) and ok and lobby_page.visible
+		lobby_factions.pressed.emit()
+		await get_tree().process_frame
 	ok=ok and faction_page.visible
 	ok=(await _capture_frame(folder,"08_faction")) and ok
 	_select_faction(0)
 	await get_tree().process_frame
 	ok=ok and deck_page.visible
 	ok=(await _capture_frame(folder,"03_deck")) and ok
+	replace_button.pressed.emit()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"13_replace_units")) and ok and catalog_replace_mode and catalog_page.visible
+	_filter_catalog(2)
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"14_replace_spells")) and ok and catalog_ids.size()==4
+	_close_catalog()
 	_open_catalog()
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"05_catalog")) and ok
 	_catalog_select(0)
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"06_card_detail")) and ok
+	if current_locale=="ko":
+		ok=(await _capture_frame(folder,"15_card_links_human")) and ok and detail_links_panel.visible
+		_open_card_detail("bones","catalog")
+		await get_tree().process_frame
+		ok=(await _capture_frame(folder,"16_card_links_undead")) and ok and detail_links_panel.visible
 	_close_card_detail()
 	_close_catalog()
 	_start()
-	for i in range(12):_process(0.25)
+	for i in range(4):_process(0.25)
+	arena._frame_camera(0.25)
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"19_battle_subtitle")) and ok and battle_subtitle.visible and subtitle_act==0 and cinema_mode
+	for i in range(8):_process(0.25)
 	arena._frame_camera(0.25)
 	await RenderingServer.frame_post_draw
 	await get_tree().process_frame
@@ -1563,7 +1920,11 @@ func _capture_ui()->void:
 	controls_button.pressed.emit()
 	await get_tree().process_frame
 	ok=(await _capture_frame(folder,"12_controls")) and ok and controls_open and camera_button.visible and battle_back.visible
-	controls_button.pressed.emit()
+	only_battle_button.pressed.emit()
+	await get_tree().process_frame
+	ok=(await _capture_frame(folder,"18_pure_battle")) and ok and pure_battle and not battle_overlay.visible and not battle_veil.visible and restore_hud_button.visible
+	restore_hud_button.pressed.emit()
+	ok=ok and not pure_battle and battle_overlay.visible
 	for i in range(360):
 		if running:_process(0.25)
 	await get_tree().process_frame
@@ -1571,6 +1932,14 @@ func _capture_ui()->void:
 	ok=(await _capture_frame(folder,"09_result")) and ok
 	print("RENDERED_CAPTURES=",ok)
 	get_tree().quit(0 if ok else 1)
+
+func _card_label_fits(tile:Button)->bool:
+	for label in [tile.name_label,tile.role_label]:
+		var sf:Font=label.get_theme_font("font")
+		var sz:int=label.get_theme_font_size("font_size")
+		if sf.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x>label.size.x+0.5:return false
+		if sf.get_height(sz)>label.size.y+0.5:return false
+	return true
 
 func _smoke() -> void:
 	await get_tree().process_frame
@@ -1596,7 +1965,34 @@ func _smoke() -> void:
 	while loading and waits<600:
 		await get_tree().process_frame
 		waits+=1
-	valid=valid and not loading and load_done==Cards.CARDS.size() and load_failed.is_empty() and faction_page.visible and not loading_page.visible
+	valid=valid and not loading and load_done==Cards.CARDS.size() and load_failed.is_empty() and not loading_page.visible
+	if current_locale=="ko":
+		await get_tree().process_frame
+		var bounds:=get_viewport_rect()
+		valid=valid and lobby_page.visible and lobby_art.texture!=null and not lobby_battle.disabled
+		for b in [lobby_battle,lobby_deck,lobby_catalog,lobby_factions]:
+			valid=valid and bounds.encloses(b.get_global_rect()) and not b.disabled
+		for b in lobby_locked:
+			valid=valid and bounds.encloses(b.get_global_rect()) and b.disabled
+		var before:=decks.duplicate(true)
+		lobby_catalog.pressed.emit()
+		valid=valid and catalog_page.visible and not lobby_page.visible and lobby_return_to_catalog
+		_catalog_select(0)
+		valid=valid and card_detail_page.visible and detail_replace_button.disabled
+		_close_card_detail()
+		_close_catalog()
+		valid=valid and lobby_page.visible and decks==before
+		lobby_deck.pressed.emit()
+		valid=valid and deck_page.visible and not lobby_page.visible
+		_show_lobby()
+		lobby_battle.pressed.emit()
+		valid=valid and running and battle_page.visible and not lobby_page.visible
+		_reset_battle()
+		_show_lobby()
+		lobby_factions.pressed.emit()
+		valid=valid and faction_page.visible and not lobby_page.visible and decks==before
+		print("LOBBY_NAVIGATION=",valid," ACTIVE=4 LOCKED=",lobby_locked.size())
+	else:valid=valid and faction_page.visible
 	print("TITLE_AND_LOADING=",valid," LOADED=",load_done,"/",load_total," STATUS_FRAMES=",load_screen_frames)
 	var layout_rect:=get_viewport_rect()
 	for b in faction_buttons:valid=valid and layout_rect.encloses(b.get_global_rect())
@@ -1610,6 +2006,9 @@ func _smoke() -> void:
 	while loading and waits<700:
 		await get_tree().process_frame
 		waits+=1
+	if current_locale=="ko":
+		valid=valid and lobby_page.visible
+		lobby_factions.pressed.emit()
 	valid=valid and faction_page.visible and not loading_page.visible
 	faction_buttons[0].pressed.emit()
 	await get_tree().process_frame
@@ -1619,15 +2018,19 @@ func _smoke() -> void:
 	for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
 	valid = valid and viewport_rect.encloses(start_button.get_global_rect())
 	print("DECK_START_BOUNDS=",start_button.get_global_rect()," VIEWPORT=",viewport_rect," FIT=",viewport_rect.encloses(start_button.get_global_rect()))
-	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(picker.get_global_rect())
+	valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect())
 	var card_set_count:=0
+	var font_card_checks:=0
 	for faction in range(2):
 		_switch_side(faction)
 		for i in range(15):
 			_select_slot(i)
 			await get_tree().process_frame
-			valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(picker.get_global_rect()) and viewport_rect.encloses(start_button.get_global_rect())
+			valid = valid and viewport_rect.encloses(selected_tile.get_global_rect()) and viewport_rect.encloses(replace_button.get_global_rect()) and viewport_rect.encloses(start_button.get_global_rect())
 			for b in slots: valid = valid and viewport_rect.encloses(b.get_global_rect())
+			if current_locale=="ko":
+				valid=valid and _card_label_fits(slots[i])
+				font_card_checks+=1
 			card_set_count += 1
 	_switch_side(0)
 	var detail_checks:=0
@@ -1648,6 +2051,9 @@ func _smoke() -> void:
 		for i in range(catalog_ids.size()):
 			valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
 			var id:String=catalog_ids[i]
+			if current_locale=="ko":
+				valid=valid and _card_label_fits(catalog_tiles[i])
+				font_card_checks+=1
 			_catalog_select(i)
 			await get_tree().process_frame
 			valid=valid and card_detail_page.visible and detail_id==id and (not detail_metrics.visible or viewport_rect.encloses(detail_metrics.get_global_rect())) and detail_title.text==tr(str(Cards.CARDS[id][1])) and detail_portrait.texture!=null and viewport_rect.encloses(detail_portrait.get_global_rect()) and viewport_rect.encloses(detail_model.get_global_rect()) and viewport_rect.encloses(detail_stats.get_global_rect()) and viewport_rect.encloses(detail_replace_button.get_global_rect())
@@ -1656,8 +2062,30 @@ func _smoke() -> void:
 			_close_card_detail()
 			valid=valid and catalog_page.visible and catalog_filter==f
 	_close_catalog()
+	if current_locale=="ko":
+		print("FONT_CARD_LABELS=",font_card_checks,"/56 PASS=",valid)
 	valid=valid and seen.size()==Cards.CARDS.size() and decks==deck_copy and side==before_side and selected==before_slot and deck_page.visible
 	print("CATALOG_DETAIL=", detail_checks," UNIQUE=",seen.size()," VERIFIED=",valid)
+	if current_locale=="ko":
+		var links_seen:=0
+		for id in Cards.CARDS:
+			_open_card_detail(id,"deck")
+			await get_tree().process_frame
+			valid=valid and detail_links_panel.visible and viewport_rect.encloses(detail_links_panel.get_global_rect()) and viewport_rect.encloses(detail_replace_button.get_global_rect())
+			for text in [detail_links_title.text,detail_links_note.text]:
+				for ch in text:
+					if ch.unicode_at(0)>=32:valid=valid and theme.default_font.has_char(ch.unicode_at(0))
+			for i in range(detail_link_ids.size()):
+				valid=valid and Cards.CARDS.has(detail_link_ids[i]) and detail_link_buttons[i].icon!=null and viewport_rect.encloses(detail_link_buttons[i].get_global_rect()) and viewport_rect.encloses(detail_link_reasons[i].get_global_rect())
+				for ch in detail_link_reasons[i].text:
+					if ch.unicode_at(0)>=32:valid=valid and theme.default_font.has_char(ch.unicode_at(0))
+			links_seen+=1
+			_close_card_detail()
+		_open_card_detail("shield","deck")
+		detail_link_buttons[0].pressed.emit()
+		valid=valid and detail_id=="priest" and decks==deck_copy
+		_close_card_detail()
+		print("CARD_TACTICAL_LINKS=",links_seen,"/26 PASS=",valid)
 	var top_crop_checks:=0
 	for i in range(15):
 		var tile=slots[i]
@@ -1671,9 +2099,24 @@ func _smoke() -> void:
 	valid = valid and decks[0][1] == old
 	_reset_deck()
 	_select_slot(0)
-	for i in range(picker.item_count):
-		if picker.get_item_metadata(i) == "leon": _replace(i); break
+	replace_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and catalog_replace_mode and catalog_page.visible and catalog_tabs[0].visible and not catalog_tabs[1].visible and catalog_ids.size()==10
+	_filter_catalog(2)
+	await get_tree().process_frame
+	valid=valid and catalog_ids.size()==4 and catalog_ids.has("bless") and catalog_ids.has("fire") and not catalog_ids.has("revive")
+	for i in range(catalog_ids.size()):valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
+	_filter_catalog(0)
+	await get_tree().process_frame
+	for i in range(catalog_ids.size()):valid=valid and viewport_rect.encloses(catalog_tiles[i].get_global_rect())
+	catalog_tiles[catalog_ids.find("leon")].pressed.emit()
+	valid=valid and deck_page.visible and decks[0][0]=="leon"
+	print("VISUAL_CARD_REPLACEMENT=",valid)
 	valid = valid and start_button.disabled and Cards.validate(decks[0],0) != ""
+	if current_locale=="ko":
+		_show_lobby()
+		valid=valid and lobby_page.visible and lobby_battle.disabled and lobby_deck_status.text.contains(tr(Cards.validate(decks[0],0)))
+		_lobby_open_deck()
 	_reset_deck()
 	valid = valid and not start_button.disabled
 	_switch_side(1)
@@ -1681,13 +2124,22 @@ func _smoke() -> void:
 	_start()
 	await get_tree().process_frame
 	valid = valid and battle_page.visible and not deck_page.visible and viewport_rect.encloses(pause_button.get_global_rect()) and viewport_rect.encloses(speed_button.get_global_rect()) and viewport_rect.encloses(arena_container.get_global_rect())
-	valid=valid and cinema_mode and not controls_open and not battle_card_row.visible and not battle_status_row.visible and not camera_button.visible and not battle_back.visible
+	valid=valid and cinema_mode and not controls_open and not battle_card_row.visible and not battle_status_row.visible and not camera_button.visible and not battle_back.visible and not speed_button.visible and not battle_stages.visible
+	var initial_tick:=battle.tick
+	controls_button.pressed.emit()
+	only_battle_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and pure_battle and not battle_overlay.visible and not battle_veil.visible and restore_hud_button.visible and viewport_rect.encloses(restore_hud_button.get_global_rect()) and battle.tick>=initial_tick and running
+	restore_hud_button.pressed.emit()
+	await get_tree().process_frame
+	valid=valid and not pure_battle and battle_overlay.visible and battle_veil.visible and cinema_mode and not controls_open
+	print("PURE_BATTLE_RESTORE=",valid)
 	battle_deck_tabs[0].pressed.emit()
 	controls_button.pressed.emit()
 	await get_tree().process_frame
 	valid=valid and not cinema_mode and controls_open and battle_card_row.visible and camera_button.visible and battle_back.visible
 	for tile in active_cards:
-		valid=valid and viewport_rect.encloses(tile.get_global_rect()) and tile.portrait.size.y>=85 and tile.portrait.size.x>=65 and tile.portrait.size.x/tile.portrait.size.y<0.95
+		valid=valid and viewport_rect.encloses(tile.get_global_rect()) and tile.portrait.size.y>=65 and tile.portrait.size.x>=48 and tile.portrait.size.x/tile.portrait.size.y<0.95
 		valid=valid and not tile.portrait.get_global_rect().intersects(tile.name_label.get_global_rect())
 	for b in [pause_button,speed_button,camera_button,battle_back,battle_deck_tabs[0],battle_deck_tabs[1],cinema_button,controls_button]:
 		valid=valid and b.icon!=null and viewport_rect.encloses(b.get_global_rect())
@@ -1696,7 +2148,7 @@ func _smoke() -> void:
 	valid=valid and arena_container.get_global_rect().is_equal_approx(viewport_rect)
 	_toggle_cinema()
 	await get_tree().process_frame
-	valid=valid and cinema_mode and not battle_card_row.visible and not battle_status_row.visible and arena_container.get_global_rect().is_equal_approx(viewport_rect)
+	valid=valid and cinema_mode and not battle_card_row.visible and battle_status_row.visible==controls_open and arena_container.get_global_rect().is_equal_approx(viewport_rect)
 	_set_battle_deck_choice(true)
 	await get_tree().process_frame
 	valid=valid and not cinema_mode and battle_card_row.visible and battle_status_row.visible and arena_container.get_global_rect().is_equal_approx(viewport_rect)
@@ -1710,6 +2162,11 @@ func _smoke() -> void:
 	controls_button.pressed.emit()
 	await get_tree().process_frame
 	valid=valid and not cinema_mode and controls_open and camera_button.visible
+	valid=valid and battle_card_row.size.x<=1000 and battle_card_row.size.y<=82 and battle_command_rail.size.x<viewport_rect.size.x and battle_header.size.x<viewport_rect.size.x
+	for tile in active_cards:
+		var sb:StyleBoxFlat=tile.get_theme_stylebox("normal")
+		valid=valid and sb.bg_color.a<=0.40
+	print("SUBTITLE_HUD_COMPACT=",valid," CARD_ROW=",battle_card_row.size," HEADER=",battle_header.size)
 	print("DEFAULT_COLLAPSED_DRAWERS=",valid)
 	print("FULLSCREEN_CINEMA=",valid," VIEWPORT=",arena_container.size)
 	print("BATTLE_ICON_HUD=",valid)
@@ -1723,6 +2180,8 @@ func _smoke() -> void:
 			last_act=-1
 			_refresh_active_cards(act)
 			valid=valid and active_card_ids==decks[battle_deck_side].slice(act*5,act*5+5)
+			if current_locale=="ko":
+				for tile in active_cards:valid=valid and _card_label_fits(tile)
 			opponent_checks+=1
 	_set_battle_deck_choice(false)
 	valid=valid and decks==deck_snapshot and opponent_checks==6
@@ -1736,15 +2195,20 @@ func _smoke() -> void:
 	speed = 1
 	var camera_checks:=0
 	var focus_min:=INF
+	var subtitle_stages:Dictionary={}
 	for i in range(360):
 		if not running: break
 		_process(0.25)
 		arena._frame_camera(0.25)
 		valid=valid and arena.check_units(battle.units) and arena.check_camera_bounds() and viewport_rect.encloses(log_text.get_global_rect())
+		subtitle_stages[subtitle_act]=true
+		if battle_subtitle.visible:
+			valid=valid and not battle_subtitle.text.is_empty() and subtitle_until>battle.tick*Battle.STEP and battle_subtitle.modulate.a>=0 and battle_subtitle.modulate.a<=1
 		camera_checks+=1
 		if camera_focus:focus_min=minf(focus_min,arena.camera.size)
 		if i==120 or i==180:_toggle_camera()
-	valid=valid and camera_checks==360 and focus_min<12.0
+	valid=valid and camera_checks==360 and focus_min<12.0 and subtitle_stages.size()==3
+	print("NATIVE_BATTLE_SUBTITLES=",subtitle_stages.size(),"/3 PASS=",valid)
 	print("CAMERA_FRAME_CHECKS=",camera_checks," FOCUS_MIN=",focus_min," ARENA_WIDTH=",arena_container.size.x," PASS=",valid)
 	valid = valid and battle.finished
 	valid = valid and battle.stages.size() == 3 and battle.result().seconds == 90.0 and not running

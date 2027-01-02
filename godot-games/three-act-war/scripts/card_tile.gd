@@ -49,7 +49,7 @@ func build() -> void:
 	footer.offset_bottom = -3
 	name_label = Label.new()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 17)
+	name_label.add_theme_font_size_override("font_size", 18 if TranslationServer.get_locale()=="ko" else 17)
 	name_label.add_theme_font_override("font",LocaleUI.display_font(TranslationServer.get_locale()))
 	name_label.add_theme_color_override("font_color", Color("#f2e9d6"))
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -60,7 +60,7 @@ func build() -> void:
 	name_label.clip_text = true
 	role_label = Label.new()
 	role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_label.add_theme_font_size_override("font_size", 13)
+	role_label.add_theme_font_size_override("font_size", 15 if TranslationServer.get_locale()=="ko" else 13)
 	role_label.add_theme_color_override("font_color", Color("#e4eaf1"))
 	role_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(role_label)
@@ -101,35 +101,37 @@ func build() -> void:
 		# it instead of covering the face with a footer or oversized cost gem.
 		portrait.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 		portrait.offset_left=5
-		portrait.offset_right=80
+		portrait.offset_right=58
 		portrait.offset_top=5
 		portrait.offset_bottom=-5
 		footer.hide()
 		decorative_frame.hide()
 		missing_label.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-		missing_label.offset_right=80
+		missing_label.offset_right=58
 		missing_label.offset_bottom=-5
 		missing_label.add_theme_font_size_override("font_size",10)
 		name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		name_label.offset_left=88
+		name_label.offset_left=65
 		name_label.offset_right=-6
-		name_label.offset_top=43
-		name_label.offset_bottom=-25
+		name_label.offset_top=33
+		name_label.offset_bottom=-23
 		name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 		name_label.add_theme_font_size_override("font_size",16)
 		role_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		role_label.offset_left=88
+		role_label.offset_left=65
 		role_label.offset_right=-6
-		role_label.offset_top=-25
+		role_label.offset_top=-23
 		role_label.offset_bottom=-5
 		role_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 		role_label.clip_text=true
 		role_label.add_theme_font_size_override("font_size",12)
-		gem.position=Vector2(87,7)
-		gem.size=Vector2(32,32)
+		gem.position=Vector2(65,5)
+		gem.size=Vector2(28,28)
 		cost_label.position=gem.position
 		cost_label.size=gem.size
-		cost_label.add_theme_font_size_override("font_size",17)
+		cost_label.add_theme_font_size_override("font_size",16)
+		portrait.modulate.a=0.78
+		gem.modulate.a=0.78
 
 func _refresh_portrait_crop() -> void:
 	if source_portrait==null:
@@ -162,6 +164,9 @@ func set_card(card: Array, role: String, art: Texture2D, tint: Color) -> void:
 	missing_label.visible = art == null
 	name_label.text = tr(str(card[1]))
 	role_label.text = role
-	role_label.modulate = tint
+	if TranslationServer.get_locale()=="ko":
+		role_label.modulate=Color.WHITE
+		role_label.add_theme_color_override("font_color",tint.lightened(0.40))
+	else:role_label.modulate = tint
 	cost_label.text = str(card[2])
 	tooltip_text = "%s · %s · %d" % [tr(str(card[1])), role, card[2]]
