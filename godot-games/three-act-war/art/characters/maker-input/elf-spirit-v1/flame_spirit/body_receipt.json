@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "source_id": "flame_spirit",
+  "source_id_status": "provisional maker-input only; not a registered runtime card ID",
+  "display_name_ko": "화염정령",
+  "game_design_effect_ko": "화염",
+  "design_section": "GAME_DESIGN.md §4 엘프 50종",
+  "design_blob_sha": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+  "file": "body.png",
+  "git_blob_sha": "109df6795ea75691cdc19f93dd7753ee40a62493",
+  "source_receipt": "Original built-in ChatGPT ImageGen raster result, exact unmodified returned PNG bytes, no third-party image input, no authenticated exact model/version receipt.",
+  "prompt": "Use case: stylized-concept. Asset type: production-ready orthographic three-view character model sheet for the original fantasy indie mobile game Three Act War (elf faction elemental spirit unit); no card illustration. Strict technical character turnaround: wide 1536x1024 canvas (3:2), neutral featureless flat medium-light gray RGB background (#B8B8B8), THREE separate orthographic views of ONLY ONE identical creature at exactly the same scale. LEFT panel = front, CENTER = right-facing side profile (facing screen right), RIGHT = direct back. Arrange entire creature fully within each of three equally spaced columns, separated by at least 35 px blank gray, 60 px top and bottom minimum blank gray, no cropping, center each view horizontally, align common lower silhouette at same y. Choose a compact silhouette that fits each column, not wide stretched, each panel body width ideally <=420px, each panel lower y≈920px top y≈100px only if anatomy tall; otherwise center compact body all 3 same scale/height. Matching shape, parts, thickness, material, geometry and neutral rest pose from all viewpoints: front and rear have equivalent silhouettes appropriately mirrored. No isometric or 3/4 view, no perspective foreshortening, no pose variation. Stylized semi-realistic cartoon 3D-model-friendly original fantasy design, crisp precise silhouettes and materials, premium crafted readable form, restrained material emissivity; clear shading turning on surface, no bloom/aura, background strictly clean gray, no ground or horizon, no cast shadow, no decorations or glyphs, no labels/text, no borders or watermark. Creature design: A small non-humanoid fire elemental, floating vertically, with a robust pear-shaped amber molten-stone/fire core and a surrounding stylized stable flame mantle of four distinct upward orange/red layered flame tongues rising from its top and sides. Single central dark ember-shell broadly visible, two eye slits in the dark orange face. Rounded flame-tip forms like sculptable solid forms rather than smoke or particle clusters. Shape suitable for a core with curling segments that animate; no arms or feet, no levitating debris. Flames muted orange & warm amber, red darker outer tips, charcoal shell; restrained internal luminosity, no aura or sparks. Front face, right profile shows wedge core thickness and shell flank, rear burnt charcoal plate backs and consistent flame tongue positions, same silhouette and baseline in all views.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "bound_convention": "Half-open [x0,y0,x1,y1,area] pixel bounds from connected foreground; threshold=max channel absolute difference from median RGB4corner background. Primary component criterion area >1.5% of image.",
+  "pixel_verification": {
+    "id": "flame_spirit",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "e71145f92a965f4604fe734b361906bcac79cc64057e962e10e9fb61d36f286e",
+    "bytes": 1580917,
+    "corner_bg_rgb": [
+      179,
+      178,
+      178
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            75,
+            139,
+            503,
+            852,
+            167137
+          ],
+          [
+            603,
+            130,
+            913,
+            852,
+            129897
+          ],
+          [
+            1033,
+            140,
+            1460,
+            852,
+            166622
+          ]
+        ],
+        "gaps_x": [
+          100,
+          120
+        ],
+        "margins_LTRB": [
+          75,
+          130,
+          76,
+          172
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            75,
+            139,
+            502,
+            852,
+            166698
+          ],
+          [
+            604,
+            130,
+            913,
+            852,
+            129623
+          ],
+          [
+            1033,
+            140,
+            1460,
+            852,
+            166181
+          ]
+        ],
+        "gaps_x": [
+          102,
+          120
+        ],
+        "margins_LTRB": [
+          75,
+          130,
+          76,
+          172
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            75,
+            140,
+            502,
+            852,
+            166554
+          ],
+          [
+            604,
+            131,
+            913,
+            852,
+            129495
+          ],
+          [
+            1033,
+            140,
+            1460,
+            852,
+            166054
+          ]
+        ],
+        "gaps_x": [
+          102,
+          120
+        ],
+        "margins_LTRB": [
+          75,
+          131,
+          76,
+          172
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      }
+    }
+  },
+  "visual_review": {
+    "summary": "Compact dark ember shell surrounding luminous warm amber core and stable orange flame tongues; front/right profile and rear shell align. No detached sparks.",
+    "modeling": "Hovering solid central core, distinct sculptable flame mantles; use local material emissivity and curling segment motion. Lower taper tip alignment is not floor contact.",
+    "review_note": "Flame tips differ by a few pixels between angles due to genuine profile; preserve rest silhouette, no detached particle mesh."
+  },
+  "status": "SOURCE_ART_VISUAL_REVIEW_WAITING_DIRECTOR_3D_MAKER"
+}

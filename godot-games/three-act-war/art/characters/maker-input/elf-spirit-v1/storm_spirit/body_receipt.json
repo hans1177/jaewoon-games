@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "source_id": "storm_spirit",
+  "source_id_status": "provisional maker-input only; not a registered runtime card ID",
+  "display_name_ko": "폭풍정령",
+  "game_design_effect_ko": "번개",
+  "design_section": "GAME_DESIGN.md §4 엘프 50종",
+  "design_blob_sha": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+  "base_commit": "64b1c25b97b94164faefe7ada36f8da7459d5640",
+  "file": "body.png",
+  "git_blob_sha": "65a208da898d8284e715777db8cabe6c528077c2",
+  "source_receipt": "Original built-in ChatGPT ImageGen raster result, exact unmodified returned PNG bytes, no third-party image input, no authenticated exact model/version receipt.",
+  "prompt": "Use case: stylized-concept. Asset type: production-ready orthographic three-view character model sheet for the original fantasy indie mobile game Three Act War (elf faction elemental spirit unit); no card illustration. Strict technical character turnaround: wide 1536x1024 canvas (3:2), neutral featureless flat medium-light gray RGB background (#B8B8B8), THREE separate orthographic views of ONLY ONE identical creature at exactly the same scale. LEFT panel = front, CENTER = right-facing side profile (facing screen right), RIGHT = direct back. Arrange entire creature fully within each of three equally spaced columns, separated by at least 35 px blank gray, 60 px top and bottom minimum blank gray, no cropping, center each view horizontally, align common lower silhouette at same y. Choose a compact silhouette that fits each column, not wide stretched, each panel body width ideally <=420px, each panel lower y≈920px top y≈100px only if anatomy tall; otherwise center compact body all 3 same scale/height. Matching shape, parts, thickness, material, geometry and neutral rest pose from all viewpoints: front and rear have equivalent silhouettes appropriately mirrored. No isometric or 3/4 view, no perspective foreshortening, no pose variation. Stylized semi-realistic cartoon 3D-model-friendly original fantasy design, crisp precise silhouettes and materials, premium crafted readable form, restrained material emissivity; clear shading turning on surface, no bloom/aura, background strictly clean gray, no ground or horizon, no cast shadow, no decorations or glyphs, no labels/text, no borders or watermark. Creature design: A non-humanoid wind elemental: a compact translucent pale blue-gray spiral of dense magical air around a single oval blue-white thunder core. Solid readable sculptural silhouette like a floating manta-with-lobed-vanes rather than a person: two broad triangular curled aerodynamic side vanes, a short trailing vertical tail of two wind-stream fins and three curved overlapping body bands that wrap the core, no floating debris. Two small luminous blue eyes embedded in the forward core shell. Three clearly separate animation zones: central core, paired fins, tail ribbon. Frost-free, no ice, no hard crystal, very subtle lightning only INSIDE the core, no external arcs. Front broad/face visible, right side distinctly thinner with swept fin profile, rear shows closed overlapping aerodynamic shell and tail hinge; same vane count, shape, orientations and material colors in all views. Entire self-contained compact air form floats, no legs or humanoid anatomy.",
+  "view_order": [
+    "front",
+    "right-facing side profile",
+    "rear"
+  ],
+  "bound_convention": "Half-open [x0,y0,x1,y1,area] pixel bounds from connected foreground; threshold=max channel absolute difference from median RGB4corner background. Primary component criterion area >1.5% of image.",
+  "pixel_verification": {
+    "id": "storm_spirit",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "format": "PNG",
+    "sha256": "d8eddb59d37f70895df7b07ffefa06ad785b282ce329a93e1bffc0427fa7c581",
+    "bytes": 959776,
+    "corner_bg_rgb": [
+      178,
+      177,
+      177
+    ],
+    "corner_max_delta": 5,
+    "thresholds": {
+      "12": {
+        "major_components": [
+          [
+            34,
+            192,
+            566,
+            825,
+            104800
+          ],
+          [
+            655,
+            180,
+            888,
+            825,
+            62779
+          ],
+          [
+            969,
+            192,
+            1501,
+            825,
+            104523
+          ]
+        ],
+        "gaps_x": [
+          89,
+          81
+        ],
+        "margins_LTRB": [
+          34,
+          180,
+          35,
+          199
+        ],
+        "baseline_span": 0,
+        "secondary_components_ge100px": 0
+      },
+      "18": {
+        "major_components": [
+          [
+            34,
+            192,
+            566,
+            824,
+            103843
+          ],
+          [
+            655,
+            180,
+            888,
+            825,
+            62312
+          ],
+          [
+            969,
+            192,
+            1501,
+            825,
+            103264
+          ]
+        ],
+        "gaps_x": [
+          89,
+          81
+        ],
+        "margins_LTRB": [
+          34,
+          180,
+          35,
+          199
+        ],
+        "baseline_span": 1,
+        "secondary_components_ge100px": 0
+      },
+      "24": {
+        "major_components": [
+          [
+            34,
+            192,
+            566,
+            824,
+            92748
+          ],
+          [
+            655,
+            180,
+            888,
+            763,
+            52797
+          ],
+          [
+            969,
+            192,
+            1501,
+            576,
+            76162
+          ]
+        ],
+        "gaps_x": [
+          89,
+          81
+        ],
+        "margins_LTRB": [
+          34,
+          180,
+          35,
+          200
+        ],
+        "baseline_span": 248,
+        "secondary_components_ge100px": 5
+      }
+    }
+  },
+  "visual_review": {
+    "summary": "Volumetric pale-blue wind coil, eye core, swept twin vanes and two-lobed tapering tail; all three isolated views. No floor or external lightning/bloom. Front/rear silhouette broad, right view narrower.",
+    "modeling": "Floating core/body; two flexible vane zones and paired tail/ribbon. Core glow kept local. Do not use humanoid or feet IK; bottom tip is illustrative reference height, not ground contact.",
+    "review_note": "Thin pale translucent tail and edge merge with gray at aggressive difference threshold 24. Threshold 12/18 gives 3 full connected silhouettes; use measured component bounds and alpha-aware cutout, not high-threshold or fixed 512 columns."
+  },
+  "status": "SOURCE_ART_VISUAL_REVIEW_WAITING_DIRECTOR_3D_MAKER"
+}
