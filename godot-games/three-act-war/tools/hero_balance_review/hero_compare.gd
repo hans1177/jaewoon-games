@@ -102,3 +102,4 @@ func _initialize()->void:
 	for id in small.heroes:small.heroes[id].erase("rows")
 	print(JSON.stringify(small))
 	quit(0 if failures.is_empty() and mismatch==0 else 1)
+
