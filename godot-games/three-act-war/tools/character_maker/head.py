@@ -504,6 +504,7 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
     if EAR and HPEAR(RC):   # 귀 색 = 얼굴 피부색: 옆 그림의 귀 자리(선·그늘·붉은기)를 둘레 뺨·목의 살색으로 덮는다. 굴곡은 모양과 빛이 만든다
         hv=cv2.cvtColor(face.astype(np.uint8),cv2.COLOR_RGB2HSV);lm=face.astype(float)@[.3,.59,.11];yy8,xx8=np.mgrid[:H_,:W_];cxe,cye=(EAR[4]+EAR[5])/2,(EAR[0]+EAR[1])/2;rxe,rye=max(EAR[5]-EAR[4],(EAR[1]-EAR[0])*.62)/2,(EAR[1]-EAR[0])/2;d_=np.hypot((xx8-cxe)/(rxe*1.45),(yy8-cye)/(rye*1.28));inE=np.clip((1.02-d_)/.14,0,1)
         isk=(hv[...,0]<22)&(hv[...,1]>70)&(lm>115);src=isk&(d_>.98)&(d_<2.6)&(xx8>620)&(xx8<1420);src=cv2.erode(src.astype(np.uint8),np.ones((7,7))).astype(np.float32)
+        tn=np.broadcast_to(np.median(face[isk].astype(float),0) if isk.any() else np.array([205.,160,130]),face.shape).astype(np.float32).copy()
         if src.sum()>200:
             md=np.median(face[src>0].astype(float),0);src*=(np.abs(face.astype(float)-md).max(2)<40);bw=cv2.GaussianBlur(src,(0,0),34);tn=cv2.GaussianBlur(face.astype(np.float32)*src[...,None],(0,0),34)/(bw[...,None]+1e-6);k_=np.clip(bw/.02,0,1)[...,None];tn=tn*k_+md*(1-k_)
             for sg_ in (18,9,4.5):   # 가까운 살일수록 그 자리 색을 그대로: 뺨의 색 변화가 귀 둘레까지 끊기지 않고 이어진다

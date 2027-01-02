@@ -116,27 +116,42 @@ func fade_away(at:Vector3,side:int)->void: # 쓰러진 병사가 흩어진다: �
 		if items.size()>=MAX_ITEMS:return
 		items.append({"kind":"mote","node":_sprite(puff_tex,Color(TINT[side],0.9),true),"at":at+Vector3(randf_range(-0.8,0.8),randf_range(0.05,0.35),randf_range(-0.35,0.35)),"age":-i*0.08,"life":randf_range(0.8,1.3),"size":randf_range(0.12,0.22)})
 
-func flash_art(name_:String,at:Vector3,size:float,life:float,flip:=false,alpha:=0.85)->void: # 그림 한 장이 번쩍였다 사라진다(할퀸 자국·칼자국·방어막)
+func flash_art(name_:String,at:Vector3,size:float,life:float,flip:=false,alpha:=0.85,solid:=false)->void: # 그림 한 장이 번쩍였다 사라진다(할퀸 자국·칼자국·방어막)
 	var tex:=art(name_,null)
 	if tex==null or items.size()>=MAX_ITEMS:return
 	var s:=_sprite(tex,Color(1,1,1,alpha),true)
+	if solid:_solid(s)
 	s.flip_h=flip
 	items.append({"kind":"card","node":s,"at":at,"age":0.0,"life":life,"size":size,"alpha":alpha})
 
-func rise_art(name_:String,at:Vector3,size:float,life:float,wait:=0.0,alpha:=0.9)->void: # 땅에서 솟았다가 사라지는 그림(영혼의 손·왕관 불꽃)
+func rise_art(name_:String,at:Vector3,size:float,life:float,wait:=0.0,alpha:=0.9,solid:=false)->void: # 땅에서 솟았다가 사라지는 그림(영혼의 손·왕관 불꽃)
 	var tex:=art(name_,null)
 	if tex==null or items.size()>=MAX_ITEMS:return
-	items.append({"kind":"rise","node":_sprite(tex,Color(1,1,1,0.0),true),"at":at,"age":-wait,"life":life,"size":size,"alpha":alpha})
+	var s:=_sprite(tex,Color(1,1,1,0.0),true)
+	if solid:_solid(s)
+	items.append({"kind":"rise","node":s,"at":at,"age":-wait,"life":life,"size":size,"alpha":alpha})
 
-func decal(name_:String,at:Vector3,size:float,life:float,color:=Color(1,1,1,0.95))->void: # 바닥에 번지는 그림(갈라진 땅)
+func decal(name_:String,at:Vector3,size:float,life:float,color:=Color(1,1,1,0.95),solid:=false)->void: # 바닥에 번지는 그림(갈라진 땅)
 	var tex:=art(name_,null)
 	if tex==null or items.size()>=MAX_ITEMS:return
 	var m:=StandardMaterial3D.new()
 	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;m.blend_mode=BaseMaterial3D.BLEND_MODE_ADD;m.cull_mode=BaseMaterial3D.CULL_DISABLED
+	if solid:m.blend_mode=BaseMaterial3D.BLEND_MODE_MIX
 	m.albedo_texture=tex;m.albedo_color=color
 	var q:=PlaneMesh.new()
 	q.size=Vector2(size,size);q.material=m
 	_hold(q,m,at+Vector3(0,0.07,0),"decal",life,color)
+
+func _solid(s:Sprite3D)->void: # 뼈·쇠·돌처럼 비치지 않는 그림
+	(s.material_override as StandardMaterial3D).blend_mode=BaseMaterial3D.BLEND_MODE_MIX
+
+func sweep_art(name_:String,from:Vector3,to:Vector3,size:float,life:float,flip:bool,alpha:float,solid:=false)->void: # 전장을 가로지르는 그림(기병 잔상·쏟아지는 화살)
+	var tex:=art(name_,null)
+	if tex==null or items.size()>=MAX_ITEMS:return
+	var s:=_sprite(tex,Color(1,1,1,0.0),true)
+	if solid:_solid(s)
+	s.flip_h=flip
+	items.append({"kind":"sweep","node":s,"from":from,"to":to,"age":0.0,"life":life,"size":size,"alpha":alpha})
 
 func follow_art(name_:String,who:Dictionary,offset:Vector3,size:float,life:float,flip:bool,alpha:float)->void: # 병사를 따라 달리는 그림(금빛 사자)
 	var tex:=art(name_,null)
@@ -275,6 +290,9 @@ func tick(d:float)->void:
 				node.visible=e.age>0.0
 				node.position=e.at+Vector3(0,lerpf(-0.45,0.35,smoothstep(0.0,0.5,t))*float(e.size)*0.5,0);node.scale=Vector3.ONE*float(e.size)
 				_fade(node,float(e.alpha)*smoothstep(0.0,0.25,t)*(1.0-smoothstep(0.6,1.0,t)))
+			"sweep":
+				node.position=(e.from as Vector3).lerp(e.to,t);node.scale=Vector3.ONE*float(e.size)
+				_fade(node,float(e.alpha)*smoothstep(0.0,0.15,t)*(1.0-smoothstep(0.72,1.0,t)))
 			"decal":
 				node.scale=Vector3.ONE*lerpf(0.25,1.0,smoothstep(0.0,0.4,t))
 				(e.mat as StandardMaterial3D).albedo_color.a=float(e.alpha)*(1.0-smoothstep(0.55,1.0,t))

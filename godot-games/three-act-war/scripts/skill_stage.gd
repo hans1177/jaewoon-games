@@ -40,6 +40,19 @@ func _spots(step:Dictionary,place:Dictionary)->Array:
 		for p in place.get(at,[]):
 			if out.size()>=int(step.get("count",14)):break
 			out.append(p)
+	elif at in ["foe_mid","foe_back"]:
+		var far:Array=place.get("foes",[]).duplicate()
+		if far.is_empty():return out
+		if at=="foe_back": # 상대 뒷줄: 우리에게서 가장 먼 절반
+			var way:=1.0 if int(place.get("side",0))==0 else -1.0
+			far.sort_custom(func(a,b):return a.x*way>b.x*way);far=far.slice(0,maxi(1,far.size()/2))
+			if step.has("count"):
+				for p in far:
+					if out.size()<int(step.count):out.append(p)
+				return out
+		var c:=Vector3.ZERO
+		for p in far:c+=p/float(far.size())
+		out.append(c)
 	elif place.has(at):out.append(place[at])
 	elif place.has("mid"):out.append(place.mid)
 	return out
@@ -64,9 +77,12 @@ func _do(step:Dictionary,place:Dictionary)->void:
 			"폭발":fx.explosion(q);fx.burst(q,tint,int(step.get("sparks",10)))
 			"불티":fx.burst(q,tint,int(step.get("sparks",10)))
 			"치유":fx.heal(q)
-			"그림":fx.flash_art(str(step.get("art","")),q,size,life,side==1,alpha)
-			"솟음":fx.rise_art(str(step.get("art","")),q,size,life,n*float(step.get("stagger",0.0)),alpha)
-			"바닥":fx.decal(str(step.get("art","")),q,size,life,tint)
+			"그림":fx.flash_art(str(step.get("art","")),q,size,life,side==1,alpha,bool(step.get("단단",false)))
+			"솟음":fx.rise_art(str(step.get("art","")),q,size,life,n*float(step.get("stagger",0.0)),alpha,bool(step.get("단단",false)))
+			"바닥":fx.decal(str(step.get("art","")),q,size,life,tint,bool(step.get("단단",false)))
+			"가로":
+				var a:=Vector3(float(step.get("x0",-5.0))*way,float(step.get("y0",1.2)),0);var b:=Vector3(float(step.get("x1",5.0))*way,float(step.get("y1",1.2)),0)
+				fx.sweep_art(str(step.get("art","")),q+a,q+b,size,life,side==1,alpha,bool(step.get("단단",false)))
 			"따라감":
 				if place.has("who"):fx.follow_art(str(step.get("art","")),place.who,up,size,life,side==1,alpha)
 		n+=1
