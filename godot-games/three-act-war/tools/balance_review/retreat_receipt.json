@@ -1,0 +1,295 @@
+{
+  "source_commit": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "engine": "Godot 4.8.stable.official.6b1d9928d",
+  "data_git": "288bec3f1f8c3caca6dd8a6a09d154079f834f52",
+  "data_sha256": "25b09d8d54f82e208ebf2ce70af340b9fdf8cf3c4a580501200f823c91690488",
+  "candidate_git": "2022cbe9a360f0cc092ef8b90b7e08b396c7cf05",
+  "candidate_sha256": "71db1bc54e2679663367bc3cc987ea839c2e8b1b92357f9111556be196d518dc",
+  "harness_git": "c881718e29a93f82f870afc9e9ecd6dc7c56f74e",
+  "harness_sha256": "53ed58ead386dbaf88f67770076b5521b1f1fb4575bdc66b2b83bf25c208bc62",
+  "log_sha256": "8c6ce8bd7891e0fa40080d8dacdbc647d3bcd46537e611b38398a82359cfa4d9",
+  "rows_sha256": "2a41049c708719c17d02e993a31fd147347f34161c93609f345364d876e95b2f",
+  "rows_bytes": 161465,
+  "base_hp_atk_unchanged": true,
+  "parameters": "Existing common special '전술후퇴', provisional cost4 matched substitution at first act, min 16s first/second act, current force <90% opponent, up to two alive wounded HP<=70% non-poisoned and not previously withdrawn, remove current active roster and score, restore same ID HP next act, reserved units count toward cap, eligible status timers tick; no death/respawn/soul loops.",
+  "result": {
+    "cases": 90,
+    "control_mismatch": 0,
+    "failures": [],
+    "seed": 20270109,
+    "summaries": {
+      "both_retreat": {
+        "by_strategy": {
+          "human_late": {
+            "comeback": [
+              3,
+              5
+            ],
+            "final": [
+              28,
+              17,
+              0
+            ],
+            "majority": [
+              27,
+              18,
+              0
+            ]
+          },
+          "undead_late": {
+            "comeback": [
+              5,
+              5
+            ],
+            "final": [
+              25,
+              20,
+              0
+            ],
+            "majority": [
+              26,
+              19,
+              0
+            ]
+          }
+        },
+        "comeback": [
+          8,
+          10
+        ],
+        "final": [
+          53,
+          37,
+          0
+        ],
+        "first_loss": [
+          35,
+          55
+        ],
+        "first_two_decided": 70,
+        "majority": [
+          53,
+          37,
+          0
+        ],
+        "retreat_cast": [
+          27,
+          42
+        ],
+        "returned": [
+          35,
+          52
+        ],
+        "withdraw": [
+          35,
+          52
+        ]
+      },
+      "control": {
+        "by_strategy": {
+          "human_late": {
+            "comeback": [
+              3,
+              4
+            ],
+            "final": [
+              27,
+              18,
+              0
+            ],
+            "majority": [
+              28,
+              17,
+              0
+            ]
+          },
+          "undead_late": {
+            "comeback": [
+              4,
+              2
+            ],
+            "final": [
+              29,
+              16,
+              0
+            ],
+            "majority": [
+              31,
+              14,
+              0
+            ]
+          }
+        },
+        "comeback": [
+          7,
+          6
+        ],
+        "final": [
+          56,
+          34,
+          0
+        ],
+        "first_loss": [
+          32,
+          58
+        ],
+        "first_two_decided": 76,
+        "majority": [
+          59,
+          31,
+          0
+        ],
+        "retreat_cast": [
+          0,
+          0
+        ],
+        "returned": [
+          0,
+          0
+        ],
+        "withdraw": [
+          0,
+          0
+        ]
+      },
+      "human_retreat": {
+        "by_strategy": {
+          "human_late": {
+            "comeback": [
+              5,
+              4
+            ],
+            "final": [
+              27,
+              18,
+              0
+            ],
+            "majority": [
+              28,
+              17,
+              0
+            ]
+          },
+          "undead_late": {
+            "comeback": [
+              8,
+              3
+            ],
+            "final": [
+              27,
+              18,
+              0
+            ],
+            "majority": [
+              28,
+              17,
+              0
+            ]
+          }
+        },
+        "comeback": [
+          13,
+          7
+        ],
+        "final": [
+          54,
+          36,
+          0
+        ],
+        "first_loss": [
+          40,
+          50
+        ],
+        "first_two_decided": 68,
+        "majority": [
+          56,
+          34,
+          0
+        ],
+        "retreat_cast": [
+          34,
+          0
+        ],
+        "returned": [
+          40,
+          0
+        ],
+        "withdraw": [
+          40,
+          0
+        ]
+      },
+      "undead_retreat": {
+        "by_strategy": {
+          "human_late": {
+            "comeback": [
+              3,
+              4
+            ],
+            "final": [
+              30,
+              15,
+              0
+            ],
+            "majority": [
+              29,
+              16,
+              0
+            ]
+          },
+          "undead_late": {
+            "comeback": [
+              3,
+              4
+            ],
+            "final": [
+              26,
+              19,
+              0
+            ],
+            "majority": [
+              28,
+              17,
+              0
+            ]
+          }
+        },
+        "comeback": [
+          6,
+          8
+        ],
+        "final": [
+          56,
+          34,
+          0
+        ],
+        "first_loss": [
+          31,
+          59
+        ],
+        "first_two_decided": 76,
+        "majority": [
+          57,
+          33,
+          0
+        ],
+        "retreat_cast": [
+          0,
+          47
+        ],
+        "returned": [
+          0,
+          55
+        ],
+        "withdraw": [
+          0,
+          55
+        ]
+      }
+    }
+  },
+  "limits": [
+    "90 selected legal matched deck pairs containing eligible first-act cost4 special, 45 human-late vs 45 undead-late, four modes, not unrestricted deck win-rate sample.",
+    "No actual Game/4.3 or full early/late player optimization. Numeric conditions unapproved; retreat only candidate."
+  ]
+}
