@@ -480916,6 +480916,60 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T18:29:53.266Z",
       "updatedAt": "2027-01-02T18:29:53.266Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a3fc0358dc0fcd7d28461af7",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/scripts/arena_view.gd",
+        "godot-games/three-act-war/scripts/battle_fx.gd",
+        "godot-games/three-act-war/scripts/main.gd",
+        "godot-games/three-act-war/scripts/skill_stage.gd",
+        "godot-games/three-act-war/tools/character_maker/clip_hold.py",
+        "godot-games/three-act-war/tools/character_maker/leg_stance.py",
+        "godot-games/three-act-war/tools/character_maker/motion_maker.py",
+        "godot-games/three-act-war/tools/ready_shot.gd",
+        "godot-games/three-act-war/tools/skill_maker/skill_check.gd",
+        "godot-games/three-act-war/tools/skill_maker/skill_maker.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:6c16dfe2cd2a98af5e10d1a15e1aa2358fec8c62",
+        "qa-auto-source-head:afd244956049f0d6e4c1ef0396863c06e48cdce3",
+        "qa-auto-source-blob:9165f633edacd6569308985b1cab44d07b9da9d2:godot-games/three-act-war/scripts/arena_view.gd",
+        "qa-auto-source-blob:3433932b5e26cfc7af7d19a4e9f916717600a63d:godot-games/three-act-war/scripts/battle_fx.gd",
+        "qa-auto-source-blob:15c4fe3c57193e8548f6f889cedbf8859a15bac2:godot-games/three-act-war/scripts/main.gd",
+        "qa-auto-source-blob:3979e24a1a0840e63028543d91b50abe69162fd4:godot-games/three-act-war/scripts/skill_stage.gd",
+        "qa-auto-source-blob:ee71a3fd2bc7f7f0032e1a2c37b8431f08c9b0f8:godot-games/three-act-war/tools/character_maker/clip_hold.py",
+        "qa-auto-source-blob:9cb28682748b382a63a31386b4b0b81b97b443a3:godot-games/three-act-war/tools/character_maker/leg_stance.py",
+        "qa-auto-source-blob:400f159981ffdb0764f6f147c69d5b1b77192416:godot-games/three-act-war/tools/character_maker/motion_maker.py",
+        "qa-auto-source-blob:8fac996cd79675b400b8f19ab47e39a850cb4686:godot-games/three-act-war/tools/ready_shot.gd",
+        "qa-auto-source-blob:3b5322e666a25f944e59f12842973db02c4756f3:godot-games/three-act-war/tools/skill_maker/skill_check.gd",
+        "qa-auto-source-blob:a7421b645c72af33b377790daee2124b78c65bbd:godot-games/three-act-war/tools/skill_maker/skill_maker.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -481503,6 +481557,11 @@
       "runId": "52509776824",
       "head": "e87e2e1c3582609494bd6aae4a3e9a4f57edeb3b",
       "createdAt": "2026-12-29T11:21:33.000Z"
+    },
+    {
+      "runId": "52510804287",
+      "head": "fa2c45c8a2dd6cd8923743696e6c0bd89004e4aa",
+      "createdAt": "2026-12-29T11:27:52.000Z"
     },
     {
       "runId": "52511229599",
@@ -483193,6 +483252,11 @@
       "runId": "53329523897",
       "head": "2c5db4e295737777c681c6d23c92be1ff66d708c",
       "createdAt": "2027-01-02T17:07:46.000Z"
+    },
+    {
+      "runId": "53339078875",
+      "head": "afd244956049f0d6e4c1ef0396863c06e48cdce3",
+      "createdAt": "2027-01-02T18:26:22.000Z"
     }
   ]
 }
