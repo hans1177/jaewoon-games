@@ -78,6 +78,15 @@ jobs:
           done
           XDG_DATA_HOME="$RUNNER_TEMP/triwar-locale-switch" timeout 60 "$GD" --headless --path "$proj" -- --locale-switch-smoke | tee "$proj/build/android/locale-switch.txt"
           grep -q 'LOCALE_SWITCH_PERSISTED=true' "$proj/build/android/locale-switch.txt"
+          export TRIWAR_ISOLATED_TEST=1
+          deck_data="$(mktemp -d "$RUNNER_TEMP/triwar-decks.XXXXXX")"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_store_test.gd | tee "$proj/build/android/deck-store.txt"
+          grep -q 'DECK_STORE_DRAFT_RECOVERY=true' "$proj/build/android/deck-store.txt"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_ui_restart_test.gd -- --write | tee "$proj/build/android/deck-write.txt"
+          grep -q 'DECK_UI_RESTART=true' "$proj/build/android/deck-write.txt"
+          XDG_DATA_HOME="$deck_data" timeout 60 "$GD" --headless --path "$proj" --script tests/deck_ui_restart_test.gd -- --read | tee "$proj/build/android/deck-read.txt"
+          grep -q 'DECK_UI_RESTART=true' "$proj/build/android/deck-read.txt"
+          unset TRIWAR_ISOLATED_TEST
           "$GD" --headless --path "$proj" --export-debug Android "$proj/build/android/ThreeActWar.apk"
           test -s "$proj/build/android/ThreeActWar.apk"
           APKSIGNER="$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -1)"

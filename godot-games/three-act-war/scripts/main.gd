@@ -8,12 +8,14 @@ const CardTile = preload("res://scripts/card_tile.gd")
 const ArenaView = preload("res://scripts/arena_view.gd")
 const Icons = preload("res://scripts/ui_icons.gd")
 const LocaleUI = preload("res://scripts/ui_locale.gd")
+const DeckStore = preload("res://scripts/deck_store.gd")
 const GOLD := Color("#ffe2a0")
 const INK := Color("#203249")
 const PANEL := Color("#2d4761")
 const CARD_ART_ROOT := "res://assets/card_art/"
 const ROLE := {"tank":"방어", "spear":"창병", "ranged":"원거리", "melee":"근접", "heal":"치유", "command":"지휘", "charge":"돌격", "plague":"역병", "soul":"영혼", "raise":"소환", "shield":"보호막", "boost":"강화", "blast":"광역 피해", "poison":"독", "cleanse":"정화", "revive":"부활"}
 const SIDE_COLOR := [Color("#85adff"), Color("#6cdcc4")]
+var persist_decks := true
 var decks: Array = [Cards.HUMAN_DECK.duplicate(), Cards.UNDEAD_DECK.duplicate()]
 var battle := Battle.new()
 var side := 0
@@ -135,10 +137,17 @@ func _ready() -> void:
 	LocaleUI.install()
 	current_locale=LocaleUI.selected()
 	TranslationServer.set_locale(current_locale)
+	var args := OS.get_cmdline_user_args()
+	persist_decks = not ("--smoke" in args or "--capture-ui" in args or "--locale-switch-smoke" in args)
+	if persist_decks:
+		var draft := DeckStore.load_draft()
+		if not draft.is_empty():
+			decks = draft.decks
+			side = draft.side
 	if Engine.has_meta("triwar_locale_decks"):
 		decks=Engine.get_meta("triwar_locale_decks")
 		Engine.remove_meta("triwar_locale_decks")
-		side=int(Engine.get_meta("triwar_locale_side",0))
+		side=int(Engine.get_meta("triwar_locale_side",side))
 		Engine.remove_meta("triwar_locale_side")
 	var ui_theme := Theme.new()
 	ui_theme.default_font = LocaleUI.font(current_locale)
@@ -1293,6 +1302,7 @@ func _apply_detail_to_deck()->void:
 	candidate[selected]=detail_id
 	if Cards.validate(candidate,side)!="":return
 	decks[side]=candidate
+	_save_deck_draft()
 	_refresh_deck()
 	_refresh_detail_replace()
 	_close_card_detail()
@@ -1331,9 +1341,14 @@ func _effect(c:Array)->String:
 		"revive":return "영혼을 사용해 쓰러진 언데드 최대 3명 부활."
 		"soul":return "영혼 병과. 개별 고유 효과는 추가 구현 예정."
 		_:return "사거리 내 적을 자동으로 공격."
+func _save_deck_draft() -> void:
+	if persist_decks and not DeckStore.save_draft(decks,side):
+		push_warning("Deck draft save failed; previous usable generation retained.")
+
 func _switch_side(s: int) -> void:
 	if running: return
 	side = s; selected = 0; swap_from = -1
+	_save_deck_draft()
 	_refresh_deck()
 
 func _select_slot(i: int) -> void:
@@ -1342,6 +1357,7 @@ func _select_slot(i: int) -> void:
 		var old = decks[side][swap_from]
 		decks[side][swap_from] = decks[side][i]
 		decks[side][i] = old
+		_save_deck_draft()
 		swap_from = -1
 	selected = i
 	_refresh_deck()
@@ -1354,12 +1370,14 @@ func _begin_swap() -> void:
 func _replace(index: int) -> void:
 	if running or index < 0: return
 	decks[side][selected] = picker.get_item_metadata(index)
+	_save_deck_draft()
 	swap_from = -1
 	_refresh_deck()
 
 func _reset_deck() -> void:
 	if running: return
 	decks[side] = (Cards.HUMAN_DECK if side == 0 else Cards.UNDEAD_DECK).duplicate()
+	_save_deck_draft()
 	swap_from = -1
 	_refresh_deck()
 
@@ -1393,6 +1411,9 @@ func _refresh_deck() -> void:
 		deck_metric_values[2].text=tr("%d명")%int(card[4])
 	card_effect.text = tr(_effect(card))
 	detail.text = tr("중립 %d/5 · %s") % [neutral,tr("편성 가능") if error.is_empty() else tr(error)]
+	var opposite_error := Cards.validate(decks[1-side],1-side)
+	if error.is_empty() and not opposite_error.is_empty():
+		detail.text = tr("상대 덱") + ": " + tr(opposite_error)
 	picker.clear()
 	for id in Cards.CARDS:
 		var c: Array = Cards.CARDS[id]
