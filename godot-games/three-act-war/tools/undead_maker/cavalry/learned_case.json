@@ -1,0 +1,262 @@
+{
+  "schema": "triwar.model_case_learning.v1",
+  "status": "REVIEW_HOLD",
+  "case": "cavalry V1→V2 two-rig fit / triangle budget / inherited source blocker",
+  "candidate_git": "3b0f587e6ebd880f6bf355e5bb26fe9f716a93b2",
+  "candidate_sha256": "54d1324b2bd27894c465271f9442c727f8472eab056c6b66a409f0cb7307f7b7",
+  "source_gits": {
+    "cavalry.png": "bc71f850566a33e2546d03920d246d18b193b000",
+    "cavalry_face.png": "18e1cad1ee37e0c060634c0f0423960cef5e7f59",
+    "cavalry_prop.png": "750c978ab9efa9560757ca4aa402cb515aac6d49",
+    "cavalry.webp": "e25302270a748b10be319db3f2f43c6359b74572",
+    "cavalry_horse.png": "8b6a62e4e6b6046d17513d72088f665cb073a1ed",
+    "cavalry_horse_tack.png": "a2a146d24834122a68a1f1512daa75dbb7b7057a",
+    "cavalry_mount.glb": "90cba695e488189bb342a8d9aaaf1d7fad91f208",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "scope": "source-specific review-only body, equipment and basic mounted motion. No game/maker edits. Head/advanced motion supervisor.",
+  "cause": "말과 기수는 서로 다른 뼈대/원본 자세다. Generic 기립 자세나 단일 rig 동작 적용은 안장/등자/고삐 분리 및 바닥 관통을 유발. V1 16,339tri and raised elbows actual visuals.",
+  "worked_partial": "승인된 horse geometry/rig/material/6 mapped local curve arrays 보존. Rider source 69 joints prefix, seated IK to actual saddle/stirrup, source pole relative upper-body; decorative rings/plume only reduced, lower forward hand targets. Ground wrapper and source-derived separate side dismount.",
+  "metrics": {
+    "triangles_v1": 16339,
+    "triangles_v2": 15895,
+    "horse_triangles": 11651,
+    "rider_triangles": 4180,
+    "rein_triangles": 64,
+    "horse_bones": 39,
+    "rider_bones": 69,
+    "material_count": 2,
+    "saddle_rest_world": [
+      0,
+      1.914,
+      0.035
+    ],
+    "leg_fit": {
+      "r": {
+        "hip_local": [
+          -0.10976500000000003,
+          0.9335200000000001,
+          -0.003830000000000002
+        ],
+        "knee_local": [
+          -0.42446150447524533,
+          0.6972253828372812,
+          0.16854880172308317
+        ],
+        "ankle_local": [
+          -0.30833333333333335,
+          0.30618916666666685,
+          0.011083333333333343
+        ],
+        "stirrup_top_rest_world_m": [
+          -0.37,
+          1.041,
+          0.135
+        ],
+        "ankle_target_rest_world_m": [
+          -0.37,
+          1.119639,
+          0.040200000000000014
+        ],
+        "bone_lengths_m": [
+          0.5155581652248368,
+          0.5247039598135312
+        ]
+      },
+      "l": {
+        "hip_local": [
+          0.10976500000000003,
+          0.9335200000000001,
+          -0.003830000000000002
+        ],
+        "knee_local": [
+          0.42446150447524533,
+          0.6972253828372812,
+          0.16854880172308317
+        ],
+        "ankle_local": [
+          0.30833333333333335,
+          0.30618916666666685,
+          0.011083333333333343
+        ],
+        "stirrup_top_rest_world_m": [
+          0.37,
+          1.041,
+          0.135
+        ],
+        "ankle_target_rest_world_m": [
+          0.37,
+          1.119639,
+          0.040200000000000014
+        ],
+        "bone_lengths_m": [
+          0.5155581652248368,
+          0.5247039598135312
+        ]
+      }
+    },
+    "raw_150_samples": {
+      "idle": {
+        "samples": 25,
+        "min_horse_mm": -0.38926708221445633,
+        "max_seat_error_mm": 6.938893903907228e-15,
+        "max_sole_nearest_mm": 14.598650213992647,
+        "min_support_mm": -2.400060407186322,
+        "max_rein_start_mm": 0.008224834877260464,
+        "max_rein_end_grip_center_mm": 26.400065579133585
+      },
+      "walk": {
+        "samples": 25,
+        "min_horse_mm": -0.8185066808810482,
+        "max_seat_error_mm": 2.2228841655759984e-13,
+        "max_sole_nearest_mm": 14.599015657003974,
+        "min_support_mm": -2.4010989932916615,
+        "max_rein_start_mm": 1.2223471681291695,
+        "max_rein_end_grip_center_mm": 26.60135531548039
+      },
+      "run": {
+        "samples": 25,
+        "min_horse_mm": -13.412835209582251,
+        "max_seat_error_mm": 2.2377260456559047e-13,
+        "max_sole_nearest_mm": 14.614801956119498,
+        "min_support_mm": -2.467658440892251,
+        "max_rein_start_mm": 14.812983277182127,
+        "max_rein_end_grip_center_mm": 30.019045591409782
+      },
+      "attack": {
+        "samples": 25,
+        "min_horse_mm": 13.286341378635893,
+        "max_seat_error_mm": 0,
+        "max_sole_nearest_mm": 14.598631844883448,
+        "min_support_mm": -2.399955155846012,
+        "max_rein_start_mm": 0.05317732628713396,
+        "max_rein_end_grip_center_mm": 26.487317951807412
+      },
+      "hit": {
+        "samples": 25,
+        "min_horse_mm": 10.593427888112528,
+        "max_seat_error_mm": 2.288783399261119e-13,
+        "max_sole_nearest_mm": 14.96545918836327,
+        "min_support_mm": -2.399955155846012,
+        "max_rein_start_mm": 4.856332613555034,
+        "max_rein_end_grip_center_mm": 28.213305892165447
+      },
+      "death": {
+        "samples": 25,
+        "min_horse_mm": 2.343467853148114,
+        "max_seat_error_mm": 1571.7081703121294,
+        "max_sole_nearest_mm": 2554.895839899707,
+        "min_support_mm": -162.6310419269951,
+        "max_rein_start_mm": 0.28731979866860763,
+        "max_rein_end_grip_center_mm": 1576.4364401033351
+      }
+    },
+    "death_final": {
+      "t": 1.899999976158142,
+      "release_fraction": 1,
+      "rider_min_y_mm": 6.000000000000005,
+      "horse_min_y_mm": 3.0000000000000027,
+      "nearest_rider_horse_vertex_mm": 529.0306151450035,
+      "rider_pelvis_world": [
+        -1.4599999999999997,
+        0.22578395641989865,
+        0.03000000000000025
+      ],
+      "wrapper_lift_m": 0.3609866267210551
+    },
+    "source_geometry_rig_proof": {
+      "horse_joint_nodes_exact": true,
+      "horse_saddle_translation_exact": true,
+      "rider_source_names_prefix_exact": true,
+      "rider_source_joint_translations_exact": true,
+      "rider_inverse_bind_exact": true,
+      "rider_neck_source_translation_exact": true,
+      "source_mouth_224_triangles_exact": true,
+      "notes": "Rider source local bind translations and inverse binds preserved; visible default rider rotations intentionally seated; original horse root/saddle child lists grow to include rider, source local tracks remain exact."
+    },
+    "source_checker": {
+      "detached": [
+        {
+          "면": 224,
+          "떨어진_mm": 50,
+          "자리": [
+            0,
+            1478,
+            980
+          ]
+        }
+      ],
+      "blockers": [
+        "떠있는 조각 1 (기준 0 이하)",
+        "늘어난 모서리 퍼센트 2.2 (기준 1.2 이하)"
+      ]
+    },
+    "candidate_checker": {
+      "detached": [
+        {
+          "면": 224,
+          "떨어진_mm": 33,
+          "자리": [
+            0,
+            983,
+            652
+          ]
+        }
+      ],
+      "blockers": [
+        "떠있는 조각 1 (기준 0 이하)"
+      ],
+      "verdict": "구조 불합격"
+    }
+  },
+  "failed_or_not_proven": [
+    "Source approved horse detached mouth 224tri source50mm→candidate normalized33mm is same exact geometry (normalization domains differ), not an actual gap improvement; latest checker cutoff0 detached fails. Do not repair/delete approved horse automatically. Source stretch20clips2.2%, candidate6clips0.8% (not same clip set).",
+    "Foot relative stirrup min support −2.468mm and nondeath sole nearest max14.965mm are nearest proxies. Nondeath horse run floor −13.413mm. Rein cap→start max14.813mm, rein end→grip center max30.019mm are different measurements, not one endpoint claim. Death intentionally releases seat/hand/feet; do not apply nondeath grip/seat criterion after dismount.",
+    "No actual native mounted human_m clip. Source seated adaptation and visual final death both on floor do not certify real mounted motion, collision or commercial quality. Hero placeholder head double UV and armor projection/saddle/reins need supervisor review."
+  ],
+  "next_check": "For Leon reuse approved horse exact baseline and measured seated skeleton fit, independently verify hero source proportions/sword role, 2-rig source channels and regional contact. Hold if exact source mismatch; do not relabel lance motion as sword.",
+  "evidence": [
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/README.md",
+      "git_blob": "6964d4f10ab00b5080311e9697634bb6186a58a0"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/cavalry_contact.json",
+      "git_blob": "1f9e570b2e8ecaad73565956594ab22dd1cf2fc8"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/cavalry_receipt.json",
+      "git_blob": "7b6f6b936e6fb26afb7c8f8c3b901c46e9a19282"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/glbcheck_compact.json",
+      "git_blob": "8a0c91fde06d36d6897d9ee708ac2b50152291ec"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/source_horse_checker.json",
+      "git_blob": "7666095b057fd6aa4b6ea039b235dbb3e2ffc2f1"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/exact_rig_proof.json",
+      "git_blob": "4d30e0d6af00b5f3326610d170b9b7c2b9248969"
+    },
+    {
+      "pr": 23751,
+      "head": "eccddcb8560e576810958af7d15caf69db1815f0",
+      "path": "godot-games/three-act-war/tools/undead_maker/cavalry/output/cavalry_native_godot43.json",
+      "git_blob": "55f81278a805f98ad87d46c0e7cb66327f0358af"
+    }
+  ]
+}
