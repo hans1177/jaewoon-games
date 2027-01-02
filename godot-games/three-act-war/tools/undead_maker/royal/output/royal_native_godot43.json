@@ -1,0 +1,133 @@
+{
+  "animation_names": [
+    "attack",
+    "block",
+    "death",
+    "hit",
+    "idle",
+    "run",
+    "walk"
+  ],
+  "bone_count": 75,
+  "bone_names": [
+    "Root",
+    "pelvis",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "index_01_l",
+    "index_02_l",
+    "index_03_l",
+    "middle_01_l",
+    "middle_02_l",
+    "middle_03_l",
+    "pinky_01_l",
+    "pinky_02_l",
+    "pinky_03_l",
+    "ring_01_l",
+    "ring_02_l",
+    "ring_03_l",
+    "thumb_01_l",
+    "thumb_02_l",
+    "thumb_03_l",
+    "wrist_h_l",
+    "forearm_tw_l",
+    "elbow_h_l",
+    "shoulder_h_l",
+    "upperarm_tw_l",
+    "clavicle_r",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "index_01_r",
+    "index_02_r",
+    "index_03_r",
+    "middle_01_r",
+    "middle_02_r",
+    "middle_03_r",
+    "pinky_01_r",
+    "pinky_02_r",
+    "pinky_03_r",
+    "ring_01_r",
+    "ring_02_r",
+    "ring_03_r",
+    "thumb_01_r",
+    "thumb_02_r",
+    "thumb_03_r",
+    "wrist_h_r",
+    "forearm_tw_r",
+    "elbow_h_r",
+    "shoulder_h_r",
+    "upperarm_tw_r",
+    "neck_01",
+    "head",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "ankle_h_l",
+    "knee_h_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "ankle_h_r",
+    "knee_h_r",
+    "hip_h_l",
+    "hip_h_r",
+    "tab_f_1",
+    "tab_f_2",
+    "tab_f_3",
+    "tab_b_1",
+    "tab_b_2",
+    "tab_b_3"
+  ],
+  "failures": [],
+  "materials": 1,
+  "motions": {
+    "attack": {
+      "duration": 1.5,
+      "max_joint_motion_m": 1.05399751663208,
+      "tracks": 78
+    },
+    "block": {
+      "duration": 0.533333361148834,
+      "max_joint_motion_m": 0.628456592559814,
+      "tracks": 78
+    },
+    "death": {
+      "duration": 1.91666662693024,
+      "max_joint_motion_m": 3.36708879470825,
+      "tracks": 78
+    },
+    "hit": {
+      "duration": 0.716666638851166,
+      "max_joint_motion_m": 0.396435141563416,
+      "tracks": 78
+    },
+    "idle": {
+      "duration": 4.51666688919067,
+      "max_joint_motion_m": 0.0638325065374374,
+      "tracks": 78
+    },
+    "run": {
+      "duration": 0.75,
+      "max_joint_motion_m": 0.617292761802673,
+      "tracks": 78
+    },
+    "walk": {
+      "duration": 1.08333337306976,
+      "max_joint_motion_m": 0.893404722213745,
+      "tracks": 78
+    }
+  },
+  "texture": [
+    2048,
+    2048
+  ],
+  "triangle_count": 15198
+}
