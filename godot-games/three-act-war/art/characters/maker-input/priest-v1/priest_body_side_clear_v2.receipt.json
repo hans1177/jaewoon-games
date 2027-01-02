@@ -1,0 +1,262 @@
+{
+  "schema_version": 2,
+  "status": "AUXILIARY_SOURCE_STRICT_MASK_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8313643211,
+  "card_id": "priest",
+  "original": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_body_clear_collar.png",
+    "git_blob_sha": "6189c9df5e2c30a13fb73ecb1e41e7bde6e26299",
+    "name": "priest_orig",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "sha256": "129e7b188f06a69eadfbf754a8c55031709b919dd82abd65a7c8bf0b3a8287cc",
+    "bytes": 1588558,
+    "preserved": true,
+    "notes": "Latest authoritative priest_body_clear_collar.png updo, clear neck/collar."
+  },
+  "v1": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_body_side_clear.png",
+    "git_blob_sha": "c9ad5747c40f3283c75ba688d75eaa8684e0bd52",
+    "sha256": "90fd01069cc9ac1a680c33f3a0bad48c19d51c20707d27a993bf1db0f28e6787",
+    "changed_pixels": 19470,
+    "guard_radius": 5,
+    "preserved": true
+  },
+  "v2": {
+    "path": "godot-games/three-act-war/art/characters/maker-input/priest-v1/priest_body_side_clear_v2.png",
+    "git_blob_sha": "4f34ca8997c46812822b5e9157a32121bf060978",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "name": "priest",
+    "mask": 16147,
+    "changed": 16106,
+    "outside": 0,
+    "restored": 3343,
+    "sha256": "6139b66463b7af69d09872598a8be08d97fcdd5fb58c59dd0d55b4ca1965b800",
+    "b64len": 1925612,
+    "bounds": [
+      692,
+      250,
+      789,
+      571
+    ],
+    "front": 0,
+    "rear": 0,
+    "bytes": 1444209
+  },
+  "occlusion_mask": {
+    "method": "Hand-traced source arm/sleeve, bracer and hand silhouette from enlarged original side view. No global guard dilation; the traced original v1 core polygon plus separately listed small actual silhouette/outline residual polygons where needed.",
+    "polygons": [
+      [
+        [
+          698,
+          257
+        ],
+        [
+          705,
+          266
+        ],
+        [
+          716,
+          271
+        ],
+        [
+          730,
+          272
+        ],
+        [
+          745,
+          267
+        ],
+        [
+          759,
+          258
+        ],
+        [
+          770,
+          250
+        ],
+        [
+          778,
+          252
+        ],
+        [
+          776,
+          266
+        ],
+        [
+          768,
+          280
+        ],
+        [
+          765,
+          298
+        ],
+        [
+          761,
+          320
+        ],
+        [
+          756,
+          345
+        ],
+        [
+          756,
+          368
+        ],
+        [
+          759,
+          394
+        ],
+        [
+          759,
+          420
+        ],
+        [
+          758,
+          434
+        ],
+        [
+          762,
+          449
+        ],
+        [
+          764,
+          466
+        ],
+        [
+          767,
+          480
+        ],
+        [
+          776,
+          491
+        ],
+        [
+          782,
+          505
+        ],
+        [
+          785,
+          519
+        ],
+        [
+          789,
+          532
+        ],
+        [
+          788,
+          539
+        ],
+        [
+          779,
+          541
+        ],
+        [
+          773,
+          533
+        ],
+        [
+          773,
+          551
+        ],
+        [
+          766,
+          564
+        ],
+        [
+          754,
+          571
+        ],
+        [
+          743,
+          563
+        ],
+        [
+          735,
+          552
+        ],
+        [
+          728,
+          536
+        ],
+        [
+          723,
+          518
+        ],
+        [
+          722,
+          498
+        ],
+        [
+          724,
+          477
+        ],
+        [
+          719,
+          466
+        ],
+        [
+          717,
+          452
+        ],
+        [
+          716,
+          433
+        ],
+        [
+          713,
+          417
+        ],
+        [
+          711,
+          396
+        ],
+        [
+          710,
+          374
+        ],
+        [
+          708,
+          353
+        ],
+        [
+          708,
+          330
+        ],
+        [
+          704,
+          312
+        ],
+        [
+          696,
+          301
+        ],
+        [
+          692,
+          286
+        ],
+        [
+          692,
+          271
+        ],
+        [
+          695,
+          260
+        ]
+      ]
+    ],
+    "guard_radius": 0,
+    "meaning": "All pixels outside this explicitly reviewed mask copied from the authoritative original, including all front/rear views; exact mask-boundary uncertainty remains because single rendered image has no ground truth limb alpha matte.",
+    "pixel_validation": "Decoded RGB diff outside explicit reviewed mask = 0; restored count is changed V1 pixels copied back from original. No manipulation outside mask. Interior harmonic color-boundary correction clipped ±30 and decayed to zero within 25px."
+  },
+  "visual_review": "Sleeve/cuff/hand removed. Original visible sun emblem, collar, shoulder, cream/navy/gold and outer trim outside trace copied. Gold piping has small residual inferred seam notch at left skirt boundary; visual review not perfect hidden-surface ground truth.",
+  "scope": "Source-only comparison candidate; no model/maker/game/animation changes, no overwrites."
+}
