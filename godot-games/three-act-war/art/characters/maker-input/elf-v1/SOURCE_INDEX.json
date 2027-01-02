@@ -21,7 +21,8 @@
     "revision_candidates": 3,
     "generated_leader_body": 3,
     "generated_leader_head": 3,
-    "generated_leader_props": 6
+    "generated_leader_props": 6,
+    "padding_candidates": 3
   },
   "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
   "source_inventory_check": {
@@ -1385,7 +1386,66 @@
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
-      "proposed_source_id": "elf_leader_forest_hunter"
+      "proposed_source_id": "elf_leader_forest_hunter",
+      "body_padding_candidate": {
+        "source_key": "leader_forest_hunter",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body_padded_receipt.json",
+        "git_blob": "3b87ac635e4087a307424b37a43f06efd68d6ad3",
+        "sha256": "da0a327f09bfe9b16c0654eb96f1b9e93db15f5b00bba1e2bd21a8ed663bde23",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/body.png",
+        "parent_git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc",
+        "raw_png": {
+          "id": "forest_hunter",
+          "bytes": 1280216,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1706956,
+          "sha256": "da0a327f09bfe9b16c0654eb96f1b9e93db15f5b00bba1e2bd21a8ed663bde23",
+          "git_blob": "3b87ac635e4087a307424b37a43f06efd68d6ad3",
+          "bounds": [
+            [
+              159,
+              73,
+              552,
+              934
+            ],
+            [
+              679,
+              74,
+              849,
+              934
+            ],
+            [
+              986,
+              73,
+              1376,
+              934
+            ]
+          ],
+          "gaps": [
+            127,
+            137
+          ],
+          "baseline": 0,
+          "bg": [
+            219,
+            219,
+            219
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
     },
     {
       "source_key": "leader_shadow_lord",
@@ -1431,7 +1491,67 @@
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
-      "proposed_source_id": "elf_leader_shadow_lord"
+      "proposed_source_id": "elf_leader_shadow_lord",
+      "body_padding_candidate": {
+        "source_key": "leader_shadow_lord",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body_padded_receipt.json",
+        "git_blob": "37dbe364799b260974ad8e48a971b8550ced81c2",
+        "sha256": "a4030f5f9d99b0e007be2ffd2d5f5c577e0ec1a9f24ef068ba3c7b4162494ad0",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/body.png",
+        "parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+        "raw_png": {
+          "id": "shadow_lord",
+          "parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5",
+          "bytes": 961183,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1281580,
+          "sha256": "a4030f5f9d99b0e007be2ffd2d5f5c577e0ec1a9f24ef068ba3c7b4162494ad0",
+          "git_blob": "37dbe364799b260974ad8e48a971b8550ced81c2",
+          "bounds": [
+            [
+              175,
+              69,
+              563,
+              945
+            ],
+            [
+              673,
+              71,
+              841,
+              945
+            ],
+            [
+              971,
+              68,
+              1356,
+              945
+            ]
+          ],
+          "gaps": [
+            110,
+            130
+          ],
+          "baseline": 0,
+          "bg": [
+            224,
+            224,
+            224
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
     },
     {
       "source_key": "leader_spirit_queen",
@@ -1477,7 +1597,66 @@
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
-      "proposed_source_id": "elf_leader_spirit_queen"
+      "proposed_source_id": "elf_leader_spirit_queen",
+      "body_padding_candidate": {
+        "source_key": "leader_spirit_queen",
+        "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_padded.png",
+        "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body_padded_receipt.json",
+        "git_blob": "7940cf378fcbc63a6b081b4d2c8360c493a2d201",
+        "sha256": "f68cdd563d035903462e5d694ad40967bf2e319dd98c3d548268e11d36887f43",
+        "parent_path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/body.png",
+        "parent_git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901",
+        "raw_png": {
+          "id": "spirit_queen",
+          "bytes": 1440334,
+          "size": [
+            1536,
+            1024
+          ],
+          "mode": "RGB",
+          "base64_len": 1920448,
+          "sha256": "f68cdd563d035903462e5d694ad40967bf2e319dd98c3d548268e11d36887f43",
+          "git_blob": "7940cf378fcbc63a6b081b4d2c8360c493a2d201",
+          "bounds": [
+            [
+              162,
+              78,
+              543,
+              936
+            ],
+            [
+              645,
+              77,
+              851,
+              936
+            ],
+            [
+              990,
+              79,
+              1373,
+              936
+            ]
+          ],
+          "gaps": [
+            102,
+            139
+          ],
+          "baseline": 0,
+          "bg": [
+            219,
+            218,
+            219
+          ],
+          "scale": 0.875,
+          "offset": [
+            96,
+            64
+          ],
+          "source_mapping": "uniform whole canvas resize; no crop, no shape distortion"
+        },
+        "status": "DETERMINISTIC_PADDING_CANDIDATE",
+        "limitations": "Original full canvas 0.875 uniform resample, 96/64 pixel offset; RGB median neutral border. Original pixels preserved in untouched source. No generative edits, cropping or anisotropic stretch. Maker must remap original body anchors and scale head/gear matching; not native validation."
+      }
     }
   ],
   "director_spec": {
@@ -1501,5 +1680,6 @@
   "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration.",
   "correction_comment": 8312108241,
   "correction_note": "V1/V2 exact originals preserved; shield V3 candidate; sword V2 selected recommendation only; original body path unchanged; no activation.",
-  "second_batch_note": "Official 4 bodies only per supervisor comment8312108241; identity and role variation true visual originals; heads/gear after review."
+  "second_batch_note": "Official 4 bodies only per supervisor comment8312108241; identity and role variation true visual originals; heads/gear after review.",
+  "leader_padding_note": "Supervisor 8312108241 requested 40px minimum top. All three exact parent blobs rescaled 0.875 uniformly placed 96,64 in same 1536x1024; minimum actual top68px, baseline<=1px, gap>=102px. Distinct files for review only, no replacement, remap anchors using transform."
 }
