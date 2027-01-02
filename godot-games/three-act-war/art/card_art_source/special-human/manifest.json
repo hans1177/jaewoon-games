@@ -1,0 +1,268 @@
+{
+  "schema": "three-act-war-special-card-source-review-v1",
+  "scope": "human 15 faction-specific special cards; only 13 missing artwork originals added",
+  "design": {
+    "path": "godot-games/three-act-war/GAME_DESIGN.md",
+    "git_blob": "5f1e3f5de5962b6683240f51d33f5746f1ed234e",
+    "section": "4. 카드 목록 및 능력 > 인간 50종 > 특수"
+  },
+  "base_main": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+  "source_style_references": {
+    "manifest_git_blob": "095ed592dabab9bde57255a3351bfe2d042c3612",
+    "preserved": [
+      {
+        "name": "신성축복",
+        "runtime_id": "bless",
+        "effect": "보호막",
+        "path": "godot-games/three-act-war/assets/card_art/bless.webp",
+        "size": [
+          480,
+          480
+        ],
+        "git_blob": "a9ebd06aab0edd5adfce1afc5d55d77053de4b85",
+        "sha256": "8636ac216091dadf9513c99308a50cf7670558c6ca403a425446c1c57b520960"
+      },
+      {
+        "name": "총공격",
+        "runtime_id": "order",
+        "effect": "공격속도",
+        "path": "godot-games/three-act-war/assets/card_art/order.webp",
+        "size": [
+          480,
+          480
+        ],
+        "git_blob": "a8c47f2732ba0b728346c4d5be3a4ed7298e50aa",
+        "sha256": "c5ad2b86fac8b793ba12883966680e282a3f7ff52c71eca37b7880ebcb10c071"
+      }
+    ]
+  },
+  "generation": {
+    "method": "individual original images generated with built-in ChatGPT ImageGen; no third-party game asset; exact model receipt unavailable",
+    "prompt_prefix": "Original square 1024x1024 full bleed illustration for Three Act War human kingdom faction special card, no card template, text, letters, UI, watermark or borders. Rich painterly semi-real fantasy cartoon, strong shaped dimensional brush rendering, anatomically coherent adults, gold-trim dark steel armor with royal navy fabric and golden 8-point sun emblems; matching existing in-project bless and order card style with warm cinematic light, natural atmospheric depth and medieval fantasy castle-like battle environment. Clear large readable effect action at 480x480, realistic scale not chibi, simple compelling focal hierarchy, not a character portrait. Original art, no franchise visual copying.",
+    "note": "Initial three use warm cinematic god-rays and castle-like battle environment; all 13 source PNG returned actual 1254×1254. These are original source images; no cropping/resizing performed, target 480x480 WebP optional future export after supervisor approval. Source keys are artwork identifiers only, not committed runtime IDs.",
+    "validation": "Each image visually inspected individually; PNG signature, IHDR dimensions/color type, IEND, unique content and SHA256 validated. No runtime changes. Actual effect implementation, power/cost/balance, VFX and runtime import remain unverified and reserved to supervisor."
+  },
+  "new_artwork": [
+    {
+      "source_key": "ironwall_formation",
+      "name": "철벽진형",
+      "path": "ironwall_formation.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2733193,
+      "sha256": "61fd89b2bf21d5b13759e1edf25e1c2b1ff6641b4392ac298c4b1f153cb0d269",
+      "git_blob": "99c0862a8ef9fbc111b10f934fa033dfed86b0d6",
+      "scene_prompt": "A tightly interlocked disciplined human shield infantry phalanx holding three layers of real navy rectangular gold-edged shields in a grounded overlapping defensive line, low frontal viewpoint emphasizing steel geometric wall, raised enemy arrow silhouettes deflected off shields, dust and warm rimlight, no magic bubble. Distinct physical defensive formation.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "방어"
+    },
+    {
+      "source_key": "kings_command",
+      "name": "왕의 명령",
+      "path": "kings_command.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2856972,
+      "sha256": "c68a2d75e372dbcdfcfa9936e70dff40c228e1ebd06053497bd4c3cad9e468b4",
+      "git_blob": "d0a85c037f6ac7c562b5b42e06cca256e4b28e45",
+      "scene_prompt": "A regal armored king in blue-and-gold half-cape seated or standing beside a medieval battle command table, pointing to three visible distinct unit formations in a miniature battlefield terrain map, trusted captain saluting in background, three disciplined armies seen from castle balcony in the distance; royal sunlight, decisive strategic command, not an assault.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "병과 강화"
+    },
+    {
+      "source_key": "holy_purification",
+      "name": "신성정화",
+      "path": "holy_purification.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2792156,
+      "sha256": "bd201f78bbf26c7b024622ddc6efbcdb6b31307af3e152452fae6be1313bcafa",
+      "git_blob": "08591162af2e9952de57e210a95862a636b6e5db",
+      "scene_prompt": "A celestial white-gold shaft from a sunlit holy staff burning away an unmistakable swirling purple corruption cloud from two afflicted faithful blue-armored human soldiers, white dove-like light particles, black-indigo curse fragments evaporate at the point of contact; readable gold vs violet transformation, not shield dome and not ordinary healing.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "정화"
+    },
+    {
+      "source_key": "emergency_healing",
+      "name": "응급치료",
+      "path": "emergency_healing.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2672296,
+      "sha256": "554d1a70f5a611981aadb62e85ac391c91b715f6e5ffe0e4492820c3cfbcb7b3",
+      "git_blob": "31db4adab72334129e0bd9ee49ca19820b941caf",
+      "scene_prompt": "A determined human field medic crouching beside wounded blue armored swordsman sitting in rubble; wrapping his upper arm firmly in white bandage, open leather field kit and sun-emblem bottle on the ground, another comrade shielding the pair, subtle warm green-gold healing glow only at bandaged arm, quiet emergency amid smoky battlefield. No gore.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "회복"
+    },
+    {
+      "source_key": "arrow_rain",
+      "name": "화살비",
+      "path": "arrow_rain.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2941347,
+      "sha256": "9c7fb006b2a428ff9eb01cbfbe1a2e4374e44abd0d00ea47aba21f0a8d4b5a5b",
+      "git_blob": "7f0d8b6751dc41debb35a028491da2ccff9a61e4",
+      "scene_prompt": "A dramatically upward-angled long shot from the side of a battalion of navy human archers loosing a coordinated volley of arrows soaring in clearly curved arcs toward distant enemy rear formation. Hundreds of arrow silhouettes raining down against bright dusty sky from upper right; distant defenders ducking, no gore. Visually foreground bows, aerial mass volley, NOT one hero.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "후방 광역"
+    },
+    {
+      "source_key": "focused_bombardment",
+      "name": "집중포격",
+      "path": "focused_bombardment.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2643011,
+      "sha256": "0bc3f1553fbf3c5f68272e2b235b1e4b7a845e3b1b7bede5690d5f00cede22c3",
+      "git_blob": "9f1fae30809af69764e7bd79b59a46cb6418276c",
+      "scene_prompt": "Fantastical medieval royal siege engines in blue and gold, two trebuchets in distant background launching glowing stone projectiles converging on the same clustered enemy fortification, centered stylized stone-and-dust explosion on fortress courtyard, distant non-graphic army silhouettes, dynamic wide battlefield shot emphasizing simultaneous impact. No modern weapons.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "밀집 공격"
+    },
+    {
+      "source_key": "cavalry_charge",
+      "name": "기병돌격",
+      "path": "cavalry_charge.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2861639,
+      "sha256": "beb6d09e77d4b2abbf9fcba97db744364dfc6714a2809c8551d39d3b3dc5e05b",
+      "git_blob": "8690d20ca43682ae0aff6f4ce00eb63bb1cdc7bc",
+      "scene_prompt": "Three royal navy-and-gold cavalry riders in dramatic gallop down a muddy slope, front charging horse seen diagonally, horses have anatomically correct hooves, riders with forward-pointed pennanted lances, visible horse formation and dust trail, sunset catchlights, momentum and regrouped second charge conveyed by flowing trail behind.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "재돌격"
+    },
+    {
+      "source_key": "reinforcements",
+      "name": "지원군",
+      "path": "reinforcements.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2797341,
+      "sha256": "f659be98843057722341d275476220a96f8b3e6f4abbe9f7c2b862a6b8e9cba4",
+      "git_blob": "1200c38948e43ad428616550f7e36aa3700f24ad",
+      "scene_prompt": "A dramatic side view of a compact relief column of naval blue-and-gold shield infantry emerging from a castle gate into foreground battlefield, nearby exhausted defenders turn toward them in visible relief. Distinct arrival through archway, regrouping not attack. Golden shaft of hope, orderly ranks.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "보병"
+    },
+    {
+      "source_key": "royal_conscription",
+      "name": "왕실징집",
+      "path": "royal_conscription.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2681970,
+      "sha256": "c3c3b4e3e45691b8968444880f01deaf5aec5797ec85cd2fa4fa949eacf3cd30",
+      "git_blob": "8a0978101f3127334984f8466bac7aa584b22c32",
+      "scene_prompt": "A royal recruiter in navy gold silk sash at castle town plaza, arranging young adult civilian volunteer recruits receiving standardized navy tunics and helmets from quartermaster, a wooden table with neat helmets and rolled parchments without readable text, fresh unarmed recruits in formation, castle banner and late morning light, visually peaceful mobilization.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "일반 병력"
+    },
+    {
+      "source_key": "war_cry",
+      "name": "전장의 함성",
+      "path": "war_cry.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2538365,
+      "sha256": "5c2cb6a980677a4853426a7eb06a791aa3fdf7b77f40c1aeadc5a6f30c7989e4",
+      "git_blob": "c716f4d4b56c88d027b929583be4d6445d12bcf4",
+      "scene_prompt": "A broad human veteran commander in helmet lifting a single bronze war horn to mouth and rallying anxious soldiers behind him on a dark smoke battlefield; bold visible ring of golden sound ripple expanding from horn clears shadowy fear wisps around their morale-restored faces; powerful silhouette not a shouting flag commander.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "공포 해제"
+    },
+    {
+      "source_key": "desperate_resolve",
+      "name": "결사항전",
+      "path": "desperate_resolve.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2431473,
+      "sha256": "fa029ee2e5414c50ed1e6f349be189cd33d66f0a7144c9ae2f8fac0d95e70de3",
+      "git_blob": "3cae3b92770408e17b3349bfc933aa309be4ac7c",
+      "scene_prompt": "Exhausted human knight with dented navy gold armor and torn cloak kneeling then bracing up on a sword, comrades standing resolutely around him, red-orange dusk and battle smoke, a narrow warm gold flare of courage in eyes and armor; cracked ground and lowered banner, determination at low stamina, no injuries or gore.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "저체력 강화"
+    },
+    {
+      "source_key": "magic_blockade",
+      "name": "마법봉쇄",
+      "path": "magic_blockade.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2660937,
+      "sha256": "f49e6768a3ad87f0141c9c0040f7248e11604d17707c542e6d3de57e5f588500",
+      "git_blob": "3524615db0da3a840f286f7b85d1c034a410f897",
+      "scene_prompt": "A human blue-and-gold arcane guard thrusting a silver decorated warding staff before enemy purple sorcerer as opposing purple spell orb shatters against a precise circular golden rune seal, spell tendrils cut at barrier, literal rune seal and grounded casting, distinguish from shield dome and purification. Readable visual focus on cancelled spell.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "시전 방해"
+    },
+    {
+      "source_key": "final_defensive_line",
+      "name": "최후의 방어선",
+      "path": "final_defensive_line.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "png_bit_depth": 8,
+      "png_color_type": 2,
+      "bytes": 2547607,
+      "sha256": "73d98694360345a940315f45e2dddd469a3fe3cbda956db070400744be672d83",
+      "git_blob": "fd2f94e478d3646d2677cb962eed80a381828c61",
+      "scene_prompt": "A small band of battered royal human shield guards forming a last desperate line on a ruined stone bridge with castle gate behind, one exhausted soldier protected by a narrow radiant golden semicircular ward anchored to shields, storm-red dusk and jagged stone, overwhelming distant enemy silhouettes, cinematic final stand. Distinct threatened bottleneck, not a parade shield phalanx.",
+      "visual_check": "PASS: distinct requested event, navy/gold family, full bleed square without labels or card UI",
+      "design_effect": "위기 보호막"
+    }
+  ]
+}
