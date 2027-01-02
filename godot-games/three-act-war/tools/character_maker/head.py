@@ -485,6 +485,15 @@ def build(add,grid,vnorm,nz,B,cloth,KX,RC,OUT,LITE,simp):
             while b0_<492 and row[b0_]<thr: b0_+=1
             ir_=np.clip((b0_-a0_)/2*1.06,72,150);cx_=(a0_+b0_)/2;yy9,xx9=np.mgrid[:512,:512];yb_=262
             while yb_<430 and l_[yb_,int(cx_)-14:int(cx_)+14].mean()<thr: yb_+=1
+            if yb_<=264 or (b0_-a0_)<136:   # 밝은 눈동자(연두·하늘·회색)는 어두운 정도로 못 찾는다: 안쪽이 바깥보다 어둡고 진한 동그라미를 찾는다
+                sm9=cv2.GaussianBlur((l_-.9*(e_.max(2)-e_.min(2))).astype(np.float32),(0,0),3);an9=np.radians(np.r_[np.arange(-8,62,5),np.arange(118,189,5)]);ca9,sa9=np.cos(an9),np.sin(an9);bst=None
+                for r_ in range(54,132,4):
+                    for cy9 in range(206,312,5):
+                        for cx9 in range(206,308,6):
+                            gi=[sm9[np.clip(cy9+sa9*q_,0,511).astype(int),np.clip(cx9+ca9*q_,0,511).astype(int)] for q_ in (r_-9,r_+9)];g_9=np.clip(gi[1]-gi[0],-40,70);sc9=g_9.mean()+.5*np.percentile(g_9,25)
+                            if bst is None or sc9>bst[0]: bst=(sc9,cx9,cy9,r_)
+                if bst[0]>12: cx_,ir_,yb_=bst[1],max(bst[3]*1.03,60),bst[2]+bst[3]*1.03-2;print('밝은 눈동자: 동그라미로 찾음 가운데 (%d,%d) 반지름 %d 뚜렷함 %.0f'%(cx_,bst[2],bst[3],bst[0]))
+                if os.environ.get('EYEDBG'): cv2.imwrite('/dev/shm/eyeraw%d.png'%o_,cv2.cvtColor(np.clip(e_,0,255).astype(np.uint8),cv2.COLOR_RGB2BGR))
             ir_=min(ir_,150);cy_=yb_-ir_+2;d9=np.hypot(xx9-cx_,yy9-cy_)
             # 눈꺼풀에 가린 눈동자 위쪽은 아래쪽을 뒤집어 잇는다
             fl9=e_[np.clip((2*cy_-yy9),0,511).astype(int),xx9];top=np.clip((cy_-.45*ir_-yy9)/12,0,1)[...,None];iris=e_;m9=np.clip((ir_-d9)/5,0,1)[...,None];white=np.maximum(sc_,[222,214,210])*RC.get('face_shape',{}).get('white',.84)*(1-.38*np.clip((cy_-.25*ir_-yy9)/130,0,1))[...,None]*(1-.14*np.clip((np.abs(xx9-256)-150)/100,0,1))[...,None];lim=1-.35*np.clip((d9-ir_*.84)/(ir_*.16),0,1)[...,None]
