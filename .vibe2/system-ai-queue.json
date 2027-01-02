@@ -477693,6 +477693,196 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-c0613524e24e512bac31d7cc",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/native_walk_shield_axis.gd",
+        "godot-games/three-act-war/tools/mare_walk_retarget_review/repair_walk_shield_axis.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:65f793fdd3513212583d3358c65698db4612b789",
+        "qa-auto-source-head:fd1335213f76994a4025981d69de9bcd4d27d14b",
+        "qa-auto-source-blob:36d9ebd172d746af1c8e4a36f10f14c77104275d:godot-games/three-act-war/tools/mare_walk_retarget_review/native_walk_shield_axis.gd",
+        "qa-auto-source-blob:14ac56e51a48dafe01ad9aa59c876e1eaf5ba0df:godot-games/three-act-war/tools/mare_walk_retarget_review/repair_walk_shield_axis.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "sys-qa-source-sync-eb0463ba215f58779ef6defb",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/art/review/shield-soldier-native-20270102/capture_idle_block.gd",
+        "godot-games/three-act-war/art/review/shield-soldier-native-20270102/idle_block_layer_design.py",
+        "godot-games/three-act-war/art/review/shield-soldier-native-20270102/shield_idle_block_review_layer.gd",
+        "godot-games/three-act-war/art/review/shield-soldier-native-20270102/shield_ready_joint_attack_review_layer.gd",
+        "godot-games/three-act-war/art/review/shield-soldier-native-20270102/verify_idle_block.gd"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:1c02d0d3edf5967f0e8927e6b26d205e295759f8",
+        "qa-auto-source-head:7c5db44dfe92df0116d8d948b39ee28a440bcf50",
+        "qa-auto-source-blob:ef8854d011f6dec7980184e8c637870e056493ce:godot-games/three-act-war/art/review/shield-soldier-native-20270102/capture_idle_block.gd",
+        "qa-auto-source-blob:0b925d4025bac02185f23e10f24900e195eb362b:godot-games/three-act-war/art/review/shield-soldier-native-20270102/idle_block_layer_design.py",
+        "qa-auto-source-blob:44e95c8d88960766ed218414ea7549fa4c1ae2bf:godot-games/three-act-war/art/review/shield-soldier-native-20270102/shield_idle_block_review_layer.gd",
+        "qa-auto-source-blob:98f523c901f7e63dbf2e8652d24fef4dc364eac1:godot-games/three-act-war/art/review/shield-soldier-native-20270102/shield_ready_joint_attack_review_layer.gd",
+        "qa-auto-source-blob:df3b4964c82dabe8c2bf7e617da37ca37f150527:godot-games/three-act-war/art/review/shield-soldier-native-20270102/verify_idle_block.gd"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
+    },
+    {
+      "id": "recovery-recovery-8d1046fc975b7094d474",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "fantasy-survival",
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:f78a089c311ffd6a0d0782a6c33a04af0b2174f3:fantasy-survival"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/magic-forest-pages.yml:f78a089c311ffd6a0d0782a6c33a04af0b2174f3:fantasy-survival"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "f78a089c311ffd6a0d0782a6c33a04af0b2174f3",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:53281333157:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:f78a089c311ffd6a0d0782a6c33a04af0b2174f3",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/53281333157",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-8d1046fc975b7094d474",
+        "recovery-exact-stage:DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-8d1046fc975b7094d474"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2027-01-02T10:16:53.616Z",
+      "updatedAt": "2027-01-02T10:16:53.616Z"
     }
   ],
   "qaAssignmentReceipts": [
@@ -479567,6 +479757,11 @@
       "createdAt": "2027-01-01T06:05:12.000Z"
     },
     {
+      "runId": "53098679364",
+      "head": "fd1335213f76994a4025981d69de9bcd4d27d14b",
+      "createdAt": "2027-01-01T06:09:23.000Z"
+    },
+    {
       "runId": "53098998143",
       "head": "d8c5cc171021929e28290978baaa00e5821bf148",
       "createdAt": "2027-01-01T06:12:26.000Z"
@@ -479625,6 +479820,11 @@
       "runId": "53143329997",
       "head": "1c02d0d3edf5967f0e8927e6b26d205e295759f8",
       "createdAt": "2027-01-01T13:12:25.000Z"
+    },
+    {
+      "runId": "53173024993",
+      "head": "7c5db44dfe92df0116d8d948b39ee28a440bcf50",
+      "createdAt": "2027-01-01T17:25:58.000Z"
     },
     {
       "runId": "53175341865",
