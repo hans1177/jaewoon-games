@@ -477059,14 +477059,47 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T04:21:49.923Z",
       "updatedAt": "2027-01-02T04:21:49.923Z"
+    },
+    {
+      "id": "sys-qa-source-sync-763daea41a7a193d0c0347b9",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/review/three-act-war/triposr-face-cpu/discover_face_sources.py",
+        "tools/review/three-act-war/triposr-face-cpu/run_face_maker.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:48fb45de33ba6cf3040ffa473567f8b69ddc5674",
+        "qa-auto-source-head:89c85a3a40807a21787a5c28b520172a6852d1a7",
+        "qa-auto-source-blob:7f56a28879717a24d71abe7472b7a62f9e982a4b:tools/review/three-act-war/triposr-face-cpu/discover_face_sources.py",
+        "qa-auto-source-blob:91ec554bb27fb4c5f9abc25f23f677aa54353e59:tools/review/three-act-war/triposr-face-cpu/run_face_maker.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-auto-regression.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "51913005550",
-      "head": "8c78c702414164af43b0133e96d426ebfc203224",
-      "createdAt": "2026-12-26T07:04:19.000Z"
-    },
     {
       "runId": "51917895260",
       "head": "2863ab6954b08066e5178b5f091c0dad6962fac3",
@@ -478953,9 +478986,19 @@
       "createdAt": "2027-01-01T07:50:33.000Z"
     },
     {
+      "runId": "53109606324",
+      "head": "89c85a3a40807a21787a5c28b520172a6852d1a7",
+      "createdAt": "2027-01-01T07:54:21.000Z"
+    },
+    {
       "runId": "53115748419",
       "head": "9b801cd8c5f77d969229770d81e7918febf7d257",
       "createdAt": "2027-01-01T08:53:38.000Z"
+    },
+    {
+      "runId": "53116104375",
+      "head": "8363bfc8b9bae1b8979a5f35fd43ab2e1e507c9c",
+      "createdAt": "2027-01-01T08:57:14.000Z"
     },
     {
       "runId": "53119047311",
