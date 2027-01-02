@@ -1,0 +1,44 @@
+{
+  "name": "철벽기사",
+  "slot": "head",
+  "status": "SOURCE_REVIEW_ONLY",
+  "image": {
+    "git_blob": "3a8a710bb1ca09023e01d87c144f2a95825ff302",
+    "sha256": "c271c09ed4370295646e046837232720d500e103fd36b437333c33ca6ca9bc3b",
+    "bytes": 1826353,
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB"
+  },
+  "parent_body_git_blob": "c16118c1bed76e034a0b2360bb2955cf11ae5b18",
+  "generation": "ImageGen body-conditioned, owner-approved v2",
+  "views": [
+    "front",
+    "right_side",
+    "rear"
+  ],
+  "segmentation": {
+    "method": "three largest 4-connected foreground components border median threshold20",
+    "bounds_xyxy_inclusive": [
+      [
+        69,
+        198,
+        444,
+        791
+      ],
+      [
+        525,
+        202,
+        995,
+        791
+      ],
+      [
+        1087,
+        198,
+        1464,
+        776
+      ]
+    ]
+  },
+  "notes": "closed helmet exception, no invented face; head-body exact proportional fit not yet proven, no generated model; actual maker adjust using body dimensions"
+}
