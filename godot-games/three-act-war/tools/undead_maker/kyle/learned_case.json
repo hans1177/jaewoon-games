@@ -1,0 +1,53 @@
+{
+  "case": "kyle_body_pose_fix",
+  "status": "native_structure_pose_check_pass_independent_visual_hold",
+  "exactOriginal": "director approved Kyle V2",
+  "role": "shield+blade source family; no final counter",
+  "sourceRig": 75,
+  "geometry": {
+    "triangles": 15517,
+    "materials": 1,
+    "atlas": 2048,
+    "baseline": "44d71d987a8e05614de442e52f1bf7ab25f71ece",
+    "corrected": "36677d8cea05546b32b41f9b34a72e8fbc8a3d7b",
+    "geometryUvRigExact": true
+  },
+  "failureBefore": [
+    "idle wrist32/22",
+    "attack floor −82.25",
+    "cape root attachment near source"
+  ],
+  "boundedFix": "exact director pose_fix then pose_check",
+  "changedChannels": 12,
+  "unchangedChannels": 520,
+  "result": {
+    "poseCheckBefore": "1/7",
+    "poseCheckAfter": "7/7",
+    "idleWristAfter": {
+      "right": 19,
+      "left": 18
+    },
+    "samplesBefore": 827,
+    "samplesAfter": 827,
+    "attackFloorMmBefore": -82.25,
+    "attackFloorMmAfter": -51.96,
+    "attackShieldVolumeProxy": 665,
+    "deathShieldFloorMm": -37.82,
+    "deathShieldVolumeProxy": 805,
+    "capeRootNearestMaxMm": 99.48,
+    "gripNearestMaxMm": {
+      "shield": 3.067,
+      "sword": 2.6
+    },
+    "native": "Godot4.3 PASS, no warnings",
+    "checker": "PASS"
+  },
+  "remaining": [
+    "shield volume proxy overlap attack/death",
+    "cape attachment",
+    "source colors and shape",
+    "fast source advanced action",
+    "director final head and gameplay"
+  ],
+  "lesson": "Pose_check PASS does not guarantee gear clearance, and source-specific actual visual remains mandatory. Independent cape root nearest excludes same cape vertices."
+}
