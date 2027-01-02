@@ -480285,6 +480285,64 @@
       "impactComponents": null,
       "createdAt": "2027-01-02T17:21:50.239Z",
       "updatedAt": "2027-01-02T17:21:50.239Z"
+    },
+    {
+      "id": "sys-qa-source-sync-a553be9508ea3fae6ac91e6e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "three-act-war",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "godot-games/three-act-war/tools/undead_maker/knight/audit_knight_v2.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/audit_knight.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/compact_knight.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/fix_death.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/knight_geometry.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/knight_maker.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/knight_review_v2.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/knight_source.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/native_knight_test.gd",
+        "godot-games/three-act-war/tools/undead_maker/knight/render_knight.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/reset_death.py",
+        "godot-games/three-act-war/tools/undead_maker/knight/sheets.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/three-act-war-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8b9a9402ff7eb18ae1bb8d928bc2570f0c2fcbb6",
+        "qa-auto-source-head:a4082287d20d0ed18529135ddb2b653f2c738c67",
+        "qa-auto-source-blob:581811b80e592d02efd50e8c6e95e177e8405e5f:godot-games/three-act-war/tools/undead_maker/knight/audit_knight_v2.py",
+        "qa-auto-source-blob:020a7f283e381c7b60d5100d7007af8dd70da346:godot-games/three-act-war/tools/undead_maker/knight/audit_knight.py",
+        "qa-auto-source-blob:17187494f6a5470297eb1299c0ea12eb8de58fa4:godot-games/three-act-war/tools/undead_maker/knight/compact_knight.py",
+        "qa-auto-source-blob:8a5cfe65ecb15b9e5787f6af27506e149aa79b31:godot-games/three-act-war/tools/undead_maker/knight/fix_death.py",
+        "qa-auto-source-blob:494e7bbe8a1202a36adb72db472bc658cd128424:godot-games/three-act-war/tools/undead_maker/knight/knight_geometry.py",
+        "qa-auto-source-blob:aca8003401c4311539496f6ef593eb54cb289683:godot-games/three-act-war/tools/undead_maker/knight/knight_maker.py",
+        "qa-auto-source-blob:899b607f386ad2b35ac9f63c5d4dfb4c5f472467:godot-games/three-act-war/tools/undead_maker/knight/knight_review_v2.py",
+        "qa-auto-source-blob:d99595029ae48a1736a060db9ea94bca46910073:godot-games/three-act-war/tools/undead_maker/knight/knight_source.py",
+        "qa-auto-source-blob:95e5a8791c917ff616292af51c5421ac47a3058a:godot-games/three-act-war/tools/undead_maker/knight/native_knight_test.gd",
+        "qa-auto-source-blob:6a142ef9c5f3f360a9e5e603a9716b03bea484e5:godot-games/three-act-war/tools/undead_maker/knight/render_knight.py",
+        "qa-auto-source-blob:c3d7bc95a5127cafdcf3b0fc8589374495476ef7:godot-games/three-act-war/tools/undead_maker/knight/reset_death.py",
+        "qa-auto-source-blob:eea4e2da4157fd9c6fb89b7038eff1c1cb57be13:godot-games/three-act-war/tools/undead_maker/knight/sheets.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:three-act-war"
     }
   ],
   "qaAssignmentReceipts": [
@@ -482489,6 +482547,11 @@
       "createdAt": "2027-01-02T13:21:57.000Z"
     },
     {
+      "runId": "53303917614",
+      "head": "dcbf694e5f77b0394ed04d166aacee88ee7265b4",
+      "createdAt": "2027-01-02T13:28:39.000Z"
+    },
+    {
       "runId": "53305211694",
       "head": "d066215b364b3dfb17eb54e6c77e1fef0bf8f9dd",
       "createdAt": "2027-01-02T13:40:22.000Z"
@@ -482497,6 +482560,11 @@
       "runId": "53307964509",
       "head": "8b9a9402ff7eb18ae1bb8d928bc2570f0c2fcbb6",
       "createdAt": "2027-01-02T14:05:22.000Z"
+    },
+    {
+      "runId": "53312094533",
+      "head": "a4082287d20d0ed18529135ddb2b653f2c738c67",
+      "createdAt": "2027-01-02T14:41:08.000Z"
     },
     {
       "runId": "53317241952",
