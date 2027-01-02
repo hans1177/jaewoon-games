@@ -1,0 +1,39 @@
+{
+  "baseline": "ab8f64078e1167e001fefd96279994997f7db6f9",
+  "candidate": "e63f2d17b3c1e38163b52fdff001246757355f52",
+  "nonhead_triangles_preserved": 11680,
+  "nonhead_face_attribute_exact": {
+    "POSITION": true,
+    "NORMAL": true,
+    "JOINTS_0": true,
+    "WEIGHTS_0": true
+  },
+  "armor_uv_changed_faces": 1176,
+  "armor_uv_change_position_bounds": [
+    [
+      -0.554146409034729,
+      1.1120331287384033,
+      -0.09067623317241669
+    ],
+    [
+      0.554146409034729,
+      1.6000937223434448,
+      0.23979298770427704
+    ]
+  ],
+  "other_uv_faces_exact": 10504,
+  "staff_triangle_attributes_exact": true,
+  "hem_and_tabard_protected_atlas_pixels_exact": true,
+  "staff_atlas_exact": true,
+  "all_other_texture_pixels_exact": true,
+  "changed_atlas_pixels": 719810,
+  "rig_rests_inverse_bind_exact": true,
+  "all_source_animation_keys_exact": {
+    "idle": true,
+    "walk": true,
+    "run": true,
+    "attack": true,
+    "hit": true,
+    "death": true
+  }
+}

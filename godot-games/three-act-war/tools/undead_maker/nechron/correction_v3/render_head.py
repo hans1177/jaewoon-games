@@ -1,0 +1,3 @@
+# Same actual Blender import/studio as body render, crown/head close-up only.
+from pathlib import Path
+p=Path(__file__).with_name('render_nechron.py');s=p.read_text();s=s.replace("job=[('rest',0,list(views))]if", "job=[('rest',0,list(views))]if").replace("if m!='death':target.z=(lo.z+hi.z)*.5","if m!='death':target.z=hi.z-.175;target.x=0;target.y=-.055").replace("cam.data.ortho_scale=max(2.64,max(hi.x-lo.x,hi.y-lo.y)*1.35) if m=='death' else max(2.70,(hi.z-lo.z)*1.20)","cam.data.ortho_scale=.56").replace("'nechron_'+m+'_'+v+'.png'","'nechron_head_'+m+'_'+v+'.png'");exec(compile(s,str(p),'exec'))
