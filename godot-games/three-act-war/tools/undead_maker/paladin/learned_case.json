@@ -1,0 +1,295 @@
+{
+  "schema": "triwar.model_case_learning.v1",
+  "status": "REVIEW_HOLD_NEGATIVE_EXAMPLE",
+  "case": "paladin V1→V2 face/collar/hammer visibility vs grip/floor tradeoff",
+  "scope": "학습 증빙 only; V1/V2 및 승인 원화 그대로 유지, maker/game 변경 없음",
+  "candidate_git": "f55f3e14d508e83097f84b21a33a00db7fd1bf68",
+  "candidate_sha256": "70ad72a8c2b9ddbfc70d72c0aea3bb8c869401d236bc7b3e255f56cd2751e6f5",
+  "source_gits": {
+    "paladin.png": "ef0c95f0d847bff77d12a16a7a5046549d814177",
+    "paladin_face.png": "f8198a7ac8f474c5e0a63ef4571c076dbc9bcb38",
+    "paladin_prop.png": "7e01ff867cdcb7de248cbd7d9e61fb3a09411c12",
+    "paladin.webp": "11afe34233696b242f2c9a66501383267b061401",
+    "paladin_ear_side.png": "694e922b8fe6eb66e57781a1f852432c50249289",
+    "paladin_body_side_clear.png": "943cfa8f506f686927420c51074bcd42c1ad8284",
+    "sword.glb": "22fe89b4076d48dcc45f714741d22c5c2921fbf4",
+    "human_m.glb": "8c4c5315a13498b591b8ce2ca5f348bae2566304"
+  },
+  "cause": "generic 높은 collar와 각진 hair가 원화 V-neck/wavy hair를 가림. 무기 heavy_guard head가 얼굴을 가려 outward tilt 시험. grip anchor/prop floor를 함께 최적화하지 않으면 시각 개선이 contact를 악화.",
+  "worked_partial": "원화 swatch·source hair/nape, V-neck 복원, closed skirt 쪽 tabard, normalized weld-degenerate filter. 15,825→15,464tri, 75 original nodes/IBM exact, degenerate8→0; native4.3 warning0 failures0.",
+  "negative_method": "hammer 축 outward tilt(기존 grip 주위)만으로 모든 조건 개선 못함. 가림 일부 남고 primary nearest grip 악화, death prop floor 심각 악화. 다음 모델에 자동 적용 금지, baseline 보존.",
+  "before_after_same_receipt_sampling": {
+    "v1": {
+      "idle": {
+        "samples": 61,
+        "source": "heavy_guard",
+        "min_body_mm": 3.9999999999997713,
+        "min_prop_mm": 813.411793470535,
+        "max_primary_grip_nearest_mm": 20.214673845682906,
+        "max_offhand_grip_nearest_mm": 24.17490149312535
+      },
+      "walk": {
+        "samples": 33,
+        "source": "walk",
+        "min_body_mm": 3.999999999999865,
+        "min_prop_mm": 1085.7053627039402,
+        "max_primary_grip_nearest_mm": 20.23436603399372,
+        "max_offhand_grip_nearest_mm": 24.177852700576175
+      },
+      "run": {
+        "samples": 23,
+        "source": "run",
+        "min_body_mm": 3.9999986791844773,
+        "min_prop_mm": 967.7439281030105,
+        "max_primary_grip_nearest_mm": 20.225922287421415,
+        "max_offhand_grip_nearest_mm": 24.186244142003495
+      },
+      "attack": {
+        "samples": 43,
+        "source": "heavy_1",
+        "min_body_mm": 3.9999999999998788,
+        "min_prop_mm": 809.6256512697767,
+        "max_primary_grip_nearest_mm": 20.241933039293592,
+        "max_offhand_grip_nearest_mm": 948.2436703064801
+      },
+      "block": {
+        "samples": 25,
+        "source": "block",
+        "min_body_mm": 3.999999999999851,
+        "min_prop_mm": 694.065309923045,
+        "max_primary_grip_nearest_mm": 20.218581485557976,
+        "max_offhand_grip_nearest_mm": 24.185656987847242
+      },
+      "hit": {
+        "samples": 22,
+        "source": "hit",
+        "min_body_mm": 3.9999999999998406,
+        "min_prop_mm": 784.491081022811,
+        "max_primary_grip_nearest_mm": 20.218078616671114,
+        "max_offhand_grip_nearest_mm": 435.2247890594719
+      },
+      "death": {
+        "samples": 58,
+        "source": "die_back",
+        "min_body_mm": 3.9999999345428083,
+        "min_prop_mm": 52.58532547930584,
+        "max_primary_grip_nearest_mm": 20.246966433649966,
+        "max_offhand_grip_nearest_mm": 747.0829062435951
+      }
+    },
+    "v2": {
+      "idle": {
+        "samples": 61,
+        "source": "heavy_guard",
+        "min_body_mm": 3.9999999999997713,
+        "min_prop_mm": 826.9244294919966,
+        "max_primary_grip_nearest_mm": 30.217399907760843,
+        "max_offhand_grip_nearest_mm": 25.702041535825813
+      },
+      "walk": {
+        "samples": 33,
+        "source": "walk",
+        "min_body_mm": 3.999999999999865,
+        "min_prop_mm": 1077.0414416299232,
+        "max_primary_grip_nearest_mm": 30.244615368548427,
+        "max_offhand_grip_nearest_mm": 25.31356988144156
+      },
+      "run": {
+        "samples": 23,
+        "source": "run",
+        "min_body_mm": 3.9999986791844773,
+        "min_prop_mm": 974.2108463897146,
+        "max_primary_grip_nearest_mm": 30.233635792997944,
+        "max_offhand_grip_nearest_mm": 25.32370416065494
+      },
+      "attack": {
+        "samples": 43,
+        "source": "heavy_1",
+        "min_body_mm": 3.9999999999998788,
+        "min_prop_mm": 819.3359816785892,
+        "max_primary_grip_nearest_mm": 30.265415294996938,
+        "max_offhand_grip_nearest_mm": 942.3159837751879
+      },
+      "block": {
+        "samples": 25,
+        "source": "block",
+        "min_body_mm": 3.999999999999851,
+        "min_prop_mm": 724.6020519471767,
+        "max_primary_grip_nearest_mm": 30.222405369959784,
+        "max_offhand_grip_nearest_mm": 25.332501687268362
+      },
+      "hit": {
+        "samples": 22,
+        "source": "hit",
+        "min_body_mm": 3.9999999999998406,
+        "min_prop_mm": 814.9212004485906,
+        "max_primary_grip_nearest_mm": 30.227405120228372,
+        "max_offhand_grip_nearest_mm": 461.1009884678458
+      },
+      "death": {
+        "samples": 58,
+        "source": "die_back",
+        "min_body_mm": 3.9999997412953348,
+        "min_prop_mm": -156.29818207769276,
+        "max_primary_grip_nearest_mm": 30.270916657229915,
+        "max_offhand_grip_nearest_mm": 787.460004207629
+      }
+    },
+    "primary_grip_worst_mm": {
+      "before": 20.246966433649966,
+      "after": 30.270916657229915
+    },
+    "death_prop_min_mm": {
+      "before": 52.58532547930584,
+      "after": -156.29818207769276
+    }
+  },
+  "independent_serialized_audit": {
+    "idle": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 22.716277027279993,
+      "min_mesh_mm": 3.995238235927217,
+      "max_contact_step_mm": {
+        "l": 0.24395551243086452,
+        "r": 0.20370096892357015
+      },
+      "final_regional_min_mm": {
+        "head": 1272.2271763847416,
+        "torso": 553.1879763107399,
+        "cloth": 433.0395183138025,
+        "knee": 76.7627554254949,
+        "leg": 446.4000442639509,
+        "hands": 826.9244052669189
+      }
+    },
+    "walk": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 284.2568290625424,
+      "min_mesh_mm": 2.732181434721967,
+      "max_contact_step_mm": {
+        "l": 45.98389122716707,
+        "r": 46.20470965854802
+      },
+      "final_regional_min_mm": {
+        "head": 1542.3847188712664,
+        "torso": 730.2172939935776,
+        "cloth": 602.811446301213,
+        "knee": 112.07547258798843,
+        "leg": 507.8836990661616,
+        "hands": 1112.1735691637239
+      }
+    },
+    "run": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 419.1403435577686,
+      "min_mesh_mm": 0.9181417036721197,
+      "max_contact_step_mm": {
+        "l": 57.34653272375783,
+        "r": 55.640681683327756
+      },
+      "final_regional_min_mm": {
+        "head": 1433.1383431128065,
+        "torso": 679.8333697017245,
+        "cloth": 575.7982894628282,
+        "knee": 86.91410863295243,
+        "leg": 435.7979835597663,
+        "hands": 976.2170789748482
+      }
+    },
+    "attack": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 1227.741496824635,
+      "min_mesh_mm": 3.348310221030489,
+      "max_contact_step_mm": {
+        "l": 3.1360942733873842,
+        "r": 5.91790157142264
+      },
+      "final_regional_min_mm": {
+        "head": 1303.5460763447554,
+        "torso": 577.691298164853,
+        "cloth": 450.8025147813586,
+        "knee": 77.686422550796,
+        "leg": 449.5675009467007,
+        "hands": 852.9434389834023
+      }
+    },
+    "block": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 724.3578951150417,
+      "min_mesh_mm": 1.1906519952316272,
+      "max_contact_step_mm": {
+        "l": 7.572447677972833,
+        "r": 8.310649085771885
+      },
+      "final_regional_min_mm": {
+        "head": 1279.8602183488451,
+        "torso": 569.3819676606261,
+        "cloth": 452.23987077429604,
+        "knee": 78.4670458303047,
+        "leg": 453.654206108706,
+        "hands": 842.2698217674772
+      }
+    },
+    "hit": {
+      "sample_rate_hz": 60,
+      "max_angular_deg_s": 840.8422778168892,
+      "min_mesh_mm": 1.266384004385359,
+      "max_contact_step_mm": {
+        "l": 3.8194726909560823,
+        "r": 5.268199042202978
+      },
+      "final_regional_min_mm": {
+        "head": 1284.0180336963515,
+        "torso": 571.4233022358233,
+        "cloth": 449.5517572970371,
+        "knee": 77.20449925842576,
+        "leg": 449.5776329804566,
+        "hands": 867.844729982204
+      }
+    },
+    "death": {
+      "sample_rate_hz": 120,
+      "max_angular_deg_s": 918.7312462264108,
+      "min_mesh_mm": -155.096976085777,
+      "max_contact_step_mm": {
+        "l": 24.434426400312162,
+        "r": 5.385150090664553
+      },
+      "final_regional_min_mm": {
+        "head": 117.73892028282107,
+        "torso": 4.0000012685050965,
+        "cloth": 67.30738927178405,
+        "knee": 71.86270963739189,
+        "leg": 128.80554488114475,
+        "hands": -132.3377968734245
+      }
+    }
+  },
+  "limitations": [
+    "25–30mm nearest contact proxy is not signed grip collision proof. Heavy_1 offhand actual release preserved; don't falsely enforce constant dual grip.",
+    "death 120Hz −155.097mm min, final torso4mm/head117.739mm/hands−132.338mm; body-only 30Hz floor aggregate +4mm hides prop issue.",
+    "walk/run planted frame step46/57mm proxy, attack/death 1227.741/918.731°/s source still too fast; shape score alone not motion quality.",
+    "head hair still short/chunky, guard partial face occlusion; V2 visual/motion HOLD. No further correction until director review."
+  ],
+  "next_check": "원화 V-neck/머리 close front/45 유지. Grip/body/face projection/prop floor before/after multiobjective; V2 contact worse despite structure pass is not acceptance. 측정 단위와 sample rate를 동일 비교, actual serialized 120Hz separate.",
+  "evidence": [
+    {
+      "pr": 23748,
+      "head": "1025557996066a2b2e3978e34129b6d457b91697",
+      "path": "godot-games/three-act-war/tools/undead_maker/paladin/v1_preserved/paladin_receipt.json",
+      "blob": "dea2e676f6cf0b1167daafd6f328e07084ee4a49"
+    },
+    {
+      "pr": 23748,
+      "head": "1025557996066a2b2e3978e34129b6d457b91697",
+      "path": "godot-games/three-act-war/tools/undead_maker/paladin/output/paladin_receipt.json",
+      "blob": "6dc3f8ed030cecd3bd19c7366a7159ad9a2b9f3f"
+    },
+    {
+      "pr": 23748,
+      "head": "1025557996066a2b2e3978e34129b6d457b91697",
+      "path": "godot-games/three-act-war/tools/undead_maker/paladin/output/paladin_independent_audit.json",
+      "blob": "50ee27f084f3fbd9783c8b60337ed35766a27b65"
+    }
+  ]
+}
