@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8314841601,
+  "rules_issue": 23747,
+  "rules_section": 9,
+  "official_ko": "침묵",
+  "source_kind": "VFX sprite",
+  "output": {
+    "path": "godot-games/three-act-war/art/vfx-source/fx_silence.png",
+    "id": "fx_silence",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "bytes": 668966,
+    "sha256": "3d7257a658253b3fa3946bffbd72f8e149b18bf6eb22c2c053fb157c182f895b",
+    "git_blob": "36f6db368394238d7d31a79c5440f6590d4a9337",
+    "alpha_zero_pct": 79.314,
+    "alpha_partial_pct": 20.633,
+    "alpha_solid_pct": 0.053,
+    "edge_nonzero": 4,
+    "bounds": {
+      "0": [
+        0,
+        21,
+        1224,
+        1224
+      ],
+      "8": [
+        298,
+        232,
+        993,
+        1031
+      ],
+      "32": [
+        298,
+        232,
+        993,
+        1031
+      ],
+      "128": [
+        299,
+        232,
+        993,
+        1030
+      ]
+    }
+  },
+  "original_generation_prompt": "Generate a clean original game VFX source sprite for a mobile fantasy auto-battle game in a restrained semi-real cartoon style matching existing reference effects. A single clear front-facing silver-gray magical lock symbol wrapped by a short loop of chains, subdued cool blue rim-light, closed lock silhouette as game ability interruption sign. Neutral common spell, not a faction emblem, no words or glyph labels. The internal chain holes and backdrop must be truly transparent. 1:1 square composition, centered isolated effect only, no scenery, no text, no border, no framing, no checkerboard, no baked shadow, use genuine transparent alpha background, ample empty transparent margins on all sides. Smooth stylized edges and clear readable shapes at small screen size, no clutter, no bloom that fills image. PNG transparent background.",
+  "reference_blobs": [
+    "fe07f2b91d3fe6af489d39eed6f71afb15070202",
+    "1b7b307076f6cd6a151f0a604235808c5b95909c"
+  ],
+  "visual_review": "One silver-gray lock bound with chains, front view, keyhole and chain openings visible.",
+  "limitations": "Raw 1254 square genuine RGBA. Alpha >8 bounded within safe margins; alpha 1–8 scattered border samples exist as generated, not silently normalized. Compositing, target 512/1024 downsampling and renderer approval pending. Raw retained for source review.",
+  "inventory_check": "Main art/card_art_source currently only human/spells/undead sheets and manifests; assets/card_art runtime 26 names with no earthquake/silence; official rules §9 identifies both absent; separate human/undead art draft names checked, no overlaps in this lane. No live gameplay change."
+}

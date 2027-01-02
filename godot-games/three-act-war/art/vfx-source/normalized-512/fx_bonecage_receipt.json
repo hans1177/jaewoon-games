@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_EXPORT_REVIEW_ONLY",
+  "source": {
+    "path": "godot-games/three-act-war/art/vfx-source/fx_bonecage.png",
+    "git_blob": "f83dd8bcd14f11fee510748521089ebcafefdbb8",
+    "sha256": "11b54e15c95971decf642f9524328b47419956446c9f793e24128362f9383617",
+    "preserved": true
+  },
+  "output": {
+    "path": "godot-games/three-act-war/art/vfx-source/normalized-512/fx_bonecage.png",
+    "id": "bonecage",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 172638,
+    "sha256": "2e9a9a807d33be8fcff16ab87310beca1e33dc0b119a75e3259b82041d1e54d7",
+    "git_blob": "c9176c1b64035688797d382cb0bf598f01ca89ea",
+    "source_sha256": "11b54e15c95971decf642f9524328b47419956446c9f793e24128362f9383617",
+    "b64len": 230184,
+    "bordermax_before": 1,
+    "border_nonzero_removed": 68,
+    "border_nonzero_after": 0,
+    "alpha_zero_pct": 75.751,
+    "alpha_partial_pct": 23.37,
+    "alpha_solid_pct": 0.879,
+    "bounds": {
+      "0": [
+        27,
+        24,
+        488,
+        484
+      ],
+      "8": [
+        108,
+        49,
+        403,
+        444
+      ],
+      "32": [
+        108,
+        49,
+        403,
+        444
+      ],
+      "128": [
+        109,
+        50,
+        403,
+        443
+      ]
+    }
+  },
+  "method": "Ordinary Pillow premultiplied-alpha Lanczos downsampling from raw 1254 square to 512 square. Original true alpha kept; no black chroma key. Only the outer 24px normalization border was set RGBA0 after verified pre-normalization maximum alpha=1. Interior unaffected by edge cleanup. Original raw PNG preserved.",
+  "review": "Actual 512 PNG visually inspected, all foreground shapes retained. Exact zero-alpha 24px border verified. Some extremely low-alpha specks within inner margin and colored edge variation from source remain; actual engine blend/atlas review pending. Not gameplay activation."
+}

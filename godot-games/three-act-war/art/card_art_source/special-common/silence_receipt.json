@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "SOURCE_REVIEW_ONLY",
+  "director_issue": 20742,
+  "director_comment": 8314841601,
+  "rules_issue": 23747,
+  "rules_section": 9,
+  "official_ko": "침묵",
+  "source_kind": "common special card illustration",
+  "output": {
+    "path": "godot-games/three-act-war/art/card_art_source/special-common/silence.png",
+    "id": "card_silence",
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "bytes": 2398425,
+    "sha256": "f771a7de65ee4a2e8c37114f402c0388af6282d4b093345648aa76edda10a264",
+    "git_blob": "6b1d0d0b4bc077fcb7c674f840cbcffe0e264c88"
+  },
+  "original_generation_prompt": "Create a new original 1:1 square fantasy game special-card illustration, visually matching the provided existing card art: detailed semi-realistic hand-painted fantasy cartoon, strong action-centered composition, cinematic weathered masonry, readable at thumbnail scale. The common spell SILENCE, a medieval fantasy caster's magic visibly interrupted: a large luminous silver-gray spectral lock and short blue-silver chains restrain and extinguish the caster's fading pale magic, centered foreground spell focus, one small cloaked caster in silhouette with lowered staff, extinguishing magical particles, old ruined arch backdrop. No gag, torture, injury, or physical restraint of the person; the symbolic lock restrains the magical energy only. Neutral cool silver-blue and charcoal, no faction icon; visibly distinct from purification spell's bright sunburst. Entire canvas full-bleed picture, no card frame, no text, no numbers, no watermark, no UI, no border. Good value hierarchy, focal event occupies central majority, mobile-friendly clear silhouette, no unnecessary effects. Original source art, not an icon or VFX sprite.",
+  "reference_blobs": [
+    "247e0ade9b093d62975e4f4d37a97340dda4dbce",
+    "5cc813d6417eefcdb8ff6b6d83b0ec675e78c40b"
+  ],
+  "visual_review": "Full card illustration: spectral chain/lock extinguishes magical energy in a ruined arch scene, small caster silhouette, no physical restraint.",
+  "limitations": "Raw 1254×1254 RGB square original art; existing runtime art uses 480×480 WebP, adaptation/registration deliberately deferred. No text or UI. No rule/stat changes.",
+  "inventory_check": "Main art/card_art_source currently only human/spells/undead sheets and manifests; assets/card_art runtime 26 names with no earthquake/silence; official rules §9 identifies both absent; separate human/undead art draft names checked, no overlaps in this lane. No live gameplay change."
+}
