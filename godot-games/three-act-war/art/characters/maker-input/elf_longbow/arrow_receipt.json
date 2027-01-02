@@ -1,0 +1,82 @@
+{
+  "source_key": "longbow_archer",
+  "prop": "arrow",
+  "body_parent": "53aabb5736767bc40d35a79d1294828faa9c45a7",
+  "kind": "new fictional fantasy 2-view prop maker reference; not runtime ID",
+  "raw_png": {
+    "id": "longbow_archer_arrow",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 784582,
+    "sha256": "c9bf30eb91f3f2ef74dc004fabb47b664d307f54b6e57547df136d415a872e1d",
+    "git_blob_calculated": "e0fa548d6b630f20db987633ff409aa2630c178c",
+    "bg": [
+      201,
+      200,
+      200
+    ],
+    "masks": {
+      "30": {
+        "views": [
+          {
+            "bounds": [
+              317,
+              11,
+              422,
+              1014
+            ],
+            "foreground_px": 38130,
+            "largest_component_px": 38129
+          },
+          {
+            "bounds": [
+              1140,
+              10,
+              1183,
+              1015
+            ],
+            "foreground_px": 23288,
+            "largest_component_px": 23287
+          }
+        ],
+        "gap": 718,
+        "bottom_spread": 1,
+        "top_spread": 1
+      },
+      "42": {
+        "views": [
+          {
+            "bounds": [
+              318,
+              11,
+              422,
+              1014
+            ],
+            "foreground_px": 37531,
+            "largest_component_px": 37524
+          },
+          {
+            "bounds": [
+              1140,
+              11,
+              1181,
+              1014
+            ],
+            "foreground_px": 22739,
+            "largest_component_px": 22739
+          }
+        ],
+        "gap": 718,
+        "bottom_spread": 0,
+        "top_spread": 0
+      }
+    }
+  },
+  "prompt": "Use case: stylized-concept. Original fictional Three Act War elf faction game 3D prop model reference (NOT physical weapon plans, not card art). 1536x1024 landscape. Exactly TWO isolated orthographic views of one single stylized medieval-fantasy prop of the same exact shape/material: left broad-face/front, right thin/right-side view showing same profile/depth, same accurate scale aligned top/bottom. Place both with generous margins and an empty gray central gutter. Uniform solid light gray background, no labels, no lettering, no hands, no character, no ground shadows, no inset closeups, no diagrams, no ornament outside silhouette. Clear crisp boundaries, readable clean texture, semi-real 3D-cartoon painterly materials. Forest green, silver accents and brown leather matching elf faction. Only the named accessory. One generic stylized quiver arrow, long dark honey-brown wooden shaft with muted pale gray and dark green fletching, small leaf-shaped silver fantasy tip. Upright at identical heights in broad and perpendicular side views, only one arrow duplicated in two orthographic views. No measurements or functional specifications.",
+  "source": "Original ImageGen; exact authenticated model receipt unavailable; no physical plans or third party game assets",
+  "qa": "PIL/SciPy native RGB decode, threshold30/42 per-half full silhouette extraction (thin string retained), visually uncut; narrow edge margins 7–21px, actual bound crop; no 3D/pivot/grip/mesh test. Bowstring/quiver empty cavity/arrow fletch specialist mesh; don't treat bow as generic sword.",
+  "activation": false
+}

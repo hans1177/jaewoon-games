@@ -16,7 +16,7 @@
     },
     "generated_body": 4,
     "generated_head": 2,
-    "generated_props": 0,
+    "generated_props": 4,
     "game_activation": 0,
     "revision_candidates": 2
   },
@@ -207,8 +207,17 @@
         "body_parent_git_blob": "5999c3d21387e9fcbd62601ff3abad3df9f6ccc7"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
-        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/"
+        "status": "GEAR_ORIGINALS_REVIEW_CANDIDATE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/",
+        "files": [
+          {
+            "kind": "spear",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/spear.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_thorn_spear/spear_receipt.json",
+            "git_blob": "549f77c80a2f57cd71f602af65df0b520c69abd2",
+            "sha256": "3f32022d2f4107aea29273cf0e7e0049b096848738475f440c3d271f29022c5b"
+          }
+        ]
       },
       "activation": false,
       "proposed_source_id": "elf_thorn_spear"
@@ -369,8 +378,31 @@
         "body_parent_git_blob": "53aabb5736767bc40d35a79d1294828faa9c45a7"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE",
-        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/"
+        "status": "GEAR_ORIGINALS_REVIEW_CANDIDATE",
+        "proposed_directory": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/",
+        "files": [
+          {
+            "kind": "bow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/bow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/bow_receipt.json",
+            "git_blob": "214afa73de786958a548b206e430ea4cee194432",
+            "sha256": "0cbe60dd540cdd98fd89ecbb6a510ccacff71bd081483e2863133ed06c3b57f5"
+          },
+          {
+            "kind": "arrow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow_receipt.json",
+            "git_blob": "e0fa548d6b630f20db987633ff409aa2630c178c",
+            "sha256": "c9bf30eb91f3f2ef74dc004fabb47b664d307f54b6e57547df136d415a872e1d"
+          },
+          {
+            "kind": "quiver",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver_receipt.json",
+            "git_blob": "7117a5b21a873813003f913c31fe285076453f5b",
+            "sha256": "d38c2593a116f95bb1d33937da96e3701c94ac0cfff575b8d8e4acc759bab546"
+          }
+        ]
       },
       "activation": false,
       "proposed_source_id": "elf_longbow"
