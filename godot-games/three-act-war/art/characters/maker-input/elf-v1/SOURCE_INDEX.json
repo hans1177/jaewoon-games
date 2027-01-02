@@ -16,11 +16,12 @@
     },
     "generated_body": 7,
     "generated_head": 5,
-    "generated_props": 4,
+    "generated_props": 10,
     "game_activation": 0,
     "revision_candidates": 2,
     "generated_leader_body": 3,
-    "generated_leader_head": 3
+    "generated_leader_head": 3,
+    "generated_leader_props": 6
   },
   "priority_candidate_note": "Prior ten human-like candidate order documented for traceability, superseded by director comment 8311545604; first four only, second batch after approval. No runtime card registrations or final roster approval.",
   "source_inventory_check": {
@@ -1003,7 +1004,37 @@
         "body_parent_git_blob": "27144d66bbcf92c85b3d99db927948dc849ed0fc"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "bow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/bow.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/bow_receipt.json",
+            "git_blob": "1c9151a9f30fa7186afec90da7d0f102b325b55b",
+            "sha256": "2f094ca9f67cd73eb395903471fbc5d51b6a5cefd79a1bc5fbd624a34db94b8d"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_forest_hunter/flag_receipt.json",
+            "git_blob": "83bf35a36347e49a9b0de002dffc6bd78de46599",
+            "sha256": "816cf229739f0f277d41fd87844fd7e47327b271cace7e92b4eee26c4a233e26"
+          }
+        ],
+        "reuse_candidates": [
+          {
+            "kind": "arrow",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/arrow.png",
+            "git_blob": "e0fa548d6b630f20db987633ff409aa2630c178c",
+            "reason": "same faction compatible ammunition/carry source; no duplicate generation, fit approval required"
+          },
+          {
+            "kind": "quiver",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf_longbow/quiver.png",
+            "git_blob": "7117a5b21a873813003f913c31fe285076453f5b",
+            "reason": "same faction compatible ammunition/carry source; no duplicate generation, fit approval required"
+          }
+        ]
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
@@ -1033,7 +1064,23 @@
         "body_parent_git_blob": "c038ff94fcdbd47d5159057f5816197955b794b5"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "blade",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/blade.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/blade_receipt.json",
+            "git_blob": "2c8f5b1653eebb5404f55b064232661fa9d8cbe2",
+            "sha256": "29cf77b57858c14eccf38b4465f25e09ba1b3babd51e13aeb4aa1b3b23716dff"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_shadow_lord/flag_receipt.json",
+            "git_blob": "d734c3460adc89e50f1e8ff24d21eb27c9413b59",
+            "sha256": "83deec7e825b90b3d42f09e3a73a1e29f455faedf184348bfc911bdb9a49d46a"
+          }
+        ]
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
@@ -1063,7 +1110,23 @@
         "body_parent_git_blob": "fecb793b304eb021dd5f13fefbed93ef3381c901"
       },
       "props": {
-        "status": "PENDING_ROLE_SPECIFIC_SOURCE_AND_MAKER_RECIPE"
+        "status": "LEADER_REPRESENTATIVE_GEAR_AND_FLAG_SOURCE_CANDIDATE",
+        "files": [
+          {
+            "kind": "staff",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/staff.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/staff_receipt.json",
+            "git_blob": "0e7728696160feaa1a7a31b7aa2f19ae49fcf57b",
+            "sha256": "7ebb94fc6f5df93740d850e5686fd734b662f36aa71ae745a8d302479a7560a1"
+          },
+          {
+            "kind": "flag",
+            "path": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/flag.png",
+            "receipt": "godot-games/three-act-war/art/characters/maker-input/elf-v1/leaders/leader_spirit_queen/flag_receipt.json",
+            "git_blob": "fd541348ff9eb93fb6ab89dfd6bbcd68aea01fa3",
+            "sha256": "2a3960518aab07ac299cf408fe68ad06894578301eee99b3601bf961b4d06b9c"
+          }
+        ]
       },
       "activation": false,
       "notes": "DECK_EXTERNAL; new original design authorized by owner after archival source unavailable. Not a card ID.",
@@ -1088,5 +1151,5 @@
     "file_format": "art/characters/<id>.png, <id>_face.png, maker-input/<id>/ gear front/side, same identity and costume collar. Source ids not runtime IDs."
   },
   "revision_note": "Owner questioned role similarity at 01:41. V1 top-level exact sources preserved, v2 candidates in review subfolder only; no duplicate identical pixels and no activation. Sword V2 vs shield V2 roles differ in silhouette and armor type; supervisor review before top-level choice.",
-  "leader_note": "3 new leader body + corresponding individually derived same-face head sheets completed; gear/flags pending; no runtime leaders activated."
+  "leader_note": "3 distinct new leaders, each body+head+standalone representative prop+flag; hunter arrow/quiver reuse candidates from longbow source, no duplicate. 12 new leader PNG total; official 3 named leaders separate from 35 card units; no runtime registration."
 }
