@@ -1,0 +1,337 @@
+{
+  "schema": "triwar.source-handoff.v1",
+  "base_commit": "b761ac6dc021cedc9afcfe8fe5103ed5d9c84325",
+  "status": "SOURCE_ONLY_REVIEW",
+  "counts": {
+    "character_human": 15,
+    "character_undead": 8,
+    "battlefield_logical": 22,
+    "battlefield_unique": 21,
+    "archived_floor_originals": 4,
+    "normalization_preview": 1
+  },
+  "required_review": [
+    "Keep all existing bodies/heads and approved existing gear; sources supplement only.",
+    "Leon weapon remains visual candidate; lich effect is separate RGBA VFX, not geometry.",
+    "Original exact full maker reproduction remains unresolved; no 3D activation or release approval.",
+    "Character priority before final arena replacement."
+  ],
+  "groups": [
+    {
+      "pull_request": 23639,
+      "head": "62ada92f770f46ed83cbaa9969c664e38599f537",
+      "files": [
+        {
+          "path": "art/background-input/v1/act1_dawn.png",
+          "git_blob": "1e9715098333b72109ce310660b59957653333db"
+        },
+        {
+          "path": "art/background-input/v1/act2_dusk.png",
+          "git_blob": "ebe09f92ae792d417a1db9c4ea70c4496028d79b"
+        },
+        {
+          "path": "art/background-input/v1/act3_night.png",
+          "git_blob": "0c56223e2cd3e713356386ca9903641dca7fe149"
+        },
+        {
+          "path": "art/background-input/v1/act_lighting.receipt.json",
+          "git_blob": "a6f47867bc1dcdef0a74be9845c6ac32eb45822b"
+        },
+        {
+          "path": "art/background-input/v1/backdrop.png",
+          "git_blob": "21acc2a9749dfcff168a2b7ccaf9b857b17ec4de"
+        },
+        {
+          "path": "art/background-input/v1/battlefield_key.png",
+          "git_blob": "1e9715098333b72109ce310660b59957653333db"
+        },
+        {
+          "path": "art/background-input/v1/battlefield_key.receipt.json",
+          "git_blob": "7332d90194f8fc1d1d1b85a3cf713c99aff0d7df"
+        },
+        {
+          "path": "art/background-input/v1/common_props.receipt.json",
+          "git_blob": "a89a00b98627f23a91fac72e78073c7ff315bea5"
+        },
+        {
+          "path": "art/background-input/v1/faction_props_backdrop.receipt.json",
+          "git_blob": "d33356abbb40bfbe5f4e9f4cc3ba345e4036baf7"
+        },
+        {
+          "path": "art/background-input/v1/floor_corrupt.png",
+          "git_blob": "7f7095fd2430d218bea8107035ea08c2e7d9c468"
+        },
+        {
+          "path": "art/background-input/v1/floor_cracked.png",
+          "git_blob": "f383b51f82430bd9bd3a971eabfe6788bfcad55d"
+        },
+        {
+          "path": "art/background-input/v1/floor_dirt.png",
+          "git_blob": "2ad77b3b6073db6204b936ae426c1aed6d96b59c"
+        },
+        {
+          "path": "art/background-input/v1/floor_sources.receipt.json",
+          "git_blob": "30e8b866700173ecdd80e90a99176c57e96f416f"
+        },
+        {
+          "path": "art/background-input/v1/floor_stone.png",
+          "git_blob": "d787ecd0f6789f192acfb80d57e850b9b710f051"
+        },
+        {
+          "path": "art/background-input/v1/human_castle_gate.png",
+          "git_blob": "d64adc85c16b039320428422942b9bf803d5152a"
+        },
+        {
+          "path": "art/background-input/v1/human_castle_wall.png",
+          "git_blob": "e258d001910ef7eea6fe131f2ba7a1c1e2545e82"
+        },
+        {
+          "path": "art/background-input/v1/human_crossbow_stand.png",
+          "git_blob": "5d56f3763e526fb226ad3661fe9ea8665e0c5957"
+        },
+        {
+          "path": "art/background-input/v1/human_flagpole.png",
+          "git_blob": "3444d1c638563801b97933e482a5c68eeef765da"
+        },
+        {
+          "path": "art/background-input/v1/prop_broken_pillar.png",
+          "git_blob": "9416e52080c01326f72c25a08083aad2bad076e4"
+        },
+        {
+          "path": "art/background-input/v1/prop_low_stone_wall.png",
+          "git_blob": "11beb9dd2f7c2657273c2a752f161ae49588eb64"
+        },
+        {
+          "path": "art/background-input/v1/prop_torch_stand.png",
+          "git_blob": "77df0018f53e30a467378211386e9517b2355c0f"
+        },
+        {
+          "path": "art/background-input/v1/prop_wooden_barrel.png",
+          "git_blob": "449a4a664feabdd103d5d3e4d1408fba5955c075"
+        },
+        {
+          "path": "art/background-input/v1/prop_wooden_crate.png",
+          "git_blob": "1449e13a604cde30459fdcef871b8020fa217833"
+        },
+        {
+          "path": "art/background-input/v1/undead_dead_tree.png",
+          "git_blob": "3e23fee406066d609952c3b42d3c3093855da5de"
+        },
+        {
+          "path": "art/background-input/v1/undead_gravestone_cluster.png",
+          "git_blob": "f482ef4b6618a8e30575b64889d9a22ab922ff2c"
+        },
+        {
+          "path": "art/background-input/v1/undead_ruined_arch.png",
+          "git_blob": "49db303d5ed0c8e40db5e695c907f7a2c3e8e94c"
+        },
+        {
+          "path": "art/background-input/v1/undead_soul_lantern.png",
+          "git_blob": "2e08df8a7c0c2d8fdc2f9d164ba71b4ff212b7ce"
+        },
+        {
+          "path": "art/background-source-archive/v1/floor_corrupt.png",
+          "git_blob": "66001b26736ab14f0a538fc0341800b46dd8f2ad"
+        },
+        {
+          "path": "art/background-source-archive/v1/floor_cracked.png",
+          "git_blob": "bd6c1c7d45cda411bcd8aab5af7d9ab2c27a104b"
+        },
+        {
+          "path": "art/background-source-archive/v1/floor_dirt.png",
+          "git_blob": "39e60f42c656647f19e733908d2e615782b2450c"
+        },
+        {
+          "path": "art/background-source-archive/v1/floor_stone.png",
+          "git_blob": "20936ba3dd110feb0261883ff28de7dc20b68b8d"
+        }
+      ]
+    },
+    {
+      "pull_request": 23640,
+      "head": "1137caeb7e5ee76453787cf066531be5ebfee96a",
+      "files": [
+        {
+          "path": "art/characters/maker-input/shield-v1/shield_body.png",
+          "git_blob": "8105d63f528f06727b618bf2714f2cb126232897"
+        },
+        {
+          "path": "art/characters/maker-input/shield-v1/shield_head.png",
+          "git_blob": "e649809d682449aed717e2c41731e3c365cc2b98"
+        },
+        {
+          "path": "art/characters/maker-input/shield-v1/shield_prop.png",
+          "git_blob": "bad29bf6e40876836678a6178282ed5821d8508b"
+        },
+        {
+          "path": "art/characters/maker-input/shield-v1/shield_shield.png",
+          "git_blob": "3a9e83aeabbbecabdc5852e0e87efc57ccee20aa"
+        },
+        {
+          "path": "art/characters/maker-input/shield-v1/source.receipt.json",
+          "git_blob": "daca0026b4ac899b8ecdb0cea7ce9928d64c0b01"
+        }
+      ]
+    },
+    {
+      "pull_request": 23641,
+      "head": "8e8d924b884f3d5fdde36f0cf48cb3ee6c89b8ab",
+      "files": [
+        {
+          "path": "art/characters/maker-input/archer-v1/archer_arrow.png",
+          "git_blob": "1bcd1b3cf7ff6f651d53f5810322831d941d3eb9"
+        },
+        {
+          "path": "art/characters/maker-input/archer-v1/archer_bow.png",
+          "git_blob": "ae735ea676a17476f7d96342504d1810fec76868"
+        },
+        {
+          "path": "art/characters/maker-input/archer-v1/archer_quiver.png",
+          "git_blob": "40992e1cf34b6e36d8fb02234310faaff34b2073"
+        },
+        {
+          "path": "art/characters/maker-input/archer-v1/prop_sources.receipt.json",
+          "git_blob": "5bd02b439cb88508c8ff8f02acadab2da5e1ee71"
+        },
+        {
+          "path": "art/characters/maker-input/priest-v1/priest_staff.png",
+          "git_blob": "f1190921c20379b8c14ecf1e0ace440d95decc09"
+        },
+        {
+          "path": "art/characters/maker-input/priest-v1/prop_sources.receipt.json",
+          "git_blob": "d1bf2741fa9d1b1a7f06162ee3ad7e0098d5af9e"
+        }
+      ]
+    },
+    {
+      "pull_request": 23642,
+      "head": "f88d67c77205d63d83125b14e3ab3b77e6d34dd0",
+      "files": [
+        {
+          "path": "art/characters/maker-input/cavalry-v1/cavalry_prop.png",
+          "git_blob": "750c978ab9efa9560757ca4aa402cb515aac6d49"
+        },
+        {
+          "path": "art/characters/maker-input/cavalry-v1/role_supplement.receipt.json",
+          "git_blob": "ad74b0cb72b878b8bfda47daf962b1b999194b39"
+        },
+        {
+          "path": "art/characters/maker-input/leon-v1/leon_ear_side.png",
+          "git_blob": "ff4878e5133fc19c39feeb7310ef79fddaf33745"
+        },
+        {
+          "path": "art/characters/maker-input/leon-v1/leon_prop.png",
+          "git_blob": "06aae46a330616b8301247d626a71cc79d8afd1d"
+        },
+        {
+          "path": "art/characters/maker-input/leon-v1/role_supplement.receipt.json",
+          "git_blob": "2ce6016f2e651c380321ac47f5c153debbbeeaae"
+        },
+        {
+          "path": "art/characters/maker-input/paladin-v1/paladin_ear_side.png",
+          "git_blob": "694e922b8fe6eb66e57781a1f852432c50249289"
+        },
+        {
+          "path": "art/characters/maker-input/paladin-v1/paladin_prop.png",
+          "git_blob": "7e01ff867cdcb7de248cbd7d9e61fb3a09411c12"
+        },
+        {
+          "path": "art/characters/maker-input/paladin-v1/role_supplement.receipt.json",
+          "git_blob": "8f0c44c9f4b614552fc3a9a23891e60d76a205dc"
+        },
+        {
+          "path": "art/characters/maker-input/royal-v1/role_supplement.receipt.json",
+          "git_blob": "d4973166b4189606df5ed42cd997ac6ab6a28070"
+        },
+        {
+          "path": "art/characters/maker-input/royal-v1/royal_prop.png",
+          "git_blob": "513fafdc3126839afa470b9253473648d028033f"
+        },
+        {
+          "path": "art/characters/maker-input/standard-v1/role_supplement.receipt.json",
+          "git_blob": "7508a3c56c06f987d5d2aea503220b1a57294527"
+        },
+        {
+          "path": "art/characters/maker-input/standard-v1/standard_pole.png",
+          "git_blob": "d3de86f94cba1958e8cae3ea1d85364cdf320e6d"
+        }
+      ]
+    },
+    {
+      "pull_request": 23643,
+      "head": "ff1c504be93487812f0c3e0043a415b735a0486e",
+      "files": [
+        {
+          "path": "art/review/source-parser-audit-20270102/shield_head_normalized.png",
+          "git_blob": "ccff71a669857c67971673c69ec9886918238d31"
+        },
+        {
+          "path": "art/review/source-parser-audit-20270102/source_parser_audit.json",
+          "git_blob": "c4b984e7770d9f306564d76846b44065c91bf4cf"
+        }
+      ]
+    },
+    {
+      "pull_request": 23644,
+      "head": "06b115c75ccb539c5ce18d109478c491ae455ca5",
+      "files": [
+        {
+          "path": "art/characters/maker-input/bone_archer-v1/arrow.png",
+          "git_blob": "3ec903951e98ee04ed46ab3d19497026724eb1e8"
+        },
+        {
+          "path": "art/characters/maker-input/bone_archer-v1/bow.png",
+          "git_blob": "d9fa7859082aeb98ad09577d15e03e3f6922da27"
+        },
+        {
+          "path": "art/characters/maker-input/bone_archer-v1/quiver.png",
+          "git_blob": "9230a9065a01ee90a421118b0ea9e06286075e4c"
+        },
+        {
+          "path": "art/characters/maker-input/bone_archer-v1/undead_source.receipt.json",
+          "git_blob": "36eb8052df9dfdbaa9308c89cb4b9fee21dbd4b9"
+        },
+        {
+          "path": "art/characters/maker-input/bone_shield-v1/shield_prop.png",
+          "git_blob": "b1f75baef3129dd0196bee3082de52cd32381773"
+        },
+        {
+          "path": "art/characters/maker-input/bone_shield-v1/undead_source.receipt.json",
+          "git_blob": "a36e6574ca94ee353e800debe79494b3ad327f2c"
+        },
+        {
+          "path": "art/characters/maker-input/knight-v1/knight_prop.png",
+          "git_blob": "140a2301fc717e6f707de4732eacb11cf4c0fa43"
+        },
+        {
+          "path": "art/characters/maker-input/knight-v1/undead_source.receipt.json",
+          "git_blob": "e4e32a871bf6b427e763ac6fd67e90572f4ba388"
+        },
+        {
+          "path": "art/characters/maker-input/lich-v1/magic_vfx.png",
+          "git_blob": "988581a34e4d16105c852d12b9332972231a876d"
+        },
+        {
+          "path": "art/characters/maker-input/lich-v1/undead_source.receipt.json",
+          "git_blob": "35871a32d8a00583b75e20aeedfd4e5a1fb654e0"
+        },
+        {
+          "path": "art/characters/maker-input/morden-v1/staff.png",
+          "git_blob": "b3cd9dbdaa8f4636261ed17fd8240d1891b04aa9"
+        },
+        {
+          "path": "art/characters/maker-input/morden-v1/undead_source.receipt.json",
+          "git_blob": "207a4dda645c6fbe23d17ffd82f0664db3d08a87"
+        },
+        {
+          "path": "art/characters/maker-input/necromancer-v1/staff.png",
+          "git_blob": "28f710f18e3f20d2402a9c06532c0fc6b337be5f"
+        },
+        {
+          "path": "art/characters/maker-input/necromancer-v1/undead_source.receipt.json",
+          "git_blob": "19b6b5acd9e67df9bb41621f901532c0dbfd45ad"
+        }
+      ]
+    }
+  ]
+}

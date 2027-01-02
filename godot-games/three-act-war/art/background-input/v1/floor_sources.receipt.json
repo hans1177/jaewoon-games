@@ -1,0 +1,119 @@
+{
+  "schema": "triwar.floor_source_receipt.v1",
+  "status": "SOURCE_TEXTURES_REVIEW_ONLY",
+  "source": "Built-in ImageGen original material source, authenticated provider/version receipt unavailable",
+  "parent_key_art_blob": "1e9715098333b72109ce310660b59957653333db",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8299036916",
+  "raw_archive": "art/background-source-archive/v1",
+  "input": "art/background-input/v1",
+  "conversion": "ImageMagick Lanczos resize 1254x1254 to 1024x1024, RGB PNG; no procedural repaint",
+  "metric_definition": "Normalized mean absolute RGB change across horizontal/vertical wrap edges vs corresponding internal adjacent column/row 95th percentile. A screening heuristic, not proof of physical/material continuity. Dirt needs maker tile-seam review; other three pass this numerical screen, final repeated 3D visual review pending.",
+  "cracked_correction": "Targeted ImageGen edit from selected stone source, normalized vertical edge MAE 0.110936 → 0.027143 (75.5% lower).",
+  "materials": [
+    {
+      "name": "floor_corrupt.png",
+      "bytes": 1573054,
+      "sha256": "a24223f98eb41062ddb4515d0703ab2dd0526013633a95dce3b340bce5a52501",
+      "git_blob": "7f7095fd2430d218bea8107035ea08c2e7d9c468",
+      "size": [
+        1024,
+        1024
+      ],
+      "raw_sha256": "f9b6bf0a2a2459c5c23d173125e13baf7cd6f7c87e4eef80aa7823b13a7d71bb",
+      "raw_bytes": 2669362,
+      "raw_git_blob": "66001b26736ab14f0a538fc0341800b46dd8f2ad",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "edge_mae": [
+        0.019775068387389183,
+        0.04037224128842354
+      ],
+      "interior_p95": [
+        0.02345399744808674,
+        0.053642626851797104
+      ],
+      "edge_percentile_screen": "PASS"
+    },
+    {
+      "name": "floor_cracked.png",
+      "bytes": 1427437,
+      "sha256": "746f0129723e3cbb9cc0fda2503962186619c061de03ea08b65bc52b337a08d3",
+      "git_blob": "f383b51f82430bd9bd3a971eabfe6788bfcad55d",
+      "size": [
+        1024,
+        1024
+      ],
+      "raw_sha256": "a58d1c13684885316d31a3fc6b016aed9cef1ae51ebb821b64876bc9ecee8223",
+      "raw_bytes": 2272604,
+      "raw_git_blob": "bd6c1c7d45cda411bcd8aab5af7d9ab2c27a104b",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "edge_mae": [
+        0.018243208527565002,
+        0.02714332938194275
+      ],
+      "interior_p95": [
+        0.02434132620692253,
+        0.047427088022232056
+      ],
+      "edge_percentile_screen": "PASS"
+    },
+    {
+      "name": "floor_dirt.png",
+      "bytes": 1416773,
+      "sha256": "804cd1214a60bce6d06ee3b5597bf133288ad56cd37256f080b38945696f6e9f",
+      "git_blob": "2ad77b3b6073db6204b936ae426c1aed6d96b59c",
+      "size": [
+        1024,
+        1024
+      ],
+      "raw_sha256": "d100ce3240d8b722ebf3ed7f555ab04f4a68e094dae955baf0aa3ae1567803d2",
+      "raw_bytes": 2361706,
+      "raw_git_blob": "39e60f42c656647f19e733908d2e615782b2450c",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "edge_mae": [
+        0.018720638006925583,
+        0.018772976472973824
+      ],
+      "interior_p95": [
+        0.012111351825296879,
+        0.014894300140440464
+      ],
+      "edge_percentile_screen": "HOLD_REVIEW"
+    },
+    {
+      "name": "floor_stone.png",
+      "bytes": 1464260,
+      "sha256": "9d3091d8fd870eb0b1f95c244e4d71f0ec29a7094ca5c6df41ac6900da0345f5",
+      "git_blob": "d787ecd0f6789f192acfb80d57e850b9b710f051",
+      "size": [
+        1024,
+        1024
+      ],
+      "raw_sha256": "41baddf5c7c25097ad18909be71750fb932822077d837c9d1a539d7c0e475bee",
+      "raw_bytes": 2403711,
+      "raw_git_blob": "20936ba3dd110feb0261883ff28de7dc20b68b8d",
+      "raw_size": [
+        1254,
+        1254
+      ],
+      "edge_mae": [
+        0.016001582145690918,
+        0.02623187191784382
+      ],
+      "interior_p95": [
+        0.02560877799987793,
+        0.039009515196084976
+      ],
+      "edge_percentile_screen": "PASS"
+    }
+  ],
+  "game_activation": false
+}

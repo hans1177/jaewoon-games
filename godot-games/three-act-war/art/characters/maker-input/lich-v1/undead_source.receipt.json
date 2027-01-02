@@ -1,0 +1,28 @@
+{
+  "schema": "triwar.undead-specialist-source.v1",
+  "role": "lich",
+  "source_only": true,
+  "provenance": "Generated concept with project-owned card and body image as visual references; authenticated generator model receipt unavailable.",
+  "scope": "Original body, head, existing gear and runtime unchanged. Parser screen is not 3D/rig/game approval. Existing bone sword, soul lantern, knight horse/tack, undead cape retained. Bow string, quiver contents and magic are candidate visual art; geometry/VFX approval pending.",
+  "files": [
+    {
+      "path": "lich-v1/magic_vfx.png",
+      "name": "magic_vfx.png",
+      "bytes": 1769256,
+      "sha256": "a23ce3f7fdacb10df1c29e69e1190e187777a68d51cb348dbd3ddc084fcf40c9",
+      "git_blob": "988581a34e4d16105c852d12b9332972231a876d",
+      "role": "lich",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "source_body_git": "6a931d15eb3f0deb06fb6884e7105755d8b70bb2",
+      "source_card_git": "a946b48d45b7f51da962db636cd16bcfbd0bdf07",
+      "expected_views": 0,
+      "status": "VFX_SOURCE_NOT_GEOMETRY",
+      "alpha_channel": true,
+      "transparent_pixels": 880744,
+      "partial_alpha_pixels": 692120
+    }
+  ]
+}

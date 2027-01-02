@@ -1,0 +1,205 @@
+{
+  "schema": "triwar.shield_input_source_receipt.v1",
+  "status": "SOURCE_ONLY_MAKER_REVIEW_PENDING",
+  "source": "Built-in image generation using existing project art; authenticated provider/model version receipt unavailable.",
+  "claude_spec": "https://github.com/hans1177/jaewoon-games/issues/20742#issuecomment-8298357944",
+  "parents": {
+    "body_original": "a96d72a4869f7422f9cc6c82cbc8abb8a61f8f7f",
+    "neutral_head": "fe38533cb1fbece0e896ae51beb9d2c18776f187",
+    "layout_only_leon_face": "751ef27d75349e7b8dac762ebc37ae8e959a7a41"
+  },
+  "notes": [
+    "Body full-body A-pose front/right/rear no weapon, same distinctive source armor, head identity conditioned on original supplement. Head separate bare neck and ears exposed; slight generated hair and face differences remain, exact head/body width alignment requires maker landmark verification.",
+    "Sword front/right, shield front/right/rear decorative fantasy source art; no physical dimensions or functional construction specification.",
+    "Approximate view bounds based on contrasted connected components, sword full blade union using per-view x regions threshold20; body/head/props all visible and separated. Height spread ≤1.218%, baseline ≤2px. Body outer30px, head gap32px; body and shield front views can cross equal-third boundaries, use explicit bounds, no blind crops.",
+    "No overwrites; does not mark native import or runtime approved. Existing shield.png and supplement preserved."
+  ],
+  "files": [
+    {
+      "name": "shield_body.png",
+      "bytes": 1854382,
+      "sha256": "b1bcb0f38e7d8b272b489ff8a0a8750a2f2987d60cce6f343874b3c3caf5c05b",
+      "git_blob": "8105d63f528f06727b618bf2714f2cb126232897",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "background_rgb": [
+        165,
+        157,
+        157
+      ],
+      "approx_view_bounds_px": [
+        [
+          37,
+          31,
+          554,
+          951
+        ],
+        [
+          639,
+          33,
+          856,
+          951
+        ],
+        [
+          978,
+          30,
+          1502,
+          951
+        ]
+      ],
+      "view_heights": [
+        920,
+        918,
+        921
+      ],
+      "baseline_spread_px": 0,
+      "height_spread_pct": 0.326,
+      "view_gaps_px": [
+        85,
+        122
+      ],
+      "outer_margin_px": 30
+    },
+    {
+      "name": "shield_head.png",
+      "bytes": 1825644,
+      "sha256": "cc32fc09734414282d51caaa8e567dbde5c72a071d17ac1e74d725007f74ed3f",
+      "git_blob": "e649809d682449aed717e2c41731e3c365cc2b98",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "background_rgb": [
+        166,
+        163,
+        164
+      ],
+      "approx_view_bounds_px": [
+        [
+          59,
+          152,
+          477,
+          806
+        ],
+        [
+          509,
+          158,
+          1000,
+          807
+        ],
+        [
+          1070,
+          148,
+          1493,
+          805
+        ]
+      ],
+      "view_heights": [
+        654,
+        649,
+        657
+      ],
+      "baseline_spread_px": 2,
+      "height_spread_pct": 1.218,
+      "view_gaps_px": [
+        32,
+        70
+      ],
+      "outer_margin_px": 43
+    },
+    {
+      "name": "shield_prop.png",
+      "bytes": 849207,
+      "sha256": "be2b0578efa0a9f6777c81d0cd677ea891637cc020b41dbfdf09975ef604316a",
+      "git_blob": "bad29bf6e40876836678a6178282ed5821d8508b",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "background_rgb": [
+        173,
+        169,
+        169
+      ],
+      "approx_view_bounds_px": [
+        [
+          419,
+          48,
+          681,
+          898
+        ],
+        [
+          956,
+          48,
+          1029,
+          900
+        ]
+      ],
+      "view_heights": [
+        850,
+        852
+      ],
+      "baseline_spread_px": 2,
+      "height_spread_pct": 0.235,
+      "view_gaps_px": [
+        275
+      ],
+      "outer_margin_px": 48,
+      "bounds_note": "Low-contrast blade split into components at 30; per-view projected union at threshold 20 includes complete blade."
+    },
+    {
+      "name": "shield_shield.png",
+      "bytes": 1667556,
+      "sha256": "4fc3d0bf14de299edefca93c1efdf2cab72802d6f5a03d5ddb0d0636849fc394",
+      "git_blob": "3a9e83aeabbbecabdc5852e0e87efc57ccee20aa",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGB",
+      "background_rgb": [
+        170,
+        165,
+        166
+      ],
+      "approx_view_bounds_px": [
+        [
+          116,
+          100,
+          616,
+          860
+        ],
+        [
+          706,
+          101,
+          834,
+          861
+        ],
+        [
+          916,
+          104,
+          1404,
+          861
+        ]
+      ],
+      "view_heights": [
+        760,
+        760,
+        757
+      ],
+      "baseline_spread_px": 1,
+      "height_spread_pct": 0.395,
+      "view_gaps_px": [
+        90,
+        82
+      ],
+      "outer_margin_px": 100
+    }
+  ],
+  "game_activation": false
+}

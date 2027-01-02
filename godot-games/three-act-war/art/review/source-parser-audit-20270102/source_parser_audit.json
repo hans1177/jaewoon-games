@@ -1,0 +1,1524 @@
+{
+  "schema": "source_parser_audit.v1",
+  "maker_git": "dbc00e382fa8cb85322322aa8eaf76419f315436",
+  "python": "3.13.5",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "opencv": "5.0.0",
+  "rules": "Existing sheets.split; reference boxes from source receipts, match threshold IoU>=.85 screening only. No bake/3D/runtime approval. Background props use character parser for provisional compatibility only.",
+  "results": [
+    {
+      "name": "shield_body.png",
+      "source_git": "8105d63f528f06727b618bf2714f2cb126232897",
+      "group": "shield",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          37,
+          31,
+          554,
+          952
+        ],
+        [
+          639,
+          33,
+          856,
+          952
+        ],
+        [
+          978,
+          31,
+          1501,
+          952
+        ]
+      ],
+      "ref": [
+        [
+          37,
+          31,
+          554,
+          951
+        ],
+        [
+          639,
+          33,
+          856,
+          951
+        ],
+        [
+          978,
+          30,
+          1502,
+          951
+        ]
+      ],
+      "bbox_iou": [
+        0.99891,
+        0.99891,
+        0.99593
+      ],
+      "mask_area": [
+        225928,
+        134306,
+        231010
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "shield_head.png",
+      "source_git": "e649809d682449aed717e2c41731e3c365cc2b98",
+      "group": "shield",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          59,
+          151,
+          478,
+          806
+        ],
+        [
+          509,
+          158,
+          1000,
+          807
+        ],
+        [
+          1069,
+          147,
+          1493,
+          805
+        ]
+      ],
+      "ref": [
+        [
+          59,
+          152,
+          477,
+          806
+        ],
+        [
+          509,
+          158,
+          1000,
+          807
+        ],
+        [
+          1070,
+          148,
+          1493,
+          805
+        ]
+      ],
+      "bbox_iou": [
+        0.99609,
+        1,
+        0.99613
+      ],
+      "mask_area": [
+        201016,
+        222059,
+        204203
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "shield_prop.png",
+      "source_git": "bad29bf6e40876836678a6178282ed5821d8508b",
+      "group": "shield",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          418,
+          49,
+          681,
+          898
+        ],
+        [
+          956,
+          49,
+          1029,
+          901
+        ]
+      ],
+      "ref": [
+        [
+          419,
+          48,
+          681,
+          898
+        ],
+        [
+          956,
+          48,
+          1029,
+          900
+        ]
+      ],
+      "bbox_iou": [
+        0.99503,
+        0.99766
+      ],
+      "mask_area": [
+        88803,
+        36580
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "shield_shield.png",
+      "source_git": "3a9e83aeabbbecabdc5852e0e87efc57ccee20aa",
+      "group": "shield",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          115,
+          100,
+          617,
+          860
+        ],
+        [
+          705,
+          101,
+          835,
+          862
+        ],
+        [
+          915,
+          104,
+          1405,
+          862
+        ]
+      ],
+      "ref": [
+        [
+          116,
+          100,
+          616,
+          860
+        ],
+        [
+          706,
+          101,
+          834,
+          861
+        ],
+        [
+          916,
+          104,
+          1404,
+          861
+        ]
+      ],
+      "bbox_iou": [
+        0.99602,
+        0.98332,
+        0.9946
+      ],
+      "mask_area": [
+        274825,
+        64779,
+        273858
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "archer_arrow.png",
+      "source_git": "1bcd1b3cf7ff6f651d53f5810322831d941d3eb9",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          474,
+          21,
+          584,
+          983
+        ],
+        [
+          984,
+          21,
+          1024,
+          982
+        ]
+      ],
+      "ref": [
+        [
+          474,
+          21,
+          583,
+          983
+        ],
+        [
+          985,
+          20,
+          1024,
+          983
+        ]
+      ],
+      "bbox_iou": [
+        0.99091,
+        0.97303
+      ],
+      "mask_area": [
+        37527,
+        21469
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "archer_bow.png",
+      "source_git": "ae735ea676a17476f7d96342504d1810fec76868",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          413,
+          19,
+          595,
+          983
+        ],
+        [
+          1033,
+          19,
+          1089,
+          984
+        ]
+      ],
+      "ref": [
+        [
+          413,
+          19,
+          594,
+          983
+        ],
+        [
+          1034,
+          19,
+          1088,
+          983
+        ]
+      ],
+      "bbox_iou": [
+        0.99451,
+        0.96329
+      ],
+      "mask_area": [
+        116659,
+        35694
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "archer_quiver.png",
+      "source_git": "40992e1cf34b6e36d8fb02234310faaff34b2073",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          302,
+          17,
+          634,
+          942
+        ],
+        [
+          977,
+          17,
+          1203,
+          942
+        ]
+      ],
+      "ref": [
+        [
+          303,
+          18,
+          633,
+          942
+        ],
+        [
+          978,
+          17,
+          1203,
+          942
+        ]
+      ],
+      "bbox_iou": [
+        0.9929,
+        0.99558
+      ],
+      "mask_area": [
+        181442,
+        113143
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "priest_staff.png",
+      "source_git": "f1190921c20379b8c14ecf1e0ace440d95decc09",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          376,
+          26,
+          662,
+          994
+        ],
+        [
+          979,
+          26,
+          1039,
+          994
+        ]
+      ],
+      "ref": [
+        [
+          376,
+          25,
+          663,
+          994
+        ],
+        [
+          980,
+          25,
+          1039,
+          994
+        ]
+      ],
+      "bbox_iou": [
+        0.99549,
+        0.98234
+      ],
+      "mask_area": [
+        46604,
+        24339
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "leon_ear_side.png",
+      "source_git": "ff4878e5133fc19c39feeb7310ef79fddaf33745",
+      "group": "roles",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 1,
+      "actual_views": 1,
+      "boxes": [
+        [
+          395,
+          28,
+          1087,
+          973
+        ]
+      ],
+      "ref": [
+        [
+          393,
+          28,
+          1087,
+          973
+        ]
+      ],
+      "bbox_iou": [
+        0.99712
+      ],
+      "mask_area": [
+        451877
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "leon_prop.png",
+      "source_git": "06aae46a330616b8301247d626a71cc79d8afd1d",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          368,
+          18,
+          664,
+          997
+        ],
+        [
+          999,
+          18,
+          1112,
+          998
+        ]
+      ],
+      "ref": [
+        [
+          368,
+          18,
+          664,
+          999
+        ],
+        [
+          999,
+          18,
+          1112,
+          999
+        ]
+      ],
+      "bbox_iou": [
+        0.99796,
+        0.99898
+      ],
+      "mask_area": [
+        77993,
+        39464
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "paladin_ear_side.png",
+      "source_git": "694e922b8fe6eb66e57781a1f852432c50249289",
+      "group": "roles",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 1,
+      "actual_views": 1,
+      "boxes": [
+        [
+          424,
+          38,
+          1102,
+          988
+        ]
+      ],
+      "ref": [
+        [
+          424,
+          37,
+          1102,
+          988
+        ]
+      ],
+      "bbox_iou": [
+        0.99895
+      ],
+      "mask_area": [
+        466529
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "paladin_prop.png",
+      "source_git": "7e01ff867cdcb7de248cbd7d9e61fb3a09411c12",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          309,
+          0,
+          684,
+          984
+        ],
+        [
+          961,
+          26,
+          1163,
+          984
+        ]
+      ],
+      "ref": [
+        [
+          309,
+          26,
+          682,
+          985
+        ],
+        [
+          961,
+          26,
+          1163,
+          985
+        ]
+      ],
+      "bbox_iou": [
+        0.96741,
+        0.99896
+      ],
+      "mask_area": [
+        149407,
+        95260
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "royal_prop.png",
+      "source_git": "513fafdc3126839afa470b9253473648d028033f",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          387,
+          23,
+          702,
+          993
+        ],
+        [
+          954,
+          23,
+          1020,
+          992
+        ]
+      ],
+      "ref": [
+        [
+          387,
+          23,
+          702,
+          994
+        ],
+        [
+          953,
+          23,
+          1019,
+          994
+        ]
+      ],
+      "bbox_iou": [
+        0.99897,
+        0.96818
+      ],
+      "mask_area": [
+        67568,
+        28084
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "cavalry_prop.png",
+      "source_git": "750c978ab9efa9560757ca4aa402cb515aac6d49",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          496,
+          17,
+          556,
+          987
+        ],
+        [
+          989,
+          24,
+          1031,
+          987
+        ]
+      ],
+      "ref": [
+        [
+          495,
+          17,
+          556,
+          986
+        ],
+        [
+          989,
+          17,
+          1031,
+          986
+        ]
+      ],
+      "bbox_iou": [
+        0.98261,
+        0.99175
+      ],
+      "mask_area": [
+        25605,
+        22756
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "standard_pole.png",
+      "source_git": "d3de86f94cba1958e8cae3ea1d85364cdf320e6d",
+      "group": "roles",
+      "cut": 26,
+      "fill": true,
+      "expected_views": 2,
+      "actual_views": 2,
+      "boxes": [
+        [
+          317,
+          21,
+          756,
+          1006
+        ],
+        [
+          1006,
+          21,
+          1053,
+          1006
+        ]
+      ],
+      "ref": [
+        [
+          317,
+          21,
+          756,
+          1006
+        ],
+        [
+          1006,
+          21,
+          1053,
+          1006
+        ]
+      ],
+      "bbox_iou": [
+        1,
+        1
+      ],
+      "mask_area": [
+        43120,
+        31999
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "prop_broken_pillar.png",
+      "source_git": "9416e52080c01326f72c25a08083aad2bad076e4",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          70,
+          163,
+          477,
+          887
+        ],
+        [
+          593,
+          145,
+          944,
+          887
+        ],
+        [
+          1061,
+          154,
+          1472,
+          887
+        ]
+      ],
+      "ref": [
+        [
+          71,
+          163,
+          477,
+          886
+        ],
+        [
+          593,
+          144,
+          943,
+          887
+        ],
+        [
+          1062,
+          154,
+          1471,
+          886
+        ]
+      ],
+      "bbox_iou": [
+        0.99617,
+        0.99581,
+        0.99378
+      ],
+      "mask_area": [
+        195042,
+        155077,
+        198759
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "prop_low_stone_wall.png",
+      "source_git": "11beb9dd2f7c2657273c2a752f161ae49588eb64",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          41,
+          418,
+          629,
+          617
+        ],
+        [
+          714,
+          418,
+          815,
+          617
+        ],
+        [
+          905,
+          418,
+          1495,
+          617
+        ]
+      ],
+      "ref": [
+        [
+          41,
+          418,
+          629,
+          616
+        ],
+        [
+          714,
+          418,
+          815,
+          617
+        ],
+        [
+          905,
+          418,
+          1495,
+          616
+        ]
+      ],
+      "bbox_iou": [
+        0.99497,
+        1,
+        0.99497
+      ],
+      "mask_area": [
+        89901,
+        16787,
+        89813
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "prop_torch_stand.png",
+      "source_git": "77df0018f53e30a467378211386e9517b2355c0f",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          88,
+          186,
+          462,
+          833
+        ],
+        [
+          591,
+          185,
+          946,
+          833
+        ],
+        [
+          1075,
+          186,
+          1448,
+          833
+        ]
+      ],
+      "ref": [
+        [
+          88,
+          186,
+          462,
+          833
+        ],
+        [
+          591,
+          186,
+          946,
+          833
+        ],
+        [
+          1074,
+          186,
+          1448,
+          833
+        ]
+      ],
+      "bbox_iou": [
+        1,
+        0.99846,
+        0.99733
+      ],
+      "mask_area": [
+        177375,
+        167374,
+        178236
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "prop_wooden_barrel.png",
+      "source_git": "449a4a664feabdd103d5d3e4d1408fba5955c075",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          55,
+          233,
+          494,
+          792
+        ],
+        [
+          550,
+          232,
+          986,
+          792
+        ],
+        [
+          1043,
+          233,
+          1482,
+          792
+        ]
+      ],
+      "ref": [
+        [
+          55,
+          232,
+          493,
+          792
+        ],
+        [
+          550,
+          232,
+          986,
+          792
+        ],
+        [
+          1044,
+          232,
+          1482,
+          792
+        ]
+      ],
+      "bbox_iou": [
+        0.99594,
+        1,
+        0.99594
+      ],
+      "mask_area": [
+        213591,
+        212706,
+        213655
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "prop_wooden_crate.png",
+      "source_git": "1449e13a604cde30459fdcef871b8020fa217833",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          40,
+          259,
+          498,
+          728
+        ],
+        [
+          549,
+          259,
+          986,
+          728
+        ],
+        [
+          1039,
+          259,
+          1497,
+          728
+        ]
+      ],
+      "ref": [
+        [
+          40,
+          259,
+          497,
+          727
+        ],
+        [
+          549,
+          259,
+          986,
+          727
+        ],
+        [
+          1039,
+          259,
+          1496,
+          727
+        ]
+      ],
+      "bbox_iou": [
+        0.99569,
+        0.99787,
+        0.99569
+      ],
+      "mask_area": [
+        206495,
+        197056,
+        206767
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "human_castle_gate.png",
+      "source_git": "d64adc85c16b039320428422942b9bf803d5152a",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          45,
+          61,
+          645,
+          921
+        ],
+        [
+          707,
+          61,
+          827,
+          921
+        ],
+        [
+          892,
+          61,
+          1493,
+          921
+        ]
+      ],
+      "ref": [
+        [
+          45,
+          60,
+          644,
+          920
+        ],
+        [
+          707,
+          60,
+          826,
+          921
+        ],
+        [
+          893,
+          60,
+          1492,
+          921
+        ]
+      ],
+      "bbox_iou": [
+        0.99602,
+        0.99052,
+        0.99552
+      ],
+      "mask_area": [
+        392550,
+        77979,
+        391718
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "human_castle_wall.png",
+      "source_git": "e258d001910ef7eea6fe131f2ba7a1c1e2545e82",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          35,
+          336,
+          657,
+          691
+        ],
+        [
+          709,
+          337,
+          829,
+          690
+        ],
+        [
+          879,
+          336,
+          1502,
+          691
+        ]
+      ],
+      "ref": [
+        [
+          35,
+          336,
+          657,
+          691
+        ],
+        [
+          709,
+          336,
+          828,
+          690
+        ],
+        [
+          879,
+          336,
+          1502,
+          691
+        ]
+      ],
+      "bbox_iou": [
+        1,
+        0.98889,
+        1
+      ],
+      "mask_area": [
+        193834,
+        32682,
+        193803
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "human_crossbow_stand.png",
+      "source_git": "5d56f3763e526fb226ad3661fe9ea8665e0c5957",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          52,
+          247,
+          596,
+          783
+        ],
+        [
+          647,
+          239,
+          891,
+          784
+        ],
+        [
+          943,
+          248,
+          1487,
+          783
+        ]
+      ],
+      "ref": [
+        [
+          52,
+          247,
+          595,
+          783
+        ],
+        [
+          647,
+          240,
+          890,
+          784
+        ],
+        [
+          944,
+          248,
+          1486,
+          783
+        ]
+      ],
+      "bbox_iou": [
+        0.99816,
+        0.99407,
+        0.99632
+      ],
+      "mask_area": [
+        164383,
+        66602,
+        157983
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "human_flagpole.png",
+      "source_git": "3444d1c638563801b97933e482a5c68eeef765da",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          184,
+          25,
+          454,
+          998
+        ],
+        [
+          683,
+          25,
+          855,
+          998
+        ],
+        [
+          1081,
+          25,
+          1351,
+          998
+        ]
+      ],
+      "ref": [
+        [
+          184,
+          24,
+          454,
+          997
+        ],
+        [
+          683,
+          24,
+          854,
+          997
+        ],
+        [
+          1081,
+          24,
+          1351,
+          997
+        ]
+      ],
+      "bbox_iou": [
+        0.99795,
+        0.99215,
+        0.99795
+      ],
+      "mask_area": [
+        112787,
+        50134,
+        112337
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "undead_dead_tree.png",
+      "source_git": "3e23fee406066d609952c3b42d3c3093855da5de",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          29,
+          133,
+          530,
+          842
+        ],
+        [
+          591,
+          137,
+          939,
+          839
+        ],
+        [
+          1004,
+          137,
+          1507,
+          842
+        ]
+      ],
+      "ref": [
+        [
+          20,
+          127,
+          542,
+          842
+        ],
+        [
+          590,
+          125,
+          940,
+          840
+        ],
+        [
+          995,
+          128,
+          1517,
+          843
+        ]
+      ],
+      "bbox_iou": [
+        0.95172,
+        0.97621,
+        0.95012
+      ],
+      "mask_area": [
+        93253,
+        65880,
+        91576
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "undead_gravestone_cluster.png",
+      "source_git": "f482ef4b6618a8e30575b64889d9a22ab922ff2c",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          41,
+          235,
+          611,
+          783
+        ],
+        [
+          693,
+          235,
+          842,
+          782
+        ],
+        [
+          920,
+          235,
+          1488,
+          782
+        ]
+      ],
+      "ref": [
+        [
+          42,
+          234,
+          610,
+          782
+        ],
+        [
+          694,
+          235,
+          842,
+          782
+        ],
+        [
+          920,
+          234,
+          1487,
+          782
+        ]
+      ],
+      "bbox_iou": [
+        0.99287,
+        0.99329,
+        0.99642
+      ],
+      "mask_area": [
+        193293,
+        46108,
+        192930
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "undead_ruined_arch.png",
+      "source_git": "49db303d5ed0c8e40db5e695c907f7a2c3e8e94c",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          77,
+          59,
+          586,
+          943
+        ],
+        [
+          701,
+          58,
+          831,
+          943
+        ],
+        [
+          950,
+          59,
+          1459,
+          943
+        ]
+      ],
+      "ref": [
+        [
+          77,
+          59,
+          586,
+          943
+        ],
+        [
+          701,
+          58,
+          831,
+          942
+        ],
+        [
+          950,
+          59,
+          1458,
+          943
+        ]
+      ],
+      "bbox_iou": [
+        1,
+        0.99887,
+        0.99804
+      ],
+      "mask_area": [
+        211904,
+        78067,
+        210902
+      ],
+      "status": "SPLIT_MATCH"
+    },
+    {
+      "name": "undead_soul_lantern.png",
+      "source_git": "2e08df8a7c0c2d8fdc2f9d164ba71b4ff212b7ce",
+      "group": "background",
+      "cut": 42,
+      "fill": false,
+      "expected_views": 3,
+      "actual_views": 3,
+      "boxes": [
+        [
+          185,
+          38,
+          445,
+          969
+        ],
+        [
+          651,
+          38,
+          890,
+          968
+        ],
+        [
+          1093,
+          38,
+          1353,
+          969
+        ]
+      ],
+      "ref": [
+        [
+          185,
+          37,
+          444,
+          968
+        ],
+        [
+          651,
+          37,
+          889,
+          968
+        ],
+        [
+          1094,
+          37,
+          1352,
+          968
+        ]
+      ],
+      "bbox_iou": [
+        0.99402,
+        0.99475,
+        0.99019
+      ],
+      "mask_area": [
+        129948,
+        120985,
+        129833
+      ],
+      "status": "SPLIT_MATCH"
+    }
+  ],
+  "shield_normalize": {
+    "status": "NORMALIZE_COMPLETED",
+    "shape": [
+      824,
+      2172,
+      3
+    ],
+    "sha256": "407dfad331981353df78131f1daedafddbf900dbc34da0df17c17940aeba4ff3",
+    "git_blob": "ccff71a669857c67971673c69ec9886918238d31"
+  },
+  "source_prs": {
+    "background": {
+      "pr": 23639,
+      "head": "62ada92f770f46ed83cbaa9969c664e38599f537"
+    },
+    "shield": {
+      "pr": 23640,
+      "head": "1137caeb7e5ee76453787cf066531be5ebfee96a"
+    },
+    "archer_priest": {
+      "pr": 23641,
+      "head": "8e8d924b884f3d5fdde36f0cf48cb3ee6c89b8ab"
+    },
+    "human_specialist": {
+      "pr": 23642,
+      "head": "f88d67c77205d63d83125b14e3ab3b77e6d34dd0"
+    }
+  },
+  "note": "Exact parser three installed pinned dependencies numpy2.5.3/scipy1.18.1/opencv-python-headless5.0.0.93. Full maker dependency lock including Pillow unavailable in prior check, not executed; background parser usage provisional. Geometry/model/render approval not implied. Shield main recipe still points to original source and cast.on=false; no assets/characters path present."
+}
